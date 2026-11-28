@@ -214,6 +214,12 @@ const messages = {
       comingSoonCta: 'Ask your teacher in the meantime',
       lessonsCount: '{count} lessons',
     },
+    mockExam: {
+      title: 'Mock Exams',
+      subtitle: 'Bagrut & university exams — open-ended only, real exam structure',
+      backToQuiz: '← Custom Quiz',
+      minutesShort: 'min',
+    },
     common: {
       back: 'Back',
       language: 'Language',
@@ -774,6 +780,12 @@ const messages = {
       comingSoonHeading: 'שיעורים בדרך',
       comingSoonCta: 'בינתיים, שאלו את המורה',
       lessonsCount: '{count} שיעורים',
+    },
+    mockExam: {
+      title: 'מבחנים מדומים',
+      subtitle: 'מבחני בגרות ואוניברסיטה — שאלות פתוחות בלבד, מבנה אמיתי',
+      backToQuiz: '← בוחן מותאם',
+      minutesShort: 'דק׳',
     },
     common: {
       back: 'חזרה',

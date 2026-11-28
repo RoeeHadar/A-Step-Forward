@@ -7,6 +7,8 @@ import { Clock, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { OpenWrittenQuestion } from '@/components/open-written-question';
 import { maxGradeNextPolls } from '@/lib/assessment-grading-logic';
 import type { SeedMockExam, MockExamIndexEntry } from '@/lib/mock-exam-seed-types';
+import { getMessages } from '@/i18n/messages';
+import { useOptionalI18n } from '@/providers/i18n-provider';
 
 type Lang = 'he' | 'en';
 
@@ -447,9 +449,12 @@ export function MockExamClient({
   examsById: Record<string, SeedMockExam>;
   initialExamId?: string | null;
 }) {
-  const [lang, setLang] = useState<Lang>('he');
+  // AS-176: start in the app locale (was hard-coded 'he', so EN showed Hebrew); the toggle still switches.
+  const appLocale = useOptionalI18n()?.locale;
+  const [lang, setLang] = useState<Lang>(appLocale ?? 'he');
   const [activeId, setActiveId] = useState<string | null>(initialExamId ?? null);
   const isHe = lang === 'he';
+  const t = getMessages(lang).mockExam;
   const activeExam = activeId ? (examsById[activeId] ?? null) : null;
 
   return (
@@ -476,7 +481,7 @@ export function MockExamClient({
           </button>
         </div>
         <Link href="/app/quiz" className="text-sm text-muted-foreground hover:text-foreground">
-          {isHe ? '← בוחן מותאם' : '← Custom Quiz'}
+          {t.backToQuiz}
         </Link>
       </div>
 
@@ -485,14 +490,8 @@ export function MockExamClient({
       ) : (
         <div className="mx-auto max-w-2xl">
           <header className="mb-8 text-center">
-            <h1 className="font-display text-2xl font-bold">
-              {isHe ? 'מבחנים מדומים' : 'Mock Exams'}
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {isHe
-                ? 'מבחני בגרות ואוניברסיטה — שאלות פתוחות בלבד, מבנה אמיתי'
-                : 'Bagrut & university exams — open-ended only, real exam structure'}
-            </p>
+            <h1 className="font-display text-2xl font-bold">{t.title}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">{t.subtitle}</p>
           </header>
           <ul className="space-y-3">
             {exams.map((e) => (
@@ -509,7 +508,7 @@ export function MockExamClient({
                   </div>
                   <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" />
-                    {e.duration_min} {isHe ? 'דק׳' : 'min'}
+                    {e.duration_min} {t.minutesShort}
                   </span>
                 </button>
               </li>
