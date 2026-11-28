@@ -9,6 +9,7 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
+import { deleteLearnerPlanWeeksInWeekOrder } from '@/lib/plan-week-lock-order';
 import { deriveOnboardingSeedScores } from '@/lib/onboarding-self-score';
 // plan-pacing imports ONLY the generated frontier manifest (no kg-data / neon-db /
 // buildLearningPlan), so it is safe on the onboarding critical path.
@@ -265,7 +266,7 @@ export async function bootstrapOnboardingPlan(
   });
 
   await s.transaction([
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`
       INSERT INTO learning_plans (

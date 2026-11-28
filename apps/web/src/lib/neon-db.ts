@@ -9,7 +9,10 @@
  * Uses @neondatabase/serverless (HTTP, no TCP pool).
  */
 import 'server-only';
-import { horizonRepairWeekWrites } from '@/lib/plan-week-lock-order';
+import {
+  deleteLearnerPlanWeeksInWeekOrder,
+  horizonRepairWeekWrites,
+} from '@/lib/plan-week-lock-order';
 import { decodeFactContent, encodeFactContent, factEnvelopePrefix, isTypedFactKind, nextFactCount, normalizeFactKey, normalizeValidTo } from '@/lib/typed-facts';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
@@ -1723,7 +1726,7 @@ async function persistLearningPlanTransaction(args: {
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
   const persistQueries = [
     xactLockGuardQuery(s, lockKey),
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`
       INSERT INTO learning_plans (
@@ -5663,7 +5666,7 @@ export async function resetLearnerData(
     s`DELETE FROM skill_practice WHERE learner_id = ${learnerId}`,
     s`DELETE FROM diagnostic_sessions WHERE learner_id = ${learnerId}`,
     s`DELETE FROM mastery_snapshots WHERE learner_id = ${learnerId}`,
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
   ];
 
@@ -5725,7 +5728,7 @@ async function resetLearnerDataLegacy(
   await optional(() => s`DELETE FROM diagnostic_sessions WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM mastery_snapshots WHERE learner_id = ${learnerId}`);
   await optional(() =>
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
   );
   await optional(() => s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`);
 
