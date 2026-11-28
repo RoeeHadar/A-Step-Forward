@@ -184,17 +184,19 @@ export function advanceWindowWriteQueries(
             plan_adjustment_kind = 'mastery'
         WHERE id = ${w.planId}::uuid
           -- AS-168: touch the plan only if this write changed a week: it closed a week that was
-          -- still active, or it promoted or appended one, or it asked for neither (goal-reached
-          -- wind-down). A stale advance with no upcoming week whose close is a no-op (its week was
-          -- already completed) and whose append hit ON CONFLICT (the winner appended that week and
-          -- it was completed since) used to touch the plan here and overwrite plan_adjustment_kind
-          -- written after the winner's commit; now it touches nothing and returns no row
-          -- (advanceRollingPlanWindow reports advanced: false).
+          -- still active, or it promoted or appended one. A stale advance with no upcoming week
+          -- whose close is a no-op (its week was already completed) and whose append hit ON
+          -- CONFLICT (the winner appended that week and it was completed since) used to touch the
+          -- plan here and overwrite plan_adjustment_kind written after the winner's commit; now it
+          -- touches nothing and returns no row (advanceRollingPlanWindow reports advanced: false).
+          -- AS-171: a goal-reached wind-down (nothing to promote or append) counts only through
+          -- its close: closing the still-active week is the change. One whose week is already
+          -- completed (a stale read, or a plan already wound down) changes nothing, so it no longer
+          -- touches the plan or overwrites plan_adjustment_kind (advanced: false).
           AND (
             ${w.closeWeekStatus} <> 'completed'
             OR EXISTS (SELECT 1 FROM promoted)
             OR EXISTS (SELECT 1 FROM appended)
-            OR (${w.promoteWeekId}::uuid IS NULL AND NOT ${a !== null}::boolean)
           )
           AND EXISTS (SELECT 1 FROM closed)
         RETURNING id
