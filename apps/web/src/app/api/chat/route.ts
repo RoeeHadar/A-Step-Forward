@@ -1,4 +1,5 @@
 import { auth } from '@clerk/nextjs/server';
+import { logErrorWithRequestId } from '@/lib/api-error';
 import { createReplyGuard } from '@/lib/agent-method-guard';
 import { after } from 'next/server';
 import { cookies } from 'next/headers';
@@ -702,6 +703,7 @@ export async function POST(req: Request) {
         encodeData({
           type: 'plan_failed',
           error: planResult.error,
+          ...(planResult.requestId ? { request_id: planResult.requestId } : {}),
         }),
       );
     }
@@ -1064,8 +1066,8 @@ async function finalizeAssistantTurn(
       );
       return { ...result, failureNotice };
     } catch (err) {
-      logger.warn('chat: plan update threw', { err: String(err) });
-      const failureNotice = buildPlanApplyFailureNotice(locale, String(err));
+      const requestId = logErrorWithRequestId('chat: plan update threw', err);
+      const failureNotice = buildPlanApplyFailureNotice(locale, 'plan_update_failed');
       await saveAssistantTurn(
         userId,
         agent,
@@ -1076,7 +1078,7 @@ async function finalizeAssistantTurn(
         userMessage,
         groundingIds,
       );
-      return { applied: false, error: String(err), failureNotice };
+      return { applied: false, error: 'plan_update_failed', requestId, failureNotice };
     }
   }
 

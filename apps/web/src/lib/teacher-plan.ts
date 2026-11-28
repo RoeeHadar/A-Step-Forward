@@ -1,6 +1,7 @@
 /**
  * Teacher-driven plan tweaks for a linked student.
  */
+import { logErrorWithRequestId } from '@/lib/api-error';
 import 'server-only';
 import {
   appendLearnerPersonaLine,
@@ -15,7 +16,7 @@ export async function applyPlanFromTeacher(input: {
   studentId: string;
   reason: string;
   plan: Record<string, unknown>;
-}): Promise<{ ok: true } | { ok: false; error: string }> {
+}): Promise<{ ok: true } | { ok: false; error: string; requestId?: string }> {
   try {
     const teacher = await getAppUser(input.teacherId);
     const profile = await getLearnerProfile(input.studentId);
@@ -64,9 +65,7 @@ export async function applyPlanFromTeacher(input: {
 
     return { ok: true };
   } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : 'Plan update failed',
-    };
+    const requestId = logErrorWithRequestId('[teacher-plan] applyPlanFromTeacher threw', err);
+    return { ok: false, error: 'Plan update failed', requestId };
   }
 }

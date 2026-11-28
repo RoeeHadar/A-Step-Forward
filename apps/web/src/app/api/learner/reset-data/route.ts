@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { resetLearnerData } from '@/lib/neon-db';
 
@@ -27,7 +28,6 @@ export async function POST(req: Request) {
     await resetLearnerData(userId, { deleteProfile: full });
     return Response.json({ ok: true, learner_id: userId, full });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'reset_failed';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/learner/reset-data] failed', err, { error: 'reset_failed' });
   }
 }

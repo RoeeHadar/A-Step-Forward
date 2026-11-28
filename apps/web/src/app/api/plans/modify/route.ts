@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
   if (!result.applied) {
     return Response.json(
-      { error: result.error ?? 'Failed to update plan' },
+      { error: result.error ?? 'Failed to update plan', request_id: result.requestId ?? null },
       { status: 500 },
     );
   }

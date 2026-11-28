@@ -3,6 +3,7 @@
  *
  * Auto-grades MCQs and stores the attempt in mock_exam_results.
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { submitMockExam } from '@/lib/mock-exam';
 
@@ -39,7 +40,6 @@ export async function POST(req: Request) {
     }
     return Response.json(result);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/quiz/mock-exam/submit] failed', err);
   }
 }

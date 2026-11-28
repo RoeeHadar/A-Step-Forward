@@ -1,6 +1,7 @@
 /**
  * POST /api/identity — create/update app_users + sync Clerk role.
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { syncClerkRole } from '@/lib/auth';
 import { dbConfigured } from '@/lib/neon-db';
@@ -69,11 +70,10 @@ export async function POST(req: Request) {
       redirect: role === 'educator' ? '/educator' : '/onboarding',
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Save failed';
-    const conflict = /unique|duplicate/i.test(message);
-    return Response.json(
-      { error: conflict ? 'Username already taken' : message },
-      { status: conflict ? 409 : 500 },
-    );
+    const message = err instanceof Error ? err.message : String(err);
+    if (/unique|duplicate/i.test(message)) {
+      return Response.json({ error: 'Username already taken' }, { status: 409 });
+    }
+    return internalErrorResponse('[api/identity] save failed', err, { error: 'Save failed' });
   }
 }

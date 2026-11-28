@@ -112,7 +112,7 @@ export async function POST(req: Request) {
       booking: toPublicBookingView(row),
       statusUrl: `/book/r/${row.public_token}`,
       notified: notify.ok,
-      notifyError: notify.ok ? null : notify.detail || notify.error,
+      notifyError: notify.ok ? null : notify.error,
     });
   } catch (err) {
     logger.error('[api/book] POST failed', { err: String(err) });

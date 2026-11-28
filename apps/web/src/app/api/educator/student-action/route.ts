@@ -77,7 +77,12 @@ export async function POST(req: Request) {
       reason,
       plan: body.plan ?? {},
     });
-    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    if (!result.ok) {
+      return Response.json(
+        { error: result.error, ...(result.requestId ? { request_id: result.requestId } : {}) },
+        { status: 400 },
+      );
+    }
     await writeTeacherAudit({
       teacherId: userId,
       studentId,

@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import 'server-only';
 import {
@@ -69,10 +70,9 @@ export async function POST(req: Request) {
       }
       return Response.json({ ok: true, correct, graded_by: 'client' });
     } catch (err) {
-      return Response.json(
-        { error: 'failed to record', detail: err instanceof Error ? err.message : String(err) },
-        { status: 500 },
-      );
+      return internalErrorResponse('[api/lesson/answer] ephemeral record failed', err, {
+        error: 'failed to record',
+      });
     }
   }
 
@@ -128,9 +128,8 @@ export async function POST(req: Request) {
       graded_by: graded.graded_by,
     });
   } catch (err) {
-    return Response.json(
-      { error: 'failed to record', detail: err instanceof Error ? err.message : String(err) },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/lesson/answer] record failed', err, {
+      error: 'failed to record',
+    });
   }
 }

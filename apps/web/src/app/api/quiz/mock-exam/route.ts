@@ -4,6 +4,7 @@
  * Generates (or returns cached) a timed Bagrut-style mock exam for the
  * authenticated learner. Cached per (user, subject, level) for 24 hours.
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { getOrCreateMockExam } from '@/lib/mock-exam';
 
@@ -79,7 +80,6 @@ export async function POST(req: Request) {
     }
     return Response.json(exam);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/quiz/mock-exam] failed', err);
   }
 }

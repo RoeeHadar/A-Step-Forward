@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   startDiagnosticSession,
@@ -79,15 +80,8 @@ export async function POST() {
 
     return await startFreshDiagnostic(userId);
   } catch (err) {
-    console.error('[diagnostic/start]', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Failed to start diagnostic session',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/diagnostic/start] failed', err, {
+      error: 'Failed to start diagnostic session',
+    });
   }
 }

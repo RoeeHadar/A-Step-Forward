@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   bootstrapOnboardingPlan,
@@ -60,16 +61,9 @@ export async function POST(req: Request) {
       { status: 200 },
     );
   } catch (err) {
-    console.error('[onboarding/submit]', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Failed to save profile and create your learning plan',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/onboarding/submit] failed', err, {
+      error: 'Failed to save profile and create your learning plan',
+    });
   }
 }
 
@@ -85,7 +79,10 @@ export async function GET() {
     const hasPlan = await learnerHasPlan(userId);
     return Response.json({ completed: hasPlan, has_plan: hasPlan });
   } catch (err) {
-    console.error('[onboarding/status]', err);
-    return Response.json({ completed: false, error: String(err) });
+    return internalErrorResponse('[api/onboarding/status] failed', err, {
+      error: 'status_unavailable',
+      status: 200,
+      body: { completed: false },
+    });
   }
 }

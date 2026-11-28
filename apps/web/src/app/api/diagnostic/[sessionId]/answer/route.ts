@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   getDiagnosticSession,
@@ -111,16 +112,9 @@ export async function POST(
       userId,
     );
   } catch (err) {
-    console.error('[diagnostic/answer] record failed', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Could not save your answer. Please try again.',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/diagnostic/answer] record failed', err, {
+      error: 'Could not save your answer. Please try again.',
+    });
   }
 
   const advanced = await advanceDiagnosticSession(userId, priorState, {

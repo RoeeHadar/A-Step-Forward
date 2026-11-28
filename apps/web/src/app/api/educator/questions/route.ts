@@ -13,6 +13,7 @@
  *   points      3pt|4pt|5pt
  *   limit       1..50 (default 10)
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { getAuthContext, requireRole } from '@/lib/auth';
 import { retrieveQuestions, type QuestionDifficulty } from '@/lib/question-store';
 
@@ -58,9 +59,9 @@ export async function GET(req: Request) {
     });
     return Response.json({ items, count: items.length });
   } catch (err) {
-    return Response.json(
-      { error: 'question retrieval failed', detail: err instanceof Error ? err.message : String(err) },
-      { status: 503 },
-    );
+    return internalErrorResponse('[api/educator/questions] retrieval failed', err, {
+      error: 'question retrieval failed',
+      status: 503,
+    });
   }
 }

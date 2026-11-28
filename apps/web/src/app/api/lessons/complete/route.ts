@@ -4,6 +4,7 @@
  * Records baseline mastery when a learner marks a lesson as read/complete.
  * Uses the thin lesson-complete module (no neon-db / kg-data import).
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { markLessonCompleteThin } from '@/lib/lesson-complete';
 
@@ -37,7 +38,6 @@ export async function POST(req: Request) {
       week_completed: result.week_completed,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/lessons/complete] failed', err);
   }
 }

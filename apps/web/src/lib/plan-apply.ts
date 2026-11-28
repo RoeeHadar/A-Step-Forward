@@ -1,6 +1,7 @@
 /**
  * Execute learning-plan mutations (Neon) and build learner-visible summaries.
  */
+import { logErrorWithRequestId } from '@/lib/api-error';
 import type { LearningPlan } from '@asf/schemas/learning_path';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import {
@@ -51,6 +52,8 @@ export interface PlanApplyResult {
   noticeHe?: string;
   noticeEn?: string;
   error?: string;
+  /** AS-155: set when `error` is the generic 'plan_update_failed'; matches the server log line. */
+  requestId?: string;
   clarificationReason?: PlanClarificationReason;
   failureNotice?: string;
 }
@@ -340,10 +343,8 @@ export async function executePlanUpdate(
 
     return result;
   } catch (err) {
-    return {
-      applied: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
+    const requestId = logErrorWithRequestId('[plan-apply] executePlanUpdate threw', err);
+    return { applied: false, error: 'plan_update_failed', requestId };
   }
 }
 
@@ -531,13 +532,12 @@ export async function maybeApplyConfirmedPlanSession(
         : buildPlanApplyFailureNotice(locale, result.error);
     return { ...result, failureNotice };
   } catch (err) {
+    const requestId = logErrorWithRequestId('[plan-apply] chat plan apply threw', err);
     return {
       applied: false,
-      error: err instanceof Error ? err.message : String(err),
-      failureNotice: buildPlanApplyFailureNotice(
-        locale,
-        err instanceof Error ? err.message : String(err),
-      ),
+      error: 'plan_update_failed',
+      requestId,
+      failureNotice: buildPlanApplyFailureNotice(locale, 'plan_update_failed'),
     };
   }
 }
@@ -592,13 +592,12 @@ export async function applyPlanFromUserMessage(
     }
     return result;
   } catch (err) {
+    const requestId = logErrorWithRequestId('[plan-apply] chat plan apply threw', err);
     return {
       applied: false,
-      error: err instanceof Error ? err.message : String(err),
-      failureNotice: buildPlanApplyFailureNotice(
-        locale,
-        err instanceof Error ? err.message : String(err),
-      ),
+      error: 'plan_update_failed',
+      requestId,
+      failureNotice: buildPlanApplyFailureNotice(locale, 'plan_update_failed'),
     };
   }
 }

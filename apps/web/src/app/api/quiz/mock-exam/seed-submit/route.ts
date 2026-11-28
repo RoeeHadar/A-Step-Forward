@@ -4,6 +4,7 @@
  * Archives a finished seed (catalog) mock exam into test_attempts + Memory.
  * Neon-direct; does not require a prior LLM-generated exam row.
  */
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { dbConfigured } from '@/lib/neon-db';
 import { submitSeedMockExam } from '@/lib/seed-mock-exam-submit';
@@ -44,7 +45,6 @@ export async function POST(req: Request) {
     }
     return Response.json(result);
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/quiz/mock-exam/seed-submit] failed', err);
   }
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Query
@@ -63,5 +64,11 @@ async def trigger_dream(
             items_merged=report.items_merged,
         )
     except Exception as exc:
-        logger.exception("dream endpoint failed for learner=%s", learner_id)
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
+        # AS-155: log the detail server-side with a request id; never return exception text.
+        request_id = str(uuid.uuid4())
+        logger.exception(
+            "dream endpoint failed for learner=%s request_id=%s", learner_id, request_id
+        )
+        raise HTTPException(
+            status_code=500, detail={"error": "internal_error", "request_id": request_id}
+        ) from exc

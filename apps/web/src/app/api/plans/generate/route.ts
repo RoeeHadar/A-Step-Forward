@@ -1,3 +1,4 @@
+import { internalErrorResponse } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { ensureLearningPlan, hasActiveLearningPlan, dbConfigured } from '@/lib/neon-db';
 import { ROLLING_VISIBLE_WEEKS } from '@/lib/plan-worklist';
@@ -26,15 +27,8 @@ export async function POST(req: Request) {
     });
     return Response.json({ ok: true, plan_id: plan.id }, { status: 200 });
   } catch (err) {
-    console.error('[plans/generate]', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Plan generation failed',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/plans/generate] failed', err, {
+      error: 'Plan generation failed',
+    });
   }
 }
