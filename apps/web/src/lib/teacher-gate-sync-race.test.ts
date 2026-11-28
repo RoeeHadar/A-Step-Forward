@@ -225,7 +225,7 @@ class FakeTx {
       );
       const keepId = v(/AND o\.id <> \$\d+::uuid AND o\.id <> \$(\d+)::uuid/);
       const promoteId = v(
-        /promoted AS \( UPDATE plan_weeks SET status = 'active'(?:, quiz_due_at = COALESCE\(quiz_due_at, \$\d+::timestamptz\))? WHERE id = \$(\d+)::uuid/,
+        /promoted AS \( UPDATE plan_weeks SET status = 'active'(?:, quiz_due_at = (?:COALESCE\(quiz_due_at, \$\d+::timestamptz\)|CASE WHEN quiz_due_at IS NULL OR quiz_due_at <=? \$\d+::timestamptz THEN \$\d+::timestamptz ELSE quiz_due_at END))? WHERE id = \$(\d+)::uuid/,
       );
       const hasOtherGuard = /AND NOT EXISTS \( SELECT 1 FROM plan_weeks o WHERE/.test(q);
       const promoteGated = /AND status = 'upcoming' AND EXISTS \(SELECT 1 FROM closed\)/.test(q);
@@ -574,6 +574,7 @@ async function advanceWrite(weeks: Week[], opts: { append: boolean; delayTicks?:
       closeWeekStatus: active.status,
       promoteWeekId: upcoming?.id ?? null,
       promoteDueIso: '2026-11-18T00:00:00Z',
+      promoteNowIso: '2026-11-11T00:00:00Z',
       append: opts.append
         ? { id: `w${next}`, weekNumber: next, concepts: ['cx'], quizDueIso: '2026-11-18T00:00:00Z' }
         : null,

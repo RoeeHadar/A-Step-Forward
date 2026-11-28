@@ -4,7 +4,7 @@
  * the AS-135 close guard must be the week the pass just closed, not weeks[0].
  * Drives the real function against an in-memory plan_weeks fake (no DB, no network).
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
   process.env.DATABASE_URL = 'postgres://placeholder@localhost/none';
@@ -67,12 +67,27 @@ const h = vi.hoisted(() => {
     }
     if (/WITH closed AS/.test(text)) {
       const [closeId, closeStatus, , , keepId] = vals as string[];
-      // AS-138: promote may fill a NULL due date (COALESCE param precedes the promote id)
-      const parts = text.split('?');
-      const dueIdx = parts.findIndex((p) => /quiz_due_at = (COALESCE\(quiz_due_at, )?$/.test(p));
-      const dueCoalesce = dueIdx >= 0 && /COALESCE\(quiz_due_at, $/.test(parts[dueIdx]!);
-      const promoteDue = dueIdx >= 0 ? (vals[dueIdx] as string | null) : undefined;
-      const promoteId = vals[dueIdx >= 0 ? dueIdx + 1 : 5] as string;
+      // AS-138/139: the promote's due-date rule is read from the SQL text (params by position)
+      const parts = text.split('?').map((p) => p.replace(/\s+/g, ' '));
+      const i = parts.findIndex((p) =>
+        /quiz_due_at = (COALESCE\(quiz_due_at, |CASE WHEN (quiz_due_at IS NULL )?(OR )?(quiz_due_at (<=|<) )?(THEN )?)$/.test(
+          p,
+        ),
+      );
+      const head = i >= 0 ? parts[i]! : '';
+      const op = /quiz_due_at (<=|<) $/.exec(head)?.[1];
+      const promoteNow = op ? (vals[i] as string) : undefined;
+      const dueAt = op ? i + 1 : i;
+      const promoteDue = i >= 0 ? (vals[dueAt] as string | null) : undefined;
+      const promoteId = vals[i >= 0 ? dueAt + 1 : 5] as string;
+      const refresh = (cur: string | null) => {
+        if (/COALESCE\(quiz_due_at, $/.test(head)) return cur == null;
+        if (cur == null) return /IS NULL/.test(head); // SQL: NULL <= now is NULL -> ELSE
+        if (!op) return false;
+        const d = Date.parse(cur);
+        const n = Date.parse(String(promoteNow));
+        return op === '<=' ? d <= n : d < n;
+      };
       const target = state.weeks.find((w) => w.id === closeId);
       const otherActive = state.weeks.some(
         (o) => o.status === 'active' && o.id !== closeId && o.id !== keepId,
@@ -82,9 +97,7 @@ const h = vi.hoisted(() => {
       const p = state.weeks.find((w) => w.id === promoteId);
       if (p && p.status === 'upcoming') {
         p.status = 'active';
-        if (promoteDue !== undefined) {
-          p.quiz_due_at = dueCoalesce ? (p.quiz_due_at ?? promoteDue) : promoteDue;
-        }
+        if (promoteDue !== undefined && refresh(p.quiz_due_at)) p.quiz_due_at = promoteDue;
       }
       return [{ id: closeId }];
     }
@@ -278,5 +291,41 @@ describe('AS-138 promotion (real advanceRollingPlanWindow)', () => {
     await advanceRollingPlanWindow('learner-1');
     expect(status()[2]).toBe('active');
     expect(h.state.weeks[1]!.quiz_due_at).toBe(before);
+  });
+});
+
+describe('AS-139 promotion refreshes a NULL or past due date (one clock, exactly 168h)', () => {
+  const T = Date.parse('2026-11-11T00:00:00.000Z');
+  const FRESH = new Date(T + 168 * 60 * 60 * 1000).toISOString();
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const promote = async (due: string | null) => {
+    h.state.weeks = [week(1, 'completed', 1), week(2, 'upcoming', 0)];
+    h.state.weeks[1]!.quiz_due_at = due;
+    const r = await advanceRollingPlanWindow('learner-1');
+    expect(r.advanced).toBe(true);
+    expect(status()[2]).toBe('active');
+    return h.state.weeks[1]!.quiz_due_at;
+  };
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: T });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('past due date (3 days ago) -> now + 168h', async () => {
+    expect(await promote(iso(T - 3 * DAY))).toBe(FRESH);
+  });
+  it('NULL due date -> now + 168h', async () => {
+    expect(await promote(null)).toBe(FRESH);
+  });
+  it('future due date (+2 days) -> kept', async () => {
+    expect(await promote(iso(T + 2 * DAY))).toBe(iso(T + 2 * DAY));
+  });
+  it('boundary: due date == now counts as due (refreshed)', async () => {
+    expect(await promote(iso(T))).toBe(FRESH);
+  });
+  it('1 ms in the future -> kept', async () => {
+    expect(await promote(iso(T + 1))).toBe(iso(T + 1));
   });
 });

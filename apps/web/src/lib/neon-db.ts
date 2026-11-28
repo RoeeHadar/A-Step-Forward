@@ -2052,6 +2052,7 @@ export async function advanceRollingPlanWindow(
           closeWeekStatus: active.status,
           promoteWeekId: null,
           promoteDueIso: null,
+          promoteNowIso: null,
           append: null,
         }),
       )) as [unknown, Array<{ id: string }>];
@@ -2070,7 +2071,9 @@ export async function advanceRollingPlanWindow(
   }
 
   const weekId = randomUUID();
-  const quizDueIso = rollingWeekQuizDueIso();
+  // AS-139: one clock value (`now`, read at the top) for the new due date and the
+  // promoted week's "already due" check.
+  const quizDueIso = rollingWeekQuizDueIso(new Date(now));
 
   let nextTokens: string[] = [];
   if (appendWeek) {
@@ -2094,6 +2097,7 @@ export async function advanceRollingPlanWindow(
     closeWeekStatus: active.status,
     promoteWeekId: upcoming?.id ?? null,
     promoteDueIso: quizDueIso,
+    promoteNowIso: new Date(now).toISOString(),
     append: appendWeek
       ? { id: weekId, weekNumber: nextWeekNumber, concepts: nextTokens, quizDueIso }
       : null,

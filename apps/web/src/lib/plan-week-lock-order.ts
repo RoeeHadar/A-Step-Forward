@@ -55,15 +55,17 @@ export function deleteLearnerPlanWeeksInWeekOrder(
   `;
 }
 
+/** One rolling plan week: exactly 7 x 24h in UTC milliseconds (DST cannot make it 167h/169h). */
+export const ROLLING_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
 /**
- * Due date of a rolling plan week that starts now: 7 days out. advanceRollingPlanWindow
- * gives it to every appended week and to a promoted week that has none (a queued teacher
- * reopen, AS-138); the teacher reopen gives it to the week it reactivates.
+ * Due date of a rolling plan week that starts at `from` (default now): `from` + 168h.
+ * advanceRollingPlanWindow gives it to every appended week and to a promoted week whose
+ * due date is NULL or not in the future (AS-138/139); the teacher reopen gives it to the
+ * week it reactivates.
  */
 export function rollingWeekQuizDueIso(from: Date = new Date()): string {
-  const due = new Date(from);
-  due.setDate(due.getDate() + 7);
-  return due.toISOString();
+  return new Date(from.getTime() + ROLLING_WEEK_MS).toISOString();
 }
 
 export type AdvanceWindowWrite = {
@@ -74,8 +76,13 @@ export type AdvanceWindowWrite = {
   closeWeekStatus: string;
   /** The next 'upcoming' week to promote, if any. */
   promoteWeekId: string | null;
-  /** Due date for the promoted week if it has none (queued reopen); its own date is kept otherwise. */
+  /**
+   * AS-139: the promoted week gets promoteDueIso if its due date is NULL (queued reopen)
+   * or <= promoteNowIso (already due); a future due date is kept. Both come from one clock
+   * value in the caller (promoteDueIso = rollingWeekQuizDueIso(now)).
+   */
   promoteDueIso: string | null;
+  promoteNowIso: string | null;
   /** The new 'upcoming' week to append, if any. */
   append: { id: string; weekNumber: number; concepts: string[]; quizDueIso: string } | null;
 };
@@ -126,7 +133,11 @@ export function advanceWindowWriteQueries(
       ), promoted AS (
         UPDATE plan_weeks
         SET status = 'active',
-            quiz_due_at = COALESCE(quiz_due_at, ${w.promoteDueIso}::timestamptz)
+            quiz_due_at = CASE
+              WHEN quiz_due_at IS NULL OR quiz_due_at <= ${w.promoteNowIso}::timestamptz
+                THEN ${w.promoteDueIso}::timestamptz
+              ELSE quiz_due_at
+            END
         WHERE id = ${w.promoteWeekId}::uuid
           AND status = 'upcoming'
           AND EXISTS (SELECT 1 FROM closed)

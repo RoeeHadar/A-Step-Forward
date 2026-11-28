@@ -7,8 +7,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { NeonQueryFunction } from '@neondatabase/serverless';
-import { describe, expect, it } from 'vitest';
-import { deleteLearnerPlanWeeksInWeekOrder, horizonRepairWeekWrites } from './plan-week-lock-order';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  deleteLearnerPlanWeeksInWeekOrder,
+  horizonRepairWeekWrites,
+  rollingWeekQuizDueIso,
+} from './plan-week-lock-order';
 
 const wk = (n: number) => ({ id: `w${n}`, week_number: n });
 
@@ -77,5 +81,34 @@ describe('deleteLearnerPlanWeeksInWeekOrder (AS-134 bulk delete lock order)', ()
         f,
       ).toHaveLength(uses);
     }
+  });
+});
+
+describe('AS-139 rollingWeekQuizDueIso is exactly 168h, across DST', () => {
+  const H168 = 168 * 60 * 60 * 1000;
+  const tz0 = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = tz0;
+  });
+  // DST ends 2026-10-25 (Asia/Jerusalem) and 2026-11-01 (America/New_York)
+  for (const [tz, fromIso] of [
+    ['Asia/Jerusalem', '2026-10-22T09:00:00.000Z'],
+    ['America/New_York', '2026-10-29T12:00:00.000Z'],
+  ] as const) {
+    it(`${tz}: a week spanning the DST change is 168h, not 169h`, () => {
+      process.env.TZ = tz;
+      const from = new Date(fromIso);
+      // sanity: local calendar math really is 169h in this zone (the TZ switch took effect)
+      const local = new Date(from);
+      local.setDate(local.getDate() + 7);
+      expect(local.getTime() - from.getTime()).toBe(H168 + 60 * 60 * 1000);
+      expect(Date.parse(rollingWeekQuizDueIso(from)) - from.getTime()).toBe(H168);
+    });
+  }
+  it('defaults to the current clock', () => {
+    const before = Date.now();
+    const due = Date.parse(rollingWeekQuizDueIso());
+    expect(due - before).toBeGreaterThanOrEqual(H168);
+    expect(due - Date.now()).toBeLessThanOrEqual(H168);
   });
 });
