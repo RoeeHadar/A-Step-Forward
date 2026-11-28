@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import { cn } from '@asf/ui';
+import { useDialogFocus } from '@asf/ui/dialog-focus';
 import { Button } from '@asf/ui/button';
 import { useI18n } from '@/providers/i18n-provider';
 import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
@@ -26,6 +27,7 @@ export function NotificationsBell() {
   const pathname = usePathname();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notif[]>([]);
@@ -33,6 +35,8 @@ export function NotificationsBell() {
   const [loading, setLoading] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // AS-188: the panel takes focus on open; on close (Escape or toggle) focus returns to the bell.
+  useDialogFocus(panelRef, open, { modal: false, onClose: () => setOpen(false) });
 
   const archiveHref = pathname.startsWith('/educator')
     ? '/educator/notifications'
@@ -233,6 +237,7 @@ export function NotificationsBell() {
 
       {open ? (
         <div
+          ref={panelRef}
           id={panelId}
           role="dialog"
           aria-label={isHe ? 'התראות' : 'Notifications'}
