@@ -1,9 +1,10 @@
 import { auth } from '@clerk/nextjs/server';
 import { submitWeeklyQuizForUser } from '@/lib/weekly-quiz';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 
-export async function POST(
+async function handlePOST(
   req: Request,
   { params }: { params: Promise<{ week_id: string }> },
 ) {
@@ -36,3 +37,4 @@ export async function POST(
 
   return Response.json(result);
 }
+export const POST = withRouteErrorGuard('[api/quiz/[week_id]/submit] POST failed', handlePOST);

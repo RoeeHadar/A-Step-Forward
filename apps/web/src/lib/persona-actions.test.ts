@@ -82,6 +82,12 @@ describe('AS-157 persona rebuild error display', () => {
       en.rebuildFailed,
     ],
     ['503 llm_misconfigured', 'he', j(503, { error: 'llm_misconfigured' }), he.rebuildUnavailable],
+    [
+      '503 service_unavailable (AS-158)',
+      'he',
+      j(503, { error: 'service_unavailable' }),
+      he.serviceUnavailable,
+    ],
     ['504 platform timeout page', 'he', { status: 504, body: VERCEL_504 } as Reply, FB],
     ['500 HTML error page', 'en', { status: 500, body: HTML_500 } as Reply, FB],
     ['network error', 'he', new TypeError('Failed to fetch'), FB],

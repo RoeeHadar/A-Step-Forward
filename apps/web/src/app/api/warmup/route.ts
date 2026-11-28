@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { API_BASE_URL } from '@/lib/api';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 
-export async function GET() {
+async function handleGET() {
   try {
     await fetch(`${API_BASE_URL}/v1/warmup`, {
       signal: AbortSignal.timeout(5000),
@@ -13,3 +14,4 @@ export async function GET() {
   }
   return NextResponse.json({ status: 'ok' });
 }
+export const GET = withRouteErrorGuard('[api/warmup] GET failed', handleGET);

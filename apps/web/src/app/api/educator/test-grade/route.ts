@@ -7,11 +7,12 @@ import {
 } from '@/lib/social-db';
 import { getTestAttempt, teacherUpdateTestAttempt } from '@/lib/test-attempts';
 import { syncGateAfterTeacherOverride } from '@/lib/teacher-gate-sync';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -149,3 +150,4 @@ export async function POST(req: Request) {
 
   return Response.json({ ok: true, gate: gateSync });
 }
+export const POST = withRouteErrorGuard('[api/educator/test-grade] POST failed', handlePOST);

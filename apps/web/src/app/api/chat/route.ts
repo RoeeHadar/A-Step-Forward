@@ -221,6 +221,7 @@ import { toolCallingAvailable } from '@/lib/llm-provider';
 import { getToolsForAgent } from '@/lib/agent-tools';
 import { runReactLoop } from '@/lib/react-loop';
 import { dropExpiredFacts, factDisplayText } from '@/lib/typed-facts';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -479,7 +480,7 @@ const kgByName: Record<string, KgConcept> = Object.fromEntries(
   ((kg as { concepts: KgConcept[] }).concepts).map((c) => [c.id, c]),
 );
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   // AS-48: request start, before any chat turn is recorded — last-activity uses strictly-before.
   const requestStartedAt = new Date();
   let userId: string | null = null;
@@ -910,6 +911,7 @@ export async function POST(req: Request) {
     },
   });
 }
+export const POST = withRouteErrorGuard('[api/chat] POST failed', handlePOST);
 
 async function finalizeAssistantTurn(
   userId: string,

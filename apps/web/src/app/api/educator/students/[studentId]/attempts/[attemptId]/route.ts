@@ -2,12 +2,13 @@ import { auth } from '@clerk/nextjs/server';
 import { dbConfigured } from '@/lib/neon-db';
 import { assertTeacherOfStudent } from '@/lib/social-db';
 import { getTestAttempt } from '@/lib/test-attempts';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Teacher reads a student's attempt with full keys + agent feedback (pre/post release). */
-export async function GET(
+async function handleGET(
   req: Request,
   { params }: { params: Promise<{ studentId: string; attemptId: string }> },
 ) {
@@ -23,3 +24,7 @@ export async function GET(
   if (!attempt) return Response.json({ error: 'not_found' }, { status: 404 });
   return Response.json({ attempt });
 }
+export const GET = withRouteErrorGuard(
+  '[api/educator/students/[studentId]/attempts/[attemptId]] GET failed',
+  handleGET,
+);

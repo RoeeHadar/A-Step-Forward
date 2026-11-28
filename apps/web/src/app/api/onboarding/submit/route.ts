@@ -1,4 +1,8 @@
-import { internalErrorResponse } from '@/lib/api-error';
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   bootstrapOnboardingPlan,
@@ -11,15 +15,15 @@ export const dynamic = 'force-dynamic';
 /** Keep short — bootstrap is a handful of SQL round-trips, not the neon-db monolith. */
 export const maxDuration = 30;
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) {
     return new Response('Unauthorized', { status: 401 });
   }
   if (!(process.env.DATABASE_URL ?? process.env.POSTGRES_URL)) {
-    return Response.json(
-      { error: 'Database not configured. Set DATABASE_URL in Vercel.' },
-      { status: 503 },
+    return serviceUnavailableResponse(
+      '[api/onboarding/submit] POST',
+      'DATABASE_URL not configured',
     );
   }
 
@@ -66,8 +70,9 @@ export async function POST(req: Request) {
     });
   }
 }
+export const POST = withRouteErrorGuard('[api/onboarding/submit] POST failed', handlePOST);
 
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) {
     return new Response('Unauthorized', { status: 401 });
@@ -86,3 +91,4 @@ export async function GET() {
     });
   }
 }
+export const GET = withRouteErrorGuard('[api/onboarding/submit] GET failed', handleGET);

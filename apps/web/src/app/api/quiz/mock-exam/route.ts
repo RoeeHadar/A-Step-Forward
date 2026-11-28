@@ -4,7 +4,7 @@
  * Generates (or returns cached) a timed Bagrut-style mock exam for the
  * authenticated learner. Cached per (user, subject, level) for 24 hours.
  */
-import { internalErrorResponse } from '@/lib/api-error';
+import { internalErrorResponse, withRouteErrorGuard } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { getOrCreateMockExam } from '@/lib/mock-exam';
 
@@ -28,7 +28,7 @@ const LEVELS_BY_SUBJECT: Record<string, string[]> = {
   makhina: ['calculus', 'stats', 'linear_algebra'],
 };
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -83,3 +83,4 @@ export async function POST(req: Request) {
     return internalErrorResponse('[api/quiz/mock-exam] failed', err);
   }
 }
+export const POST = withRouteErrorGuard('[api/quiz/mock-exam] POST failed', handlePOST);

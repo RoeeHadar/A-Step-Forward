@@ -15,11 +15,12 @@
  */
 import { auth } from '@clerk/nextjs/server';
 import { markAtomPracticed } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -58,3 +59,4 @@ export async function POST(req: Request) {
     next_review_days: intervalDays,
   });
 }
+export const POST = withRouteErrorGuard('[api/coach/mark-practiced] POST failed', handlePOST);

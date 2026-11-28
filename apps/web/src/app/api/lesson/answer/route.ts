@@ -1,4 +1,8 @@
-import { internalErrorResponse } from '@/lib/api-error';
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import 'server-only';
 import {
@@ -32,11 +36,11 @@ interface Body {
   ephemeral?: boolean;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/lesson/answer] POST', 'DATABASE_URL not configured');
   }
 
   let body: Body;
@@ -133,3 +137,4 @@ export async function POST(req: Request) {
     });
   }
 }
+export const POST = withRouteErrorGuard('[api/lesson/answer] POST failed', handlePOST);

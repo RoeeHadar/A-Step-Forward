@@ -38,6 +38,8 @@ export const API_ERROR_KEYS: Readonly<Record<string, ApiErrorKey>> = {
   notes_below_threshold: 'rebuildTooFewNotes',
   llm_unavailable_or_parse_failed: 'rebuildUnavailable',
   no_llm: 'rebuildUnavailable',
+  // AS-158: generic 503 for missing server configuration (lib/api-error.ts serviceUnavailableResponse)
+  service_unavailable: 'serviceUnavailable',
 };
 
 export function localizeApiError(locale: Locale, error: unknown): string | undefined {

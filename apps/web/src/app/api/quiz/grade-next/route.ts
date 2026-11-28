@@ -10,6 +10,7 @@ import { auth } from '@clerk/nextjs/server';
 import { continueWeeklyQuizGrading } from '@/lib/weekly-quiz';
 import { getAttemptGradingView } from '@/lib/assessment-grading';
 import { buildRevealMap, getCustomQuizForLearner } from '@/lib/custom-quiz';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ async function withCustomReveal(
   return { ...result, reveal: buildRevealMap(loaded.questions) };
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
 
@@ -51,8 +52,9 @@ export async function POST(req: Request) {
   }
   return Response.json(await withCustomReveal(userId, result as unknown as Record<string, unknown>));
 }
+export const POST = withRouteErrorGuard('[api/quiz/grade-next] POST failed', handlePOST);
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
 
@@ -83,3 +85,4 @@ export async function GET(req: Request) {
     graded_open: view.graded_open,
   });
 }
+export const GET = withRouteErrorGuard('[api/quiz/grade-next] GET failed', handleGET);

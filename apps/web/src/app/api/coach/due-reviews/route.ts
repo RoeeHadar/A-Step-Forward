@@ -1,11 +1,12 @@
 import { auth } from '@clerk/nextjs/server';
 import { getCurrentPlan, getDueReviews, getLearnerProfile } from '@/lib/neon-db';
 import { filterDueReviewsForProfile } from '@/lib/coach-session-context';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -23,3 +24,4 @@ export async function GET() {
   });
   return Response.json({ items, count: items.length });
 }
+export const GET = withRouteErrorGuard('[api/coach/due-reviews] GET failed', handleGET);

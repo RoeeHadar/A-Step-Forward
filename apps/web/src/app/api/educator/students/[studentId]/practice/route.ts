@@ -4,11 +4,12 @@
 import { auth } from '@clerk/nextjs/server';
 import { assertTeacherOfStudent } from '@/lib/social-db';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function handleGET(
   _req: Request,
   ctx: { params: Promise<{ studentId: string }> },
 ) {
@@ -33,3 +34,7 @@ export async function GET(
     })),
   });
 }
+export const GET = withRouteErrorGuard(
+  '[api/educator/students/[studentId]/practice] GET failed',
+  handleGET,
+);

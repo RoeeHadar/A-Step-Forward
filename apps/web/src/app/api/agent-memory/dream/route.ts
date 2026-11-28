@@ -9,11 +9,12 @@ import 'server-only';
 import { agentNameSchema, type AgentName } from '@asf/schemas/agents';
 import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import { dbConfigured } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'db_unavailable' }, { status: 503 });
@@ -31,3 +32,4 @@ export async function POST(req: Request) {
   const result = await dreamLearnerMemory(userId, { agents, scope: agents ? 'all' : 'live' });
   return Response.json(result);
 }
+export const POST = withRouteErrorGuard('[api/agent-memory/dream] POST failed', handlePOST);

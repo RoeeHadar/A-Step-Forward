@@ -8,11 +8,12 @@ import {
 import { deriveSubjectFromProfile } from '@/lib/learner-enrollment';
 import { isBagrutTrack, daysUntilIso, resolveGoalDeadlineIso } from '@/lib/goal-track';
 import { computeReadiness } from '@/lib/readiness';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -69,3 +70,4 @@ export async function GET(req: Request) {
     metric: 'estimated_grade',
   });
 }
+export const GET = withRouteErrorGuard('[api/progress/estimated-grade] GET failed', handleGET);

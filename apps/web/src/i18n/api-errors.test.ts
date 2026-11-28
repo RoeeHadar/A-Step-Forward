@@ -39,6 +39,7 @@ const UI_REACHING = [
   'consolidation_in_progress', // persona rebuild skip
   'notes_below_threshold', // persona rebuild skip
   'llm_unavailable_or_parse_failed', // persona rebuild skip
+  'service_unavailable', // AS-158: generic 503 for missing server configuration
 ];
 
 describe('AS-156 localizeApiError', () => {

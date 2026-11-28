@@ -1,4 +1,8 @@
-import { internalErrorResponse } from '@/lib/api-error';
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   startDiagnosticSession,
@@ -50,7 +54,7 @@ async function startFreshDiagnostic(userId: string) {
   });
 }
 
-export async function POST() {
+async function handlePOST() {
   const { userId } = await auth();
   if (!userId) {
     return Response.json(
@@ -59,7 +63,7 @@ export async function POST() {
     );
   }
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/diagnostic/start] POST', 'DATABASE_URL not configured');
   }
 
   try {
@@ -85,3 +89,4 @@ export async function POST() {
     });
   }
 }
+export const POST = withRouteErrorGuard('[api/diagnostic/start] POST failed', handlePOST);

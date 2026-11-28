@@ -7,11 +7,12 @@ import { dbConfigured, getCurrentPlan, getLearnerProfile } from '@/lib/neon-db';
 import { getAppUser, searchLearnersForInvite, sendTeacherInvite } from '@/lib/social-db';
 import { checkSocialRateLimit } from '@/lib/social-rate-limit';
 import { currentActiveWeek } from '@/lib/learning-path-types';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   const me = await getAppUser(userId);
@@ -57,8 +58,9 @@ export async function GET(req: Request) {
 
   return Response.json({ results });
 }
+export const GET = withRouteErrorGuard('[api/social/teacher-invite] GET failed', handleGET);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -80,3 +82,4 @@ export async function POST(req: Request) {
   if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
   return Response.json(result);
 }
+export const POST = withRouteErrorGuard('[api/social/teacher-invite] POST failed', handlePOST);

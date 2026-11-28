@@ -1,7 +1,11 @@
 /**
  * POST /api/identity — create/update app_users + sync Clerk role.
  */
-import { internalErrorResponse } from '@/lib/api-error';
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { syncClerkRole } from '@/lib/auth';
 import { dbConfigured } from '@/lib/neon-db';
@@ -17,11 +21,11 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/identity] POST', 'DATABASE_URL not configured');
   }
 
   let body: {
@@ -77,3 +81,4 @@ export async function POST(req: Request) {
     return internalErrorResponse('[api/identity] save failed', err, { error: 'Save failed' });
   }
 }
+export const POST = withRouteErrorGuard('[api/identity] POST failed', handlePOST);

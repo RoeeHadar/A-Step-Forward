@@ -7,13 +7,14 @@
  */
 import { auth } from '@clerk/nextjs/server';
 import { supersedeAgentNote, dbConfigured } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export async function DELETE(
+async function handleDELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -25,8 +26,12 @@ export async function DELETE(
   await supersedeAgentNote(id, null);
   return Response.json({ ok: true });
 }
+export const DELETE = withRouteErrorGuard(
+  '[api/agent-memory/notes/[id]] DELETE failed',
+  handleDELETE,
+);
 
-export async function PATCH(
+async function handlePATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -42,3 +47,4 @@ export async function PATCH(
   await supersedeAgentNote(id, body.by);
   return Response.json({ ok: true });
 }
+export const PATCH = withRouteErrorGuard('[api/agent-memory/notes/[id]] PATCH failed', handlePATCH);

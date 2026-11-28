@@ -14,6 +14,7 @@ import {
 } from '@/lib/practice-session';
 import { getLearnerProfile } from '@/lib/neon-db';
 import { neon, neonConfig } from '@neondatabase/serverless';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 neonConfig.fetchConnectionCache = true;
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
@@ -38,7 +39,7 @@ async function rememberPracticeTopics(learnerId: string, topicIds: string[]) {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -147,3 +148,4 @@ export async function POST(req: Request) {
 
   return Response.json(toPracticeSessionPublic(updated));
 }
+export const POST = withRouteErrorGuard('[api/practice/start] POST failed', handlePOST);

@@ -4,7 +4,11 @@
  * Archives a finished seed (catalog) mock exam into test_attempts + Memory.
  * Neon-direct; does not require a prior LLM-generated exam row.
  */
-import { internalErrorResponse } from '@/lib/api-error';
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { dbConfigured } from '@/lib/neon-db';
 import { submitSeedMockExam } from '@/lib/seed-mock-exam-submit';
@@ -12,11 +16,14 @@ import { submitSeedMockExam } from '@/lib/seed-mock-exam-submit';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse(
+      '[api/quiz/mock-exam/seed-submit] POST',
+      'DATABASE_URL not configured',
+    );
   }
 
   let body: {
@@ -48,3 +55,4 @@ export async function POST(req: Request) {
     return internalErrorResponse('[api/quiz/mock-exam/seed-submit] failed', err);
   }
 }
+export const POST = withRouteErrorGuard('[api/quiz/mock-exam/seed-submit] POST failed', handlePOST);

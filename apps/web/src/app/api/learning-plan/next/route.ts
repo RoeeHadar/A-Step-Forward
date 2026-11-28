@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server';
 import 'server-only';
 import { dbConfigured } from '@/lib/neon-db';
 import { buildLearningPlan } from '@/lib/learning-plan';
+import { withRouteErrorGuard, serviceUnavailableResponse } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,11 +15,14 @@ export const dynamic = 'force-dynamic';
  * mastery in `skill_practice`. Consumed by the Curriculum Designer agent,
  * the Coach drill loop, and (eventually) a learner dashboard card.
  */
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse(
+      '[api/learning-plan/next] GET',
+      'DATABASE_URL not configured',
+    );
   }
 
   const url = new URL(req.url);
@@ -42,3 +46,4 @@ export async function GET(req: Request) {
   }
   return Response.json(plan);
 }
+export const GET = withRouteErrorGuard('[api/learning-plan/next] GET failed', handleGET);

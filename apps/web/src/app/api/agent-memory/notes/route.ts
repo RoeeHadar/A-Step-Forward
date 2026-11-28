@@ -26,6 +26,7 @@ import {
 import { dreamLearnerMemory, MAX_LIVE_NOTES_PER_AGENT } from '@/lib/agent-memory-dream';
 import { logger } from '@/lib/logger';
 import { factDisplayText } from '@/lib/typed-facts';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -40,7 +41,7 @@ const KNOWN_NOTE_KINDS = new Set([
   'plan',
 ]);
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ notes: [] });
@@ -55,8 +56,9 @@ export async function GET(req: Request) {
   // AS-55 (C3c): the typed-fact envelope is storage-only; never return it to the client.
   return Response.json({ notes: notes.map((n) => ({ ...n, content: factDisplayText(n.content) })) });
 }
+export const GET = withRouteErrorGuard('[api/agent-memory/notes] GET failed', handleGET);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'db_unavailable' }, { status: 503 });
@@ -101,3 +103,4 @@ export async function POST(req: Request) {
 
   return Response.json({ id });
 }
+export const POST = withRouteErrorGuard('[api/agent-memory/notes] POST failed', handlePOST);

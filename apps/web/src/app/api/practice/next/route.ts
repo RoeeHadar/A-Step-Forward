@@ -9,11 +9,12 @@ import {
   toPracticeSessionPublic,
   updatePracticeSession,
 } from '@/lib/practice-session';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -117,3 +118,4 @@ export async function POST(req: Request) {
     ended: false,
   });
 }
+export const POST = withRouteErrorGuard('[api/practice/next] POST failed', handlePOST);

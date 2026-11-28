@@ -22,6 +22,7 @@ import {
   sendBookingTestEmail,
   usesResendTestFrom,
 } from '@/lib/booking-email';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ async function requireAdmin() {
   return { auth };
 }
 
-export async function GET() {
+async function handleGET() {
   const gate = await requireAdmin();
   if ('error' in gate && gate.error) return gate.error;
 
@@ -85,8 +86,9 @@ export async function GET() {
     connectUrl: '/api/book/gcal/oauth/start',
   });
 }
+export const GET = withRouteErrorGuard('[api/admin/bookings/settings] GET failed', handleGET);
 
-export async function PUT(req: Request) {
+async function handlePUT(req: Request) {
   const gate = await requireAdmin();
   if ('error' in gate && gate.error) return gate.error;
 
@@ -153,3 +155,4 @@ export async function PUT(req: Request) {
   }
   return Response.json({ ok: true });
 }
+export const PUT = withRouteErrorGuard('[api/admin/bookings/settings] PUT failed', handlePUT);

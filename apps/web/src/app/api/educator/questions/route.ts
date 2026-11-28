@@ -13,7 +13,7 @@
  *   points      3pt|4pt|5pt
  *   limit       1..50 (default 10)
  */
-import { internalErrorResponse } from '@/lib/api-error';
+import { internalErrorResponse, withRouteErrorGuard } from '@/lib/api-error';
 import { getAuthContext, requireRole } from '@/lib/auth';
 import { retrieveQuestions, type QuestionDifficulty } from '@/lib/question-store';
 
@@ -25,7 +25,7 @@ function parseDifficulty(value: string | null): QuestionDifficulty | undefined {
   return undefined;
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const ctx = await getAuthContext();
   if (!ctx) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   try {
@@ -65,3 +65,4 @@ export async function GET(req: Request) {
     });
   }
 }
+export const GET = withRouteErrorGuard('[api/educator/questions] GET failed', handleGET);

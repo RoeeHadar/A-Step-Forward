@@ -6,11 +6,12 @@ import { LESSON_MAX_AHEAD_MS } from '@/lib/lesson-booking';
 import { busyInRange } from '@/lib/lesson-booking-busy';
 import { getBusyIntervals } from '@/lib/google-calendar';
 import { checkSocialRateLimit } from '@/lib/social-rate-limit';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const fwd = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'anon';
   const rl = checkSocialRateLimit(`book-avail:${fwd}`, { limit: 60, windowMs: 60_000 });
   if (!rl.ok) {
@@ -58,3 +59,4 @@ export async function GET(req: Request) {
     timeZone: 'Asia/Jerusalem',
   });
 }
+export const GET = withRouteErrorGuard('[api/book/availability] GET failed', handleGET);

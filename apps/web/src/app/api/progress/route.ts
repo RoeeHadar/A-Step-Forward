@@ -1,12 +1,13 @@
 import { auth } from '@clerk/nextjs/server';
 import { getAuthContext } from '@/lib/auth';
 import { dbConfigured, getProgressFromNeon } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Live progress from Neon — same source as `/app/progress`. */
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -43,3 +44,4 @@ export async function GET() {
     })),
   });
 }
+export const GET = withRouteErrorGuard('[api/progress] GET failed', handleGET);

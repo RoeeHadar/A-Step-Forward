@@ -9,11 +9,12 @@ import {
 import { appendLearnerPersonaLine } from '@/lib/neon-db';
 import { createNotification } from '@/lib/social-db';
 import { applyPlanFromTeacher } from '@/lib/teacher-plan';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -103,3 +104,4 @@ export async function POST(req: Request) {
 
   return Response.json({ error: 'Unknown action' }, { status: 400 });
 }
+export const POST = withRouteErrorGuard('[api/educator/student-action] POST failed', handlePOST);

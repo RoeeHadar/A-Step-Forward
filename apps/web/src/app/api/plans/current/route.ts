@@ -5,11 +5,12 @@ import {
   advanceRollingPlanWindow,
   dbConfigured,
 } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
@@ -36,3 +37,4 @@ export async function GET(req: Request) {
     return Response.json({ plan: null, error: 'db_unavailable' }, { status: 503 });
   }
 }
+export const GET = withRouteErrorGuard('[api/plans/current] GET failed', handleGET);

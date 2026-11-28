@@ -6,6 +6,7 @@
  */
 import { drainPendingGradeAttempts } from '@/lib/assessment-grading';
 import { dbConfigured } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,10 +38,12 @@ async function handle(req: Request) {
   return Response.json({ ok: true, ...result });
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   return handle(req);
 }
+export const GET = withRouteErrorGuard('[api/cron/grade-attempts] GET failed', handleGET);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   return handle(req);
 }
+export const POST = withRouteErrorGuard('[api/cron/grade-attempts] POST failed', handlePOST);
