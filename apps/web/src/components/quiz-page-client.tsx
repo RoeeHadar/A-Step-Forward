@@ -279,6 +279,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   const lang = language === 'he' ? 'he' : 'en';
   const t = STR[lang];
   const timeLabelId = useId(); // AS-178: names the minutes field via the visible heading
+  const topicsHeadingId = useId(); // names the topic search via the visible topics heading
   const isHe = lang === 'he';
   const dir: 'rtl' | 'ltr' = isHe ? 'rtl' : 'ltr';
 
@@ -686,7 +687,10 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
 
         <section className="card-punch mb-6 rounded-2xl p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            <h2
+              id={topicsHeadingId}
+              className="text-sm font-semibold uppercase tracking-wider text-muted-foreground"
+            >
               {t.topicsLabel}
             </h2>
             <Badge variant="secondary">
@@ -705,7 +709,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.topicsSearchPh}
-                aria-label={t.topicsSearchPh}
+                aria-labelledby={topicsHeadingId}
                 className="ps-8"
                 dir={dir}
               />

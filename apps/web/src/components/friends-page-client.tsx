@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
@@ -26,6 +26,8 @@ export function FriendsPageClient() {
   const [pending, setPending] = useState<Pending[]>([]);
   const [hits, setHits] = useState<FriendUser[]>([]);
   const [q, setQ] = useState('');
+  const addHeadingId = useId();
+  const searchHintId = useId();
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -106,7 +108,7 @@ export function FriendsPageClient() {
         <h1 className="font-display text-2xl font-bold">
           {isHe ? 'חברים' : 'Friends'}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p id={searchHintId} className="mt-1 text-sm text-muted-foreground">
           {isHe
             ? 'חפשו לפי שם משתמש או שם מלא. בפרופיל רואים התקדמות כללית בלבד.'
             : 'Search by username or real name. Profiles show high-level progress only.'}
@@ -114,13 +116,16 @@ export function FriendsPageClient() {
       </header>
 
       <section className="space-y-3 rounded-2xl border border-border p-5">
-        <h2 className="font-semibold">{isHe ? 'הוספת חבר או חברה' : 'Add a friend'}</h2>
+        <h2 id={addHeadingId} className="font-semibold">
+          {isHe ? 'הוספת חבר או חברה' : 'Add a friend'}
+        </h2>
         <div className="flex flex-wrap gap-2">
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={isHe ? 'שם משתמש או שם מלא' : 'Username or real name'}
-            aria-label={isHe ? 'שם משתמש או שם מלא' : 'Username or real name'}
+            aria-labelledby={addHeadingId}
+            aria-describedby={searchHintId}
             className="max-w-sm"
           />
           <Button type="button" onClick={() => reload(q)}>
