@@ -162,15 +162,16 @@ class QuizRepository:
         quiz_row.status = "submitted"
         await self._session.flush()
 
-        # Update concept_mastery for each topic answered
+        # Update concept_mastery for each topic answered. AS-151: only columns both DDLs have
+        # (alembic 0010 has no updated_at, so writing it failed with 42703 there).
         for topic, score in per_topic.items():
             await self._session.execute(
                 text(
                     """
-                    INSERT INTO concept_mastery (learner_id, concept_id, score, updated_at)
-                    VALUES (:lid, :cid, :score, NOW())
+                    INSERT INTO concept_mastery (learner_id, concept_id, score)
+                    VALUES (:lid, :cid, :score)
                     ON CONFLICT (learner_id, concept_id)
-                    DO UPDATE SET score = EXCLUDED.score, updated_at = NOW()
+                    DO UPDATE SET score = EXCLUDED.score
                     """
                 ),
                 {"lid": learner_id, "cid": topic, "score": score},
