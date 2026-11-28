@@ -13,6 +13,7 @@ import {
   advanceWindowWriteQueries,
   deleteLearnerPlanWeeksInWeekOrder,
   horizonRepairWeekWrites,
+  rollingWeekQuizDueIso,
 } from '@/lib/plan-week-lock-order';
 import { decodeFactContent, encodeFactContent, factEnvelopePrefix, isTypedFactKind, nextFactCount, normalizeFactKey, normalizeValidTo } from '@/lib/typed-facts';
 import { neon, neonConfig } from '@neondatabase/serverless';
@@ -2050,6 +2051,7 @@ export async function advanceRollingPlanWindow(
           closeWeekId: active.id,
           closeWeekStatus: active.status,
           promoteWeekId: null,
+          promoteDueIso: null,
           append: null,
         }),
       )) as [unknown, Array<{ id: string }>];
@@ -2068,9 +2070,7 @@ export async function advanceRollingPlanWindow(
   }
 
   const weekId = randomUUID();
-  const quizDue = new Date();
-  quizDue.setDate(quizDue.getDate() + 7);
-  const quizDueIso = quizDue.toISOString();
+  const quizDueIso = rollingWeekQuizDueIso();
 
   let nextTokens: string[] = [];
   if (appendWeek) {
@@ -2093,6 +2093,7 @@ export async function advanceRollingPlanWindow(
     closeWeekId: active.id,
     closeWeekStatus: active.status,
     promoteWeekId: upcoming?.id ?? null,
+    promoteDueIso: quizDueIso,
     append: appendWeek
       ? { id: weekId, weekNumber: nextWeekNumber, concepts: nextTokens, quizDueIso }
       : null,

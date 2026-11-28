@@ -19,7 +19,13 @@ vi.hoisted(() => {
   process.env.DATABASE_URL = 'postgres://placeholder:placeholder@localhost:5432/placeholder';
 });
 
-type Week = { id: string; plan_id: string; week_number: number; status: string };
+type Week = {
+  id: string;
+  plan_id: string;
+  week_number: number;
+  status: string;
+  quiz_due_at?: string | null;
+};
 type Row = Week;
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -172,12 +178,23 @@ class FakeTx {
           (w) => w.status === 'active' && earlierMatch(w.week_number),
         );
       const status = earlierActive ? 'upcoming' : 'active';
+      // AS-138: due-date reset, read from the SQL (queued -> NULL, activated -> the param)
+      const dueParam =
+        /quiz_due_at = CASE WHEN EXISTS \(SELECT 1 FROM earlier_active\) THEN NULL ELSE \$(\d+)::timestamptz END/.exec(
+          q,
+        )?.[1];
       const out: Array<{ id: string; status: string }> = [];
       for (const w of target) {
         await this.lock(w.id);
         const cur = this.latest(w.id);
         if (!cur) continue;
-        this.write({ ...cur, status });
+        const due =
+          dueParam === undefined
+            ? cur.quiz_due_at
+            : earlierActive
+              ? null
+              : String(values[Number(dueParam) - 1]);
+        this.write({ ...cur, status, quiz_due_at: due });
         out.push({ id: w.id, status });
       }
       return out;
@@ -208,7 +225,7 @@ class FakeTx {
       );
       const keepId = v(/AND o\.id <> \$\d+::uuid AND o\.id <> \$(\d+)::uuid/);
       const promoteId = v(
-        /promoted AS \( UPDATE plan_weeks SET status = 'active' WHERE id = \$(\d+)::uuid/,
+        /promoted AS \( UPDATE plan_weeks SET status = 'active'(?:, quiz_due_at = COALESCE\(quiz_due_at, \$\d+::timestamptz\))? WHERE id = \$(\d+)::uuid/,
       );
       const hasOtherGuard = /AND NOT EXISTS \( SELECT 1 FROM plan_weeks o WHERE/.test(q);
       const promoteGated = /AND status = 'upcoming' AND EXISTS \(SELECT 1 FROM closed\)/.test(q);
@@ -403,9 +420,9 @@ beforeEach(() => {
 describe('AS-131 teacher gate sync never leaves two active weeks', () => {
   it('pass (advance promotes week 2) then reopen week 1 leaves exactly one active week', async () => {
     const db = seed();
-    expect(await pass()).toEqual({ advanced: true, revoked: false });
+    expect(await pass()).toEqual({ advanced: true, revoked: false, queued: false });
     expect(db.statusOf('w2')).toBe('active');
-    expect(await reopen()).toEqual({ advanced: false, revoked: true });
+    expect(await reopen()).toEqual({ advanced: false, revoked: true, queued: false });
     expect(db.activeCount(PLAN)).toBe(1);
     expect(db.statusOf('w1')).toBe('active');
     expect(db.statusOf('w2')).toBe('upcoming');
@@ -415,7 +432,7 @@ describe('AS-131 teacher gate sync never leaves two active weeks', () => {
     const db = seed();
     await pass();
     const out = await syncGateAfterTeacherOverride({ ...base, passed: false, reopen: false });
-    expect(out).toEqual({ advanced: false, revoked: true });
+    expect(out).toEqual({ advanced: false, revoked: true, queued: false });
     expect(db.activeCount(PLAN)).toBe(1);
     expect(db.statusOf('w1')).toBe('active');
     expect(db.statusOf('w2')).toBe('upcoming');
@@ -463,7 +480,7 @@ describe('AS-131 teacher gate sync never leaves two active weeks', () => {
   it('reopening a week that is not completed changes nothing', async () => {
     const db = seed();
     await pass(); // w1 completed, w2 active, w3 upcoming
-    expect(await reopen(3)).toEqual({ advanced: false, revoked: false });
+    expect(await reopen(3)).toEqual({ advanced: false, revoked: false, queued: false });
     expect(db.statusOf('w2')).toBe('active');
     expect(db.statusOf('w3')).toBe('upcoming');
     expect(db.activeCount(PLAN)).toBe(1);
@@ -481,7 +498,7 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     await pass();
     txCalls.n = 0;
     txCalls.failures = [pgError('40P01')];
-    expect(await reopen()).toEqual({ advanced: false, revoked: true });
+    expect(await reopen()).toEqual({ advanced: false, revoked: true, queued: false });
     expect(txCalls.n).toBe(2);
     expect(db.statusOf('w1')).toBe('active');
     expect(db.activeCount(PLAN)).toBe(1);
@@ -493,7 +510,7 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     await pass();
     txCalls.n = 0;
     txCalls.failures = [pgError('40P01'), pgError('40P01'), pgError('40P01')];
-    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(await reopen()).toEqual({ advanced: false, revoked: false, queued: false });
     expect(txCalls.n).toBe(2);
     expect(db.statusOf('w1')).toBe('completed');
     expect(log.error).toHaveBeenCalledTimes(1);
@@ -504,7 +521,7 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     await pass();
     txCalls.n = 0;
     txCalls.failures = [pgError('40001', 'could not serialize access')];
-    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(await reopen()).toEqual({ advanced: false, revoked: false, queued: false });
     expect(txCalls.n).toBe(1);
     expect(log.error).toHaveBeenCalledTimes(1);
   });
@@ -514,7 +531,7 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     await pass();
     txCalls.n = 0;
     txCalls.failures = [new Error('deadlock detected (40P01)')];
-    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(await reopen()).toEqual({ advanced: false, revoked: false, queued: false });
     expect(txCalls.n).toBe(1);
   });
 
@@ -524,7 +541,7 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     txCalls.n = 0;
     txCalls.failures = [pgError('40P01')];
     const out = await syncGateAfterTeacherOverride({ ...base, passed: false, reopen: false });
-    expect(out).toEqual({ advanced: false, revoked: true });
+    expect(out).toEqual({ advanced: false, revoked: true, queued: false });
     expect(txCalls.n).toBe(2);
     expect(db.statusOf('w1')).toBe('active');
   });
@@ -556,6 +573,7 @@ async function advanceWrite(weeks: Week[], opts: { append: boolean; delayTicks?:
       closeWeekId: active.id,
       closeWeekStatus: active.status,
       promoteWeekId: upcoming?.id ?? null,
+      promoteDueIso: '2026-11-18T00:00:00Z',
       append: opts.append
         ? { id: `w${next}`, weekNumber: next, concepts: ['cx'], quizDueIso: '2026-11-18T00:00:00Z' }
         : null,
@@ -578,7 +596,7 @@ describe('AS-135 advance never overwrites a teacher revoke', () => {
   it('gate pass on week 1, reopen commits after the advance read: revoke kept, no advance', async () => {
     const db = seedStatuses(['completed', 'upcoming']);
     const snap = await readWeeks();
-    expect(await reopen(1)).toEqual({ advanced: false, revoked: true });
+    expect(await reopen(1)).toEqual({ advanced: false, revoked: true, queued: false });
     expect(await advanceWrite(snap, { append: true })).toBe(false);
     expect(db.statusOf('w1')).toBe('active');
     expect(db.statusOf('w2')).toBe('upcoming');
@@ -711,5 +729,61 @@ describe('AS-137 reopen demotes only later active weeks', () => {
       expect(db.activeCount(PLAN), `offset ${d}`).toBe(1);
       expect(statuses(db), `offset ${d}`).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
     }
+  });
+});
+
+/**
+ * AS-138 — a reopen (or teacher fail) that reactivates week N gives it a fresh due date
+ * (the rolling-week rule: now + 7 days), so it is not overdue / soft-overridable at once.
+ * A reopen queued behind an earlier active week (AS-137) clears the due date; the advance
+ * sets it when it promotes the week.
+ */
+const DAY_MS = 24 * 60 * 60 * 1000;
+const OLD_DUE = new Date(Date.now() - 30 * DAY_MS).toISOString();
+function seedWithDue(statuses: string[]) {
+  const db = seedStatuses(statuses);
+  for (const w of db.committed.values()) w.quiz_due_at = OLD_DUE;
+  return db;
+}
+const dueOf = (db: FakePg, n: number) => db.committed.get(`w${n}`)?.quiz_due_at;
+const expectFresh = (iso: string | null | undefined) => {
+  const ms = iso ? new Date(iso).getTime() : NaN;
+  expect(ms, String(iso)).toBeGreaterThan(Date.now() + 7 * DAY_MS - 60_000);
+  expect(ms, String(iso)).toBeLessThan(Date.now() + 7 * DAY_MS + 60_000);
+};
+
+describe('AS-138 reopen resets the due date', () => {
+  it('reopen of an old week: active with a fresh due date (not 30 days overdue)', async () => {
+    const db = seedWithDue(['completed', 'completed', 'active']);
+    expect((await reopen(1)).revoked).toBe(true);
+    expect(statuses(db)).toEqual(['active', 'completed', 'upcoming']);
+    expectFresh(dueOf(db, 1));
+    expect(dueOf(db, 3)).toBe(OLD_DUE); // the demoted week keeps its own date
+  });
+
+  it('teacher fail (passed:false) of an old week: fresh due date too', async () => {
+    const db = seedWithDue(['completed', 'active']);
+    const r = await syncGateAfterTeacherOverride({
+      ...base,
+      weekNum: 1,
+      passed: false,
+      reopen: false,
+    });
+    expect(r.revoked).toBe(true);
+    expectFresh(dueOf(db, 1));
+  });
+
+  it('reopen queued behind an earlier active week: due date cleared, set at promotion', async () => {
+    const db = seedWithDue(['active', 'completed', 'completed', 'upcoming']);
+    const r = await reopen(3);
+    expect(r).toMatchObject({ revoked: true, queued: true });
+    expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
+    expect(dueOf(db, 3)).toBeNull();
+    expect(dueOf(db, 1)).toBe(OLD_DUE);
+  });
+
+  it('a reopen that activates reports queued:false', async () => {
+    seedWithDue(['completed', 'active']);
+    expect(await reopen(1)).toMatchObject({ revoked: true, queued: false });
   });
 });

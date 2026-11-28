@@ -66,7 +66,13 @@ const h = vi.hoisted(() => {
       return state.weeks.map((w) => ({ id: w.id }));
     }
     if (/WITH closed AS/.test(text)) {
-      const [closeId, closeStatus, , , keepId, promoteId] = vals as string[];
+      const [closeId, closeStatus, , , keepId] = vals as string[];
+      // AS-138: promote may fill a NULL due date (COALESCE param precedes the promote id)
+      const parts = text.split('?');
+      const dueIdx = parts.findIndex((p) => /quiz_due_at = (COALESCE\(quiz_due_at, )?$/.test(p));
+      const dueCoalesce = dueIdx >= 0 && /COALESCE\(quiz_due_at, $/.test(parts[dueIdx]!);
+      const promoteDue = dueIdx >= 0 ? (vals[dueIdx] as string | null) : undefined;
+      const promoteId = vals[dueIdx >= 0 ? dueIdx + 1 : 5] as string;
       const target = state.weeks.find((w) => w.id === closeId);
       const otherActive = state.weeks.some(
         (o) => o.status === 'active' && o.id !== closeId && o.id !== keepId,
@@ -74,7 +80,12 @@ const h = vi.hoisted(() => {
       if (!target || target.status !== closeStatus || otherActive) return [];
       target.status = 'completed';
       const p = state.weeks.find((w) => w.id === promoteId);
-      if (p && p.status === 'upcoming') p.status = 'active';
+      if (p && p.status === 'upcoming') {
+        p.status = 'active';
+        if (promoteDue !== undefined) {
+          p.quiz_due_at = dueCoalesce ? (p.quiz_due_at ?? promoteDue) : promoteDue;
+        }
+      }
       return [{ id: closeId }];
     }
     return [];
@@ -234,5 +245,38 @@ describe('AS-135 close guard (goal-reached branch)', () => {
     const r = await advanceRollingPlanWindow('learner-1');
     expect(r.advanced).toBe(true);
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('AS-138 promotion (real advanceRollingPlanWindow)', () => {
+  it('weeks [completed, completed, upcoming, upcoming] -> advance -> week 3 active, week 4 upcoming', async () => {
+    h.state.weeks = [
+      week(1, 'completed', 15),
+      week(2, 'completed', 1),
+      week(3, 'upcoming', -6),
+      week(4, 'upcoming', -13),
+    ];
+    const r = await advanceRollingPlanWindow('learner-1');
+    expect(r.advanced).toBe(true);
+    expect(status()).toMatchObject({ 1: 'completed', 2: 'completed', 3: 'active', 4: 'upcoming' });
+  });
+
+  it('promotes a queued week (NULL due date) with a fresh due date', async () => {
+    h.state.weeks = [week(1, 'completed', 1), week(2, 'completed', 8), week(3, 'upcoming', -6)];
+    h.state.weeks[2]!.quiz_due_at = null; // week 3 queued (AS-138 clears its due date)
+    const r = await advanceRollingPlanWindow('learner-1');
+    expect(r.advanced).toBe(true);
+    expect(status()[3]).toBe('active');
+    const due = new Date(String(h.state.weeks[2]!.quiz_due_at)).getTime();
+    expect(due).toBeGreaterThan(Date.now() + 7 * DAY - 60_000);
+    expect(due).toBeLessThan(Date.now() + 7 * DAY + 60_000);
+  });
+
+  it('a promoted week that already has a due date keeps it', async () => {
+    h.state.weeks = [week(1, 'completed', 1), week(2, 'upcoming', -6)];
+    const before = h.state.weeks[1]!.quiz_due_at;
+    await advanceRollingPlanWindow('learner-1');
+    expect(status()[2]).toBe('active');
+    expect(h.state.weeks[1]!.quiz_due_at).toBe(before);
   });
 });

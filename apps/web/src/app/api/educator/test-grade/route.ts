@@ -106,7 +106,7 @@ export async function POST(req: Request) {
           passed,
           reopen,
         })
-      : { advanced: false, revoked: false };
+      : { advanced: false, revoked: false, queued: false };
 
   await writeTeacherAudit({
     teacherId: userId,
@@ -120,6 +120,8 @@ export async function POST(req: Request) {
       reopen,
       gate_advanced: gateSync.advanced,
       gate_revoked: gateSync.revoked,
+      // AS-138: a reopen queued behind an earlier active week (AS-137) is not active yet
+      gate_queued: gateSync.queued,
     },
   });
 

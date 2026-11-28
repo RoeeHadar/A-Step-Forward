@@ -55,6 +55,17 @@ export function deleteLearnerPlanWeeksInWeekOrder(
   `;
 }
 
+/**
+ * Due date of a rolling plan week that starts now: 7 days out. advanceRollingPlanWindow
+ * gives it to every appended week and to a promoted week that has none (a queued teacher
+ * reopen, AS-138); the teacher reopen gives it to the week it reactivates.
+ */
+export function rollingWeekQuizDueIso(from: Date = new Date()): string {
+  const due = new Date(from);
+  due.setDate(due.getDate() + 7);
+  return due.toISOString();
+}
+
 export type AdvanceWindowWrite = {
   planId: string;
   /** The week the advance closes out, as read by its snapshot. */
@@ -63,6 +74,8 @@ export type AdvanceWindowWrite = {
   closeWeekStatus: string;
   /** The next 'upcoming' week to promote, if any. */
   promoteWeekId: string | null;
+  /** Due date for the promoted week if it has none (queued reopen); its own date is kept otherwise. */
+  promoteDueIso: string | null;
   /** The new 'upcoming' week to append, if any. */
   append: { id: string; weekNumber: number; concepts: string[]; quizDueIso: string } | null;
 };
@@ -112,7 +125,8 @@ export function advanceWindowWriteQueries(
         RETURNING id
       ), promoted AS (
         UPDATE plan_weeks
-        SET status = 'active'
+        SET status = 'active',
+            quiz_due_at = COALESCE(quiz_due_at, ${w.promoteDueIso}::timestamptz)
         WHERE id = ${w.promoteWeekId}::uuid
           AND status = 'upcoming'
           AND EXISTS (SELECT 1 FROM closed)
