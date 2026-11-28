@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@asf/ui/card';
 import { Button } from '@asf/ui/button';
 import { Badge } from '@asf/ui/badge';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
+import { localizeApiError } from '@/i18n/api-errors';
 
 /**
  * Persona editor — pure client. Talks to:
@@ -142,7 +143,11 @@ export function PersonaEditor({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ full: true }),
         });
-        if (!res.ok) throw new Error(await res.text());
+        if (!res.ok) {
+          // AS-156: show learner copy, never the raw response body.
+          const body = (await res.json().catch(() => null)) as { error?: string } | null;
+          throw new Error(localizeApiError(lang, body?.error) ?? t.reset_error);
+        }
         setText('');
         setUpdated(null);
         setStatus({ kind: 'reset_done' });

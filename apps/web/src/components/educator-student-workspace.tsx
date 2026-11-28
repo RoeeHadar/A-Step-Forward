@@ -7,6 +7,7 @@ import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { MarkdownMath } from '@/components/markdown-math';
 import { useI18n } from '@/providers/i18n-provider';
+import { localizeApiError } from '@/i18n/api-errors';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
 
@@ -286,7 +287,13 @@ export function EducatorStudentWorkspace({
       }),
     });
     const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'התוכנית עודכנה' : 'Plan updated') : data.error ?? 'Failed');
+    setMsg(
+      res.ok
+        ? isHe
+          ? 'התוכנית עודכנה'
+          : 'Plan updated'
+        : (localizeApiError(locale, data.error) ?? data.error ?? 'Failed'),
+    );
   }
 
   async function saveNote() {

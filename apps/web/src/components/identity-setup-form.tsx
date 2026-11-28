@@ -6,6 +6,7 @@ import { useUser } from '@clerk/nextjs';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { useI18n } from '@/providers/i18n-provider';
+import { localizeApiError } from '@/i18n/api-errors';
 import {
   normalizeUsername,
   suggestUsernameFromRealName,
@@ -101,7 +102,7 @@ export function IdentitySetupForm({
       const data = (await res.json()) as { error?: string; redirect?: string };
       if (!res.ok) {
         const msg = data.error ?? (isHe ? 'שמירה נכשלה' : 'Save failed');
-        setError(isHe ? heError(msg) : msg);
+        setError(localizeApiError(locale, data.error) ?? (isHe ? heError(msg) : msg));
         setSaving(false);
         return;
       }

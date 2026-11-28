@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { FieldLabel } from '@/components/field-hint';
 import { useI18n } from '@/providers/i18n-provider';
+import { localizeApiError } from '@/i18n/api-errors';
 import { cn } from '@asf/ui';
 import {
   clearOnboardingDraft,
@@ -943,7 +944,7 @@ export default function OnboardingPage() {
         let message = errText.trim() || `Request failed (${res.status})`;
         try {
           const body = JSON.parse(errText) as { error?: string };
-          message = body.error ?? message;
+          message = localizeApiError(locale, body.error) ?? body.error ?? message;
         } catch {
           /* plain text */
         }

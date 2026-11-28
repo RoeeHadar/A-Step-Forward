@@ -300,6 +300,20 @@ const messages = {
       statusInProgress: 'In progress',
       statusReview: 'Review needed',
     },
+    apiErrors: {
+      generic: 'Something went wrong on our side. Please try again in a moment.',
+      saveFailed: "We couldn't save your details. Please try again in a moment.",
+      resetFailed: "We couldn't reset your data. Please try again in a moment.",
+      profileSaveFailed:
+        "We couldn't save your answers and build your plan. Please try again in a moment.",
+      planNotSaved:
+        "Your answers were saved, but we couldn't create your plan yet. Please try again.",
+      teacherPlanFailed: "We couldn't update this student's plan. Please try again in a moment.",
+      planUpdateFailed:
+        "There was a problem on our side while saving the change. It wasn't anything you did.",
+      planMissingPayload: "I couldn't tell from the message which goal and date to update.",
+      planInvalidPayload: "Some details of the change weren't valid, so I didn't save it.",
+    },
     book: {
       eyebrow: 'Private lessons',
       title: 'Book a Lesson with Roee Hadar',
@@ -789,6 +803,17 @@ const messages = {
       statusDone: 'הושלם',
       statusInProgress: 'בתהליך',
       statusReview: 'דרוש חזרה',
+    },
+    apiErrors: {
+      generic: 'משהו השתבש אצלנו. נסו שוב בעוד רגע.',
+      saveFailed: 'לא הצלחנו לשמור את הפרטים. נסו שוב בעוד רגע.',
+      resetFailed: 'לא הצלחנו לאפס את הנתונים. נסו שוב בעוד רגע.',
+      profileSaveFailed: 'לא הצלחנו לשמור את התשובות ולבנות את התוכנית. נסו שוב בעוד רגע.',
+      planNotSaved: 'התשובות נשמרו, אבל עוד לא הצלחנו ליצור את התוכנית. נסו שוב.',
+      teacherPlanFailed: 'לא הצלחנו לעדכן את התוכנית של התלמיד. נסו שוב בעוד רגע.',
+      planUpdateFailed: 'הייתה אצלנו תקלה בזמן שמירת השינוי. זו לא טעות שלכם.',
+      planMissingPayload: 'לא הצלחתי להבין מההודעה איזו מטרה ואיזה מועד לעדכן.',
+      planInvalidPayload: 'חלק מהפרטים של השינוי לא היו תקינים, ולכן לא שמרתי אותו.',
     },
     book: {
       eyebrow: 'שיעורים פרטיים',
