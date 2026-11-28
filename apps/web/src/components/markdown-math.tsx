@@ -27,6 +27,8 @@ export function MarkdownMath({ children, className, dir }: MarkdownMathProps) {
         // ...and padding keeps the KaTeX glyph boxes that overhang the line box inside that clip (AS-174):
         // 6px for ordinary inline math, 16px on top for stacked delimiters (cases / matrices).
         'max-sm:[&_p:has(.katex)]:py-1.5 max-sm:[&_p:has(.katex_.mtable)]:pt-4',
+        // ...and code blocks (e.g. ASCII flowcharts) scroll instead of being cut off by the card (AS-191).
+        'max-sm:[&_pre]:overflow-x-auto',
         className,
       )}
       dir={dir}

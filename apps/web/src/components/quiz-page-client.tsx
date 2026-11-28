@@ -748,7 +748,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                             )}
                             aria-pressed={checked}
                           >
-                            <span className="truncate" dir="auto">
+                            <span className="min-w-0 max-sm:break-words sm:truncate" dir="auto">
                               {display}
                             </span>
                             {checked ? (

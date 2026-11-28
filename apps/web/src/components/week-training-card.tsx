@@ -100,7 +100,7 @@ function ActionRow({
         <p className="text-sm font-medium leading-snug text-foreground" dir="auto">
           {label}
         </p>
-        <p className="mt-0.5 truncate text-xs leading-relaxed text-muted-foreground" dir="auto">
+        <p className="mt-0.5 max-sm:break-words sm:truncate text-xs leading-relaxed text-muted-foreground" dir="auto">
           {reason}
         </p>
       </div>
