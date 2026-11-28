@@ -430,6 +430,30 @@ async function updateTopicMasteryFromQuiz(
   `;
 }
 
+/**
+ * AS-145: claim the once-per-attempt topic mastery update. Every learner poll of a complete attempt
+ * reaches the mastery loop in continueWeeklyQuizGrading (gradeNextOpenItem returns early for
+ * 'complete'), so without this a later poll re-writes concept_mastery.score/last_activity and
+ * undoes practice done since. Only the caller that sets feedback.mastery_applied_at applies it; a
+ * cron-finalized attempt still gets it on the learner's first poll. Fails closed on a DB error.
+ */
+async function claimAttemptMasteryOnce(learnerId: string, attemptId: string): Promise<boolean> {
+  if (!sql) return false;
+  try {
+    const claimed = (await sql`
+      UPDATE test_attempts
+      SET feedback = COALESCE(feedback, '{}'::jsonb) || jsonb_build_object('mastery_applied_at', NOW())
+      WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
+        AND grading_status = 'complete'
+        AND NOT (COALESCE(feedback, '{}'::jsonb) ? 'mastery_applied_at')
+      RETURNING id::text
+    `) as Array<{ id: string }>;
+    return claimed.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function buildClientResponse(
   quizId: string,
   planId: string,
@@ -873,7 +897,11 @@ export async function continueWeeklyQuizGrading(
     // best-effort sync
   }
 
-  if (view.grading_status === 'complete' && view.per_topic) {
+  if (
+    view.grading_status === 'complete' &&
+    view.per_topic &&
+    (await claimAttemptMasteryOnce(userId, attemptId))
+  ) {
     for (const [topic, topicScore] of Object.entries(view.per_topic)) {
       try {
         await updateTopicMasteryFromQuiz(userId, topic, topicScore);
