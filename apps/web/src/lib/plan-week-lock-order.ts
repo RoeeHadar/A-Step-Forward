@@ -54,3 +54,86 @@ export function deleteLearnerPlanWeeksInWeekOrder(
     )
   `;
 }
+
+export type AdvanceWindowWrite = {
+  planId: string;
+  /** The week the advance closes out, as read by its snapshot. */
+  closeWeekId: string;
+  /** That week's status in the snapshot: 'completed' (gate pass) or 'active' (soft override). */
+  closeWeekStatus: string;
+  /** The next 'upcoming' week to promote, if any. */
+  promoteWeekId: string | null;
+  /** The new 'upcoming' week to append, if any. */
+  append: { id: string; weekNumber: number; concepts: string[]; quizDueIso: string } | null;
+};
+
+/**
+ * AS-135 — advanceRollingPlanWindow's write transaction. It used to complete the
+ * snapshot week `WHERE id = $1` and promote the next week unconditionally, so a
+ * teacher reopen/fail that committed after the advance read the plan was
+ * overwritten (revoke lost), or the reopened week and the promoted week were
+ * both left 'active'. Now:
+ *  1. lock the plan's week rows in ascending week order (same order as the
+ *     reopen, repair and bulk delete), so a reopen in flight commits first and
+ *     the next statement reads current rows;
+ *  2. one statement: close the week only if its status is still the one the
+ *     advance read and no other week is 'active' (compare-and-set); promote,
+ *     append and touch the plan only if that close row came back. The result
+ *     rows are the closed week (empty = the advance lost the race, no-op).
+ */
+export function advanceWindowWriteQueries(
+  s: NeonQueryFunction<false, false>,
+  w: AdvanceWindowWrite,
+) {
+  const keepId = w.promoteWeekId ?? w.closeWeekId;
+  const a = w.append;
+  return [
+    s`
+      SELECT id
+      FROM plan_weeks
+      WHERE plan_id = ${w.planId}::uuid
+      ORDER BY week_number
+      FOR UPDATE
+    `,
+    s`
+      WITH closed AS (
+        UPDATE plan_weeks
+        SET status = 'completed'
+        WHERE id = ${w.closeWeekId}::uuid
+          AND status = ${w.closeWeekStatus}
+          AND NOT EXISTS (
+            SELECT 1
+            FROM plan_weeks o
+            WHERE o.plan_id = ${w.planId}::uuid
+              AND o.status = 'active'
+              AND o.id <> ${w.closeWeekId}::uuid
+              AND o.id <> ${keepId}::uuid
+          )
+        RETURNING id
+      ), promoted AS (
+        UPDATE plan_weeks
+        SET status = 'active'
+        WHERE id = ${w.promoteWeekId}::uuid
+          AND status = 'upcoming'
+          AND EXISTS (SELECT 1 FROM closed)
+        RETURNING id
+      ), appended AS (
+        INSERT INTO plan_weeks (id, plan_id, week_number, concepts, quiz_due_at, status)
+        SELECT ${a?.id ?? null}::uuid, ${w.planId}::uuid, ${a?.weekNumber ?? null}::int,
+          ${a?.concepts ?? null}::text[], ${a?.quizDueIso ?? null}::timestamptz, 'upcoming'
+        WHERE ${a !== null}::boolean
+          AND EXISTS (SELECT 1 FROM closed)
+        RETURNING id
+      ), touched AS (
+        UPDATE learning_plans
+        SET updated_at = NOW(),
+            plan_last_adjusted_at = NOW(),
+            plan_adjustment_kind = 'mastery'
+        WHERE id = ${w.planId}::uuid
+          AND EXISTS (SELECT 1 FROM closed)
+        RETURNING id
+      )
+      SELECT id::text FROM closed
+    `,
+  ];
+}

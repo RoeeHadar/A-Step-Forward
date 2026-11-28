@@ -10,6 +10,7 @@
  */
 import 'server-only';
 import {
+  advanceWindowWriteQueries,
   deleteLearnerPlanWeeksInWeekOrder,
   horizonRepairWeekWrites,
 } from '@/lib/plan-week-lock-order';
@@ -2036,10 +2037,17 @@ export async function advanceRollingPlanWindow(
   // (gate-completed or soft override).
   if (!appendWeek && !upcoming) {
     try {
-      await s.transaction([
-        s`UPDATE plan_weeks SET status = 'completed' WHERE id = ${active.id}::uuid`,
-        s`UPDATE learning_plans SET updated_at = NOW(), plan_last_adjusted_at = NOW(), plan_adjustment_kind = 'mastery' WHERE id = ${stub.id}::uuid`,
-      ]);
+      // AS-135: compare-and-set close (no-op if a teacher reopen won the race).
+      const [, closed] = (await s.transaction(
+        advanceWindowWriteQueries(s, {
+          planId: stub.id,
+          closeWeekId: active.id,
+          closeWeekStatus: active.status,
+          promoteWeekId: null,
+          append: null,
+        }),
+      )) as [unknown, Array<{ id: string }>];
+      if (closed.length === 0) return { advanced: false, plan: stub };
     } catch (err) {
       console.warn('[advanceRollingPlanWindow] goal-reached', err);
       return { advanced: false, plan: stub };
@@ -2064,45 +2072,23 @@ export async function advanceRollingPlanWindow(
     nextTokens = materialized.tokenWeekGroups[0] ?? [];
   }
 
-  const queries = [
-    // We only reach here while advancing (gate-completed or soft override), so the
-    // active week is always closed out — never leave two 'active' weeks behind.
-    s`
-      UPDATE plan_weeks
-      SET status = 'completed'
-      WHERE id = ${active.id}::uuid
-    `,
-    ...(upcoming
-      ? [
-          s`
-            UPDATE plan_weeks
-            SET status = 'active'
-            WHERE id = ${upcoming.id}::uuid
-          `,
-        ]
-      : []),
-    ...(appendWeek
-      ? [
-          s`
-            INSERT INTO plan_weeks (id, plan_id, week_number, concepts, quiz_due_at, status)
-            VALUES (
-              ${weekId}, ${stub.id}::uuid, ${nextWeekNumber}, ${nextTokens},
-              ${quizDueIso}, 'upcoming'
-            )
-          `,
-        ]
-      : []),
-    s`
-      UPDATE learning_plans
-      SET updated_at = NOW(),
-          plan_last_adjusted_at = NOW(),
-          plan_adjustment_kind = 'mastery'
-      WHERE id = ${stub.id}::uuid
-    `,
-  ];
+  // AS-135: lock the plan's weeks (ascending), then close the week only if it is
+  // still in the state this advance read (compare-and-set) and no other week is
+  // active; promote / append / touch the plan only if that close succeeded. A
+  // teacher reopen that committed after our read is preserved (no-op advance).
+  const queries = advanceWindowWriteQueries(s, {
+    planId: stub.id,
+    closeWeekId: active.id,
+    closeWeekStatus: active.status,
+    promoteWeekId: upcoming?.id ?? null,
+    append: appendWeek
+      ? { id: weekId, weekNumber: nextWeekNumber, concepts: nextTokens, quizDueIso }
+      : null,
+  });
 
   try {
-    await s.transaction(queries);
+    const [, closed] = (await s.transaction(queries)) as [unknown, Array<{ id: string }>];
+    if (closed.length === 0) return { advanced: false, plan: stub };
   } catch (err) {
     console.warn('[advanceRollingPlanWindow]', err);
     return { advanced: false, plan: stub };

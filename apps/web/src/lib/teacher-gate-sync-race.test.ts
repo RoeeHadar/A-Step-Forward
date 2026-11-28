@@ -161,6 +161,78 @@ class FakeTx {
       }
       return out;
     }
+    // AS-135: advance write — ascending lock of the plan's weeks
+    if (
+      /^SELECT id FROM plan_weeks WHERE plan_id = \$1::uuid ORDER BY week_number FOR UPDATE$/.test(
+        q,
+      )
+    ) {
+      const rows = this.planWeeks(snap, String(values[0]));
+      for (const w of rows) await this.lock(w.id);
+      return rows.map((w) => ({ id: w.id }));
+    }
+    // AS-135: advance write — CAS close + gated promote / append / touch (one statement)
+    if (q.startsWith('WITH closed AS ( UPDATE plan_weeks SET status = ')) {
+      const v = (re: RegExp) => {
+        const mm = re.exec(q);
+        return mm ? values[Number(mm[1]) - 1] : undefined;
+      };
+      const closeId = String(
+        v(/WITH closed AS \( UPDATE plan_weeks SET status = 'completed' WHERE id = \$(\d+)::uuid/),
+      );
+      const closeStatus = v(/WHERE id = \$\d+::uuid AND status = \$(\d+) /);
+      const planId = String(
+        v(/WHERE o\.plan_id = \$(\d+)::uuid/) ??
+          v(/UPDATE learning_plans .* WHERE id = \$(\d+)::uuid/),
+      );
+      const keepId = v(/AND o\.id <> \$\d+::uuid AND o\.id <> \$(\d+)::uuid/);
+      const promoteId = v(
+        /promoted AS \( UPDATE plan_weeks SET status = 'active' WHERE id = \$(\d+)::uuid/,
+      );
+      const hasOtherGuard = /AND NOT EXISTS \( SELECT 1 FROM plan_weeks o WHERE/.test(q);
+      const promoteGated = /AND status = 'upcoming' AND EXISTS \(SELECT 1 FROM closed\)/.test(q);
+      const appendGated = /::boolean AND EXISTS \(SELECT 1 FROM closed\)/.test(q);
+      const ins =
+        /appended AS \( INSERT INTO plan_weeks .* SELECT \$(\d+)::uuid, \$\d+::uuid, \$(\d+)::int, .* WHERE \$(\d+)::boolean/.exec(
+          q,
+        );
+      const weeks = this.planWeeks(snap, planId);
+      const cand = snap.get(closeId);
+      const others = weeks.filter(
+        (w) => w.status === 'active' && w.id !== closeId && w.id !== String(keepId ?? closeId),
+      );
+      const closed: Array<{ id: string }> = [];
+      if (
+        cand &&
+        (closeStatus === undefined || cand.status === closeStatus) &&
+        (!hasOtherGuard || others.length === 0)
+      ) {
+        await this.lock(closeId);
+        const cur = this.latest(closeId);
+        if (cur && (closeStatus === undefined || cur.status === closeStatus)) {
+          this.write({ ...cur, status: 'completed' });
+          closed.push({ id: closeId });
+        }
+      }
+      if (promoteId != null && (!promoteGated || closed.length > 0)) {
+        const up = snap.get(String(promoteId));
+        if (up && up.status === 'upcoming') {
+          await this.lock(up.id);
+          const cur = this.latest(up.id);
+          if (cur && cur.status === 'upcoming') this.write({ ...cur, status: 'active' });
+        }
+      }
+      if (ins && values[Number(ins[3]) - 1] === true && (!appendGated || closed.length > 0)) {
+        const id = String(values[Number(ins[1]) - 1]);
+        this.write({
+          id,
+          plan_id: planId,
+          week_number: Number(values[Number(ins[2]) - 1]),
+          status: 'upcoming',
+        });
+      }
+      return closed;
+    }
     throw new Error(`fake neon: unhandled statement: ${q.slice(0, 120)}`);
   }
 
@@ -270,6 +342,8 @@ vi.mock('@/lib/neon-db', () => ({
   advanceRollingPlanWindow: (learnerId: string) => advanceMock.fn!(learnerId),
 }));
 
+import type { NeonQueryFunction } from '@neondatabase/serverless';
+import { advanceWindowWriteQueries } from './plan-week-lock-order';
 import { syncGateAfterTeacherOverride } from './teacher-gate-sync';
 
 const PLAN = '00000000-0000-4000-8000-000000000001';
@@ -429,5 +503,111 @@ describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', ()
     expect(out).toEqual({ advanced: false, revoked: true });
     expect(txCalls.n).toBe(2);
     expect(db.statusOf('w1')).toBe('active');
+  });
+});
+
+/**
+ * AS-135 — advanceRollingPlanWindow reads the plan (active = first 'active' week ??
+ * weeks[0], upcoming = first 'upcoming') and later runs its write transaction
+ * (advanceWindowWriteQueries, the real builder). A teacher reopen/fail landing in
+ * between must survive, and there must never be two active weeks.
+ */
+async function readWeeks() {
+  const sql = fakeSql.sql as ReturnType<typeof makeSql>;
+  return (await sql`SELECT id, week_number, status FROM plan_weeks WHERE plan_id = ${PLAN}`) as Week[];
+}
+
+async function advanceWrite(weeks: Week[], opts: { append: boolean; delayTicks?: number }) {
+  const sql = fakeSql.sql as ReturnType<typeof makeSql>;
+  const active = weeks.find((w) => w.status === 'active') ?? weeks[0]!;
+  const upcoming = weeks.find((w) => w.status === 'upcoming');
+  const next = Math.max(...weeks.map((w) => w.week_number)) + 1;
+  for (let i = 0; i < (opts.delayTicks ?? 0); i++) await tick();
+  const res = await sql.transaction(
+    advanceWindowWriteQueries(sql as unknown as NeonQueryFunction<false, false>, {
+      planId: PLAN,
+      closeWeekId: active.id,
+      closeWeekStatus: active.status,
+      promoteWeekId: upcoming?.id ?? null,
+      append: opts.append
+        ? { id: `w${next}`, weekNumber: next, concepts: ['cx'], quizDueIso: '2026-11-18T00:00:00Z' }
+        : null,
+    }) as unknown as Q[],
+  );
+  return ((res[1] ?? []) as unknown[]).length > 0;
+}
+
+function seedStatuses(statuses: string[]) {
+  const db = new FakePg();
+  db.plans.set(PLAN, { id: PLAN, learner_id: LEARNER });
+  statuses.forEach((status, i) =>
+    db.committed.set(`w${i + 1}`, { id: `w${i + 1}`, plan_id: PLAN, week_number: i + 1, status }),
+  );
+  state.db = db;
+  return db;
+}
+
+describe('AS-135 advance never overwrites a teacher revoke', () => {
+  it('gate pass on week 1, reopen commits after the advance read: revoke kept, no advance', async () => {
+    const db = seedStatuses(['completed', 'upcoming']);
+    const snap = await readWeeks();
+    expect(await reopen(1)).toEqual({ advanced: false, revoked: true });
+    expect(await advanceWrite(snap, { append: true })).toBe(false);
+    expect(db.statusOf('w1')).toBe('active');
+    expect(db.statusOf('w2')).toBe('upcoming');
+    expect(db.statusOf('w3')).toBeUndefined();
+    expect(db.activeCount(PLAN)).toBe(1);
+  });
+
+  it('gate pass on week 2 (snapshot closes weeks[0]), reopen of week 2: never two active weeks', async () => {
+    const db = seedStatuses(['completed', 'completed', 'upcoming']);
+    const snap = await readWeeks();
+    await reopen(2);
+    expect(await advanceWrite(snap, { append: true })).toBe(false);
+    expect(db.statusOf('w2')).toBe('active');
+    expect(db.statusOf('w3')).toBe('upcoming');
+    expect(db.activeCount(PLAN)).toBe(1);
+  });
+
+  it('goal-reached branch (no upcoming, no append): revoke kept', async () => {
+    const db = seedStatuses(['completed']);
+    const snap = await readWeeks();
+    await reopen(1);
+    expect(await advanceWrite(snap, { append: false })).toBe(false);
+    expect(db.statusOf('w1')).toBe('active');
+  });
+
+  it('reopen racing the advance write at every interleaving offset: revoke kept, <= 1 active', async () => {
+    const lost: number[] = [];
+    const counts: number[] = [];
+    const cases = [
+      { statuses: ['completed', 'upcoming'], week: 1 },
+      { statuses: ['completed', 'completed', 'upcoming'], week: 2 },
+    ];
+    for (const c of cases) {
+      for (let offset = 0; offset < 16; offset++) {
+        const db = seedStatuses(c.statuses);
+        const snap = await readWeeks();
+        const [r] = await Promise.all([
+          reopen(c.week),
+          advanceWrite(snap, { append: true, delayTicks: offset }),
+        ]);
+        if (r.revoked && db.statusOf(`w${c.week}`) !== 'active') lost.push(c.week * 100 + offset);
+        counts.push(db.activeCount(PLAN));
+      }
+    }
+    expect(lost).toEqual([]);
+    expect(Math.max(...counts)).toBeLessThanOrEqual(1);
+  });
+
+  it('no race: gate pass and soft override still advance (close, promote, append)', async () => {
+    for (const first of ['completed', 'active']) {
+      const db = seedStatuses([first, 'upcoming']);
+      expect(await advanceWrite(await readWeeks(), { append: true })).toBe(true);
+      expect(db.statusOf('w1')).toBe('completed');
+      expect(db.statusOf('w2')).toBe('active');
+      expect(db.statusOf('w3')).toBe('upcoming');
+      expect(db.activeCount(PLAN)).toBe(1);
+    }
   });
 });
