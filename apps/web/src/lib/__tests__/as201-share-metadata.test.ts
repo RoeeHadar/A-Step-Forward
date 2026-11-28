@@ -46,6 +46,8 @@ const SHARES: Record<string, Stats> = {
 };
 const loader = vi.fn(async (id: string) => SHARES[id] ?? null);
 vi.mock('@/lib/neon-db', () => ({ getPublicShareStats: (id: string) => loader(id) }));
+// AS-204: the share gate (lib/share-access) is not under test here; this test's viewer may see every share.
+vi.mock('@/lib/share-access', () => ({ getVisibleShareStats: (id: string) => loader(id) }));
 
 type Meta = { title?: string | { absolute: string }; description?: string; openGraph?: { title?: string; description?: string } };
 const titleOf = (m: Meta) => (typeof m.title === 'string' ? m.title : m.title?.absolute);
@@ -95,7 +97,7 @@ describe('AS-201 share page metadata', () => {
   it('generateMetadata and the page share one React-cached loader (no extra DB query)', () => {
     const src = readFileSync(join(__dirname, '..', '..', 'app', 'progress', 'share', '[userId]', 'page.tsx'), 'utf8');
     expect(src).toMatch(/const loadShare = cache\(/);
-    expect(src.match(/getPublicShareStats\(/g)?.length).toBe(1);
+    expect(src.match(/getVisibleShareStats\(/g)?.length).toBe(1);
     expect(src.match(/await loadShare\(userId\)/g)?.length).toBe(2);
   });
 });

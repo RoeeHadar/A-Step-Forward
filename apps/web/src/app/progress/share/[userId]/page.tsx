@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
-import { getPublicShareStats } from '@/lib/neon-db';
+import { getVisibleShareStats } from '@/lib/share-access';
 import { formatDate, shareMetadataText, shareSummary, subjectLabel } from '@/lib/share-summary';
 import type { Metadata } from 'next';
 import { getServerLocale } from '@/i18n/locale-server';
@@ -12,7 +12,8 @@ import { seoCopy } from '@/lib/seo-copy';
 export const dynamic = 'force-dynamic';
 
 // AS-201: one loader per request for generateMetadata and the page (React cache), so the metadata adds no DB query.
-const loadShare = cache((userId: string) => getPublicShareStats(userId));
+// AS-204: the loader applies the /u/[username] stats rule; a viewer who may not see the stats gets the unknown-id result.
+const loadShare = cache((userId: string) => getVisibleShareStats(userId));
 
 // AS-199: own title/description, canonical + hreflang for a shared progress page. AS-201: the text comes from the share.
 export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }): Promise<Metadata> {

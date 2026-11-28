@@ -4,6 +4,7 @@ import { SiteHeader } from '@/components/site-header';
 import { getAuthContext } from '@/lib/auth';
 import {
   areFriends,
+  canSeeLearnerStats,
   countTeacherStudents,
   getAppUserByUsername,
 } from '@/lib/social-db';
@@ -28,10 +29,10 @@ export default async function PublicProfilePage({
       ? await areFriends(auth.userId, user.clerk_user_id)
       : isSelf;
 
-  const canSeeLearnerStats = user.role === 'learner' && (isSelf || friends);
+  const canSeeStats = canSeeLearnerStats(user, isSelf, friends);
 
   const [stats, studentCount] = await Promise.all([
-    canSeeLearnerStats ? getPublicShareStats(user.clerk_user_id) : Promise.resolve(null),
+    canSeeStats ? getPublicShareStats(user.clerk_user_id) : Promise.resolve(null),
     user.role === 'educator' ? countTeacherStudents(user.clerk_user_id) : Promise.resolve(0),
   ]);
 
@@ -65,7 +66,7 @@ export default async function PublicProfilePage({
           ) : null}
 
           {user.role === 'learner' ? (
-            canSeeLearnerStats && stats ? (
+            canSeeStats && stats ? (
               <section className="space-y-4 rounded-2xl border border-border p-5">
                 <h2 className="font-semibold">High-level progress</h2>
                 <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">

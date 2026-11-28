@@ -1,4 +1,4 @@
-import { getPublicShareStats } from '@/lib/neon-db';
+import { getVisibleShareStats } from '@/lib/share-access';
 import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
@@ -11,7 +11,8 @@ async function handleGET(req: Request) {
     return Response.json({ error: 'userId required' }, { status: 400 });
   }
 
-  const stats = await getPublicShareStats(userId);
+  // AS-204: same gate as /u/[username] and the share page; not allowed = 404, exactly like an unknown id.
+  const stats = await getVisibleShareStats(userId);
   if (!stats) {
     return Response.json({ error: 'Not found' }, { status: 404 });
   }
