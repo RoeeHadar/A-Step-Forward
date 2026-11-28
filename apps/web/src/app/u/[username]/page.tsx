@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
-import { getAuthContext } from '@/lib/auth';
+import { getViewerId } from '@/lib/share-access';
 import {
   areFriends,
   canSeeLearnerStats,
@@ -22,11 +22,12 @@ export default async function PublicProfilePage({
   const user = await getAppUserByUsername(username);
   if (!user || !user.profile_complete) notFound();
 
-  const auth = await getAuthContext().catch(() => null);
-  const isSelf = auth?.userId === user.clerk_user_id;
+  // AS-205: only the viewer id is needed for the stats rule; read it from the Clerk session (no currentUser / own app_users row).
+  const viewerId = await getViewerId();
+  const isSelf = viewerId === user.clerk_user_id;
   const friends =
-    auth && user.role === 'learner' && !isSelf
-      ? await areFriends(auth.userId, user.clerk_user_id)
+    viewerId && user.role === 'learner' && !isSelf
+      ? await areFriends(viewerId, user.clerk_user_id)
       : isSelf;
 
   const canSeeStats = canSeeLearnerStats(user, isSelf, friends);
@@ -129,7 +130,7 @@ export default async function PublicProfilePage({
             )
           ) : null}
 
-          {auth && user.role === 'learner' && !isSelf && !friends ? (
+          {viewerId && user.role === 'learner' && !isSelf && !friends ? (
             <Link href="/app/friends" className="text-sm text-primary hover:underline">
               Go to Friends to send a request →
             </Link>

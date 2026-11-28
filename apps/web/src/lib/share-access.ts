@@ -1,5 +1,5 @@
 import 'server-only';
-import { getAuthContext } from '@/lib/auth';
+import { auth } from '@clerk/nextjs/server';
 import { getPublicShareStats, type PublicShareStats } from '@/lib/neon-db';
 import { areFriends, canSeeLearnerStats, getAppUser } from '@/lib/social-db';
 
@@ -17,11 +17,19 @@ export async function viewerCanSeeLearnerStats(learnerId: string, viewerId: stri
 }
 
 /**
+ * AS-205: the viewer's Clerk user id from the session only. The stats rule needs nothing else, so the share path skips the full
+ * auth helper (getAuthContext: currentUser() + the viewer's own app_users row). A failing session read counts as signed out.
+ */
+export async function getViewerId(): Promise<string | null> {
+  const session = await auth().catch(() => null);
+  return session?.userId ?? null;
+}
+
+/**
  * Share-page / public-share API loader: the learner's public share stats, or null when the viewer may not see them.
  * null is exactly the unknown-id result, so callers answer 404 (page: notFound + generic metadata, API: 404 JSON).
  */
 export async function getVisibleShareStats(userId: string): Promise<PublicShareStats | null> {
-  const auth = await getAuthContext().catch(() => null);
-  if (!(await viewerCanSeeLearnerStats(userId, auth?.userId))) return null;
+  if (!(await viewerCanSeeLearnerStats(userId, await getViewerId()))) return null;
   return getPublicShareStats(userId);
 }

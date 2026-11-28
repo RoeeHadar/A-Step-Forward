@@ -14,6 +14,8 @@ vi.mock('next/headers', () => ({
 }));
 vi.mock('@/components/site-header', () => ({ SiteHeader: () => null }));
 vi.mock('@/lib/auth', () => ({ getAuthContext: async () => (viewer ? { userId: viewer } : null) }));
+// AS-205: the share access path reads the viewer from the Clerk session (auth()).
+vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: viewer }) }));
 
 type U = { clerk_user_id: string; role: 'learner' | 'educator'; profile_complete: boolean };
 const USERS: Record<string, U> = {
