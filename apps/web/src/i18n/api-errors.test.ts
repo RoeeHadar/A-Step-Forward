@@ -23,6 +23,22 @@ const UI_REACHING = [
   'plan_update_failed', // chat plan notice
   'missing_payload', // chat plan notice
   'invalid_payload', // chat plan notice
+  // AS-157 (census: items/AS-157/logs/census-*.log)
+  'Reason required', // educator plan
+  'Reason/feedback required', // educator grading
+  'Student has no learning profile yet.', // educator plan
+  'Invalid JSON', // onboarding + educator
+  'Missing required fields', // onboarding
+  'Database not configured. Set DATABASE_URL in Vercel.', // onboarding 503 (config detail)
+  'DB unavailable', // educator 503
+  'db_unavailable', // persona 503
+  'Unauthorized',
+  'Forbidden',
+  'consolidation_failed', // persona rebuild
+  'llm_misconfigured', // persona rebuild
+  'consolidation_in_progress', // persona rebuild skip
+  'notes_below_threshold', // persona rebuild skip
+  'llm_unavailable_or_parse_failed', // persona rebuild skip
 ];
 
 describe('AS-156 localizeApiError', () => {
@@ -63,15 +79,49 @@ describe('AS-156 localizeApiError', () => {
 
   it.each([
     ['components/identity-setup-form.tsx', 'localizeApiError(locale, data.error)'],
-    ['components/persona-editor.tsx', 'localizeApiError(lang, body?.error) ?? t.reset_error'],
-    ['app/onboarding/page.tsx', 'localizeApiError(locale, body.error)'],
+    ['lib/persona-actions.ts', 'throw await apiErrorFromResponse(locale, res, fallback)'],
+    ['app/onboarding/page.tsx', 'throw await apiErrorFromResponse(locale, res, '],
     ['components/educator-student-workspace.tsx', 'localizeApiError(locale, data.error)'],
   ])('%s shows the server error through localizeApiError', (file, call) => {
     const s = src(file);
     expect(s).toContain(call);
-    if (file.includes('persona-editor')) {
-      const reset = s.slice(s.indexOf('/api/learner/reset-data'), s.indexOf('function save()'));
-      expect(reset).not.toContain('await res.text()');
+    expect(s).not.toContain('.text()');
+  });
+});
+
+describe('AS-157 no raw server text on the educator / onboarding screens', () => {
+  it('educator workspace: every server error goes through localizeApiError with a localized fallback', () => {
+    const s = src('components/educator-student-workspace.tsx');
+    // the only allowed use of the server text is as the input of localizeApiError
+    expect(s.replaceAll('localizeApiError(locale, data.error)', '')).not.toMatch(/\bdata\.error\b/);
+    expect(s).not.toMatch(/\?\?\s*'Failed|'Failed to load'/);
+    for (const k of [
+      'attemptLoadFailed',
+      'teacherPlanFailed',
+      'teacherNoteFailed',
+      'teacherGradeFailed',
+    ]) {
+      expect(s).toContain(`apiErrorCopy(locale, '${k}')`);
     }
+  });
+  it('onboarding: no raw body, no err.message, plural try-again', () => {
+    const s = src('app/onboarding/page.tsx');
+    expect(s).not.toContain('res.text()');
+    expect(s).not.toMatch(/err instanceof Error \? err\.message/);
+    expect(s).toContain('err instanceof LocalizedApiError ? err.message');
+    expect(s).not.toMatch(/נסה\/י|נסה שוב/);
+  });
+  it('apiErrorFromResponse never echoes a non-JSON body or an unknown code', async () => {
+    const { apiErrorFromResponse } = await import('./api-errors');
+    const page = new Response('<html>error: relation "x" does not exist</html>', { status: 500 });
+    expect((await apiErrorFromResponse('he', page, 'FB')).message).toBe('FB');
+    const odd = new Response(JSON.stringify({ error: 'duplicate key value violates' }), {
+      status: 500,
+    });
+    expect((await apiErrorFromResponse('he', odd, 'FB')).message).toBe('FB');
+    const known = new Response(JSON.stringify({ error: 'Reason required' }), { status: 400 });
+    expect((await apiErrorFromResponse('he', known, 'FB')).message).toBe(
+      getMessages('he').apiErrors.reasonRequired,
+    );
   });
 });

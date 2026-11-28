@@ -6,7 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@asf/ui/card';
 import { Button } from '@asf/ui/button';
 import { Badge } from '@asf/ui/badge';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
-import { localizeApiError } from '@/i18n/api-errors';
+import {
+  rebuildPersona,
+  rebuildSkippedText,
+  resetLearningData as requestReset,
+  savePersonaText,
+  type RebuildResult,
+} from '@/lib/persona-actions';
 
 /**
  * Persona editor — pure client. Talks to:
@@ -32,12 +38,12 @@ const STR = {
     save: 'שמור',
     saving: 'שומר…',
     saved: 'נשמר',
-    save_error: 'השמירה נכשלה. נסה שוב.',
+    save_error: 'השמירה נכשלה. נסו שוב.',
     rebuild: 'בנה מחדש מההערות',
     rebuilding: 'בונה…',
     rebuild_done: (a: number, c: number) =>
       `נבנה מחדש: ${c} הערות סוכנים נשקלו, ${a} מוזגו לפרסונה ונארכבו.`,
-    rebuild_skipped: (reason: string) => `לא הופעל: ${reason}`,
+    rebuild_skipped: 'הבנייה מחדש לא הופעלה הפעם.',
     rebuild_error: 'הבנייה מחדש נכשלה.',
     chars: 'תווים',
     notes_title: 'הערות פרטיות לפי סוכן',
@@ -66,7 +72,7 @@ const STR = {
     rebuilding: 'Rebuilding…',
     rebuild_done: (a: number, c: number) =>
       `Rebuilt: ${c} agent notes considered, ${a} merged into persona and archived.`,
-    rebuild_skipped: (reason: string) => `Skipped: ${reason}`,
+    rebuild_skipped: 'The rebuild did not run this time.',
     rebuild_error: 'Rebuild failed.',
     chars: 'chars',
     notes_title: 'Per-agent private notes',
@@ -82,13 +88,6 @@ const STR = {
     reset_error: 'Reset failed.',
   },
 } as const;
-
-interface RebuildResult {
-  ran: boolean;
-  reason?: string;
-  notes_considered: number;
-  notes_archived: number;
-}
 
 function formatDate(iso: string | null, isHe: boolean): string {
   if (!iso) return '';
@@ -137,82 +136,45 @@ export function PersonaEditor({
     if (!window.confirm(t.reset_confirm)) return;
     startReset(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/learner/reset-data', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ full: true }),
-        });
-        if (!res.ok) {
-          // AS-156: show learner copy, never the raw response body.
-          const body = (await res.json().catch(() => null)) as { error?: string } | null;
-          throw new Error(localizeApiError(lang, body?.error) ?? t.reset_error);
-        }
-        setText('');
-        setUpdated(null);
-        setStatus({ kind: 'reset_done' });
-        window.location.href = '/onboarding';
-        router.refresh();
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.reset_error,
-        });
+      const r = await requestReset(lang, t.reset_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      setText('');
+      setUpdated(null);
+      setStatus({ kind: 'reset_done' });
+      window.location.href = '/onboarding';
+      router.refresh();
     });
   }
 
   function save() {
     startSave(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/agent-memory/persona', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        setUpdated(new Date().toISOString());
-        setStatus({ kind: 'saved' });
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.save_error,
-        });
+      const r = await savePersonaText(lang, text, t.save_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      setUpdated(new Date().toISOString());
+      setStatus({ kind: 'saved' });
     });
   }
 
   function rebuild() {
     startRebuild(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/agent-memory/consolidate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ force: false }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const data = (await res.json()) as RebuildResult & {
-          persona_chars_after?: number;
-        };
-        // Pull the fresh persona back so the textarea reflects the LLM-merged body.
-        const next = await fetch('/api/agent-memory/persona');
-        if (next.ok) {
-          const body = (await next.json()) as {
-            text: string | null;
-            updated_at: string | null;
-          };
-          setText(body.text ?? '');
-          setUpdated(body.updated_at);
-        }
-        setStatus({ kind: 'rebuilt', result: data });
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.rebuild_error,
-        });
+      const r = await rebuildPersona(lang, t.rebuild_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      if (r.text !== undefined) {
+        setText(r.text);
+        setUpdated(r.updatedAt ?? null);
+      }
+      setStatus({ kind: 'rebuilt', result: r.result });
     });
   }
 
@@ -267,7 +229,7 @@ export function PersonaEditor({
                     status.result.notes_archived,
                     status.result.notes_considered,
                   )
-                : t.rebuild_skipped(status.result.reason ?? 'unknown')}
+                : rebuildSkippedText(lang, status.result.reason, t.rebuild_skipped)}
             </p>
           )}
           {status.kind === 'reset_done' && (

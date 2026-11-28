@@ -30,7 +30,7 @@ import { useRouter } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { FieldLabel } from '@/components/field-hint';
 import { useI18n } from '@/providers/i18n-provider';
-import { localizeApiError } from '@/i18n/api-errors';
+import { apiErrorCopy, apiErrorFromResponse, LocalizedApiError } from '@/i18n/api-errors';
 import { cn } from '@asf/ui';
 import {
   clearOnboardingDraft,
@@ -334,7 +334,7 @@ const STR = {
     saving: 'יוצרים את התוכנית…',
     createPlan: 'צור/י את תוכנית הלמידה',
     errorGeneric: 'משהו השתבש',
-    errorNoPlan: 'הפרופיל נשמר אבל לא הצלחנו ליצור תוכנית. נסה/י שוב.',
+    errorNoPlan: 'הפרופיל נשמר אבל לא הצלחנו ליצור תוכנית. נסו שוב.',
   },
 } as const;
 
@@ -940,15 +940,8 @@ export default function OnboardingPage() {
         clearTimeout(timeout);
       }
       if (!res.ok) {
-        const errText = await res.text();
-        let message = errText.trim() || `Request failed (${res.status})`;
-        try {
-          const body = JSON.parse(errText) as { error?: string };
-          message = localizeApiError(locale, body.error) ?? body.error ?? message;
-        } catch {
-          /* plain text */
-        }
-        throw new Error(message);
+        // AS-157: learner copy only; the raw body / server text is never shown.
+        throw await apiErrorFromResponse(locale, res, apiErrorCopy(locale, 'generic'));
       }
       const data = (await res.json()) as { has_plan?: boolean; plan_id?: string };
       if (!data.has_plan) {
@@ -959,7 +952,7 @@ export default function OnboardingPage() {
       clearOnboardingDraft();
       router.push('/app');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorGeneric);
+      setError(err instanceof LocalizedApiError ? err.message : apiErrorCopy(locale, 'generic'));
       setSubmitting(false);
     }
   }

@@ -20,6 +20,24 @@ export const API_ERROR_KEYS: Readonly<Record<string, ApiErrorKey>> = {
   plan_update_failed: 'planUpdateFailed',
   missing_payload: 'planMissingPayload',
   invalid_payload: 'planInvalidPayload',
+  // AS-157: older 4xx/5xx texts and codes that reached the educator, onboarding and persona screens.
+  'Invalid JSON': 'invalidRequest',
+  'Missing required fields': 'missingFields',
+  'Reason required': 'reasonRequired',
+  'Reason/feedback required': 'feedbackRequired',
+  'Student has no learning profile yet.': 'noLearningProfile',
+  'Database not configured. Set DATABASE_URL in Vercel.': 'serviceUnavailable',
+  'DB unavailable': 'serviceUnavailable',
+  db_unavailable: 'serviceUnavailable',
+  Unauthorized: 'signedOut',
+  Forbidden: 'forbidden',
+  consolidation_failed: 'rebuildFailed',
+  llm_misconfigured: 'rebuildUnavailable',
+  // persona rebuild skip reasons (ConsolidationResult.reason; notes_below_threshold carries "(n < m)")
+  consolidation_in_progress: 'rebuildBusy',
+  notes_below_threshold: 'rebuildTooFewNotes',
+  llm_unavailable_or_parse_failed: 'rebuildUnavailable',
+  no_llm: 'rebuildUnavailable',
 };
 
 export function localizeApiError(locale: Locale, error: unknown): string | undefined {
@@ -27,4 +45,29 @@ export function localizeApiError(locale: Locale, error: unknown): string | undef
     return undefined;
   }
   return getMessages(locale).apiErrors[API_ERROR_KEYS[error]!];
+}
+
+/** AS-157: copy for one apiErrors key (used as a screen's localized fallback). */
+export function apiErrorCopy(locale: Locale, key: ApiErrorKey): string {
+  return getMessages(locale).apiErrors[key];
+}
+
+/** AS-157: an Error whose message is already learner copy, so a catch block may render it. */
+export class LocalizedApiError extends Error {
+  override name = 'LocalizedApiError';
+}
+
+/**
+ * AS-157: learner copy for a failed response. Reads only a JSON `error` field and maps it through
+ * localizeApiError; the raw body (HTML error page, plain text, stack) is never read as text, and an
+ * unknown value gives the caller's localized fallback.
+ */
+export async function apiErrorFromResponse(
+  locale: Locale,
+  res: Response,
+  fallback: string,
+): Promise<LocalizedApiError> {
+  const body: unknown = await res.json().catch(() => null);
+  const error = body && typeof body === 'object' ? (body as { error?: unknown }).error : undefined;
+  return new LocalizedApiError(localizeApiError(locale, error) ?? fallback);
 }

@@ -7,7 +7,7 @@ import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { MarkdownMath } from '@/components/markdown-math';
 import { useI18n } from '@/providers/i18n-provider';
-import { localizeApiError } from '@/i18n/api-errors';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
 
@@ -204,13 +204,16 @@ export function EducatorStudentWorkspace({
         const res = await fetch(
           `/api/educator/students/${studentId}/attempts/${attemptId}`,
         );
-        const data = (await res.json()) as {
+        const data = (await res.json().catch(() => ({}))) as {
           attempt?: AttemptDetail;
           error?: string;
         };
         if (!res.ok || !data.attempt) {
           setReview(null);
-          setReviewError(data.error ?? 'Failed to load');
+          // AS-157: learner copy only, never the server text.
+          setReviewError(
+            localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'attemptLoadFailed'),
+          );
           return;
         }
         const a = data.attempt;
@@ -236,12 +239,12 @@ export function EducatorStudentWorkspace({
         setItemEdits(edits);
       } catch {
         setReview(null);
-        setReviewError('Failed to load');
+        setReviewError(apiErrorCopy(locale, 'attemptLoadFailed'));
       } finally {
         setReviewLoading(false);
       }
     },
-    [studentId],
+    [studentId, locale],
   );
 
   function selectTab(next: TabId) {
@@ -286,13 +289,13 @@ export function EducatorStudentWorkspace({
         },
       }),
     });
-    const data = (await res.json()) as { error?: string };
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
     setMsg(
       res.ok
         ? isHe
           ? 'התוכנית עודכנה'
           : 'Plan updated'
-        : (localizeApiError(locale, data.error) ?? data.error ?? 'Failed'),
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherPlanFailed')),
     );
   }
 
@@ -308,8 +311,14 @@ export function EducatorStudentWorkspace({
         kind: concern ? 'concern' : 'note',
       }),
     });
-    const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'נשמר' : 'Saved') : data.error ?? 'Failed');
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    setMsg(
+      res.ok
+        ? isHe
+          ? 'נשמר'
+          : 'Saved'
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherNoteFailed')),
+    );
     if (res.ok) setNote('');
   }
 
@@ -359,7 +368,10 @@ export function EducatorStudentWorkspace({
         item_scores,
       }),
     });
-    const data = (await res.json()) as { error?: string; gate?: { queued?: boolean } };
+    const data = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      gate?: { queued?: boolean };
+    };
     // AS-140: a reopen queued behind the learner's current week is not active yet
     const updated = data.gate?.queued
       ? isHe
@@ -368,7 +380,11 @@ export function EducatorStudentWorkspace({
       : isHe
         ? 'המבחן עודכן'
         : 'Test updated';
-    setMsg(res.ok ? updated : data.error ?? 'Failed');
+    setMsg(
+      res.ok
+        ? updated
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherGradeFailed')),
+    );
     if (res.ok) void loadAttemptReview(gradeAttemptId);
   }
 
