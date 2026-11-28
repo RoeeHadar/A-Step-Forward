@@ -51,6 +51,16 @@ const nextConfig = {
     'micromark-extension-math',
   ],
   experimental: {},
+  // AS-202: user agents that get blocking metadata (title, description, canonical inside <head>) instead of metadata streamed
+  // into <body>. Next 15.5's own default list (next/dist/shared/lib/router/utils/html-bots.js) plus Googlebot, which Next
+  // streams to because it runs JS, and AI search crawlers that read the initial HTML only. Browsers are not matched.
+  htmlLimitedBots: new RegExp(
+    [
+      '[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight',
+      'Googlebot|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|PerplexityBot|CCBot',
+    ].join('|'),
+    'i',
+  ),
   async redirects() {
     return [
       { source: '/learn/calculus', destination: '/learn/calculus_1', permanent: false },
