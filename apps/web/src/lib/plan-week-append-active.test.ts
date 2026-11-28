@@ -86,3 +86,38 @@ describe('AS-148 appended week status', () => {
     ]);
   });
 });
+
+describe('AS-154 concurrent appends of the same week', () => {
+  it('the appended INSERT skips a week number another advance already appended (no 23505)', () => {
+    const [, cte] = advanceWindowWriteQueries(tag as unknown as NeonQueryFunction<false, false>, {
+      planId: 'p',
+      closeWeekId: 'w2',
+      closeWeekStatus: 'completed',
+      promoteWeekId: 'w3',
+      promoteDueIso: '2026-11-18T00:00:00.000Z',
+      promoteNowIso: '2026-11-11T00:00:00.000Z',
+      append: { id: 'w4', weekNumber: 4, concepts: ['c'], quizDueIso: '2026-11-25T00:00:00.000Z' },
+    }) as unknown as Q[];
+    const appended = /appended AS \( (INSERT INTO plan_weeks .*?) \), touched AS/.exec(cte!.text);
+    expect(appended).not.toBeNull();
+    expect(appended![1]).toMatch(/ ON CONFLICT \(plan_id, week_number\) DO NOTHING RETURNING id$/);
+  });
+
+  it('only UNIQUE (plan_id, week_number) is absorbed; any other unique violation still raises', () => {
+    const [, cte] = advanceWindowWriteQueries(tag as unknown as NeonQueryFunction<false, false>, {
+      planId: 'p',
+      closeWeekId: 'w2',
+      closeWeekStatus: 'completed',
+      promoteWeekId: null,
+      promoteDueIso: '2026-11-18T00:00:00.000Z',
+      promoteNowIso: '2026-11-11T00:00:00.000Z',
+      append: { id: 'w3', weekNumber: 3, concepts: ['c'], quizDueIso: '2026-11-18T00:00:00.000Z' },
+    }) as unknown as Q[];
+    const clauses = [...cte!.text.matchAll(/ON CONFLICT( \(([^)]*)\))? DO (\w+)/g)];
+    expect(clauses).toHaveLength(1);
+    // a bare clause (no target) or another target would turn a PK or future-index violation into
+    // a silent "advanced" write with no appended week
+    expect(clauses[0]![2]).toBe('plan_id, week_number');
+    expect(clauses[0]![3]).toBe('NOTHING');
+  });
+});

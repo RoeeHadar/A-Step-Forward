@@ -119,6 +119,13 @@ export function advanceWindowWriteQueries(
       ORDER BY week_number
       FOR UPDATE
     `,
+    // AS-154: two advances that both read the plan with no active week (latest week completed,
+    // next one upcoming) both pass the close guard, so the second one's stale week number hit
+    // 23505 on (plan_id, week_number) and its whole write rolled back (the page load swallowed
+    // it as advanced: false). The first advance already appended that week: the append skips
+    // the duplicate and the caller re-reads the plan (reload()). The ON CONFLICT targets ONLY
+    // UNIQUE (plan_id, week_number) (alembic 0010 / bootstrap-web-neon.mjs); a violation of any
+    // other unique constraint (the id PK, or a future index) still raises 23505 and rolls back.
     s`
       WITH closed AS (
         UPDATE plan_weeks
@@ -153,6 +160,7 @@ export function advanceWindowWriteQueries(
           CASE WHEN ${w.promoteWeekId}::uuid IS NULL THEN 'active' ELSE 'upcoming' END
         WHERE ${a !== null}::boolean
           AND EXISTS (SELECT 1 FROM closed)
+        ON CONFLICT (plan_id, week_number) DO NOTHING
         RETURNING id
       ), touched AS (
         UPDATE learning_plans
