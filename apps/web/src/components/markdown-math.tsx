@@ -21,6 +21,9 @@ export function MarkdownMath({ children, className, dir }: MarkdownMathProps) {
     <div
       className={cn(
         'prose prose-sm dark:prose-invert max-w-none prose-headings:font-display prose-pre:bg-muted/40',
+        // Mobile (<640px): wide GFM tables and paragraphs with long inline KaTeX scroll horizontally
+        // instead of being clipped by an overflow-hidden card (M8 / AS-173). Desktop is unchanged.
+        'max-sm:[&_table]:block max-sm:[&_table]:overflow-x-auto max-sm:[&_table]:overflow-y-hidden max-sm:[&_p:has(.katex)]:overflow-x-auto max-sm:[&_p:has(.katex)]:overflow-y-hidden',
         className,
       )}
       dir={dir}
