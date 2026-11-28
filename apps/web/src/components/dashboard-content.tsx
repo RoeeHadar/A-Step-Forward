@@ -34,33 +34,33 @@ const lessonsById = new Map(
 
 const STR = {
   he: {
-    welcome: (name: string) => `ברוך הבא חזרה, ${name}!`,
-    subtitleNoDate: 'בוא נלמד משהו חדש היום',
-    makhinaCue: 'המסע שלך לאוניברסיטה',
+    welcome: (name: string) => `ברוכים השבים, ${name}!`,
+    subtitleNoDate: 'בואו נלמד משהו חדש היום',
+    makhinaCue: 'המסע שלכם לאוניברסיטה',
     daysUntilExam: (n: number) => `${n} ימים עד הבגרות`,
     daysUntilGoal: (n: number) => `${n} ימים עד יעד הלימוד`,
     examToday: 'הבגרות היום!',
     goalToday: 'יום היעד!',
-    viewFullPlan: 'צפה בתוכנית המלאה →',
+    viewFullPlan: 'צפו בתוכנית המלאה →',
     streak: (n: number) => `🔥 ${n} ימים רצף`,
     estGrade: (g: number) => `ציון משוער: ~${g}`,
     readinessPct: (p: number) => `מוכנות ליעד: ~${p}%`,
     kindTrain: 'אימון',
     kindRest: 'מנוחה',
     planTitle: 'התוכנית שלי לשבוע זה',
-    noPlanTitle: 'נראה שאין לך תוכנית עדיין — בוא נתחיל!',
-    noPlanBlurb: 'השלם/י את שאלון ההיכרות כדי לקבל תכנית שבועית — או גלשו בלימוד בינתיים.',
+    noPlanTitle: 'נראה שאין לכם תוכנית עדיין — בואו נתחיל!',
+    noPlanBlurb: 'השלימו את שאלון ההיכרות כדי לקבל תכנית שבועית — או גלשו בלימוד בינתיים.',
     noPlanBlurbHasProfile: 'צרו תוכנית שבועית מהמטרות שכבר מילאתם — או גלשו בלימוד בינתיים.',
-    startNow: 'התחל/י עכשיו',
-    createPlan: 'צור/י תוכנית',
-    browseLearn: 'עבור ללימוד',
+    startNow: 'התחילו עכשיו',
+    createPlan: 'צרו תוכנית',
+    browseLearn: 'עברו ללימוד',
     dueReviews: 'חזרה להיום',
-    agents: 'הסוכנים שלך',
+    agents: 'הסוכנים שלכם',
     statusDone: 'הושלם',
     statusInProgress: 'בתהליך',
     statusNew: 'חדש',
-    actionStart: 'התחל',
-    actionContinue: 'המשך',
+    actionStart: 'התחילו',
+    actionContinue: 'המשיכו',
     minutes: (n: number) => `${n} דק׳`,
     // R4 — Overflow honesty notice
     overflowTitle: 'לא ייכנס עד היעד',
@@ -69,7 +69,7 @@ const STR = {
     overflowCta: 'דברו עם המורה',
     // R5 — Post-goal re-plan CTA
     replanTitle: 'התוכנית הסתיימה',
-    replanBody: 'התוכנית שלך הגיעה לסיומה. זה הזמן ליצור תוכנית חדשה בהתאם להתקדמות שלך.',
+    replanBody: 'התוכנית שלכם הגיעה לסיומה. זה הזמן ליצור תוכנית חדשה בהתאם להתקדמות שלכם.',
     replanCta: 'תכנן מחדש',
     nextWeekLocked: 'שבוע 2 ייפתח לאחר השלמת שבוע 1',
   },
@@ -543,7 +543,7 @@ export function DashboardContent({
 
           {subjects?.includes('makhina') || pointsGroup === 'makhina' ? (
             <p className="text-sm text-white/75" dir={isHe ? 'rtl' : 'ltr'}>
-              {isHe ? 'המסע שלך לאוניברסיטה 🎓' : 'Your university prep journey 🎓'}
+              {isHe ? 'המסע שלכם לאוניברסיטה 🎓' : 'Your university prep journey 🎓'}
             </p>
           ) : null}
 

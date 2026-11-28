@@ -228,7 +228,7 @@ function MockExamRunner({
             onClick={() => setStarted(true)}
             className="mt-8 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
           >
-            {isHe ? 'התחל מבחן' : 'Start Exam'}
+            {isHe ? 'התחילו מבחן' : 'Start Exam'}
           </button>
         </article>
       </div>
@@ -303,7 +303,7 @@ function MockExamRunner({
                           onChange={() => toggleQuestion(section.id, q.id, section.choose)}
                           className="h-4 w-4 rounded border-border"
                         />
-                        <span>{isHe ? `בחר שאלה ${qi + 1}` : `Select question ${qi + 1}`}</span>
+                        <span>{isHe ? `בחרו שאלה ${qi + 1}` : `Select question ${qi + 1}`}</span>
                       </label>
                     ) : null}
 
@@ -365,7 +365,7 @@ function MockExamRunner({
               <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-400">
                 {gradingView.passed
                   ? isHe
-                    ? 'עברת את רף המוכנות (לאחר בדיקת תהליך).'
+                    ? 'עברתם את רף המוכנות (לאחר בדיקת תהליך).'
                     : 'You met the readiness bar (after process review).'
                   : isHe
                     ? 'מתחת לרף — המשיכו לחזק לפי המשוב.'
@@ -429,7 +429,7 @@ function MockExamRunner({
               {isHe ? 'התקדמות' : 'Progress'}
             </Link>
             <button type="button" onClick={onBack} className="text-sm text-muted-foreground hover:underline">
-              {isHe ? 'בחר מבחן אחר' : 'Choose another exam'}
+              {isHe ? 'בחרו מבחן אחר' : 'Choose another exam'}
             </button>
           </div>
         </div>

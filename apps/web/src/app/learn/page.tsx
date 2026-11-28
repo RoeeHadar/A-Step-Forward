@@ -62,7 +62,7 @@ function UpgradeTrackBanner({ isHe }: { isHe: boolean }) {
     >
       <span>
         {isHe
-          ? 'שדרוג מ-3 ל-4 יחידות? התחל כאן'
+          ? 'שדרוג מ-3 ל-4 יחידות? התחילו כאן'
           : 'Upgrading from 3pt to 4pt? Start here'}
       </span>
       <ArrowRight className="h-4 w-4 shrink-0 text-accent-cyan rtl:rotate-180" aria-hidden />
@@ -225,7 +225,7 @@ export default async function LearnPage() {
                     dir={isHe ? 'rtl' : 'ltr'}
                   >
                     {isHe
-                      ? 'לא בטוח/ה באיזה מסלול את/ה? שאל/י את המורה — מסלול חדש (372/472/572) מ-2023, מסלול ישן (382/482/582) לבגרויות חוזרות'
+                      ? 'לא בטוחים באיזה מסלול אתם? שאלו את המורה — מסלול חדש (372/472/572) מ-2023, מסלול ישן (382/482/582) לבגרויות חוזרות'
                       : 'Not sure which track? Ask your teacher — new track (372/472/572) from 2023; old track (382/482/582) for external candidates'}
                   </p>
                 ) : group.id === 'makhina' ? (

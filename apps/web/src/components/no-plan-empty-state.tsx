@@ -10,9 +10,9 @@ import { useLanguagePreference } from '@/hooks/use-language-preference';
 const STR = {
   he: {
     title: 'אין עדיין תכנית לימוד',
-    blurb: 'השלם/י את שאלון ההיכרות או צור/י תוכנית מהמטרות שכבר מילאת.',
-    ctaOnboarding: 'השלם/י שאלון',
-    ctaPlan: 'צור/י תוכנית עכשיו',
+    blurb: 'השלימו את שאלון ההיכרות או צרו תוכנית מהמטרות שכבר מילאתם.',
+    ctaOnboarding: 'השלימו שאלון',
+    ctaPlan: 'צרו תוכנית עכשיו',
     back: 'חזרה לאפליקציה',
   },
   en: {

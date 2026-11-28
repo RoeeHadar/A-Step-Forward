@@ -104,11 +104,11 @@ export function yearsGapLabelForSubject(
 ): string {
   if (subject === 'physics') {
     return lang === 'he'
-      ? 'כמה זמן עבר מאז שלמדת פיזיקה?'
+      ? 'כמה זמן עבר מאז שלמדתם פיזיקה?'
       : 'How long since you last studied physics?';
   }
   return lang === 'he'
-    ? 'כמה זמן עבר מאז שלמדת מתמטיקה?'
+    ? 'כמה זמן עבר מאז שלמדתם מתמטיקה?'
     : 'How long since you last studied math?';
 }
 

@@ -108,7 +108,7 @@ function tagsOf(s: string): string {
 export function tutorHint(locale: 'he' | 'en' | string): string {
   return locale === 'en'
     ? "Let's get there together — I won't give the final answer yet. Hint: write down what is given and what is asked, then pick the first step. What would that first step be? Try it and tell me what you get."
-    : 'בוא נגיע לזה יחד — עוד לא אתן את התשובה הסופית. רמז: כתוב מה נתון ומה מבקשים, ואז בחר את הצעד הראשון. מה הצעד הראשון שהיית עושה? נסה ותגיד לי מה יצא.';
+    : 'בואו נגיע לזה יחד — עוד לא אתן את התשובה הסופית. רמז: כתבו מה נתון ומה מבקשים, ואז בחרו את הצעד הראשון. מה הצעד הראשון שהייתם עושים? נסו ותגידו לי מה יצא.';
 }
 
 export interface ReplyGuard {

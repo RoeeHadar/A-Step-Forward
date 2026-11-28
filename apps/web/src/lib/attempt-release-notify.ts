@@ -13,7 +13,7 @@ export async function notifyAttemptReleased(input: {
   kind?: string;
 }): Promise<void> {
   const pct = Math.round(input.score * 100);
-  const title = input.passed ? 'המבחן נבדק — עברת' : 'המבחן נבדק — יש מה לשפר';
+  const title = input.passed ? 'המבחן נבדק — עברתם' : 'המבחן נבדק — יש מה לשפר';
   const body = `ציון ${pct}%. לחצו לצפייה במשוב המלא.`;
   const href = `/app/tests/${input.attemptId}`;
   try {

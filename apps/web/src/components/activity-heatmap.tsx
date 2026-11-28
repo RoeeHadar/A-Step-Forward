@@ -17,7 +17,7 @@ import type { DailyActivity, WeeklyRecap } from '@/lib/neon-db';
  */
 const STR = {
   he: {
-    title: 'הפעילות שלך',
+    title: 'הפעילות שלכם',
     last_30: '30 הימים האחרונים',
     no_data: 'עוד אין פעילות. צ׳אט או שיעור ראשון יאיר את הריבועים.',
     intensity: (n: number) =>

@@ -31,7 +31,7 @@ describe('buildChatFailureMessage', () => {
       failure: { kind: 'context_too_large', status: 413, provider: 'groq' },
       messagePreview: 'מה הסטטוס שלי',
     });
-    expect(msg).toContain('אני המורה שלך');
+    expect(msg).toContain('אני המורה שלכם');
     expect(msg).toContain('מה קרה');
     expect(msg).toContain('מה לעשות');
     expect(msg).not.toContain('קוד שגיאה');

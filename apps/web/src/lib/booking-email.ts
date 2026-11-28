@@ -158,7 +158,7 @@ export async function sendBookingRequestNotifyEmail(
   const html = `
     <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#1a1a1a">
       <h2 style="margin:0 0 12px">בקשת שיעור חדשה</h2>
-      <p><strong>תלמיד/ה:</strong> ${escapeHtml(row.learner_name)}</p>
+      <p><strong>תלמיד או תלמידה:</strong> ${escapeHtml(row.learner_name)}</p>
       <p><strong>פונה:</strong> ${escapeHtml(row.requester_name)}
         &lt;${escapeHtml(row.requester_email)}&gt;
         · ${escapeHtml(row.requester_phone)}</p>
@@ -176,7 +176,7 @@ export async function sendBookingRequestNotifyEmail(
       ${row.goal_text ? `<p><strong>מטרה:</strong> ${escapeHtml(row.goal_text)}</p>` : ''}
       ${row.notes ? `<p><strong>הערות:</strong> ${escapeHtml(row.notes)}</p>` : ''}
       <p style="margin-top:20px">
-        <a href="${adminUrl}">פתח ניהול בקשות</a>
+        <a href="${adminUrl}">פתחו ניהול בקשות</a>
         · <a href="${statusUrl}">קישור סטטוס לתלמיד</a>
       </p>
       <p style="color:#666;font-size:12px">נוצר: ${escapeHtml(row.created_at)}</p>

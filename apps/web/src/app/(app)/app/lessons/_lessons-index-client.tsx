@@ -9,10 +9,10 @@ import type { CurriculumCategory } from '@/lib/curriculum-categories';
 const STR = {
   he: {
     title: 'לימוד',
-    subtitle: 'בחר נושא ורמה — כל שיעור מותאם אישית לרמתך',
+    subtitle: 'בחרו נושא ורמה — כל שיעור מותאם אישית לרמתכם',
     lessons: 'שיעורים',
     sections: 'פרקים',
-    yourTrack: 'המסלול שלך',
+    yourTrack: 'המסלול שלכם',
     otherSubjects: 'נושאים נוספים',
   },
   en: {

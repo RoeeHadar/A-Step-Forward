@@ -23,12 +23,12 @@ function dismissedStorageKey(learnerId: string, adjustedAt: string): string {
 
 const STR = {
   he: {
-    message: 'התוכנית עודכנה לפי ההתקדמות שלך',
+    message: 'התוכנית עודכנה לפי ההתקדמות שלכם',
     horizon_repair:
-      'קיצרנו את התוכנית כדי שתגיע/י ליעד בזמן — השבועות הבאים עודכנו.',
+      'קיצרנו את התוכנית כדי שתגיעו ליעד בזמן — השבועות הבאים עודכנו.',
     train_adapt:
-      'הוספנו יותר אימון השבוע כי את/ה קרוב/ה ליעד או מתרגל/ה בצורה חזקה.',
-    close: 'סגור הודעה',
+      'הוספנו יותר אימון השבוע כי אתם קרובים ליעד או מתרגלים בצורה חזקה.',
+    close: 'סגרו הודעה',
   },
   en: {
     message: 'Your plan was updated based on your progress.',

@@ -422,7 +422,7 @@ export function AgentChat({
             role="status"
           >
             <span className="font-medium text-foreground">
-              {isHe ? 'הגיע הזמן לסיים — עשית עבודה טובה!' : "Time's up — great work!"}
+              {isHe ? 'הגיע הזמן לסיים — עשיתם עבודה טובה!' : "Time's up — great work!"}
             </span>
             <div className="flex items-center gap-2">
               <Link

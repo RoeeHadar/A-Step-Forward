@@ -18,7 +18,7 @@ export function ChatAgentSwitcher({ activeAgent }: { activeAgent: WebLiveAgent }
 
   return (
     <div className="space-y-2">
-      <nav className="flex flex-wrap gap-2" aria-label={isHe ? 'בחר סוכן AI' : 'Switch AI agent'}>
+      <nav className="flex flex-wrap gap-2" aria-label={isHe ? 'בחרו סוכן AI' : 'Switch AI agent'}>
         {WEB_LIVE_AGENTS.map((name) => (
           <Link
             key={name}

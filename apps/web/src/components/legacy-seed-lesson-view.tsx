@@ -91,7 +91,7 @@ export async function LegacySeedLessonView({
         <Button asChild variant="outline">
           <Link href="/app/chat/tutor">
             <MessageSquare className="h-4 w-4" aria-hidden />
-            {isHe ? 'שוחח עם המורה' : 'Discuss with Tutor'}
+            {isHe ? 'שוחחו עם המורה' : 'Discuss with Tutor'}
           </Link>
         </Button>
       </div>

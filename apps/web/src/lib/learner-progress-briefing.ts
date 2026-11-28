@@ -229,7 +229,7 @@ function honestPaceSentenceHe(input: ProgressBriefingInput): string {
     return 'לפי הקצב הנוכחי יש סיכון לפיגור מול היעד — חשוב לעבוד ממוקד, בלי להמעיט בחומרה ובלי פאניקה ריקה.';
   }
   if (input.paceStatus === 'ahead') {
-    return 'אתה מקדים את הקצב המתוכנן — אפשר להתקדם בביטחון בלי להעמיס סתם.';
+    return 'אתם מקדימים את הקצב המתוכנן — אפשר להתקדם בביטחון בלי להעמיס סתם.';
   }
   if (input.paceStatus === 'on_track') {
     return 'הקצב נראה סביר ביחס לתוכנית — ממשיכים בצעד אחד ברור.';
@@ -486,7 +486,7 @@ export function composeLearnerStatusReply(
     ].join('\n\n');
   }
 
-  const goal = input.goalLabel || 'היעד שלך';
+  const goal = input.goalLabel || 'היעד שלכם';
   const date = input.examDateLabel ? ` תאריך היעד הוא ${input.examDateLabel}.` : '';
   const days =
     input.daysToExam != null ? ` נשארו בערך ${input.daysToExam} ימים.` : '';
@@ -495,7 +495,7 @@ export function composeLearnerStatusReply(
       ? ` בתוכנית רשומות כ־${input.hoursPerWeek} שעות לימוד בשבוע.`
       : '';
   const track = input.pointsGroup
-    ? ` זה מסלול ${input.pointsGroup} — רמת המסלול, לא סימן שכבר סיימת את החומר.`
+    ? ` זה מסלול ${input.pointsGroup} — רמת המסלול, לא סימן שכבר סיימתם את החומר.`
     : '';
   const scope =
     mastered != null && input.frontierSize
@@ -520,7 +520,7 @@ export function composeLearnerStatusReply(
       : '';
   const next = nextHe ? ` הצעד הבא: ${nextHe}.` : '';
   return [
-    `התוכנית שלך באתר היא ${goal}.${date}${days}${hours}${track}`,
+    `התוכנית שלכם באתר היא ${goal}.${date}${days}${hours}${track}`,
     `${honestPaceSentenceHe(input)}${scope}`,
     `${week}${finished}${left}${next}`,
     'זה הסטטוס לפי התוכנית והשליטה אצלנו באתר. אין צורך לפנות למנטור או לפרופיל כדי לדעת את זה.',

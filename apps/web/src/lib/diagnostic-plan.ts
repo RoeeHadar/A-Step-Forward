@@ -394,7 +394,7 @@ export function buildDiagnosticSummary(
     .slice(0, 3);
 
   const goalLabel = goal?.name ?? 'your learning goal';
-  const goalLabelHe = goal?.name_he ?? 'יעד הלמידה שלך';
+  const goalLabelHe = goal?.name_he ?? 'יעד הלמידה שלכם';
   const qCount = state.responses.length;
 
   const agent_brief_en =
@@ -417,7 +417,7 @@ export function buildDiagnosticSummary(
 
   const agent_brief_he =
     `כיול אבחון (${qCount} שאלות אימות) לכיוון **${goalLabelHe}**. ` +
-    `כל נושא נבדק ברמת קושי שמתאימה לדירוג העצמי שלך. ` +
+    `כל נושא נבדק ברמת קושי שמתאימה לדירוג העצמי שלכם. ` +
     (weakHe.length ? `פערים לאימות — להתמקד ב: ${weakHe.join(', ')}. ` : 'לא עלו פערים גדולים — אפשר להתקדם בנתיב. ') +
     (strongHe.length ? `חוזקות מאומתות: ${strongHe.join(', ')}. ` : '') +
     `מיקוד שבוע 1: ${plan_focus_concepts.join(', ') || 'ברירת מחדל מהנתיב'}.`;

@@ -801,7 +801,7 @@ export async function submitWeeklyQuizForUser(
       const personaLine =
         locale === 'en'
           ? `Week ${row.week_num ?? args.weekNum} gate: scored ${pct}% (passed).`
-          : `שער שבוע ${row.week_num ?? args.weekNum}: ציון ${pct}% (עבר/ה).`;
+          : `שער שבוע ${row.week_num ?? args.weekNum}: ציון ${pct}% (ציון עובר).`;
       void appendLearnerPersonaLine(
         userId,
         locale === 'en' ? 'Recent observations' : 'תצפיות אחרונות',
@@ -886,7 +886,7 @@ export function weeklyGatePassHook(userId: string) {
       markWeekCompleted: () => markWeekCompleted(userId, planId, weekNum),
     });
     if (rolled.marked) {
-      const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (עבר/ה) — לאחר בדיקת תהליך.`;
+      const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (ציון עובר) — לאחר בדיקת תהליך.`;
       void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
       return rolled.advanced;
     }

@@ -29,10 +29,10 @@ import { useLanguagePreference, type Lang } from '@/hooks/use-language-preferenc
 
 const STR = {
   he: {
-    title: 'תכנית הלימוד שלך',
+    title: 'תכנית הלימוד שלכם',
     week: (n: number) => `שבוע ${n}`,
     week_status: (n: number, status: string) => `${n} מושגים · סטטוס: ${statusHe(status)}`,
-    start_week_quiz: 'התחל מבחן שבועי',
+    start_week_quiz: 'התחילו מבחן שבועי',
     all_weeks: 'כל השבועות',
     future_weeks: 'שבועות עתידיים (עשויים להשתנות לפי התקדמות)',
     week_chip: (n: number, c: number) => `שבוע ${n}: ${c} מושגים`,
@@ -51,7 +51,7 @@ const STR = {
       'השבועות הבאים עשויים להשתנות לפי ציונים, מבחנים והתקדמות בפועל.',
     readiness_title: 'מוכנות ליעד',
     readiness_pct: (p: number) => `${p}% מוכנות`,
-    pace_ahead: 'מקדים/ה את הקצב',
+    pace_ahead: 'מקדימים את הקצב',
     pace_on_track: 'בקצב הנכון',
     pace_at_risk: 'מאחור מול היעד',
     concepts_left: (n: number) => `נותרו ${n} מושגים ליעד`,

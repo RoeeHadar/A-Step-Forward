@@ -164,7 +164,7 @@ export function ProgressDashboard({
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" className="gap-2" onClick={() => void handleShareProgress()}>
             <Share2 className="h-4 w-4" aria-hidden />
-            {isHe ? 'שתף התקדמות' : 'Share progress'}
+            {isHe ? 'שתפו התקדמות' : 'Share progress'}
           </Button>
         </div>
       ) : null}
@@ -180,7 +180,7 @@ export function ProgressDashboard({
           dir={isHe ? 'rtl' : 'ltr'}
         >
           {isHe
-            ? 'הקישור הועתק! שתף עם הורה או מורה'
+            ? 'הקישור הועתק! שתפו עם הורה או מורה'
             : 'Link copied! Share with a parent or teacher'}
         </div>
       ) : null}

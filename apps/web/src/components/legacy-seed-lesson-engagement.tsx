@@ -107,7 +107,7 @@ export function LegacySeedCompleteArea({
       : 'Saving…'
     : completed
       ? isHe
-        ? '✓ סיימת את השיעור!'
+        ? '✓ סיימתם את השיעור!'
         : '✓ Lesson complete!'
       : isHe
         ? '✓ סיימתי את השיעור'
@@ -137,7 +137,7 @@ export function LegacySeedCompleteArea({
           dir={isHe ? 'rtl' : 'ltr'}
         >
           {isHe
-            ? 'כל שיעור שמסיים מקרב אותך למטרה. המשיך כך! 🌟'
+            ? 'כל שיעור שתסיימו מקרב אתכם למטרה. המשיכו כך! 🌟'
             : 'Every lesson you finish puts you closer to your goal. Keep it up! 🌟'}
         </p>
       ) : null}

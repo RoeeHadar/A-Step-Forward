@@ -30,7 +30,7 @@ import {
  */
 const STR = {
   he: {
-    title: 'הפרסונה שלך',
+    title: 'הפרסונה שלכם',
     blurb: 'זהו מסמך CLAUDE.md אישי שכל הסוכנים קוראים בכל פניה. הוא מתאר איך אתם לומדים — לא מה אתם יודעים. אפשר לערוך, לשמור, או לבקש מהמערכת לבנות אותו מחדש מההערות שהסוכנים אספו עליכם.',
     updated: 'עודכן לאחרונה',
     never_updated: 'טרם נכתב',
@@ -119,7 +119,7 @@ export function PersonaEditor({
   const [text, setText] = useState(initialText ?? '');
   const [updated, setUpdated] = useState(updatedAt);
   const placeholder = isHe
-    ? '## איך אני מדבר/ת\n- ...\n\n## איך אני אוהב/ת הסברים\n- ...'
+    ? '## סגנון הדיבור שלי\n- ...\n\n## סגנון ההסברים שלי\n- ...'
     : '## How I talk\n- ...\n\n## How I like explanations\n- ...';
   const [status, setStatus] = useState<
     | { kind: 'idle' }

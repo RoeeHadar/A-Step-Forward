@@ -5,10 +5,10 @@ export type LearnerLocale = 'he' | 'en';
 
 const AGENT_HEADS: Record<LearnerLocale, Record<string, string>> = {
   he: {
-    tutor: 'אני המורה שלך.',
-    mentor: 'אני המנטור שלך.',
-    coach: 'אני המאמן שלך.',
-    reviewer: 'אני הבודק שלך.',
+    tutor: 'אני המורה שלכם.',
+    mentor: 'אני המנטור שלכם.',
+    coach: 'אני המאמן שלכם.',
+    reviewer: 'אני הבודק שלכם.',
   },
   en: {
     tutor: "I'm your Tutor.",
@@ -26,7 +26,7 @@ const REASON: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
     rate_limited: 'יותר מדי בקשות זמניות לשירות המודל.',
     timeout: 'התשובה לקחה יותר מדי זמן.',
     context_too_large:
-      'הבקשה הייתה גדולה מדי לספק המודל. זה בדרך כלל בגלל רקע שהמערכת שולחת, לא בגלל השאלה שלך.',
+      'הבקשה הייתה גדולה מדי לספק המודל. זה בדרך כלל בגלל רקע שהמערכת שולחת, לא בגלל השאלה שלכם.',
     provider_error: 'ספק המודל החזיר שגיאה זמנית.',
     empty_response: 'המודל לא החזיר תשובה.',
     network_error: 'לא הצלחנו להתחבר לשירות המודל.',
@@ -76,7 +76,9 @@ const ACTION: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
 };
 
 function agentHead(agent: string, locale: LearnerLocale): string {
-  return AGENT_HEADS[locale][agent] ?? (locale === 'he' ? 'אני העוזר שלך.' : "I'm your assistant.");
+  return (
+    AGENT_HEADS[locale][agent] ?? (locale === 'he' ? 'אני העוזר שלכם.' : "I'm your assistant.")
+  );
 }
 
 /** Learner-facing chat message when the LLM path fails. */

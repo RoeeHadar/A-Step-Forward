@@ -237,7 +237,7 @@ export function slotPrompt(slot: PlanSlotKey, locale: 'he' | 'en'): string {
   switch (slot) {
     case 'goal':
       return he
-        ? 'מה המטרה או המבחן שאליו אתה רוצה שנכוון את התוכנית? באתר יש רק מתמטיקה ופיזיקה (למשל: מכינה במתמטיקה, חדו״א 1, בגרות פיזיקה מכניקה).'
+        ? 'מה המטרה או המבחן שאליו אתם רוצים שנכוון את התוכנית? באתר יש רק מתמטיקה ופיזיקה (למשל: מכינה במתמטיקה, חדו״א 1, בגרות פיזיקה מכניקה).'
         : 'What is the goal or exam you want the plan aimed at? This site only covers math and physics (e.g. math prep, Calculus 1, Bagrut physics mechanics).';
     case 'target_date':
       return he
@@ -245,7 +245,7 @@ export function slotPrompt(slot: PlanSlotKey, locale: 'he' | 'en'): string {
         : 'When is the target date? (a date or e.g. "in two weeks")';
     case 'hours_per_week':
       return he
-        ? 'כמה שעות בשבוע תוכל להקדיש? (אופציונלי)'
+        ? 'כמה שעות בשבוע תוכלו להקדיש? (אופציונלי)'
         : 'How many hours per week can you dedicate? (optional)';
     case 'notes':
       return he

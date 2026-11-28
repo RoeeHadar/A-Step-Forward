@@ -127,7 +127,7 @@ export function IdentitySetupForm({
                 : 'border-border hover:border-primary/40'
             }`}
           >
-            <p className="font-semibold">{isHe ? 'תלמיד/ה' : 'Student'}</p>
+            <p className="font-semibold">{isHe ? 'תלמיד או תלמידה' : 'Student'}</p>
             <p className="mt-1 text-xs text-muted-foreground">
               {isHe ? 'תוכנית לימוד, התקדמות וזיכרון' : 'Learning plan, progress & memory'}
             </p>

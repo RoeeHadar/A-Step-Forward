@@ -114,7 +114,7 @@ export function FriendsPageClient() {
       </header>
 
       <section className="space-y-3 rounded-2xl border border-border p-5">
-        <h2 className="font-semibold">{isHe ? 'הוספת חבר/ה' : 'Add a friend'}</h2>
+        <h2 className="font-semibold">{isHe ? 'הוספת חבר או חברה' : 'Add a friend'}</h2>
         <div className="flex flex-wrap gap-2">
           <Input
             value={q}

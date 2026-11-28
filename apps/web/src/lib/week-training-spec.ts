@@ -206,8 +206,8 @@ function buildRecommended({
       label_en: 'Weekly gate quiz',
       href: gateHref,
       reason_he: isDueSoon
-        ? 'המבחן השבועי עומד לפוג — עשה/י אותו עכשיו'
-        : 'גמור/י את המבחן השבועי כדי להמשיך',
+        ? 'המבחן השבועי עומד לפוג — עשו אותו עכשיו'
+        : 'גמרו את המבחן השבועי כדי להמשיך',
       reason_en: isDueSoon
         ? 'Weekly gate is due soon — take it now'
         : 'Complete the weekly gate to advance',
@@ -254,7 +254,7 @@ function buildRecommended({
       label_he: 'חידון על נושאי השבוע',
       label_en: "Quiz on this week's topics",
       href: `/app/quiz?topics=${encodeURIComponent(topicIds.join(','))}`,
-      reason_he: '🎉 עברת את המבחן! אתגר/י את עצמך יותר',
+      reason_he: '🎉 עברתם את המבחן! אתגרו את עצמכם יותר',
       reason_en: '🎉 Gate passed! Challenge yourself further',
     });
   }
@@ -267,7 +267,7 @@ function buildRecommended({
       label_he: 'חידון על נושאי השבוע',
       label_en: "Quiz on this week's topics",
       href: `/app/quiz?topics=${encodeURIComponent(topicIds.join(','))}`,
-      reason_he: 'בדוק/י את עצמך על מה שלמדת השבוע',
+      reason_he: 'בדקו את עצמכם על מה שלמדתם השבוע',
       reason_en: 'Test yourself on what you covered this week',
     });
   }

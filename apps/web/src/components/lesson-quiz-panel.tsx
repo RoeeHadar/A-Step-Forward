@@ -841,7 +841,7 @@ function QuestionCard({
           ) : !state.correct ? (
             <p className="text-muted-foreground">
               {lang === 'he'
-                ? 'התשובה שלך לא תואמת לאף אחת מהתשובות המקובלות. בדוק יחידות, סימון וכתיב.'
+                ? 'התשובה שלכם לא תואמת לאף אחת מהתשובות המקובלות. בדקו יחידות, סימון וכתיב.'
                 : 'Your answer did not match any accepted form. Check units, notation, and spelling.'}
             </p>
           ) : null}

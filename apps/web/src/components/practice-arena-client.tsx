@@ -499,7 +499,7 @@ export function PracticeArenaClient({
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => void start()} disabled={busy || (!topicIds.length && !initialConceptId)}>
               {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-              {he ? 'התחלת תרגול' : 'Start practice'}
+              {he ? 'התחילו תרגול' : 'Start practice'}
             </Button>
             <Button asChild variant="outline">
               <Link href="/app/practice/history">
@@ -565,7 +565,7 @@ export function PracticeArenaClient({
                 ) : (
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground" htmlFor="practice-answer">
-                      {he ? 'התשובה שלך (עם שלבים)' : 'Your answer (show your work)'}
+                      {he ? 'התשובה שלכם (עם שלבים)' : 'Your answer (show your work)'}
                     </label>
                     <textarea
                       id="practice-answer"
@@ -662,7 +662,7 @@ export function PracticeArenaClient({
                       : 'Success (process score met)'
                     : feedback.gave_up
                       ? he
-                        ? 'ויתרת — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
+                        ? 'ויתרתם — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
                         : 'Gave up — here’s the solution. Continue to the next question.'
                       : he
                         ? 'עדיין לא — הנה משוב'
