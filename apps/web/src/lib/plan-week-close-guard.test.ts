@@ -433,4 +433,39 @@ describe('AS-164 promoted / appended stay gated by EXISTS closed; the guard keep
     expect(guard(write({}), [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active')])).toBe(false);
     expect(guard(write({}), [wk(1, 'completed'), wk(2, 'completed')])).toBe(true);
   });
+
+  it('AS-166: several upcoming weeks never count as another active week (guard is status = active, not <> completed)', () => {
+    // a real plan: [completed, completed(closing), upcoming, upcoming]
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'upcoming'), wk(4, 'upcoming')],
+      kind: 'init',
+    };
+    const r = run(
+      db,
+      write({ ...UP, append: { id: 'new', weekNumber: 5, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual(['w2']); // the extra upcoming week w4 must not block the close
+    expect(statuses(r.db)).toBe('1:completed 2:completed 3:active 4:upcoming 5:upcoming');
+    expect(r.db.kind).toBe('mastery');
+    // the guard predicate on its own, with and without a promote week (keepId = promote / closing week)
+    const guard = (w: AdvanceWindowWrite, weeks: Week[]): boolean => {
+      const q = statement(w);
+      return evalWhere(
+        otherActiveGuard(q.text),
+        { values: q.values, weeks, closed: 0, scope: {} },
+        weeks.find((x) => x.id === w.closeWeekId)!,
+      );
+    };
+    expect(guard(write({ ...UP }), db.weeks)).toBe(true);
+    expect(guard(write({}), db.weeks)).toBe(true); // no promote week: 2 upcoming weeks, still not blocked
+    // an active week next to the upcoming ones does block
+    expect(
+      guard(write({ ...UP }), [
+        wk(1, 'active'),
+        wk(2, 'completed'),
+        wk(3, 'upcoming'),
+        wk(4, 'upcoming'),
+      ]),
+    ).toBe(false);
+  });
 });
