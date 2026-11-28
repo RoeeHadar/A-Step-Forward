@@ -23,6 +23,10 @@ const h = vi.hoisted(() => {
     /** AS-152: active-week count after every committed write (statement or transaction) */
     trace: [] as number[],
     marks: 0,
+    /** AS-153: plan loads so far; a load whose 1-based index is in failPlanLoads throws */
+    planLoads: 0,
+    failPlanLoads: [] as number[],
+    vals: [] as unknown[][],
   };
   const activeCount = () => state.weeks.filter((w) => w.status === 'active').length;
   const PLAN = '00000000-0000-0000-0000-0000000000aa';
@@ -50,7 +54,10 @@ const h = vi.hoisted(() => {
   };
   function run(text: string, vals: unknown[]): unknown[] {
     state.texts.push(text);
+    state.vals.push(vals);
     if (/FROM learning_plans\s+WHERE learner_id/.test(text)) {
+      state.planLoads += 1;
+      if (state.failPlanLoads.includes(state.planLoads)) throw new Error('fake db: reload failed');
       return [
         {
           id: PLAN,
@@ -66,6 +73,12 @@ const h = vi.hoisted(() => {
       ];
     }
     if (/SELECT id::text, week_number, concepts, quiz_due_at, status/.test(text)) {
+      return [...state.weeks]
+        .sort((a, b) => a.week_number - b.week_number)
+        .map((w) => ({ ...w, concepts: [] as string[] }));
+    }
+    if (/SELECT id::text, week_number, concepts, status\s+FROM plan_weeks/.test(text)) {
+      // repairPlanHorizon's week read
       return [...state.weeks]
         .sort((a, b) => a.week_number - b.week_number)
         .map((w) => ({ ...w, concepts: [] as string[] }));
@@ -192,7 +205,7 @@ vi.mock('./test-attempts', () => ({
   GATE_PASS_THRESHOLD: 0.7,
 }));
 
-import { advanceRollingPlanWindow } from './neon-db';
+import { advanceRollingPlanWindow, repairPlanHorizon } from './neon-db';
 import { syncGateAfterTeacherOverride } from './teacher-gate-sync';
 import { weeklyGatePassHook } from './weekly-quiz';
 
@@ -242,6 +255,9 @@ beforeEach(() => {
   h.state.planEndDate = null;
   h.state.trace = [];
   h.state.marks = 0;
+  h.state.planLoads = 0;
+  h.state.failPlanLoads = [];
+  h.state.vals = [];
   h.countGateAttempts.mockReset().mockImplementation(async () => 0);
   h.getLatestGateWeakConcepts.mockReset().mockImplementation(async () => []);
 });
@@ -361,4 +377,60 @@ describe('AS-152 every gate pass goes through completeGateWeekAndAdvance', () =>
       expect(src.match(/await completeGateWeekAndAdvance\(/g)?.length).toBe(calls);
     });
   }
+});
+
+describe('AS-153 a reload error after a committed advance is not a failure', () => {
+  it('in-transaction pass: the reload after the commit throws -> still marked and advanced', async () => {
+    seed('with an upcoming week');
+    h.state.failPlanLoads = [2]; // 1 = the advance's snapshot, 2 = its reload after the commit
+    expect(await gatePass()).toBe(true);
+    expect(h.state.marks).toBe(0); // no fallback mark after a committed completion
+    expect(status()).toEqual(AFTER['with an upcoming week']);
+  });
+
+  it('fallback path: the plain advance commits, then its reload throws -> advanced', async () => {
+    seed('with an upcoming week');
+    let failed = false;
+    h.state.beforeWrite = () => {
+      if (!failed) {
+        failed = true;
+        throw new Error('fake db: connection reset');
+      }
+    };
+    h.state.failPlanLoads = [3]; // 1 = in-tx snapshot, 2 = fallback advance snapshot, 3 = its reload
+    expect(await gatePass()).toBe(true);
+    expect(h.state.marks).toBe(1);
+    expect(status()).toEqual(AFTER['with an upcoming week']);
+  });
+
+  it('teacher pass: the reload after the commit throws -> advanced', async () => {
+    seed('no upcoming week');
+    h.state.failPlanLoads = [2];
+    expect(await teacherPass()).toEqual({ advanced: true, revoked: false, queued: false });
+  });
+});
+
+describe('AS-153 repairPlanHorizon re-tokens only the active week', () => {
+  const writes = () =>
+    h.state.texts.filter((t) => /UPDATE plan_weeks SET concepts|UPDATE learning_plans/.test(t));
+  beforeEach(() => {
+    h.state.profilePatch = { final_goal_date: '2027-06-01' }; // a goal deadline, nothing past it
+  });
+
+  for (const shape of ['completed, completed', 'completed, completed, upcoming']) {
+    it(`no active week (${shape}): no token or plan_adjustment_kind write`, async () => {
+      h.state.weeks = shape.split(', ').map((st, i) => week(i + 1, st));
+      await repairPlanHorizon('learner-1');
+      expect(writes()).toEqual([]);
+    });
+  }
+
+  it('control: with an active week it still re-tokens that week (not week 1)', async () => {
+    seed('with an upcoming week');
+    await repairPlanHorizon('learner-1');
+    const i = h.state.texts.findIndex((x) => /UPDATE plan_weeks SET concepts/.test(x));
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(h.state.vals[i]).toContain(id(2)); // week 2 is the active week
+    expect(writes().length).toBe(2); // the week tokens + learning_plans
+  });
 });

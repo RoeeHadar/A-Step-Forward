@@ -6,6 +6,7 @@ import type { DueReviewItem } from '@/lib/neon-db';
 import { conceptInPlanScope, conceptMatchesSubjects } from '@/lib/concept-scope';
 import { DEFAULT_GOAL_CONCEPT_BY_GOAL_KEY } from '@/lib/plan-worklist';
 import { daysUntilIsoDate, isWithinExamPrepWindow } from '@/lib/exam-prep';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 export type CoachDifficultySignal = 'too_easy' | 'harder' | null;
 
@@ -72,17 +73,13 @@ export function pickCoachPlannerGoal(params: {
     if (params.goalKey && DEFAULT_GOAL_CONCEPT_BY_GOAL_KEY[params.goalKey]) {
       return DEFAULT_GOAL_CONCEPT_BY_GOAL_KEY[params.goalKey] ?? null;
     }
-    const activeWeek =
-      params.currentPlan?.weeks.find((w) => w.status === 'active') ??
-      params.currentPlan?.weeks[0];
+    const activeWeek = currentPlanWeek(params.currentPlan?.weeks);
     const concepts = activeWeek?.concepts ?? [];
     if (concepts.length > 0) {
       return concepts[concepts.length - 1]?.concept_id ?? concepts[0]?.concept_id ?? null;
     }
   } else {
-    const activeWeek =
-      params.currentPlan?.weeks.find((w) => w.status === 'active') ??
-      params.currentPlan?.weeks[0];
+    const activeWeek = currentPlanWeek(params.currentPlan?.weeks);
     if (activeWeek?.concepts[0]?.concept_id) return activeWeek.concepts[0].concept_id;
   }
 

@@ -4,6 +4,7 @@
  * / consolidation), not in verbatim chat_turns replay.
  */
 import type { LLMFailureKind } from '@/lib/llm-provider';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 export {
   wantsLearningPlanSnapshot,
@@ -226,8 +227,8 @@ export function formatPlanWeeksCompact(
   }>,
   mode: 'full' | 'minimal',
 ): string {
-  if (!weeks.length) return 'No active plan.';
-  const active = weeks.find((w) => w.status === 'active') ?? weeks[0]!;
+  const active = currentPlanWeek(weeks);
+  if (!active) return 'No active plan.';
   const next = weeks.find((w) => w.week_number === active.week_number + 1);
   const pick = mode === 'minimal' ? [active] : [active, next].filter(Boolean) as typeof weeks;
 

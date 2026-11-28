@@ -105,6 +105,7 @@ import {
   numericClose,
   resolveCorrectBool,
 } from './answer-normalize';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -1931,10 +1932,9 @@ export async function advanceRollingPlanWindow(
   const weeks: LearningPlan['weeks'] = completing
     ? stub.weeks.map((w) => (w.id === completing.id ? { ...w, status: 'completed' } : w))
     : stub.weeks;
-  // A failed reload after a committed in-transaction completion must not make the caller
-  // complete the week again (it already is).
-  const reload = () =>
-    completing ? loadActivePlanStub(learnerId).catch(() => null) : loadActivePlanStub(learnerId);
+  // A failed reload after a committed write must not turn that write into a reported failure
+  // (AS-153: the caller would say "not advanced" / "not marked"; no caller reads `plan`).
+  const reload = () => loadActivePlanStub(learnerId).catch(() => null);
 
   // R5 — Post-goal re-plan state: do NOT silently advance past the plan's end_date.
   // When expired, surface needs_replan = true so the dashboard can show a CTA.
@@ -1946,11 +1946,8 @@ export async function advanceRollingPlanWindow(
   // AS-136: after a gate pass no week is 'active'; the week the pass just closed is
   // the highest-numbered completed one. weeks[0] is wrong when a teacher reopen left
   // an earlier week 'upcoming' (its attempts / due date would drive the gate).
-  const active = completing
-    ? weeks.find((w) => w.id === completing.id)
-    : (weeks.find((w) => w.status === 'active') ??
-      [...weeks].reverse().find((w) => w.status === 'completed') ??
-      weeks[0]);
+  // AS-153: the shared current-week rule (active ?? latest completed; never weeks[0]).
+  const active = completing ? weeks.find((w) => w.id === completing.id) : currentPlanWeek(weeks);
   if (!active) return { advanced: false, plan: stub };
   // The close's compare-and-set status: what the row holds now ('active' for the gate pass).
   const closeWeekStatus = completing ? 'active' : active.status;
@@ -2494,7 +2491,10 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
     weekStartsAfterGoal(w.week_number - 1, plan.start_date, goalDeadlineIso),
   );
   const kept = weekRows.filter((w) => !toDrop.includes(w));
-  const activeWeek = kept.find((w) => w.status === 'active') ?? kept[0];
+  // AS-153: only the ACTIVE week is re-tokened. With no active week (a mark-then-advance
+  // fallback, a plan wound down at its goal) there is nothing to re-encode: kept[0] made this
+  // rewrite week 1's tokens and plan_adjustment_kind.
+  const activeWeek = kept.find((w) => w.status === 'active');
   if (!activeWeek) return;
 
   const mastery = await getConceptMastery(learnerId);
@@ -5022,8 +5022,7 @@ export async function getLearnerMemorySnapshot(
       .slice(0, 8)
       .map(([concept_id, score]) => ({ concept_id, score }));
 
-    const activeWeek =
-      plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
+    const activeWeek = currentPlanWeek(plan?.weeks);
     const activeWeekConceptIds =
       activeWeek?.concepts.map((c) => c.concept_id) ?? [];
 
@@ -5235,8 +5234,8 @@ export async function getGoalCompletionStatus(
   if (!plan || plan.weeks.length === 0) return null;
 
   const mastery = await getConceptMastery(learnerId);
-  const activeWeek = plan.weeks.find((w) => w.status === 'active') ?? plan.weeks[0]!;
-  const activeConceptIds = activeWeek.concepts.map((c) => c.concept_id);
+  const activeWeek = currentPlanWeek(plan.weeks);
+  const activeConceptIds = activeWeek?.concepts.map((c) => c.concept_id) ?? [];
   const allConceptIds = plan.weeks.flatMap((w) => w.concepts.map((c) => c.concept_id));
 
   const isMastered = (id: string) => (mastery[id] ?? 0) >= GOAL_MASTERY_THRESHOLD;
@@ -5249,7 +5248,7 @@ export async function getGoalCompletionStatus(
   return {
     minorComplete,
     majorComplete,
-    activeWeekNumber: activeWeek.week_number,
+    activeWeekNumber: activeWeek?.week_number ?? null,
     planGoal: plan.goal,
   };
 }

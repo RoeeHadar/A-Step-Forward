@@ -222,6 +222,7 @@ import { getToolsForAgent } from '@/lib/agent-tools';
 import { runReactLoop } from '@/lib/react-loop';
 import { dropExpiredFacts, factDisplayText } from '@/lib/typed-facts';
 import { withRouteErrorGuard } from '@/lib/api-error';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -1161,8 +1162,7 @@ function pickPlannerGoalConcept(
 ): string | null {
   if (related[0]?.id) return related[0].id;
   if (topic && kgByName[topic]) return topic;
-  const activeWeek =
-    currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+  const activeWeek = currentPlanWeek(currentPlan?.weeks);
   if (activeWeek?.concepts[0]?.concept_id) return activeWeek.concepts[0].concept_id;
   if (weakConcepts[0]) return weakConcepts[0];
   return null;
@@ -1609,8 +1609,7 @@ async function buildContextPrompt(
     profile ? await getCurrentPlan(userId).catch(() => null) : null;
 
   // Identify active week for the training-spec fetch (≤2 Neon queries).
-  const activeWeekForSpec =
-    currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+  const activeWeekForSpec = currentPlanWeek(currentPlan?.weeks);
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
@@ -2246,8 +2245,7 @@ async function buildContextPrompt(
       masteryScores: mastery,
       daysToExam: daysLeft,
     });
-    const activeWeek =
-      currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+    const activeWeek = currentPlanWeek(currentPlan?.weeks);
     const weakConceptLabels = weakConcepts.map((id) => {
       const titles = resolveConceptTitles(id);
       return titles.title_he || titles.title_en || id;

@@ -8,6 +8,7 @@ import { Input } from '@asf/ui/input';
 import { MarkdownMath } from '@/components/markdown-math';
 import { useI18n } from '@/providers/i18n-provider';
 import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
 
@@ -176,8 +177,7 @@ export function EducatorStudentWorkspace({
   const [itemEdits, setItemEdits] = useState<Record<string, ItemEdit>>({});
   const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 
-  const activeWeek =
-    planWeeks.find((w) => w.status === 'active') ?? planWeeks[0] ?? null;
+  const activeWeek = currentPlanWeek(planWeeks) ?? null;
 
   const needsReview = useMemo(
     () => attempts.filter((a) => a.grading_status === 'needs_human'),

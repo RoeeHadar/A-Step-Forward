@@ -1,12 +1,12 @@
 import type { LearningPlan } from '@asf/schemas/learning_path';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 /** Days before goal/test when we surface exam-prep quiz prompts. */
 export const EXAM_PREP_WINDOW_DAYS = 14;
 
 export function currentActiveWeek(plan: LearningPlan) {
-  const active = plan.weeks.find((w) => w.status === 'active');
-  if (active) return active;
-  return plan.weeks.find((w) => w.status === 'upcoming') ?? plan.weeks[0];
+  // AS-153: the shared rule (active, else latest completed; never the first week).
+  return currentPlanWeek(plan.weeks);
 }
 
 export function resolveGoalTargetDate(
