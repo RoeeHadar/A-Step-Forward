@@ -1,5 +1,5 @@
 # ruff: noqa: RUF001, RUF002  (Hebrew test strings are intended)
-"""AS-183: PDF ingest must keep Hebrew/Latin-digit word boundaries ("הנקודהA" -> "הנקודה A").
+"""AS-183/AS-185: PDF ingest must keep Hebrew/Latin-digit word boundaries ("הנקודהA" -> "הנקודה A").
 
 Pure-function tests on scripts/ingest_learning_db.py with fake PyMuPDF pages: no PDFs, no
 network, no DB. Plain asserts, so pytest collects them, and `python3 <this file>` runs them
@@ -122,6 +122,35 @@ def test_markdown_math_decision_uses_legacy_line():
     new = m._real_text(m._text_to_markdown(text))
     old = m._text_to_markdown(m._legacy_text(text))
     assert new.count("$$") == old.count("$$")
+
+
+# ---- AS-185: run-togethers the AS-183 glyph-gap rule left joined ------------------------------
+
+
+def test_tight_word_seam_splits_whole_words_only():
+    assert m._tight_word_seam("מוטות 3", "מאונכים ו-4")  # digit then a 7-letter word
+    assert m._tight_word_seam("את הספרה", "6")  # 5-letter word then digit
+    for left, right in [("בכיתה יא", "1"), ("י", "5"), ("מועד א", "6"), ("6", 'ס"מ'), ("ב", "1.")]:
+        assert not m._tight_word_seam(left, right), (left, right)
+    assert not m._tight_word_seam("abc", "1") and not m._tight_word_seam("", "1")
+
+
+def test_join_line_touching_word_splits_genuine_tight_forms_stay():
+    assert m._real_text(m._join_line([(_chars("3מאונכים"), 10.0)])) == "3 מאונכים"
+    assert m._real_text(m._join_line([(_chars("הספרה6"), 10.0)])) == "הספרה 6"
+    for tok in ("יא1", "י5", '6ס"מ', "ב1", "א6", "5ב", "שמ1"):
+        assert m._join_line([(_chars(tok), 10.0)]) == tok, tok
+
+
+def test_page_line_join_by_plain_text_gets_boundary():
+    # get_text("text") drops the break between two rawdict lines: "21:00\nשעה" -> "21:00שעה".
+    page = _FakePage([[("21:00", 0.0)], [("שעה", 0.0)]], plain="21:00שעה\n")
+    assert m._real_text(m._page_text_with_script_gaps(page)) == "21:00 שעה\n"
+    page = _FakePage([[("4) ג", 0.0)], [("5) ג", 0.0)]], plain="4) ג5) ג\n")
+    assert m._real_text(m._page_text_with_script_gaps(page)) == "4) ג 5) ג\n"
+    # A dropped break between two Hebrew words is not a script seam: left as plain had it.
+    page = _FakePage([[("מקבילים", 0.0)], [("נחתכים", 0.0)]], plain="מקביליםנחתכים\n")
+    assert m._page_text_with_script_gaps(page) == "מקביליםנחתכים\n"
 
 
 if __name__ == "__main__":

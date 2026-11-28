@@ -247,6 +247,12 @@ _HE_PREFIXES = frozenset("ובהכלמש")
 _PREFIX_IN_PROSE = re.compile(r"[\u05D0-\u05EA\uFB1D-\uFB4F] [" + "".join(sorted(_HE_PREFIXES)) + r"]$")
 # In-span seams closer than this (in em of the span's font size) are a real tight token.
 _GLYPH_GAP_EM = 0.1
+# AS-185: ...unless the Hebrew side of the seam is a whole word of at least this many letters
+# ("3מאונכים", "הספרה6"). The genuine tight forms all have 1-2 Hebrew letters there: a prefix or
+# list letter (ב1, ג5, א6), a class label (יא1, י5) or a unit (6ס"מ).
+_TIGHT_WORD_MIN = 3
+_HE_RUN_END = re.compile(r"[\u05D0-\u05EA\uFB1D-\uFB4F]+$")
+_HE_RUN_START = re.compile(r"^[\u05D0-\u05EA\uFB1D-\uFB4F]+")
 # Restored separators travel through extraction as private-use marks, so chapter splitting can
 # still see each line exactly as before (no new headings such as "13 ס\"מ") while the stored
 # text gets the real separator. _real_text() / _legacy_text() resolve them.
@@ -293,17 +299,41 @@ def _glyph_gap_em(a: tuple, b: tuple, size: float) -> float:
     return gap / size if size else 0.0
 
 
+def _tight_word_seam(left: str, right: str) -> bool:
+    """True when a touching Hebrew/Latin-digit seam has a whole Hebrew word on its Hebrew side.
+
+    `left` may carry separator marks; `right` is the rest of the span. Only the letters directly
+    at the seam count: 'מאונכים' in "3מאונכים" (7) splits, 'יא' in "יא1" (2) stays.
+    """
+    left = _legacy_text(left)
+    if not left or not right:
+        return False
+    a, b = left[-1], right[0]
+    if _HE_LETTER.match(a) and _LATIN_OR_DIGIT.match(b):
+        run = _HE_RUN_END.search(left)
+    elif _LATIN_OR_DIGIT.match(a) and _HE_LETTER.match(b):
+        run = _HE_RUN_START.match(right)
+    else:
+        return False
+    return bool(run) and len(run.group()) >= _TIGHT_WORD_MIN
+
+
 def _join_line(spans: list[tuple[list[tuple[str, tuple]], float]]) -> str:
     """Join one line given as [(chars, font_size)], chars = [(c, bbox)] in logical order.
 
-    Separators go at every Hebrew/Latin-digit span seam, and at in-span seams whose glyphs are
-    at least _GLYPH_GAP_EM apart.
+    Separators go at every Hebrew/Latin-digit span seam, at in-span seams whose glyphs are at
+    least _GLYPH_GAP_EM apart, and (AS-185) at touching in-span seams with a whole Hebrew word
+    on the Hebrew side (_tight_word_seam).
     """
     out = ""
     for chars, size in spans:
         text = ""
+        span_text = "".join(c for c, _ in chars)
         for k, (c, box) in enumerate(chars):
-            if k and _glyph_gap_em(chars[k - 1][1], box, size) >= _GLYPH_GAP_EM:
+            if k and (
+                _glyph_gap_em(chars[k - 1][1], box, size) >= _GLYPH_GAP_EM
+                or _tight_word_seam(out + text, span_text[k:])
+            ):
                 text += _script_gap(out + text, c)
             text += c
         out += _script_gap(out, text) + text
@@ -348,6 +378,10 @@ def _page_text_with_script_gaps(page: Any) -> str:
     for tag, a, b, c, d in ops:
         if tag != "equal":
             out.append(plain[c:d])
+            # AS-185: get_text("text") sometimes drops the line break between two rawdict lines
+            # ("21:00\nשעה" -> "21:00שעה"); put the boundary back if that made a script seam.
+            if not plain[c:d] and c and d < len(plain):
+                out.append(_script_gap(plain[max(0, c - 4) : c], plain[d]))
             continue
         for k in range(b - a):
             out.append(marks.get(a + k, ""))
