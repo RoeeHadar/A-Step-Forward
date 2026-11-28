@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import difflib
 import hashlib
 import json
 import os
@@ -225,6 +226,135 @@ def _clean_page_text(raw: str) -> str:
     return text.strip()
 
 
+# AS-183: PDF word boundaries between Hebrew and Latin/digit runs.
+# Bilingual PDFs lose the space where the script changes, and PyMuPDF's plain-text path then glues
+# the words: "הנקודהA", "המשולשABC", "שאלה6", "מנחה04". Two layouts cause it:
+#   1. a span seam: the Latin symbol or number is its own span in another font (David -> Times
+#      New Roman), butted against the Hebrew span with no glyph gap;
+#   2. inside one span: the space glyph is missing but the PDF still leaves a visible gap
+#      (measured on the 16 source PDFs: 11148 of 11213 in-span seams are >= 0.2 em apart and the
+#      other 65 are 0 em, the genuinely tight tokens such as יא1, 6ס"מ, ב1.).
+# Rebuilding each line from its characters lets us put the boundary back only at those seams.
+_HE_LETTER = re.compile(r"[\u05D0-\u05EA\uFB1D-\uFB4F]")
+# Latin letters, digits and the Mathematical Alphanumeric Symbols block (italic 𝑥, 𝑓, ...).
+_LATIN_OR_DIGIT = re.compile(r"[A-Za-z0-9\U0001D400-\U0001D7FF]")
+# One-letter Hebrew prefixes (and/the/in/as/to/from/that). Standard spelling before a Latin
+# symbol or a number is prefix + hyphen: "ב-A", "מ-AB", "ו-3".
+_HE_PREFIXES = frozenset("ובהכלמש")
+# ...but only inside running prose: the letter follows one space after a Hebrew word. A letter
+# after '.', '"' or a wider gap is an item label ("ב. 3") or the end of a unit/acronym
+# ('ס"מ AB', 'יח"ש S') and gets a space instead.
+_PREFIX_IN_PROSE = re.compile(r"[\u05D0-\u05EA\uFB1D-\uFB4F] [" + "".join(sorted(_HE_PREFIXES)) + r"]$")
+# In-span seams closer than this (in em of the span's font size) are a real tight token.
+_GLYPH_GAP_EM = 0.1
+# Restored separators travel through extraction as private-use marks, so chapter splitting can
+# still see each line exactly as before (no new headings such as "13 ס\"מ") while the stored
+# text gets the real separator. _real_text() / _legacy_text() resolve them.
+_SEP_SPACE, _SEP_HYPHEN = "\uE000", "\uE001"
+_TO_REAL = str.maketrans({_SEP_SPACE: " ", _SEP_HYPHEN: "-"})
+_TO_LEGACY = str.maketrans({_SEP_SPACE: None, _SEP_HYPHEN: None})
+
+
+def _real_text(text: str) -> str:
+    return text.translate(_TO_REAL)
+
+
+def _legacy_text(text: str) -> str:
+    return text.translate(_TO_LEGACY)
+
+
+def _script_gap(left: str, right: str) -> str:
+    """Separator mark for a seam between `left` and `right` text ('' = none).
+
+    Only a Hebrew letter directly against a Latin letter or digit (either order) gets one;
+    whitespace, punctuation, maqaf/hyphen, '$' and every other seam are left as they are.
+    A lone Hebrew prefix letter inside prose before Latin/digit gets '-' ("גדול ב-4"), anything
+    else a space
+    (returned as _SEP_HYPHEN / _SEP_SPACE; see _real_text).
+    """
+    if not left or not right:
+        return ""
+    left = _legacy_text(left)
+    if not left:
+        return ""
+    a, b = left[-1], right[0]
+    he_then_lat = bool(_HE_LETTER.match(a)) and bool(_LATIN_OR_DIGIT.match(b))
+    lat_then_he = bool(_LATIN_OR_DIGIT.match(a)) and bool(_HE_LETTER.match(b))
+    if not (he_then_lat or lat_then_he):
+        return ""
+    if he_then_lat and _PREFIX_IN_PROSE.search(left):
+        return _SEP_HYPHEN
+    return _SEP_SPACE
+
+
+def _glyph_gap_em(a: tuple, b: tuple, size: float) -> float:
+    """Horizontal distance between two glyph boxes (x0, y0, x1, y1), in em of `size`."""
+    gap = max(b[0] - a[2], a[0] - b[2], 0.0)
+    return gap / size if size else 0.0
+
+
+def _join_line(spans: list[tuple[list[tuple[str, tuple]], float]]) -> str:
+    """Join one line given as [(chars, font_size)], chars = [(c, bbox)] in logical order.
+
+    Separators go at every Hebrew/Latin-digit span seam, and at in-span seams whose glyphs are
+    at least _GLYPH_GAP_EM apart.
+    """
+    out = ""
+    for chars, size in spans:
+        text = ""
+        for k, (c, box) in enumerate(chars):
+            if k and _glyph_gap_em(chars[k - 1][1], box, size) >= _GLYPH_GAP_EM:
+                text += _script_gap(out + text, c)
+            text += c
+        out += _script_gap(out, text) + text
+    return out
+
+
+def _page_text_with_script_gaps(page: Any) -> str:
+    """PyMuPDF page text with Hebrew/Latin-digit word boundaries restored.
+
+    Rebuilds the page from get_text("rawdict") lines/spans/chars and puts separator marks at
+    the script seams (_join_line). The marks are then laid onto get_text("text") itself, so the
+    result minus the marks is byte-identical to what extraction produced before AS-183. On a few
+    pages get_text("text") joins or drops line breaks differently from rawdict; those
+    whitespace-only differences are aligned around. If anything other than whitespace
+    differs, the page falls back to get_text("text") unchanged.
+    """
+    plain = page.get_text("text") or ""
+    lines = [
+        [([(ch.get("c", ""), tuple(ch.get("bbox", (0, 0, 0, 0)))) for ch in sp.get("chars", [])],
+          float(sp.get("size") or 0))
+         for sp in ln.get("spans", [])]
+        for bl in page.get_text("rawdict").get("blocks", [])
+        if bl.get("type", 0) == 0
+        for ln in bl.get("lines", [])
+    ]
+    joined = "\n".join(_join_line(ln) for ln in lines) + ("\n" if lines else "")
+    legacy = _legacy_text(joined)
+    if legacy == plain:
+        return joined
+    marks: dict[int, str] = {}  # index in `legacy` -> marks sitting just before that char
+    pos = 0
+    for c in joined:
+        if c in (_SEP_SPACE, _SEP_HYPHEN):
+            marks[pos] = marks.get(pos, "") + c
+        else:
+            pos += 1
+    ops = difflib.SequenceMatcher(None, legacy, plain, autojunk=False).get_opcodes()
+    if any(tag != "equal" and (legacy[a:b].strip() or plain[c:d].strip())
+           for tag, a, b, c, d in ops):
+        return plain
+    out: list[str] = []
+    for tag, a, b, c, d in ops:
+        if tag != "equal":
+            out.append(plain[c:d])
+            continue
+        for k in range(b - a):
+            out.append(marks.get(a + k, ""))
+            out.append(plain[c + k])
+    return "".join(out)
+
+
 def _extract_pdf_text(pdf_path: Path) -> list[tuple[int, str]]:
     """Return (page_num, text) pairs in **logical (storage) order** with cleanup.
 
@@ -238,7 +368,7 @@ def _extract_pdf_text(pdf_path: Path) -> list[tuple[int, str]]:
 
         doc = fitz.open(pdf_path)
         for idx in range(len(doc)):
-            raw = doc[idx].get_text("text") or ""
+            raw = _page_text_with_script_gaps(doc[idx])
             cleaned = _clean_page_text(raw)
             fixed = _fix_visual_order_hebrew(cleaned)
             pages.append((idx + 1, fixed))
@@ -308,7 +438,8 @@ def _split_chapters(pages: list[tuple[int, str]]) -> list[dict[str, Any]]:
             chapters.append(
                 {
                     "title": current_title,
-                    "body_md": _text_to_markdown(body),
+                    "body_md": _real_text(_text_to_markdown(body)),
+                    "_legacy_len": len(_text_to_markdown(_legacy_text(body))),
                     "page_start": page_start,
                     "page_end": end_page,
                 }
@@ -323,19 +454,22 @@ def _split_chapters(pages: list[tuple[int, str]]) -> list[dict[str, Any]]:
                 if current_lines and current_lines[-1] != "":
                     current_lines.append("")
                 continue
-            if _looks_like_heading(stripped):
+            # AS-183: decide headings on the line as extracted before separator restoration,
+            # store the line with the restored separators.
+            if _looks_like_heading(_legacy_text(stripped)):
                 # Flush previous section if it has substantive content
                 if current_lines and any(line.strip() for line in current_lines):
                     flush(page_num)
-                current_title = stripped
+                current_title = _real_text(stripped)
                 page_start = page_num
             else:
                 current_lines.append(stripped)
 
     flush(pages[-1][0])
 
-    # Drop tiny chapters (likely covers / TOC / glyph noise)
-    chapters = [c for c in chapters if len(c["body_md"]) >= 200]
+    # Drop tiny chapters (likely covers / TOC / glyph noise); length as extracted (AS-183 keeps
+    # the same chapters as before separator restoration)
+    chapters = [c for c in chapters if c.pop("_legacy_len") >= 200]
 
     # Fallback: no real chapters found — chunk by pages with synthesised titles
     if not chapters:
@@ -347,8 +481,8 @@ def _split_chapters(pages: list[tuple[int, str]]) -> list[dict[str, Any]]:
                 continue
             chapters.append(
                 {
-                    "title": _synthesise_title(body_raw, len(chapters) + 1),
-                    "body_md": _text_to_markdown(body_raw),
+                    "title": _real_text(_synthesise_title(body_raw, len(chapters) + 1)),
+                    "body_md": _real_text(_text_to_markdown(body_raw)),
                     "page_start": chunk[0][0],
                     "page_end": chunk[-1][0],
                 }
@@ -361,7 +495,8 @@ def _synthesise_title(body: str, idx: int) -> str:
     """Pick the first short, sentence-like line from body; fallback to numbered."""
     for line in body.split("\n"):
         s = line.strip()
-        if 8 <= len(s) <= 80 and not s[-1].isdigit():
+        legacy = _legacy_text(s)  # AS-183: same pick as before separator restoration
+        if 8 <= len(legacy) <= 80 and not legacy[-1].isdigit():
             return s
     return f"חלק {idx}"
 
@@ -379,7 +514,8 @@ def _detect_math_blocks(text: str) -> str:
         if not stripped:
             out_lines.append(line)
             continue
-        non_space = [c for c in stripped if not c.isspace()]
+        legacy = _legacy_text(stripped)  # AS-183: decide on the line as extracted
+        non_space = [c for c in legacy if not c.isspace()]
         if not non_space:
             out_lines.append(line)
             continue
@@ -390,7 +526,7 @@ def _detect_math_blocks(text: str) -> str:
             or c.isdigit()
             or (c.isalpha() and c.isascii() and len(non_space) < 25)
         )
-        if math_chars / len(non_space) > 0.55 and 3 <= len(stripped) <= 100:
+        if math_chars / len(non_space) > 0.55 and 3 <= len(legacy) <= 100:
             out_lines.append(f"$${stripped}$$")
         else:
             out_lines.append(line)
@@ -398,7 +534,11 @@ def _detect_math_blocks(text: str) -> str:
 
 
 def _text_to_markdown(text: str) -> str:
-    """Produce readable Markdown with paragraph breaks, bullet lists, and math."""
+    """Produce readable Markdown with paragraph breaks, bullet lists, and math.
+
+    AS-183: `text` may carry _SEP_SPACE/_SEP_HYPHEN marks; every decision here is taken on
+    _legacy_text, and callers resolve the marks with _real_text on the result.
+    """
     if not text.strip():
         return ""
 
@@ -437,7 +577,8 @@ def _text_to_markdown(text: str) -> str:
     promoted: list[str] = []
     for line in text.split("\n"):
         stripped = line.strip()
-        if _looks_like_heading(stripped) and len(stripped) < 80:
+        legacy = _legacy_text(stripped)  # AS-183: decide on the line as extracted
+        if _looks_like_heading(legacy) and len(legacy) < 80:
             promoted.append(f"### {stripped}")
         else:
             promoted.append(line)
