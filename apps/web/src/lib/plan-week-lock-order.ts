@@ -140,6 +140,20 @@ export function advanceWindowWriteQueries(
               AND o.id <> ${w.closeWeekId}::uuid
               AND o.id <> ${keepId}::uuid
           )
+          -- AS-161: the upcoming week this advance read must still be 'upcoming'. If another
+          -- advance already promoted it (its snapshot is stale), the close guard above passes
+          -- (the promoted week is excluded as keepId) and this write would run only its plan-row
+          -- touch, overwriting plan_adjustment_kind written since the winner's commit. Now it is a
+          -- no-op: no row comes back, advanceRollingPlanWindow reports advanced: false.
+          AND (
+            ${w.promoteWeekId}::uuid IS NULL
+            OR EXISTS (
+              SELECT 1
+              FROM plan_weeks u
+              WHERE u.id = ${w.promoteWeekId}::uuid
+                AND u.status = 'upcoming'
+            )
+          )
         RETURNING id
       ), promoted AS (
         UPDATE plan_weeks

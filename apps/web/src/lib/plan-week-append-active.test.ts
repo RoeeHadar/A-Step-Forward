@@ -121,3 +121,52 @@ describe('AS-154 concurrent appends of the same week', () => {
     expect(clauses[0]![3]).toBe('NOTHING');
   });
 });
+
+describe('AS-161 a stale advance whose upcoming week was already promoted is a no-op', () => {
+  const cteFor = (promoteWeekId: string | null) =>
+    (
+      advanceWindowWriteQueries(tag as unknown as NeonQueryFunction<false, false>, {
+        planId: 'p',
+        closeWeekId: 'w2',
+        closeWeekStatus: 'completed',
+        promoteWeekId,
+        promoteDueIso: promoteWeekId ? '2026-11-18T00:00:00.000Z' : null,
+        promoteNowIso: promoteWeekId ? '2026-11-11T00:00:00.000Z' : null,
+        append: {
+          id: 'w4',
+          weekNumber: 4,
+          concepts: ['c'],
+          quizDueIso: '2026-11-25T00:00:00.000Z',
+        },
+      }) as unknown as Q[]
+    )[1]!;
+  /** The close guard: the text of `closed AS (...)` up to its RETURNING. */
+  const closeGuard = (q: Q) => /closed AS \( (.*?) RETURNING id \), promoted AS/.exec(q.text)![1]!;
+
+  it('the close guard requires the promoted week to still be upcoming', () => {
+    const q = cteFor('w3');
+    const g = closeGuard(q);
+    const m =
+      /\$(\d+)::uuid IS NULL OR EXISTS \( SELECT 1 FROM plan_weeks u WHERE u\.id = \$(\d+)::uuid AND u\.status = 'upcoming' \)/.exec(
+        g,
+      );
+    expect(m).not.toBeNull();
+    // both placeholders carry the promote week id of this write
+    expect(q.values[Number(m![1]) - 1]).toBe('w3');
+    expect(q.values[Number(m![2]) - 1]).toBe('w3');
+    // the plan-row touch only runs for a row that came back from that guarded close
+    expect(q.text).toMatch(
+      /touched AS \( UPDATE learning_plans .*? AND EXISTS \(SELECT 1 FROM closed\) RETURNING id \)/,
+    );
+  });
+
+  it('without an upcoming week the check is a no-op guard (promote id NULL)', () => {
+    const q = cteFor(null);
+    const m =
+      /\$(\d+)::uuid IS NULL OR EXISTS \( SELECT 1 FROM plan_weeks u WHERE u\.id = \$(\d+)::uuid AND u\.status = 'upcoming'/.exec(
+        closeGuard(q),
+      );
+    expect(m).not.toBeNull();
+    expect(q.values[Number(m![1]) - 1]).toBeNull();
+  });
+});
