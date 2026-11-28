@@ -82,7 +82,7 @@ export function SiteHeader() {
           : 'border-border/80 bg-background/70',
       )}
     >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
+      <div className="mx-auto flex min-h-14 max-w-7xl items-center justify-between gap-2 px-4">
         <div className="flex items-center gap-6">
           <Link
             href={brandHref}
@@ -216,7 +216,7 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-2 gap-y-1 py-1">
           {isEducatorShell ? (
             <Link
               href="/educator"
