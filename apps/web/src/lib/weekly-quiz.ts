@@ -9,11 +9,11 @@ import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
 import {
-  advanceRollingPlanWindow,
   appendLearnerPersonaLine,
   getLearnerProfile,
 } from './neon-db';
 import { countGateAttempts, GATE_PASS_THRESHOLD } from './test-attempts';
+import { completeGateWeekAndAdvance } from './gate-week-advance';
 import {
   GATE_BANK_FORMAT_VERSION,
   type GateQuestionKind,
@@ -785,17 +785,16 @@ export async function submitWeeklyQuizForUser(
   let planAdapted = false;
   if (view.grading_status === 'complete' && view.passed) {
     if (row.plan_id) {
-      const marked = await markWeekCompleted(
-        userId,
-        row.plan_id,
-        row.week_num ?? args.weekNum,
-      );
-      if (marked) {
-        const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
-          advanced: false,
-        }));
-        planAdapted = rolled.advanced;
-      }
+      // AS-152: the week is completed inside the advance's locked write.
+      const planId = row.plan_id;
+      const weekNum = row.week_num ?? args.weekNum;
+      const rolled = await completeGateWeekAndAdvance({
+        learnerId: userId,
+        planId,
+        weekNumber: weekNum,
+        markWeekCompleted: () => markWeekCompleted(userId, planId, weekNum),
+      });
+      planAdapted = rolled.advanced;
     }
     if (view.score != null) {
       const pct = Math.round(view.score * 100);
@@ -862,8 +861,9 @@ async function markWeekCompleted(
  * AS-146: the weekly-gate pass hook, shared by the learner poll (continueWeeklyQuizGrading) and the
  * cron drain (drainPendingGradeAttempts). finalizeAttempt runs it only for the caller whose
  * compare-and-set actually flipped the attempt to 'complete' (AS-130/AS-143), so the two paths
- * cannot both run it. markWeekCompleted only closes an 'active' week, and the advance has its own
- * close guard (AS-135). Non-gate attempts never touch a plan week.
+ * cannot both run it. The week is completed in the advance's locked write (AS-152), or by
+ * markWeekCompleted (only closes an 'active' week) when that write is a no-op; the advance has its
+ * own close guard (AS-135). Non-gate attempts never touch a plan week.
  */
 export function weeklyGatePassHook(userId: string) {
   return async ({
@@ -878,11 +878,14 @@ export function weeklyGatePassHook(userId: string) {
     score: number;
   }): Promise<boolean> => {
     if (kind !== 'weekly_gate' || !planId || weekNum == null) return false;
-    const ok = await markWeekCompleted(userId, planId, weekNum);
-    if (ok) {
-      const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
-        advanced: false,
-      }));
+    // AS-152: complete the week inside the advance's locked write (no 0-active state).
+    const rolled = await completeGateWeekAndAdvance({
+      learnerId: userId,
+      planId,
+      weekNumber: weekNum,
+      markWeekCompleted: () => markWeekCompleted(userId, planId, weekNum),
+    });
+    if (rolled.marked) {
       const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (עבר/ה) — לאחר בדיקת תהליך.`;
       void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
       return rolled.advanced;

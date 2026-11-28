@@ -3,7 +3,7 @@
  */
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
-import { advanceRollingPlanWindow } from '@/lib/neon-db';
+import { completeGateWeekAndAdvance } from '@/lib/gate-week-advance';
 import { logger } from '@/lib/logger';
 import { rollingWeekQuizDueIso } from '@/lib/plan-week-lock-order';
 
@@ -26,7 +26,7 @@ export type GateSyncResult = { advanced: boolean; revoked: boolean; queued: bool
 
 /**
  * After a teacher changes pass/fail/reopen on a weekly_gate attempt, sync plan week.
- * - pass: complete active week + advance window
+ * - pass: complete active week + advance window (one locked write, AS-152)
  * - fail / reopen: reopen completed week matching this plan/week if present
  */
 export async function syncGateAfterTeacherOverride(input: {
@@ -135,21 +135,30 @@ export async function syncGateAfterTeacherOverride(input: {
     }
 
     if (input.passed === true) {
-      const updated = (await sql`
-        UPDATE plan_weeks pw
-        SET status = 'completed'
-        FROM learning_plans lp
-        WHERE pw.plan_id = lp.id
-          AND lp.id = ${input.planId}::uuid
-          AND lp.learner_id = ${input.learnerId}
-          AND pw.week_number = ${input.weekNum}
-          AND pw.status = 'active'
-        RETURNING pw.id
-      `) as Array<{ id: string }>;
-      if (updated.length > 0) {
-        const rolled = await advanceRollingPlanWindow(input.learnerId).catch(() => ({
-          advanced: false,
-        }));
+      // AS-152: the week is completed inside the advance's locked write; this UPDATE is the
+      // fallback when that write is a no-op (it only closes an 'active' week of the learner).
+      const { planId, weekNum } = input;
+      const markWeekCompleted = async () => {
+        const updated = (await sql`
+          UPDATE plan_weeks pw
+          SET status = 'completed'
+          FROM learning_plans lp
+          WHERE pw.plan_id = lp.id
+            AND lp.id = ${planId}::uuid
+            AND lp.learner_id = ${input.learnerId}
+            AND pw.week_number = ${weekNum}
+            AND pw.status = 'active'
+          RETURNING pw.id
+        `) as Array<{ id: string }>;
+        return updated.length > 0;
+      };
+      const rolled = await completeGateWeekAndAdvance({
+        learnerId: input.learnerId,
+        planId,
+        weekNumber: weekNum,
+        markWeekCompleted,
+      });
+      if (rolled.marked) {
         return { advanced: Boolean(rolled.advanced), revoked: false, queued: false };
       }
     }

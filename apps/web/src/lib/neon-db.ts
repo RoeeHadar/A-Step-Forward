@@ -1899,15 +1899,42 @@ export async function createOnboardingPlan(learnerId: string): Promise<LearningP
   throw lastErr instanceof Error ? lastErr : new Error('Plan creation failed');
 }
 
+export type AdvanceRollingPlanWindowOptions = {
+  /**
+   * AS-152: a weekly-gate pass. The advance completes this still-'active' week itself, in its
+   * locked write (the close compare-and-sets 'active' -> 'completed'), so no committed state has
+   * 0 active weeks between the week completion and the promote/append. Only honoured when the
+   * learner's active plan is planId and weekNumber is its active week; otherwise (and on any
+   * no-op) `completedWeek` is not set and the caller completes the week the old way.
+   */
+  completeWeek?: { planId: string; weekNumber: number };
+};
+
 /**
  * When the active week is past due / completed, promote week+1 and append a fresh week+2
  * from current mastery (minor re-eval). No-op if the rolling window is already full.
  */
 export async function advanceRollingPlanWindow(
   learnerId: string,
-): Promise<{ advanced: boolean; plan: LearningPlan | null }> {
+  opts: AdvanceRollingPlanWindowOptions = {},
+): Promise<{ advanced: boolean; plan: LearningPlan | null; completedWeek?: boolean }> {
   const stub = await loadActivePlanStub(learnerId);
   if (!stub?.weeks?.length) return { advanced: false, plan: stub };
+
+  // AS-152: the gate-pass week, still 'active' in the DB; the decision below treats it as
+  // completed (as markWeekCompleted would have left it), the write closes it from 'active'.
+  const cw = opts.completeWeek;
+  const completing = cw
+    ? stub.weeks.find((w) => w.week_number === cw.weekNumber && w.status === 'active')
+    : undefined;
+  if (cw && (!completing || stub.id !== cw.planId)) return { advanced: false, plan: stub };
+  const weeks: LearningPlan['weeks'] = completing
+    ? stub.weeks.map((w) => (w.id === completing.id ? { ...w, status: 'completed' } : w))
+    : stub.weeks;
+  // A failed reload after a committed in-transaction completion must not make the caller
+  // complete the week again (it already is).
+  const reload = () =>
+    completing ? loadActivePlanStub(learnerId).catch(() => null) : loadActivePlanStub(learnerId);
 
   // R5 — Post-goal re-plan state: do NOT silently advance past the plan's end_date.
   // When expired, surface needs_replan = true so the dashboard can show a CTA.
@@ -1919,11 +1946,14 @@ export async function advanceRollingPlanWindow(
   // AS-136: after a gate pass no week is 'active'; the week the pass just closed is
   // the highest-numbered completed one. weeks[0] is wrong when a teacher reopen left
   // an earlier week 'upcoming' (its attempts / due date would drive the gate).
-  const active =
-    stub.weeks.find((w) => w.status === 'active') ??
-    [...stub.weeks].reverse().find((w) => w.status === 'completed') ??
-    stub.weeks[0];
+  const active = completing
+    ? weeks.find((w) => w.id === completing.id)
+    : (weeks.find((w) => w.status === 'active') ??
+      [...weeks].reverse().find((w) => w.status === 'completed') ??
+      weeks[0]);
   if (!active) return { advanced: false, plan: stub };
+  // The close's compare-and-set status: what the row holds now ('active' for the gate pass).
+  const closeWeekStatus = completing ? 'active' : active.status;
 
   const dueMs = active.quiz_due_at ? new Date(active.quiz_due_at).getTime() : NaN;
   const weekPastDue = Number.isFinite(dueMs) && dueMs < now;
@@ -1960,7 +1990,7 @@ export async function advanceRollingPlanWindow(
   }
 
   const usedConcepts = new Set<string>();
-  for (const w of stub.weeks) {
+  for (const w of weeks) {
     for (const c of w.concepts) {
       if (c.kind === 'rest') continue;
       usedConcepts.add(c.concept_id);
@@ -1969,7 +1999,7 @@ export async function advanceRollingPlanWindow(
 
   // Measured throughput from completed weeks → feeds the pacing 'ahead' signal so
   // a fast learner's plan raises ambition (overflow) and a slow one re-paces down.
-  const completedWeeks = stub.weeks.filter((w) => w.status === 'completed');
+  const completedWeeks = weeks.filter((w) => w.status === 'completed');
   let masteredInCompleted = 0;
   for (const w of completedWeeks) {
     for (const c of w.concepts) {
@@ -2027,8 +2057,8 @@ export async function advanceRollingPlanWindow(
   }
 
   const s = requireSql();
-  const upcoming = stub.weeks.find((w) => w.status === 'upcoming');
-  const nextWeekNumber = Math.max(...stub.weeks.map((w) => w.week_number)) + 1;
+  const upcoming = weeks.find((w) => w.status === 'upcoming');
+  const nextWeekNumber = Math.max(...weeks.map((w) => w.week_number)) + 1;
 
   // Plan-train alignment: never append a week that starts after the learner's
   // own goal deadline — wind the plan down instead (goal-reached branch below).
@@ -2049,7 +2079,7 @@ export async function advanceRollingPlanWindow(
         advanceWindowWriteQueries(s, {
           planId: stub.id,
           closeWeekId: active.id,
-          closeWeekStatus: active.status,
+          closeWeekStatus,
           promoteWeekId: null,
           promoteDueIso: null,
           promoteNowIso: null,
@@ -2067,7 +2097,7 @@ export async function advanceRollingPlanWindow(
       console.warn('[advanceRollingPlanWindow] goal-reached', err);
       return { advanced: false, plan: stub };
     }
-    return { advanced: true, plan: await loadActivePlanStub(learnerId) };
+    return { advanced: true, plan: await reload(), completedWeek: Boolean(completing) };
   }
 
   const weekId = randomUUID();
@@ -2094,7 +2124,7 @@ export async function advanceRollingPlanWindow(
   const queries = advanceWindowWriteQueries(s, {
     planId: stub.id,
     closeWeekId: active.id,
-    closeWeekStatus: active.status,
+    closeWeekStatus,
     promoteWeekId: upcoming?.id ?? null,
     promoteDueIso: quizDueIso,
     promoteNowIso: new Date(now).toISOString(),
@@ -2117,7 +2147,7 @@ export async function advanceRollingPlanWindow(
     return { advanced: false, plan: stub };
   }
 
-  return { advanced: true, plan: await loadActivePlanStub(learnerId) };
+  return { advanced: true, plan: await reload(), completedWeek: Boolean(completing) };
 }
 
 export async function applyPlanProfileUpdates(

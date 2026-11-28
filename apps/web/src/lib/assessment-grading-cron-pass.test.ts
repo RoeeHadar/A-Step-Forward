@@ -4,7 +4,8 @@
  * poll (continueWeeklyQuizGrading). Real drain + gradeNextOpenItem + finalizeAttempt + the
  * weekly-quiz pass hook against a statement-level fake neon (test_attempts with the WHERE guards
  * the code sends, plan_weeks for markWeekCompleted's compare-and-set, concept_mastery for the
- * AS-145 claim). advanceRollingPlanWindow is counted (its own race guard is AS-135's).
+ * AS-145 claim). advanceRollingPlanWindow is counted (its own race guard is AS-135's); since
+ * AS-152 it completes the week itself (completeWeek), markWeekCompleted only as the fallback.
  * No DB, no network, no LLM.
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -48,9 +49,24 @@ vi.mock('@/lib/process-grader', async (orig) => {
 });
 vi.mock('@/lib/neon-db', () => ({
   getLearnerProfile: async () => null,
-  advanceRollingPlanWindow: async () => {
+  advanceRollingPlanWindow: async (
+    _learnerId: string,
+    opts?: { completeWeek?: { planId: string; weekNumber: number } },
+  ) => {
+    // AS-152: with completeWeek the advance completes the still-active week in its own write
+    // (a week completion try, like markWeekCompleted's compare-and-set).
+    const cw = opts?.completeWeek;
+    if (cw) {
+      h.counts.weekTries += 1;
+      const r = h.row!;
+      if (cw.planId !== r.plan_id || cw.weekNumber !== r.week_num || h.week !== 'active') {
+        return { advanced: false, plan: null };
+      }
+      h.week = 'completed';
+      h.counts.weekCompleted += 1;
+    }
     h.counts.advance += 1;
-    return { advanced: true, plan: null };
+    return { advanced: true, plan: null, completedWeek: Boolean(cw) };
   },
   appendLearnerPersonaLine: async () => {
     h.counts.persona += 1;
