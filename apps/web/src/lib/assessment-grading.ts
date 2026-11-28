@@ -554,6 +554,8 @@ export async function gradeNextOpenItem(
     if (outcome === 'needs_human') {
       // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
       // (the learner poll and the cron drain can settle the same attempt concurrently).
+      // AS-142: only from an in-progress state, so a teacher grade ('complete') or reopen
+      // ('reopened') that landed after this caller read the row is not overwritten.
       const flipped = (await sql`
         UPDATE test_attempts
         SET grading_status = 'needs_human',
@@ -561,7 +563,7 @@ export async function gradeNextOpenItem(
             item_scores = ${JSON.stringify(scores)}::jsonb,
             grading_locked_until = NULL
         WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-          AND grading_status IS DISTINCT FROM 'needs_human'
+          AND grading_status IN ('pending', 'grading')
         RETURNING id::text
       `) as Array<{ id: string }>;
       if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });
@@ -657,6 +659,8 @@ export async function gradeNextOpenItem(
       if (outcome === 'needs_human') {
         // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
         // (the learner poll and the cron drain can settle the same attempt concurrently).
+        // AS-142: only from an in-progress state, so a teacher grade ('complete') or reopen
+        // ('reopened') that landed after this caller read the row is not overwritten.
         const flipped = (await sql`
           UPDATE test_attempts
           SET grading_status = 'needs_human',
@@ -664,7 +668,7 @@ export async function gradeNextOpenItem(
               item_scores = ${JSON.stringify(scores)}::jsonb,
               grading_locked_until = NULL
           WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-            AND grading_status IS DISTINCT FROM 'needs_human'
+            AND grading_status IN ('pending', 'grading')
           RETURNING id::text
         `) as Array<{ id: string }>;
         if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });

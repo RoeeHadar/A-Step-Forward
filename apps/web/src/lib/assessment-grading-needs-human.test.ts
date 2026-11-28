@@ -65,10 +65,16 @@ type Row = Record<string, unknown> & {
   grading_status: string;
   grading_locked_until: number | null;
 };
-const db: { row: Row | null; slots: number; stale: Row | null } = {
+const db: {
+  row: Row | null;
+  slots: number;
+  stale: Row | null;
+  teacher: ((r: Row) => void) | null;
+} = {
   row: null,
   slots: 0,
   stale: null,
+  teacher: null,
 };
 const norm = (q: string) => q.replace(/\s+/g, ' ').trim();
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -131,8 +137,17 @@ async function fakeSql(strings: TemplateStringsArray, ...v: unknown[]): Promise<
   }
   if (q.startsWith("UPDATE test_attempts SET grading_status = 'needs_human'")) {
     if (v[2] !== r.id || v[3] !== r.learner_id) return [];
+    // AS-142: a teacher action that commits just before this (stale) statement arrives
+    const teacher = db.teacher;
+    db.teacher = null;
+    teacher?.(r);
     const guarded = q.includes("grading_status IS DISTINCT FROM 'needs_human'");
     if (guarded && r.grading_status === 'needs_human') {
+      return [];
+    }
+    // from-state allow-list: AND grading_status IN ('a', 'b', ...)
+    const allow = /grading_status IN \(([^)]*)\)/.exec(q);
+    if (allow && !allow[1]!.split(',').some((x) => x.trim() === `'${r.grading_status}'`)) {
       return [];
     }
     Object.assign(r, {
@@ -186,6 +201,7 @@ beforeEach(() => {
   graderCalls = 0;
   db.slots = 0;
   db.stale = null;
+  db.teacher = null;
 });
 
 /** n concurrent callers (learner poll + cron drain); then let the fire-and-forget notices land. */
@@ -243,5 +259,53 @@ describe('AS-141 needs_human teacher notice', () => {
     expect(v?.grading_status).toBe('needs_human');
     expect(db.row!.grading_status).toBe('needs_human');
     expect(notices).toHaveLength(0);
+  });
+});
+
+/** What teacherUpdateTestAttempt (test-attempts.ts) writes: grade -> 'complete', reopen -> 'reopened'. */
+const teacherComplete = (r: Row) => Object.assign(r, { grading_status: 'complete', score: 0.6 });
+const teacherReopen = (r: Row) => Object.assign(r, { grading_status: 'reopened', passed: null });
+
+describe('AS-142 a stale grader/cron caller does not overwrite a teacher action', () => {
+  it('settle path: a teacher grade (complete) that lands first is not flipped to needs_human', async () => {
+    seed({ item_feedback: failed(3) });
+    db.teacher = teacherComplete;
+    await fire(1);
+    expect(db.row!.grading_status).toBe('complete');
+    expect(notices).toHaveLength(0);
+  });
+
+  it('settle path: a teacher reopen that lands first stays reopened', async () => {
+    seed({ item_feedback: failed(3) });
+    db.teacher = teacherReopen;
+    await fire(1);
+    expect(db.row!.grading_status).toBe('reopened');
+    expect(notices).toHaveLength(0);
+  });
+
+  it('after-last-grade path: a teacher grade or reopen after the grade write is kept', async () => {
+    seed({ item_feedback: failed(2) });
+    db.teacher = teacherComplete;
+    await fire(1);
+    expect(graderCalls).toBe(1);
+    expect(db.row!.grading_status).toBe('complete');
+    expect(notices).toHaveLength(0);
+    seed({ item_feedback: failed(2) });
+    db.teacher = teacherReopen;
+    await fire(1);
+    expect(db.row!.grading_status).toBe('reopened');
+    expect(notices).toHaveLength(0);
+  });
+
+  it('an in-progress attempt (pending, or grading with an expired lock) still flips and notifies once', async () => {
+    for (const grading_status of ['pending', 'grading']) {
+      notices.length = 0;
+      seed({ grading_status, grading_locked_until: null, item_feedback: failed(3) });
+      const [v] = await fire(1);
+      expect(v?.grading_status).toBe('needs_human');
+      expect(db.row!.grading_status).toBe('needs_human');
+      expect(teacherNotices()).toHaveLength(1);
+      expect(learnerNotices()).toHaveLength(1);
+    }
   });
 });
