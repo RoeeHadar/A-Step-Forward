@@ -299,7 +299,8 @@ export async function getTestAttempt(
       questions: forEducator
         ? questions
         : redactQuestionsUntilGraded(questions, list.grading_status),
-      answers: (row.answers as TestAttemptAnswerSnapshot[]) ?? [],
+      // AS-189: JSONB may hold a non-array (e.g. '{}'); treat it as no answers instead of crashing.
+      answers: Array.isArray(row.answers) ? (row.answers as TestAttemptAnswerSnapshot[]) : [],
       item_feedback: itemFeedback,
       item_scores: itemScores,
       feedback: released || forEducator ? feedback : null,
