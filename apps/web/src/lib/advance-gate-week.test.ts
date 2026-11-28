@@ -99,6 +99,23 @@ const h = vi.hoisted(() => {
         p.status = 'active';
         if (promoteDue !== undefined && refresh(p.quiz_due_at)) p.quiz_due_at = promoteDue;
       }
+      // AS-149: the appended week, from the params actually sent (status rule read from the SQL)
+      const at = (re: RegExp) => parts.findIndex((x, j) => j > 0 && re.test(x)) - 1;
+      const has = at(/^::boolean AND EXISTS \(SELECT 1 FROM closed\)/);
+      if (has >= 0 && vals[has] === true) {
+        const n = at(/^::int, $/);
+        const due = at(/^::timestamptz, /);
+        const rule = /^::timestamptz, (?:'(\w+)'|CASE WHEN $)/.exec(parts[due + 1]!);
+        const c = /^::uuid IS (NOT )?NULL THEN '(\w+)' ELSE '(\w+)' END/.exec(parts[due + 2] ?? '');
+        if (!rule || (!rule[1] && !c)) throw new Error('unmodelled appended week status');
+        const st = rule[1] ?? ((vals[due + 1] == null) !== Boolean(c![1]) ? c![2]! : c![3]!);
+        state.weeks.push({
+          id: String(vals[n - 2]),
+          week_number: Number(vals[n]),
+          status: st,
+          quiz_due_at: (vals[due] as string | null) ?? null,
+        });
+      }
       return [{ id: closeId }];
     }
     return [];
@@ -327,5 +344,29 @@ describe('AS-139 promotion refreshes a NULL or past due date (one clock, exactly
   });
   it('1 ms in the future -> kept', async () => {
     expect(await promote(iso(T + 1))).toBe(iso(T + 1));
+  });
+});
+
+describe('AS-149 no upcoming week (real advanceRollingPlanWindow, AS-148 append)', () => {
+  it('gate pass on [completed, completed]: week 3 appended active, due now + 168h, one step', async () => {
+    h.state.weeks = [week(1, 'completed', 8), week(2, 'completed', 1)];
+    const t0 = Date.now();
+    const r = await advanceRollingPlanWindow('learner-1');
+    expect(r.advanced).toBe(true);
+    expect(status()).toEqual({ 1: 'completed', 2: 'completed', 3: 'active' });
+    const due = Date.parse(String(h.state.weeks.find((w) => w.week_number === 3)!.quiz_due_at));
+    expect(due - t0).toBeGreaterThanOrEqual(168 * 60 * 60 * 1000);
+    expect(due - Date.now()).toBeLessThanOrEqual(168 * 60 * 60 * 1000);
+    // the next page load finds the active week and does not advance again
+    const r2 = await advanceRollingPlanWindow('learner-1');
+    expect(r2.advanced).toBe(false);
+    expect(status()).toEqual({ 1: 'completed', 2: 'completed', 3: 'active' });
+  });
+
+  it('with an upcoming week the appended week stays upcoming behind the promoted one', async () => {
+    h.state.weeks = [week(1, 'completed', 8), week(2, 'completed', 1), week(3, 'upcoming', -6)];
+    const r = await advanceRollingPlanWindow('learner-1');
+    expect(r.advanced).toBe(true);
+    expect(status()).toEqual({ 1: 'completed', 2: 'completed', 3: 'active', 4: 'upcoming' });
   });
 });

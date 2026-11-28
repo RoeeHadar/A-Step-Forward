@@ -201,6 +201,20 @@ describe('AS-145 topic mastery is applied once per attempt', () => {
     expect((h.row!.feedback as Record<string, unknown>).mastery_applied_at).toBeUndefined();
   });
 
+  it('AS-149: a FAILED complete attempt applies its topic scores once (poll), like a pass', async () => {
+    seed({ score: 0.4, passed: false, per_topic: { t1: 0.25, t2: 0.5 }, weak_concepts: ['t1'] });
+    const res = await poll();
+    expect(res?.grading_status).toBe('complete');
+    expect(res?.passed).toBe(false);
+    await poll();
+    expect(h.writes).toBe(2);
+    expect(snap()).toEqual({
+      'L1|t1': { score: 0.25, data_points: 1, last_activity: 1 },
+      'L1|t2': { score: 0.5, data_points: 1, last_activity: 2 },
+    });
+    expect((h.row!.feedback as Record<string, unknown>).mastery_applied_at).toBeDefined();
+  });
+
   it('AS-147: a DB error during the mastery write loses nothing; the next poll applies it once', async () => {
     h.failMasteryWrite = true;
     const first = await poll();
