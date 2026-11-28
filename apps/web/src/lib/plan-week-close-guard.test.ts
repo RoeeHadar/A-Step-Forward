@@ -1,0 +1,332 @@
+/**
+ * AS-162 — behavioural pin for the AS-161 close guard. The AS-161 tests match the guard's SQL text
+ * with a regex; a guard that is still present in the text but never enforced (e.g. AND -> OR) passes
+ * them. Here the statement advanceWindowWriteQueries really renders is parsed (comments stripped,
+ * boolean WHERE clauses with AND / OR / NOT / [NOT] EXISTS / = / <> / IS NULL, placeholders bound to
+ * the write's values) and evaluated against a fake plan: which rows `closed` returns, whether
+ * `promoted`, `appended` and `touched` then run, and what a stale (losing) advance leaves behind.
+ * No SQL engine is involved (the Postgres runs are in items/AS-161 and items/AS-162 logs).
+ */
+import type { NeonQueryFunction } from '@neondatabase/serverless';
+import { describe, expect, it } from 'vitest';
+import { advanceWindowWriteQueries, type AdvanceWindowWrite } from './plan-week-lock-order';
+
+type Q = { text: string; values: unknown[] };
+const tag = (strings: TemplateStringsArray, ...values: unknown[]): Q => ({
+  text: strings
+    .map((s) => s.replace(/--[^\n]*/g, ''))
+    .reduce((acc, s, i) => acc + (i ? `$${i}` : '') + s, '')
+    .replace(/\s+/g, ' ')
+    .trim(),
+  values,
+});
+
+type Week = { id: string; plan_id: string; week_number: number; status: string };
+type Db = { weeks: Week[]; kind: string };
+
+/** The text of `name AS ( ... )`, by paren matching. */
+function cte(text: string, name: string): string {
+  const start = text.indexOf(`${name} AS (`);
+  if (start < 0) throw new Error(`no ${name} CTE`);
+  let i = text.indexOf('(', start);
+  const from = i + 1;
+  for (let depth = 0; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    if (text[i] === ')' && --depth === 0) return text.slice(from, i).trim();
+  }
+  throw new Error(`unbalanced ${name} CTE`);
+}
+
+// --- boolean WHERE evaluator -------------------------------------------------------------------
+type Ctx = {
+  values: unknown[];
+  weeks: Week[];
+  closed: number;
+  scope: Record<string, Week | undefined>;
+};
+const TOKEN = /\s*(\(|\)|<>|=|\$\d+(?:::\w+)?|'[^']*'|[A-Za-z_][A-Za-z_0-9.]*|\d+)/y;
+
+function evalWhere(src: string, ctx: Ctx, self: Week): boolean {
+  const toks: string[] = [];
+  for (let pos = 0; pos < src.length; ) {
+    TOKEN.lastIndex = pos;
+    const m = TOKEN.exec(src);
+    if (!m) {
+      if (src.slice(pos).trim()) throw new Error(`cannot tokenize: ${src.slice(pos)}`);
+      break;
+    }
+    toks.push(m[1]!);
+    pos = TOKEN.lastIndex;
+  }
+  let p = 0;
+  const peek = () => toks[p]?.toUpperCase();
+  const next = () => toks[p++]!;
+  const value = (t: string, scope: Record<string, Week | undefined>): unknown => {
+    if (t.startsWith('$')) return ctx.values[Number(/\d+/.exec(t)![0]) - 1] ?? null;
+    if (t.startsWith("'")) return t.slice(1, -1);
+    const [a, b] = t.includes('.') ? t.split('.') : ['', t];
+    const row = a ? scope[a] : scope['']!;
+    return (row as unknown as Record<string, unknown>)[b!] ?? null;
+  };
+  const parse = (scope: Record<string, Week | undefined>): boolean => {
+    const or = (): boolean => {
+      let v = and();
+      while (peek() === 'OR') {
+        next();
+        const rhs = and(); // always parsed
+        v = v || rhs;
+      }
+      return v;
+    };
+    const and = (): boolean => {
+      let v = not();
+      while (peek() === 'AND') {
+        next();
+        const rhs = not(); // always parsed
+        v = v && rhs;
+      }
+      return v;
+    };
+    const not = (): boolean => {
+      if (peek() === 'NOT') return (next(), !prim());
+      return prim();
+    };
+    const prim = (): boolean => {
+      if (peek() === '(') {
+        next();
+        const v = or();
+        if (next() !== ')') throw new Error('expected )');
+        return v;
+      }
+      if (peek() === 'EXISTS') {
+        next();
+        next(); // (
+        next(); // SELECT
+        next(); // 1
+        next(); // FROM
+        const table = next();
+        if (table.toLowerCase() === 'closed') {
+          if (next() !== ')') throw new Error('expected ) after FROM closed');
+          return ctx.closed > 0;
+        }
+        const alias = next();
+        let start = p;
+        if (peek() === 'WHERE') {
+          next();
+          start = p;
+        }
+        // evaluate the subquery WHERE once per row of the table (parse position restored each time)
+        let found = false;
+        let end = start;
+        for (const row of ctx.weeks) {
+          p = start;
+          found = parse({ ...scope, [alias]: row, '': scope[''] }) || found;
+          end = p;
+        }
+        if (!ctx.weeks.length) {
+          p = start;
+          parse({ ...scope, [alias]: undefined });
+          end = p;
+        }
+        p = end;
+        if (next() !== ')') throw new Error('expected ) after subquery');
+        return found;
+      }
+      const l = next();
+      const op = peek();
+      if (op === 'IS') {
+        next();
+        const neg = peek() === 'NOT' ? (next(), true) : false;
+        if (next().toUpperCase() !== 'NULL') throw new Error('expected NULL');
+        return (value(l, scope) === null) !== neg;
+      }
+      if (op === '=' || op === '<>') {
+        next();
+        const r = next();
+        const eq = value(l, scope) === value(r, scope);
+        return op === '=' ? eq : !eq;
+      }
+      // a bare boolean operand: `$n::boolean`
+      return value(l, scope) === true;
+    };
+    return or();
+  };
+  const v = parse({ '': self });
+  if (p !== toks.length) throw new Error(`trailing tokens: ${toks.slice(p).join(' ')}`);
+  return v;
+}
+
+const whereOf = (body: string): string => {
+  const m = /\bWHERE (.*?)(?: ON CONFLICT .*)?(?: RETURNING id)?$/.exec(body);
+  if (!m) throw new Error(`no WHERE in ${body}`);
+  return m[1]!.replace(/ RETURNING id$/, '');
+};
+
+/** One advance write run on the fake plan: returns the rows `closed` gives back and applies the effects. */
+function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolean; db: Db } {
+  const [, stmt] = advanceWindowWriteQueries(
+    tag as unknown as NeonQueryFunction<false, false>,
+    w,
+  ) as unknown as Q[];
+  const text = stmt!.text;
+  const ctx = (closed: number): Ctx => ({
+    values: stmt!.values,
+    weeks: db.weeks,
+    closed,
+    scope: {},
+  });
+  const closedRows = db.weeks.filter((r) => evalWhere(whereOf(cte(text, 'closed')), ctx(0), r));
+  const n = closedRows.length;
+  const next: Db = { weeks: db.weeks.map((r) => ({ ...r })), kind: db.kind };
+  for (const r of closedRows) next.weeks.find((x) => x.id === r.id)!.status = 'completed';
+  for (const r of db.weeks)
+    if (evalWhere(whereOf(cte(text, 'promoted')), ctx(n), r))
+      next.weeks.find((x) => x.id === r.id)!.status = 'active';
+  const app = cte(text, 'appended');
+  const sel = /SELECT .*? WHERE (.*?) ON CONFLICT/.exec(app)![1]!;
+  const status = /CASE WHEN \$(\d+)::uuid IS NULL THEN '(\w+)' ELSE '(\w+)' END/.exec(app)!;
+  if (evalWhere(sel, ctx(n), db.weeks[0]!) && w.append) {
+    const dup = next.weeks.some(
+      (x) => x.plan_id === w.planId && x.week_number === w.append!.weekNumber,
+    );
+    if (!dup)
+      next.weeks.push({
+        id: w.append.id,
+        plan_id: w.planId,
+        week_number: w.append.weekNumber,
+        status: stmt!.values[Number(status[1]) - 1] == null ? status[2]! : status[3]!,
+      });
+  }
+  // `touched` matches on the plan id: the plan row is modelled as a row whose id is the plan id
+  const planRow = db.weeks.find((r) => r.plan_id === w.planId) ?? db.weeks[0]!;
+  const t = evalWhere(whereOf(cte(text, 'touched')), ctx(n), { ...planRow, id: w.planId });
+  if (t) next.kind = 'mastery';
+  return { closed: closedRows.map((r) => r.id), touched: t, db: next };
+}
+
+const P = 'p1';
+const wk = (n: number, status: string): Week => ({
+  id: `w${n}`,
+  plan_id: P,
+  week_number: n,
+  status,
+});
+const write = (over: Partial<AdvanceWindowWrite>): AdvanceWindowWrite => ({
+  planId: P,
+  closeWeekId: 'w2',
+  closeWeekStatus: 'completed',
+  promoteWeekId: null,
+  promoteDueIso: null,
+  promoteNowIso: null,
+  append: { id: 'new', weekNumber: 4, concepts: ['c'], quizDueIso: '2099-01-01T00:00:00.000Z' },
+  ...over,
+});
+const UP = {
+  promoteWeekId: 'w3',
+  promoteDueIso: '2099-01-01T00:00:00.000Z',
+  promoteNowIso: '2026-11-01T00:00:00.000Z',
+};
+const statuses = (d: Db) => d.weeks.map((x) => `${x.week_number}:${x.status}`).join(' ');
+
+describe('AS-162 the close guard, evaluated on the rendered statement', () => {
+  it('fresh advance with an upcoming week: closes, promotes, appends behind it, touches the plan', () => {
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'upcoming')],
+      kind: 'init',
+    };
+    const r = run(
+      db,
+      write({ ...UP, append: { id: 'new', weekNumber: 4, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual(['w2']);
+    expect(statuses(r.db)).toBe('1:completed 2:completed 3:active 4:upcoming');
+    expect(r.db.kind).toBe('mastery');
+  });
+
+  it('fresh advance with no upcoming week: the appended week is active and the plan is touched', () => {
+    const db: Db = { weeks: [wk(1, 'completed'), wk(2, 'completed')], kind: 'init' };
+    const r = run(
+      db,
+      write({ append: { id: 'new', weekNumber: 3, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual(['w2']);
+    expect(statuses(r.db)).toBe('1:completed 2:completed 3:active');
+    expect(r.db.kind).toBe('mastery');
+  });
+
+  it('soft-override advance (the active week closes) still works with an upcoming week', () => {
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'active'), wk(3, 'upcoming')],
+      kind: 'init',
+    };
+    const r = run(db, write({ ...UP, closeWeekStatus: 'active' }));
+    expect(r.closed).toEqual(['w2']);
+    expect(statuses(r.db)).toBe('1:completed 2:completed 3:active 4:upcoming');
+  });
+
+  it('LOSER with a stale snapshot (the upcoming week was already promoted): no row closed, plan untouched', () => {
+    // state after the winner: w3 active, w4 upcoming; the plan kind was then written by someone else
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active'), wk(4, 'upcoming')],
+      kind: 'teacher_edit',
+    };
+    const r = run(
+      db,
+      write({ ...UP, append: { id: 'new2', weekNumber: 4, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual([]); // -> advanceRollingPlanWindow reports advanced: false
+    expect(r.touched).toBe(false);
+    expect(r.db.kind).toBe('teacher_edit'); // not overwritten with 'mastery'
+    expect(statuses(r.db)).toBe(statuses(db));
+  });
+
+  it('LOSER with a stale snapshot and no upcoming week (the winner appended an active week): no-op', () => {
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active')],
+      kind: 'teacher_edit',
+    };
+    const r = run(
+      db,
+      write({ append: { id: 'new2', weekNumber: 3, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual([]);
+    expect(r.db.kind).toBe('teacher_edit');
+    expect(statuses(r.db)).toBe(statuses(db));
+  });
+
+  it('a week whose status changed since the snapshot (teacher reopen) closes nothing and leaves the plan alone', () => {
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'active'), wk(3, 'upcoming')],
+      kind: 'teacher_edit',
+    };
+    const r = run(db, write({ ...UP })); // snapshot said 'completed', the row is 'active'
+    expect(r.closed).toEqual([]);
+    expect(r.touched).toBe(false);
+    expect(r.db.kind).toBe('teacher_edit');
+  });
+
+  it('another active week (a reopened one) blocks the close and the plan touch', () => {
+    const db: Db = {
+      weeks: [wk(1, 'active'), wk(2, 'completed'), wk(3, 'upcoming')],
+      kind: 'teacher_edit',
+    };
+    const r = run(db, write({ ...UP }));
+    expect(r.closed).toEqual([]);
+    expect(r.db.kind).toBe('teacher_edit');
+  });
+
+  it('winner then loser, back to back: the second write changes nothing', () => {
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'upcoming')],
+      kind: 'init',
+    };
+    const w1 = run(db, write({ ...UP }));
+    const edited: Db = { ...w1.db, kind: 'teacher_edit' };
+    const w2 = run(
+      edited,
+      write({ ...UP, append: { id: 'other', weekNumber: 4, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(w2.closed).toEqual([]);
+    expect(w2.db).toEqual(edited);
+  });
+});
