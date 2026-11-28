@@ -103,7 +103,8 @@ export type AdvanceWindowWrite = {
  *  2. one statement: close the week only if its status is still the one the
  *     advance read and no other week is 'active' (compare-and-set); promote,
  *     append and touch the plan only if that close row came back. The result
- *     rows are the closed week (empty = the advance lost the race, no-op).
+ *     rows are the closed week, returned only if the plan row was touched
+ *     (empty = the advance lost the race, no-op; AS-168).
  */
 export function advanceWindowWriteQueries(
   s: NeonQueryFunction<false, false>,
@@ -182,10 +183,23 @@ export function advanceWindowWriteQueries(
             plan_last_adjusted_at = NOW(),
             plan_adjustment_kind = 'mastery'
         WHERE id = ${w.planId}::uuid
+          -- AS-168: touch the plan only if this write changed a week: it closed a week that was
+          -- still active, or it promoted or appended one, or it asked for neither (goal-reached
+          -- wind-down). A stale advance with no upcoming week whose close is a no-op (its week was
+          -- already completed) and whose append hit ON CONFLICT (the winner appended that week and
+          -- it was completed since) used to touch the plan here and overwrite plan_adjustment_kind
+          -- written after the winner's commit; now it touches nothing and returns no row
+          -- (advanceRollingPlanWindow reports advanced: false).
+          AND (
+            ${w.closeWeekStatus} <> 'completed'
+            OR EXISTS (SELECT 1 FROM promoted)
+            OR EXISTS (SELECT 1 FROM appended)
+            OR (${w.promoteWeekId}::uuid IS NULL AND NOT ${a !== null}::boolean)
+          )
           AND EXISTS (SELECT 1 FROM closed)
         RETURNING id
       )
-      SELECT id::text FROM closed
+      SELECT id::text FROM closed WHERE EXISTS (SELECT 1 FROM touched)
     `,
   ];
 }

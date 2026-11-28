@@ -43,6 +43,8 @@ type Ctx = {
   weeks: Week[];
   closed: number;
   scope: Record<string, Week | undefined>;
+  /** AS-168: row counts of the other CTEs (`promoted`, `appended`, `touched`) once they have run. */
+  ctes?: Record<string, number>;
 };
 const TOKEN = /\s*(\(|\)|<>|=|\$\d+(?:::\w+)?|'[^']*'|[A-Za-z_][A-Za-z_0-9.]*|\d+)/y;
 
@@ -109,6 +111,10 @@ function evalWhere(src: string, ctx: Ctx, self: Week): boolean {
           if (next() !== ')') throw new Error('expected ) after FROM closed');
           return ctx.closed > 0;
         }
+        if (ctx.ctes && table.toLowerCase() in ctx.ctes) {
+          if (next() !== ')') throw new Error(`expected ) after FROM ${table}`);
+          return ctx.ctes[table.toLowerCase()]! > 0;
+        }
         const alias = next();
         let start = p;
         if (peek() === 'WHERE') {
@@ -162,7 +168,10 @@ const whereOf = (body: string): string => {
   return m[1]!.replace(/ RETURNING id$/, '');
 };
 
-/** One advance write run on the fake plan: returns the rows `closed` gives back and applies the effects. */
+/**
+ * One advance write run on the fake plan: returns the rows the statement gives back (the `closed` rows,
+ * filtered by the final SELECT's WHERE if it has one, AS-168) and applies the effects.
+ */
 function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolean; db: Db } {
   const [, stmt] = advanceWindowWriteQueries(
     tag as unknown as NeonQueryFunction<false, false>,
@@ -179,9 +188,13 @@ function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolea
   const n = closedRows.length;
   const next: Db = { weeks: db.weeks.map((r) => ({ ...r })), kind: db.kind };
   for (const r of closedRows) next.weeks.find((x) => x.id === r.id)!.status = 'completed';
+  let promoted = 0;
   for (const r of db.weeks)
-    if (evalWhere(whereOf(cte(text, 'promoted')), ctx(n), r))
+    if (evalWhere(whereOf(cte(text, 'promoted')), ctx(n), r)) {
       next.weeks.find((x) => x.id === r.id)!.status = 'active';
+      promoted++;
+    }
+  let appended = 0;
   const app = cte(text, 'appended');
   const sel = /SELECT .*? WHERE (.*?) ON CONFLICT/.exec(app)![1]!;
   const status = /CASE WHEN \$(\d+)::uuid IS NULL THEN '(\w+)' ELSE '(\w+)' END/.exec(app)!;
@@ -189,7 +202,7 @@ function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolea
     const dup = next.weeks.some(
       (x) => x.plan_id === w.planId && x.week_number === w.append!.weekNumber,
     );
-    if (!dup)
+    if (!dup && ++appended)
       next.weeks.push({
         id: w.append.id,
         plan_id: w.planId,
@@ -199,9 +212,19 @@ function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolea
   }
   // `touched` matches on the plan id: the plan row is modelled as a row whose id is the plan id
   const planRow = db.weeks.find((r) => r.plan_id === w.planId) ?? db.weeks[0]!;
-  const t = evalWhere(whereOf(cte(text, 'touched')), ctx(n), { ...planRow, id: w.planId });
+  const ctes = { promoted, appended };
+  const t = evalWhere(
+    whereOf(cte(text, 'touched')),
+    { ...ctx(n), ctes },
+    { ...planRow, id: w.planId },
+  );
   if (t) next.kind = 'mastery';
-  return { closed: closedRows.map((r) => r.id), touched: t, db: next };
+  const fin = /\) SELECT id::text FROM closed(?: WHERE (.*))?$/.exec(text);
+  if (!fin) throw new Error('no final SELECT ... FROM closed');
+  const returned =
+    fin[1] === undefined ||
+    evalWhere(fin[1], { ...ctx(n), ctes: { ...ctes, touched: t ? 1 : 0 } }, planRow);
+  return { closed: returned ? closedRows.map((r) => r.id) : [], touched: t, db: next };
 }
 
 /** The rendered `advanceWindowWriteQueries` statement (the second query). */
@@ -467,5 +490,77 @@ describe('AS-164 promoted / appended stay gated by EXISTS closed; the guard keep
         wk(4, 'upcoming'),
       ]),
     ).toBe(false);
+  });
+});
+
+describe('AS-168 S3: a stale advance with no upcoming week whose appended week was already completed', () => {
+  it('the loser (its close is a no-op, its append hits the winner week) touches nothing and returns no row', () => {
+    // [c, c] read by both; the winner appended w3 active, w3 was completed since (gate pass /
+    // needs_replan fallback), then plan_adjustment_kind was written by someone else
+    const db: Db = {
+      weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'completed')],
+      kind: 'teacher_edit',
+    };
+    const r = run(
+      db,
+      write({ append: { id: 'stale3', weekNumber: 3, concepts: ['c'], quizDueIso: 'x' } }),
+    );
+    expect(r.closed).toEqual([]); // -> advanceRollingPlanWindow reports advanced: false
+    expect(r.touched).toBe(false);
+    expect(r.db.kind).toBe('teacher_edit'); // not overwritten with 'mastery'
+    expect(statuses(r.db)).toBe(statuses(db));
+  });
+
+  it('winner, completion, kind write, loser in sequence: the loser changes nothing', () => {
+    const db: Db = { weeks: [wk(1, 'completed'), wk(2, 'completed')], kind: 'init' };
+    const append = { id: 'n3', weekNumber: 3, concepts: ['c'], quizDueIso: 'x' };
+    const w1 = run(db, write({ append }));
+    expect(w1.closed).toEqual(['w2']);
+    expect(statuses(w1.db)).toBe('1:completed 2:completed 3:active');
+    const edited: Db = {
+      weeks: w1.db.weeks.map((x) => (x.week_number === 3 ? { ...x, status: 'completed' } : x)),
+      kind: 'teacher_edit',
+    };
+    const w2 = run(edited, write({ append: { ...append, id: 'l3' } }));
+    expect(w2.closed).toEqual([]);
+    expect(w2.db).toEqual(edited);
+  });
+
+  it('writes that do change a week still touch the plan and return the closed row', () => {
+    // goal-reached wind-down on a completed week (nothing to promote or append): unchanged behaviour
+    const gr = run(
+      { weeks: [wk(1, 'completed'), wk(2, 'completed')], kind: 'init' },
+      write({ append: null }),
+    );
+    expect([gr.closed, gr.touched, gr.db.kind]).toEqual([['w2'], true, 'mastery']);
+    // goal-reached closing the still-active week
+    const ga = run(
+      { weeks: [wk(1, 'completed'), wk(2, 'active')], kind: 'init' },
+      write({ closeWeekStatus: 'active', append: null }),
+    );
+    expect([ga.closed, ga.touched, statuses(ga.db)]).toEqual([
+      ['w2'],
+      true,
+      '1:completed 2:completed',
+    ]);
+    // soft override with no upcoming week whose append conflicts: the close itself changed w2
+    const so = run(
+      { weeks: [wk(1, 'completed'), wk(2, 'active'), wk(3, 'completed')], kind: 'init' },
+      write({
+        closeWeekStatus: 'active',
+        append: { id: 'x', weekNumber: 3, concepts: ['c'], quizDueIso: 'x' },
+      }),
+    );
+    expect([so.closed, so.touched, so.db.kind]).toEqual([['w2'], true, 'mastery']);
+    // promote only (nothing left to append): the promoted week is the change
+    const po = run(
+      { weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'upcoming')], kind: 'init' },
+      write({ ...UP, append: null }),
+    );
+    expect([po.closed, po.touched, statuses(po.db)]).toEqual([
+      ['w2'],
+      true,
+      '1:completed 2:completed 3:active',
+    ]);
   });
 });
