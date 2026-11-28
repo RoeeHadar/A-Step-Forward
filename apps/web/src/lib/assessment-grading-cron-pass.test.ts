@@ -124,6 +124,15 @@ async function fakeSql(strings: TemplateStringsArray, ...v: unknown[]): Promise<
     h.counts.mastery += 1;
     return [];
   }
+  if (q.startsWith('WITH claimed AS ( UPDATE test_attempts SET feedback')) {
+    // AS-147 once-per-attempt mastery: claim + upserts of the row's per_topic in one statement
+    const fb = (r.feedback ?? {}) as Record<string, unknown>;
+    if (r.grading_status !== 'complete' || 'mastery_applied_at' in fb) return [{ applied: 0 }];
+    r.feedback = { ...fb, mastery_applied_at: 'now' };
+    const n = Object.keys((r.per_topic ?? {}) as Record<string, unknown>).length;
+    h.counts.mastery += n;
+    return [{ applied: n }];
+  }
   if (!q.startsWith('UPDATE test_attempts')) {
     h.unmodelled.push(q);
     return [];
@@ -258,6 +267,7 @@ describe('AS-146 cron-finalized weekly gate runs the pass hook once', () => {
       advance: 1,
       persona: 1,
       released: 1,
+      mastery: 1, // AS-147: the cron applies the topic mastery once, with no learner poll
     });
     expect(h.unmodelled).toEqual([]);
   });
@@ -280,7 +290,13 @@ describe('AS-146 cron-finalized weekly gate runs the pass hook once', () => {
     await Promise.all([cron(), poll()]);
     await settle();
     expect(h.row!.grading_status).toBe('complete');
-    expect(h.counts).toMatchObject({ weekTries: 1, weekCompleted: 1, advance: 1, released: 1 });
+    expect(h.counts).toMatchObject({
+      weekTries: 1,
+      weekCompleted: 1,
+      advance: 1,
+      released: 1,
+      mastery: 1,
+    });
   });
 
   it('a failing cron grade completes no week and advances nothing', async () => {
@@ -295,6 +311,7 @@ describe('AS-146 cron-finalized weekly gate runs the pass hook once', () => {
       advance: 0,
       persona: 0,
       released: 1,
+      mastery: 1, // like the learner poll: mastery for any complete attempt, pass or fail
     });
   });
 
@@ -308,6 +325,14 @@ describe('AS-146 cron-finalized weekly gate runs the pass hook once', () => {
       advance: 0,
       persona: 0,
       released: 1,
+      mastery: 1, // like the learner poll: mastery for any complete attempt, pass or fail
     });
+  });
+
+  it('AS-147: cron-only (no learner poll) applies mastery exactly once; a second drain adds none', async () => {
+    await cron();
+    await cron();
+    expect(h.counts.mastery).toBe(1);
+    expect((h.row!.feedback as Record<string, unknown>).mastery_applied_at).toBe('now');
   });
 });

@@ -415,42 +415,50 @@ async function ensureWeeklyQuizSubmitColumns(): Promise<void> {
   }
 }
 
-async function updateTopicMasteryFromQuiz(
-  learnerId: string,
-  conceptId: string,
-  topicScore: number,
-): Promise<void> {
-  if (!sql) return;
-  await sql`
-    INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
-    VALUES (${learnerId}, ${conceptId}, ${topicScore}, 1, NOW(), NOW())
-    ON CONFLICT (learner_id, concept_id) DO UPDATE SET
-      score = EXCLUDED.score,
-      last_activity = NOW()
-  `;
-}
-
 /**
- * AS-145: claim the once-per-attempt topic mastery update. Every learner poll of a complete attempt
- * reaches the mastery loop in continueWeeklyQuizGrading (gradeNextOpenItem returns early for
- * 'complete'), so without this a later poll re-writes concept_mastery.score/last_activity and
- * undoes practice done since. Only the caller that sets feedback.mastery_applied_at applies it; a
- * cron-finalized attempt still gets it on the learner's first poll. Fails closed on a DB error.
+ * AS-145/AS-147: apply a complete attempt's topic mastery (per_topic -> concept_mastery, score =
+ * the topic score) exactly once per attempt. Every learner poll of a complete attempt and the cron
+ * drain (AS-147) reach this, so only the caller that sets feedback.mastery_applied_at applies it.
+ * AS-147: the claim and the concept_mastery upserts are ONE statement (data-modifying CTEs), so
+ * they commit or roll back together: a DB error leaves no flag and the next poll or drain retries.
+ * A concurrent caller waits on the attempt's row lock, re-checks the flag and applies nothing.
+ * Returns the number of topics applied (0 = already applied, not complete, or a DB error).
  */
-async function claimAttemptMasteryOnce(learnerId: string, attemptId: string): Promise<boolean> {
-  if (!sql) return false;
+export async function applyAttemptTopicMasteryOnce(
+  learnerId: string,
+  attemptId: string,
+): Promise<number> {
+  if (!sql) return 0;
   try {
-    const claimed = (await sql`
-      UPDATE test_attempts
-      SET feedback = COALESCE(feedback, '{}'::jsonb) || jsonb_build_object('mastery_applied_at', NOW())
-      WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-        AND grading_status = 'complete'
-        AND NOT (COALESCE(feedback, '{}'::jsonb) ? 'mastery_applied_at')
-      RETURNING id::text
-    `) as Array<{ id: string }>;
-    return claimed.length > 0;
-  } catch {
-    return false;
+    const rows = (await sql`
+      WITH claimed AS (
+        UPDATE test_attempts
+        SET feedback = COALESCE(feedback, '{}'::jsonb) || jsonb_build_object('mastery_applied_at', NOW())
+        WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
+          AND grading_status = 'complete'
+          AND NOT (COALESCE(feedback, '{}'::jsonb) ? 'mastery_applied_at')
+        RETURNING per_topic
+      ), topics AS (
+        SELECT t.key AS concept_id, (t.value #>> '{}')::numeric AS score
+        FROM claimed, jsonb_each(COALESCE(claimed.per_topic, '{}'::jsonb)) AS t
+        WHERE jsonb_typeof(t.value) = 'number'
+      ), applied AS (
+        INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
+        SELECT ${learnerId}, concept_id, score, 1, NOW(), NOW() FROM topics
+        ON CONFLICT (learner_id, concept_id) DO UPDATE SET
+          score = EXCLUDED.score,
+          last_activity = NOW()
+        RETURNING concept_id
+      )
+      SELECT (SELECT COUNT(*) FROM applied)::int AS applied
+    `) as Array<{ applied: number }>;
+    return Number(rows[0]?.applied ?? 0);
+  } catch (err) {
+    console.warn('[weekly-quiz] topic mastery not applied (retried on the next poll)', {
+      attempt_id: attemptId,
+      err: String(err),
+    });
+    return 0;
   }
 }
 
@@ -918,18 +926,8 @@ export async function continueWeeklyQuizGrading(
     // best-effort sync
   }
 
-  if (
-    view.grading_status === 'complete' &&
-    view.per_topic &&
-    (await claimAttemptMasteryOnce(userId, attemptId))
-  ) {
-    for (const [topic, topicScore] of Object.entries(view.per_topic)) {
-      try {
-        await updateTopicMasteryFromQuiz(userId, topic, topicScore);
-      } catch {
-        // ignore
-      }
-    }
+  if (view.grading_status === 'complete') {
+    await applyAttemptTopicMasteryOnce(userId, attemptId);
   }
 
   return {

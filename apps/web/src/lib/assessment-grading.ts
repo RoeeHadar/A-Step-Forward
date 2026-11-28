@@ -938,12 +938,13 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
   // AS-146: the cron finalize runs the same weekly-gate pass hook as the learner poll (week
   // completed + plan advance + persona line); finalizeAttempt calls it only when this caller's
   // release flipped the attempt to 'complete'. XP and the release notice already run there.
-  const passHook = await import('./weekly-quiz')
-    .then((m) => m.weeklyGatePassHook)
-    .catch((err: unknown) => {
-      logger.error('[assessment-grading] drain pass hook unavailable', { err: String(err) });
-      return null;
-    });
+  // AS-147: and the same once-per-attempt topic mastery step as the learner poll, so a
+  // cron-finalized attempt gets its mastery even when the learner never polls again.
+  const wq = await import('./weekly-quiz').catch((err: unknown) => {
+    logger.error('[assessment-grading] drain pass hook unavailable', { err: String(err) });
+    return null;
+  });
+  const passHook = wq?.weeklyGatePassHook ?? null;
 
   let advanced = 0;
   let released = 0;
@@ -957,6 +958,9 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
       );
       if (!view) continue;
       advanced += 1;
+      if (view.grading_status === 'complete' && wq) {
+        await wq.applyAttemptTopicMasteryOnce(row.learner_id, row.id);
+      }
       if (view.grading_status === 'complete') released += 1;
       if (view.grading_status === 'needs_human') needsHuman += 1;
     } catch (err) {

@@ -25,11 +25,34 @@ const h = vi.hoisted(() => ({
   unmodelled: [] as string[],
   /** teacher action that commits just before the mastery claim */
   beforeClaim: null as ((r: Record<string, unknown>) => void) | null,
+  /** AS-147: the next statement that writes concept_mastery fails (a DB error) */
+  failMasteryWrite: false,
 }));
 
 const norm = (q: string) => q.replace(/\s+/g, ' ').trim();
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+
+/** weekly-quiz.ts concept_mastery upsert: score = EXCLUDED.score, last_activity = NOW() */
+function upsert(learner: string, concept: string, score: number): void {
+  const key = `${learner}|${concept}`;
+  const cur = h.mastery.get(key);
+  h.clock += 1;
+  h.writes += 1;
+  if (cur) Object.assign(cur, { score, last_activity: h.clock });
+  else h.mastery.set(key, { score, data_points: 1, last_activity: h.clock });
+}
+/** the once-per-attempt claim with the guards present in the SQL; true = this caller set the flag */
+function claim(q: string, v: unknown[], r: Record<string, unknown>): boolean {
+  h.beforeClaim?.(r);
+  h.beforeClaim = null;
+  if (v.includes(r.id) === false || v.includes(r.learner_id) === false) return false;
+  if (q.includes("grading_status = 'complete'") && r.grading_status !== 'complete') return false;
+  const fb = (r.feedback ?? {}) as Record<string, unknown>;
+  if (q.includes("? 'mastery_applied_at')") && 'mastery_applied_at' in fb) return false;
+  r.feedback = { ...fb, mastery_applied_at: new Date(0).toISOString() };
+  return true;
+}
 
 async function fakeSql(strings: TemplateStringsArray, ...v: unknown[]): Promise<unknown[]> {
   const q = norm(strings.join('$'));
@@ -38,25 +61,29 @@ async function fakeSql(strings: TemplateStringsArray, ...v: unknown[]): Promise<
   if (/^(CREATE|ALTER|INSERT INTO grading_slots)/.test(q)) return [];
   if (q.startsWith('SELECT') && q.includes('FROM test_attempts')) return [clone(r)];
   if (q.startsWith('UPDATE weekly_quizzes_ai')) return [];
+  if (h.failMasteryWrite && q.includes('INSERT INTO concept_mastery')) {
+    // a DB error: the statement fails as a whole and changes nothing (Postgres semantics)
+    h.failMasteryWrite = false;
+    throw new Error('fake db: connection reset');
+  }
   if (q.startsWith('INSERT INTO concept_mastery')) {
-    // weekly-quiz.ts updateTopicMasteryFromQuiz: score = EXCLUDED.score, last_activity = NOW()
-    const key = `${String(v[0])}|${String(v[1])}`;
-    const cur = h.mastery.get(key);
-    h.clock += 1;
-    h.writes += 1;
-    if (cur) Object.assign(cur, { score: Number(v[2]), last_activity: h.clock });
-    else h.mastery.set(key, { score: Number(v[2]), data_points: 1, last_activity: h.clock });
+    // AS-145 shape: one upsert per topic (score = EXCLUDED.score, last_activity = NOW())
+    upsert(String(v[0]), String(v[1]), Number(v[2]));
     return [];
   }
   if (q.startsWith('UPDATE test_attempts SET feedback')) {
-    h.beforeClaim?.(r);
-    h.beforeClaim = null;
-    if (v.includes(r.id) === false || v.includes(r.learner_id) === false) return [];
-    if (q.includes("grading_status = 'complete'") && r.grading_status !== 'complete') return [];
-    const fb = (r.feedback ?? {}) as Record<string, unknown>;
-    if (q.includes("? 'mastery_applied_at')") && 'mastery_applied_at' in fb) return [];
-    r.feedback = { ...fb, mastery_applied_at: new Date(0).toISOString() };
-    return q.includes('RETURNING') ? [{ id: r.id }] : [];
+    // AS-145 shape: the claim as its own statement
+    if (!claim(q, v, r) || !q.includes('RETURNING')) return [];
+    return [{ id: r.id, per_topic: clone(r.per_topic) }];
+  }
+  if (q.startsWith('WITH claimed AS ( UPDATE test_attempts SET feedback')) {
+    // AS-147 shape: claim + upserts of the row's per_topic in one statement
+    if (!claim(q, v, r)) return [{ applied: 0 }];
+    const topics = Object.entries((r.per_topic ?? {}) as Record<string, unknown>).filter(
+      ([, x]) => typeof x === 'number',
+    );
+    for (const [c, x] of topics) upsert(String(r.learner_id), c, x as number);
+    return [{ applied: topics.length }];
   }
   h.unmodelled.push(q);
   return [];
@@ -112,6 +139,7 @@ beforeEach(() => {
   h.clock = 0;
   h.unmodelled.length = 0;
   h.beforeClaim = null;
+  h.failMasteryWrite = false;
   seed();
 });
 const poll = () => mod.continueWeeklyQuizGrading('L1', ID);
@@ -171,5 +199,19 @@ describe('AS-145 topic mastery is applied once per attempt', () => {
     await poll();
     expect(h.writes).toBe(0);
     expect((h.row!.feedback as Record<string, unknown>).mastery_applied_at).toBeUndefined();
+  });
+
+  it('AS-147: a DB error during the mastery write loses nothing; the next poll applies it once', async () => {
+    h.failMasteryWrite = true;
+    const first = await poll();
+    expect(first?.grading_status).toBe('complete');
+    await poll();
+    await poll();
+    expect(snap()).toEqual({
+      'L1|t1': { score: 0.5, data_points: 1, last_activity: expect.any(Number) },
+      'L1|t2': { score: 1, data_points: 1, last_activity: expect.any(Number) },
+    });
+    expect(h.writes).toBe(2);
+    expect((h.row!.feedback as Record<string, unknown>).mastery_applied_at).toBeDefined();
   });
 });
