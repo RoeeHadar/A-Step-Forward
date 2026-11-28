@@ -270,7 +270,7 @@ export function ProgressDashboard({
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ActivityHeatmap daily={snapshot.daily_activity} weekly={snapshot.weekly_recap} />
         <LearnerStreakCard streak={snapshot.streak} activity={snapshot.recent_activity} />
       </div>
