@@ -72,9 +72,11 @@ describe('AS-193 XP info opens on tap', () => {
     expect(html).toContain(`role="tooltip" id="${id}"`);
   });
 
-  it('closed: hover/focus still show it; open: always shown', async () => {
+  // AS-195: hover/keyboard focus now open the same state that drives aria-expanded (see as195-info-tip-state.test.ts),
+  // so the closed box is plainly hidden instead of being shown by group-hover/focus-within CSS.
+  it('closed: hidden; open: always shown', async () => {
     const { infoTipClass } = await infoTip();
-    expect(infoTipClass(false).split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'group-hover:block', 'group-focus-within:block']));
+    expect(infoTipClass(false).split(/\s+/)).toContain('hidden');
     expect(infoTipClass(true).split(/\s+/)).toContain('block');
     expect(infoTipClass(true).split(/\s+/)).not.toContain('hidden');
   });
