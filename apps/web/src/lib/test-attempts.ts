@@ -386,7 +386,13 @@ function mapListRow(
     plan_id: row.plan_id == null ? null : String(row.plan_id),
     week_num: row.week_num == null ? null : Number(row.week_num),
     score: reveal ? (row.score == null ? null : Number(row.score)) : null,
-    passed: reveal ? (row.passed == null ? null : Boolean(row.passed)) : null,
+    // AS-144: a reopened attempt stores passed = FALSE (NOT NULL column); it has no pass/fail yet
+    passed:
+      reveal && grading_status !== 'reopened'
+        ? row.passed == null
+          ? null
+          : Boolean(row.passed)
+        : null,
     pass_threshold: Number(row.pass_threshold ?? GATE_PASS_THRESHOLD),
     weak_concepts: reveal
       ? Array.isArray(row.weak_concepts)
@@ -429,11 +435,14 @@ export async function teacherUpdateTestAttempt(input: {
     const itemScoresJson = JSON.stringify(input.itemScores ?? {});
 
     if (input.reopen) {
+      // AS-144: passed is BOOLEAN NOT NULL in every DDL (alembic 0019, ensureTable), so NULL here
+      // failed with 23502 and the reopen route returned 500. FALSE + grading_status 'reopened' is the
+      // reopen state; readers key pass/fail off grading_status (mapListRow shows no pass/fail).
       if (hasItemPatch) {
         await sql`
           UPDATE test_attempts
           SET feedback = COALESCE(feedback, '{}'::jsonb) || ${JSON.stringify(feedback)}::jsonb,
-              passed = NULL,
+              passed = FALSE,
               grading_status = 'reopened',
               item_feedback = COALESCE(item_feedback, '{}'::jsonb) || ${itemFeedbackJson}::jsonb,
               item_scores = COALESCE(item_scores, '{}'::jsonb) || ${itemScoresJson}::jsonb
@@ -443,7 +452,7 @@ export async function teacherUpdateTestAttempt(input: {
         await sql`
           UPDATE test_attempts
           SET feedback = COALESCE(feedback, '{}'::jsonb) || ${JSON.stringify(feedback)}::jsonb,
-              passed = NULL,
+              passed = FALSE,
               grading_status = 'reopened'
           WHERE id = ${input.attemptId}::uuid AND learner_id = ${input.learnerId}
         `;
