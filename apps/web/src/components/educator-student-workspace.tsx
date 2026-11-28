@@ -352,8 +352,16 @@ export function EducatorStudentWorkspace({
         item_scores,
       }),
     });
-    const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'המבחן עודכן' : 'Test updated') : data.error ?? 'Failed');
+    const data = (await res.json()) as { error?: string; gate?: { queued?: boolean } };
+    // AS-140: a reopen queued behind the learner's current week is not active yet
+    const updated = data.gate?.queued
+      ? isHe
+        ? 'המבחן עודכן. שבוע המבחן ייפתח לתלמיד אחרי השבוע הנוכחי שלו'
+        : "Test updated. The test's week opens for the student after their current week"
+      : isHe
+        ? 'המבחן עודכן'
+        : 'Test updated';
+    setMsg(res.ok ? updated : data.error ?? 'Failed');
     if (res.ok) void loadAttemptReview(gradeAttemptId);
   }
 

@@ -125,14 +125,19 @@ export async function POST(req: Request) {
     },
   });
 
-  await createNotification({
-    userId: body.student_id,
-    kind: reopen ? 'test_reopened' : 'test_checked',
-    title: reopen ? 'המורה פתח מבחן מחדש' : 'המורה עדכן את בדיקת המבחן',
-    body: reason.slice(0, 240),
-    payload: { attempt_id: body.attempt_id, teacher_id: userId },
-    href: `/app/tests/${body.attempt_id}`,
-  });
+  // AS-140: a reopen queued behind an earlier active week is not open for the learner
+  // yet (the week is still 'upcoming'), so no 'test reopened' notice; there is no
+  // queued/scheduled template. A teacher fail keeps its 'test checked' notice.
+  if (!(reopen && gateSync.queued)) {
+    await createNotification({
+      userId: body.student_id,
+      kind: reopen ? 'test_reopened' : 'test_checked',
+      title: reopen ? 'המורה פתח מבחן מחדש' : 'המורה עדכן את בדיקת המבחן',
+      body: reason.slice(0, 240),
+      payload: { attempt_id: body.attempt_id, teacher_id: userId },
+      href: `/app/tests/${body.attempt_id}`,
+    });
+  }
 
   await appendLearnerPersonaLine(
     body.student_id,

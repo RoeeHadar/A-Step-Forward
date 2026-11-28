@@ -17,6 +17,14 @@ function isDeadlockError(err: unknown): boolean {
 }
 
 /**
+ * Gate sync outcome. At most one of advanced / revoked / queued is true (AS-140):
+ * - revoked: the week was reactivated (it is the learner's active week again);
+ * - queued: the week was reopened behind an earlier active week (AS-137) and is still
+ *   'upcoming', so it must not be reported or announced as reopened yet.
+ */
+export type GateSyncResult = { advanced: boolean; revoked: boolean; queued: boolean };
+
+/**
  * After a teacher changes pass/fail/reopen on a weekly_gate attempt, sync plan week.
  * - pass: complete active week + advance window
  * - fail / reopen: reopen completed week matching this plan/week if present
@@ -29,7 +37,7 @@ export async function syncGateAfterTeacherOverride(input: {
   weekNum: number | null;
   passed: boolean | null;
   reopen: boolean;
-}): Promise<{ advanced: boolean; revoked: boolean; queued: boolean }> {
+}): Promise<GateSyncResult> {
   if (!sql) return { advanced: false, revoked: false, queued: false };
   if (input.kind !== 'weekly_gate' || !input.planId || input.weekNum == null) {
     return { advanced: false, revoked: false, queued: false };
@@ -123,7 +131,7 @@ export async function syncGateAfterTeacherOverride(input: {
           week_num: input.weekNum,
         });
       }
-      return { advanced: false, revoked: updated.length > 0, queued };
+      return { advanced: false, revoked: updated.length > 0 && !queued, queued };
     }
 
     if (input.passed === true) {

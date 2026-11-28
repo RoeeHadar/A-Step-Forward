@@ -678,7 +678,8 @@ describe('AS-137 reopen demotes only later active weeks', () => {
     expect((await reopen(1)).revoked).toBe(true);
     expect(statuses(db)).toEqual(['active', 'completed', 'completed', 'upcoming']);
     expect(log.info).not.toHaveBeenCalled();
-    expect((await reopen(3)).revoked).toBe(true);
+    // AS-140: queued is a distinct result: not revoked (week 3 is not active yet)
+    expect(await reopen(3)).toEqual({ advanced: false, revoked: false, queued: true });
     expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
     expect(db.activeCount(PLAN)).toBe(1);
     expect(log.info).toHaveBeenCalledWith(
@@ -717,7 +718,7 @@ describe('AS-137 reopen demotes only later active weeks', () => {
       passed: false,
       reopen: false,
     });
-    expect(r.revoked).toBe(true);
+    expect(r).toEqual({ advanced: false, revoked: false, queued: true });
     expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
   });
 
@@ -777,7 +778,7 @@ describe('AS-138 reopen resets the due date', () => {
   it('reopen queued behind an earlier active week: due date cleared, set at promotion', async () => {
     const db = seedWithDue(['active', 'completed', 'completed', 'upcoming']);
     const r = await reopen(3);
-    expect(r).toMatchObject({ revoked: true, queued: true });
+    expect(r).toEqual({ advanced: false, revoked: false, queued: true });
     expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
     expect(dueOf(db, 3)).toBeNull();
     expect(dueOf(db, 1)).toBe(OLD_DUE);
@@ -785,6 +786,6 @@ describe('AS-138 reopen resets the due date', () => {
 
   it('a reopen that activates reports queued:false', async () => {
     seedWithDue(['completed', 'active']);
-    expect(await reopen(1)).toMatchObject({ revoked: true, queued: false });
+    expect(await reopen(1)).toEqual({ advanced: false, revoked: true, queued: false });
   });
 });
