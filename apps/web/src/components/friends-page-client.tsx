@@ -120,6 +120,7 @@ export function FriendsPageClient() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={isHe ? 'שם משתמש או שם מלא' : 'Username or real name'}
+            aria-label={isHe ? 'שם משתמש או שם מלא' : 'Username or real name'}
             className="max-w-sm"
           />
           <Button type="button" onClick={() => reload(q)}>

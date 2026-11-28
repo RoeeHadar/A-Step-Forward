@@ -11,7 +11,7 @@
  * feedback are sealed until the Grader agent releases the attempt.
  */
 
-import { useMemo, useState, useEffect } from 'react';
+import { useId, useMemo, useState, useEffect } from 'react';
 import { MarkdownMath } from '@/components/markdown-math';
 import { AgentSidePanel } from '@/components/agent-side-panel';
 import { maxGradeNextPolls } from '@/lib/assessment-grading-logic';
@@ -278,6 +278,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   const [language] = useLanguagePreference();
   const lang = language === 'he' ? 'he' : 'en';
   const t = STR[lang];
+  const timeLabelId = useId(); // AS-178: names the minutes field via the visible heading
   const isHe = lang === 'he';
   const dir: 'rtl' | 'ltr' = isHe ? 'rtl' : 'ltr';
 
@@ -638,11 +639,15 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         </header>
 
         <section className="card-punch mb-6 rounded-2xl p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2
+            id={timeLabelId}
+            className="text-sm font-semibold uppercase tracking-wider text-muted-foreground"
+          >
             {t.timeLabel}
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Input
+              aria-labelledby={timeLabelId}
               type="number"
               min={3}
               max={90}
@@ -700,6 +705,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t.topicsSearchPh}
+                aria-label={t.topicsSearchPh}
                 className="ps-8"
                 dir={dir}
               />
