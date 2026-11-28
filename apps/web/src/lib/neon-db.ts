@@ -1915,7 +1915,13 @@ export async function advanceRollingPlanWindow(
   }
 
   const now = Date.now();
-  const active = stub.weeks.find((w) => w.status === 'active') ?? stub.weeks[0];
+  // AS-136: after a gate pass no week is 'active'; the week the pass just closed is
+  // the highest-numbered completed one. weeks[0] is wrong when a teacher reopen left
+  // an earlier week 'upcoming' (its attempts / due date would drive the gate).
+  const active =
+    stub.weeks.find((w) => w.status === 'active') ??
+    [...stub.weeks].reverse().find((w) => w.status === 'completed') ??
+    stub.weeks[0];
   if (!active) return { advanced: false, plan: stub };
 
   const dueMs = active.quiz_due_at ? new Date(active.quiz_due_at).getTime() : NaN;
@@ -2047,7 +2053,13 @@ export async function advanceRollingPlanWindow(
           append: null,
         }),
       )) as [unknown, Array<{ id: string }>];
-      if (closed.length === 0) return { advanced: false, plan: stub };
+      if (closed.length === 0) {
+        console.warn('[advanceRollingPlanWindow] close guard failed (goal-reached), no-op', {
+          plan_id: stub.id,
+          week_id: active.id,
+        });
+        return { advanced: false, plan: stub };
+      }
     } catch (err) {
       console.warn('[advanceRollingPlanWindow] goal-reached', err);
       return { advanced: false, plan: stub };
@@ -2088,7 +2100,13 @@ export async function advanceRollingPlanWindow(
 
   try {
     const [, closed] = (await s.transaction(queries)) as [unknown, Array<{ id: string }>];
-    if (closed.length === 0) return { advanced: false, plan: stub };
+    if (closed.length === 0) {
+      console.warn('[advanceRollingPlanWindow] close guard failed, no-op', {
+        plan_id: stub.id,
+        week_id: active.id,
+      });
+      return { advanced: false, plan: stub };
+    }
   } catch (err) {
     console.warn('[advanceRollingPlanWindow]', err);
     return { advanced: false, plan: stub };
