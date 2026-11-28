@@ -51,7 +51,7 @@ const CHAPTER_ALIASES: Record<string, { en: string; he: string }> = {
   gravitation: { en: 'Gravitation', he: 'כבידה' },
   uni_vector_fields: { en: 'Vector Fields (Calculus)', he: 'שדות וקטוריים' },
   uni_multivariable: { en: 'Multivariable Calculus', he: 'חדו״א רב-משתני' },
-  calculus: { en: 'Calculus', he: 'חשבון דифרנציאלי ואינטגרלי' },
+  calculus: { en: 'Calculus', he: 'חשבון דיפרנציאלי ואינטגרלי' },
 };
 
 /** Syllabus catalog slugs without a lesson row — bilingual Learn UI labels. */
