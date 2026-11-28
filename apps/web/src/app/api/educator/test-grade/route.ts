@@ -133,7 +133,7 @@ async function handlePOST(req: Request) {
     await createNotification({
       userId: body.student_id,
       kind: reopen ? 'test_reopened' : 'test_checked',
-      title: reopen ? 'המורה פתח מבחן מחדש' : 'המורה עדכן את בדיקת המבחן',
+      title: reopen ? 'המבחן נפתח מחדש על ידי המורה' : 'בדיקת המבחן עודכנה על ידי המורה',
       body: reason.slice(0, 240),
       payload: { attempt_id: body.attempt_id, teacher_id: userId },
       href: `/app/tests/${body.attempt_id}`,
@@ -144,8 +144,8 @@ async function handlePOST(req: Request) {
     body.student_id,
     'תצפיות אחרונות',
     reopen
-      ? `המורה פתח מבחן מחדש: ${reason.slice(0, 180)}`
-      : `המורה עדכן בדיקת מבחן: ${reason.slice(0, 180)}`,
+      ? `המבחן נפתח מחדש על ידי המורה: ${reason.slice(0, 180)}`
+      : `בדיקת המבחן עודכנה על ידי המורה: ${reason.slice(0, 180)}`,
   ).catch(() => null);
 
   return Response.json({ ok: true, gate: gateSync });

@@ -16,7 +16,7 @@ const HB = '\\u0590-\\u05FF';
 const IMP =
   'נסה|המתן|שאל|שוחח|הוסף|שמור|צור|לחץ|בחר|הזן|כתוב|הקלד|היכנס|התחבר|חזור|שלח|ערוך|מחק|פתח|סגור|התחל|המשך|' +
   'הירשם|בדוק|ענה|קרא|השלם|רענן|בטל|אשר|צפה|תרגל|למד|השתמש|פנה|הגדר|עדכן|בנה|אפס|בקש|השאר|הראה|העתק|הסתר|תאר|ספר|דרג|פרט|הסבר|נווט|גלול|' +
-  'חפש|הצג|סמן|הזכר|בוא|הזמן|עבור|עצור|עקוב|שתף|מצא|עשה|גמור|אתגר|ראה|קבע|הורד|הדבק|דלג|הצטרף|התנתק|זכור|שים|עזוב|תן|קח|הכנס|צלם|נהל|התאם|הקש|העלה';
+  'חפש|הצג|סמן|הזכר|בוא|הזמן|עבור|עצור|עקוב|שתף|מצא|עשה|גמור|אתגר|ראה|קבע|הורד|הדבק|דלג|הצטרף|התנתק|נתק|זכור|שים|עזוב|תן|קח|הכנס|צלם|נהל|התאם|הקש|העלה';
 const P2W =
   'שלך|אותך|אליך|עליך|ממך|איתך|בשבילך|לך|בך|אתה|תוכל|תרצה|תצטרך|תקבל|תראה|תמצא|תבחר|תגיע|תרגיש|תדע|תוכלי|' +
   'עברת|סיימת|הצלחת|ענית|בחרת|כתבת|למדת|ראית|הגעת|פתרת|שלחת|מילאת|עשית|אמרת|ניסית|שמרת|פתחת|הגשת|בחנת|טעית|צדקת|חשבת|הבנת|ביקשת|רצית|ויתרת|תרגלת|תגיד|היית';
@@ -34,9 +34,12 @@ const PATTERNS = [
 ];
 const LIT = /'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`([^`]*)`|>([^<>{}\n]*)<|>([^<>{}\n]+)$/g;
 
-/** Files whose Hebrew is not learner copy: educator/admin surfaces and model prompts/regex. */
+/**
+ * Files whose Hebrew is not user copy: model prompts and regexes. AS-165: educator/admin/teacher
+ * surfaces (educator-*, admin-*, teacher-*, api/educator, lib/teacher-*) are scanned too.
+ */
 const SKIP_FILE =
-  /(^|\/)(admin|educator|teacher)[-/]|\/(admin|educator|teacher)\/|admin-|educator-|teacher-|app\/api\/educator|lib\/teacher-|lib\/(learner-chat-intent|chat-response-quality|agent-solver-verify|agent-communication-score|quiz-builder|agent-skills)\.ts$|app\/api\/chat\/route\.ts$/;
+  /lib\/(learner-chat-intent|chat-response-quality|agent-solver-verify|agent-communication-score|quiz-builder|agent-skills)\.ts$|app\/api\/chat\/route\.ts$/;
 /**
  * Per-line false positives in otherwise learner-facing files: lines that build text for the MODEL
  * (system-prompt context), not text streamed to the learner. The file itself is scanned.

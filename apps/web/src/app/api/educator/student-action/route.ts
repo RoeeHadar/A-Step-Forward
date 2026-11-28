@@ -94,7 +94,7 @@ async function handlePOST(req: Request) {
     await createNotification({
       userId: studentId,
       kind: 'teacher_plan_changed',
-      title: 'המורה עדכן את תוכנית הלימודים',
+      title: 'תוכנית הלימודים עודכנה על ידי המורה',
       body: reason.slice(0, 240),
       payload: { teacher_id: userId },
       href: '/app/plan',

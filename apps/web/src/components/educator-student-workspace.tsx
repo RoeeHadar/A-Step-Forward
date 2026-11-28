@@ -441,7 +441,7 @@ export function EducatorStudentWorkspace({
           <p className="font-mono text-sm text-muted-foreground">@{username}</p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
-          {isHe ? 'נתק חיבור' : 'Disconnect'}
+          {isHe ? 'נתקו חיבור' : 'Disconnect'}
         </Button>
       </div>
 
@@ -526,7 +526,7 @@ export function EducatorStudentWorkspace({
               </h2>
               {needsReview.length > 0 ? (
                 <Button type="button" size="sm" variant="outline" onClick={() => selectTab('tests')}>
-                  {isHe ? 'עבור למבחנים' : 'Go to Tests'}
+                  {isHe ? 'עברו למבחנים' : 'Go to Tests'}
                 </Button>
               ) : null}
             </div>
@@ -619,7 +619,7 @@ export function EducatorStudentWorkspace({
               <Input value={priority} onChange={(e) => setPriority(e.target.value)} dir="ltr" />
             </label>
             <Button type="button" onClick={() => void savePlan()} disabled={reason.trim().length < 3}>
-              {isHe ? 'שמור תוכנית' : 'Save plan'}
+              {isHe ? 'שמרו תוכנית' : 'Save plan'}
             </Button>
           </section>
         </div>
@@ -1086,14 +1086,14 @@ export function EducatorStudentWorkspace({
                         checked={reopen}
                         onChange={(e) => setReopen(e.target.checked)}
                       />
-                      {isHe ? 'פתח מחדש' : 'Reopen'}
+                      {isHe ? 'פתחו מחדש' : 'Reopen'}
                     </label>
                     <Button
                       type="button"
                       onClick={() => void gradeTest()}
                       disabled={feedback.trim().length < 2}
                     >
-                      {isHe ? 'שמור בדיקה' : 'Save grading'}
+                      {isHe ? 'שמרו בדיקה' : 'Save grading'}
                     </Button>
                   </div>
                 </div>
@@ -1324,10 +1324,10 @@ export function EducatorStudentWorkspace({
             />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={concern} onChange={(e) => setConcern(e.target.checked)} />
-              {isHe ? 'סמן כחשש (התראה לתלמיד)' : 'Mark as concern (notifies student)'}
+              {isHe ? 'סמנו כחשש (התראה לתלמיד)' : 'Mark as concern (notifies student)'}
             </label>
             <Button type="button" onClick={() => void saveNote()} disabled={note.trim().length < 2}>
-              {isHe ? 'הוסף הערה' : 'Add note'}
+              {isHe ? 'הוסיפו הערה' : 'Add note'}
             </Button>
           </div>
         </section>

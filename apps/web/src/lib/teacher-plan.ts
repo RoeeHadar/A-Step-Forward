@@ -60,7 +60,7 @@ export async function applyPlanFromTeacher(input: {
     await appendLearnerPersonaLine(
       input.studentId,
       'תצפיות אחרונות',
-      `המורה ${teacherLabel} עדכן/ה את התוכנית: ${input.reason.slice(0, 180)}`,
+      `התוכנית עודכנה על ידי המורה ${teacherLabel}: ${input.reason.slice(0, 180)}`,
     );
 
     return { ok: true };
