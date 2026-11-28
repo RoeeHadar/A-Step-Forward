@@ -304,6 +304,16 @@ describe('AS-131 teacher gate sync never leaves two active weeks', () => {
     expect(db.statusOf('w2')).toBe('upcoming');
   });
 
+  it('AS-132: teacher fail (passed:false) after pass+advance reopens week 1 with one active week', async () => {
+    const db = seed();
+    await pass();
+    const out = await syncGateAfterTeacherOverride({ ...base, passed: false, reopen: false });
+    expect(out).toEqual({ advanced: false, revoked: true });
+    expect(db.activeCount(PLAN)).toBe(1);
+    expect(db.statusOf('w1')).toBe('active');
+    expect(db.statusOf('w2')).toBe('upcoming');
+  });
+
   it('reopen while an advance transaction is in flight still leaves one active week', async () => {
     const db = seed();
     db.committed.set('w1', { ...db.committed.get('w1')!, status: 'completed' }); // teacher pass CAS done

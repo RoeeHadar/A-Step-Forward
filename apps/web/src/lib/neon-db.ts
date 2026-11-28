@@ -9,6 +9,7 @@
  * Uses @neondatabase/serverless (HTTP, no TCP pool).
  */
 import 'server-only';
+import { horizonRepairWeekWrites } from '@/lib/plan-week-lock-order';
 import { decodeFactContent, encodeFactContent, factEnvelopePrefix, isTypedFactKind, nextFactCount, normalizeFactKey, normalizeValidTo } from '@/lib/typed-facts';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
@@ -2500,8 +2501,13 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
 
   try {
     await s.transaction([
-      ...toDrop.map((w) => s`DELETE FROM plan_weeks WHERE id = ${w.id}::uuid`),
-      s`UPDATE plan_weeks SET concepts = ${newTokens} WHERE id = ${activeWeek.id}::uuid`,
+      // AS-132: lock plan_weeks rows in ascending week order (as the advance and
+      // the teacher reopen do) so a concurrent reopen cannot deadlock with us.
+      ...horizonRepairWeekWrites(toDrop, activeWeek).map((w) =>
+        w.kind === 'drop'
+          ? s`DELETE FROM plan_weeks WHERE id = ${w.id}::uuid`
+          : s`UPDATE plan_weeks SET concepts = ${newTokens} WHERE id = ${w.id}::uuid`,
+      ),
       s`
         UPDATE learning_plans
         SET end_date = ${newEndStr},
