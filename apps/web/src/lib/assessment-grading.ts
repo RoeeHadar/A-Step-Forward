@@ -552,15 +552,19 @@ export async function gradeNextOpenItem(
   if (!nextId) {
     const outcome = settleOpenOutcome(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
     if (outcome === 'needs_human') {
-      await sql`
+      // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
+      // (the learner poll and the cron drain can settle the same attempt concurrently).
+      const flipped = (await sql`
         UPDATE test_attempts
         SET grading_status = 'needs_human',
             item_feedback = ${JSON.stringify(feedback)}::jsonb,
             item_scores = ${JSON.stringify(scores)}::jsonb,
             grading_locked_until = NULL
         WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-      `;
-      void notifyAttemptNeedsHuman({ learnerId, attemptId });
+          AND grading_status IS DISTINCT FROM 'needs_human'
+        RETURNING id::text
+      `) as Array<{ id: string }>;
+      if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });
       return sealGradingViewForClient(
         viewFromState({
           attempt_id: row.id,
@@ -651,15 +655,19 @@ export async function gradeNextOpenItem(
     if (!stillPending) {
       const outcome = settleOpenOutcome(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
       if (outcome === 'needs_human') {
-        await sql`
+        // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
+        // (the learner poll and the cron drain can settle the same attempt concurrently).
+        const flipped = (await sql`
           UPDATE test_attempts
           SET grading_status = 'needs_human',
               item_feedback = ${JSON.stringify(feedback)}::jsonb,
               item_scores = ${JSON.stringify(scores)}::jsonb,
               grading_locked_until = NULL
           WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-        `;
-        void notifyAttemptNeedsHuman({ learnerId, attemptId });
+            AND grading_status IS DISTINCT FROM 'needs_human'
+          RETURNING id::text
+        `) as Array<{ id: string }>;
+        if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });
         return sealGradingViewForClient(
           viewFromState({
             attempt_id: row.id,
