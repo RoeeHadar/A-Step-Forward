@@ -40,10 +40,14 @@ const SKIP_FILE =
 /**
  * Per-line false positives in otherwise learner-facing files: lines that build text for the MODEL
  * (system-prompt context), not text streamed to the learner. The file itself is scanned.
+ * AS-164: the mask is strictly per line. Each entry hides exactly ONE line (the first one containing
+ * it); a second occurrence, a neighbouring line, or an entry that no longer matches any line is
+ * reported. (It used to be matched against the previous line too, so it hid the line after each
+ * masked line, and the 'היעד שלך' entry also hid the same text at the learner-facing l.489.)
  */
 const PROMPT_ONLY_LINES: Record<string, string[]> = {
   'lib/learner-progress-briefing.ts': [
-    "function trackLabelHe(input: ProgressBriefingInput): string {\n  const goal = input.goalLabel || 'היעד שלך';", // trackLabelHe: label inside the model's context pack (matched together with the previous line)
+    "const goal = input.goalLabel || 'היעד שלך';", // trackLabelHe (l.212, first occurrence only): label inside the model's context pack
     'לא אומר שכבר סיימת את החומר', // trackLabelHe: context note for the model
     'אתה על: ${joinList(', // formatLearnerFacingStatusHe: prompt-pack line ("learner status paragraph")
     'יש לי את התוכנית וההתקדמות שלך. היעד:', // same prompt-pack block
@@ -115,17 +119,23 @@ describe('AS-163: learner Hebrew uses plural or neutral address', () => {
       const rel = path.relative(SRC, f).split(path.sep).join('/');
       if (SKIP_FILE.test(rel)) continue;
       const promptOnly = PROMPT_ONLY_LINES[rel] ?? [];
+      const used = new Set<string>();
       readFileSync(f, 'utf8')
         .split('\n')
-        .forEach((line, i, all) => {
-          const withPrev = `${all[i - 1] ?? ''}\n${line}`;
-          if (promptOnly.some((p) => withPrev.includes(p))) return;
+        .forEach((line, i) => {
+          const mask = promptOnly.find((p) => !used.has(p) && line.includes(p));
+          if (mask) {
+            used.add(mask); // hides this one line only
+            return;
+          }
           if (!he(line) || /^\s*(\/\/|\*|\/\*)/.test(line)) return;
           for (const m of line.matchAll(LIT)) {
             const t = m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? '';
             if (he(t)) hits(t).forEach((h) => bad.push(`${rel}:${i + 1} ${h}`));
           }
         });
+      for (const p of promptOnly)
+        if (!used.has(p)) bad.push(`${rel}: stale PROMPT_ONLY_LINES entry (matches no line): ${p}`);
     }
     expect(bad).toEqual([]);
   });

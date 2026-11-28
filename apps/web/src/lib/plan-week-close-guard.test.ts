@@ -204,6 +204,28 @@ function run(db: Db, w: AdvanceWindowWrite): { closed: string[]; touched: boolea
   return { closed: closedRows.map((r) => r.id), touched: t, db: next };
 }
 
+/** The rendered `advanceWindowWriteQueries` statement (the second query). */
+function statement(w: AdvanceWindowWrite): Q {
+  const [, stmt] = advanceWindowWriteQueries(
+    tag as unknown as NeonQueryFunction<false, false>,
+    w,
+  ) as unknown as Q[];
+  return stmt!;
+}
+
+/** The `NOT EXISTS ( ... )` other-active guard inside the `closed` CTE, by paren matching. */
+function otherActiveGuard(text: string): string {
+  const closed = cte(text, 'closed');
+  const start = closed.indexOf('NOT EXISTS (');
+  if (start < 0) throw new Error('no other-active guard in the closed CTE');
+  let i = closed.indexOf('(', start);
+  for (let depth = 0; i < closed.length; i++) {
+    if (closed[i] === '(') depth++;
+    if (closed[i] === ')' && --depth === 0) return closed.slice(start, i + 1);
+  }
+  throw new Error('unbalanced other-active guard');
+}
+
 const P = 'p1';
 const wk = (n: number, status: string): Week => ({
   id: `w${n}`,
@@ -303,6 +325,7 @@ describe('AS-162 the close guard, evaluated on the rendered statement', () => {
     expect(r.closed).toEqual([]);
     expect(r.touched).toBe(false);
     expect(r.db.kind).toBe('teacher_edit');
+    expect(statuses(r.db)).toBe(statuses(db)); // AS-164: nothing promoted, nothing appended
   });
 
   it('another active week (a reopened one) blocks the close and the plan touch', () => {
@@ -313,6 +336,7 @@ describe('AS-162 the close guard, evaluated on the rendered statement', () => {
     const r = run(db, write({ ...UP }));
     expect(r.closed).toEqual([]);
     expect(r.db.kind).toBe('teacher_edit');
+    expect(statuses(r.db)).toBe(statuses(db)); // AS-164: nothing promoted, nothing appended
   });
 
   it('winner then loser, back to back: the second write changes nothing', () => {
@@ -328,5 +352,85 @@ describe('AS-162 the close guard, evaluated on the rendered statement', () => {
     );
     expect(w2.closed).toEqual([]);
     expect(w2.db).toEqual(edited);
+  });
+});
+
+describe('AS-164 promoted / appended stay gated by EXISTS closed; the guard keeps its keepId exclusion', () => {
+  const APPEND = { id: 'new', weekNumber: 9, concepts: ['c'], quizDueIso: 'x' };
+  // every case closes nothing: a stale snapshot, a reopened (changed) week, another active week
+  const NO_CLOSE: Array<[string, Db, Partial<AdvanceWindowWrite>]> = [
+    [
+      'the week changed status since the snapshot (reopen)',
+      { weeks: [wk(1, 'completed'), wk(2, 'active'), wk(3, 'upcoming')], kind: 'k' },
+      { ...UP },
+    ],
+    [
+      'another week is active',
+      { weeks: [wk(1, 'active'), wk(2, 'completed'), wk(3, 'upcoming')], kind: 'k' },
+      { ...UP },
+    ],
+    [
+      'stale snapshot: the upcoming week was already promoted',
+      {
+        weeks: [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active'), wk(4, 'upcoming')],
+        kind: 'k',
+      },
+      { ...UP },
+    ],
+    [
+      'no upcoming week and the week changed status',
+      { weeks: [wk(1, 'completed'), wk(2, 'active')], kind: 'k' },
+      {},
+    ],
+  ];
+
+  it('promoted does nothing when closed returned no row', () => {
+    for (const [name, db, over] of NO_CLOSE.filter(([, , o]) => o.promoteWeekId)) {
+      const r = run(db, write({ ...over, append: null }));
+      expect([name, r.closed]).toEqual([name, []]);
+      expect([name, statuses(r.db)]).toEqual([name, statuses(db)]); // no week promoted
+    }
+  });
+
+  it('appended does nothing when closed returned no row (a new, non-duplicate week number)', () => {
+    for (const [name, db, over] of NO_CLOSE) {
+      const r = run(db, write({ ...over, append: APPEND }));
+      expect([name, r.closed]).toEqual([name, []]);
+      expect([name, statuses(r.db)]).toEqual([name, statuses(db)]); // no week 9 inserted
+    }
+  });
+
+  it('the other-active guard excludes the promoted week (keepId) and the closing week, and nothing else', () => {
+    // At statement level the keepId exclusion cannot change the result: the same statement only
+    // closes when the promote week is 'upcoming' (AS-161), and a week is never 'upcoming' and
+    // 'active' at once. So the guard predicate itself is evaluated here, on the rendered text.
+    const guard = (w: AdvanceWindowWrite, weeks: Week[]): boolean => {
+      const q = statement(w);
+      const closing = weeks.find((x) => x.id === w.closeWeekId)!;
+      return evalWhere(
+        otherActiveGuard(q.text),
+        { values: q.values, weeks, closed: 0, scope: {} },
+        closing,
+      );
+    };
+    // the promote week (keepId) is active itself: it is not "another" active week
+    expect(guard(write({ ...UP }), [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active')])).toBe(
+      true,
+    );
+    // an unrelated active week blocks
+    expect(guard(write({ ...UP }), [wk(1, 'active'), wk(2, 'completed'), wk(3, 'active')])).toBe(
+      false,
+    );
+    // soft override: the closing week is active and excluded
+    expect(
+      guard(write({ ...UP, closeWeekStatus: 'active' }), [
+        wk(1, 'completed'),
+        wk(2, 'active'),
+        wk(3, 'upcoming'),
+      ]),
+    ).toBe(true);
+    // no promote week: keepId is the closing week, so any other active week blocks
+    expect(guard(write({}), [wk(1, 'completed'), wk(2, 'completed'), wk(3, 'active')])).toBe(false);
+    expect(guard(write({}), [wk(1, 'completed'), wk(2, 'completed')])).toBe(true);
   });
 });
