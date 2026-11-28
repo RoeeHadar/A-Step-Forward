@@ -83,7 +83,11 @@ export type AdvanceWindowWrite = {
    */
   promoteDueIso: string | null;
   promoteNowIso: string | null;
-  /** The new 'upcoming' week to append, if any. */
+  /**
+   * The new week to append, if any. AS-148: it is 'upcoming' behind a promoted week, and
+   * 'active' when there is no upcoming week to promote, so the plan is never left with no
+   * active week between this write and the next page-load advance.
+   */
   append: { id: string; weekNumber: number; concepts: string[]; quizDueIso: string } | null;
 };
 
@@ -145,7 +149,8 @@ export function advanceWindowWriteQueries(
       ), appended AS (
         INSERT INTO plan_weeks (id, plan_id, week_number, concepts, quiz_due_at, status)
         SELECT ${a?.id ?? null}::uuid, ${w.planId}::uuid, ${a?.weekNumber ?? null}::int,
-          ${a?.concepts ?? null}::text[], ${a?.quizDueIso ?? null}::timestamptz, 'upcoming'
+          ${a?.concepts ?? null}::text[], ${a?.quizDueIso ?? null}::timestamptz,
+          CASE WHEN ${w.promoteWeekId}::uuid IS NULL THEN 'active' ELSE 'upcoming' END
         WHERE ${a !== null}::boolean
           AND EXISTS (SELECT 1 FROM closed)
         RETURNING id
