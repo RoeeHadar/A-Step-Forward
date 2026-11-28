@@ -127,13 +127,17 @@ async function fakeSql(strings: TemplateStringsArray, ...v: unknown[]): Promise<
   }
   if (q.startsWith('UPDATE test_attempts SET item_feedback')) {
     if (v[2] !== r.id || v[3] !== r.learner_id) return [];
+    // AS-143: the after-grade write is guarded to the in-progress states and RETURNs the row
+    if (q.includes("grading_status IN ('pending', 'grading')")) {
+      if (!['pending', 'grading'].includes(r.grading_status)) return [];
+    }
     Object.assign(r, {
       item_feedback: JSON.parse(String(v[0])),
       item_scores: JSON.parse(String(v[1])),
       grading_status: 'pending',
       grading_locked_until: null,
     });
-    return [];
+    return returning ? [{ id: r.id }] : [];
   }
   if (q.startsWith("UPDATE test_attempts SET grading_status = 'needs_human'")) {
     if (v[2] !== r.id || v[3] !== r.learner_id) return [];

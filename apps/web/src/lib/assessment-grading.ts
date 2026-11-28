@@ -681,14 +681,20 @@ export async function gradeNextOpenItem(
       scores[nextId] = graded.process_score;
     }
 
-    await sql`
+    // AS-143: only while the attempt is still in progress. A teacher grade ('complete') or reopen
+    // ('reopened') that landed during the grader call wins: drop this result and stop here, so no
+    // needs_human flip, release, onPassed or notice follows for this attempt.
+    const written = (await sql`
       UPDATE test_attempts
       SET item_feedback = ${JSON.stringify(feedback)}::jsonb,
           item_scores = ${JSON.stringify(scores)}::jsonb,
           grading_status = 'pending',
           grading_locked_until = NULL
       WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-    `;
+        AND grading_status IN ('pending', 'grading')
+      RETURNING id::text
+    `) as Array<{ id: string }>;
+    if (written.length === 0) return getAttemptGradingView(learnerId, attemptId);
 
     const stillPending = opensStillPending(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
 
@@ -806,6 +812,8 @@ async function finalizeAttempt(
 
   // AS-130: compare-and-set release. Only the caller that moves the attempt to 'complete' runs
   // onPassed, XP and the release notification; a concurrent finalizer gets 0 rows back.
+  // AS-143: allow-list of the in-progress states instead of <> 'complete', so a teacher reopen
+  // ('reopened') or a needs_human hand-off is not released over either.
   const finalized = (await sql`
     UPDATE test_attempts
     SET score = ${score},
@@ -817,10 +825,13 @@ async function finalizeAttempt(
         grading_status = 'complete',
         feedback = ${JSON.stringify({ process_review: true, finalized_at: new Date().toISOString() })}::jsonb,
         grading_locked_until = NULL
-    WHERE id = ${row.id}::uuid AND grading_status <> 'complete'
+    WHERE id = ${row.id}::uuid AND grading_status IN ('pending', 'grading')
     RETURNING id::text
   `) as Array<{ id: string }>;
   if (finalized.length === 0) {
+    // AS-143: report the attempt as it now is (a concurrent release, or a teacher's grade/reopen)
+    const current = await getAttemptGradingView(row.learner_id, row.id);
+    if (current) return current;
     return viewFromState({
       attempt_id: row.id,
       grading_status: 'complete',
