@@ -850,6 +850,39 @@ async function markWeekCompleted(
   }
 }
 
+/**
+ * AS-146: the weekly-gate pass hook, shared by the learner poll (continueWeeklyQuizGrading) and the
+ * cron drain (drainPendingGradeAttempts). finalizeAttempt runs it only for the caller whose
+ * compare-and-set actually flipped the attempt to 'complete' (AS-130/AS-143), so the two paths
+ * cannot both run it. markWeekCompleted only closes an 'active' week, and the advance has its own
+ * close guard (AS-135). Non-gate attempts never touch a plan week.
+ */
+export function weeklyGatePassHook(userId: string) {
+  return async ({
+    kind,
+    planId,
+    weekNum,
+    score,
+  }: {
+    kind: string;
+    planId: string | null;
+    weekNum: number | null;
+    score: number;
+  }): Promise<boolean> => {
+    if (kind !== 'weekly_gate' || !planId || weekNum == null) return false;
+    const ok = await markWeekCompleted(userId, planId, weekNum);
+    if (ok) {
+      const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
+        advanced: false,
+      }));
+      const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (עבר/ה) — לאחר בדיקת תהליך.`;
+      void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
+      return rolled.advanced;
+    }
+    return false;
+  };
+}
+
 /** Continue chunked process grading for a weekly-gate attempt. */
 export async function continueWeeklyQuizGrading(
   userId: string,
@@ -857,19 +890,7 @@ export async function continueWeeklyQuizGrading(
 ): Promise<QuizSubmitResponse | null> {
   const { gradeNextOpenItem } = await import('./assessment-grading');
   const view = await gradeNextOpenItem(userId, attemptId, {
-    onPassed: async ({ planId, weekNum, score }) => {
-      if (!planId || weekNum == null) return false;
-      const ok = await markWeekCompleted(userId, planId, weekNum);
-      if (ok) {
-        const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
-          advanced: false,
-        }));
-        const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (עבר/ה) — לאחר בדיקת תהליך.`;
-        void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
-        return rolled.advanced;
-      }
-      return false;
-    },
+    onPassed: weeklyGatePassHook(userId),
   });
   if (!view) return null;
 

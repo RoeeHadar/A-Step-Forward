@@ -935,12 +935,26 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
     return { scanned: 0, advanced: 0, released: 0, needs_human: 0 };
   }
 
+  // AS-146: the cron finalize runs the same weekly-gate pass hook as the learner poll (week
+  // completed + plan advance + persona line); finalizeAttempt calls it only when this caller's
+  // release flipped the attempt to 'complete'. XP and the release notice already run there.
+  const passHook = await import('./weekly-quiz')
+    .then((m) => m.weeklyGatePassHook)
+    .catch((err: unknown) => {
+      logger.error('[assessment-grading] drain pass hook unavailable', { err: String(err) });
+      return null;
+    });
+
   let advanced = 0;
   let released = 0;
   let needsHuman = 0;
   for (const row of rows) {
     try {
-      const view = await gradeNextOpenItem(row.learner_id, row.id);
+      const view = await gradeNextOpenItem(
+        row.learner_id,
+        row.id,
+        passHook ? { onPassed: passHook(row.learner_id) } : undefined,
+      );
       if (!view) continue;
       advanced += 1;
       if (view.grading_status === 'complete') released += 1;
