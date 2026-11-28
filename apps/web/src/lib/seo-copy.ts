@@ -42,10 +42,10 @@ export const SEO_COPY = {
     en: 'The A Step Forward accessibility statement: what we support, known limitations and how to report an accessibility issue.',
     he: 'הצהרת הנגישות של A Step Forward: מה נתמך, מגבלות ידועות ואיך לדווח לנו על בעיית נגישות.',
   },
-  shareTitle: { en: 'Shared learning progress', he: 'התקדמות משותפת בלמידה' },
+  shareTitle: { en: 'Learning progress shared with friends', he: 'התקדמות בלמידה ששותפה עם חברים' },
   shareDescription: {
-    en: 'A learner’s shared progress on A Step Forward: mastery, lessons completed and study streak.',
-    he: 'התקדמות שלומד שיתף ב-A Step Forward: שליטה בחומר, שיעורים שהושלמו ורצף למידה.',
+    en: 'Progress on A Step Forward is shared with friends only: just the learner and their friends on the site can open this page.',
+    he: 'ההתקדמות ב-A Step Forward משותפת עם חברים בלבד: רק הלומד והחברים שלו באתר יכולים לפתוח את הדף.',
   },
 } as const satisfies Record<string, Record<Locale, string>>;
 
