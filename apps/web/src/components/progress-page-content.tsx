@@ -8,6 +8,7 @@ import { Button } from '@asf/ui/button';
 import { usePageLiveRefresh } from '@/hooks/use-page-live-refresh';
 import { useI18n } from '@/providers/i18n-provider';
 import type { ProgressSnapshot } from '@/lib/neon-db';
+import type { ProgressCounts } from '@/lib/progress-count-text';
 
 function snapshotToProgress(snapshot: ProgressSnapshot, learnerId: string) {
   return {
@@ -31,10 +32,12 @@ export function ProgressPageContent({
   snapshot,
   learnerId,
   hasPhysicsEnrollment = false,
+  counts,
 }: {
   snapshot: ProgressSnapshot | null;
   learnerId: string;
   hasPhysicsEnrollment?: boolean;
+  counts: ProgressCounts;
 }) {
   const { messages, locale } = useI18n();
   const router = useRouter();
@@ -91,6 +94,7 @@ export function ProgressPageContent({
         snapshot={resolved}
         userId={learnerId}
         hasPhysicsEnrollment={hasPhysicsEnrollment}
+        counts={counts}
       />
     </div>
   );

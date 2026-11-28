@@ -80,26 +80,32 @@ async function render(id: string, n: number): Promise<string> {
   if (id.startsWith('progress_dash')) {
     const { ProgressDashboard } = await import('@/components/progress-dashboard');
     const snapshot = {
-      streak: { current_days: 0, longest_days: 0, last_active: null, active_today: false, active_days_last_30: 0 },
+      streak: { current_days: id === 'progress_dash_streak_days' ? n : 37, longest_days: 0, last_active: null, active_today: false, active_days_last_30: 0 },
       total_minutes: 0, total_xp: 37, level: 1, xp_into_level: 37, xp_to_next: 63, lessons_completed: 37, avg_mastery: 0.6,
       atoms_practiced: id === 'progress_dash_skills' ? n : 37, concepts: [], daily_activity: [], recent_activity: [],
       weekly_recap: { week_start: '2026-11-16', week_end: '2026-11-22', chat_turns: 0, concepts_touched: 0, atoms_practiced: 0, mastery_gain: 0, best_day: null },
     };
     const progress = { streak_days: id === 'progress_dash_streak_days' ? n : 37, lessons_completed: 37,
       concepts: [{ concept_id: 'c', concept_name: 'C', current_score: 0.6 }] };
-    return text(createElement(ProgressDashboard, { progress: progress as never, snapshot: snapshot as never }));
+    // AS-206: the count strings come from the server page (progressCounts), as on /app/progress.
+    const { progressCounts } = await import('@/lib/progress-count-text');
+    return text(createElement(ProgressDashboard, { progress: progress as never, snapshot: snapshot as never, counts: progressCounts(snapshot as never) }));
   }
   if (id.startsWith('progress_streakcard')) {
     const { LearnerStreakCard } = await import('@/components/learner-streak-card');
     const streak = { current_days: id === 'progress_streakcard_days' ? n : 37, longest_days: 37, last_active: null, active_today: false, active_days_last_30: 37 };
     const activity = id === 'progress_streakcard_relative_days' ? [{ kind: 'chat', agent: null, concept_id: null, detail: 'x', created_at: ago(n) }] : [];
-    return text(createElement(LearnerStreakCard, { streak: streak as never, activity: activity as never }));
+    const { progressCounts } = await import('@/lib/progress-count-text');
+    const recent = progressCounts({ streak, atoms_practiced: 0, weekly_recap: { best_day: null }, recent_activity: activity } as never)[locale].recent;
+    return text(createElement(LearnerStreakCard, { streak: streak as never, activity: activity as never, recent }));
   }
   const { ActivityHeatmap } = await import('@/components/activity-heatmap');
   const daily = id === 'progress_heatmap_intensity' ? [{ date: '2026-11-17', count: n }] : [{ date: '2026-11-17', count: 37 }];
   const weekly = { week_start: '2026-11-16', week_end: '2026-11-22', chat_turns: 37, concepts_touched: 37, atoms_practiced: 37, mastery_gain: 37,
     best_day: { date: '2026-11-17', count: id === 'progress_heatmap_best_day' ? n : 37 } };
-  return renderToStaticMarkup(createElement(ActivityHeatmap, { daily, weekly })).replace(/&#x27;/g, "'");
+  const { progressCounts } = await import('@/lib/progress-count-text');
+  const bestDay = progressCounts({ streak: { current_days: 0 }, atoms_practiced: 0, weekly_recap: weekly, recent_activity: [] } as never)[locale].bestDay;
+  return renderToStaticMarkup(createElement(ActivityHeatmap, { daily, weekly, bestDay })).replace(/&#x27;/g, "'");
 }
 
 // [id, form, counts it applies to]
