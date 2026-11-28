@@ -63,6 +63,8 @@ const messages = {
       statsLessonsValue: '∞',
       statsLessonsLabel: 'Lessons',
       subjectsHeading: '13 Subject Areas',
+      tickerPause: 'Pause the subject ticker',
+      tickerPlay: 'Play the subject ticker',
       viewAll: 'View all →',
       openChat: '→ Open chat',
       features: {
@@ -635,6 +637,8 @@ const messages = {
       statsLessonsValue: '∞',
       statsLessonsLabel: 'שיעורים',
       subjectsHeading: '13 תחומי לימוד',
+      tickerPause: 'עצרו את פס הנושאים',
+      tickerPlay: 'הפעילו את פס הנושאים',
       viewAll: '← כל הקורסים',
       openChat: '← פתחו שיחה',
       features: {

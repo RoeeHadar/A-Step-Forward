@@ -13,12 +13,13 @@ import {
   BarChart,
   Bar,
 } from 'recharts';
-import { Share2, HelpCircle } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import type { LearnerProgress } from '@asf/schemas/progress';
 import { Button } from '@asf/ui/button';
 import { cn } from '@asf/ui';
 import { useI18n } from '@/providers/i18n-provider';
 import { AnimatedCounter } from '@/components/animated-counter';
+import { InfoTip } from '@/components/info-tip';
 import { ActivityHeatmap } from '@/components/activity-heatmap';
 import { LearnerStreakCard } from '@/components/learner-streak-card';
 import type { ProgressSnapshot } from '@/lib/neon-db';
@@ -204,26 +205,7 @@ export function ProgressDashboard({
           title={
             <span className="inline-flex items-center gap-1.5">
               {t.xp}
-              <span className="group relative inline-flex">
-                <HelpCircle
-                  className="h-3.5 w-3.5 text-muted-foreground"
-                  aria-hidden
-                />
-                <span
-                  role="tooltip"
-                  className="pointer-events-none absolute start-0 top-full z-20 mt-2 hidden w-64 rounded-lg border border-border bg-surface-1 p-3 text-xs font-normal leading-relaxed text-foreground shadow-lg group-hover:block group-focus-within:block"
-                >
-                  <span className="font-semibold">{t.xpHintTitle}</span>
-                  <span className="mt-1 block text-muted-foreground">{t.xpHintBody}</span>
-                </span>
-                <button
-                  type="button"
-                  className="sr-only"
-                  aria-label={t.xpHintTitle}
-                >
-                  {t.xpHintTitle}
-                </button>
-              </span>
+              <InfoTip title={t.xpHintTitle} body={t.xpHintBody} />
             </span>
           }
           value={

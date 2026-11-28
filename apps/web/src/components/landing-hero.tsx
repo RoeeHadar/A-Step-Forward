@@ -427,7 +427,7 @@ export function LandingHero() {
 
           {/* Subject marquee */}
           <motion.div className="mt-20" {...fadeUpInView(0)}>
-            <Marquee speed={35} className="py-1">
+            <Marquee speed={35} className="py-1" pauseLabel={t.tickerPause} playLabel={t.tickerPlay}>
               {categoryPreview.map((cat) => (
                 <span
                   key={cat.id}

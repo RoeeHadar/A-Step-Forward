@@ -49,7 +49,7 @@ describe('AS-191 mobile text is not cut off', () => {
   // r2: the home subject ticker must not cut chips off at 375px
   it('Marquee is a static wrapping list below sm (no transform, no clipped duplicate, no edge fades)', () => {
     const html = renderToStaticMarkup(
-      createElement(Marquee, null, createElement('span', null, 'Bagrut Math — 4 Units'), createElement('span', null, 'Physics 2 — E&M')),
+      createElement(Marquee, { pauseLabel: 'Pause', playLabel: 'Play' } as never, createElement('span', null, 'Bagrut Math — 4 Units'), createElement('span', null, 'Physics 2 — E&M')),
     );
     const divs = [...html.matchAll(/<div class="([^"]*)"([^>]*)>/g)].map((m) => ({ cls: (m[1] ?? '').split(/\s+/), attrs: m[2] ?? '' }));
     const track = divs.find((d) => d.cls.includes('whitespace-nowrap'));
