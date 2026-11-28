@@ -613,11 +613,49 @@ export async function gradeNextOpenItem(
   }
 
   try {
-    await sql`
+    // AS-130: compare-and-set claim. Only one caller may hold the grading lock: the row must be
+    // pending, or grading with an expired lock (same rule as drainPendingGradeAttempts). The
+    // claim returns the current feedback so a caller holding a stale snapshot (loaded before
+    // another caller graded the item) re-checks the next item under the lock.
+    const claimed = (await sql`
       UPDATE test_attempts
       SET grading_status = 'grading', grading_locked_until = NOW() + INTERVAL '45 seconds'
       WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-    `;
+        AND grading_status IN ('pending', 'grading')
+        AND (grading_locked_until IS NULL OR grading_locked_until < NOW())
+      RETURNING item_feedback, item_scores
+    `) as Array<{ item_feedback: Record<string, ProcessFeedback> | null; item_scores: Record<string, number> | null }>;
+    const fresh = claimed[0];
+    const freshNextId = fresh
+      ? selectNextOpenItemId(openIds, fresh.item_feedback ?? {}, GRADE_ITEM_MAX_RETRIES)
+      : null;
+    if (!fresh || freshNextId !== nextId) {
+      if (fresh) {
+        // Stale snapshot: give the lock back without touching the newer feedback.
+        await sql`
+          UPDATE test_attempts
+          SET grading_status = 'pending', grading_locked_until = NULL
+          WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId} AND grading_status = 'grading'
+        `;
+      }
+      return sealGradingViewForClient(
+        viewFromState({
+          attempt_id: row.id,
+          grading_status: 'pending',
+          score: null,
+          passed: null,
+          pass_threshold: Number(row.pass_threshold),
+          per_topic: {},
+          weak_concepts: [],
+          plan_adapted: false,
+          item_feedback: {},
+          item_scores: {},
+          open_item_ids: openIds,
+          busy: true,
+          message: locale === 'he' ? 'הבדיקה כבר רצה — מנסים שוב…' : 'Already being graded — retrying…',
+        }),
+      );
+    }
 
     const q = (Array.isArray(row.questions) ? row.questions : []).find((x) => x.id === nextId);
     const answer = (Array.isArray(row.answers) ? row.answers : []).find(
@@ -766,7 +804,9 @@ async function finalizeAttempt(
   const passThreshold = Number(row.pass_threshold ?? GATE_PASS_THRESHOLD);
   const gate = await resolveGate(row.learner_id, score, perTopic, passThreshold);
 
-  await sql`
+  // AS-130: compare-and-set release. Only the caller that moves the attempt to 'complete' runs
+  // onPassed, XP and the release notification; a concurrent finalizer gets 0 rows back.
+  const finalized = (await sql`
     UPDATE test_attempts
     SET score = ${score},
         passed = ${gate.passed},
@@ -777,8 +817,24 @@ async function finalizeAttempt(
         grading_status = 'complete',
         feedback = ${JSON.stringify({ process_review: true, finalized_at: new Date().toISOString() })}::jsonb,
         grading_locked_until = NULL
-    WHERE id = ${row.id}::uuid
-  `;
+    WHERE id = ${row.id}::uuid AND grading_status <> 'complete'
+    RETURNING id::text
+  `) as Array<{ id: string }>;
+  if (finalized.length === 0) {
+    return viewFromState({
+      attempt_id: row.id,
+      grading_status: 'complete',
+      score,
+      passed: gate.passed,
+      pass_threshold: passThreshold,
+      per_topic: perTopic,
+      weak_concepts: gate.weak,
+      plan_adapted: false,
+      item_feedback: feedback,
+      item_scores: scores,
+      open_item_ids: row.open_item_ids ?? [],
+    });
+  }
 
   let planAdapted = false;
   if (gate.passed && opts?.onPassed) {
