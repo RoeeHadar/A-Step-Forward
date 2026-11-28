@@ -74,7 +74,7 @@ function relativeTime(iso: string, isHe: boolean): string {
   const hr = Math.floor(diffMin / 60);
   if (hr < 24) return isHe ? `לפני ${hr} ש׳` : `${hr}h ago`;
   const d = Math.floor(hr / 24);
-  return isHe ? `לפני ${d} ימים` : `${d}d ago`;
+  return isHe ? (d === 1 ? 'לפני יום' : `לפני ${d} ימים`) : `${d}d ago`;
 }
 
 export function LearnerStreakCard({

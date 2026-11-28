@@ -24,7 +24,11 @@ export function deriveSubjectFromProfile(profile: LearnerProfileRow | null): str
     subjects.includes('physics') ||
     subjects.includes('bagrut_physics');
 
-  if (hasPhysics && (pg === 'hs_physics' || !pg || !/^(\d|3pt|4pt|5pt)$/.test(pg))) {
+  // AS-203: a physics-only learner (physics, no math subject) studies physics whatever points_group holds — 3/4/5 units are
+  // physics levels too. Math and math+physics learners keep their math track from the points group.
+  const hasMath = subjects.some((s) => s === 'math' || s.startsWith('math_') || s.startsWith('bagrut_math'));
+
+  if (hasPhysics && (!hasMath || pg === 'hs_physics' || !pg || !/^(\d|3pt|4pt|5pt)$/.test(pg))) {
     return 'hs_physics';
   }
 

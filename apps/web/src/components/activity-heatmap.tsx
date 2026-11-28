@@ -29,7 +29,7 @@ const STR = {
     mastery_gain: 'נקודות שליטה נצברו',
     best_day: 'היום הכי פעיל',
     best_none: 'אין יום בולט',
-    day_count: (n: number) => `${n} פעולות`,
+    day_count: (n: number) => (n === 1 ? 'פעולה אחת' : `${n} פעולות`),
   },
   en: {
     title: 'Your activity',
@@ -44,7 +44,7 @@ const STR = {
     mastery_gain: 'mastery points',
     best_day: 'Best day',
     best_none: 'No standout day yet',
-    day_count: (n: number) => `${n} actions`,
+    day_count: (n: number) => (n === 1 ? '1 action' : `${n} actions`),
   },
 } as const;
 

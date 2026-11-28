@@ -196,7 +196,9 @@ export function ProgressDashboard({
                 end={progress.streak_days}
                 className="font-display text-3xl font-bold"
               />
-              <span className="ms-1 text-lg font-normal text-muted-foreground">{t.days}</span>
+              <span className="ms-1 text-lg font-normal text-muted-foreground">
+                {progress.streak_days === 1 ? (isHe ? 'יום' : 'day') : t.days}
+              </span>
             </>
           }
           gradient="from-accent-amber to-accent-magenta"
@@ -304,8 +306,8 @@ export function ProgressDashboard({
               {avgMasteryPct > 0 ? (
                 <p className="mb-3 text-sm text-muted-foreground">
                   {isHe
-                    ? `ממוצע שליטה: ${avgMasteryPct}% · ${snapshot.atoms_practiced} מיומנויות שתורגלו`
-                    : `Average mastery: ${avgMasteryPct}% · ${snapshot.atoms_practiced} atoms practiced`}
+                    ? `ממוצע שליטה: ${avgMasteryPct}% · ${snapshot.atoms_practiced === 1 ? 'מיומנות אחת שתורגלה' : `${snapshot.atoms_practiced} מיומנויות שתורגלו`}`
+                    : `Average mastery: ${avgMasteryPct}% · ${snapshot.atoms_practiced} ${snapshot.atoms_practiced === 1 ? 'atom' : 'atoms'} practiced`}
                 </p>
               ) : null}
               <ResponsiveContainer width="100%" height="100%">

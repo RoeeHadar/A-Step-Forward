@@ -43,16 +43,18 @@ export function shareMetadataText(stats: PublicShareStats, locale: ShareLocale):
   const shown = stats.estimated_grade != null;
   const course = shown && stats.subject ? subjectLabel(stats.subject, isHe) : null;
   const lessons = stats.lessons_completed_count;
+  // AS-203: singular for 1, plural otherwise (HE "יום אחד" / "שיעור אחד" / "הושלם"; EN "1 day" / "1 lesson").
+  const one = (n: number, singular: string, plural: string) => (n === 1 ? singular : plural);
   if (isHe) {
     const grade = shown ? ` · ציון משוער לבגרות${course ? ` (${course})` : ''}: ~${stats.estimated_grade}` : '';
     return {
-      title: `דו״ח התקדמות · שליטה: ${masteryPct}% · ${lessons} שיעורים${course ? ` · ${course}` : ''}`,
-      description: `בלמידה כבר ${studyingDays} ימים · הושלמו ${lessons} שיעורים · שליטה: ${masteryPct}% · פעילות אחרונה: ${last}${grade}`,
+      title: `דו״ח התקדמות · שליטה: ${masteryPct}% · ${one(lessons, 'שיעור אחד', `${lessons} שיעורים`)}${course ? ` · ${course}` : ''}`,
+      description: `בלמידה כבר ${one(studyingDays, 'יום אחד', `${studyingDays} ימים`)} · ${one(lessons, 'הושלם שיעור אחד', `הושלמו ${lessons} שיעורים`)} · שליטה: ${masteryPct}% · פעילות אחרונה: ${last}${grade}`,
     };
   }
   const grade = shown ? ` · Estimated Bagrut grade${course ? ` (${course})` : ''}: ~${stats.estimated_grade}` : '';
   return {
-    title: `Progress Report · Mastery: ${masteryPct}% · ${lessons} lessons${course ? ` · ${course}` : ''}`,
-    description: `Studying for ${studyingDays} days · Completed ${lessons} lessons · Mastery: ${masteryPct}% · Last active: ${last}${grade}`,
+    title: `Progress Report · Mastery: ${masteryPct}% · ${lessons} ${one(lessons, 'lesson', 'lessons')}${course ? ` · ${course}` : ''}`,
+    description: `Studying for ${studyingDays} ${one(studyingDays, 'day', 'days')} · Completed ${lessons} ${one(lessons, 'lesson', 'lessons')} · Mastery: ${masteryPct}% · Last active: ${last}${grade}`,
   };
 }

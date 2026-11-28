@@ -65,15 +65,20 @@ export default async function PublicProgressSharePage({
           <p className="text-base leading-relaxed text-foreground">
             {isHe ? (
               <>
-                בלמידה כבר <strong>{studyingDays}</strong> ימים · הושלמו{' '}
-                <strong>{stats.lessons_completed_count}</strong> שיעורים · שליטה:{' '}
+                {/* AS-203: singular for 1 (HE "יום אחד" / "הושלם שיעור אחד"); same text nodes as before for other counts. */}
+                בלמידה כבר <strong>{studyingDays === 1 ? 'יום אחד' : studyingDays}</strong>
+                {`${studyingDays === 1 ? '' : ' ימים'} · ${stats.lessons_completed_count === 1 ? 'הושלם' : 'הושלמו'}`}{' '}
+                <strong>{stats.lessons_completed_count === 1 ? 'שיעור אחד' : stats.lessons_completed_count}</strong>
+                {`${stats.lessons_completed_count === 1 ? '' : ' שיעורים'} · שליטה:`}{' '}
                 <strong>{masteryPct}%</strong> · פעילות אחרונה:{' '}
                 <strong>{formatDate(stats.last_active_date, locale)}</strong>
               </>
             ) : (
               <>
-                Studying for <strong>{studyingDays}</strong> days · Completed{' '}
-                <strong>{stats.lessons_completed_count}</strong> lessons · Mastery:{' '}
+                Studying for <strong>{studyingDays}</strong>
+                {` ${studyingDays === 1 ? 'day' : 'days'} · Completed`}{' '}
+                <strong>{stats.lessons_completed_count}</strong>
+                {` ${stats.lessons_completed_count === 1 ? 'lesson' : 'lessons'} · Mastery:`}{' '}
                 <strong>{masteryPct}%</strong> · Last active:{' '}
                 <strong>{formatDate(stats.last_active_date, locale)}</strong>
               </>
