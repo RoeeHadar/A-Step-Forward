@@ -10,6 +10,11 @@ neonConfig.fetchConnectionCache = true;
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 const sql = url ? neon(url) : null;
 
+/** Postgres deadlock_detected; @neondatabase/serverless puts the SQLSTATE on err.code. */
+function isDeadlockError(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { code?: unknown }).code === '40P01';
+}
+
 /**
  * After a teacher changes pass/fail/reopen on a weekly_gate attempt, sync plan week.
  * - pass: complete active week + advance window
@@ -39,40 +44,56 @@ export async function syncGateAfterTeacherOverride(input: {
       //     order), so an in-flight advance commits before we read the weeks;
       //  2. in one statement, reactivate week N only if it is still 'completed' and
       //     demote any other active week of the plan back to 'upcoming'.
-      const [, updated] = (await sql.transaction([
-        sql`
-          SELECT pw.id
-          FROM plan_weeks pw
-          JOIN learning_plans lp ON lp.id = pw.plan_id
-          WHERE lp.id = ${input.planId}::uuid
-            AND lp.learner_id = ${input.learnerId}
-          ORDER BY pw.week_number
-          FOR UPDATE OF pw
-        `,
-        sql`
-          WITH target AS (
+      //  AS-133: Postgres may pick this transaction as a deadlock victim (40P01)
+      //  against a competing week-locking transaction; it is rolled back as a
+      //  whole, so retry it exactly once. Any other error, or a second 40P01,
+      //  falls through to the catch below as before (revoked: false, logged).
+      const reopenTx = () =>
+        sql.transaction([
+          sql`
             SELECT pw.id
             FROM plan_weeks pw
             JOIN learning_plans lp ON lp.id = pw.plan_id
             WHERE lp.id = ${input.planId}::uuid
               AND lp.learner_id = ${input.learnerId}
-              AND pw.week_number = ${input.weekNum}
-              AND pw.status = 'completed'
-          ), demoted AS (
+            ORDER BY pw.week_number
+            FOR UPDATE OF pw
+          `,
+          sql`
+            WITH target AS (
+              SELECT pw.id
+              FROM plan_weeks pw
+              JOIN learning_plans lp ON lp.id = pw.plan_id
+              WHERE lp.id = ${input.planId}::uuid
+                AND lp.learner_id = ${input.learnerId}
+                AND pw.week_number = ${input.weekNum}
+                AND pw.status = 'completed'
+            ), demoted AS (
+              UPDATE plan_weeks
+              SET status = 'upcoming'
+              WHERE plan_id = ${input.planId}::uuid
+                AND status = 'active'
+                AND week_number <> ${input.weekNum}
+                AND EXISTS (SELECT 1 FROM target)
+              RETURNING id
+            )
             UPDATE plan_weeks
-            SET status = 'upcoming'
-            WHERE plan_id = ${input.planId}::uuid
-              AND status = 'active'
-              AND week_number <> ${input.weekNum}
-              AND EXISTS (SELECT 1 FROM target)
+            SET status = 'active'
+            WHERE id IN (SELECT id FROM target)
             RETURNING id
-          )
-          UPDATE plan_weeks
-          SET status = 'active'
-          WHERE id IN (SELECT id FROM target)
-          RETURNING id
-        `,
-      ])) as [unknown, Array<{ id: string }>];
+          `,
+        ]) as Promise<[unknown, Array<{ id: string }>]>;
+      let result: [unknown, Array<{ id: string }>];
+      try {
+        result = await reopenTx();
+      } catch (err) {
+        if (!isDeadlockError(err)) throw err;
+        logger.warn('[teacher-gate-sync] reopen deadlock (40P01), retrying once', {
+          attempt_id: input.attemptId,
+        });
+        result = await reopenTx();
+      }
+      const [, updated] = result;
       return { advanced: false, revoked: updated.length > 0 };
     }
 

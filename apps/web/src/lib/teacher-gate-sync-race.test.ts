@@ -183,6 +183,7 @@ class FakeTx {
 type Q = { text: string; values: unknown[]; then: Promise<unknown[]>['then'] };
 
 const state = vi.hoisted(() => ({ db: null as unknown }));
+const txCalls = vi.hoisted(() => ({ n: 0, failures: [] as unknown[] }));
 
 function makeSql() {
   const db = () => state.db as FakePg;
@@ -209,6 +210,9 @@ function makeSql() {
     transaction: (qs: Q[]) => Promise<unknown[][]>;
   };
   sql.transaction = async (qs: Q[]) => {
+    txCalls.n += 1;
+    const fail = txCalls.failures.shift();
+    if (fail) throw fail; // AS-133: injected error (e.g. Postgres aborts the tx with 40P01)
     const tx = db().begin();
     try {
       const out: unknown[][] = [];
@@ -226,7 +230,8 @@ function makeSql() {
 const fakeSql = vi.hoisted(() => ({ sql: null as unknown }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/logger', () => ({ logger: { error: vi.fn(), warn: vi.fn(), info: vi.fn() } }));
+const log = vi.hoisted(() => ({ error: vi.fn(), warn: vi.fn(), info: vi.fn() }));
+vi.mock('@/lib/logger', () => ({ logger: log }));
 vi.mock('@neondatabase/serverless', () => ({
   neonConfig: {},
   neon: () => {
@@ -289,6 +294,10 @@ const reopen = (weekNum = 1) =>
   syncGateAfterTeacherOverride({ ...base, weekNum, passed: null, reopen: true });
 
 beforeEach(() => {
+  txCalls.n = 0;
+  txCalls.failures = [];
+  log.error.mockClear();
+  log.warn.mockClear();
   fakeSql.sql = makeSql();
   advanceMock.fn = () => advanceReplica(PLAN);
 });
@@ -360,5 +369,65 @@ describe('AS-131 teacher gate sync never leaves two active weeks', () => {
     expect(db.statusOf('w2')).toBe('active');
     expect(db.statusOf('w3')).toBe('upcoming');
     expect(db.activeCount(PLAN)).toBe(1);
+  });
+});
+
+/** A Postgres error as @neondatabase/serverless surfaces it (NeonDbError.code = SQLSTATE). */
+function pgError(code: string, message = 'deadlock detected') {
+  return Object.assign(new Error(message), { name: 'NeonDbError', code });
+}
+
+describe('AS-133 teacher reopen retries once on a Postgres deadlock (40P01)', () => {
+  it('a single 40P01 is retried once and the reopen is applied', async () => {
+    const db = seed();
+    await pass();
+    txCalls.n = 0;
+    txCalls.failures = [pgError('40P01')];
+    expect(await reopen()).toEqual({ advanced: false, revoked: true });
+    expect(txCalls.n).toBe(2);
+    expect(db.statusOf('w1')).toBe('active');
+    expect(db.activeCount(PLAN)).toBe(1);
+    expect(log.error).not.toHaveBeenCalled();
+  });
+
+  it('a 40P01 on the retry too gives up after 2 attempts, as before (revoked:false, logged)', async () => {
+    const db = seed();
+    await pass();
+    txCalls.n = 0;
+    txCalls.failures = [pgError('40P01'), pgError('40P01'), pgError('40P01')];
+    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(txCalls.n).toBe(2);
+    expect(db.statusOf('w1')).toBe('completed');
+    expect(log.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('a non-deadlock Postgres error is not retried', async () => {
+    seed();
+    await pass();
+    txCalls.n = 0;
+    txCalls.failures = [pgError('40001', 'could not serialize access')];
+    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(txCalls.n).toBe(1);
+    expect(log.error).toHaveBeenCalledTimes(1);
+  });
+
+  it('the retry keys on err.code, not message text', async () => {
+    seed();
+    await pass();
+    txCalls.n = 0;
+    txCalls.failures = [new Error('deadlock detected (40P01)')];
+    expect(await reopen()).toEqual({ advanced: false, revoked: false });
+    expect(txCalls.n).toBe(1);
+  });
+
+  it('teacher fail (passed:false) is retried on 40P01 too', async () => {
+    const db = seed();
+    await pass();
+    txCalls.n = 0;
+    txCalls.failures = [pgError('40P01')];
+    const out = await syncGateAfterTeacherOverride({ ...base, passed: false, reopen: false });
+    expect(out).toEqual({ advanced: false, revoked: true });
+    expect(txCalls.n).toBe(2);
+    expect(db.statusOf('w1')).toBe('active');
   });
 });
