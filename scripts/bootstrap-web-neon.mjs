@@ -94,13 +94,15 @@ const statements = [
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     learner_id TEXT NOT NULL,
     concept_id TEXT NOT NULL,
-    score NUMERIC(4,3) NOT NULL DEFAULT 0,
+    score NUMERIC(5,4) NOT NULL DEFAULT 0,
     data_points INT NOT NULL DEFAULT 0,
     last_activity TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (learner_id, concept_id)
   )`,
+  // AS-150: CREATE IF NOT EXISTS never changes an existing table; widen one created as NUMERIC(4,3)
+  `ALTER TABLE concept_mastery ALTER COLUMN score TYPE NUMERIC(5,4)`,
   `CREATE INDEX IF NOT EXISTS ix_cm_learner ON concept_mastery (learner_id)`,
   `CREATE TABLE IF NOT EXISTS quiz_responses (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
