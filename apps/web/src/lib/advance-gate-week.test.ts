@@ -4,7 +4,7 @@
  * the AS-135 close guard must be the week the pass just closed, not weeks[0].
  * Drives the real function against an in-memory plan_weeks fake (no DB, no network).
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => {
   process.env.DATABASE_URL = 'postgres://placeholder@localhost/none';
@@ -101,10 +101,12 @@ const h = vi.hoisted(() => {
     async () => 0,
   );
   const getLatestGateWeakConcepts = vi.fn(async () => [] as string[]);
-  return { state, makeSql, countGateAttempts, getLatestGateWeakConcepts, PLAN };
+  const log = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+  return { state, makeSql, countGateAttempts, getLatestGateWeakConcepts, PLAN, log };
 });
 
 vi.mock('server-only', () => ({}));
+vi.mock('./logger', () => ({ logger: h.log }));
 vi.mock('@neondatabase/serverless', () => ({ neon: () => h.makeSql(), neonConfig: {} }));
 vi.mock('./test-attempts', () => ({
   countGateAttempts: h.countGateAttempts,
@@ -125,16 +127,15 @@ const week = (n: number, status: string, dueDaysAgo: number) => ({
 });
 const status = () => Object.fromEntries(h.state.weeks.map((w) => [w.week_number, w.status]));
 
-let warn: ReturnType<typeof vi.spyOn>;
+const warn = h.log.warn;
 beforeEach(() => {
+  warn.mockClear();
   h.state.beforeWrite = null;
   h.state.texts = [];
   h.state.profilePatch = {};
   h.countGateAttempts.mockReset().mockImplementation(async () => 0);
   h.getLatestGateWeakConcepts.mockReset().mockImplementation(async () => []);
-  warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
-afterEach(() => warn.mockRestore());
 
 describe('AS-136 advance after a gate pass uses the just-passed week', () => {
   it('linear history (control): weeks 1-3 completed -> advances, week 4 active', async () => {

@@ -2054,7 +2054,7 @@ export async function advanceRollingPlanWindow(
         }),
       )) as [unknown, Array<{ id: string }>];
       if (closed.length === 0) {
-        console.warn('[advanceRollingPlanWindow] close guard failed (goal-reached), no-op', {
+        logger.warn('[advanceRollingPlanWindow] close guard failed (goal-reached), no-op', {
           plan_id: stub.id,
           week_id: active.id,
         });
@@ -2101,7 +2101,7 @@ export async function advanceRollingPlanWindow(
   try {
     const [, closed] = (await s.transaction(queries)) as [unknown, Array<{ id: string }>];
     if (closed.length === 0) {
-      console.warn('[advanceRollingPlanWindow] close guard failed, no-op', {
+      logger.warn('[advanceRollingPlanWindow] close guard failed, no-op', {
         plan_id: stub.id,
         week_id: active.id,
       });

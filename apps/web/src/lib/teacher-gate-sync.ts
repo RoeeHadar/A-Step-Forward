@@ -44,6 +44,11 @@ export async function syncGateAfterTeacherOverride(input: {
       //     order), so an in-flight advance commits before we read the weeks;
       //  2. in one statement, reactivate week N only if it is still 'completed' and
       //     demote any other active week of the plan back to 'upcoming'.
+      //  AS-137: only LATER active weeks are demoted. An earlier active week (only
+      //  reachable through an earlier teacher reopen) keeps priority: week N is then
+      //  queued as 'upcoming' instead of activated, so there is still at most one
+      //  active week, neither reopen is lost, and the advance promotes week N next
+      //  (first 'upcoming' by week number).
       //  AS-133: Postgres may pick this transaction as a deadlock victim (40P01)
       //  against a competing week-locking transaction; it is rolled back as a
       //  whole, so retry it exactly once. Any other error, or a second 40P01,
@@ -68,22 +73,31 @@ export async function syncGateAfterTeacherOverride(input: {
                 AND lp.learner_id = ${input.learnerId}
                 AND pw.week_number = ${input.weekNum}
                 AND pw.status = 'completed'
+            ), earlier_active AS (
+              SELECT 1
+              FROM plan_weeks
+              WHERE plan_id = ${input.planId}::uuid
+                AND status = 'active'
+                AND week_number < ${input.weekNum}
             ), demoted AS (
               UPDATE plan_weeks
               SET status = 'upcoming'
               WHERE plan_id = ${input.planId}::uuid
                 AND status = 'active'
-                AND week_number <> ${input.weekNum}
+                AND week_number > ${input.weekNum}
                 AND EXISTS (SELECT 1 FROM target)
               RETURNING id
             )
             UPDATE plan_weeks
-            SET status = 'active'
+            SET status = CASE
+              WHEN EXISTS (SELECT 1 FROM earlier_active) THEN 'upcoming'
+              ELSE 'active'
+            END
             WHERE id IN (SELECT id FROM target)
-            RETURNING id
+            RETURNING id, status
           `,
-        ]) as Promise<[unknown, Array<{ id: string }>]>;
-      let result: [unknown, Array<{ id: string }>];
+        ]) as Promise<[unknown, Array<{ id: string; status: string }>]>;
+      let result: [unknown, Array<{ id: string; status: string }>];
       try {
         result = await reopenTx();
       } catch (err) {
@@ -94,6 +108,12 @@ export async function syncGateAfterTeacherOverride(input: {
         result = await reopenTx();
       }
       const [, updated] = result;
+      if (updated.some((r) => r.status === 'upcoming')) {
+        logger.info('[teacher-gate-sync] reopen queued behind an earlier active week', {
+          attempt_id: input.attemptId,
+          week_num: input.weekNum,
+        });
+      }
       return { advanced: false, revoked: updated.length > 0 };
     }
 

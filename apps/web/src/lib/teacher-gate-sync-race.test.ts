@@ -142,22 +142,43 @@ class FakeTx {
       const target = this.planWeeks(snap, planId, learnerId).filter(
         (w) => w.week_number === weekNum && (!requireCompleted || w.status === 'completed'),
       );
+      // AS-137: `week_number > N` demotes only later active weeks (base: `<> N`, any other).
+      const demoteLaterOnly = /demoted AS \( .*AND week_number > \$\d+ /.test(q);
+      // AS-137: an earlier active week queues week N ('upcoming') instead of activating it.
+      const queueBehindEarlier =
+        /SET status = CASE WHEN EXISTS \(SELECT 1 FROM earlier_active\) THEN 'upcoming' ELSE 'active' END/.test(
+          q,
+        );
       if (hasDemote && (!demoteNeedsTarget || target.length > 0)) {
         for (const w of this.planWeeks(snap, planId)) {
           if (w.status !== 'active' || w.week_number === weekNum) continue;
+          if (demoteLaterOnly && w.week_number < weekNum) continue;
           await this.lock(w.id);
           const cur = this.latest(w.id);
           if (!cur || cur.status !== 'active') continue;
           this.write({ ...cur, status: 'upcoming' });
         }
       }
-      const out: Array<{ id: string }> = [];
+      // the earlier_active predicate's operator is read from the SQL (not assumed)
+      const earlierOp =
+        /earlier_active AS \( SELECT 1 FROM plan_weeks WHERE plan_id = \$\d+::uuid AND status = 'active' AND week_number (<>|<=|<) \$\d+ \)/.exec(
+          q,
+        )?.[1];
+      const earlierMatch = (n: number) =>
+        earlierOp === '<' ? n < weekNum : earlierOp === '<=' ? n <= weekNum : n !== weekNum;
+      const earlierActive =
+        queueBehindEarlier &&
+        this.planWeeks(snap, planId).some(
+          (w) => w.status === 'active' && earlierMatch(w.week_number),
+        );
+      const status = earlierActive ? 'upcoming' : 'active';
+      const out: Array<{ id: string; status: string }> = [];
       for (const w of target) {
         await this.lock(w.id);
         const cur = this.latest(w.id);
         if (!cur) continue;
-        this.write({ ...cur, status: 'active' });
-        out.push({ id: w.id });
+        this.write({ ...cur, status });
+        out.push({ id: w.id, status });
       }
       return out;
     }
@@ -319,7 +340,10 @@ vi.mock('@neondatabase/serverless', () => ({
 async function advanceReplica(planId: string, hold?: (tx: FakeTx) => Promise<void>) {
   const sql = fakeSql.sql as ReturnType<typeof makeSql>;
   const weeks = (await sql`SELECT id, week_number, status FROM plan_weeks WHERE plan_id = ${planId}`) as Week[];
-  const active = weeks.find((w) => w.status === 'active') ?? weeks[0];
+  const active =
+    weeks.find((w) => w.status === 'active') ??
+    [...weeks].reverse().find((w) => w.status === 'completed') ??
+    weeks[0];
   if (!active || active.status !== 'completed') return { advanced: false };
   const upcoming = weeks.find((w) => w.status === 'upcoming');
   const next = Math.max(...weeks.map((w) => w.week_number)) + 1;
@@ -519,7 +543,10 @@ async function readWeeks() {
 
 async function advanceWrite(weeks: Week[], opts: { append: boolean; delayTicks?: number }) {
   const sql = fakeSql.sql as ReturnType<typeof makeSql>;
-  const active = weeks.find((w) => w.status === 'active') ?? weeks[0]!;
+  const active =
+    weeks.find((w) => w.status === 'active') ??
+    [...weeks].reverse().find((w) => w.status === 'completed') ??
+    weeks[0]!;
   const upcoming = weeks.find((w) => w.status === 'upcoming');
   const next = Math.max(...weeks.map((w) => w.week_number)) + 1;
   for (let i = 0; i < (opts.delayTicks ?? 0); i++) await tick();
@@ -608,6 +635,81 @@ describe('AS-135 advance never overwrites a teacher revoke', () => {
       expect(db.statusOf('w2')).toBe('active');
       expect(db.statusOf('w3')).toBe('upcoming');
       expect(db.activeCount(PLAN)).toBe(1);
+    }
+  });
+});
+
+/**
+ * AS-137 — the reopen of week N demotes only LATER active weeks. If an earlier week
+ * is already active (only reachable through an earlier teacher reopen), week N is
+ * queued ('upcoming') instead of activated: never two active weeks, neither reopen
+ * lost, and the advance's first-upcoming promote brings week N back next.
+ */
+const statuses = (db: FakePg) =>
+  [1, 2, 3, 4, 5].map((n) => db.statusOf(`w${n}`) ?? '-').filter((x) => x !== '-');
+const passWeek = (weekNum: number) =>
+  syncGateAfterTeacherOverride({ ...base, weekNum, passed: true, reopen: false });
+const activeWeek = (db: FakePg) =>
+  [...db.committed.values()].find((w) => w.plan_id === PLAN && w.status === 'active')?.week_number;
+
+describe('AS-137 reopen demotes only later active weeks', () => {
+  it('reopen(1) then reopen(3): week 1 stays active, week 3 queued, one active week', async () => {
+    const db = seedStatuses(['completed', 'completed', 'completed', 'active']);
+    log.info.mockClear();
+    expect((await reopen(1)).revoked).toBe(true);
+    expect(statuses(db)).toEqual(['active', 'completed', 'completed', 'upcoming']);
+    expect(log.info).not.toHaveBeenCalled();
+    expect((await reopen(3)).revoked).toBe(true);
+    expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
+    expect(db.activeCount(PLAN)).toBe(1);
+    expect(log.info).toHaveBeenCalledWith(
+      expect.stringContaining('reopen queued behind an earlier active week'),
+      { attempt_id: 'a1', week_num: 3 },
+    );
+  });
+
+  it('double reopen, then passes: week 1 -> week 3 promoted -> week 4 promoted; passed weeks untouched', async () => {
+    const db = seedStatuses(['completed', 'completed', 'completed', 'active']);
+    await reopen(1);
+    await reopen(3);
+    expect(activeWeek(db)).toBe(1);
+    expect((await passWeek(1)).advanced).toBe(true);
+    expect(statuses(db).slice(0, 4)).toEqual(['completed', 'completed', 'active', 'upcoming']);
+    expect((await passWeek(3)).advanced).toBe(true);
+    // after passing week 3 the advance promotes week 4; week 1 stays completed
+    expect(statuses(db).slice(0, 4)).toEqual(['completed', 'completed', 'completed', 'active']);
+    expect(db.activeCount(PLAN)).toBe(1);
+  });
+
+  it('reopen(3) then reopen(1): later week 3 is demoted (queued), week 1 active, same end state', async () => {
+    const db = seedStatuses(['completed', 'completed', 'completed', 'active']);
+    await reopen(3);
+    expect(statuses(db)).toEqual(['completed', 'completed', 'active', 'upcoming']);
+    await reopen(1);
+    expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
+    expect(db.activeCount(PLAN)).toBe(1);
+  });
+
+  it('teacher fail (passed:false) of a later week while an earlier one is active is queued too', async () => {
+    const db = seedStatuses(['active', 'completed', 'completed', 'upcoming']);
+    const r = await syncGateAfterTeacherOverride({
+      ...base,
+      weekNum: 3,
+      passed: false,
+      reopen: false,
+    });
+    expect(r.revoked).toBe(true);
+    expect(statuses(db)).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
+  });
+
+  it('concurrent reopen(1) + reopen(3) at every interleaving: one active week, both kept', async () => {
+    for (let d = 0; d < 12; d++) {
+      const db = seedStatuses(['completed', 'completed', 'completed', 'active']);
+      const first = reopen(1);
+      for (let i = 0; i < d; i++) await tick();
+      await Promise.all([first, reopen(3)]);
+      expect(db.activeCount(PLAN), `offset ${d}`).toBe(1);
+      expect(statuses(db), `offset ${d}`).toEqual(['active', 'completed', 'upcoming', 'upcoming']);
     }
   });
 });
