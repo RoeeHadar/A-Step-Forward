@@ -39,7 +39,7 @@ const STR = {
     no_weeks: 'אין עדיין שבועות בתכנית.',
     progress: 'התקדמות',
     sections_label: 'סעיפים בספר',
-    browse_subject: (s: string, lang: Lang) => `עיין בתכני ${getSubjectLabel(s, lang)}`,
+    browse_subject: (s: string, lang: Lang) => `עיינו בתכני ${getSubjectLabel(s, lang)}`,
     not_assessed: 'טרם הוערך',
     mastery_pct: (p: number) => `${p}% שליטה`,
     kindTrain: 'אימון',

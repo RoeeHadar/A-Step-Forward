@@ -455,7 +455,7 @@ export function PracticeArenaClient({
               ) : (
                 <Square className="me-2 h-3.5 w-3.5" />
               )}
-              {he ? 'סיים תרגול' : 'Finish training'}
+              {he ? 'סיימו תרגול' : 'Finish training'}
             </Button>
           ) : null}
         </div>

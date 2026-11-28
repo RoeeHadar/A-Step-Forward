@@ -70,7 +70,7 @@ const STR = {
     // R5 — Post-goal re-plan CTA
     replanTitle: 'התוכנית הסתיימה',
     replanBody: 'התוכנית שלכם הגיעה לסיומה. זה הזמן ליצור תוכנית חדשה בהתאם להתקדמות שלכם.',
-    replanCta: 'תכנן מחדש',
+    replanCta: 'תכננו מחדש',
     nextWeekLocked: 'שבוע 2 ייפתח לאחר השלמת שבוע 1',
   },
   en: {

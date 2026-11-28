@@ -257,7 +257,7 @@ function MockExamRunner({
             onClick={finishExam}
             className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:border-primary/40"
           >
-            {isHe ? 'סיים מבחן' : 'Finish Exam'}
+            {isHe ? 'סיימו מבחן' : 'Finish Exam'}
           </button>
         ) : null}
       </div>
@@ -348,7 +348,7 @@ function MockExamRunner({
                 className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-semibold hover:border-primary/40"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {isHe ? 'סיימתי פרק — חשוף פתרונות' : 'Section done — reveal solutions'}
+                {isHe ? 'סיימתי פרק — חשפו פתרונות' : 'Section done — reveal solutions'}
               </button>
             ) : null}
           </section>

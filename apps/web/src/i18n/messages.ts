@@ -598,7 +598,7 @@ const messages = {
       subtitle:
         'צעד קדימה הוא מרכז למידה מבוסס AI שבו מורים, מאמנים ומנטורים מותאמים אישית מלמדים, מעריכים ומתפתחים עם כל לומד.',
       cta: 'התחילו ללמוד',
-      browseContent: 'גלוש בתוכן',
+      browseContent: 'גלשו בתוכן',
       featuresHeading: 'הכירו את צוות ה-AI שלכם',
       featuresSubheading: 'ארבעה סוכנים, ארבע התמחויות, מותאמים אישית לקצב שלכם.',
       howItWorksHeading: 'איך זה עובד',
@@ -765,7 +765,7 @@ const messages = {
       title: 'שיעורים',
       pickCategory: 'בחרו קטגוריה להתחלה',
       sections: 'נושאים',
-      browse: 'עיין',
+      browse: 'עיינו',
       backToCategories: 'חזרה לקטגוריות',
       backTo: 'חזרה ל',
       comingSoonTitle: 'בקרוב',

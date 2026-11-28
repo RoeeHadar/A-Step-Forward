@@ -110,7 +110,7 @@ const STR = {
     questionOf: 'שאלה {i} מתוך {n}',
     timeLeft: 'נשאר',
     timesUp: 'נגמר הזמן — עוד אפשר להגיש',
-    submit: 'הגש תשובות',
+    submit: 'הגישו תשובות',
     submitting: 'מגיש…',
     truen: 'נכון',
     falsen: 'לא נכון',
