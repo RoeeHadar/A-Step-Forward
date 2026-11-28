@@ -31,17 +31,48 @@ export async function syncGateAfterTeacherOverride(input: {
 
   try {
     if (input.reopen || input.passed === false) {
-      const updated = (await sql`
-        UPDATE plan_weeks pw
-        SET status = 'active'
-        FROM learning_plans lp
-        WHERE pw.plan_id = lp.id
-          AND lp.id = ${input.planId}::uuid
-          AND lp.learner_id = ${input.learnerId}
-          AND pw.week_number = ${input.weekNum}
-          AND pw.status = 'completed'
-        RETURNING pw.id
-      `) as Array<{ id: string }>;
+      // AS-131: a reopen must leave exactly one active week. The pass path below
+      // completes week N and advanceRollingPlanWindow then promotes week N+1 to
+      // 'active', so reactivating week N alone left two active weeks (and a
+      // check-only demote could miss an advance still in flight). One transaction:
+      //  1. lock the plan's week rows (week order, same as the advance's lock
+      //     order), so an in-flight advance commits before we read the weeks;
+      //  2. in one statement, reactivate week N only if it is still 'completed' and
+      //     demote any other active week of the plan back to 'upcoming'.
+      const [, updated] = (await sql.transaction([
+        sql`
+          SELECT pw.id
+          FROM plan_weeks pw
+          JOIN learning_plans lp ON lp.id = pw.plan_id
+          WHERE lp.id = ${input.planId}::uuid
+            AND lp.learner_id = ${input.learnerId}
+          ORDER BY pw.week_number
+          FOR UPDATE OF pw
+        `,
+        sql`
+          WITH target AS (
+            SELECT pw.id
+            FROM plan_weeks pw
+            JOIN learning_plans lp ON lp.id = pw.plan_id
+            WHERE lp.id = ${input.planId}::uuid
+              AND lp.learner_id = ${input.learnerId}
+              AND pw.week_number = ${input.weekNum}
+              AND pw.status = 'completed'
+          ), demoted AS (
+            UPDATE plan_weeks
+            SET status = 'upcoming'
+            WHERE plan_id = ${input.planId}::uuid
+              AND status = 'active'
+              AND week_number <> ${input.weekNum}
+              AND EXISTS (SELECT 1 FROM target)
+            RETURNING id
+          )
+          UPDATE plan_weeks
+          SET status = 'active'
+          WHERE id IN (SELECT id FROM target)
+          RETURNING id
+        `,
+      ])) as [unknown, Array<{ id: string }>];
       return { advanced: false, revoked: updated.length > 0 };
     }
 
