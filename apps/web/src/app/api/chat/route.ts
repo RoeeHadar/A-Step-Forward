@@ -711,6 +711,19 @@ async function handlePOST(req: Request) {
     }
   };
 
+  // AS-187: `after()` only works inside the request scope. pull() runs after this handler has
+  // returned, where Next throws "`after` was called outside a request scope" (the reply then got a
+  // second fallback, the stream errored and the assistant turn was never stored). Register one
+  // after() here and let the stream hand it the deferred finalize job, or null when there is none.
+  let deferFinalize: (job: (() => Promise<unknown>) | null) => void = () => undefined;
+  const deferredFinalize = new Promise<(() => Promise<unknown>) | null>((resolve) => {
+    deferFinalize = resolve;
+  });
+  after(async () => {
+    const job = await deferredFinalize;
+    if (job) await job();
+  });
+
   const readable = new ReadableStream({
     start(controller) {
       if (isPlanAgent && shouldApplyPlanImmediately(lastMessage)) {
@@ -729,6 +742,7 @@ async function handlePOST(req: Request) {
             ? await eagerPlanPromise
             : await applyPlanFromUserMessage(userId, agent, lastMessage, locale);
           await finishTemplatePlanTurn(controller, planResult);
+          deferFinalize(null);
           return;
         }
         if (streamDone) return;
@@ -799,8 +813,8 @@ async function handlePOST(req: Request) {
             } else {
               const buf = assistantBuffer;
               const grounding = [...turnGrounding.groundingIds];
-              after(() => {
-                void finalizeAssistantTurn(
+              deferFinalize(() =>
+                finalizeAssistantTurn(
                   userId,
                   agent,
                   lastMessage,
@@ -814,8 +828,8 @@ async function handlePOST(req: Request) {
                   grounding,
                 ).catch((err) =>
                   logger.warn('chat: deferred finalize failed', { err: String(err) }),
-                );
-              });
+                ),
+              );
             }
             if (citeCarry) {
               const leftover = stripAllMachineTags(citeCarry);
@@ -826,6 +840,7 @@ async function handlePOST(req: Request) {
           controller.enqueue(encodeFinish());
           controller.close();
           streamDone = true;
+          deferFinalize(null);
         }
       } catch (err) {
         logger.error('chat stream pull failed', { err: String(err) });
@@ -875,8 +890,8 @@ async function handlePOST(req: Request) {
           } else {
             const buf = assistantBuffer;
             const grounding = [...turnGrounding.groundingIds];
-            after(() => {
-              void finalizeAssistantTurn(
+            deferFinalize(() =>
+              finalizeAssistantTurn(
                 userId,
                 agent,
                 lastMessage,
@@ -892,14 +907,18 @@ async function handlePOST(req: Request) {
                 logger.warn('chat: deferred finalize (error path) failed', {
                   err: String(err),
                 }),
-              );
-            });
+              ),
+            );
           }
         }
         controller.enqueue(encodeFinish());
         controller.close();
         streamDone = true;
+        deferFinalize(null);
       }
+    },
+    cancel() {
+      deferFinalize(null);
     },
   });
 
