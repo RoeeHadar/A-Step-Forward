@@ -6,7 +6,7 @@ import { useUser } from '@clerk/nextjs';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { useI18n } from '@/providers/i18n-provider';
-import { localizeApiError } from '@/i18n/api-errors';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 import {
   normalizeUsername,
   suggestUsernameFromRealName,
@@ -15,22 +15,6 @@ import {
 } from '@/lib/social-identity';
 
 type RoleChoice = 'learner' | 'educator';
-
-function heError(en: string): string {
-  if (en.includes('Real name must use English')) {
-    return 'השם המלא חייב להיות באנגלית בלבד (ניתן רווח, מקף וגרש).';
-  }
-  if (en.includes('Real name is required')) {
-    return 'יש להזין שם מלא באנגלית.';
-  }
-  if (en.includes('already taken')) {
-    return 'שם המשתמש תפוס — בחרו שם אחר.';
-  }
-  if (en.includes('at least 3') || en.includes('3–24') || en.includes('3-24')) {
-    return 'שם משתמש: 3–24 תווים באנגלית, מספרים וקו תחתון בלבד (בלי רווחים — רווח הופך ל־_).';
-  }
-  return en;
-}
 
 export function IdentitySetupForm({
   initialRole,
@@ -75,14 +59,14 @@ export function IdentitySetupForm({
 
     const realErr = validateRealName(realName);
     if (realErr) {
-      setError(isHe ? heError(realErr) : realErr);
+      setError(localizeApiError(locale, realErr) ?? apiErrorCopy(locale, 'saveFailed'));
       setSaving(false);
       return;
     }
     const normalized = normalizeUsername(username);
     const userErr = validateUsername(normalized);
     if (userErr) {
-      setError(isHe ? heError(userErr) : userErr);
+      setError(localizeApiError(locale, userErr) ?? apiErrorCopy(locale, 'saveFailed'));
       setSaving(false);
       return;
     }
@@ -101,8 +85,7 @@ export function IdentitySetupForm({
       });
       const data = (await res.json()) as { error?: string; redirect?: string };
       if (!res.ok) {
-        const msg = data.error ?? (isHe ? 'שמירה נכשלה' : 'Save failed');
-        setError(localizeApiError(locale, data.error) ?? (isHe ? heError(msg) : msg));
+        setError(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'saveFailed'));
         setSaving(false);
         return;
       }
@@ -236,7 +219,7 @@ export function IdentitySetupForm({
             ? 'שומר…'
             : 'Saving…'
           : isHe
-            ? 'המשך'
+            ? 'המשיכו'
             : 'Continue'}
       </Button>
     </form>

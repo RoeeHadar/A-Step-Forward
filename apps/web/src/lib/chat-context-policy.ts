@@ -5,6 +5,7 @@
  */
 import type { LLMFailureKind } from '@/lib/llm-provider';
 import { currentPlanWeek } from '@/lib/current-plan-week';
+import { getMessages } from '@/i18n/messages';
 
 export {
   wantsLearningPlanSnapshot,
@@ -59,7 +60,7 @@ export function resolveChatMaxTokens(opts: {
 
 export function truncationContinueNotice(locale: 'he' | 'en'): string {
   return locale === 'he'
-    ? '\n\n—\nהתשובה נחתכה באמצע בגלל אורך. כתוב «המשך» ואמשיך בדיוק מהמקום שעצרתי (בלי לחזור על השלבים הקודמים).'
+    ? '\n\n—\nהתשובה נחתכה באמצע בגלל אורך. כתבו «המשך» ואמשיך בדיוק מהמקום שעצרתי (בלי לחזור על השלבים הקודמים).'
     : '\n\n—\nThe answer was cut off due to length. Reply “continue” and I will resume exactly where I stopped (without repeating earlier steps).';
 }
 
@@ -86,7 +87,7 @@ export function compactStoredTurnContent(
 ): string {
   if (role === 'assistant' && isLearnerVisibleErrorContent(content)) {
     return locale === 'he'
-      ? '[שירות המודל לא זמין זמנית — נסה שוב בעוד רגע]'
+      ? '[שירות המודל לא זמין זמנית — נסו שוב בעוד רגע]'
       : '[Model service temporarily unavailable — try again shortly]';
   }
   return truncateChatText(content, CHAT_CONTEXT.maxStoredTurnChars);
@@ -248,9 +249,10 @@ export function formatPlanWeeksCompact(
 
 export function learnerErrorKindLabel(kind: LLMFailureKind, locale: 'he' | 'en'): string {
   const he: Record<LLMFailureKind, string> = {
-    not_configured: 'שירות הבינה המלאכותית לא מוגדר',
+    // AS-159: learner copy, not the server state (AS-158): same sentence as apiErrors.aiUnavailable
+    not_configured: getMessages('he').apiErrors.aiUnavailable,
     auth_failure: 'בעיית אימות מול ספק המודל',
-    rate_limited: 'יותר מדי בקשות זמניות — נסה שוב בעוד דקה',
+    rate_limited: 'יותר מדי בקשות זמניות — נסו שוב בעוד דקה',
     timeout: 'הבקשה ארכה יותר מדי',
     context_too_large: 'הבקשה גדולה מדי לספק המודל',
     provider_error: 'שגיאה זמנית מספק המודל',
@@ -260,7 +262,7 @@ export function learnerErrorKindLabel(kind: LLMFailureKind, locale: 'he' | 'en')
     unknown: 'משהו השתבש',
   };
   const en: Record<LLMFailureKind, string> = {
-    not_configured: 'AI service is not configured',
+    not_configured: getMessages('en').apiErrors.aiUnavailable,
     auth_failure: 'Model provider authentication error',
     rate_limited: 'Too many requests — wait a minute and retry',
     timeout: 'The request took too long',

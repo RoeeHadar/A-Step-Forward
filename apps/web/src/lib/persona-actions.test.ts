@@ -83,10 +83,11 @@ describe('AS-157 persona rebuild error display', () => {
     ],
     ['503 llm_misconfigured', 'he', j(503, { error: 'llm_misconfigured' }), he.rebuildUnavailable],
     [
+      // AS-159 (AS-158 Reviewer Info 3): the rebuild keeps its own sentence for the generic 503
       '503 service_unavailable (AS-158)',
       'he',
       j(503, { error: 'service_unavailable' }),
-      he.serviceUnavailable,
+      he.rebuildUnavailable,
     ],
     ['504 platform timeout page', 'he', { status: 504, body: VERCEL_504 } as Reply, FB],
     ['500 HTML error page', 'en', { status: 500, body: HTML_500 } as Reply, FB],

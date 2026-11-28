@@ -4,7 +4,12 @@
  * stack, network error) gives the screen's own localized fallback. The raw body is never shown.
  */
 import type { Locale } from '@/i18n/config';
-import { apiErrorFromResponse, localizeApiError, LocalizedApiError } from '@/i18n/api-errors';
+import {
+  apiErrorCopy,
+  apiErrorFromResponse,
+  localizeApiError,
+  LocalizedApiError,
+} from '@/i18n/api-errors';
 
 export interface RebuildResult {
   ran: boolean;
@@ -49,7 +54,17 @@ export async function rebuildPersona(
       ...JSON_POST,
       body: JSON.stringify({ force: false }),
     });
-    if (!res.ok) throw await apiErrorFromResponse(locale, res, fallback);
+    if (!res.ok) {
+      // AS-159: the generic 503 (service_unavailable, AS-158) keeps the rebuild-specific sentence.
+      const body: unknown = await res.json().catch(() => null);
+      const error =
+        body && typeof body === 'object' ? (body as { error?: unknown }).error : undefined;
+      throw new LocalizedApiError(
+        error === 'service_unavailable'
+          ? apiErrorCopy(locale, 'rebuildUnavailable')
+          : (localizeApiError(locale, error) ?? fallback),
+      );
+    }
     const result = (await res.json()) as RebuildResult;
     // Pull the fresh persona back so the textarea reflects the LLM-merged body.
     const next = await fetch('/api/agent-memory/persona');

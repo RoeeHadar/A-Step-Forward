@@ -32,6 +32,7 @@ import { Textarea } from '@asf/ui/textarea';
 import { Progress } from '@asf/ui/progress';
 import { cn } from '@asf/ui';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
+import { localizeApiError } from '@/i18n/api-errors';
 
 export interface TopicOption {
   id: string;
@@ -93,19 +94,19 @@ const STR = {
   he: {
     title: 'תרגול מבחן',
     subtitle:
-      'שאלות פתוחות בסגנון בגרות ומבחני אוניברסיטה — הראה/י את כל שלבי הפתרון. ה-AI יבחר שאלות על הנושאים שאתה/את הכי צריך/ה לחזק.',
+      'שאלות פתוחות בסגנון בגרות ומבחני אוניברסיטה — הראו את כל שלבי הפתרון. ה-AI יבחר שאלות על הנושאים שהכי צריך לחזק אצלכם.',
     timeLabel: 'זמן תרגול (דקות)',
     timeHint: 'כל שאלת בגרות לוקחת כ-22 דקות. שאלת אוניברסיטה כ-35 דקות.',
     quickTime: 'בחירה מהירה',
     topicsLabel: 'נושאים (אופציונלי)',
     topicsHint:
-      'בחר נושאים מסוימים, או השאר ריק כדי שה-AI יבחר את הנושאים החלשים שלך.',
+      'בחרו נושאים מסוימים, או השאירו ריק כדי שה-AI יבחר את הנושאים החלשים שלכם.',
     topicsSelected: 'נבחרו {n}',
-    topicsSearchPh: 'חפש נושא…',
+    topicsSearchPh: 'חיפוש נושא…',
     topicsClear: 'נקה',
-    generate: 'התחל תרגול',
+    generate: 'התחלת תרגול',
     generating: 'מכין שאלות…',
-    genError: 'לא הצלחנו ליצור שאלות. נסה זמן או נושאים אחרים.',
+    genError: 'לא הצלחנו ליצור שאלות. נסו זמן או נושאים אחרים.',
     questionOf: 'שאלה {i} מתוך {n}',
     timeLeft: 'נשאר',
     timesUp: 'נגמר הזמן — עוד אפשר להגיש',
@@ -113,15 +114,15 @@ const STR = {
     submitting: 'מגיש…',
     truen: 'נכון',
     falsen: 'לא נכון',
-    writeAnswer: 'כתוב/י את הפתרון כאן — הראה/י את כל השלבים…',
-    showWorkHint: 'הראה/י את כל שלבי הפתרון כדי לקבל ניקוד מלא',
+    writeAnswer: 'כתבו את הפתרון כאן — הראו את כל השלבים…',
+    showWorkHint: 'הראו את כל שלבי הפתרון כדי לקבל ניקוד מלא',
     rubricLabel: 'קריטריוני הניקוד',
     selfAssess: 'כמה ניקוד מגיע לך?',
     selfCorrect: 'ניקוד מלא',
     selfPartial: 'חלקי',
     selfWrong: 'עוד צריך לתרגל',
-    revealSolution: 'הצג פתרון מלא',
-    hideSolution: 'הסתר פתרון',
+    revealSolution: 'הצגת הפתרון המלא',
+    hideSolution: 'הסתרת הפתרון',
     sampleSolution: 'פתרון לדוגמה',
     markingScheme: 'סכמת ניקוד',
     resultsTitle: 'תוצאות',
@@ -134,16 +135,16 @@ const STR = {
     backToDashboard: 'חזרה ללוח הבקרה',
     pickedFromTopics: 'מבוסס על הנושאים שבחרת',
     pickedFromPlanWeek: 'מבוסס על נושאי השבוע בתכנית הלימוד שלך',
-    pickedFromWeak: 'מבוסס על הנושאים שאתה/את הכי חלש/ה בהם',
+    pickedFromWeak: 'מבוסס על הנושאים שבהם אתם הכי חלשים',
     pickedFromBootstrap: 'היכרות ראשונית — מבוסס על המקצועות שלך',
     minute: 'דקה',
     minutes: 'דקות',
     part: 'חלק',
     points: 'נקודות',
-    partHint: 'הראה/י את כל שלבי הפתרון לחלק זה',
+    partHint: 'הראו את כל שלבי הפתרון לחלק הזה',
     selfAssessTitle: 'הערכה עצמית לפני ציון',
-    selfAssessHint: 'דרג/י כל שאלה פתוחה — כך נחשב את הניקוד.',
-    selfAssessConfirm: 'הצג תוצאות',
+    selfAssessHint: 'דרגו כל שאלה פתוחה — כך נחשב את הניקוד.',
+    selfAssessConfirm: 'הצגת התוצאות',
   },
   en: {
     title: 'Exam Practice',
@@ -395,9 +396,10 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
       });
       if (!resp.ok) {
         const body = (await resp.json().catch(() => null)) as {
-          message?: string;
+          error?: string;
         } | null;
-        setGenError(body?.message ?? t.genError);
+        // AS-159: the 503 `message` is English server text; show the mapped code or our own copy.
+        setGenError(localizeApiError(lang, body?.error) ?? t.genError);
         setPhase('builder');
         return;
       }
@@ -1333,7 +1335,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
               return bucket && bucket.total > 0 && bucket.correct / bucket.total < 0.7;
             })?.id ?? envelope.concepts[0]?.id
           }
-          fabLabel={{ he: 'שאל את הסוכן על התוצאות', en: 'Ask an agent about results' }}
+          fabLabel={{ he: 'שאלו את הסוכן על התוצאות', en: 'Ask an agent about results' }}
         />
       </div>
     );

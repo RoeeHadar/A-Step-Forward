@@ -1,3 +1,4 @@
+import { getMessages } from '@/i18n/messages';
 import type { LLMFailureInfo, LLMFailureKind } from '@/lib/llm-provider';
 
 export type LearnerLocale = 'he' | 'en';
@@ -19,7 +20,8 @@ const AGENT_HEADS: Record<LearnerLocale, Record<string, string>> = {
 
 const REASON: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
   he: {
-    not_configured: 'שירות הבינה המלאכותית לא זמין כרגע.',
+    // AS-159 r2: the live /api/chat path (buildChatFailureMessage) uses the same learner copy as apiErrors.
+    not_configured: getMessages('he').apiErrors.aiUnavailable,
     auth_failure: 'יש בעיית הגדרה בשרת — הצוות בודק.',
     rate_limited: 'יותר מדי בקשות זמניות לשירות המודל.',
     timeout: 'התשובה לקחה יותר מדי זמן.',
@@ -32,7 +34,7 @@ const REASON: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
     unknown: 'לא הצלחנו לקבל תשובה כרגע.',
   },
   en: {
-    not_configured: 'The AI service is unavailable right now.',
+    not_configured: getMessages('en').apiErrors.aiUnavailable,
     auth_failure: 'There is a server configuration issue — our team is checking.',
     rate_limited: 'Too many temporary requests to the model service.',
     timeout: 'The response took too long.',
@@ -48,16 +50,16 @@ const REASON: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
 
 const ACTION: Record<LearnerLocale, Record<LLMFailureKind, string>> = {
   he: {
-    not_configured: 'נסה שוב בעוד דקה, או עיין ב-**/learn**.',
-    auth_failure: 'נסה שוב מאוחר יותר.',
-    rate_limited: 'המתן דקה ושלח שוב.',
-    timeout: 'רענן ושלח שוב — שאלה קצרה עוזרת.',
-    context_too_large: 'שלח שוב — שאלה קצרה או שיחה חדשה.',
-    provider_error: 'נסה שוב בעוד רגע, או עיין ב-**/learn**.',
-    empty_response: 'שלח את השאלה שוב.',
-    network_error: 'בדוק חיבור לאינטרנט ורענן.',
-    stream_interrupted: 'שלח את השאלה שוב.',
-    unknown: 'נסה שוב בעוד רגע.',
+    not_configured: 'נסו שוב בעוד דקה, או עיינו ב-**/learn**.',
+    auth_failure: 'נסו שוב מאוחר יותר.',
+    rate_limited: 'המתינו דקה ושלחו שוב.',
+    timeout: 'רעננו ושלחו שוב — שאלה קצרה עוזרת.',
+    context_too_large: 'שלחו שוב — שאלה קצרה או שיחה חדשה.',
+    provider_error: 'נסו שוב בעוד רגע, או עיינו ב-**/learn**.',
+    empty_response: 'שלחו את השאלה שוב.',
+    network_error: 'בדקו את החיבור לאינטרנט ורעננו.',
+    stream_interrupted: 'שלחו את השאלה שוב.',
+    unknown: 'נסו שוב בעוד רגע.',
   },
   en: {
     not_configured: 'Try again in a minute, or browse **/learn**.',
@@ -106,14 +108,14 @@ export function buildChatFailureMessage(params: {
   if (preview) {
     lines.push(
       '',
-      locale === 'he' ? `שאלת: *"${preview}"*` : `You asked: *"${preview}"*`,
+      locale === 'he' ? `שאלתם: *"${preview}"*` : `You asked: *"${preview}"*`,
     );
   }
 
   lines.push(
     '',
     locale === 'he'
-      ? 'אם השאלה לא נשלחה, נסה שוב. אפשר גם לעיין ב-**/learn**.'
+      ? 'אם השאלה לא נשלחה, נסו שוב. אפשר גם לעיין ב-**/learn**.'
       : 'If your message did not go through, try again. You can also browse **/learn**.',
   );
   return lines.join('\n');

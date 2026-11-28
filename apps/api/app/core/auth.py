@@ -65,7 +65,9 @@ async def _fetch_jwks() -> dict[str, Any]:
             try:
                 _jwks_cache = resp.json()
             except ValueError as exc:
-                raise AuthError("invalid Clerk JWKS response") from exc
+                # AS-159: the client gets the generic auth error; the detail stays in the server log.
+                logger.warning("Clerk JWKS response was not valid JSON")
+                raise AuthError(AUTH_UNAVAILABLE) from exc
             _jwks_fetched_at = now
             return _jwks_cache
     except httpx.HTTPError as exc:

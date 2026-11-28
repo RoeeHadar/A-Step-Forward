@@ -155,6 +155,15 @@ describe('AS-158 withRouteErrorGuard', () => {
       throw new Error('SELECT * FROM secrets WHERE key = $1');
     });
     await expectGeneric(await guarded(), 500, 'Internal error', /SELECT \* FROM secrets/);
+    // AS-159 (AS-158 Reviewer): every guarded failure gets its own request_id (kills a constant id)
+    const ids = await Promise.all(
+      [guarded(), guarded()].map(
+        async (r) => ((await (await r).json()) as { request_id: string }).request_id,
+      ),
+    );
+    expect(ids[0]).toMatch(UUID);
+    expect(ids[1]).toMatch(UUID);
+    expect(ids[0]).not.toBe(ids[1]);
     const { redirect } = await import('next/navigation');
     const redirecting = withRouteErrorGuard('[test] GET failed', async () => redirect('/x'));
     await expect(redirecting()).rejects.toMatchObject({

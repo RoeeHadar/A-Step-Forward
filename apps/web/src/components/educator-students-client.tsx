@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 interface StudentRow {
   clerk_user_id: string;
@@ -56,7 +57,7 @@ export function EducatorStudentsClient({
     const res = await fetch(`/api/social/teacher-invite?q=${encodeURIComponent(q)}`);
     const data = (await res.json()) as { results?: SearchHit[]; error?: string };
     if (!res.ok) {
-      setMsg(data.error ?? 'Search failed');
+      setMsg(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'studentSearchFailed'));
       return;
     }
     setHits(data.results ?? []);
@@ -71,7 +72,7 @@ export function EducatorStudentsClient({
     });
     const data = (await res.json()) as { error?: string };
     if (!res.ok) {
-      setMsg(data.error ?? 'Invite failed');
+      setMsg(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'studentInviteFailed'));
       return;
     }
     setMsg(isHe ? 'הבקשה נשלחה לתלמיד' : 'Invite sent to student');
@@ -193,7 +194,7 @@ export function EducatorStudentsClient({
                   )}
                 </div>
                 <Button type="button" size="sm" onClick={() => void invite(h.clerk_user_id)}>
-                  {isHe ? 'שלח בקשה' : 'Invite'}
+                  {isHe ? 'שליחת בקשה' : 'Invite'}
                 </Button>
               </li>
             ))}
@@ -248,7 +249,7 @@ export function EducatorStudentsClient({
           className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
         />
         <Button type="button" onClick={() => void saveAbout()} disabled={savingAbout}>
-          {savingAbout ? (isHe ? 'שומר…' : 'Saving…') : isHe ? 'שמור' : 'Save'}
+          {savingAbout ? (isHe ? 'שומר…' : 'Saving…') : isHe ? 'שמירה' : 'Save'}
         </Button>
         <p>
           <Link href="/educator/profile" className="text-sm text-primary hover:underline">

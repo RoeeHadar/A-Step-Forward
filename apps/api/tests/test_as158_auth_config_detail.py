@@ -48,3 +48,17 @@ def test_unreachable_jwks_body_is_generic(monkeypatch: pytest.MonkeyPatch, caplo
     caplog.set_level(logging.WARNING, logger="app.core.auth")
     _assert_generic(_fetch(monkeypatch, "https://placeholder.invalid/.well-known/jwks.json"))
     assert any("CLERK_JWKS_URL" in r.getMessage() for r in caplog.records)
+
+
+def test_invalid_jwks_json_body_is_generic(monkeypatch: pytest.MonkeyPatch, caplog) -> None:
+    """AS-159: a JWKS response that is not JSON gives the generic auth error, detail in the log."""
+
+    async def not_json(*_a, **_k):
+        return httpx.Response(200, text="<html>not json</html>", request=httpx.Request("GET", _a[-1]))
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", not_json)
+    caplog.set_level(logging.WARNING, logger="app.core.auth")
+    err = _fetch(monkeypatch, "https://placeholder.invalid/.well-known/jwks.json")
+    _assert_generic(err)
+    assert "JWKS" not in err.to_dict()["message"]
+    assert any("not valid JSON" in r.getMessage() for r in caplog.records)

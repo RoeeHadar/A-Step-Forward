@@ -40,6 +40,31 @@ export const API_ERROR_KEYS: Readonly<Record<string, ApiErrorKey>> = {
   no_llm: 'rebuildUnavailable',
   // AS-158: generic 503 for missing server configuration (lib/api-error.ts serviceUnavailableResponse)
   service_unavailable: 'serviceUnavailable',
+  // AS-159: practice, friends/invites, identity and quiz-builder errors that reached the screen as text.
+  'Too many searches. Try again shortly.': 'tooManySearches',
+  'User not found': 'userNotFound',
+  'Friends are for students only': 'friendsStudentsOnly',
+  'No teacher linked': 'noTeacherLinked',
+  'Username already taken': 'usernameTaken',
+  'Username must be at least 3 characters (English letters, numbers, underscore). Spaces become underscores.':
+    'usernameFormat',
+  'Username must be 3–24 characters: English letters, numbers, and underscore only (no spaces).':
+    'usernameFormat',
+  'Real name is required (English letters).': 'realNameRequired',
+  'Real name is too long.': 'realNameTooLong',
+  'Real name must use English letters only (spaces, hyphen, and apostrophe allowed).':
+    'realNameEnglishOnly',
+  session_conflict: 'practiceSessionConflict',
+  session_not_found: 'practiceSessionNotFound',
+  session_create_failed: 'practiceStartFailed',
+  thin_topic: 'practiceThinTopic',
+  topics_required: 'practiceTopicsRequired',
+  'Select at least one practice topic before starting.': 'practiceTopicsRequired',
+  'No more unused exam-style items for these topics right now.': 'practiceNoMoreItems',
+  'Submit or give up before loading the next item.': 'practiceSubmitFirst',
+  quiz_generation_failed: 'quizGenerationFailed',
+  quiz_persist_failed: 'quizSaveFailed',
+  'Could not save the quiz. Please retry.': 'quizSaveFailed',
 };
 
 export function localizeApiError(locale: Locale, error: unknown): string | undefined {

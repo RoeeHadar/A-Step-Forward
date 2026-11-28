@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { useI18n } from '@/providers/i18n-provider';
+import { LocalizedApiError } from '@/i18n/api-errors';
 
 const STR = {
   en: {
@@ -29,7 +30,7 @@ const STR = {
     verifyFailed: 'לא הצלחנו לבדוק את סטטוס התוכנית. נסו שוב.',
     dbError: 'שירות התוכנית אינו זמין כרגע. נסו שוב בעוד רגע.',
     failed: 'יצירת התוכנית נכשלה',
-    retry: 'נסה שוב',
+    retry: 'נסו שוב',
     redirecting: 'התוכנית מוכנה — פותחים את לוח הבקרה…',
     needsOnboarding: 'הפרופיל שלך עדיין לא הושלם. חוזרים לשאלון…',
     goOnboarding: 'לחזרה לשאלון →',
@@ -45,7 +46,8 @@ async function checkPlanExists(): Promise<PlanExistsCheck> {
   return data.has_plan ? 'yes' : 'no';
 }
 
-type BootstrapResult = { ok: boolean; status?: number; error?: string };
+/** `copy` is always one of the page's own labels, never server text. */
+type BootstrapResult = { ok: boolean; status?: number; copy?: string };
 
 async function bootstrapPlan(
   replan: boolean,
@@ -60,14 +62,9 @@ async function bootstrapPlan(
       cache: 'no-store',
     });
     if (res.ok) return { ok: true };
-    const text = await res.text();
-    let code = text.trim() || `Request failed (${res.status})`;
-    try {
-      const body = JSON.parse(text) as { error?: string };
-      code = body.error ?? code;
-    } catch {
-      /* plain */
-    }
+    // AS-159: read only a JSON `error` code; the raw body (HTML error page, text) is never shown.
+    const body: unknown = await res.json().catch(() => null);
+    const code = body && typeof body === 'object' ? (body as { error?: unknown }).error : undefined;
     const mapped =
       code === 'db_not_configured'
         ? labels.dbError
@@ -76,19 +73,20 @@ async function bootstrapPlan(
           : code === 'bootstrap_failed'
             ? labels.failed
             : labels.failed;
-    return { ok: false, status: res.status, error: mapped };
+    return { ok: false, status: res.status, copy: mapped };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       const check = replan ? 'no' : await checkPlanExists();
       if (check === 'yes') return { ok: true };
       if (check === 'unknown') {
-        return { ok: false, error: labels.verifyFailed };
+        return { ok: false, copy: labels.verifyFailed };
       }
-      return { ok: false, error: labels.timeout };
+      return { ok: false, copy: labels.timeout };
     }
     return {
       ok: false,
-      error: err instanceof Error ? err.message : labels.failed,
+      // a network/browser error message is not learner copy
+      copy: labels.failed,
     };
   } finally {
     clearTimeout(timeout);
@@ -155,15 +153,15 @@ export default function PlanSetupPage() {
           return;
         }
         if (retryCheck === 'unknown') {
-          throw new Error(t.verifyFailed);
+          throw new LocalizedApiError(t.verifyFailed);
         }
-        throw new Error(result.error ?? t.error);
+        throw new LocalizedApiError(result.copy ?? t.error);
       }
       setPhase('redirecting');
       router.replace('/app');
     } catch (err) {
       setPhase('error');
-      setError(err instanceof Error ? err.message : t.error);
+      setError(err instanceof LocalizedApiError ? err.message : t.error);
     } finally {
       window.clearInterval(tick);
     }
