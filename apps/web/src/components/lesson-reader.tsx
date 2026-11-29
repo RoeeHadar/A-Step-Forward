@@ -168,7 +168,7 @@ const SECTION_META: Record<
   },
   checkpoint: {
     label_en: 'Stop & Practice',
-    label_he: 'עצור ותרגל',
+    label_he: 'עצרו ותרגלו',
     icon: PenLine,
     tint: 'border-amber-500/50 bg-amber-500/5',
   },
@@ -249,7 +249,7 @@ function CheckpointCard({
       <div className="flex items-center gap-3 px-5 py-3 bg-amber-500/10">
         <PenLine className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <span className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-          {lang === 'he' ? '✋ עצור ותרגל' : '✋ Stop & Practice'}
+          {lang === 'he' ? '✋ עצרו ותרגלו' : '✋ Stop & Practice'}
         </span>
       </div>
       <div className="px-5 py-4" dir={dir}>
@@ -262,8 +262,8 @@ function CheckpointCard({
               className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-3 py-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors"
             >
               {showSolution
-                ? lang === 'he' ? '▲ הסתר פתרון' : '▲ Hide solution'
-                : lang === 'he' ? '▼ הצג פתרון' : '▼ Show solution'}
+                ? lang === 'he' ? '▲ הסתירו פתרון' : '▲ Hide solution'
+                : lang === 'he' ? '▼ הציגו פתרון' : '▼ Show solution'}
             </button>
             {showSolution ? (
               <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
@@ -312,8 +312,8 @@ function ExerciseItem({
             className="mt-2 text-[11px] text-primary underline-offset-2 hover:underline"
           >
             {showSolution
-              ? lang === 'he' ? 'הסתר פתרון' : 'Hide solution'
-              : lang === 'he' ? 'הצג פתרון' : 'Show solution'}
+              ? lang === 'he' ? 'הסתירו פתרון' : 'Hide solution'
+              : lang === 'he' ? 'הציגו פתרון' : 'Show solution'}
           </button>
           {showSolution ? (
             <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
@@ -559,7 +559,7 @@ export function LessonReader({
           <Target className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-              {lang === 'he' ? 'מה נדרש ממך ברמה זו' : 'What you need to master at your level'}
+              {lang === 'he' ? 'מה נדרש מכם ברמה זו' : 'What you need to master at your level'}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-foreground/80">
               {lang === 'he' ? levelFocus.he : levelFocus.en}

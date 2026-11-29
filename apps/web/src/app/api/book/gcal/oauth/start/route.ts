@@ -8,11 +8,12 @@ import {
   buildGoogleCalendarAuthUrl,
   googleCalendarOAuthConfigured,
 } from '@/lib/google-calendar';
+import { withRouteErrorGuard, serviceUnavailableResponse } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGET() {
   const auth = await getAuthContext();
   if (!auth) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   try {
@@ -21,9 +22,9 @@ export async function GET() {
     return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   }
   if (!googleCalendarOAuthConfigured()) {
-    return NextResponse.json(
-      { error: 'oauth_not_configured', message: 'Set GOOGLE_CALENDAR_CLIENT_ID/SECRET' },
-      { status: 503 },
+    return serviceUnavailableResponse(
+      '[api/book/gcal/oauth/start] GET',
+      'Google Calendar OAuth client id/secret not configured',
     );
   }
 
@@ -38,3 +39,4 @@ export async function GET() {
   });
   return res;
 }
+export const GET = withRouteErrorGuard('[api/book/gcal/oauth/start] GET failed', handleGET);

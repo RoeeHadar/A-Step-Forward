@@ -3,15 +3,16 @@ import { dbConfigured } from '@/lib/neon-db';
 import type { PlanUpdatePayload } from '@/lib/plan-catalog';
 import { sanitizePlanUpdatePayload } from '@/lib/plan-catalog';
 import { executePlanUpdate } from '@/lib/plan-apply';
+import { withRouteErrorGuard, serviceUnavailableResponse } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'Database not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/plans/modify] POST', 'DATABASE_URL not configured');
   }
 
   let body: PlanUpdatePayload;
@@ -40,10 +41,11 @@ export async function POST(req: Request) {
 
   if (!result.applied) {
     return Response.json(
-      { error: result.error ?? 'Failed to update plan' },
+      { error: result.error ?? 'Failed to update plan', request_id: result.requestId ?? null },
       { status: 500 },
     );
   }
 
   return Response.json({ ok: true, planId: result.planId, weekSummaries: result.weekSummaries });
 }
+export const POST = withRouteErrorGuard('[api/plans/modify] POST failed', handlePOST);

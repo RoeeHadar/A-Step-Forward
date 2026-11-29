@@ -35,7 +35,7 @@ export function translateDiagnosticBulletEnToHe(line: string): string | null {
   const qCount = countMatch?.[1] ?? '?';
 
   const towardMatch = raw.match(/toward\s+\*?\*?(.+?)\*?\*?\./i);
-  const toward = towardMatch?.[1]?.trim() ?? 'יעד הלמידה שלך';
+  const toward = towardMatch?.[1]?.trim() ?? 'יעד הלמידה שלכם';
 
   const gapsMatch = raw.match(/Confirmed gaps\s*[—\-]\s*prioritize:\s*(.+?)\./i);
   const noGaps = /No major gaps surfaced/i.test(raw);
@@ -47,7 +47,7 @@ export function translateDiagnosticBulletEnToHe(line: string): string | null {
 
   const parts: string[] = [
     `כיול אבחון (${qCount} שאלות אימות) לכיוון **${toward}**.`,
-    'כל נושא נבדק ברמת קושי שמתאימה לדירוג העצמי שלך.',
+    'כל נושא נבדק ברמת קושי שמתאימה לדירוג העצמי שלכם.',
   ];
   if (gapsMatch?.[1]) {
     parts.push(`פערים לאימות — להתמקד ב: ${gapsMatch[1].trim()}.`);
@@ -72,9 +72,9 @@ export function translateDiagnosticBulletEnToHe(line: string): string | null {
 
 const HEADER_MAP_HE: Array<[RegExp, string]> = [
   [/^##\s*How they talk\s*$/gim, '## איך הם מדברים'],
-  [/^##\s*How I talk\s*$/gim, '## איך אני מדבר/ת'],
+  [/^##\s*How I talk\s*$/gim, '## סגנון הדיבור שלי'],
   [/^##\s*How they like explanations\s*$/gim, '## איך הם אוהבים הסברים'],
-  [/^##\s*How I like explanations\s*$/gim, '## איך אני אוהב/ת הסברים'],
+  [/^##\s*How I like explanations\s*$/gim, '## סגנון ההסברים שלי'],
   [/^##\s*Triggers(?:\s*\/\s*|\s+and\s+)preferences\s*$/gim, '## טריגרים והעדפות'],
   [/^##\s*Recent durable observations.*$/gim, '## תצפיות יציבות אחרונות'],
   [/^##\s*Recent observations.*$/gim, '## תצפיות אחרונות'],
@@ -84,9 +84,9 @@ const HEADER_MAP_HE: Array<[RegExp, string]> = [
 
 const HEADER_MAP_EN: Array<[RegExp, string]> = [
   [/^##\s*איך הם מדברים\s*$/gim, '## How they talk'],
-  [/^##\s*איך אני מדבר\/ת\s*$/gim, '## How I talk'],
+  [/^##\s*(?:סגנון הדיבור שלי|איך אני מדבר\/ת)\s*$/gim, '## How I talk'],
   [/^##\s*איך הם אוהבים הסברים\s*$/gim, '## How they like explanations'],
-  [/^##\s*איך אני אוהב\/ת הסברים\s*$/gim, '## How I like explanations'],
+  [/^##\s*(?:סגנון ההסברים שלי|איך אני אוהב\/ת הסברים)\s*$/gim, '## How I like explanations'],
   [/^##\s*טריגרים והעדפות\s*$/gim, '## Triggers and preferences'],
   [/^##\s*תצפיות יציבות אחרונות.*$/gim, '## Recent durable observations'],
   [/^##\s*תצפיות אחרונות.*$/gim, '## Recent observations'],

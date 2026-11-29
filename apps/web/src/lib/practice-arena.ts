@@ -349,11 +349,11 @@ export function buildHintLadder(opts: {
     },
     {
       en: `Recall the core definition or rule for ${conceptEn}, then decide which form applies here.`,
-      he: `הזכר את ההגדרה או הכלל המרכזי של ${conceptHe}, ואז בחר איזו צורה מתאימה כאן.`,
+      he: `הזכירו את ההגדרה או הכלל המרכזי של ${conceptHe}, ואז בחרו איזו צורה מתאימה כאן.`,
     },
     {
       en: `Set up the work: write the formula / first step for ${conceptEn}, but do not evaluate the final answer yet.`,
-      he: `כתוב את הנוסחה / הצעד הראשון עבור ${conceptHe} — בלי לחשב את התשובה הסופית עדיין.`,
+      he: `כתבו את הנוסחה / הצעד הראשון עבור ${conceptHe} — בלי לחשב את התשובה הסופית עדיין.`,
     },
   ];
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -14,6 +15,11 @@ from schemas.errors import AuthError
 from schemas.learners import LearnerRole
 
 from .settings import get_settings
+
+logger = logging.getLogger(__name__)
+
+# AS-158: client-facing text for auth failures caused by server configuration (no setting names).
+AUTH_UNAVAILABLE = "authentication unavailable"
 
 _DEPLOYED_ENVS = frozenset({"production", "staging", "preview"})
 _LOCAL_ENVS = frozenset({"local", "test", "development"})
@@ -46,7 +52,9 @@ async def _fetch_jwks() -> dict[str, Any]:
     global _jwks_cache, _jwks_fetched_at
     settings = get_settings()
     if not settings.clerk_jwks_url:
-        raise AuthError("Clerk JWKS URL not configured")
+        # AS-158: the client sees a generic auth error; the config detail stays in the server log.
+        logger.error("Clerk JWKS URL is not configured")
+        raise AuthError(AUTH_UNAVAILABLE)
     now = time.time()
     if _jwks_cache and (now - _jwks_fetched_at) < _JWKS_TTL_SEC:
         return _jwks_cache
@@ -57,11 +65,14 @@ async def _fetch_jwks() -> dict[str, Any]:
             try:
                 _jwks_cache = resp.json()
             except ValueError as exc:
-                raise AuthError("invalid Clerk JWKS response") from exc
+                # AS-159: the client gets the generic auth error; the detail stays in the server log.
+                logger.warning("Clerk JWKS response was not valid JSON")
+                raise AuthError(AUTH_UNAVAILABLE) from exc
             _jwks_fetched_at = now
             return _jwks_cache
     except httpx.HTTPError as exc:
-        raise AuthError("unable to fetch Clerk JWKS; check CLERK_JWKS_URL") from exc
+        logger.warning("unable to fetch Clerk JWKS (check CLERK_JWKS_URL): %s", type(exc).__name__)
+        raise AuthError(AUTH_UNAVAILABLE) from exc
 
 
 async def warmup_clerk_jwks() -> None:
@@ -81,7 +92,7 @@ async def warmup_clerk_jwks() -> None:
         return
     try:
         await _fetch_jwks()
-    except Exception as exc:  # noqa: BLE001 — must never propagate at boot
+    except Exception as exc:  # must never propagate at boot
         logging.getLogger(__name__).warning(
             "Clerk JWKS warmup failed (will retry on first auth): %s", exc
         )

@@ -6,6 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@asf/ui/card';
 import { Button } from '@asf/ui/button';
 import { Badge } from '@asf/ui/badge';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
+import {
+  rebuildPersona,
+  rebuildSkippedText,
+  resetLearningData as requestReset,
+  savePersonaText,
+  type RebuildResult,
+} from '@/lib/persona-actions';
 
 /**
  * Persona editor — pure client. Talks to:
@@ -23,30 +30,30 @@ import { useLanguagePreference } from '@/hooks/use-language-preference';
  */
 const STR = {
   he: {
-    title: 'הפרסונה שלך',
-    blurb: 'זהו מסמך CLAUDE.md אישי שכל הסוכנים קוראים בכל פניה. הוא מתאר איך אתה לומד — לא מה אתה יודע. אפשר לערוך, לשמור, או לבקש מהמערכת לבנות אותו מחדש מההערות שהסוכנים אספו עליך.',
+    title: 'הפרסונה שלכם',
+    blurb: 'זהו מסמך CLAUDE.md אישי שכל הסוכנים קוראים בכל פניה. הוא מתאר איך אתם לומדים — לא מה אתם יודעים. אפשר לערוך, לשמור, או לבקש מהמערכת לבנות אותו מחדש מההערות שהסוכנים אספו עליכם.',
     updated: 'עודכן לאחרונה',
     never_updated: 'טרם נכתב',
-    empty_hint: 'הפרסונה ריקה. הוסף סעיפים כמו "## איך אני מדבר", "## איך אני אוהב הסברים", "## טריגרים והעדפות" כדי להתחיל.',
-    save: 'שמור',
+    empty_hint: 'הפרסונה ריקה. הוסיפו סעיפים כמו "## איך אני מדבר", "## איך אני אוהב הסברים", "## טריגרים והעדפות" כדי להתחיל.',
+    save: 'שמירה',
     saving: 'שומר…',
     saved: 'נשמר',
-    save_error: 'השמירה נכשלה. נסה שוב.',
-    rebuild: 'בנה מחדש מההערות',
+    save_error: 'השמירה נכשלה. נסו שוב.',
+    rebuild: 'בנייה מחדש מההערות',
     rebuilding: 'בונה…',
     rebuild_done: (a: number, c: number) =>
       `נבנה מחדש: ${c} הערות סוכנים נשקלו, ${a} מוזגו לפרסונה ונארכבו.`,
-    rebuild_skipped: (reason: string) => `לא הופעל: ${reason}`,
+    rebuild_skipped: 'הבנייה מחדש לא הופעלה הפעם.',
     rebuild_error: 'הבנייה מחדש נכשלה.',
     chars: 'תווים',
     notes_title: 'הערות פרטיות לפי סוכן',
-    notes_blurb: 'לכל סוכן יש פנקס משלו עליך — סוכנים אחרים לא רואים אותו. בנייה מחדש לוקחת את ההערות החשובות ומקודדת אותן לפרסונה.',
+    notes_blurb: 'לכל סוכן יש פנקס משלו עליכם — סוכנים אחרים לא רואים אותו. בנייה מחדש לוקחת את ההערות החשובות ומקודדת אותן לפרסונה.',
     no_notes: 'אין הערות',
     notes_for: (n: number) => `${n} הערות`,
-    delete_section: 'מחק',
+    delete_section: 'מחיקה',
     reset_title: 'איפוס נתוני למידה',
-    reset_blurb: 'מוחק התקדמות, זיכרון, צ׳אט, תוכניות ופרופיל אונבורדינג — תועבר/י לשאלון פתיחה מחדש.',
-    reset_btn: 'אפס הכל והתחל מחדש',
+    reset_blurb: 'מוחק התקדמות, זיכרון, צ׳אט, תוכניות ופרופיל אונבורדינג — תועברו לשאלון הפתיחה מחדש.',
+    reset_btn: 'איפוס הכל והתחלה מחדש',
     reset_confirm: 'לאפס הכל כולל אונבורדינג ותוכנית? לא ניתן לבטל.',
     reset_done: 'הנתונים אופסו. אפשר להתחיל מחדש.',
     reset_error: 'האיפוס נכשל.',
@@ -65,7 +72,7 @@ const STR = {
     rebuilding: 'Rebuilding…',
     rebuild_done: (a: number, c: number) =>
       `Rebuilt: ${c} agent notes considered, ${a} merged into persona and archived.`,
-    rebuild_skipped: (reason: string) => `Skipped: ${reason}`,
+    rebuild_skipped: 'The rebuild did not run this time.',
     rebuild_error: 'Rebuild failed.',
     chars: 'chars',
     notes_title: 'Per-agent private notes',
@@ -81,13 +88,6 @@ const STR = {
     reset_error: 'Reset failed.',
   },
 } as const;
-
-interface RebuildResult {
-  ran: boolean;
-  reason?: string;
-  notes_considered: number;
-  notes_archived: number;
-}
 
 function formatDate(iso: string | null, isHe: boolean): string {
   if (!iso) return '';
@@ -119,7 +119,7 @@ export function PersonaEditor({
   const [text, setText] = useState(initialText ?? '');
   const [updated, setUpdated] = useState(updatedAt);
   const placeholder = isHe
-    ? '## איך אני מדבר/ת\n- ...\n\n## איך אני אוהב/ת הסברים\n- ...'
+    ? '## סגנון הדיבור שלי\n- ...\n\n## סגנון ההסברים שלי\n- ...'
     : '## How I talk\n- ...\n\n## How I like explanations\n- ...';
   const [status, setStatus] = useState<
     | { kind: 'idle' }
@@ -136,78 +136,45 @@ export function PersonaEditor({
     if (!window.confirm(t.reset_confirm)) return;
     startReset(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/learner/reset-data', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ full: true }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        setText('');
-        setUpdated(null);
-        setStatus({ kind: 'reset_done' });
-        window.location.href = '/onboarding';
-        router.refresh();
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.reset_error,
-        });
+      const r = await requestReset(lang, t.reset_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      setText('');
+      setUpdated(null);
+      setStatus({ kind: 'reset_done' });
+      window.location.href = '/onboarding';
+      router.refresh();
     });
   }
 
   function save() {
     startSave(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/agent-memory/persona', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        setUpdated(new Date().toISOString());
-        setStatus({ kind: 'saved' });
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.save_error,
-        });
+      const r = await savePersonaText(lang, text, t.save_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      setUpdated(new Date().toISOString());
+      setStatus({ kind: 'saved' });
     });
   }
 
   function rebuild() {
     startRebuild(async () => {
       setStatus({ kind: 'idle' });
-      try {
-        const res = await fetch('/api/agent-memory/consolidate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ force: false }),
-        });
-        if (!res.ok) throw new Error(await res.text());
-        const data = (await res.json()) as RebuildResult & {
-          persona_chars_after?: number;
-        };
-        // Pull the fresh persona back so the textarea reflects the LLM-merged body.
-        const next = await fetch('/api/agent-memory/persona');
-        if (next.ok) {
-          const body = (await next.json()) as {
-            text: string | null;
-            updated_at: string | null;
-          };
-          setText(body.text ?? '');
-          setUpdated(body.updated_at);
-        }
-        setStatus({ kind: 'rebuilt', result: data });
-      } catch (err) {
-        setStatus({
-          kind: 'error',
-          msg: err instanceof Error ? err.message : t.rebuild_error,
-        });
+      const r = await rebuildPersona(lang, t.rebuild_error);
+      if (!r.ok) {
+        setStatus({ kind: 'error', msg: r.msg });
+        return;
       }
+      if (r.text !== undefined) {
+        setText(r.text);
+        setUpdated(r.updatedAt ?? null);
+      }
+      setStatus({ kind: 'rebuilt', result: r.result });
     });
   }
 
@@ -262,7 +229,7 @@ export function PersonaEditor({
                     status.result.notes_archived,
                     status.result.notes_considered,
                   )
-                : t.rebuild_skipped(status.result.reason ?? 'unknown')}
+                : rebuildSkippedText(lang, status.result.reason, t.rebuild_skipped)}
             </p>
           )}
           {status.kind === 'reset_done' && (

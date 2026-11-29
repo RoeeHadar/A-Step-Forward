@@ -7,6 +7,8 @@ import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { MarkdownMath } from '@/components/markdown-math';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
 
@@ -175,8 +177,7 @@ export function EducatorStudentWorkspace({
   const [itemEdits, setItemEdits] = useState<Record<string, ItemEdit>>({});
   const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 
-  const activeWeek =
-    planWeeks.find((w) => w.status === 'active') ?? planWeeks[0] ?? null;
+  const activeWeek = currentPlanWeek(planWeeks) ?? null;
 
   const needsReview = useMemo(
     () => attempts.filter((a) => a.grading_status === 'needs_human'),
@@ -203,13 +204,16 @@ export function EducatorStudentWorkspace({
         const res = await fetch(
           `/api/educator/students/${studentId}/attempts/${attemptId}`,
         );
-        const data = (await res.json()) as {
+        const data = (await res.json().catch(() => ({}))) as {
           attempt?: AttemptDetail;
           error?: string;
         };
         if (!res.ok || !data.attempt) {
           setReview(null);
-          setReviewError(data.error ?? 'Failed to load');
+          // AS-157: learner copy only, never the server text.
+          setReviewError(
+            localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'attemptLoadFailed'),
+          );
           return;
         }
         const a = data.attempt;
@@ -235,12 +239,12 @@ export function EducatorStudentWorkspace({
         setItemEdits(edits);
       } catch {
         setReview(null);
-        setReviewError('Failed to load');
+        setReviewError(apiErrorCopy(locale, 'attemptLoadFailed'));
       } finally {
         setReviewLoading(false);
       }
     },
-    [studentId],
+    [studentId, locale],
   );
 
   function selectTab(next: TabId) {
@@ -285,8 +289,14 @@ export function EducatorStudentWorkspace({
         },
       }),
     });
-    const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'התוכנית עודכנה' : 'Plan updated') : data.error ?? 'Failed');
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    setMsg(
+      res.ok
+        ? isHe
+          ? 'התוכנית עודכנה'
+          : 'Plan updated'
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherPlanFailed')),
+    );
   }
 
   async function saveNote() {
@@ -301,8 +311,14 @@ export function EducatorStudentWorkspace({
         kind: concern ? 'concern' : 'note',
       }),
     });
-    const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'נשמר' : 'Saved') : data.error ?? 'Failed');
+    const data = (await res.json().catch(() => ({}))) as { error?: string };
+    setMsg(
+      res.ok
+        ? isHe
+          ? 'נשמר'
+          : 'Saved'
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherNoteFailed')),
+    );
     if (res.ok) setNote('');
   }
 
@@ -352,8 +368,23 @@ export function EducatorStudentWorkspace({
         item_scores,
       }),
     });
-    const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'המבחן עודכן' : 'Test updated') : data.error ?? 'Failed');
+    const data = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      gate?: { queued?: boolean };
+    };
+    // AS-140: a reopen queued behind the learner's current week is not active yet
+    const updated = data.gate?.queued
+      ? isHe
+        ? 'המבחן עודכן. שבוע המבחן ייפתח לתלמיד אחרי השבוע הנוכחי שלו'
+        : "Test updated. The test's week opens for the student after their current week"
+      : isHe
+        ? 'המבחן עודכן'
+        : 'Test updated';
+    setMsg(
+      res.ok
+        ? updated
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'teacherGradeFailed')),
+    );
     if (res.ok) void loadAttemptReview(gradeAttemptId);
   }
 
@@ -410,7 +441,7 @@ export function EducatorStudentWorkspace({
           <p className="font-mono text-sm text-muted-foreground">@{username}</p>
         </div>
         <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
-          {isHe ? 'נתק חיבור' : 'Disconnect'}
+          {isHe ? 'נתקו חיבור' : 'Disconnect'}
         </Button>
       </div>
 
@@ -495,7 +526,7 @@ export function EducatorStudentWorkspace({
               </h2>
               {needsReview.length > 0 ? (
                 <Button type="button" size="sm" variant="outline" onClick={() => selectTab('tests')}>
-                  {isHe ? 'עבור למבחנים' : 'Go to Tests'}
+                  {isHe ? 'עברו למבחנים' : 'Go to Tests'}
                 </Button>
               ) : null}
             </div>
@@ -588,7 +619,7 @@ export function EducatorStudentWorkspace({
               <Input value={priority} onChange={(e) => setPriority(e.target.value)} dir="ltr" />
             </label>
             <Button type="button" onClick={() => void savePlan()} disabled={reason.trim().length < 3}>
-              {isHe ? 'שמור תוכנית' : 'Save plan'}
+              {isHe ? 'שמרו תוכנית' : 'Save plan'}
             </Button>
           </section>
         </div>
@@ -1055,14 +1086,14 @@ export function EducatorStudentWorkspace({
                         checked={reopen}
                         onChange={(e) => setReopen(e.target.checked)}
                       />
-                      {isHe ? 'פתח מחדש' : 'Reopen'}
+                      {isHe ? 'פתחו מחדש' : 'Reopen'}
                     </label>
                     <Button
                       type="button"
                       onClick={() => void gradeTest()}
                       disabled={feedback.trim().length < 2}
                     >
-                      {isHe ? 'שמור בדיקה' : 'Save grading'}
+                      {isHe ? 'שמרו בדיקה' : 'Save grading'}
                     </Button>
                   </div>
                 </div>
@@ -1293,10 +1324,10 @@ export function EducatorStudentWorkspace({
             />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={concern} onChange={(e) => setConcern(e.target.checked)} />
-              {isHe ? 'סמן כחשש (התראה לתלמיד)' : 'Mark as concern (notifies student)'}
+              {isHe ? 'סמנו כחשש (התראה לתלמיד)' : 'Mark as concern (notifies student)'}
             </label>
             <Button type="button" onClick={() => void saveNote()} disabled={note.trim().length < 2}>
-              {isHe ? 'הוסף הערה' : 'Add note'}
+              {isHe ? 'הוסיפו הערה' : 'Add note'}
             </Button>
           </div>
         </section>

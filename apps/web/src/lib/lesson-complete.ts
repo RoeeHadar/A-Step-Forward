@@ -44,13 +44,14 @@ export async function markLessonCompleteThin(
   const rawId = conceptId.trim();
   const s = requireSql();
 
+  // AS-151: only columns both concept_mastery DDLs have (alembic 0010 has no updated_at, so
+  // writing it failed every lesson-complete there with 42703); last_activity is the timestamp.
   await s`
     INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
     VALUES (${learnerId}, ${canonicalId}, ${LESSON_EXPOSURE_LEVEL}, 1, NOW(), NOW())
     ON CONFLICT (learner_id, concept_id) DO UPDATE SET
       score = GREATEST(concept_mastery.score, ${LESSON_EXPOSURE_LEVEL}),
-      last_activity = NOW(),
-      updated_at = NOW()
+      last_activity = NOW()
   `;
 
   if (rawId !== canonicalId) {
@@ -59,8 +60,7 @@ export async function markLessonCompleteThin(
       VALUES (${learnerId}, ${rawId}, ${LESSON_EXPOSURE_LEVEL}, 1, NOW(), NOW())
       ON CONFLICT (learner_id, concept_id) DO UPDATE SET
         score = GREATEST(concept_mastery.score, ${LESSON_EXPOSURE_LEVEL}),
-        last_activity = NOW(),
-        updated_at = NOW()
+        last_activity = NOW()
     `;
   }
 

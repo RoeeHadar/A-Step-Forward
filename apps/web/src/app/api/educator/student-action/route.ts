@@ -9,11 +9,12 @@ import {
 import { appendLearnerPersonaLine } from '@/lib/neon-db';
 import { createNotification } from '@/lib/social-db';
 import { applyPlanFromTeacher } from '@/lib/teacher-plan';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -77,7 +78,12 @@ export async function POST(req: Request) {
       reason,
       plan: body.plan ?? {},
     });
-    if (!result.ok) return Response.json({ error: result.error }, { status: 400 });
+    if (!result.ok) {
+      return Response.json(
+        { error: result.error, ...(result.requestId ? { request_id: result.requestId } : {}) },
+        { status: 400 },
+      );
+    }
     await writeTeacherAudit({
       teacherId: userId,
       studentId,
@@ -88,7 +94,7 @@ export async function POST(req: Request) {
     await createNotification({
       userId: studentId,
       kind: 'teacher_plan_changed',
-      title: 'המורה עדכן את תוכנית הלימודים',
+      title: 'תוכנית הלימודים עודכנה על ידי המורה',
       body: reason.slice(0, 240),
       payload: { teacher_id: userId },
       href: '/app/plan',
@@ -98,3 +104,4 @@ export async function POST(req: Request) {
 
   return Response.json({ error: 'Unknown action' }, { status: 400 });
 }
+export const POST = withRouteErrorGuard('[api/educator/student-action] POST failed', handlePOST);

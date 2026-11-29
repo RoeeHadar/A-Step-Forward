@@ -10,11 +10,12 @@ import {
   markAllNotificationsRead,
   markNotificationRead,
 } from '@/lib/social-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ items: [], unread: 0 });
@@ -25,8 +26,9 @@ export async function GET() {
   ]);
   return Response.json({ items, unread });
 }
+export const GET = withRouteErrorGuard('[api/notifications] GET failed', handleGET);
 
-export async function PATCH(req: Request) {
+async function handlePATCH(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ ok: false }, { status: 503 });
@@ -46,3 +48,4 @@ export async function PATCH(req: Request) {
   const ok = await markNotificationRead(userId, body.id);
   return Response.json({ ok });
 }
+export const PATCH = withRouteErrorGuard('[api/notifications] PATCH failed', handlePATCH);

@@ -21,11 +21,12 @@ import {
   setLearnerPersona,
   dbConfigured,
 } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ text: null, updated_at: null });
@@ -35,8 +36,9 @@ export async function GET() {
     updated_at: persona?.updated_at ?? null,
   });
 }
+export const GET = withRouteErrorGuard('[api/agent-memory/persona] GET failed', handleGET);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'db_unavailable' }, { status: 503 });
@@ -47,8 +49,9 @@ export async function POST(req: Request) {
   await setLearnerPersona(userId, body.text);
   return Response.json({ ok: true });
 }
+export const POST = withRouteErrorGuard('[api/agent-memory/persona] POST failed', handlePOST);
 
-export async function PATCH(req: Request) {
+async function handlePATCH(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'db_unavailable' }, { status: 503 });
@@ -62,3 +65,4 @@ export async function PATCH(req: Request) {
   await appendLearnerPersonaLine(userId, body.section, body.line);
   return Response.json({ ok: true });
 }
+export const PATCH = withRouteErrorGuard('[api/agent-memory/persona] PATCH failed', handlePATCH);

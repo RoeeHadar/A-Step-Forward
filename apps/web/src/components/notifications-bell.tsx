@@ -6,6 +6,7 @@ import { Bell } from 'lucide-react';
 import { cn } from '@asf/ui';
 import { Button } from '@asf/ui/button';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 interface Notif {
   id: string;
@@ -139,9 +140,7 @@ export function NotificationsBell() {
           );
         } else {
           setActionError(
-            isHe
-              ? 'לא הצלחנו לטפל בבקשה. נסו שוב.'
-              : data.error || 'Could not process this invite. Please try again.',
+            localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'inviteFailed'),
           );
         }
         return;
@@ -194,9 +193,7 @@ export function NotificationsBell() {
           );
         } else {
           setActionError(
-            isHe
-              ? 'לא הצלחנו לטפל בבקשה. נסו שוב.'
-              : data.error || 'Could not process this request. Please try again.',
+            localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'requestFailed'),
           );
         }
         return;
@@ -247,7 +244,7 @@ export function NotificationsBell() {
           <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
             <p className="text-sm font-semibold">{isHe ? 'התראות' : 'Notifications'}</p>
             <Button type="button" variant="ghost" size="sm" className="h-7 text-xs" onClick={() => void markAll()}>
-              {isHe ? 'סמן הכל כנקרא' : 'Mark all read'}
+              {isHe ? 'סימון הכל כנקרא' : 'Mark all read'}
             </Button>
           </div>
 
@@ -311,7 +308,7 @@ export function NotificationsBell() {
                               void respondTeacher(n, true);
                             }}
                           >
-                            {isHe ? 'אשר' : 'Accept'}
+                            {isHe ? 'אישור' : 'Accept'}
                           </Button>
                           <Button
                             type="button"
@@ -341,7 +338,7 @@ export function NotificationsBell() {
                               void respondFriend(n, true);
                             }}
                           >
-                            {isHe ? 'אשר' : 'Accept'}
+                            {isHe ? 'אישור' : 'Accept'}
                           </Button>
                           <Button
                             type="button"

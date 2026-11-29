@@ -13,6 +13,7 @@
  *   points      3pt|4pt|5pt
  *   limit       1..50 (default 10)
  */
+import { internalErrorResponse, withRouteErrorGuard } from '@/lib/api-error';
 import { getAuthContext, requireRole } from '@/lib/auth';
 import { retrieveQuestions, type QuestionDifficulty } from '@/lib/question-store';
 
@@ -24,7 +25,7 @@ function parseDifficulty(value: string | null): QuestionDifficulty | undefined {
   return undefined;
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const ctx = await getAuthContext();
   if (!ctx) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   try {
@@ -58,9 +59,10 @@ export async function GET(req: Request) {
     });
     return Response.json({ items, count: items.length });
   } catch (err) {
-    return Response.json(
-      { error: 'question retrieval failed', detail: err instanceof Error ? err.message : String(err) },
-      { status: 503 },
-    );
+    return internalErrorResponse('[api/educator/questions] retrieval failed', err, {
+      error: 'question retrieval failed',
+      status: 503,
+    });
   }
 }
+export const GET = withRouteErrorGuard('[api/educator/questions] GET failed', handleGET);

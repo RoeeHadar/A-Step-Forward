@@ -11,6 +11,7 @@ import {
 } from '@/lib/google-calendar';
 import { saveGoogleRefreshToken } from '@/lib/lesson-booking-settings-db';
 import { logger } from '@/lib/logger';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ function adminBookingsUrl(query: string): URL {
   return new URL(`/admin/bookings?${query}`, base.startsWith('http') ? base : `https://${base}`);
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const auth = await getAuthContext();
   if (!auth) return NextResponse.redirect(adminBookingsUrl('gcal=unauthorized'));
   try {
@@ -67,3 +68,4 @@ export async function GET(req: Request) {
 
   return NextResponse.redirect(adminBookingsUrl('gcal=connected'));
 }
+export const GET = withRouteErrorGuard('[api/book/gcal/oauth/callback] GET failed', handleGET);

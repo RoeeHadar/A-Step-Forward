@@ -6,12 +6,13 @@ import {
   mapDashboardSnapshotToLearnerDashboard,
   NeonQueryFailedError,
 } from '@/lib/neon-db';
+import { withRouteErrorGuard, serviceUnavailableResponse } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Learner dashboard JSON from Neon — same source as server-rendered pages. */
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -19,7 +20,7 @@ export async function GET() {
   if (!ctx) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/dashboard] GET', 'DATABASE_URL not configured');
   }
 
   try {
@@ -32,3 +33,4 @@ export async function GET() {
     throw err;
   }
 }
+export const GET = withRouteErrorGuard('[api/dashboard] GET failed', handleGET);

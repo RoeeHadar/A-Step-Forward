@@ -81,7 +81,7 @@ export function AgentSidePanel({
         ? 'עזרה ממאמן'
         : 'Ask Coach'
       : isHe
-        ? 'שאל את הסוכן'
+        ? 'שאלו את הסוכן'
         : 'Ask an agent');
 
   function selectAgent(next: WebLiveAgent) {
@@ -133,14 +133,14 @@ export function AgentSidePanel({
                 type="button"
                 onClick={() => setOpen(false)}
                 className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
-                aria-label={isHe ? 'סגור' : 'Close'}
+                aria-label={isHe ? 'סגרו' : 'Close'}
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <nav
               className="flex flex-wrap gap-1.5"
-              aria-label={isHe ? 'בחר סוכן' : 'Choose agent'}
+              aria-label={isHe ? 'בחרו סוכן' : 'Choose agent'}
             >
               {WEB_LIVE_AGENTS.map((name) => (
                 <button

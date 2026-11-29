@@ -8,11 +8,12 @@ import { auth } from '@clerk/nextjs/server';
 import { getAuthContext } from '@/lib/auth';
 import { buildCustomQuiz } from '@/lib/quiz-builder';
 import { persistCustomQuiz } from '@/lib/custom-quiz';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   const ctx = await getAuthContext();
@@ -68,3 +69,4 @@ export async function POST(req: Request) {
   }
   return Response.json(publicEnvelope);
 }
+export const POST = withRouteErrorGuard('[api/quiz/custom] POST failed', handlePOST);

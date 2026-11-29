@@ -70,7 +70,7 @@ export function AgentsIntroBanner() {
         <h2 className="font-display mb-1 text-2xl font-semibold text-primary">{title}</h2>
         <p className="mb-5 text-sm text-muted-foreground">
           {isHe
-            ? 'כל סוכן מיועד לצורך שונה — בחר את הנכון לך.'
+            ? 'כל סוכן מיועד לצורך שונה — בחרו את הנכון לכם.'
             : 'Each agent serves a different purpose — pick the right one for your goal.'}
         </p>
 

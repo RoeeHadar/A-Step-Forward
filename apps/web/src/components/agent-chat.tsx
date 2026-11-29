@@ -422,7 +422,7 @@ export function AgentChat({
             role="status"
           >
             <span className="font-medium text-foreground">
-              {isHe ? 'הגיע הזמן לסיים — עשית עבודה טובה!' : "Time's up — great work!"}
+              {isHe ? 'הגיע הזמן לסיים — עשיתם עבודה טובה!' : "Time's up — great work!"}
             </span>
             <div className="flex items-center gap-2">
               <Link
@@ -435,7 +435,7 @@ export function AgentChat({
                 type="button"
                 onClick={() => setTimeUpDismissed(true)}
                 className="rounded-md p-1 text-muted-foreground hover:text-foreground"
-                aria-label={isHe ? 'סגור' : 'Dismiss'}
+                aria-label={isHe ? 'סגירה' : 'Dismiss'}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -529,10 +529,10 @@ export function AgentChat({
               variant="outline"
               onClick={() => reload()}
               className="shrink-0 border-destructive/40 text-destructive hover:bg-destructive/10"
-              aria-label={isHe ? 'נסה שוב' : 'Retry'}
+              aria-label={isHe ? 'נסו שוב' : 'Retry'}
             >
               <RefreshCw className="h-3.5 w-3.5 me-1.5" aria-hidden />
-              {isHe ? 'נסה שוב' : 'Retry'}
+              {isHe ? 'נסו שוב' : 'Retry'}
             </Button>
           </div>
         ) : null}

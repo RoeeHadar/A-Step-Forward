@@ -7,11 +7,12 @@ import {
   disconnectTeacherStudent,
   getAcceptedTeacherForStudent,
 } from '@/lib/social-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -49,3 +50,7 @@ export async function POST(req: Request) {
 
   return Response.json({ error: 'Invalid request' }, { status: 400 });
 }
+export const POST = withRouteErrorGuard(
+  '[api/social/teacher-link/disconnect] POST failed',
+  handlePOST,
+);

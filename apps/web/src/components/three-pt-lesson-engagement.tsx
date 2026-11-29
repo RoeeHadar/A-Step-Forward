@@ -92,11 +92,11 @@ const COMPLETION_MESSAGES: Record<
   Record<Lang, string>
 > = {
   '3pt': {
-    he: 'כל שיעור שמסיים מקרב אותך למטרה. המשיך כך! 🌟',
+    he: 'כל שיעור שתסיימו מקרב אתכם למטרה. המשיכו כך! 🌟',
     en: 'Every lesson you finish puts you closer to your goal. Keep it up! 🌟',
   },
   makhina: {
-    he: 'כל שיעור מקרב אותך לאוניברסיטה. ממשיכים! 🎓',
+    he: 'כל שיעור מקרב אתכם לאוניברסיטה. ממשיכים! 🎓',
     en: 'Every lesson brings you closer to university. Keep going! 🎓',
   },
 };

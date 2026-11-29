@@ -9,6 +9,7 @@ import { Textarea } from '@asf/ui/textarea';
 import { cn } from '@asf/ui';
 import { PageHeader } from '@/components/page-header';
 import { useI18n } from '@/providers/i18n-provider';
+import { localizeApiError } from '@/i18n/api-errors';
 
 type AdminBooking = {
   token: string;
@@ -157,7 +158,7 @@ export function AdminBookingsClient({ gcalQuery }: { gcalQuery: string | null })
       });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setMessage(json.error ?? t.saveFailed);
+        setMessage(localizeApiError(locale, json.error) ?? t.saveFailed);
         return;
       }
       setMessage(t.saved);
@@ -187,7 +188,10 @@ export function AdminBookingsClient({ gcalQuery }: { gcalQuery: string | null })
       };
       if (!res.ok) {
         setMessage(
-          [json.error ?? t.msgActionFailed, json.detail ? `— ${json.detail}` : '']
+          [
+            localizeApiError(locale, json.error) ?? t.msgActionFailed,
+            json.detail ? `— ${json.detail}` : '',
+          ]
             .filter(Boolean)
             .join(' '),
         );

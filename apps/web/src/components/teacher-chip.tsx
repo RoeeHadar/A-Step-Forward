@@ -43,7 +43,7 @@ export function TeacherChip({
         onClick={() => void disconnect()}
         className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20 disabled:opacity-50"
       >
-        {isHe ? 'נתק' : 'Disconnect'}
+        {isHe ? 'נתקו' : 'Disconnect'}
       </button>
     </span>
   );

@@ -80,7 +80,7 @@ export async function submitSeedMockExam(
   const personaLine =
     locale === 'en'
       ? `Submitted seed mock exam "${title}" (${answered}/${questions.length} answered) — awaiting process review.`
-      : `הגיש/ה מבחן מדומה "${title}" (${answered}/${questions.length} נענו) — ממתין לבדיקת תהליך.`;
+      : `הוגש מבחן מדומה "${title}" (${answered}/${questions.length} נענו) — ממתין לבדיקת תהליך.`;
   void appendLearnerPersonaLine(
     learnerId,
     locale === 'en' ? 'Recent observations' : 'תצפיות אחרונות',

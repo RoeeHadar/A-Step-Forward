@@ -515,7 +515,7 @@ export async function sendTeacherInvite(input: {
       userId: input.studentId,
       kind: 'teacher_invite',
       title: 'בקשת חיבור ממורה / Teacher connection request',
-      body: `${teacher.real_name} (@${teacher.username}) רוצה להיות המורה שלך.`,
+      body: `${teacher.real_name} (@${teacher.username}) רוצה להיות המורה שלכם.`,
       payload: { link_id: id, teacher_id: input.teacherId },
       href: '/app/notifications',
     });
@@ -776,7 +776,7 @@ export async function respondTeacherInvite(input: {
     kind: input.accept ? 'teacher_invite_accepted' : 'teacher_invite_declined',
     title: input.accept ? 'התלמיד אישר חיבור' : 'התלמיד דחה חיבור',
     body: student
-      ? `${student.real_name} (@${student.username}) ${input.accept ? 'אישר/ה' : 'דחה/תה'} את הבקשה.`
+      ? `הבקשה ${input.accept ? 'אושרה' : 'נדחתה'} על ידי ${student.real_name} (@${student.username}).`
       : '',
     payload: { link_id: link.id, student_id: input.studentId },
     href: input.accept ? `/educator/students/${input.studentId}` : '/educator',
@@ -857,7 +857,7 @@ export async function sendFriendRequest(input: {
       userId: input.addresseeId,
       kind: 'friend_request',
       title: 'בקשת חברות / Friend request',
-      body: `${a.real_name} (@${a.username}) רוצה להיות חבר/ה.`,
+      body: `בקשת חברות חדשה מ-${a.real_name} (@${a.username}).`,
       payload: { friendship_id: id, requester_id: input.requesterId },
       href: '/app/friends',
     });

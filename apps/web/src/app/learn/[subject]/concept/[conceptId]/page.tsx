@@ -100,7 +100,7 @@ export async function generateMetadata({
     : null;
   const title = [conceptTitle, courseLabel].filter(Boolean).join(' · ');
   const description = isHe
-    ? `שיעור אינטראקטיבי: ${conceptTitle}${courseLabel ? ` – ${courseLabel}` : ''}${questionnaires ? ` (${questionnaires})` : ''}. הסברים, דוגמאות פתורות ותרגול, עם מורה AI שזוכר אותך.`
+    ? `שיעור אינטראקטיבי: ${conceptTitle}${courseLabel ? ` – ${courseLabel}` : ''}${questionnaires ? ` (${questionnaires})` : ''}. הסברים, דוגמאות פתורות ותרגול, עם מורה AI שזוכר אתכם.`
     : `Interactive lesson: ${conceptTitle}${courseLabel ? ` – ${courseLabel}` : ''}${questionnaires ? ` (${questionnaires})` : ''}. Explanations, worked examples and practice, with an AI tutor that remembers you.`;
   const url = absoluteUrl(`/learn/${subject}/concept/${conceptId}`);
   return {

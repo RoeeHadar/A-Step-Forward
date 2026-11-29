@@ -14,6 +14,7 @@ import { assertSlotFreeOnGoogle } from '@/lib/google-calendar';
 import { sendBookingRequestNotifyEmail } from '@/lib/booking-email';
 import { checkSocialRateLimit } from '@/lib/social-rate-limit';
 import { logger } from '@/lib/logger';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ function clientKey(req: Request, userId: string | null): string {
   return `book:${userId ?? fwd ?? 'anon'}`;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   if (!lessonBookingsDbConfigured) {
     return Response.json({ error: 'db_unavailable' }, { status: 503 });
   }
@@ -112,15 +113,16 @@ export async function POST(req: Request) {
       booking: toPublicBookingView(row),
       statusUrl: `/book/r/${row.public_token}`,
       notified: notify.ok,
-      notifyError: notify.ok ? null : notify.detail || notify.error,
+      notifyError: notify.ok ? null : notify.error,
     });
   } catch (err) {
     logger.error('[api/book] POST failed', { err: String(err) });
     return Response.json({ error: 'internal' }, { status: 500 });
   }
 }
+export const POST = withRouteErrorGuard('[api/book] POST failed', handlePOST);
 
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
@@ -133,3 +135,4 @@ export async function GET() {
     bookings: rows.map(toPublicBookingView),
   });
 }
+export const GET = withRouteErrorGuard('[api/book] GET failed', handleGET);

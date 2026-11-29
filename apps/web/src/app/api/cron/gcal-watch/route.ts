@@ -4,6 +4,7 @@
  */
 import { ensureGoogleCalendarWatch, googleCalendarOAuthConfigured } from '@/lib/google-calendar';
 import { getGoogleRefreshToken, getLessonBookingSettings } from '@/lib/lesson-booking-settings-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,7 @@ function authorize(req: Request): boolean {
   return header === `Bearer ${secret}`;
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   if (!authorize(req)) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
@@ -46,3 +47,4 @@ export async function GET(req: Request) {
   }
   return Response.json({ ok: true, watch });
 }
+export const GET = withRouteErrorGuard('[api/cron/gcal-watch] GET failed', handleGET);

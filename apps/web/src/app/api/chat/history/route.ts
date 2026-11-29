@@ -1,11 +1,12 @@
 import { auth } from '@clerk/nextjs/server';
 import { agentNameSchema } from '@asf/schemas/agents';
 import { dbConfigured, fetchChatHistory, fetchChatSessionSummaries } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
@@ -40,3 +41,4 @@ export async function GET(req: Request) {
     })),
   });
 }
+export const GET = withRouteErrorGuard('[api/chat/history] GET failed', handleGET);

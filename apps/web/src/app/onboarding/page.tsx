@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { FieldLabel } from '@/components/field-hint';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, apiErrorFromResponse, LocalizedApiError } from '@/i18n/api-errors';
 import { cn } from '@asf/ui';
 import {
   clearOnboardingDraft,
@@ -230,17 +231,17 @@ const STR = {
   },
   he: {
     stepOf: 'שלב {i} מתוך {n}',
-    s0_title: 'לקראת מה את/ה לומד/ת?',
+    s0_title: 'לקראת מה אתם לומדים?',
     s0_sub:
-      'נשתמש בתאריך המבחן הבא ובתאריך היעד הסופי כדי לקבוע את הקצב השבועי שלך.',
+      'נשתמש בתאריך המבחן הבא ובתאריך היעד הסופי כדי לקבוע את הקצב השבועי שלכם.',
     s0_goal: 'מטרת למידה',
-    s0_goalOtherPh: 'תאר/י את המטרה שלך…',
+    s0_goalOtherPh: 'תארו את המטרה שלכם…',
     s0_subjects: 'מקצועות',
     s0_subj_math: 'מתמטיקה',
     s0_subj_physics: 'פיזיקה',
     s0_grade: 'כיתה / שכבה',
-    s0_adultGoal: 'מה המטרה שלך?',
-    s0_yearsGap: 'כמה זמן עבר מאז שלמדת מתמטיקה?',
+    s0_adultGoal: 'מה המטרה שלכם?',
+    s0_yearsGap: 'כמה זמן עבר מאז שלמדתם מתמטיקה?',
     s0_yearsGap_lt1: 'פחות משנה',
     s0_yearsGap_1_3: '1–3 שנים',
     s0_yearsGap_gt3: 'יותר מ-3 שנים',
@@ -258,20 +259,20 @@ const STR = {
       'לא חובה — אפשר להשאיר ריק אם אין תאריך יעד ספציפי כרגע.',
     s0_missingPrefix: 'כדי להמשיך:',
     s0_missingYearsGap: 'זמן מאז למידה ({subject})',
-    s1_title: 'ספר/י לנו על עצמך',
-    s1_sub: 'זה מכייל את רמת הקושי והקצב של התוכנית שלך.',
+    s1_title: 'ספרו לנו על עצמכם',
+    s1_sub: 'זה מכייל את רמת הקושי והקצב של התוכנית שלכם.',
     s1_hours: 'זמן לימוד שבועי (לא חובה)',
     s1_hoursHint:
-      'אם תדלג/י, נעריך שעות לפי המטרה והדד-ליין כדי שהתוכנית תישאר ברת-השגה.',
+      'אם תדלגו, נעריך שעות לפי המטרה והדד-ליין כדי שהתוכנית תישאר ברת-השגה.',
     s1_hoursAuto: 'תנו למערכת להעריך לפי המטרה שלי',
     s1_hoursUnit: 'שעות בשבוע',
-    s1_pastExperience: 'איך הייתה חוויית הלמידה שלך ב{subject}?',
+    s1_pastExperience: 'איך הייתה חוויית הלמידה שלכם ב{subject}?',
     s1_pastExperienceHint:
-      'דרג/י שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה — אפשר לדלג אם לא רוצים לענות.',
+      'דרגו שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה — אפשר לדלג אם לא רוצים לענות.',
     s1_exp_share: 'יש לי ניסיון קודם',
     s1_exp_none: 'אין לי ניסיון קודם',
-    s1_exp_skip: 'מעדיף/ה לא לענות',
-    s1_teacherOverall: 'איך היו המורים שלך ב{subject} בכלל?',
+    s1_exp_skip: 'מעדיפים לא לענות',
+    s1_teacherOverall: 'איך היו המורים שלכם ב{subject} בכלל?',
     s1_teacher_good: 'בעיקר עזרו',
     s1_teacher_mixed: 'מעורב',
     s1_teacher_bad: 'בעיקר לא עזרו',
@@ -284,56 +285,56 @@ const STR = {
     s1_style_theory: 'קודם תיאוריה',
     s1_style_practice: 'קודם תרגול',
     s1_style_mixed: 'מעורב',
-    s1_style_unknown: 'עדיין לא יודע/ת',
-    s1_attention: 'כמה זמן את/ה מצליח/ה להתרכז ברצף?',
-    s1_attention_unknown: 'עדיין לא יודע/ת',
+    s1_style_unknown: 'עדיין לא יודעים',
+    s1_attention: 'כמה זמן אתם מצליחים להתרכז ברצף?',
+    s1_attention_unknown: 'עדיין לא יודעים',
     s1_attention_20: '20 דק׳',
     s1_attention_45: '45 דק׳',
     s1_attention_90: '90 דק׳',
-    s2_title: 'איך את/ה מרגיש/ה לגבי זה?',
+    s2_title: 'איך אתם מרגישים לגבי זה?',
     s2_sub:
       'אנחנו מתאימים את הטון, התדירות ונקודות הבדיקה לפי זה. בכנות.',
-    s2_motivation: 'עד כמה את/ה מרגיש/ה מוטיבציה כרגע?',
-    s2_anxiety: 'כמה חרדת מבחנים את/ה בדרך כלל מרגיש/ה?',
+    s2_motivation: 'עד כמה אתם מרגישים מוטיבציה כרגע?',
+    s2_anxiety: 'כמה חרדת מבחנים אתם בדרך כלל מרגישים?',
     s2_anxietyHint:
-      '1 = בכלל לא, 10 = מאוד. משפיע על איך ה-AI מדבר איתך על מבחנים.',
+      '1 = בכלל לא, 10 = מאוד. משפיע על איך ה-AI מדבר איתכם על מבחנים.',
     s2_anxietyConsent:
-      'רמת הלחץ שתדווח/י עוזרת לנו להתאים קצב וסדר נושאים — לא אבחון, ולא משותף עם צד שלישי.',
-    s2_confidence: 'עד כמה את/ה מאמין/ה ביכולת שלך להגיע ליעד?',
-    s2_when: 'מתי את/ה הכי טוב/ה ללמוד?',
+      'רמת הלחץ שתדווחו עוזרת לנו להתאים קצב וסדר נושאים — לא אבחון, ולא משותף עם צד שלישי.',
+    s2_confidence: 'עד כמה אתם מאמינים ביכולת שלכם להגיע ליעד?',
+    s2_when: 'מתי הכי טוב לכם ללמוד?',
     s2_whenHint:
-      'המורה יכול להציע סקירה קלה בשעות השיא שלך ותרגול ממוקד יותר מאוחר ביום.',
+      'המורה יכול להציע סקירה קלה בשעות השיא שלכם ותרגול ממוקד יותר מאוחר ביום.',
     s2_when_morning: 'בוקר',
     s2_when_afternoon: 'צהריים',
     s2_when_evening: 'ערב',
     s2_when_night: 'לילה',
-    s2_quiet: 'יש לך מקום שקט ללימוד?',
+    s2_quiet: 'יש לכם מקום שקט ללימוד?',
     s2_yes: 'כן',
     s2_no: 'לא',
     s2_support: 'מערכת תמיכה',
     s2_supportHint:
-      'משפחה, חברים או מנטורים שעוזרים לך להתמיד — לא תמיכה טכנית של המערכת.',
+      'משפחה, חברים או מנטורים שעוזרים לכם להתמיד — לא תמיכה טכנית של המערכת.',
     s2_support_strong: 'חזקה',
     s2_support_some: 'בינונית',
     s2_support_none: 'אין',
-    s2_why: 'במילים שלך: למה המטרה הזו חשובה לך? (לא חובה)',
+    s2_why: 'במילים שלכם: למה המטרה הזו חשובה לכם? (לא חובה)',
     s2_whyPh:
-      'למשל: אני רוצה להתקבל להנדסה, להוכיח לעצמי שאני יכול/ה, להיכנס לתוכנית מסוימת…',
-    s3_title: 'דרג/י את ההבנה שלך',
+      'למשל: אני רוצה להתקבל להנדסה, להוכיח לעצמי שזה אפשרי, להיכנס לתוכנית מסוימת…',
+    s3_title: 'דרגו את ההבנה שלכם',
     s3_sub:
-      'דרג/י נושאי יסוד מהמסלול שלך — בכנות; האבחון ידייק את זה.',
+      'דרגו נושאי יסוד מהמסלול שלכם — בכנות; האבחון ידייק את זה.',
     s3_scale_low: '1 — לא למדתי',
-    s3_scale_high: '10 — מוכן/ה לבחינה',
-    s4_title: 'כיצד אתה מעדיף ללמוד עם המורה?',
-    s4_sub: 'בחר/י את הסגנון שהכי נוח לך. אפשר לשנות את זה בהמשך בהגדרות.',
+    s3_scale_high: '10 — מוכנים לבחינה',
+    s4_title: 'איך אתם מעדיפים ללמוד עם המורה?',
+    s4_sub: 'בחרו את הסגנון שהכי נוח לכם. אפשר לשנות את זה בהמשך בהגדרות.',
     s4_direct: 'הסבר לי ישירות',
     s4_socratic: 'הנחה אותי עם שאלות (סוקרטי)',
     next: 'הבא',
     back: 'חזרה',
     saving: 'יוצרים את התוכנית…',
-    createPlan: 'צור/י את תוכנית הלמידה',
+    createPlan: 'יצירת תוכנית הלמידה',
     errorGeneric: 'משהו השתבש',
-    errorNoPlan: 'הפרופיל נשמר אבל לא הצלחנו ליצור תוכנית. נסה/י שוב.',
+    errorNoPlan: 'הפרופיל נשמר אבל לא הצלחנו ליצור תוכנית. נסו שוב.',
   },
 } as const;
 
@@ -387,7 +388,7 @@ const GOALS: { value: Goal; label_en: string; label_he: string }[] = [
   {
     value: 'other',
     label_en: 'Other goal (specify below)',
-    label_he: 'מטרה אחרת (פרט/י למטה)',
+    label_he: 'מטרה אחרת (פרטו למטה)',
   },
 ];
 
@@ -395,7 +396,7 @@ const GRADE_LEVELS: { value: string; label_en: string; label_he: string }[] = [
   {
     value: 'adult_learner',
     label_en: 'College student or adult learner',
-    label_he: 'סטודנט/י או בוגר/ת תיכון',
+    label_he: 'סטודנטים או בוגרי תיכון',
   },
   { value: '10', label_en: '10th grade', label_he: 'כיתה י׳' },
   { value: '11', label_en: '11th grade', label_he: 'כיתה י״א' },
@@ -429,7 +430,7 @@ const UNIVERSITIES: { value: string; label_en: string; label_he: string }[] = [
   { value: 'biu', label_en: 'Bar-Ilan University', label_he: 'בר-אילן' },
   { value: 'bgu', label_en: 'Ben-Gurion University', label_he: 'בן-גוריון' },
   { value: 'haifa', label_en: 'University of Haifa', label_he: 'אוניברסיטת חיפה' },
-  { value: 'other', label_en: 'Other / not sure yet', label_he: 'אחר / עדיין לא יודע/ת' },
+  { value: 'other', label_en: 'Other / not sure yet', label_he: 'אחר / עדיין לא יודעים' },
 ];
 
 const DEFAULT_SUBJECT_EXPERIENCE = (): SubjectPastExperience => ({
@@ -939,15 +940,8 @@ export default function OnboardingPage() {
         clearTimeout(timeout);
       }
       if (!res.ok) {
-        const errText = await res.text();
-        let message = errText.trim() || `Request failed (${res.status})`;
-        try {
-          const body = JSON.parse(errText) as { error?: string };
-          message = body.error ?? message;
-        } catch {
-          /* plain text */
-        }
-        throw new Error(message);
+        // AS-157: learner copy only; the raw body / server text is never shown.
+        throw await apiErrorFromResponse(locale, res, apiErrorCopy(locale, 'generic'));
       }
       const data = (await res.json()) as { has_plan?: boolean; plan_id?: string };
       if (!data.has_plan) {
@@ -958,7 +952,7 @@ export default function OnboardingPage() {
       clearOnboardingDraft();
       router.push('/app');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.errorGeneric);
+      setError(err instanceof LocalizedApiError ? err.message : apiErrorCopy(locale, 'generic'));
       setSubmitting(false);
     }
   }
@@ -1045,7 +1039,7 @@ export default function OnboardingPage() {
                   required
                 >
                   <option value="" disabled>
-                    {lang === 'he' ? 'בחר/י כיתה…' : 'Select grade…'}
+                    {lang === 'he' ? 'בחרו כיתה…' : 'Select grade…'}
                   </option>
                   {GRADE_LEVELS.map((g) => (
                     <option key={g.value} value={g.value}>
@@ -1069,7 +1063,7 @@ export default function OnboardingPage() {
                     required
                   >
                     <option value="" disabled>
-                      {lang === 'he' ? 'בחר/י יחידות…' : 'Select units…'}
+                      {lang === 'he' ? 'בחרו יחידות…' : 'Select units…'}
                     </option>
                     {POINTS_GROUPS.map((p) => (
                       <option key={p.value} value={p.value}>
@@ -1124,7 +1118,7 @@ export default function OnboardingPage() {
                   required
                 >
                   <option value="" disabled>
-                    {lang === 'he' ? 'בחר/י מוסד…' : 'Select institution…'}
+                    {lang === 'he' ? 'בחרו מוסד…' : 'Select institution…'}
                   </option>
                   {UNIVERSITIES.map((u) => (
                     <option key={u.value} value={u.value}>

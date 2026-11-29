@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 interface FriendUser {
   clerk_user_id: string;
@@ -42,7 +43,7 @@ export function FriendsPageClient() {
         error?: string;
       }) => {
         if (data.error) {
-          setMsg(data.error);
+          setMsg(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'friendsLoadFailed'));
           return;
         }
         setFriends(data.friends ?? []);
@@ -50,7 +51,7 @@ export function FriendsPageClient() {
         setHits(data.results ?? []);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     reload();
@@ -64,7 +65,13 @@ export function FriendsPageClient() {
       body: JSON.stringify({ username }),
     });
     const data = (await res.json()) as { error?: string };
-    setMsg(res.ok ? (isHe ? 'הבקשה נשלחה' : 'Request sent') : data.error ?? 'Failed');
+    setMsg(
+      res.ok
+        ? isHe
+          ? 'הבקשה נשלחה'
+          : 'Request sent'
+        : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'friendRequestFailed')),
+    );
     if (res.ok) reload(q);
   }
 
@@ -82,9 +89,7 @@ export function FriendsPageClient() {
           ? isHe
             ? 'שגיאה פנימית. נסו שוב בעוד רגע.'
             : 'Internal error. Please try again in a moment.'
-          : isHe
-            ? 'לא הצלחנו לטפל בבקשה. נסו שוב.'
-            : data.error || 'Could not process this request.',
+          : (localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'requestFailed')),
       );
       return;
     }
@@ -109,7 +114,7 @@ export function FriendsPageClient() {
       </header>
 
       <section className="space-y-3 rounded-2xl border border-border p-5">
-        <h2 className="font-semibold">{isHe ? 'הוסף חבר/ה' : 'Add a friend'}</h2>
+        <h2 className="font-semibold">{isHe ? 'הוספת חבר או חברה' : 'Add a friend'}</h2>
         <div className="flex flex-wrap gap-2">
           <Input
             value={q}
@@ -133,7 +138,7 @@ export function FriendsPageClient() {
                   <span className="font-mono text-muted-foreground">@{h.username}</span>
                 </Link>
                 <Button type="button" size="sm" onClick={() => void invite(h.username)}>
-                  {isHe ? 'שלח בקשה' : 'Add'}
+                  {isHe ? 'שליחת בקשה' : 'Add'}
                 </Button>
               </li>
             ))}
@@ -157,7 +162,7 @@ export function FriendsPageClient() {
                 </span>
                 <div className="flex gap-2">
                   <Button type="button" size="sm" onClick={() => void respond(p.id, true)}>
-                    {isHe ? 'אשר' : 'Accept'}
+                    {isHe ? 'אישור' : 'Accept'}
                   </Button>
                   <Button
                     type="button"

@@ -1,3 +1,8 @@
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   startDiagnosticSession,
@@ -49,7 +54,7 @@ async function startFreshDiagnostic(userId: string) {
   });
 }
 
-export async function POST() {
+async function handlePOST() {
   const { userId } = await auth();
   if (!userId) {
     return Response.json(
@@ -58,7 +63,7 @@ export async function POST() {
     );
   }
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/diagnostic/start] POST', 'DATABASE_URL not configured');
   }
 
   try {
@@ -79,15 +84,9 @@ export async function POST() {
 
     return await startFreshDiagnostic(userId);
   } catch (err) {
-    console.error('[diagnostic/start]', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Failed to start diagnostic session',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/diagnostic/start] failed', err, {
+      error: 'Failed to start diagnostic session',
+    });
   }
 }
+export const POST = withRouteErrorGuard('[api/diagnostic/start] POST failed', handlePOST);

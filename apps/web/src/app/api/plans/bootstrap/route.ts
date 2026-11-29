@@ -3,6 +3,7 @@ import {
   bootstrapOnboardingPlan,
   learnerHasPlan,
 } from '@/lib/onboarding-plan-bootstrap';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ export const maxDuration = 30;
  * Lightweight plan create for /plan-setup — uses profile already in DB.
  * Avoids neon-db monolith (FUNCTION_INVOCATION_TIMEOUT root cause).
  */
-export async function POST() {
+async function handlePOST() {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!(process.env.DATABASE_URL ?? process.env.POSTGRES_URL)) {
@@ -77,3 +78,4 @@ export async function POST() {
     );
   }
 }
+export const POST = withRouteErrorGuard('[api/plans/bootstrap] POST failed', handlePOST);

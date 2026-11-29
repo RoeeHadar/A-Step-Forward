@@ -1,3 +1,8 @@
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import {
   getDiagnosticSession,
@@ -33,14 +38,17 @@ function resolveCorrectLetter(options: { choices: string[]; correct: string }): 
   return idx >= 0 ? (KEY_ORDER[idx] ?? 'A') : 'A';
 }
 
-export async function POST(
+async function handlePOST(
   req: Request,
   { params }: { params: Promise<{ sessionId: string }> },
 ) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse(
+      '[api/diagnostic/[sessionId]/answer] POST',
+      'DATABASE_URL not configured',
+    );
   }
 
   const { sessionId } = await params;
@@ -111,16 +119,9 @@ export async function POST(
       userId,
     );
   } catch (err) {
-    console.error('[diagnostic/answer] record failed', err);
-    return Response.json(
-      {
-        error:
-          err instanceof Error
-            ? err.message
-            : 'Could not save your answer. Please try again.',
-      },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/diagnostic/answer] record failed', err, {
+      error: 'Could not save your answer. Please try again.',
+    });
   }
 
   const advanced = await advanceDiagnosticSession(userId, priorState, {
@@ -170,3 +171,7 @@ export async function POST(
     total: advanced.state.validation_queue.length,
   });
 }
+export const POST = withRouteErrorGuard(
+  '[api/diagnostic/[sessionId]/answer] POST failed',
+  handlePOST,
+);

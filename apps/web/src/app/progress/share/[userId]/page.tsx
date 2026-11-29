@@ -62,7 +62,7 @@ export default async function PublicProgressSharePage({
           <p className="text-base leading-relaxed text-foreground">
             {isHe ? (
               <>
-                לומד/ת כבר <strong>{studyingDays}</strong> ימים · השלים/ה{' '}
+                בלמידה כבר <strong>{studyingDays}</strong> ימים · הושלמו{' '}
                 <strong>{stats.lessons_completed_count}</strong> שיעורים · שליטה:{' '}
                 <strong>{masteryPct}%</strong> · פעילות אחרונה:{' '}
                 <strong>{formatDate(stats.last_active_date, locale)}</strong>

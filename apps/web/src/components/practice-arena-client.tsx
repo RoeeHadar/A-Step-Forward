@@ -22,6 +22,7 @@ import type {
 } from '@/lib/practice-arena';
 import { practiceTopicLabels, practiceTopicsByGroup } from '@/lib/practice-topics';
 import { Loader2, Lightbulb, ArrowRight, Flag, Square } from 'lucide-react';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 type Phase = 'pick' | 'loading' | 'active' | 'feedback' | 'done' | 'error';
 
@@ -147,7 +148,11 @@ export function PracticeArenaClient({
         }),
       }, 90_000);
       if (!ok) {
-        setError(data.message || data.error || 'Failed to start');
+        setError(
+          localizeApiError(lang, data.error) ??
+            localizeApiError(lang, data.message) ??
+            apiErrorCopy(lang, 'practiceStartFailed'),
+        );
         setPhase('error');
         return;
       }
@@ -167,7 +172,7 @@ export function PracticeArenaClient({
     } finally {
       setBusy(false);
     }
-  }, [he, initialConceptId, initialQueueMode, topicIds]);
+  }, [he, lang, initialConceptId, initialQueueMode, topicIds]);
 
   const autoStarted = useRef(false);
   useEffect(() => {
@@ -197,7 +202,7 @@ export function PracticeArenaClient({
             ? he
               ? 'השאלה כבר נבדקה'
               : 'Item already graded'
-            : data.error || (he ? 'לא ניתן לטעון רמז' : 'Could not load hint'),
+            : (localizeApiError(lang, data.error) ?? apiErrorCopy(lang, 'practiceHintFailed')),
         );
         return;
       }
@@ -211,7 +216,7 @@ export function PracticeArenaClient({
       setBusy(false);
       setBusyAction(null);
     }
-  }, [busy, he, session]);
+  }, [busy, he, lang, session]);
 
   const submit = useCallback(
     async (giveUp = false) => {
@@ -257,7 +262,7 @@ export function PracticeArenaClient({
               ? he
                 ? 'הבדיקה נכשלה זמנית — נסו שוב או ויתרו להצגת פתרון'
                 : 'Grading failed temporarily — retry or give up to see the solution'
-              : data.error || (he ? 'שליחה נכשלה' : 'Submit failed'),
+              : (localizeApiError(lang, data.error) ?? apiErrorCopy(lang, 'practiceSubmitFailed')),
           );
           return;
         }
@@ -303,7 +308,7 @@ export function PracticeArenaClient({
         setBusyAction(null);
       }
     },
-    [answer, busy, he, item, mcqIndex, session],
+    [answer, busy, he, item, lang, mcqIndex, session],
   );
 
   const continueNext = useCallback(async () => {
@@ -336,7 +341,11 @@ export function PracticeArenaClient({
         return;
       }
       if (!ok) {
-        setError(data.message || data.error || 'No more items');
+        setError(
+          localizeApiError(lang, data.error) ??
+            localizeApiError(lang, data.message) ??
+            apiErrorCopy(lang, 'practiceNextFailed'),
+        );
         // Keep feedback/solution visible so the learner can retry Next.
         return;
       }
@@ -357,7 +366,7 @@ export function PracticeArenaClient({
       setBusy(false);
       setBusyAction(null);
     }
-  }, [busy, he, session]);
+  }, [busy, he, lang, session]);
 
   const finish = useCallback(async () => {
     if (!session || busy) return;
@@ -377,7 +386,7 @@ export function PracticeArenaClient({
         setSummary(data.session.summary ?? null);
         setPhase('done');
       } else {
-        setError(data.error || 'Finish failed');
+        setError(localizeApiError(lang, data.error) ?? apiErrorCopy(lang, 'practiceFinishFailed'));
       }
     } catch {
       setError(he ? 'סיום נכשל' : 'Finish failed');
@@ -385,7 +394,7 @@ export function PracticeArenaClient({
       setBusy(false);
       setBusyAction(null);
     }
-  }, [busy, he, session]);
+  }, [busy, he, lang, session]);
 
   const topicLabelList = practiceTopicLabels(session?.topic_ids ?? topicIds, he ? 'he' : 'en');
   const explanation = feedback
@@ -446,7 +455,7 @@ export function PracticeArenaClient({
               ) : (
                 <Square className="me-2 h-3.5 w-3.5" />
               )}
-              {he ? 'סיים תרגול' : 'Finish training'}
+              {he ? 'סיימו תרגול' : 'Finish training'}
             </Button>
           ) : null}
         </div>
@@ -490,7 +499,7 @@ export function PracticeArenaClient({
           <div className="flex flex-wrap items-center gap-3">
             <Button onClick={() => void start()} disabled={busy || (!topicIds.length && !initialConceptId)}>
               {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : null}
-              {he ? 'התחל תרגול' : 'Start practice'}
+              {he ? 'התחילו תרגול' : 'Start practice'}
             </Button>
             <Button asChild variant="outline">
               <Link href="/app/practice/history">
@@ -556,7 +565,7 @@ export function PracticeArenaClient({
                 ) : (
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground" htmlFor="practice-answer">
-                      {he ? 'התשובה שלך (עם שלבים)' : 'Your answer (show your work)'}
+                      {he ? 'התשובה שלכם (עם שלבים)' : 'Your answer (show your work)'}
                     </label>
                     <textarea
                       id="practice-answer"
@@ -610,7 +619,7 @@ export function PracticeArenaClient({
                     {busyAction === 'submit' ? (
                       <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     ) : null}
-                    {he ? 'שלח' : 'Submit'}
+                    {he ? 'שליחה' : 'Submit'}
                   </Button>
                   <Button
                     type="button"
@@ -653,7 +662,7 @@ export function PracticeArenaClient({
                       : 'Success (process score met)'
                     : feedback.gave_up
                       ? he
-                        ? 'ויתרת — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
+                        ? 'ויתרתם — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
                         : 'Gave up — here’s the solution. Continue to the next question.'
                       : he
                         ? 'עדיין לא — הנה משוב'

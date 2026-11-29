@@ -51,6 +51,7 @@ import {
   applyPlanFromUserMessage,
   buildPlanClarificationNotice,
   buildPlanApplyFailureNotice,
+  planApplyThrewResult,
   buildPlanApplyingNotice,
   executePlanUpdate,
   maybeApplyConfirmedPlanSession,
@@ -220,6 +221,8 @@ import { toolCallingAvailable } from '@/lib/llm-provider';
 import { getToolsForAgent } from '@/lib/agent-tools';
 import { runReactLoop } from '@/lib/react-loop';
 import { dropExpiredFacts, factDisplayText } from '@/lib/typed-facts';
+import { withRouteErrorGuard } from '@/lib/api-error';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -478,7 +481,7 @@ const kgByName: Record<string, KgConcept> = Object.fromEntries(
   ((kg as { concepts: KgConcept[] }).concepts).map((c) => [c.id, c]),
 );
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   // AS-48: request start, before any chat turn is recorded — last-activity uses strictly-before.
   const requestStartedAt = new Date();
   let userId: string | null = null;
@@ -702,6 +705,7 @@ export async function POST(req: Request) {
         encodeData({
           type: 'plan_failed',
           error: planResult.error,
+          ...(planResult.requestId ? { request_id: planResult.requestId } : {}),
         }),
       );
     }
@@ -908,6 +912,7 @@ export async function POST(req: Request) {
     },
   });
 }
+export const POST = withRouteErrorGuard('[api/chat] POST failed', handlePOST);
 
 async function finalizeAssistantTurn(
   userId: string,
@@ -1064,19 +1069,18 @@ async function finalizeAssistantTurn(
       );
       return { ...result, failureNotice };
     } catch (err) {
-      logger.warn('chat: plan update threw', { err: String(err) });
-      const failureNotice = buildPlanApplyFailureNotice(locale, String(err));
+      const failed = planApplyThrewResult(locale, 'chat: plan update threw', err);
       await saveAssistantTurn(
         userId,
         agent,
-        `${visible}\n\n${failureNotice}`,
+        `${visible}\n\n${failed.failureNotice}`,
         sessionId,
         locale,
         childMode,
         userMessage,
         groundingIds,
       );
-      return { applied: false, error: String(err), failureNotice };
+      return failed;
     }
   }
 
@@ -1158,8 +1162,7 @@ function pickPlannerGoalConcept(
 ): string | null {
   if (related[0]?.id) return related[0].id;
   if (topic && kgByName[topic]) return topic;
-  const activeWeek =
-    currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+  const activeWeek = currentPlanWeek(currentPlan?.weeks);
   if (activeWeek?.concepts[0]?.concept_id) return activeWeek.concepts[0].concept_id;
   if (weakConcepts[0]) return weakConcepts[0];
   return null;
@@ -1606,8 +1609,7 @@ async function buildContextPrompt(
     profile ? await getCurrentPlan(userId).catch(() => null) : null;
 
   // Identify active week for the training-spec fetch (≤2 Neon queries).
-  const activeWeekForSpec =
-    currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+  const activeWeekForSpec = currentPlanWeek(currentPlan?.weeks);
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
@@ -2243,8 +2245,7 @@ async function buildContextPrompt(
       masteryScores: mastery,
       daysToExam: daysLeft,
     });
-    const activeWeek =
-      currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
+    const activeWeek = currentPlanWeek(currentPlan?.weeks);
     const weakConceptLabels = weakConcepts.map((id) => {
       const titles = resolveConceptTitles(id);
       return titles.title_he || titles.title_en || id;

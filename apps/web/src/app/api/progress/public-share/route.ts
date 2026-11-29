@@ -1,9 +1,10 @@
 import { getPublicShareStats } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const url = new URL(req.url);
   const userId = url.searchParams.get('userId')?.trim();
   if (!userId) {
@@ -17,3 +18,4 @@ export async function GET(req: Request) {
 
   return Response.json(stats);
 }
+export const GET = withRouteErrorGuard('[api/progress/public-share] GET failed', handleGET);

@@ -1,3 +1,8 @@
+import {
+  internalErrorResponse,
+  withRouteErrorGuard,
+  serviceUnavailableResponse,
+} from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import 'server-only';
 import {
@@ -31,11 +36,11 @@ interface Body {
   ephemeral?: boolean;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return new Response('Unauthorized', { status: 401 });
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/lesson/answer] POST', 'DATABASE_URL not configured');
   }
 
   let body: Body;
@@ -69,10 +74,9 @@ export async function POST(req: Request) {
       }
       return Response.json({ ok: true, correct, graded_by: 'client' });
     } catch (err) {
-      return Response.json(
-        { error: 'failed to record', detail: err instanceof Error ? err.message : String(err) },
-        { status: 500 },
-      );
+      return internalErrorResponse('[api/lesson/answer] ephemeral record failed', err, {
+        error: 'failed to record',
+      });
     }
   }
 
@@ -128,9 +132,9 @@ export async function POST(req: Request) {
       graded_by: graded.graded_by,
     });
   } catch (err) {
-    return Response.json(
-      { error: 'failed to record', detail: err instanceof Error ? err.message : String(err) },
-      { status: 500 },
-    );
+    return internalErrorResponse('[api/lesson/answer] record failed', err, {
+      error: 'failed to record',
+    });
   }
 }
+export const POST = withRouteErrorGuard('[api/lesson/answer] POST failed', handlePOST);

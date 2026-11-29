@@ -9,11 +9,12 @@ import { auth } from '@clerk/nextjs/server';
 import { cookies } from 'next/headers';
 import { generateWeeklyQuizForUser } from '@/lib/weekly-quiz';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -46,3 +47,4 @@ export async function GET(req: Request) {
 
   return Response.json(quiz);
 }
+export const GET = withRouteErrorGuard('[api/quiz/weekly] GET failed', handleGET);

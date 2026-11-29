@@ -23,15 +23,15 @@ import type { LearnerStreak, RecentActivityItem } from '@/lib/neon-db';
 
 const STR = {
   he: {
-    title: 'הרצף שלך',
+    title: 'הרצף שלכם',
     current: 'רצף נוכחי',
     longest: 'רצף שיא',
     active_30: 'ימים פעילים ב-30 הימים האחרונים',
     days: (n: number) => (n === 1 ? 'יום 1' : `${n} ימים`),
     active_today: 'פעיל היום',
     not_today: 'לא פעיל היום',
-    recent: 'מה עשית לאחרונה',
-    no_recent: 'אין עדיין פעילות. התחל בצ׳אט עם הטיוטור או בשיעור.',
+    recent: 'מה עשיתם לאחרונה',
+    no_recent: 'אין עדיין פעילות. התחילו בצ׳אט עם הטיוטור או בשיעור.',
     kind: {
       chat: 'צ׳אט',
       lesson: 'שיעור',
@@ -40,8 +40,8 @@ const STR = {
     detail_map: {} as Record<string, string>,
     detail_he: (s: string) =>
       s
-        .replace(/^practiced atom /, 'תרגלת מיומנות ')
-        .replace(/^practiced /, 'תרגלת ')
+        .replace(/^practiced atom /, 'תרגלתם מיומנות ')
+        .replace(/^practiced /, 'תרגלתם ')
         .replace(/^test /, 'מבחן ')
         .replace(/\(mastery (\d+)%\)/, '(שליטה $1%)')
         .replace(/\(score (\d+)%\)/, '(ציון $1%)')

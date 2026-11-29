@@ -670,7 +670,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                     >
                       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                         <Badge variant="outline">{turn.agent}</Badge>
-                        <span>{turn.role === 'user' ? (isHe ? 'את/ה' : 'You') : turn.agent}</span>
+                        <span>{turn.role === 'user' ? (isHe ? 'אתם' : 'You') : turn.agent}</span>
                         {turn.created_at ? (
                           <span>{formatDate(turn.created_at, lang)}</span>
                         ) : null}

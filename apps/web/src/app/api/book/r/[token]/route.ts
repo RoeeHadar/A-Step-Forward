@@ -6,13 +6,14 @@ import {
   lessonBookingsDbConfigured,
   toPublicBookingView,
 } from '@/lib/lesson-bookings-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type Ctx = { params: Promise<{ token: string }> };
 
-export async function GET(_req: Request, ctx: Ctx) {
+async function handleGET(_req: Request, ctx: Ctx) {
   if (!lessonBookingsDbConfigured) {
     return Response.json({ error: 'db_unavailable' }, { status: 503 });
   }
@@ -26,3 +27,4 @@ export async function GET(_req: Request, ctx: Ctx) {
   }
   return Response.json({ booking: toPublicBookingView(row) });
 }
+export const GET = withRouteErrorGuard('[api/book/r/[token]] GET failed', handleGET);

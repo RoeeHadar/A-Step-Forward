@@ -7,11 +7,12 @@ import {
 } from '@/lib/social-db';
 import { getTestAttempt, teacherUpdateTestAttempt } from '@/lib/test-attempts';
 import { syncGateAfterTeacherOverride } from '@/lib/teacher-gate-sync';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   if (!dbConfigured) return Response.json({ error: 'DB unavailable' }, { status: 503 });
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
           passed,
           reopen,
         })
-      : { advanced: false, revoked: false };
+      : { advanced: false, revoked: false, queued: false };
 
   await writeTeacherAudit({
     teacherId: userId,
@@ -120,25 +121,33 @@ export async function POST(req: Request) {
       reopen,
       gate_advanced: gateSync.advanced,
       gate_revoked: gateSync.revoked,
+      // AS-138: a reopen queued behind an earlier active week (AS-137) is not active yet
+      gate_queued: gateSync.queued,
     },
   });
 
-  await createNotification({
-    userId: body.student_id,
-    kind: reopen ? 'test_reopened' : 'test_checked',
-    title: reopen ? 'המורה פתח מבחן מחדש' : 'המורה עדכן את בדיקת המבחן',
-    body: reason.slice(0, 240),
-    payload: { attempt_id: body.attempt_id, teacher_id: userId },
-    href: `/app/tests/${body.attempt_id}`,
-  });
+  // AS-140: a reopen queued behind an earlier active week is not open for the learner
+  // yet (the week is still 'upcoming'), so no 'test reopened' notice; there is no
+  // queued/scheduled template. A teacher fail keeps its 'test checked' notice.
+  if (!(reopen && gateSync.queued)) {
+    await createNotification({
+      userId: body.student_id,
+      kind: reopen ? 'test_reopened' : 'test_checked',
+      title: reopen ? 'המבחן נפתח מחדש על ידי המורה' : 'בדיקת המבחן עודכנה על ידי המורה',
+      body: reason.slice(0, 240),
+      payload: { attempt_id: body.attempt_id, teacher_id: userId },
+      href: `/app/tests/${body.attempt_id}`,
+    });
+  }
 
   await appendLearnerPersonaLine(
     body.student_id,
     'תצפיות אחרונות',
     reopen
-      ? `המורה פתח מבחן מחדש: ${reason.slice(0, 180)}`
-      : `המורה עדכן בדיקת מבחן: ${reason.slice(0, 180)}`,
+      ? `המבחן נפתח מחדש על ידי המורה: ${reason.slice(0, 180)}`
+      : `בדיקת המבחן עודכנה על ידי המורה: ${reason.slice(0, 180)}`,
   ).catch(() => null);
 
   return Response.json({ ok: true, gate: gateSync });
 }
+export const POST = withRouteErrorGuard('[api/educator/test-grade] POST failed', handlePOST);

@@ -82,7 +82,9 @@ async def test_jwks_fetch_failure_returns_401_not_500(client: AsyncClient) -> No
             headers={"Authorization": "Bearer eyJhbGciOiJSUzI1NiJ9.e30.sig"},
         )
     assert resp.status_code == 401
-    assert "JWKS" in resp.json()["error"]["message"]
+    # AS-158: generic client text; the JWKS/CLERK_JWKS_URL detail is logged server-side only.
+    assert resp.json()["error"]["message"] == "authentication unavailable"
+    assert "CLERK_JWKS_URL" not in resp.text
 
 
 @pytest.mark.asyncio

@@ -13,6 +13,7 @@ import {
   listLearnersWithAnyLiveNotes,
 } from '@/lib/agent-memory-dream';
 import { dbConfigured } from '@/lib/neon-db';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -98,10 +99,12 @@ async function handle(req: Request) {
   });
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   return handle(req);
 }
+export const GET = withRouteErrorGuard('[api/cron/dream-memory] GET failed', handleGET);
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   return handle(req);
 }
+export const POST = withRouteErrorGuard('[api/cron/dream-memory] POST failed', handlePOST);

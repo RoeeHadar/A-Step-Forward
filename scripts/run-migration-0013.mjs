@@ -87,7 +87,7 @@ await sql`
     id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     learner_id  TEXT NOT NULL,
     concept_id  TEXT NOT NULL,
-    score       NUMERIC(4,3) NOT NULL DEFAULT 0,
+    score       NUMERIC(5,4) NOT NULL DEFAULT 0,
     data_points INT NOT NULL DEFAULT 0,
     last_activity TIMESTAMPTZ,
     created_at  TIMESTAMPTZ DEFAULT NOW(),
@@ -95,6 +95,8 @@ await sql`
     UNIQUE (learner_id, concept_id)
   )
 `;
+// AS-150: CREATE IF NOT EXISTS never changes an existing table; widen one created as NUMERIC(4,3)
+await sql`ALTER TABLE concept_mastery ALTER COLUMN score TYPE NUMERIC(5,4)`;
 await sql`CREATE INDEX IF NOT EXISTS ix_cm_learner ON concept_mastery (learner_id)`;
 console.log('  ✓ concept_mastery table ready');
 

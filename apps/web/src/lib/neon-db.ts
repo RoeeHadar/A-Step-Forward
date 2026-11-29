@@ -9,6 +9,12 @@
  * Uses @neondatabase/serverless (HTTP, no TCP pool).
  */
 import 'server-only';
+import {
+  advanceWindowWriteQueries,
+  deleteLearnerPlanWeeksInWeekOrder,
+  horizonRepairWeekWrites,
+  rollingWeekQuizDueIso,
+} from '@/lib/plan-week-lock-order';
 import { decodeFactContent, encodeFactContent, factEnvelopePrefix, isTypedFactKind, nextFactCount, normalizeFactKey, normalizeValidTo } from '@/lib/typed-facts';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
@@ -99,6 +105,7 @@ import {
   numericClose,
   resolveCorrectBool,
 } from './answer-normalize';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -1722,7 +1729,7 @@ async function persistLearningPlanTransaction(args: {
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
   const persistQueries = [
     xactLockGuardQuery(s, lockKey),
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`
       INSERT INTO learning_plans (
@@ -1893,15 +1900,41 @@ export async function createOnboardingPlan(learnerId: string): Promise<LearningP
   throw lastErr instanceof Error ? lastErr : new Error('Plan creation failed');
 }
 
+export type AdvanceRollingPlanWindowOptions = {
+  /**
+   * AS-152: a weekly-gate pass. The advance completes this still-'active' week itself, in its
+   * locked write (the close compare-and-sets 'active' -> 'completed'), so no committed state has
+   * 0 active weeks between the week completion and the promote/append. Only honoured when the
+   * learner's active plan is planId and weekNumber is its active week; otherwise (and on any
+   * no-op) `completedWeek` is not set and the caller completes the week the old way.
+   */
+  completeWeek?: { planId: string; weekNumber: number };
+};
+
 /**
  * When the active week is past due / completed, promote week+1 and append a fresh week+2
  * from current mastery (minor re-eval). No-op if the rolling window is already full.
  */
 export async function advanceRollingPlanWindow(
   learnerId: string,
-): Promise<{ advanced: boolean; plan: LearningPlan | null }> {
+  opts: AdvanceRollingPlanWindowOptions = {},
+): Promise<{ advanced: boolean; plan: LearningPlan | null; completedWeek?: boolean }> {
   const stub = await loadActivePlanStub(learnerId);
   if (!stub?.weeks?.length) return { advanced: false, plan: stub };
+
+  // AS-152: the gate-pass week, still 'active' in the DB; the decision below treats it as
+  // completed (as markWeekCompleted would have left it), the write closes it from 'active'.
+  const cw = opts.completeWeek;
+  const completing = cw
+    ? stub.weeks.find((w) => w.week_number === cw.weekNumber && w.status === 'active')
+    : undefined;
+  if (cw && (!completing || stub.id !== cw.planId)) return { advanced: false, plan: stub };
+  const weeks: LearningPlan['weeks'] = completing
+    ? stub.weeks.map((w) => (w.id === completing.id ? { ...w, status: 'completed' } : w))
+    : stub.weeks;
+  // A failed reload after a committed write must not turn that write into a reported failure
+  // (AS-153: the caller would say "not advanced" / "not marked"; no caller reads `plan`).
+  const reload = () => loadActivePlanStub(learnerId).catch(() => null);
 
   // R5 — Post-goal re-plan state: do NOT silently advance past the plan's end_date.
   // When expired, surface needs_replan = true so the dashboard can show a CTA.
@@ -1910,8 +1943,14 @@ export async function advanceRollingPlanWindow(
   }
 
   const now = Date.now();
-  const active = stub.weeks.find((w) => w.status === 'active') ?? stub.weeks[0];
+  // AS-136: after a gate pass no week is 'active'; the week the pass just closed is
+  // the highest-numbered completed one. weeks[0] is wrong when a teacher reopen left
+  // an earlier week 'upcoming' (its attempts / due date would drive the gate).
+  // AS-153: the shared current-week rule (active ?? latest completed; never weeks[0]).
+  const active = completing ? weeks.find((w) => w.id === completing.id) : currentPlanWeek(weeks);
   if (!active) return { advanced: false, plan: stub };
+  // The close's compare-and-set status: what the row holds now ('active' for the gate pass).
+  const closeWeekStatus = completing ? 'active' : active.status;
 
   const dueMs = active.quiz_due_at ? new Date(active.quiz_due_at).getTime() : NaN;
   const weekPastDue = Number.isFinite(dueMs) && dueMs < now;
@@ -1948,7 +1987,7 @@ export async function advanceRollingPlanWindow(
   }
 
   const usedConcepts = new Set<string>();
-  for (const w of stub.weeks) {
+  for (const w of weeks) {
     for (const c of w.concepts) {
       if (c.kind === 'rest') continue;
       usedConcepts.add(c.concept_id);
@@ -1957,7 +1996,7 @@ export async function advanceRollingPlanWindow(
 
   // Measured throughput from completed weeks → feeds the pacing 'ahead' signal so
   // a fast learner's plan raises ambition (overflow) and a slow one re-paces down.
-  const completedWeeks = stub.weeks.filter((w) => w.status === 'completed');
+  const completedWeeks = weeks.filter((w) => w.status === 'completed');
   let masteredInCompleted = 0;
   for (const w of completedWeeks) {
     for (const c of w.concepts) {
@@ -2015,8 +2054,8 @@ export async function advanceRollingPlanWindow(
   }
 
   const s = requireSql();
-  const upcoming = stub.weeks.find((w) => w.status === 'upcoming');
-  const nextWeekNumber = Math.max(...stub.weeks.map((w) => w.week_number)) + 1;
+  const upcoming = weeks.find((w) => w.status === 'upcoming');
+  const nextWeekNumber = Math.max(...weeks.map((w) => w.week_number)) + 1;
 
   // Plan-train alignment: never append a week that starts after the learner's
   // own goal deadline — wind the plan down instead (goal-reached branch below).
@@ -2032,21 +2071,36 @@ export async function advanceRollingPlanWindow(
   // (gate-completed or soft override).
   if (!appendWeek && !upcoming) {
     try {
-      await s.transaction([
-        s`UPDATE plan_weeks SET status = 'completed' WHERE id = ${active.id}::uuid`,
-        s`UPDATE learning_plans SET updated_at = NOW(), plan_last_adjusted_at = NOW(), plan_adjustment_kind = 'mastery' WHERE id = ${stub.id}::uuid`,
-      ]);
+      // AS-135: compare-and-set close (no-op if a teacher reopen won the race).
+      const [, closed] = (await s.transaction(
+        advanceWindowWriteQueries(s, {
+          planId: stub.id,
+          closeWeekId: active.id,
+          closeWeekStatus,
+          promoteWeekId: null,
+          promoteDueIso: null,
+          promoteNowIso: null,
+          append: null,
+        }),
+      )) as [unknown, Array<{ id: string }>];
+      if (closed.length === 0) {
+        logger.warn('[advanceRollingPlanWindow] close guard failed (goal-reached), no-op', {
+          plan_id: stub.id,
+          week_id: active.id,
+        });
+        return { advanced: false, plan: stub };
+      }
     } catch (err) {
       console.warn('[advanceRollingPlanWindow] goal-reached', err);
       return { advanced: false, plan: stub };
     }
-    return { advanced: true, plan: await loadActivePlanStub(learnerId) };
+    return { advanced: true, plan: await reload(), completedWeek: Boolean(completing) };
   }
 
   const weekId = randomUUID();
-  const quizDue = new Date();
-  quizDue.setDate(quizDue.getDate() + 7);
-  const quizDueIso = quizDue.toISOString();
+  // AS-139: one clock value (`now`, read at the top) for the new due date and the
+  // promoted week's "already due" check.
+  const quizDueIso = rollingWeekQuizDueIso(new Date(now));
 
   let nextTokens: string[] = [];
   if (appendWeek) {
@@ -2060,51 +2114,37 @@ export async function advanceRollingPlanWindow(
     nextTokens = materialized.tokenWeekGroups[0] ?? [];
   }
 
-  const queries = [
-    // We only reach here while advancing (gate-completed or soft override), so the
-    // active week is always closed out — never leave two 'active' weeks behind.
-    s`
-      UPDATE plan_weeks
-      SET status = 'completed'
-      WHERE id = ${active.id}::uuid
-    `,
-    ...(upcoming
-      ? [
-          s`
-            UPDATE plan_weeks
-            SET status = 'active'
-            WHERE id = ${upcoming.id}::uuid
-          `,
-        ]
-      : []),
-    ...(appendWeek
-      ? [
-          s`
-            INSERT INTO plan_weeks (id, plan_id, week_number, concepts, quiz_due_at, status)
-            VALUES (
-              ${weekId}, ${stub.id}::uuid, ${nextWeekNumber}, ${nextTokens},
-              ${quizDueIso}, 'upcoming'
-            )
-          `,
-        ]
-      : []),
-    s`
-      UPDATE learning_plans
-      SET updated_at = NOW(),
-          plan_last_adjusted_at = NOW(),
-          plan_adjustment_kind = 'mastery'
-      WHERE id = ${stub.id}::uuid
-    `,
-  ];
+  // AS-135: lock the plan's weeks (ascending), then close the week only if it is
+  // still in the state this advance read (compare-and-set) and no other week is
+  // active; promote / append / touch the plan only if that close succeeded. A
+  // teacher reopen that committed after our read is preserved (no-op advance).
+  const queries = advanceWindowWriteQueries(s, {
+    planId: stub.id,
+    closeWeekId: active.id,
+    closeWeekStatus,
+    promoteWeekId: upcoming?.id ?? null,
+    promoteDueIso: quizDueIso,
+    promoteNowIso: new Date(now).toISOString(),
+    append: appendWeek
+      ? { id: weekId, weekNumber: nextWeekNumber, concepts: nextTokens, quizDueIso }
+      : null,
+  });
 
   try {
-    await s.transaction(queries);
+    const [, closed] = (await s.transaction(queries)) as [unknown, Array<{ id: string }>];
+    if (closed.length === 0) {
+      logger.warn('[advanceRollingPlanWindow] close guard failed, no-op', {
+        plan_id: stub.id,
+        week_id: active.id,
+      });
+      return { advanced: false, plan: stub };
+    }
   } catch (err) {
     console.warn('[advanceRollingPlanWindow]', err);
     return { advanced: false, plan: stub };
   }
 
-  return { advanced: true, plan: await loadActivePlanStub(learnerId) };
+  return { advanced: true, plan: await reload(), completedWeek: Boolean(completing) };
 }
 
 export async function applyPlanProfileUpdates(
@@ -2451,7 +2491,10 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
     weekStartsAfterGoal(w.week_number - 1, plan.start_date, goalDeadlineIso),
   );
   const kept = weekRows.filter((w) => !toDrop.includes(w));
-  const activeWeek = kept.find((w) => w.status === 'active') ?? kept[0];
+  // AS-153: only the ACTIVE week is re-tokened. With no active week (a mark-then-advance
+  // fallback, a plan wound down at its goal) there is nothing to re-encode: kept[0] made this
+  // rewrite week 1's tokens and plan_adjustment_kind.
+  const activeWeek = kept.find((w) => w.status === 'active');
   if (!activeWeek) return;
 
   const mastery = await getConceptMastery(learnerId);
@@ -2500,8 +2543,13 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
 
   try {
     await s.transaction([
-      ...toDrop.map((w) => s`DELETE FROM plan_weeks WHERE id = ${w.id}::uuid`),
-      s`UPDATE plan_weeks SET concepts = ${newTokens} WHERE id = ${activeWeek.id}::uuid`,
+      // AS-132: lock plan_weeks rows in ascending week order (as the advance and
+      // the teacher reopen do) so a concurrent reopen cannot deadlock with us.
+      ...horizonRepairWeekWrites(toDrop, activeWeek).map((w) =>
+        w.kind === 'drop'
+          ? s`DELETE FROM plan_weeks WHERE id = ${w.id}::uuid`
+          : s`UPDATE plan_weeks SET concepts = ${newTokens} WHERE id = ${w.id}::uuid`,
+      ),
       s`
         UPDATE learning_plans
         SET end_date = ${newEndStr},
@@ -4974,8 +5022,7 @@ export async function getLearnerMemorySnapshot(
       .slice(0, 8)
       .map(([concept_id, score]) => ({ concept_id, score }));
 
-    const activeWeek =
-      plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
+    const activeWeek = currentPlanWeek(plan?.weeks);
     const activeWeekConceptIds =
       activeWeek?.concepts.map((c) => c.concept_id) ?? [];
 
@@ -5187,8 +5234,8 @@ export async function getGoalCompletionStatus(
   if (!plan || plan.weeks.length === 0) return null;
 
   const mastery = await getConceptMastery(learnerId);
-  const activeWeek = plan.weeks.find((w) => w.status === 'active') ?? plan.weeks[0]!;
-  const activeConceptIds = activeWeek.concepts.map((c) => c.concept_id);
+  const activeWeek = currentPlanWeek(plan.weeks);
+  const activeConceptIds = activeWeek?.concepts.map((c) => c.concept_id) ?? [];
   const allConceptIds = plan.weeks.flatMap((w) => w.concepts.map((c) => c.concept_id));
 
   const isMastered = (id: string) => (mastery[id] ?? 0) >= GOAL_MASTERY_THRESHOLD;
@@ -5201,7 +5248,7 @@ export async function getGoalCompletionStatus(
   return {
     minorComplete,
     majorComplete,
-    activeWeekNumber: activeWeek.week_number,
+    activeWeekNumber: activeWeek?.week_number ?? null,
     planGoal: plan.goal,
   };
 }
@@ -5657,7 +5704,7 @@ export async function resetLearnerData(
     s`DELETE FROM skill_practice WHERE learner_id = ${learnerId}`,
     s`DELETE FROM diagnostic_sessions WHERE learner_id = ${learnerId}`,
     s`DELETE FROM mastery_snapshots WHERE learner_id = ${learnerId}`,
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
   ];
 
@@ -5719,7 +5766,7 @@ async function resetLearnerDataLegacy(
   await optional(() => s`DELETE FROM diagnostic_sessions WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM mastery_snapshots WHERE learner_id = ${learnerId}`);
   await optional(() =>
-    s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
+    deleteLearnerPlanWeeksInWeekOrder(s, learnerId),
   );
   await optional(() => s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`);
 

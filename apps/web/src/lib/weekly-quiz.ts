@@ -9,11 +9,11 @@ import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
 import {
-  advanceRollingPlanWindow,
   appendLearnerPersonaLine,
   getLearnerProfile,
 } from './neon-db';
 import { countGateAttempts, GATE_PASS_THRESHOLD } from './test-attempts';
+import { completeGateWeekAndAdvance } from './gate-week-advance';
 import {
   GATE_BANK_FORMAT_VERSION,
   type GateQuestionKind,
@@ -415,19 +415,51 @@ async function ensureWeeklyQuizSubmitColumns(): Promise<void> {
   }
 }
 
-async function updateTopicMasteryFromQuiz(
+/**
+ * AS-145/AS-147: apply a complete attempt's topic mastery (per_topic -> concept_mastery, score =
+ * the topic score) exactly once per attempt. Every learner poll of a complete attempt and the cron
+ * drain (AS-147) reach this, so only the caller that sets feedback.mastery_applied_at applies it.
+ * AS-147: the claim and the concept_mastery upserts are ONE statement (data-modifying CTEs), so
+ * they commit or roll back together: a DB error leaves no flag and the next poll or drain retries.
+ * A concurrent caller waits on the attempt's row lock, re-checks the flag and applies nothing.
+ * Returns the number of topics applied (0 = already applied, not complete, or a DB error).
+ */
+export async function applyAttemptTopicMasteryOnce(
   learnerId: string,
-  conceptId: string,
-  topicScore: number,
-): Promise<void> {
-  if (!sql) return;
-  await sql`
-    INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
-    VALUES (${learnerId}, ${conceptId}, ${topicScore}, 1, NOW(), NOW())
-    ON CONFLICT (learner_id, concept_id) DO UPDATE SET
-      score = EXCLUDED.score,
-      last_activity = NOW()
-  `;
+  attemptId: string,
+): Promise<number> {
+  if (!sql) return 0;
+  try {
+    const rows = (await sql`
+      WITH claimed AS (
+        UPDATE test_attempts
+        SET feedback = COALESCE(feedback, '{}'::jsonb) || jsonb_build_object('mastery_applied_at', NOW())
+        WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
+          AND grading_status = 'complete'
+          AND NOT (COALESCE(feedback, '{}'::jsonb) ? 'mastery_applied_at')
+        RETURNING per_topic
+      ), topics AS (
+        SELECT t.key AS concept_id, (t.value #>> '{}')::numeric AS score
+        FROM claimed, jsonb_each(COALESCE(claimed.per_topic, '{}'::jsonb)) AS t
+        WHERE jsonb_typeof(t.value) = 'number'
+      ), applied AS (
+        INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
+        SELECT ${learnerId}, concept_id, score, 1, NOW(), NOW() FROM topics
+        ON CONFLICT (learner_id, concept_id) DO UPDATE SET
+          score = EXCLUDED.score,
+          last_activity = NOW()
+        RETURNING concept_id
+      )
+      SELECT (SELECT COUNT(*) FROM applied)::int AS applied
+    `) as Array<{ applied: number }>;
+    return Number(rows[0]?.applied ?? 0);
+  } catch (err) {
+    console.warn('[weekly-quiz] topic mastery not applied (retried on the next poll)', {
+      attempt_id: attemptId,
+      err: String(err),
+    });
+    return 0;
+  }
 }
 
 function buildClientResponse(
@@ -753,24 +785,23 @@ export async function submitWeeklyQuizForUser(
   let planAdapted = false;
   if (view.grading_status === 'complete' && view.passed) {
     if (row.plan_id) {
-      const marked = await markWeekCompleted(
-        userId,
-        row.plan_id,
-        row.week_num ?? args.weekNum,
-      );
-      if (marked) {
-        const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
-          advanced: false,
-        }));
-        planAdapted = rolled.advanced;
-      }
+      // AS-152: the week is completed inside the advance's locked write.
+      const planId = row.plan_id;
+      const weekNum = row.week_num ?? args.weekNum;
+      const rolled = await completeGateWeekAndAdvance({
+        learnerId: userId,
+        planId,
+        weekNumber: weekNum,
+        markWeekCompleted: () => markWeekCompleted(userId, planId, weekNum),
+      });
+      planAdapted = rolled.advanced;
     }
     if (view.score != null) {
       const pct = Math.round(view.score * 100);
       const personaLine =
         locale === 'en'
           ? `Week ${row.week_num ?? args.weekNum} gate: scored ${pct}% (passed).`
-          : `שער שבוע ${row.week_num ?? args.weekNum}: ציון ${pct}% (עבר/ה).`;
+          : `שער שבוע ${row.week_num ?? args.weekNum}: ציון ${pct}% (ציון עובר).`;
       void appendLearnerPersonaLine(
         userId,
         locale === 'en' ? 'Recent observations' : 'תצפיות אחרונות',
@@ -826,6 +857,43 @@ async function markWeekCompleted(
   }
 }
 
+/**
+ * AS-146: the weekly-gate pass hook, shared by the learner poll (continueWeeklyQuizGrading) and the
+ * cron drain (drainPendingGradeAttempts). finalizeAttempt runs it only for the caller whose
+ * compare-and-set actually flipped the attempt to 'complete' (AS-130/AS-143), so the two paths
+ * cannot both run it. The week is completed in the advance's locked write (AS-152), or by
+ * markWeekCompleted (only closes an 'active' week) when that write is a no-op; the advance has its
+ * own close guard (AS-135). Non-gate attempts never touch a plan week.
+ */
+export function weeklyGatePassHook(userId: string) {
+  return async ({
+    kind,
+    planId,
+    weekNum,
+    score,
+  }: {
+    kind: string;
+    planId: string | null;
+    weekNum: number | null;
+    score: number;
+  }): Promise<boolean> => {
+    if (kind !== 'weekly_gate' || !planId || weekNum == null) return false;
+    // AS-152: complete the week inside the advance's locked write (no 0-active state).
+    const rolled = await completeGateWeekAndAdvance({
+      learnerId: userId,
+      planId,
+      weekNumber: weekNum,
+      markWeekCompleted: () => markWeekCompleted(userId, planId, weekNum),
+    });
+    if (rolled.marked) {
+      const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (ציון עובר) — לאחר בדיקת תהליך.`;
+      void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
+      return rolled.advanced;
+    }
+    return false;
+  };
+}
+
 /** Continue chunked process grading for a weekly-gate attempt. */
 export async function continueWeeklyQuizGrading(
   userId: string,
@@ -833,19 +901,7 @@ export async function continueWeeklyQuizGrading(
 ): Promise<QuizSubmitResponse | null> {
   const { gradeNextOpenItem } = await import('./assessment-grading');
   const view = await gradeNextOpenItem(userId, attemptId, {
-    onPassed: async ({ planId, weekNum, score }) => {
-      if (!planId || weekNum == null) return false;
-      const ok = await markWeekCompleted(userId, planId, weekNum);
-      if (ok) {
-        const rolled = await advanceRollingPlanWindow(userId).catch(() => ({
-          advanced: false,
-        }));
-        const personaLine = `שער שבוע ${weekNum}: ציון ${Math.round(score * 100)}% (עבר/ה) — לאחר בדיקת תהליך.`;
-        void appendLearnerPersonaLine(userId, 'תצפיות אחרונות', personaLine).catch(() => null);
-        return rolled.advanced;
-      }
-      return false;
-    },
+    onPassed: weeklyGatePassHook(userId),
   });
   if (!view) return null;
 
@@ -873,14 +929,8 @@ export async function continueWeeklyQuizGrading(
     // best-effort sync
   }
 
-  if (view.grading_status === 'complete' && view.per_topic) {
-    for (const [topic, topicScore] of Object.entries(view.per_topic)) {
-      try {
-        await updateTopicMasteryFromQuiz(userId, topic, topicScore);
-      } catch {
-        // ignore
-      }
-    }
+  if (view.grading_status === 'complete') {
+    await applyAttemptTopicMasteryOnce(userId, attemptId);
   }
 
   return {

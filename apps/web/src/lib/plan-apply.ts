@@ -1,6 +1,8 @@
 /**
  * Execute learning-plan mutations (Neon) and build learner-visible summaries.
  */
+import { logErrorWithRequestId } from '@/lib/api-error';
+import { localizeApiError } from '@/i18n/api-errors';
 import type { LearningPlan } from '@asf/schemas/learning_path';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import {
@@ -51,6 +53,8 @@ export interface PlanApplyResult {
   noticeHe?: string;
   noticeEn?: string;
   error?: string;
+  /** AS-155: set when `error` is the generic 'plan_update_failed'; matches the server log line. */
+  requestId?: string;
   clarificationReason?: PlanClarificationReason;
   failureNotice?: string;
 }
@@ -89,11 +93,13 @@ export function buildPlanApplyFailureNotice(
   locale: 'he' | 'en',
   error?: string,
 ): string {
+  // AS-156: a known code becomes a learner sentence; raw codes/text are never shown.
+  const reason = localizeApiError(locale, error) ?? '';
   if (locale === 'he') {
     return [
       '---',
       '⚠️ **לא הצלחתי לעדכן את התוכנית באתר**',
-      error ? `פרטים: ${error}` : '',
+      reason,
       'נסו שוב בשיחה: תארו את המטרה המדויקת ואת המועד, ואשרו את השינוי כשהמורה יציג אותו.',
     ]
       .filter(Boolean)
@@ -102,11 +108,29 @@ export function buildPlanApplyFailureNotice(
   return [
     '---',
     '⚠️ **I could not update your plan on the site**',
-    error ? `Details: ${error}` : '',
+    reason,
     'Try again in chat: say the exact goal and date, then confirm when the tutor shows the change.',
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+/**
+ * AS-156: result for a plan apply that threw (chat paths). Logs the detail server-side under a request
+ * id and returns the generic code plus the learner-facing notice; the error text never reaches the chat.
+ */
+export function planApplyThrewResult(
+  locale: 'he' | 'en',
+  tag: string,
+  err: unknown,
+): PlanApplyResult & { failureNotice: string } {
+  const requestId = logErrorWithRequestId(tag, err);
+  return {
+    applied: false,
+    error: 'plan_update_failed',
+    requestId,
+    failureNotice: buildPlanApplyFailureNotice(locale, 'plan_update_failed'),
+  };
 }
 
 const PHYSICS_GOAL_RE = /פיזיק|physics/i;
@@ -158,7 +182,7 @@ export function buildPlanClarificationNotice(
       return [
         '---',
         '⚠️ **לא עדכנתי את התוכנית עדיין**',
-        'באתר יש רק מתמטיקה ופיזיקה לקורסי קדם אקדמי / מכינה. ציין/י איזה מקצוע (מתמטיקה או פיזיקה) ואת המטרה המדויקת.',
+        'באתר יש רק מתמטיקה ופיזיקה לקורסי קדם אקדמי / מכינה. ציינו איזה מקצוע (מתמטיקה או פיזיקה) ואת המטרה המדויקת.',
         'המשיכו בשיחה: ציינו איזה מקצוע (מתמטיקה או פיזיקה) ואת המטרה המדויקת + המועד.',
       ].join('\n');
     }
@@ -209,7 +233,7 @@ export function buildPlanAppliedNotice(
 ): string {
   if (!result.applied || !result.weekSummaries?.length) {
     return locale === 'he'
-      ? 'לא הצלחתי לעדכן את התוכנית — נסה שוב או פנה למנטור.'
+      ? 'לא הצלחתי לעדכן את התוכנית — נסו שוב או פנו למנטור.'
       : 'I could not update your plan — please try again or ask your Mentor.';
   }
 
@@ -247,7 +271,7 @@ export function buildPlanAppliedNotice(
       '**תצוגה מקדימה של השבועות:**',
       ...lines,
       '',
-      'צפה בתוכנית המלאה (כל השבועות + תאריכים) ב[תוכנית הלימוד](/app/plan). שבועות עתידיים עשויים להשתנות לפי ההתקדמות שלך.',
+      'צפו בתוכנית המלאה (כל השבועות + תאריכים) ב[תוכנית הלימוד](/app/plan). שבועות עתידיים עשויים להשתנות לפי ההתקדמות שלכם.',
     ]
       .filter((line) => line !== null && line !== '')
       .join('\n');
@@ -340,10 +364,8 @@ export async function executePlanUpdate(
 
     return result;
   } catch (err) {
-    return {
-      applied: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
+    const requestId = logErrorWithRequestId('[plan-apply] executePlanUpdate threw', err);
+    return { applied: false, error: 'plan_update_failed', requestId };
   }
 }
 
@@ -531,14 +553,7 @@ export async function maybeApplyConfirmedPlanSession(
         : buildPlanApplyFailureNotice(locale, result.error);
     return { ...result, failureNotice };
   } catch (err) {
-    return {
-      applied: false,
-      error: err instanceof Error ? err.message : String(err),
-      failureNotice: buildPlanApplyFailureNotice(
-        locale,
-        err instanceof Error ? err.message : String(err),
-      ),
-    };
+    return planApplyThrewResult(locale, '[plan-apply] chat plan apply threw', err);
   }
 }
 
@@ -592,14 +607,7 @@ export async function applyPlanFromUserMessage(
     }
     return result;
   } catch (err) {
-    return {
-      applied: false,
-      error: err instanceof Error ? err.message : String(err),
-      failureNotice: buildPlanApplyFailureNotice(
-        locale,
-        err instanceof Error ? err.message : String(err),
-      ),
-    };
+    return planApplyThrewResult(locale, '[plan-apply] chat plan apply threw', err);
   }
 }
 

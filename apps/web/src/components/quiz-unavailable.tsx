@@ -12,7 +12,7 @@ import { useLanguagePreference } from '@/hooks/use-language-preference';
 const STR = {
   he: {
     title: 'המבחן לא זמין',
-    blurb: 'לא הצלחנו לטעון את המבחן. נסה שוב מהלוח.',
+    blurb: 'לא הצלחנו לטעון את המבחן. נסו שוב מהלוח.',
     cta: 'חזרה ללוח',
   },
   en: {

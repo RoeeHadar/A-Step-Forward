@@ -16,6 +16,7 @@ import { useLanguagePreference, type Lang } from '@/hooks/use-language-preferenc
 import { MarkdownMath } from '@/components/markdown-math';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
 import { AgentSidePanel } from '@/components/agent-side-panel';
+import { apiErrorCopy } from '@/i18n/api-errors';
 
 interface Props {
   quiz: QuizStartResponse;
@@ -37,17 +38,17 @@ const STR = {
     title: (n: number) => `מבחן שבוע ${n}`,
     answered: (a: number, total: number) => `${a} מתוך ${total} נענו`,
     question_x_of_y: (i: number, total: number) => `שאלה ${i} מתוך ${total}`,
-    submit: 'שלח מבחן',
+    submit: 'שליחת המבחן',
     submitting: 'שולח…',
-    submitError: 'לא הצלחנו לשלוח את המבחן. נסה שוב.',
-    needAnswer: 'ענה לפחות על שאלה אחת לפני שליחה.',
+    submitError: 'לא הצלחנו לשלוח את המבחן. נסו שוב.',
+    needAnswer: 'ענו לפחות על שאלה אחת לפני השליחה.',
     next: 'הבא',
     previous: 'הקודם',
     back_to_dashboard: 'חזרה ללוח',
-    great: 'עבודה מצוינת! המשך כך.',
-    keep_studying: 'המשך ללמוד — אפשר לעשות את המבחן שוב.',
+    great: 'עבודה מצוינת! המשיכו כך.',
+    keep_studying: 'המשיכו ללמוד — אפשר לעשות את המבחן שוב.',
     per_topic_scores: 'ציונים לפי נושא',
-    plan_adapted: 'תכנית הלימוד שלך עודכנה בעקבות תוצאות המבחן.',
+    plan_adapted: 'תכנית הלימוד שלכם עודכנה בעקבות תוצאות המבחן.',
     next_up: (cs: string) => ` הבא בתור: ${cs}.`,
     review_concepts: 'מושגים לחזרה:',
     view_in_tests: 'צפייה במבחן בארכיון',
@@ -381,7 +382,11 @@ function ResultView({
           ) : null}
           {result.busy || result.message ? (
             <p className="mt-2 text-sm text-amber-700 dark:text-amber-400" role="status">
-              {result.message ?? t.grader_busy}
+              {result.grading_status === 'needs_human'
+                ? apiErrorCopy(lang, 'gradingAwaitingReview')
+                : result.grading_status === 'failed'
+                  ? apiErrorCopy(lang, 'gradingTooLong')
+                  : t.grader_busy}
             </p>
           ) : null}
           {grading ? (
@@ -491,7 +496,7 @@ function ResultView({
       ) : null}
       <AgentSidePanel
         topic={result.weak_concepts[0]}
-        fabLabel={{ he: 'שאל את הסוכן על המבחן', en: 'Ask an agent about this test' }}
+        fabLabel={{ he: 'שאלו את הסוכן על המבחן', en: 'Ask an agent about this test' }}
       />
     </div>
   );

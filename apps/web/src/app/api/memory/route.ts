@@ -1,12 +1,13 @@
 import { auth } from '@clerk/nextjs/server';
 import { getAuthContext } from '@/lib/auth';
 import { dbConfigured, getMemoryTimelineFromNeon, NeonQueryFailedError } from '@/lib/neon-db';
+import { withRouteErrorGuard, serviceUnavailableResponse } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /** Memory timeline from Neon agent notes + shared persona. */
-export async function GET() {
+async function handleGET() {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -14,7 +15,7 @@ export async function GET() {
   if (!ctx) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
   if (!dbConfigured) {
-    return Response.json({ error: 'DATABASE_URL not configured' }, { status: 503 });
+    return serviceUnavailableResponse('[api/memory] GET', 'DATABASE_URL not configured');
   }
 
   try {
@@ -27,3 +28,4 @@ export async function GET() {
     throw err;
   }
 }
+export const GET = withRouteErrorGuard('[api/memory] GET failed', handleGET);

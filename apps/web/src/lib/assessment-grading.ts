@@ -552,15 +552,21 @@ export async function gradeNextOpenItem(
   if (!nextId) {
     const outcome = settleOpenOutcome(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
     if (outcome === 'needs_human') {
-      await sql`
+      // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
+      // (the learner poll and the cron drain can settle the same attempt concurrently).
+      // AS-142: only from an in-progress state, so a teacher grade ('complete') or reopen
+      // ('reopened') that landed after this caller read the row is not overwritten.
+      const flipped = (await sql`
         UPDATE test_attempts
         SET grading_status = 'needs_human',
             item_feedback = ${JSON.stringify(feedback)}::jsonb,
             item_scores = ${JSON.stringify(scores)}::jsonb,
             grading_locked_until = NULL
         WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-      `;
-      void notifyAttemptNeedsHuman({ learnerId, attemptId });
+          AND grading_status IN ('pending', 'grading')
+        RETURNING id::text
+      `) as Array<{ id: string }>;
+      if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });
       return sealGradingViewForClient(
         viewFromState({
           attempt_id: row.id,
@@ -607,11 +613,49 @@ export async function gradeNextOpenItem(
   }
 
   try {
-    await sql`
+    // AS-130: compare-and-set claim. Only one caller may hold the grading lock: the row must be
+    // pending, or grading with an expired lock (same rule as drainPendingGradeAttempts). The
+    // claim returns the current feedback so a caller holding a stale snapshot (loaded before
+    // another caller graded the item) re-checks the next item under the lock.
+    const claimed = (await sql`
       UPDATE test_attempts
       SET grading_status = 'grading', grading_locked_until = NOW() + INTERVAL '45 seconds'
       WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-    `;
+        AND grading_status IN ('pending', 'grading')
+        AND (grading_locked_until IS NULL OR grading_locked_until < NOW())
+      RETURNING item_feedback, item_scores
+    `) as Array<{ item_feedback: Record<string, ProcessFeedback> | null; item_scores: Record<string, number> | null }>;
+    const fresh = claimed[0];
+    const freshNextId = fresh
+      ? selectNextOpenItemId(openIds, fresh.item_feedback ?? {}, GRADE_ITEM_MAX_RETRIES)
+      : null;
+    if (!fresh || freshNextId !== nextId) {
+      if (fresh) {
+        // Stale snapshot: give the lock back without touching the newer feedback.
+        await sql`
+          UPDATE test_attempts
+          SET grading_status = 'pending', grading_locked_until = NULL
+          WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId} AND grading_status = 'grading'
+        `;
+      }
+      return sealGradingViewForClient(
+        viewFromState({
+          attempt_id: row.id,
+          grading_status: 'pending',
+          score: null,
+          passed: null,
+          pass_threshold: Number(row.pass_threshold),
+          per_topic: {},
+          weak_concepts: [],
+          plan_adapted: false,
+          item_feedback: {},
+          item_scores: {},
+          open_item_ids: openIds,
+          busy: true,
+          message: locale === 'he' ? 'הבדיקה כבר רצה — מנסים שוב…' : 'Already being graded — retrying…',
+        }),
+      );
+    }
 
     const q = (Array.isArray(row.questions) ? row.questions : []).find((x) => x.id === nextId);
     const answer = (Array.isArray(row.answers) ? row.answers : []).find(
@@ -637,29 +681,41 @@ export async function gradeNextOpenItem(
       scores[nextId] = graded.process_score;
     }
 
-    await sql`
+    // AS-143: only while the attempt is still in progress. A teacher grade ('complete') or reopen
+    // ('reopened') that landed during the grader call wins: drop this result and stop here, so no
+    // needs_human flip, release, onPassed or notice follows for this attempt.
+    const written = (await sql`
       UPDATE test_attempts
       SET item_feedback = ${JSON.stringify(feedback)}::jsonb,
           item_scores = ${JSON.stringify(scores)}::jsonb,
           grading_status = 'pending',
           grading_locked_until = NULL
       WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-    `;
+        AND grading_status IN ('pending', 'grading')
+      RETURNING id::text
+    `) as Array<{ id: string }>;
+    if (written.length === 0) return getAttemptGradingView(learnerId, attemptId);
 
     const stillPending = opensStillPending(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
 
     if (!stillPending) {
       const outcome = settleOpenOutcome(openIds, feedback, GRADE_ITEM_MAX_RETRIES);
       if (outcome === 'needs_human') {
-        await sql`
+        // AS-141: conditional flip; only the caller that moved the attempt to needs_human notifies
+        // (the learner poll and the cron drain can settle the same attempt concurrently).
+        // AS-142: only from an in-progress state, so a teacher grade ('complete') or reopen
+        // ('reopened') that landed after this caller read the row is not overwritten.
+        const flipped = (await sql`
           UPDATE test_attempts
           SET grading_status = 'needs_human',
               item_feedback = ${JSON.stringify(feedback)}::jsonb,
               item_scores = ${JSON.stringify(scores)}::jsonb,
               grading_locked_until = NULL
           WHERE id = ${attemptId}::uuid AND learner_id = ${learnerId}
-        `;
-        void notifyAttemptNeedsHuman({ learnerId, attemptId });
+            AND grading_status IN ('pending', 'grading')
+          RETURNING id::text
+        `) as Array<{ id: string }>;
+        if (flipped.length > 0) void notifyAttemptNeedsHuman({ learnerId, attemptId });
         return sealGradingViewForClient(
           viewFromState({
             attempt_id: row.id,
@@ -754,7 +810,11 @@ async function finalizeAttempt(
   const passThreshold = Number(row.pass_threshold ?? GATE_PASS_THRESHOLD);
   const gate = await resolveGate(row.learner_id, score, perTopic, passThreshold);
 
-  await sql`
+  // AS-130: compare-and-set release. Only the caller that moves the attempt to 'complete' runs
+  // onPassed, XP and the release notification; a concurrent finalizer gets 0 rows back.
+  // AS-143: allow-list of the in-progress states instead of <> 'complete', so a teacher reopen
+  // ('reopened') or a needs_human hand-off is not released over either.
+  const finalized = (await sql`
     UPDATE test_attempts
     SET score = ${score},
         passed = ${gate.passed},
@@ -765,8 +825,27 @@ async function finalizeAttempt(
         grading_status = 'complete',
         feedback = ${JSON.stringify({ process_review: true, finalized_at: new Date().toISOString() })}::jsonb,
         grading_locked_until = NULL
-    WHERE id = ${row.id}::uuid
-  `;
+    WHERE id = ${row.id}::uuid AND grading_status IN ('pending', 'grading')
+    RETURNING id::text
+  `) as Array<{ id: string }>;
+  if (finalized.length === 0) {
+    // AS-143: report the attempt as it now is (a concurrent release, or a teacher's grade/reopen)
+    const current = await getAttemptGradingView(row.learner_id, row.id);
+    if (current) return current;
+    return viewFromState({
+      attempt_id: row.id,
+      grading_status: 'complete',
+      score,
+      passed: gate.passed,
+      pass_threshold: passThreshold,
+      per_topic: perTopic,
+      weak_concepts: gate.weak,
+      plan_adapted: false,
+      item_feedback: feedback,
+      item_scores: scores,
+      open_item_ids: row.open_item_ids ?? [],
+    });
+  }
 
   let planAdapted = false;
   if (gate.passed && opts?.onPassed) {
@@ -856,14 +935,32 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
     return { scanned: 0, advanced: 0, released: 0, needs_human: 0 };
   }
 
+  // AS-146: the cron finalize runs the same weekly-gate pass hook as the learner poll (week
+  // completed + plan advance + persona line); finalizeAttempt calls it only when this caller's
+  // release flipped the attempt to 'complete'. XP and the release notice already run there.
+  // AS-147: and the same once-per-attempt topic mastery step as the learner poll, so a
+  // cron-finalized attempt gets its mastery even when the learner never polls again.
+  const wq = await import('./weekly-quiz').catch((err: unknown) => {
+    logger.error('[assessment-grading] drain pass hook unavailable', { err: String(err) });
+    return null;
+  });
+  const passHook = wq?.weeklyGatePassHook ?? null;
+
   let advanced = 0;
   let released = 0;
   let needsHuman = 0;
   for (const row of rows) {
     try {
-      const view = await gradeNextOpenItem(row.learner_id, row.id);
+      const view = await gradeNextOpenItem(
+        row.learner_id,
+        row.id,
+        passHook ? { onPassed: passHook(row.learner_id) } : undefined,
+      );
       if (!view) continue;
       advanced += 1;
+      if (view.grading_status === 'complete' && wq) {
+        await wq.applyAttemptTopicMasteryOnce(row.learner_id, row.id);
+      }
       if (view.grading_status === 'complete') released += 1;
       if (view.grading_status === 'needs_human') needsHuman += 1;
     } catch (err) {

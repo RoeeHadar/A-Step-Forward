@@ -67,7 +67,7 @@ export function LessonCompleteButton({
       console.warn('[LessonCompleteButton] save failed', err);
       setError(
         isHe
-          ? 'לא הצלחנו לסמן את השיעור כהושלם. נסה/י שוב.'
+          ? 'לא הצלחנו לסמן את השיעור כהושלם. נסו שוב.'
           : 'Could not mark the lesson complete. Please try again.',
       );
     } finally {

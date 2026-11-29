@@ -46,7 +46,10 @@ describe('POST /api/agent-memory/consolidate (AS-100)', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.status).toBeLessThan(600);
     const body = (await res.json()) as { error?: string };
-    expect(body.error).toBe('llm_misconfigured');
+    // AS-158: no config state in the body; generic code + request id
+    expect(body.error).toBe('service_unavailable');
+    expect((body as { request_id?: string }).request_id).toMatch(/^[0-9a-f-]{36}$/);
+    expect(res.status).toBe(503);
     expect(JSON.stringify(body)).not.toContain('not-a-groq-model');
     expect(fetchMock).toHaveBeenCalledTimes(0);
   });

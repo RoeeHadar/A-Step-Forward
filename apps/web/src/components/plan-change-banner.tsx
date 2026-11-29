@@ -20,10 +20,10 @@ const STR = {
     goal: (g: string) => `מטרה: ${g}`,
     weekPreview: 'תצוגה מקדימה:',
     weekLine: (n: number, names: string) => `שבוע ${n}: ${names}`,
-    viewPlan: 'צפה בכל השבועות',
+    viewPlan: 'צפו בכל השבועות',
     futureNote:
-      'שבועות עתידיים עשויים להשתנות בהתאם להתקדמות שלך במבחנים ובתרגילים.',
-    close: 'סגור הודעה',
+      'שבועות עתידיים עשויים להשתנות בהתאם להתקדמות שלכם במבחנים ובתרגילים.',
+    close: 'סגרו הודעה',
   },
   en: {
     title: 'Your goal and plan were updated',

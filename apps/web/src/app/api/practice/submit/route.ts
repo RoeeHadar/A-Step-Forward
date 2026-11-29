@@ -24,6 +24,7 @@ import { XP_REWARDS } from '@/lib/learner-xp-math';
 import { gradeOpenItemProcess } from '@/lib/process-grader';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import kg from '@/lib/kg-data.json';
+import { withRouteErrorGuard } from '@/lib/api-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,7 @@ function extractNumericFromModel(model: string | null | undefined): string | nul
   return cands[cands.length - 1] ?? null;
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
@@ -293,3 +294,4 @@ export async function POST(req: Request) {
     goal_reached: attempted >= session.goal_items,
   });
 }
+export const POST = withRouteErrorGuard('[api/practice/submit] POST failed', handlePOST);

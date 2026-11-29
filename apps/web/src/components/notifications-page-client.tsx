@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@asf/ui/button';
 import { useI18n } from '@/providers/i18n-provider';
+import { apiErrorCopy, localizeApiError } from '@/i18n/api-errors';
 
 interface Notif {
   id: string;
@@ -96,11 +97,7 @@ export function NotificationsPageClient() {
           setItems((prev) => prev.filter((x) => x.id !== n.id));
           setError(isHe ? 'הבקשה כבר לא קיימת.' : 'This invite is no longer available.');
         } else {
-          setError(
-            isHe
-              ? 'לא הצלחנו לטפל בבקשה. נסו שוב.'
-              : data.error || 'Could not process this invite. Please try again.',
-          );
+          setError(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'inviteFailed'));
         }
         return;
       }
@@ -144,11 +141,7 @@ export function NotificationsPageClient() {
             isHe ? 'שגיאה פנימית. נסו שוב בעוד רגע.' : 'Internal error. Please try again in a moment.',
           );
         } else {
-          setError(
-            isHe
-              ? 'לא הצלחנו לטפל בבקשה. נסו שוב.'
-              : data.error || 'Could not process this request. Please try again.',
-          );
+          setError(localizeApiError(locale, data.error) ?? apiErrorCopy(locale, 'requestFailed'));
         }
         return;
       }
@@ -170,7 +163,7 @@ export function NotificationsPageClient() {
           {isHe ? 'התראות' : 'Notifications'}
         </h1>
         <Button type="button" variant="outline" size="sm" onClick={() => void markAll()}>
-          {isHe ? 'סמן הכל כנקרא' : 'Mark all read'}
+          {isHe ? 'סימון הכל כנקרא' : 'Mark all read'}
         </Button>
       </div>
 
@@ -224,7 +217,7 @@ export function NotificationsPageClient() {
                       disabled={busyId === n.id}
                       onClick={() => void respondTeacher(n, true)}
                     >
-                      {isHe ? 'אשר' : 'Accept'}
+                      {isHe ? 'אישור' : 'Accept'}
                     </Button>
                     <Button
                       type="button"
@@ -246,7 +239,7 @@ export function NotificationsPageClient() {
                       disabled={busyId === n.id}
                       onClick={() => void respondFriend(n, true)}
                     >
-                      {isHe ? 'אשר' : 'Accept'}
+                      {isHe ? 'אישור' : 'Accept'}
                     </Button>
                     <Button
                       type="button"
@@ -262,7 +255,7 @@ export function NotificationsPageClient() {
 
                 {n.href && n.kind !== 'teacher_invite' && n.kind !== 'friend_request' ? (
                   <Link href={n.href} className="mt-2 inline-block text-sm text-primary hover:underline">
-                    {isHe ? 'פתח' : 'Open'}
+                    {isHe ? 'פתיחה' : 'Open'}
                   </Link>
                 ) : null}
               </li>

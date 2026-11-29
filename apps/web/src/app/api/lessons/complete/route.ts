@@ -4,6 +4,7 @@
  * Records baseline mastery when a learner marks a lesson as read/complete.
  * Uses the thin lesson-complete module (no neon-db / kg-data import).
  */
+import { internalErrorResponse, withRouteErrorGuard } from '@/lib/api-error';
 import { auth } from '@clerk/nextjs/server';
 import { markLessonCompleteThin } from '@/lib/lesson-complete';
 
@@ -11,7 +12,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 15;
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { userId } = await auth();
   if (!userId) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
       week_completed: result.week_completed,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Internal error';
-    return Response.json({ error: message }, { status: 500 });
+    return internalErrorResponse('[api/lessons/complete] failed', err);
   }
 }
+export const POST = withRouteErrorGuard('[api/lessons/complete] POST failed', handlePOST);

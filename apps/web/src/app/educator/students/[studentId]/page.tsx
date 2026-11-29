@@ -18,6 +18,7 @@ import {
 import { listTestAttempts } from '@/lib/test-attempts';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
+import { currentPlanWeek } from '@/lib/current-plan-week';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,7 +53,7 @@ export default async function EducatorStudentPage({
     listPracticeSessionsForLearner(studentId, 40).catch(() => []),
   ]);
 
-  const activeWeek = plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
+  const activeWeek = currentPlanWeek(plan?.weeks);
   const planWeekConcepts = activeWeek?.concepts.map((c) => c.concept_id) ?? [];
 
   const planWeeks =
