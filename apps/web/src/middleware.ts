@@ -1,5 +1,7 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
+import { LOCALE_PARAM, LOCALE_REQUEST_HEADER } from '@/i18n/locale-param';
+import { LOCALE_COOKIE, isLocale } from '@/i18n/locale-storage';
 
 const isPublicRoute = createRouteMatcher([
   '/',
@@ -50,6 +52,17 @@ export default clerkMiddleware(async (auth, request) => {
     const signInUrl = new URL('/sign-in', request.url);
     signInUrl.searchParams.set('redirect_url', request.url);
     return NextResponse.redirect(signInUrl);
+  }
+
+  // AS-199: `?lang=en|he` selects the page language for this request (the hreflang URLs) and remembers it in the
+  // locale cookie, like the language switch does.
+  const lang = request.nextUrl.searchParams.get(LOCALE_PARAM);
+  if (!isApiRoute && isLocale(lang)) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set(LOCALE_REQUEST_HEADER, lang);
+    const response = NextResponse.next({ request: { headers: requestHeaders } });
+    response.cookies.set(LOCALE_COOKIE, lang, { path: '/', maxAge: 31536000, sameSite: 'lax' });
+    return response;
   }
 });
 

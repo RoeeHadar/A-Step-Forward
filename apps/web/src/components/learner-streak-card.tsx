@@ -127,7 +127,7 @@ export function LearnerStreakCard({
                       <Badge variant="outline" className="shrink-0">
                         {t.kind[a.kind] ?? a.kind}
                       </Badge>
-                      <span className="truncate text-foreground/80">
+                      <span className="min-w-0 max-sm:break-words sm:truncate text-foreground/80">
                         {sub ? `${sub} · ` : ''}{detail}
                       </span>
                     </span>

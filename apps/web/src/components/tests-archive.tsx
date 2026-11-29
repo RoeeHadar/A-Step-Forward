@@ -281,7 +281,8 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
   const [lang] = useLanguagePreference('he');
   const t = STR[lang];
   const isHe = lang === 'he';
-  const answerByItem = new Map(attempt.answers.map((a) => [a.item_id, a.chosen]));
+  const answers = Array.isArray(attempt.answers) ? attempt.answers : []; // AS-189
+  const answerByItem = new Map(answers.map((a) => [a.item_id, a.chosen]));
   const complete = attempt.grading_status === 'complete';
   const teacherOverride =
     typeof attempt.feedback?.teacher_feedback === 'string'

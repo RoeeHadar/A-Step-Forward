@@ -20,7 +20,7 @@ import { resolveLessonConceptId } from '@/lib/lesson-concept-resolve';
 import { getServerLocale } from '@/i18n/locale-server';
 import { getMessages } from '@/i18n/messages';
 import { resolveConceptTitles, pickConceptTitle } from '@/lib/concept-display-names';
-import { absoluteUrl } from '@/lib/site-url';
+import { localeAlternates, localizedUrl } from '@/lib/seo-page';
 import { pageOpenGraph, pageTwitter } from '@/lib/site-metadata';
 
 export const dynamic = 'force-dynamic';
@@ -192,7 +192,8 @@ export async function generateMetadata({
   const { subject } = await params;
   const category = getCategoryById(SUBJECT_TO_CATEGORY[subject] ?? subject);
   if (!category) return {};
-  const isHe = (await getServerLocale()) === 'he';
+  const locale = await getServerLocale();
+  const isHe = locale === 'he';
   const label = isHe ? category.heLabel : category.enLabel;
   const questionnaires = category.bagrut_questionnaires?.length
     ? `${isHe ? 'שאלונים' : 'questionnaires'} ${category.bagrut_questionnaires.join(', ')}`
@@ -201,11 +202,12 @@ export async function generateMetadata({
   const description = isHe
     ? `${label}${questionnaires ? ` (${questionnaires})` : ''}: כל השיעורים לפי נושא, עם הסברים, דוגמאות פתורות, תרגול ומורה AI.`
     : `${label}${questionnaires ? ` (${questionnaires})` : ''}: every lesson by topic, with explanations, worked examples, practice and an AI tutor.`;
-  const url = absoluteUrl(`/learn/${category.id}`);
+  const path = `/learn/${category.id}`;
+  const url = localizedUrl(path, locale);
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: localeAlternates(path, locale),
     openGraph: pageOpenGraph({ url, title, description }),
     twitter: pageTwitter({ title, description }),
   };

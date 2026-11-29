@@ -2,9 +2,24 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
 import { getPublicShareStats } from '@/lib/neon-db';
+import type { Metadata } from 'next';
 import { getServerLocale } from '@/i18n/locale-server';
+import { pageSeo } from '@/lib/seo-page';
+import { seoCopy } from '@/lib/seo-copy';
 
 export const dynamic = 'force-dynamic';
+
+// AS-199: own title/description, canonical + hreflang for a shared progress page.
+export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }): Promise<Metadata> {
+  const { userId } = await params;
+  const locale = await getServerLocale();
+  return pageSeo({
+    path: `/progress/share/${encodeURIComponent(userId)}`,
+    locale,
+    title: seoCopy('shareTitle', locale),
+    description: seoCopy('shareDescription', locale),
+  });
+}
 
 function formatDate(iso: string | null, locale: 'he' | 'en'): string {
   if (!iso) return locale === 'he' ? '—' : '—';

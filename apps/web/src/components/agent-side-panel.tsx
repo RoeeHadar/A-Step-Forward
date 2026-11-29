@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { AgentChat } from '@/components/agent-chat';
 import { cn } from '@asf/ui';
+import { useDialogFocus } from '@asf/ui/dialog-focus';
 import { agentAccentVars } from '@/lib/design-tokens';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
 import { useChatUiStore } from '@/stores/ui-store';
@@ -35,6 +36,9 @@ export function AgentSidePanel({
   practiceContext = null,
 }: AgentSidePanelProps) {
   const [open, setOpen] = useState(false);
+  // AS-188: the panel takes focus on open, Escape closes it and focus returns to the button.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, open, { modal: false, onClose: () => setOpen(false) });
   const [lang] = useLanguagePreference('he');
   const isHe = lang === 'he';
   const lastAgent = useChatUiStore((s) => s.lastAgent);
@@ -108,6 +112,7 @@ export function AgentSidePanel({
 
       {open ? (
         <div
+          ref={panelRef}
           className={cn(
             'fixed inset-y-0 z-50 flex w-full max-w-md flex-col border-border bg-background shadow-2xl',
             isHe ? 'left-0 border-r' : 'right-0 border-l',

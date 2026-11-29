@@ -21,6 +21,14 @@ export function MarkdownMath({ children, className, dir }: MarkdownMathProps) {
     <div
       className={cn(
         'prose prose-sm dark:prose-invert max-w-none prose-headings:font-display prose-pre:bg-muted/40',
+        // Mobile (<640px): wide GFM tables and paragraphs with long inline KaTeX scroll horizontally
+        // instead of being clipped by an overflow-hidden card (M8 / AS-173). Desktop is unchanged.
+        'max-sm:[&_table]:block max-sm:[&_table]:overflow-x-auto max-sm:[&_table]:overflow-y-hidden max-sm:[&_p:has(.katex)]:overflow-x-auto max-sm:[&_p:has(.katex)]:overflow-y-hidden',
+        // ...and padding keeps the KaTeX glyph boxes that overhang the line box inside that clip (AS-174):
+        // 6px for ordinary inline math, 16px on top for stacked delimiters (cases / matrices).
+        'max-sm:[&_p:has(.katex)]:py-1.5 max-sm:[&_p:has(.katex_.mtable)]:pt-4',
+        // ...and code blocks (e.g. ASCII flowcharts) scroll instead of being cut off by the card (AS-191).
+        'max-sm:[&_pre]:overflow-x-auto',
         className,
       )}
       dir={dir}

@@ -6,16 +6,15 @@ import { auth } from '@clerk/nextjs/server';
 import { fetchSubjects } from '@/lib/content-api';
 import { subjectIcon, subjectLabel } from '@/lib/subject-labels';
 import { getServerLocale } from '@/i18n/locale-server';
-import { absoluteUrl } from '@/lib/site-url';
-import { pageOpenGraph } from '@/lib/site-metadata';
+import { pageSeo } from '@/lib/seo-page';
+import { seoCopy } from '@/lib/seo-copy';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const isHe = (await getServerLocale()) === 'he';
-  const title = isHe ? 'קורסים' : 'Courses';
-  const url = absoluteUrl('/learn');
-  return { title, alternates: { canonical: url }, openGraph: pageOpenGraph({ url }) };
+  const locale = await getServerLocale();
+  const title = locale === 'he' ? 'קורסים' : 'Courses';
+  return pageSeo({ path: '/learn', locale, title, description: seoCopy('learnDescription', locale) });
 }
 
 const MAKHINA_MATH_CARD = {

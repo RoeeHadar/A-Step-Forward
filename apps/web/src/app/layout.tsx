@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { Heebo, Inter, Frank_Ruhl_Libre, Newsreader } from 'next/font/google';
 
 import { AppProviders } from '@/providers/app-providers';
+import { RouteFocus } from '@/components/route-focus';
 import { getServerLocale } from '@/i18n/locale-server';
 import { localeDir } from '@/i18n/locale-storage';
 
@@ -73,7 +74,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       className={`${heebo.variable} ${inter.variable} ${frankRuhl.variable} ${newsreader.variable} h-full dark`}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        <AppProviders initialLocale={locale}>{children}</AppProviders>
+        <AppProviders initialLocale={locale}>
+          {children}
+          <RouteFocus />
+        </AppProviders>
       </body>
     </html>
   );

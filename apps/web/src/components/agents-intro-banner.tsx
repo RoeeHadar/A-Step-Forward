@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@asf/ui/button';
 import { cn } from '@asf/ui';
+import { useDialogFocus } from '@asf/ui/dialog-focus';
 import { useI18n } from '@/providers/i18n-provider';
 
 const STORAGE_KEY = 'asf-agents-intro-seen';
@@ -53,6 +54,10 @@ export function AgentsIntroBanner() {
     setVisible(false);
   }
 
+  // AS-188: modal on first visit: focus moves in, Tab stays inside, Escape dismisses like "Got it".
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, visible, { modal: true, onClose: dismiss });
+
   if (!visible) return null;
 
   const dir = isHe ? 'rtl' : 'ltr';
@@ -61,6 +66,7 @@ export function AgentsIntroBanner() {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"

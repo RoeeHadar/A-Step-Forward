@@ -117,7 +117,7 @@ export function ChatHistoryPanel({
                   >
                     <div className="flex items-center gap-1.5 font-medium">
                       <MessageSquare className="h-3 w-3 shrink-0" aria-hidden />
-                      <span className="truncate">
+                      <span className="min-w-0 max-sm:break-words sm:truncate">
                         {s.preview?.trim() || (locale === 'he' ? 'שיחה' : 'Chat')}
                       </span>
                     </div>

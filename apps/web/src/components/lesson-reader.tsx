@@ -590,7 +590,7 @@ export function LessonReader({
               return (
                 <li key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
                   <TocIcon className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{tocTitle}</span>
+                  <span className="min-w-0 max-sm:break-words sm:truncate">{tocTitle}</span>
                 </li>
               );
             })}

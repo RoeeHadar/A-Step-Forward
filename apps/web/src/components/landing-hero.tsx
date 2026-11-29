@@ -145,12 +145,14 @@ export function LandingHero() {
   const t = messages.landing;
   const reduceMotion = useReducedMotion();
 
+  // AS-192: above-the-fold hero copy slides in but is never rendered at opacity 0. The server HTML (and therefore the
+  // throttled-mobile LCP) used to wait for hydration + this animation before the hero text counted as painted.
   const fadeUp = (delay = 0) =>
     reduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 18 },
-          animate: { opacity: 1, y: 0 },
+          initial: { y: 18 },
+          animate: { y: 0 },
           transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
         };
 
@@ -250,8 +252,8 @@ export function LandingHero() {
               {...(reduceMotion
                 ? {}
                 : {
-                    initial: { opacity: 0, y: 28, rotate: -0.6 },
-                    animate: { opacity: 1, y: 0, rotate: 0 },
+                    initial: { y: 28, rotate: -0.6 }, // AS-192: no opacity 0 above the fold (LCP)
+                    animate: { y: 0, rotate: 0 },
                     transition: { duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] },
                   })}
             >
@@ -425,7 +427,7 @@ export function LandingHero() {
 
           {/* Subject marquee */}
           <motion.div className="mt-20" {...fadeUpInView(0)}>
-            <Marquee speed={35} className="py-1">
+            <Marquee speed={35} className="py-1" pauseLabel={t.tickerPause} playLabel={t.tickerPlay}>
               {categoryPreview.map((cat) => (
                 <span
                   key={cat.id}

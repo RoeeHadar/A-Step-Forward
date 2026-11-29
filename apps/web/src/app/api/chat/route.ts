@@ -711,6 +711,19 @@ async function handlePOST(req: Request) {
     }
   };
 
+  // AS-187: `after()` only works inside the request scope. pull() runs after this handler has
+  // returned, where Next throws "`after` was called outside a request scope" (the reply then got a
+  // second fallback, the stream errored and the assistant turn was never stored). Register one
+  // after() here and let the stream hand it the deferred finalize job, or null when there is none.
+  let deferFinalize: (job: (() => Promise<unknown>) | null) => void = () => undefined;
+  const deferredFinalize = new Promise<(() => Promise<unknown>) | null>((resolve) => {
+    deferFinalize = resolve;
+  });
+  after(async () => {
+    const job = await deferredFinalize;
+    if (job) await job();
+  });
+
   const readable = new ReadableStream({
     start(controller) {
       if (isPlanAgent && shouldApplyPlanImmediately(lastMessage)) {
@@ -729,6 +742,7 @@ async function handlePOST(req: Request) {
             ? await eagerPlanPromise
             : await applyPlanFromUserMessage(userId, agent, lastMessage, locale);
           await finishTemplatePlanTurn(controller, planResult);
+          deferFinalize(null);
           return;
         }
         if (streamDone) return;
@@ -799,8 +813,8 @@ async function handlePOST(req: Request) {
             } else {
               const buf = assistantBuffer;
               const grounding = [...turnGrounding.groundingIds];
-              after(() => {
-                void finalizeAssistantTurn(
+              deferFinalize(() =>
+                finalizeAssistantTurn(
                   userId,
                   agent,
                   lastMessage,
@@ -814,8 +828,8 @@ async function handlePOST(req: Request) {
                   grounding,
                 ).catch((err) =>
                   logger.warn('chat: deferred finalize failed', { err: String(err) }),
-                );
-              });
+                ),
+              );
             }
             if (citeCarry) {
               const leftover = stripAllMachineTags(citeCarry);
@@ -826,80 +840,89 @@ async function handlePOST(req: Request) {
           controller.enqueue(encodeFinish());
           controller.close();
           streamDone = true;
+          deferFinalize(null);
         }
       } catch (err) {
-        logger.error('chat stream pull failed', { err: String(err) });
-        const classified = classifyFetchError(err, getLLMConfig().providerLabel);
-        const failure: LLMFailureInfo =
-          classified.kind !== 'unknown'
-            ? classified
-            : { kind: 'stream_interrupted', provider: getLLMConfig().providerLabel };
-        const fallback = buildChatFailureMessage({
-          agent,
-          locale,
-          failure,
-          messagePreview: lastMessage,
-        });
-        assistantBuffer += fallback;
-        controller.enqueue(encodeToken(fallback));
-        const planResult: PlanApplyResult | null = eagerPlanPromise
-          ? await eagerPlanPromise
-          : null;
-        const planEagerAttempted = eagerPlanPromise != null;
-        const planAlreadyApplied = planResult?.applied === true;
-        if (planResult && planEagerAttempted) {
-          appendPlanResult(controller, planResult);
-        }
-        if (assistantBuffer) {
-          const mustFinalizeInline =
-            planEagerAttempted ||
-            shouldApplyPlanChange(lastMessage) ||
-            learnerAffirmedProposal(lastMessage);
-          if (mustFinalizeInline) {
-            const finalizeResult = await finalizeAssistantTurn(
-              userId,
-              agent,
-              lastMessage,
-              assistantBuffer,
-              sessionId,
-              locale,
-              childMode,
-              undefined,
-              planAlreadyApplied,
-              planEagerAttempted,
-              turnGrounding.groundingIds,
-            );
-            if (!planEagerAttempted && finalizeResult) {
-              appendPlanResult(controller, finalizeResult);
-            }
-          } else {
-            const buf = assistantBuffer;
-            const grounding = [...turnGrounding.groundingIds];
-            after(() => {
-              void finalizeAssistantTurn(
+        // AS-189: if this error path throws too, still release the request-scoped after().
+        try {
+          logger.error('chat stream pull failed', { err: String(err) });
+          const classified = classifyFetchError(err, getLLMConfig().providerLabel);
+          const failure: LLMFailureInfo =
+            classified.kind !== 'unknown'
+              ? classified
+              : { kind: 'stream_interrupted', provider: getLLMConfig().providerLabel };
+          const fallback = buildChatFailureMessage({
+            agent,
+            locale,
+            failure,
+            messagePreview: lastMessage,
+          });
+          assistantBuffer += fallback;
+          controller.enqueue(encodeToken(fallback));
+          const planResult: PlanApplyResult | null = eagerPlanPromise
+            ? await eagerPlanPromise
+            : null;
+          const planEagerAttempted = eagerPlanPromise != null;
+          const planAlreadyApplied = planResult?.applied === true;
+          if (planResult && planEagerAttempted) {
+            appendPlanResult(controller, planResult);
+          }
+          if (assistantBuffer) {
+            const mustFinalizeInline =
+              planEagerAttempted ||
+              shouldApplyPlanChange(lastMessage) ||
+              learnerAffirmedProposal(lastMessage);
+            if (mustFinalizeInline) {
+              const finalizeResult = await finalizeAssistantTurn(
                 userId,
                 agent,
                 lastMessage,
-                buf,
+                assistantBuffer,
                 sessionId,
                 locale,
                 childMode,
                 undefined,
                 planAlreadyApplied,
                 planEagerAttempted,
-                grounding,
-              ).catch((err) =>
-                logger.warn('chat: deferred finalize (error path) failed', {
-                  err: String(err),
-                }),
+                turnGrounding.groundingIds,
               );
-            });
+              if (!planEagerAttempted && finalizeResult) {
+                appendPlanResult(controller, finalizeResult);
+              }
+            } else {
+              const buf = assistantBuffer;
+              const grounding = [...turnGrounding.groundingIds];
+              deferFinalize(() =>
+                finalizeAssistantTurn(
+                  userId,
+                  agent,
+                  lastMessage,
+                  buf,
+                  sessionId,
+                  locale,
+                  childMode,
+                  undefined,
+                  planAlreadyApplied,
+                  planEagerAttempted,
+                  grounding,
+                ).catch((err) =>
+                  logger.warn('chat: deferred finalize (error path) failed', {
+                    err: String(err),
+                  }),
+                ),
+              );
+            }
           }
+          controller.enqueue(encodeFinish());
+          controller.close();
+          streamDone = true;
+        } finally {
+          deferFinalize(null);
         }
-        controller.enqueue(encodeFinish());
-        controller.close();
-        streamDone = true;
       }
+    },
+    cancel() {
+      deferFinalize(null);
     },
   });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ComponentType } from 'react';
+import { useId, useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import {
   Brain,
@@ -163,6 +163,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
   const lang = locale === 'he' ? 'he' : 'en';
   const isHe = lang === 'he';
   const [query, setQuery] = useState('');
+  const searchId = useId();
 
   const agentNames = messages.dashboard.agentNames;
 
@@ -288,18 +289,23 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
       </div>
 
       {showAnything ? (
-        <div className="relative max-w-md">
-          <Search
-            className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.searchPlaceholder}
-            className="ps-9"
-            aria-label={t.searchAriaLabel}
-          />
+        <div className="max-w-md">
+          <label htmlFor={searchId} className="mb-1.5 block text-sm font-medium">
+            {t.searchAriaLabel}
+          </label>
+          <div className="relative">
+            <Search
+              className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              id={searchId}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.searchPlaceholder}
+              className="ps-9"
+            />
+          </div>
         </div>
       ) : null}
 

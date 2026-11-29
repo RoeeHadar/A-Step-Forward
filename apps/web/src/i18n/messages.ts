@@ -63,6 +63,8 @@ const messages = {
       statsLessonsValue: '∞',
       statsLessonsLabel: 'Lessons',
       subjectsHeading: '13 Subject Areas',
+      tickerPause: 'Pause the subject ticker',
+      tickerPlay: 'Play the subject ticker',
       viewAll: 'View all →',
       openChat: '→ Open chat',
       features: {
@@ -213,6 +215,12 @@ const messages = {
       comingSoonHeading: 'Lessons Coming Soon',
       comingSoonCta: 'Ask your teacher in the meantime',
       lessonsCount: '{count} lessons',
+    },
+    mockExam: {
+      title: 'Mock Exams',
+      subtitle: 'Bagrut & university exams — open-ended only, real exam structure',
+      backToQuiz: '← Custom Quiz',
+      minutesShort: 'min',
     },
     common: {
       back: 'Back',
@@ -629,6 +637,8 @@ const messages = {
       statsLessonsValue: '∞',
       statsLessonsLabel: 'שיעורים',
       subjectsHeading: '13 תחומי לימוד',
+      tickerPause: 'עצרו את פס הנושאים',
+      tickerPlay: 'הפעילו את פס הנושאים',
       viewAll: '← כל הקורסים',
       openChat: '← פתחו שיחה',
       features: {
@@ -774,6 +784,12 @@ const messages = {
       comingSoonHeading: 'שיעורים בדרך',
       comingSoonCta: 'בינתיים, שאלו את המורה',
       lessonsCount: '{count} שיעורים',
+    },
+    mockExam: {
+      title: 'מבחנים מדומים',
+      subtitle: 'מבחני בגרות ואוניברסיטה — שאלות פתוחות בלבד, מבנה אמיתי',
+      backToQuiz: '← בוחן מותאם',
+      minutesShort: 'דק׳',
     },
     common: {
       back: 'חזרה',

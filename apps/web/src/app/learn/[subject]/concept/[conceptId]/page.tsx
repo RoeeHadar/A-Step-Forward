@@ -28,7 +28,7 @@ import {
   SUBJECT_TO_CATEGORY,
 } from '@/lib/curriculum-categories';
 import { canonicalCourseRedirect } from '@/lib/concept-course';
-import { absoluteUrl } from '@/lib/site-url';
+import { localeAlternates, localizedUrl } from '@/lib/seo-page';
 import { pageOpenGraph, pageTwitter } from '@/lib/site-metadata';
 
 export const dynamic = 'force-dynamic';
@@ -102,11 +102,12 @@ export async function generateMetadata({
   const description = isHe
     ? `שיעור אינטראקטיבי: ${conceptTitle}${courseLabel ? ` – ${courseLabel}` : ''}${questionnaires ? ` (${questionnaires})` : ''}. הסברים, דוגמאות פתורות ותרגול, עם מורה AI שזוכר אתכם.`
     : `Interactive lesson: ${conceptTitle}${courseLabel ? ` – ${courseLabel}` : ''}${questionnaires ? ` (${questionnaires})` : ''}. Explanations, worked examples and practice, with an AI tutor that remembers you.`;
-  const url = absoluteUrl(`/learn/${subject}/concept/${conceptId}`);
+  const path = `/learn/${subject}/concept/${conceptId}`;
+  const url = localizedUrl(path, locale);
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: localeAlternates(path, locale),
     openGraph: pageOpenGraph({ type: 'article', url, title, description }),
     twitter: pageTwitter({ title, description }),
   };

@@ -296,7 +296,7 @@ function PlanItemRow({
       </span>
 
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-foreground" dir="auto">
+        <p className="max-sm:break-words sm:truncate font-medium text-foreground" dir="auto">
           {conceptDisplayName(concept, locale)}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-2">

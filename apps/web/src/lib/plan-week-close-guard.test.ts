@@ -527,12 +527,6 @@ describe('AS-168 S3: a stale advance with no upcoming week whose appended week w
   });
 
   it('writes that do change a week still touch the plan and return the closed row', () => {
-    // goal-reached wind-down on a completed week (nothing to promote or append): unchanged behaviour
-    const gr = run(
-      { weeks: [wk(1, 'completed'), wk(2, 'completed')], kind: 'init' },
-      write({ append: null }),
-    );
-    expect([gr.closed, gr.touched, gr.db.kind]).toEqual([['w2'], true, 'mastery']);
     // goal-reached closing the still-active week
     const ga = run(
       { weeks: [wk(1, 'completed'), wk(2, 'active')], kind: 'init' },
@@ -562,5 +556,30 @@ describe('AS-168 S3: a stale advance with no upcoming week whose appended week w
       true,
       '1:completed 2:completed 3:active',
     ]);
+  });
+});
+
+describe('AS-171 goal-reached wind-down: only closing the still-active week touches the plan', () => {
+  it('a stale wind-down (its week already completed) after a kind write touches nothing and returns no row', () => {
+    // both callers read [c, c] with the goal reached (nothing to promote or append); the plan kind
+    // was written by someone else before this write
+    const db: Db = { weeks: [wk(1, 'completed'), wk(2, 'completed')], kind: 'teacher_edit' };
+    const r = run(db, write({ append: null }));
+    expect(r.closed).toEqual([]); // -> advanceRollingPlanWindow reports advanced: false
+    expect(r.touched).toBe(false);
+    expect(r.db.kind).toBe('teacher_edit'); // not overwritten with 'mastery'
+    expect(statuses(r.db)).toBe(statuses(db));
+  });
+
+  it('the legitimate wind-down (closing the still-active week) still applies', () => {
+    const db: Db = { weeks: [wk(1, 'completed'), wk(2, 'active')], kind: 'teacher_edit' };
+    const r = run(db, write({ closeWeekStatus: 'active', append: null }));
+    expect(r.closed).toEqual(['w2']);
+    expect(r.touched).toBe(true);
+    expect(r.db.kind).toBe('mastery');
+    expect(statuses(r.db)).toBe('1:completed 2:completed');
+    // a second, stale wind-down right after it changes nothing
+    const again = run({ ...r.db, kind: 'teacher_edit' }, write({ append: null }));
+    expect([again.closed, again.touched, again.db.kind]).toEqual([[], false, 'teacher_edit']);
   });
 });

@@ -3,12 +3,14 @@ import { AmbientBackground } from '@/components/ambient-background';
 import { BookLessonClient } from '@/components/book-lesson-client';
 import { getAuthContext } from '@/lib/auth';
 import type { Metadata } from 'next';
-import { absoluteUrl } from '@/lib/site-url';
-import { pageOpenGraph } from '@/lib/site-metadata';
+import { getServerLocale } from '@/i18n/locale-server';
+import { getMessages } from '@/i18n/messages';
+import { pageSeo } from '@/lib/seo-page';
 
-export function generateMetadata(): Metadata {
-  const url = absoluteUrl('/book');
-  return { alternates: { canonical: url }, openGraph: pageOpenGraph({ url }) };
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getServerLocale();
+  const t = getMessages(locale).book;
+  return pageSeo({ path: '/book', locale, title: t.title, description: t.subtitle });
 }
 
 export const dynamic = 'force-dynamic';
