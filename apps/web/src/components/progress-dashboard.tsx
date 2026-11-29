@@ -23,6 +23,7 @@ import { InfoTip } from '@/components/info-tip';
 import { ActivityHeatmap } from '@/components/activity-heatmap';
 import { LearnerStreakCard } from '@/components/learner-streak-card';
 import type { ProgressSnapshot } from '@/lib/neon-db';
+import type { ProgressCounts } from '@/lib/progress-count-text';
 import { XP_PER_LEVEL } from '@/lib/learner-xp-math';
 
 type GradeEstimate = {
@@ -66,15 +67,19 @@ export function ProgressDashboard({
   snapshot,
   userId,
   hasPhysicsEnrollment = false,
+  counts,
 }: {
   progress: LearnerProgress;
   snapshot: ProgressSnapshot;
   userId?: string;
   hasPhysicsEnrollment?: boolean;
+  /** AS-206: count strings (plural chosen) from the server page, per locale. */
+  counts: ProgressCounts;
 }) {
   const { messages, locale } = useI18n();
   const t = messages.progress;
   const isHe = locale === 'he';
+  const c = counts[locale];
 
   const [gradeEstimate, setGradeEstimate] = useState<GradeEstimate | null>(null);
   const [physicsGradeEstimate, setPhysicsGradeEstimate] = useState<GradeEstimate | null>(null);
@@ -165,7 +170,7 @@ export function ProgressDashboard({
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" className="gap-2" onClick={() => void handleShareProgress()}>
             <Share2 className="h-4 w-4" aria-hidden />
-            {isHe ? 'שתפו התקדמות' : 'Share progress'}
+            {isHe ? 'שתפו עם החברים שלכם' : 'Share with your friends'}
           </Button>
         </div>
       ) : null}
@@ -181,8 +186,8 @@ export function ProgressDashboard({
           dir={isHe ? 'rtl' : 'ltr'}
         >
           {isHe
-            ? 'הקישור הועתק! שתפו עם הורה או מורה'
-            : 'Link copied! Share with a parent or teacher'}
+            ? 'הקישור הועתק! שתפו אותו עם החברים שלכם ב-A Step Forward — רק הם יכולים לפתוח אותו'
+            : 'Link copied! Share it with your friends on A Step Forward — only they can open it'}
         </div>
       ) : null}
 
@@ -196,7 +201,7 @@ export function ProgressDashboard({
                 end={progress.streak_days}
                 className="font-display text-3xl font-bold"
               />
-              <span className="ms-1 text-lg font-normal text-muted-foreground">{t.days}</span>
+              <span className="ms-1 text-lg font-normal text-muted-foreground">{c.streakUnit}</span>
             </>
           }
           gradient="from-accent-amber to-accent-magenta"
@@ -253,8 +258,8 @@ export function ProgressDashboard({
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ActivityHeatmap daily={snapshot.daily_activity} weekly={snapshot.weekly_recap} />
-        <LearnerStreakCard streak={snapshot.streak} activity={snapshot.recent_activity} />
+        <ActivityHeatmap daily={snapshot.daily_activity} weekly={snapshot.weekly_recap} bestDay={c.bestDay} />
+        <LearnerStreakCard streak={snapshot.streak} activity={snapshot.recent_activity} recent={c.recent} />
       </div>
 
       <div className="card-punch rounded-2xl p-6">
@@ -303,9 +308,7 @@ export function ProgressDashboard({
             <>
               {avgMasteryPct > 0 ? (
                 <p className="mb-3 text-sm text-muted-foreground">
-                  {isHe
-                    ? `ממוצע שליטה: ${avgMasteryPct}% · ${snapshot.atoms_practiced} מיומנויות שתורגלו`
-                    : `Average mastery: ${avgMasteryPct}% · ${snapshot.atoms_practiced} atoms practiced`}
+                  {`${isHe ? 'ממוצע שליטה' : 'Average mastery'}: ${avgMasteryPct}% · ${c.skills}`}
                 </p>
               ) : null}
               <ResponsiveContainer width="100%" height="100%">

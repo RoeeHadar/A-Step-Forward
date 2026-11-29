@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { SiteHeader } from '@/components/site-header';
-import { getPublicShareStats } from '@/lib/neon-db';
+import { getVisibleShareStats } from '@/lib/share-access';
+import { formatDate, shareMetadataText, shareSummary, subjectLabel } from '@/lib/share-summary';
 import type { Metadata } from 'next';
 import { getServerLocale } from '@/i18n/locale-server';
 import { pageSeo } from '@/lib/seo-page';
@@ -9,37 +11,24 @@ import { seoCopy } from '@/lib/seo-copy';
 
 export const dynamic = 'force-dynamic';
 
-// AS-199: own title/description, canonical + hreflang for a shared progress page.
+// AS-201: one loader per request for generateMetadata and the page (React cache), so the metadata adds no DB query.
+// AS-204: the loader applies the /u/[username] stats rule; a viewer who may not see the stats gets the unknown-id result.
+const loadShare = cache((userId: string) => getVisibleShareStats(userId));
+
+// AS-199: own title/description, canonical + hreflang for a shared progress page. AS-201: the text comes from the share.
 export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }): Promise<Metadata> {
   const { userId } = await params;
   const locale = await getServerLocale();
+  const stats = await loadShare(userId);
+  const text = stats
+    ? shareMetadataText(stats, locale)
+    : { title: seoCopy('shareTitle', locale), description: seoCopy('shareDescription', locale) };
   return pageSeo({
     path: `/progress/share/${encodeURIComponent(userId)}`,
     locale,
-    title: seoCopy('shareTitle', locale),
-    description: seoCopy('shareDescription', locale),
+    title: text.title,
+    description: text.description,
   });
-}
-
-function formatDate(iso: string | null, locale: 'he' | 'en'): string {
-  if (!iso) return locale === 'he' ? '—' : '—';
-  try {
-    return new Date(iso).toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return iso.slice(0, 10);
-  }
-}
-
-function subjectLabel(subject: string | null, isHe: boolean): string {
-  if (!subject) return isHe ? 'מתמטיקה' : 'Math';
-  if (subject === 'hs_physics') return isHe ? 'פיזיקה' : 'Physics';
-  const m = subject.match(/math_(\d)/);
-  if (m) return isHe ? `מתמטיקה ${m[1]} יח'` : `Math (${m[1]}pt)`;
-  return isHe ? 'מתמטיקה' : 'Math';
 }
 
 export default async function PublicProgressSharePage({
@@ -50,12 +39,11 @@ export default async function PublicProgressSharePage({
   const { userId } = await params;
   const locale = await getServerLocale();
   const isHe = locale === 'he';
-  const stats = await getPublicShareStats(userId);
+  const stats = await loadShare(userId);
 
   if (!stats) notFound();
 
-  const masteryPct = Math.round(stats.mastery_avg * 100);
-  const studyingDays = stats.streak_days > 0 ? stats.streak_days : stats.lessons_completed_count > 0 ? 1 : 0;
+  const { masteryPct, studyingDays } = shareSummary(stats);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -77,15 +65,20 @@ export default async function PublicProgressSharePage({
           <p className="text-base leading-relaxed text-foreground">
             {isHe ? (
               <>
-                בלמידה כבר <strong>{studyingDays}</strong> ימים · הושלמו{' '}
-                <strong>{stats.lessons_completed_count}</strong> שיעורים · שליטה:{' '}
+                {/* AS-203: singular for 1 (HE "יום אחד" / "הושלם שיעור אחד"); same text nodes as before for other counts. */}
+                בלמידה כבר <strong>{studyingDays === 1 ? 'יום אחד' : studyingDays}</strong>
+                {`${studyingDays === 1 ? '' : ' ימים'} · ${stats.lessons_completed_count === 1 ? 'הושלם' : 'הושלמו'}`}{' '}
+                <strong>{stats.lessons_completed_count === 1 ? 'שיעור אחד' : stats.lessons_completed_count}</strong>
+                {`${stats.lessons_completed_count === 1 ? '' : ' שיעורים'} · שליטה:`}{' '}
                 <strong>{masteryPct}%</strong> · פעילות אחרונה:{' '}
                 <strong>{formatDate(stats.last_active_date, locale)}</strong>
               </>
             ) : (
               <>
-                Studying for <strong>{studyingDays}</strong> days · Completed{' '}
-                <strong>{stats.lessons_completed_count}</strong> lessons · Mastery:{' '}
+                Studying for <strong>{studyingDays}</strong>
+                {` ${studyingDays === 1 ? 'day' : 'days'} · Completed`}{' '}
+                <strong>{stats.lessons_completed_count}</strong>
+                {` ${stats.lessons_completed_count === 1 ? 'lesson' : 'lessons'} · Mastery:`}{' '}
                 <strong>{masteryPct}%</strong> · Last active:{' '}
                 <strong>{formatDate(stats.last_active_date, locale)}</strong>
               </>

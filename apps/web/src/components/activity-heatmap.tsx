@@ -29,7 +29,6 @@ const STR = {
     mastery_gain: 'נקודות שליטה נצברו',
     best_day: 'היום הכי פעיל',
     best_none: 'אין יום בולט',
-    day_count: (n: number) => `${n} פעולות`,
   },
   en: {
     title: 'Your activity',
@@ -44,7 +43,6 @@ const STR = {
     mastery_gain: 'mastery points',
     best_day: 'Best day',
     best_none: 'No standout day yet',
-    day_count: (n: number) => `${n} actions`,
   },
 } as const;
 
@@ -78,9 +76,12 @@ function formatShortDate(iso: string, isHe: boolean): string {
 export function ActivityHeatmap({
   daily,
   weekly,
+  bestDay,
 }: {
   daily: DailyActivity[];
   weekly: WeeklyRecap;
+  /** AS-206: best-day count text (plural chosen on the server). */
+  bestDay: string | null;
 }) {
   const [lang] = useLanguagePreference('he');
   const t = STR[lang];
@@ -133,7 +134,7 @@ export function ActivityHeatmap({
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             {weekly.best_day
-              ? `${t.best_day}: ${formatShortDate(weekly.best_day.date, isHe)} — ${t.day_count(weekly.best_day.count)}`
+              ? `${t.best_day}: ${formatShortDate(weekly.best_day.date, isHe)} — ${bestDay}`
               : t.best_none}
           </p>
         </div>

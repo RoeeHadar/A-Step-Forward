@@ -1023,6 +1023,18 @@ export async function areFriends(a: string, b: string): Promise<boolean> {
   return rows.length > 0;
 }
 
+/**
+ * AS-204: who may see a learner's progress stats. The single rule /u/[username] applies (and the share page and its API reuse
+ * via lib/share-access.ts): a learner with a completed profile, seen by that learner or by an accepted friend.
+ */
+export function canSeeLearnerStats(
+  user: Pick<AppUser, 'role' | 'profile_complete'> | null,
+  isSelf: boolean,
+  friends: boolean,
+): boolean {
+  return !!user && user.profile_complete && user.role === 'learner' && (isSelf || friends);
+}
+
 export async function addTeacherNote(input: {
   teacherId: string;
   studentId: string;

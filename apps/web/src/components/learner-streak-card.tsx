@@ -66,23 +66,15 @@ const STR = {
   },
 } as const;
 
-function relativeTime(iso: string, isHe: boolean): string {
-  const t = new Date(iso).getTime();
-  const diffMin = Math.max(0, Math.floor((Date.now() - t) / 60000));
-  if (diffMin < 1) return isHe ? 'עכשיו' : 'just now';
-  if (diffMin < 60) return isHe ? `לפני ${diffMin} ד׳` : `${diffMin}m ago`;
-  const hr = Math.floor(diffMin / 60);
-  if (hr < 24) return isHe ? `לפני ${hr} ש׳` : `${hr}h ago`;
-  const d = Math.floor(hr / 24);
-  return isHe ? `לפני ${d} ימים` : `${d}d ago`;
-}
-
 export function LearnerStreakCard({
   streak,
   activity,
+  recent,
 }: {
   streak: LearnerStreak;
   activity: RecentActivityItem[];
+  /** AS-206: relative time per shown activity item (computed on the server). */
+  recent: string[];
 }) {
   const [lang] = useLanguagePreference('he');
   const t = STR[lang];
@@ -132,7 +124,7 @@ export function LearnerStreakCard({
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      {relativeTime(a.created_at, isHe)}
+                      {recent[i]}
                     </span>
                   </li>
                 );

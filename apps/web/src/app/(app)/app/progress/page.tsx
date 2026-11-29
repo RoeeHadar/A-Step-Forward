@@ -3,6 +3,7 @@ import { ProgressPageContent } from '@/components/progress-page-content';
 import { getAuthContext } from '@/lib/auth';
 import { dbConfigured, getProgressFromNeon, getLearnerProfile } from '@/lib/neon-db';
 import { learnerHasPhysicsEnrollment } from '@/lib/learner-enrollment';
+import { progressCounts } from '@/lib/progress-count-text';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +27,7 @@ export default async function ProgressPage() {
       snapshot={snap}
       learnerId={auth.learnerId}
       hasPhysicsEnrollment={learnerHasPhysicsEnrollment(profile)}
+      counts={progressCounts(snap)}
     />
   );
 }
