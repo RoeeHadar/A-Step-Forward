@@ -23,7 +23,7 @@ def test_record_roundtrip_semantic() -> None:
         type=MemoryType.SEMANTIC,
         content="Learner enjoys geometry puzzles.",
         tags=["math", "geometry"],
-        provenance=Provenance(kind="chat", id="turn-1", agent="tutor", model="claude-sonnet-4-5"),
+        provenance=Provenance(kind="chat", id="turn-1", agent="tutor", model="claude-sonnet-5-5"),
     )
     row = record_to_row(record)
     assert table_for_type(MemoryType.SEMANTIC).__tablename__ == "semantic_memories"

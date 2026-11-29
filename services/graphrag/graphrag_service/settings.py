@@ -24,7 +24,7 @@ class GraphRAGSettings(BaseSettings):
     chunk_overlap: int = 50
 
     rerank_model: str = "rerank-2"
-    extraction_model: str = "claude-sonnet-4-5"
+    extraction_model: str = "claude-sonnet-5-5"
     entity_link_threshold: float = 0.85
 
     use_neo4j: bool = False

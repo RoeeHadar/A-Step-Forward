@@ -76,14 +76,14 @@ afterEach(() => {
 describe('model map (ADR-0004) at every call site', () => {
   it('llmComplete sends mapped Groq ids', async () => {
     fetchMock.mockResolvedValueOnce(okJson());
-    await llmComplete({ messages: msgs, models: ['claude-sonnet-4-5'] });
+    await llmComplete({ messages: msgs, models: ['claude-sonnet-5-5'] });
     expect(sentModels()).toEqual(['llama-3.3-70b-versatile']);
   });
   it('maps opus/sonnet → 70b and haiku/gpt-5-mini → 8b, Groq ids pass through', async () => {
     fetchMock.mockImplementation(async () => okJson());
     for (const [m, want] of [
       ['claude-opus-4-8', 'llama-3.3-70b-versatile'],
-      ['claude-sonnet-4-5', 'llama-3.3-70b-versatile'],
+      ['claude-sonnet-5-5', 'llama-3.3-70b-versatile'],
       ['claude-haiku-4-5', 'llama-3.1-8b-instant'],
       ['gpt-5-mini', 'llama-3.1-8b-instant'],
       ['llama-3.1-8b-instant', 'llama-3.1-8b-instant'],
@@ -107,12 +107,12 @@ describe('model map (ADR-0004) at every call site', () => {
   });
   it('llmCompleteWithTools maps before the tool-capable filter', async () => {
     fetchMock.mockResolvedValueOnce(okTools());
-    const r = await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-4-5'] });
+    const r = await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-5-5'] });
     expect(r?.toolCalls[0]?.function.name).toBe('lookup');
     expect(sentModels()).toEqual(['llama-3.3-70b-versatile']);
   });
   it('chat route pattern (resolveChatModelChain → llmStream, llmComplete backup) uses only Groq ids', async () => {
-    process.env.LLM_PRIMARY_MODEL = 'claude-sonnet-4-5';
+    process.env.LLM_PRIMARY_MODEL = 'claude-sonnet-5-5';
     process.env.LLM_CHEAP_MODEL = 'claude-haiku-4-5';
     process.env.NVIDIA_API_KEY = 'placeholder-offline';
     process.env.NVIDIA_FALLBACK_MODELS = 'meta/llama-3.3-70b-instruct';
@@ -136,8 +136,8 @@ describe('model map (ADR-0004) at every call site', () => {
     expect(sentModels().every((m) => m === 'llama-3.1-8b-instant')).toBe(true);
   });
   it('react-loop planner call sends a mapped tool-capable id', async () => {
-    process.env.LLM_PRIMARY_MODEL = 'claude-sonnet-4-5';
-    process.env.LLM_FALLBACK_MODELS = 'claude-sonnet-4-5';
+    process.env.LLM_PRIMARY_MODEL = 'claude-sonnet-5-5';
+    process.env.LLM_FALLBACK_MODELS = 'claude-sonnet-5-5';
     resetLLMConfigCache();
     fetchMock.mockImplementation(async () => okJson('final'));
     const { runReactLoop } = await import('@/lib/react-loop');
@@ -178,7 +178,7 @@ describe('unknown provider / model throws with 0 fetch calls', () => {
 });
 
 describe('failover only on retriable errors', () => {
-  const chain = ['claude-sonnet-4-5', 'gpt-5-mini'];
+  const chain = ['claude-sonnet-5-5', 'gpt-5-mini'];
   const two = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
 
   it.each([500, 502, 503])('HTTP %i fails over (complete)', async (code) => {
@@ -216,7 +216,7 @@ describe('failover only on retriable errors', () => {
   });
   it.each([400, 401, 403])('HTTP %i does NOT fail over (tools)', async (code) => {
     fetchMock.mockResolvedValueOnce(status(code)).mockImplementation(async () => okTools());
-    expect(await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-4-5', 'claude-opus-4-8'] })).toBeNull();
+    expect(await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-5-5', 'claude-opus-4-8'] })).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -226,7 +226,7 @@ describe('max_tokens uses ??', () => {
     fetchMock.mockResolvedValueOnce(okJson()).mockResolvedValueOnce(okStream(['x'])).mockResolvedValueOnce(okTools());
     await llmComplete({ messages: msgs, models: ['gpt-5-mini'], maxTokens: 0 });
     await drain(llmStream({ messages: msgs, models: ['gpt-5-mini'], maxTokens: 0 }));
-    await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-4-5'], maxTokens: 0 });
+    await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-5-5'], maxTokens: 0 });
     expect([0, 1, 2].map((i) => sentBody(i).max_tokens)).toEqual([0, 0, 0]);
   });
   it('undefined maxTokens keeps the defaults (2048 / 1024)', async () => {
@@ -254,7 +254,7 @@ function streamThenThrow(tokens: string[], err: Error) {
 }
 
 describe('r1 P1-1: stream error after the first byte re-throws, never fails over', () => {
-  const chain = ['claude-sonnet-4-5', 'gpt-5-mini'];
+  const chain = ['claude-sonnet-5-5', 'gpt-5-mini'];
   it.each([
     ['TypeError fetch failed', () => new TypeError('fetch failed')],
     ['AbortError', () => Object.assign(new Error('The operation was aborted'), { name: 'AbortError' })],

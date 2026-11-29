@@ -25,7 +25,7 @@ Phase 3 (in-flight, **preserved by Opus** on branch `wip/agents-phase3-snapshot`
 
 ## Locked decisions
 
-- Default model: `claude-sonnet-4-5`. Deep model: `claude-opus-4-8` (Reviewer, Research, Curriculum Designer only). Cheap model: `claude-haiku-4-5` (Note-Taker, Engagement, KG batch).
+- Default model: `claude-sonnet-5-5`. Deep model: `claude-opus-4-8` (Reviewer, Research, Curriculum Designer only). Cheap model: `claude-haiku-4-5` (Note-Taker, Engagement, KG batch).
 - Prompt caching enabled for stable system prompts (Anthropic).
 - Agents never call other agents directly; always via Orchestrator.
 - Only `KGBuilder` and `MemorySteward` write to the KG.

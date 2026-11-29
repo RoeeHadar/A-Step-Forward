@@ -23,7 +23,7 @@ Keep entities concise and canonical."""
 class Extractor:
     def __init__(self, settings: GraphRAGSettings, llm: Any | None = None) -> None:
         # AS-93: extraction goes through the guarded agents LLM client (resolve_model
-        # maps extraction_model, e.g. claude-sonnet-4-5, to a Groq id per ADR-0004)
+        # maps extraction_model, e.g. claude-sonnet-5-5, to a Groq id per ADR-0004)
         # instead of a direct Anthropic HTTP call. No key -> offline stub -> heuristic.
         self.settings = settings
         self._llm = llm

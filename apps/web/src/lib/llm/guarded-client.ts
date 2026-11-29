@@ -23,7 +23,7 @@ export class LLMGuardError extends Error {
 /** ADR-0004 model map (same entries as Python GROQ_MODEL_MAP). */
 export const GROQ_MODEL_MAP: Readonly<Record<string, string>> = Object.freeze({
   'claude-opus-4-8': 'llama-3.3-70b-versatile',
-  'claude-sonnet-4-5': 'llama-3.3-70b-versatile',
+  'claude-sonnet-5-5': 'llama-3.3-70b-versatile',
   'claude-haiku-4-5': 'llama-3.1-8b-instant',
   'gpt-5-mini': 'llama-3.1-8b-instant',
 });

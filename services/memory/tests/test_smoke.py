@@ -37,7 +37,7 @@ async def main() -> None:
             type=MemoryType.EPISODIC,
             content="The learner asked for a worked example of long division at 8pm.",
             tags=["math", "long-division"],
-            provenance=Provenance(kind="chat", id="turn-1", agent="tutor", model="claude-sonnet-4-5"),
+            provenance=Provenance(kind="chat", id="turn-1", agent="tutor", model="claude-sonnet-5-5"),
         ),
         agent_id="tutor",
     )

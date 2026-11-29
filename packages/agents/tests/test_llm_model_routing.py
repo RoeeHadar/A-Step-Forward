@@ -1,7 +1,7 @@
 """AS-91: manifest model ids must reach a client that serves them.
 
 The only configured provider is Groq (ADR-0004), so manifest ids such as
-``claude-sonnet-4-5`` / ``gpt-5-mini`` are mapped to Groq ids, and an unknown
+``claude-sonnet-5-5`` / ``gpt-5-mini`` are mapped to Groq ids, and an unknown
 id raises instead of being sent. Fake clients only, no network.
 """
 
@@ -49,7 +49,7 @@ def _req() -> LLMRequest:
     ("manifest_id", "groq_id"),
     [
         ("claude-opus-4-8", "llama-3.3-70b-versatile"),
-        ("claude-sonnet-4-5", "llama-3.3-70b-versatile"),
+        ("claude-sonnet-5-5", "llama-3.3-70b-versatile"),
         ("claude-haiku-4-5", "llama-3.1-8b-instant"),
         ("gpt-5-mini", "llama-3.1-8b-instant"),
         ("llama-3.3-70b-versatile", "llama-3.3-70b-versatile"),
@@ -81,5 +81,5 @@ async def test_unknown_model_raises_and_sends_nothing() -> None:
 async def test_unknown_provider_raises() -> None:
     client = _client()
     with pytest.raises(ValueError, match="LLM_PROVIDER"):
-        await LLM(model="claude-sonnet-4-5", settings=_settings("anthropic"), client=client).complete(_req())
+        await LLM(model="claude-sonnet-5-5", settings=_settings("anthropic"), client=client).complete(_req())
     client.chat.completions.create.assert_not_awaited()
