@@ -83,7 +83,7 @@ describe('AS-101: NVIDIA_* env cannot route chat off Groq', () => {
   });
   it('llmCompleteJson → Groq URL + Groq id', async () => {
     nvidiaEnv('llama-3.1-8b-instant');
-    await llmCompleteJson({ messages: msgs, models: ['claude-sonnet-4-5'] });
+    await llmCompleteJson({ messages: msgs, models: ['claude-sonnet-5-5'] });
     expectAllGroq();
   });
   it('llmStream → Groq URL + Groq id', async () => {
@@ -93,7 +93,7 @@ describe('AS-101: NVIDIA_* env cannot route chat off Groq', () => {
   });
   it('llmCompleteWithTools → Groq URL + Groq id', async () => {
     nvidiaEnv('llama-3.1-8b-instant');
-    await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-4-5'] });
+    await llmCompleteWithTools({ messages: msgs, tools: TOOLS, models: ['claude-sonnet-5-5'] });
     expectAllGroq();
   });
   it('default chains (no models option) → Groq URL + Groq ids', async () => {

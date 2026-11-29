@@ -36,7 +36,7 @@ STUB_PREFIX = "[stub LLM response"
 # other id raises instead of being sent to a client that cannot serve it.
 GROQ_MODEL_MAP: dict[str, str] = {
     "claude-opus-4-8": "llama-3.3-70b-versatile",
-    "claude-sonnet-4-5": "llama-3.3-70b-versatile",
+    "claude-sonnet-5-5": "llama-3.3-70b-versatile",
     "claude-haiku-4-5": "llama-3.1-8b-instant",
     "gpt-5-mini": "llama-3.1-8b-instant",
 }

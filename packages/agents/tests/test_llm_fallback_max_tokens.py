@@ -60,7 +60,7 @@ def _sent(client) -> list[str]:
 @pytest.mark.asyncio
 async def test_complete_fails_over_once_to_resolved_fallback() -> None:
     client = _client(_primary_down(), _done())
-    llm = LLM(model="claude-sonnet-4-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
     resp = await llm.complete(_req())
     assert resp.text == "ok"
     # primary resolved to its Groq id, fallback resolved too: never a non-Groq id on the wire
@@ -79,7 +79,7 @@ async def test_astream_fails_over_once_to_resolved_fallback() -> None:
 @pytest.mark.asyncio
 async def test_fallback_failure_reraises_after_exactly_one_failover() -> None:
     client = _client(_primary_down(), RuntimeError("fallback down"), _done())
-    llm = LLM(model="claude-sonnet-4-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
     with pytest.raises(RuntimeError, match="fallback down"):
         await llm.complete(_req())
     assert client.chat.completions.create.await_count == 2
@@ -88,7 +88,7 @@ async def test_fallback_failure_reraises_after_exactly_one_failover() -> None:
 @pytest.mark.asyncio
 async def test_no_fallback_reraises_primary_error() -> None:
     client = _client(_primary_down(), _done())
-    llm = LLM(model="claude-sonnet-4-5", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", settings=_settings(), client=client)
     with pytest.raises(groq.InternalServerError, match="primary down"):
         await llm.complete(_req())
     assert client.chat.completions.create.await_count == 1
@@ -97,7 +97,7 @@ async def test_no_fallback_reraises_primary_error() -> None:
 @pytest.mark.asyncio
 async def test_unknown_fallback_id_raises_and_is_not_sent() -> None:
     client = _client(_primary_down(), _done())
-    llm = LLM(model="claude-sonnet-4-5", fallback_model="no-such-model", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", fallback_model="no-such-model", settings=_settings(), client=client)
     with pytest.raises(ValueError, match="no-such-model"):
         await llm.complete(_req())
     assert _sent(client) == ["llama-3.3-70b-versatile"]

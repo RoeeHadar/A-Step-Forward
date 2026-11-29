@@ -29,7 +29,7 @@ await mem.write(MemoryWriteInput(
     tags=["math", "long-division"],
     importance_hint=0.4,            # optional hint, service still scores
     provenance=Provenance(
-        kind="chat", id=turn_id, agent="tutor", model="claude-sonnet-4-5",
+        kind="chat", id=turn_id, agent="tutor", model="claude-sonnet-5-5",
     ),
 ))
 ```

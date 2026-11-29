@@ -97,7 +97,7 @@ async def test_graphrag_extractor_uses_guarded_client(no_raw_http) -> None:
     ex = Extractor(settings, llm=llm)
     out = await ex.extract(["# Fractions"])
     assert no_raw_http == []
-    # manifest-style id claude-sonnet-4-5 is resolved to a Groq id, never sent raw
+    # manifest-style id claude-sonnet-5-5 is resolved to a Groq id, never sent raw
     assert client.chat.completions.create.await_args.kwargs["model"] in GROQ_IDS
     assert out.confidence == 0.9
 
@@ -106,13 +106,13 @@ async def test_graphrag_extractor_uses_guarded_client(no_raw_http) -> None:
 
 @pytest.mark.parametrize("provider", ["GROQ", " Groq ", "groq"])
 def test_provider_case_insensitive(provider: str) -> None:
-    assert resolve_model("claude-sonnet-4-5", provider) == "llama-3.3-70b-versatile"
+    assert resolve_model("claude-sonnet-5-5", provider) == "llama-3.3-70b-versatile"
 
 
 @pytest.mark.parametrize("provider", ["openai", "OpenAI", "anthropic", ""])
 def test_other_providers_still_raise(provider: str) -> None:
     with pytest.raises(ValueError, match="LLM_PROVIDER"):
-        resolve_model("claude-sonnet-4-5", provider)
+        resolve_model("claude-sonnet-5-5", provider)
 
 
 # ----- clause 4: failover only on retriable errors -----
@@ -142,7 +142,7 @@ NON_RETRIABLE = {
 @pytest.mark.parametrize("kind", sorted(RETRIABLE))
 async def test_failover_fires_on_retriable(kind: str) -> None:
     client = _client(RETRIABLE[kind](), _done())
-    llm = LLM(model="claude-sonnet-4-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
     assert (await llm.complete(_req())).text == "ok"
     assert [c.kwargs["model"] for c in client.chat.completions.create.await_args_list] == [
         "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
@@ -153,7 +153,7 @@ async def test_failover_fires_on_retriable(kind: str) -> None:
 async def test_failover_does_not_fire_on_client_errors(kind: str) -> None:
     exc = NON_RETRIABLE[kind]()
     client = _client(exc, _done())
-    llm = LLM(model="claude-sonnet-4-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
+    llm = LLM(model="claude-sonnet-5-5", fallback_model="gpt-5-mini", settings=_settings(), client=client)
     with pytest.raises(type(exc)):
         await llm.complete(_req())
     assert client.chat.completions.create.await_count == 1

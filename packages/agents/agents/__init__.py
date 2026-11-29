@@ -21,7 +21,7 @@ def _manifest(
     name: AgentName,
     description: str,
     *,
-    primary_model: str = "claude-sonnet-4-5",
+    primary_model: str = "claude-sonnet-5-5",
     fallback_model: str | None = "gpt-5-mini",
     tools: list[ToolRef] | None = None,
     read: set[MemoryType] | None = None,
