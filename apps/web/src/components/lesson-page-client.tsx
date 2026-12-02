@@ -14,6 +14,8 @@ import {
   ThreePtProgressBar,
   getLessonEngagementTrack,
 } from './three-pt-lesson-engagement';
+import { getMessages } from '@/i18n/messages';
+import { Lock } from 'lucide-react';
 
 const MATH_TRACK_LEVELS: LessonPointsLevel[] = ['3pt', '4pt', '5pt'];
 
@@ -70,13 +72,18 @@ export function LessonPageClient({
   data,
   conceptId,
   learnerLevel,
+  isSignedIn = false,
 }: {
   data: LessonWithQuestions;
   conceptId: string;
   learnerLevel?: LessonPointsLevel | null;
+  isSignedIn?: boolean;
 }) {
   const pathname = usePathname();
   const [lang, setLang] = useLanguagePreference('he');
+  const practiceLabel = isSignedIn
+    ? getMessages(lang).learn.practiceThisTopic
+    : getMessages(lang).learn.practiceThisTopicSignedOut;
   const [currentSection, setCurrentSection] = useState(1);
   const [showMotivation, setShowMotivation] = useState(false);
 
@@ -163,9 +170,10 @@ export function LessonPageClient({
           />
           <Link
             href={`/app/practice?concept=${encodeURIComponent(conceptId)}`}
-            className="inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-5 py-2.5 text-sm font-semibold text-primary-foreground"
           >
-            {lang === 'he' ? 'תרגל את הנושא' : 'Practice this topic'}
+            {isSignedIn ? null : <Lock aria-hidden className="size-3.5 shrink-0" />}
+            {practiceLabel}
           </Link>
           <Link
             href="/app"
