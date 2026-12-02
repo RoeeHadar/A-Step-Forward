@@ -5,7 +5,8 @@ import { assembleBudgetComponents, type BudgetNote } from '@/lib/as217-prompt-bu
 import type { DigestNote } from '@/lib/agent-handoff-digest';
 import { dedupeAgentNotes } from '@/lib/note-dedupe';
 
-const ITEM = process.env.AS217_ITEM || '/workspace/ai-env/items/AS-224';
+const ITEM = process.env.AS217_ITEM ?? '';
+const FIXTURE = path.join(__dirname, '__fixtures__/as217-context-fixture.json');
 
 type Transcript = {
   id: string;
@@ -64,7 +65,7 @@ describe('AS-217 prompt budget measurement helper', () => {
       peer_notes: DigestNote[];
       rag_passages: Array<{ id: string; text: string }>;
       profile_block: string;
-    }>(path.join(ITEM, 'data/context-fixture.json'));
+    }>(FIXTURE);
     const comps = assembleBudgetComponents({
       message: 'True or False: (a+b)^2 = a^2 + b^2',
       lang: 'en',
@@ -92,7 +93,7 @@ describe('AS-217 prompt budget measurement helper', () => {
       peer_notes: DigestNote[];
       rag_passages: Array<{ id: string; text: string }>;
       profile_block: string;
-    }>(path.join(ITEM, 'data/context-fixture.json'));
+    }>(FIXTURE);
     const dir = path.join(ITEM, 'input/transcripts');
     const ids = [
       ...Array.from({ length: 10 }, (_, i) => `E${i + 1}`),
