@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Lock } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
 import { LocalizedSubjectLabel } from '@/components/localized-subject-label';
@@ -101,8 +102,10 @@ export default async function ConceptPage({
 
   // Resolve learner level — prefer authenticated profile, fall back to URL slug
   let learnerLevel: LessonPointsLevel | null = levelFromSubjectSlug(subject);
+  let isSignedIn = false;
   try {
     const { userId } = await auth();
+    isSignedIn = Boolean(userId);
     if (userId) {
       const profile = await getLearnerProfile(userId);
       const pg = profile?.points_group ?? null;
@@ -222,9 +225,10 @@ export default async function ConceptPage({
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
               href={`/app/practice?concept=${encodeURIComponent(conceptId)}`}
-              className="inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
             >
-              {t.practiceThisTopic}
+              {isSignedIn ? null : <Lock aria-hidden className="size-3.5 shrink-0" />}
+              {isSignedIn ? t.practiceThisTopic : t.practiceThisTopicSignedOut}
             </Link>
             <Link
               href={`/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`}
@@ -282,7 +286,7 @@ export default async function ConceptPage({
         ) : null}
 
         {lessonData && hasDirectLesson ? (
-          <LessonPageClient data={lessonData} conceptId={conceptId} learnerLevel={learnerLevel} />
+          <LessonPageClient data={lessonData} conceptId={conceptId} learnerLevel={learnerLevel} isSignedIn={isSignedIn} />
         ) : hasAuthoredLesson ? (
           <div
             className="glass-surface rounded-2xl p-8 text-center"
