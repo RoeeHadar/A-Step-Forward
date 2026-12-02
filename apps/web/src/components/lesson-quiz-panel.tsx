@@ -513,7 +513,7 @@ function QuestionCard({
       {/* numeric / fill_blank */}
       {(question.kind === 'numeric' || question.kind === 'fill_blank') && !state.submitted ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input
+          <input aria-label={lang === 'he' ? (question.kind === 'numeric' ? 'הקלידו תשובה מספרית' : 'הקלידו תשובה') : (question.kind === 'numeric' ? 'Enter a number' : 'Type your answer')}
             type="text"
             value={openText}
             onChange={(e) => setOpenText(e.target.value)}
@@ -543,7 +543,7 @@ function QuestionCard({
       {/* short_answer — text input, normalized matched against acceptable_answers */}
       {question.kind === 'short_answer' && !state.submitted ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <input
+          <input aria-label={lang === 'he' ? 'תשובה קצרה' : 'Short answer'}
             type="text"
             value={openText}
             onChange={(e) => setOpenText(e.target.value)}
@@ -576,11 +576,11 @@ function QuestionCard({
             }
             return (
               <div key={i} className={`flex flex-col gap-2 rounded-lg border bg-surface-1/50 p-3 text-sm sm:flex-row sm:items-center ${cls}`}>
-                <span className="flex-1 font-medium">
+                <span id={`lesson-quiz-match-left-${i}`} className="flex-1 font-medium">
                   <MarkdownInline content={left} />
                 </span>
                 <span className="text-xs text-muted-foreground">→</span>
-                <select
+                <select aria-labelledby={`lesson-quiz-match-left-${i}`}
                   disabled={state.submitted || busy}
                   value={userChoice ?? ''}
                   onChange={(e) => {
@@ -683,7 +683,7 @@ function QuestionCard({
       {/* open / derivation — written answer, self-assessed via rubric */}
       {(question.kind === 'open' || question.kind === 'derivation') && !state.submitted ? (
         <div className="space-y-3 rounded-xl border-2 border-amber-500/25 bg-amber-500/5 p-4">
-          <textarea
+          <textarea aria-label={lang === 'he' ? (question.kind === 'derivation' ? 'כתבו את הפיתוח וההוכחה צעד-אחר-צעד…' : 'כתבו את הפתרון המלא שלכם כאן — הציגו כל שלב…') : (question.kind === 'derivation' ? 'Write the derivation step by step…' : 'Write your full solution here — show all steps…')}
             value={openText}
             onChange={(e) => setOpenText(e.target.value)}
             rows={6}
