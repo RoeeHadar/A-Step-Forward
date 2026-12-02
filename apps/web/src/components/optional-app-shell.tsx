@@ -19,7 +19,7 @@ export async function OptionalAppShell({ children }: { children: React.ReactNode
       <SiteHeader />
       <div className="flex flex-1">
         {signedIn ? <AppSidebar /> : null}
-        <div
+        <main
           className={cn(
             'relative isolate min-w-0 flex-1 overflow-x-hidden',
             signedIn && 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0',
@@ -27,7 +27,7 @@ export async function OptionalAppShell({ children }: { children: React.ReactNode
         >
           <AmbientBackground />
           {children}
-        </div>
+        </main>
       </div>
       {signedIn ? <AppMobileNav /> : null}
     </div>
