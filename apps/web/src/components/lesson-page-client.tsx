@@ -14,6 +14,7 @@ import {
   ThreePtProgressBar,
   getLessonEngagementTrack,
 } from './three-pt-lesson-engagement';
+import { getMessages } from '@/i18n/messages';
 
 const MATH_TRACK_LEVELS: LessonPointsLevel[] = ['3pt', '4pt', '5pt'];
 
@@ -134,7 +135,7 @@ export function LessonPageClient({
           <LessonLevelToggle tracks={data.lesson.math_track} activeLevel={learnerLevel ?? null} />
         </div>
         <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
-          AI-authored · {data.lesson.author}
+          {getMessages(lang).learn.aiAuthored.replace('{author}', data.lesson.author)}
         </span>
       </div>
 

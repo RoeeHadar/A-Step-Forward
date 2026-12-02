@@ -42,6 +42,8 @@ export const SUBJECT_LABELS: Record<string, { en: string; he: string; icon: stri
   calculus: { en: 'Calculus 1', he: 'חשבון דיפרנציאלי 1', icon: '∂' },
   linear_algebra: { en: 'Linear Algebra', he: 'אלגברה לינארית', icon: '📐' },
   statistics_probability: { en: 'Statistics & Probability', he: 'סטטיסטיקה והסתברות', icon: '📊' },
+  statistics: { en: 'Statistics', he: 'סטטיסטיקה', icon: '📊' },
+  statistical_inference: { en: 'Statistical Inference', he: 'הסקה סטטיסטית', icon: '📊' },
   // ── מכינה ──
   makhina: { en: 'Math Preparation', he: 'מכינה מתמטיקה', icon: '🎓' },
   makhina_physics: { en: 'Physics Preparation', he: 'מכינה פיזיקה', icon: '⚡' },
@@ -67,7 +69,10 @@ function normalizeSubjectSlug(slug: string): string {
 export function subjectLabel(slug: string, locale: 'en' | 'he' = 'en'): string {
   const normalized = normalizeSubjectSlug(slug);
   const entry = SUBJECT_LABELS[normalized] ?? SUBJECT_LABELS[slug];
-  if (!entry) return slug.replace(/_/g, ' ');
+  if (!entry) {
+    if (locale === 'he') return 'נושא';
+    return slug.replace(/_/g, ' ');
+  }
   return locale === 'he' ? entry.he : entry.en;
 }
 
