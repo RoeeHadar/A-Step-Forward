@@ -102,8 +102,13 @@ function normalizeQuestion(q, index) {
   out.stem_he = out.stem_he ?? out.stem_en ?? '';
   out.explanation_en = out.explanation_en ?? '';
   out.explanation_he = out.explanation_he ?? out.explanation_en ?? '';
-  out.skill_atoms = Array.isArray(out.skill_atoms) ? out.skill_atoms : [];
+  out.skill_atoms = Array.isArray(out.skill_atoms) ? out.skill_atoms.map(normalizeAtomId) : [];
   return out;
+}
+
+/** Skill atoms are string ids; map legacy {id,label_en,label_he} objects to their id. */
+export function normalizeAtomId(a) {
+  return a && typeof a === 'object' && typeof a.id === 'string' ? a.id : a;
 }
 
 /** Normalize raw lesson JSON into a DB-ready shape. */
@@ -125,7 +130,9 @@ export function normalizeLesson(raw, fileBase) {
     summary_en: raw.summary_en ?? titleEn,
     summary_he: raw.summary_he ?? titleHe,
     sections,
-    agent_hints: raw.agent_hints ?? {},
+    agent_hints: Array.isArray(raw.agent_hints?.skill_atoms_unlocked)
+      ? { ...raw.agent_hints, skill_atoms_unlocked: raw.agent_hints.skill_atoms_unlocked.map(normalizeAtomId) }
+      : raw.agent_hints ?? {},
     questions,
     est_minutes: raw.est_minutes ?? raw.estimated_minutes ?? raw.duration_min ?? 20,
     author: raw.author ?? 'cursor-claude-2026',
@@ -187,6 +194,7 @@ export function validateLesson(file, l) {
       if (!Q_KINDS.has(q.kind)) errors.push(`q[${i}].kind invalid: ${q.kind}`);
       if (!DIFFICULTIES.has(q.difficulty)) errors.push(`q[${i}].difficulty invalid: ${q.difficulty}`);
       if (!q.stem_en?.trim() || !q.stem_he?.trim()) errors.push(`q[${i}] stem required`);
+      if ((q.skill_atoms ?? []).some((a) => typeof a !== 'string')) errors.push(`q[${i}].skill_atoms must be string ids`);
     }
   }
 
