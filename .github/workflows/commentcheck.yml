@@ -1,0 +1,35 @@
+name: Comment check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  commentcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run commentcheck on the diff if the script is in the tree
+        run: |
+          set -euo pipefail
+          SCRIPT=""
+          if [ -f .github/scripts/commentcheck.py ]; then SCRIPT=.github/scripts/commentcheck.py
+          elif [ -f commentcheck.py ]; then SCRIPT=commentcheck.py
+          elif [ -f harness/commentcheck.py ]; then SCRIPT=harness/commentcheck.py
+          fi
+          if [ -z "$SCRIPT" ]; then
+            echo "commentcheck.py is not in this checkout; skip. Source on the box: /workspace/ai-env/harness/commentcheck.py"
+            exit 0
+          fi
+          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            git fetch origin "${GITHUB_BASE_REF}" --depth=1
+            python3 "$SCRIPT" --git "origin/${GITHUB_BASE_REF}...HEAD"
+          else
+            python3 "$SCRIPT" --git "HEAD^...HEAD"
+          fi
