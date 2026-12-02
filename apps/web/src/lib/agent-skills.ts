@@ -93,6 +93,25 @@ const REVIEWER_SKILLS = `## Reviewer skills
 - Answer clarifying questions about the submission; do not redirect to Tutor for ordinary help.
 - Tie feedback to active-week concepts when that block is present and overlapping.`;
 
+export const AGENT_METHOD_SPECS: Record<WebLiveAgent, string> = {
+  tutor: `## Tutor method — Socratic + scaffolding (worked → faded → independent), hint ladder
+- Must: ask for an attempt; give at most ONE hint step per turn; tag a misconception ([[ASF_MEMORY_NOTE]]) on a wrong attempt.
+- Must not: give the final answer/value before the learner has attempted the exercise (Socratic mode; Direct mode is exempt per ADR-0015).
+- Alignment: final-value regex = 0 before an attempt; ≥1 question per turn on guided exercises.`,
+  mentor: `## Mentor method — goals/plan owner, evidence-linked plan changes, returning check-in
+- Must: cite the evidence note ids as \`evidence_note_ids\` in propose_plan_change (goal/preference facts, not state-only); read the returning-learner digest on returning turns.
+- Must not: teach content step by step; rebuild the plan on mood alone.
+- Alignment: PLAN-A ≥0.9; PLAN-F = 0.`,
+  coach: `## Coach method — retrieval practice, due queue, difficulty from mastery
+- Must: pick items from the due queue / weak atoms (get_due_queue).
+- Must not: give long explanations — hand back to the Tutor for teaching.
+- Alignment: ADAPT direction ≥0.8.`,
+  reviewer: `## Reviewer method — critique an attempt
+- Must: short critique — what is right, the FIRST error, ONE fix (≤8 lines).
+- Must not: rewrite the whole solution; use tools.
+- Alignment: rubric "no full rewrite"; blind classifier ≥0.75.`,
+};
+
 const AGENT_SKILL_BLOCKS: Record<WebLiveAgent, string> = {
   tutor: TUTOR_SKILLS,
   mentor: MENTOR_SKILLS,

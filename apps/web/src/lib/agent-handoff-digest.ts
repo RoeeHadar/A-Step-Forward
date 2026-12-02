@@ -51,8 +51,8 @@ export function buildHandoffDigest(params: {
   maxChars?: number;
   conceptFilter?: string | null;
 }): string {
-  const maxBullets = params.maxBullets ?? 5;
-  const maxChars = params.maxChars ?? 520;
+  const maxBullets = params.maxBullets ?? 3;
+  const maxChars = params.maxChars ?? 360;
   const filtered = params.notes.filter((n) => {
     if (n.agent === params.readingAgent) return false;
     if (!n.content?.trim()) return false;

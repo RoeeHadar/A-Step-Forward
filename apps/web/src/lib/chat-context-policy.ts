@@ -45,6 +45,12 @@ export const CHAT_BREVITY_RULE = `## Response style (mandatory)
 - End with one clear next step or one focused question — not both unless needed.
 - Follow the ## Interaction mode / THIS TURN block for this turn — it overrides default Socratic behavior.`;
 
+export const CHAT_BREVITY_RULE_COMPACT = `## Response style (mandatory)
+- Do not repeat injected profile/plan/persona/XP back to them — paraphrase the bilingual progress briefing when they asked for status.
+- Never open with meta-phrases like "אני חושב שאני יודע מה קרה", "אני חושב שזה יעזור", "אני צריך להסביר זאת בצורה שונה", or repeat the same checklist from your prior turn.
+- End with one clear next step or one focused question — not both unless needed.
+- Follow the ## Interaction mode / THIS TURN block for this turn — it overrides default Socratic behavior.`;
+
 /** Whether this turn should use the higher output token budget. */
 export function resolveChatMaxTokens(opts: {
   wantsWorkedSolution?: boolean;

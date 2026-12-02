@@ -63,7 +63,7 @@ import {
 } from '@/lib/llm-provider';
 import { buildChatFailureMessage } from '@/lib/learner-llm-errors';
 import {
-  CHAT_BREVITY_RULE,
+  CHAT_BREVITY_RULE_COMPACT,
   CHAT_CONTEXT,
   compactMemoryTurns,
   compactStoredTurnContent,
@@ -131,7 +131,8 @@ import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import kg from '@/lib/kg-data.json';
 import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
-import { getAgentPersona } from '@/lib/agent-prompts';
+import { getCompactChatPersona } from '@/lib/chat-skills-compact';
+import { dedupeAgentNotes } from '@/lib/note-dedupe';
 import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
@@ -1303,7 +1304,7 @@ async function buildContextPrompt(
     planSessionRaw?.status === 'awaiting_confirm' &&
     planFlowAffirmative;
 
-  let context = `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`;
+  let context = `${buildCompactAgentBaseline()}\n\n${getCompactChatPersona(agent)}`;
 
   // Direct THIS-TURN overrides (status, recovery, worked solution) apply even
   // when ReAct is off. Only plan-mutating contracts are skipped — they promise
@@ -1378,7 +1379,7 @@ async function buildContextPrompt(
   }
 
   if (!minimal && contextNeeds.durableMemory && agentNotes.length > 0) {
-    const relevantNotes = filterNotesByRelevance(agentNotes, message);
+    const relevantNotes = dedupeAgentNotes(filterNotesByRelevance(agentNotes, message));
     if (relevantNotes.length > 0) {
       context += `\n\n## My private notes on this learner (agent: ${agent})`;
       context += `\n(These are hints — do not let them override the current question.)`;
@@ -2247,7 +2248,7 @@ async function buildContextPrompt(
       promptTail += `\n\n${WORKED_SOLUTION_TURN_INSTRUCTION}`;
     }
   }
-  promptTail += `\n\n${CHAT_BREVITY_RULE}`;
+  promptTail += `\n\n${CHAT_BREVITY_RULE_COMPACT}`;
   const { core, packs } = partitionInjectedContext(context);
   const fitted = assembleChatSystemPrompt(core, packs, promptTail);
   const system = fitted.system;
@@ -2318,7 +2319,7 @@ async function* streamFromLLM(
   } catch (err) {
     logger.warn('buildContextPrompt failed, using bare persona', { err: String(err) });
     const bareContext = {
-      system: fitSystemPrompt(`${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`),
+      system: fitSystemPrompt(`${buildCompactAgentBaseline()}\n\n${getCompactChatPersona(agent)}`),
       memory: [] as Array<{ role: 'user' | 'assistant'; content: string }>,
       groundingIds: new Set<string>(),
       responseLocale: 'he' as ChatResponseLocale,
