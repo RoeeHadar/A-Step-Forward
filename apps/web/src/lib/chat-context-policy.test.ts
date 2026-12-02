@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CHAT_BREVITY_RULE,
+  CHAT_BREVITY_RULE_COMPACT,
   CHAT_CONTEXT,
   HEAD_GUARD_CHARS,
   buildPlanHeaderLine,
@@ -22,6 +24,14 @@ describe('chat-context-policy', () => {
     const total = out.reduce((n, t) => n + t.content.length, 0);
     expect(out.length).toBeLessThanOrEqual(CHAT_CONTEXT.maxMemoryTurns);
     expect(total).toBeLessThanOrEqual(CHAT_CONTEXT.maxMemoryCharsTotal);
+  });
+
+  it('CHAT_BREVITY_RULE_COMPACT keeps unique bullets and leaves the full export intact', () => {
+    expect(CHAT_BREVITY_RULE).toContain('answer the learner\'s question first');
+    expect(CHAT_BREVITY_RULE_COMPACT).not.toContain('answer the learner\'s question first');
+    expect(CHAT_BREVITY_RULE_COMPACT).toContain('Do not repeat injected profile/plan/persona/XP');
+    expect(CHAT_BREVITY_RULE_COMPACT).toContain('THIS TURN');
+    expect(CHAT_BREVITY_RULE).toContain('Do not repeat injected profile/plan/persona/XP');
   });
 
   it('stores short marker for error fallbacks', () => {
