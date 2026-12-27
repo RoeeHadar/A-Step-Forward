@@ -55,9 +55,6 @@ jobs:
         run: uv run alembic -c infra/alembic.ini upgrade head
 
       - name: Cron worker jobs start (empty CI Postgres)
-        env:
-          # Plain scheme on purpose: Neon hands out postgresql:// URLs.
-          DATABASE_URL: postgresql://astepforward:astepforward@localhost:5432/astepforward
         run: |
           uv run --package workers python -m workers.jobs.dreaming
           uv run --package workers python -m workers.jobs.decay

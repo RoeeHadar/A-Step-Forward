@@ -50,8 +50,18 @@ WHERE archived_at IS NULL AND deleted_at IS NULL
       / greatest(decay_tau_days, 0.5)) < 0.05;
 ```
 
-If the number is acceptable, uncomment `schedule` in `.github/workflows/cron-decay.yml`.
 `--dry-run` only logs that the job would run; it does not count.
+
+If the number is acceptable:
+
+1. Make `services/memory/memory_service/stores/database.py` convert plain `postgresql://...?sslmode=require`
+   addresses, as `services/diagnostic/diagnostic_service/stores/database.py` does. The memory service
+   passes the address on unchanged, so the sweep probably can't connect with the address Neon gives out.
+   This also changes the live API, so review it on its own.
+2. Turn on one of the two schedules, not both:
+   - GitHub Actions, weekly: uncomment `schedule` in `.github/workflows/cron-decay.yml`.
+   - Celery beat, every 6 hours: restore `decay-sweep-6h` in `services/workers/workers/celery_app.py`.
+     It only runs where the workers are deployed (`infra/fly/asf-workers.toml`, dormant today).
 
 ## Required secrets
 
