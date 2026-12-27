@@ -30,6 +30,8 @@ if (fs.existsSync(envLocal)) {
 }
 
 export default defineConfig({
+  // tsconfig keeps JSX for Next.js; tests that import components need it compiled.
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

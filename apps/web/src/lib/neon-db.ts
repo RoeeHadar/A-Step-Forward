@@ -3255,6 +3255,8 @@ async function withBundleFallback(
   conceptId: string,
 ): Promise<LessonWithQuestions | null> {
   if (!lessonNeedsBundle(fromDb, conceptId)) return fromDb;
+  // Shows in the runtime logs when production still pays for the bundle, and why.
+  logger.info('[lesson-bundle] used', { conceptId, reason: fromDb ? 'thinner in Neon' : 'not in Neon' });
   const { mergeLessonWithBundle } = await import('./lesson-bundle');
   return mergeLessonWithBundle(fromDb, conceptId);
 }

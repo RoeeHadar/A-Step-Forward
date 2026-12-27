@@ -1,0 +1,90 @@
+name: Web cold start
+
+# Builds the pull request and its base, then checks on the real builds that
+# requests do not load the lesson bundle and that lessons are unchanged.
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web-cold-start.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-cold-start-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # Public key of a made-up sign-in domain; no secret is needed.
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_live_Y2xlcmsuZXhhbXBsZS5jb20k
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: after
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: before
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+          cache-dependency-path: after/pnpm-lock.yaml
+
+      - name: Install both
+        run: |
+          (cd before && pnpm install --frozen-lockfile)
+          (cd after && pnpm install --frozen-lockfile)
+
+      # `next start` loads every page up front by default. Vercel loads only the
+      # requested one, so turn that off to measure one request at a time.
+      - name: Build both
+        run: |
+          for d in before after; do
+            sed -i 's/experimental: {}/experimental: { preloadEntriesOnStart: false }/' $d/apps/web/next.config.mjs
+            grep -q preloadEntriesOnStart $d/apps/web/next.config.mjs
+            (cd $d && pnpm --filter @asf/web build > /tmp/build-$d.log 2>&1) || { tail -60 /tmp/build-$d.log; exit 1; }
+          done
+
+      - name: Requests do not load the lesson bundle
+        working-directory: after/apps/web
+        run: node tests/cold-start/check.mjs
+
+      - name: Install Chromium
+        working-directory: after/apps/web
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Lesson cards do not load lessons before a click
+        working-directory: after/apps/web
+        run: node tests/cold-start/prefetch.mjs
+
+      # Informational: shows that these tests catch the old behaviour when the
+      # base still has it. Never fails the job.
+      - name: Same tests on the base
+        if: always()
+        run: |
+          cp -r after/apps/web/tests/cold-start before/apps/web/tests/
+          cp after/apps/web/vitest.config.ts before/apps/web/
+          cp after/apps/web/src/components/background-requests.test.ts before/apps/web/src/components/
+          cp after/apps/web/src/lib/lesson-bundle-graph.test.ts before/apps/web/src/lib/
+          cd before/apps/web
+          node tests/cold-start/check.mjs || true
+          node tests/cold-start/prefetch.mjs || true
+          pnpm exec vitest run src/components/background-requests.test.ts src/lib/lesson-bundle-graph.test.ts || true
+
+      - name: Compare content and CPU
+        if: always()
+        run: node after/apps/web/tests/cold-start/compare.mjs before/apps/web after/apps/web 10
