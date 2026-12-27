@@ -45,6 +45,11 @@ function lessonRow(conceptId) {
   }
   const lesson = { ...entry.lesson, id: uuid(conceptId) };
   lessonIdByUuid.set(lesson.id, conceptId);
+  if (state.db === 'edited') {
+    // One changed word at the end of the last question: the comparison must notice.
+    const questions = entry.questions.map((q, i) => (i === entry.questions.length - 1 ? { ...q, stem_en: `${q.stem_en} edited`, stem_he: `${q.stem_he} edited` } : q));
+    return { lesson, questions };
+  }
   if (state.db === 'thin') {
     lesson.sections = lesson.sections.slice(0, 1);
     lesson.agent_hints = {};

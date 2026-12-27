@@ -3,7 +3,7 @@ import bundle from './lessons-bundle.generated.json';
 import digest from './lessons-digest.generated.json';
 import { CONCEPT_ID_ALIASES } from './concept-aliases';
 import { getBundledLesson, mergeLessonWithBundle } from './lesson-bundle';
-import { lessonNeedsBundle } from './lesson-bundle-digest';
+import { bundledLessonId, lessonNeedsBundle } from './lesson-bundle-digest';
 import { sectionContentScore } from './lesson-content-score';
 import type { LessonWithQuestions } from './neon-db';
 
@@ -59,9 +59,10 @@ describe('lessons digest', () => {
     }
   });
 
-  it('agrees with getBundledLesson on which ids have a fallback', () => {
+  it('agrees with getBundledLesson on which lesson each id and alias stands for', () => {
     const ids = [...lessons.map(([id]) => id), ...Object.keys(CONCEPT_ID_ALIASES), 'nope', ''];
     const diffs = ids.filter((id) => lessonNeedsBundle(null, id) !== Boolean(getBundledLesson(id)));
     expect(diffs).toEqual([]);
+    for (const id of ids) expect(bundledLessonId(id)).toBe(getBundledLesson(id)?.lesson.concept_id);
   });
 });

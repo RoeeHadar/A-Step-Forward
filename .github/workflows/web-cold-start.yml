@@ -23,7 +23,11 @@ env:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [requests, content, entries, cpu]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,21 +69,24 @@ jobs:
           done
 
       - name: Requests do not load the lesson bundle
+        if: matrix.part == 'requests'
         working-directory: after/apps/web
         run: node tests/cold-start/check.mjs
 
       - name: Install Chromium
+        if: matrix.part == 'requests'
         working-directory: after/apps/web
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Lesson cards do not load lessons before a click
+        if: matrix.part == 'requests'
         working-directory: after/apps/web
         run: node tests/cold-start/prefetch.mjs
 
       # Informational: shows that these tests catch the old behaviour when the
       # base still has it. Never fails the job.
       - name: Same tests on the base
-        if: always()
+        if: always() && matrix.part == 'requests'
         run: |
           cp -r after/apps/web/tests/cold-start before/apps/web/tests/
           cp after/apps/web/vitest.config.ts before/apps/web/
@@ -90,6 +97,8 @@ jobs:
           node tests/cold-start/prefetch.mjs || true
           pnpm exec vitest run src/components/background-requests.test.ts src/lib/lesson-bundle-graph.test.ts || true
 
-      - name: Compare content and CPU
-        if: always()
+      - name: Compare ${{ matrix.part }}
+        if: matrix.part != 'requests'
+        env:
+          COMPARE_ONLY: ${{ matrix.part }}
         run: node after/apps/web/tests/cold-start/compare.mjs before/apps/web after/apps/web 10

@@ -90,8 +90,7 @@ import {
 import { conceptMatchesSubjects } from './concept-scope';
 import { resolveConceptAlias } from './concept-aliases';
 import { resolveLessonConceptId } from './lesson-concept-resolve';
-import { isConceptInBundle } from './lesson-bundle-membership';
-import { lessonNeedsBundle } from './lesson-bundle-digest';
+import { bundledLessonId, lessonNeedsBundle } from './lesson-bundle-digest';
 import { hasMeaningfulAgentHints } from './lesson-content-score';
 import {
   answersMatch,
@@ -3336,12 +3335,19 @@ export async function fetchLessonAgentHintsByConceptIds(
     { concept_id: string; title_en: string; title_he: string; agent_hints: LessonAgentHints }
   >();
 
+  // Neon only has rows for real lesson ids, so also ask for the lesson behind
+  // an alias such as derivatives_chain_rule. Otherwise every alias looks
+  // missing and loads the bundle.
+  const lookupIds = [
+    ...new Set(conceptIds.flatMap((id) => [id, bundledLessonId(id) ?? id])),
+  ];
+
   if (sql) {
     try {
       const rows = (await sql`
         SELECT concept_id, title_en, title_he, agent_hints
         FROM lessons
-        WHERE concept_id = ANY(${conceptIds}::text[])
+        WHERE concept_id = ANY(${lookupIds}::text[])
       `) as Array<{
         concept_id: string;
         title_en: string;
@@ -3368,8 +3374,15 @@ export async function fetchLessonAgentHintsByConceptIds(
       resolved.push(fromDb);
       continue;
     }
+    const lessonId = bundledLessonId(conceptId);
+    if (!lessonId) continue;
+    const behindAlias = byConceptId.get(lessonId);
+    if (!fromDb && behindAlias && hasMeaningfulAgentHints(behindAlias.agent_hints)) {
+      resolved.push(behindAlias);
+      continue;
+    }
     // Only a missing or empty Neon row needs the ~29 MB bundle.
-    if (!isConceptInBundle(conceptId)) continue;
+    logger.info('[lesson-bundle] used', { conceptId, reason: 'hints missing in Neon' });
     const { resolveAgentHintsRow } = await import('./lesson-bundle');
     const row = resolveAgentHintsRow(conceptId, fromDb);
     if (row) resolved.push(row);

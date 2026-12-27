@@ -23,15 +23,13 @@ export interface LessonDigestEntry {
 
 const byConceptId = new Map<string, LessonDigestEntry>(Object.entries(digest));
 
-/** Same id resolution order as getBundledLesson. */
-function digestFor(conceptId: string): LessonDigestEntry | undefined {
+/** Id of the lesson getBundledLesson(conceptId) would return, in the same resolution order. */
+export function bundledLessonId(conceptId: string): string | undefined {
   const mapped = Object.hasOwn(CONCEPT_ID_ALIASES, conceptId)
     ? CONCEPT_ID_ALIASES[conceptId]
     : undefined;
-  return (
-    byConceptId.get(conceptId) ??
-    byConceptId.get(resolveConceptAlias(conceptId)) ??
-    (mapped != null ? byConceptId.get(mapped) : undefined)
+  return [conceptId, resolveConceptAlias(conceptId), mapped].find(
+    (id) => id != null && byConceptId.has(id),
   );
 }
 
@@ -40,7 +38,7 @@ export function lessonNeedsBundle(
   fromDb: LessonWithQuestions | null,
   conceptId: string,
 ): boolean {
-  const bundled = digestFor(conceptId);
+  const bundled = byConceptId.get(bundledLessonId(conceptId) ?? '');
   if (!bundled) return false;
   if (!fromDb) return true;
   const { lesson, questions } = fromDb;

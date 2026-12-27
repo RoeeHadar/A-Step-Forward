@@ -27,43 +27,67 @@ const normalise = (html, webDir) => {
   return html.replaceAll(buildId, 'BUILD').replace(/_next\/static\/[^"'\\ )]+/g, 'ASSET').replace(/static\/chunks\/[^"'\\ )]+/g, 'ASSET');
 };
 const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '');
-/** Every text the page hands to the browser code, including questions that are not on screen yet. */
-const payloadTexts = (html) => {
+/**
+ * Everything the page hands to the browser code, including questions that are
+ * not on screen yet. Lines are sorted and reference numbers dropped, because
+ * they depend on streaming order; code references only keep their export name.
+ */
+const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
-  return [...flight.matchAll(/"((?:[^"\\]|\\.){12,})"/g)].map((m) => m[1]).filter((t) => !t.includes('ASSET')).sort().join('\n');
+  return flight
+    .split('\n')
+    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"'))
+    .sort();
 };
+const firstDiff = (a, b) => {
+  const inB = new Set(b);
+  const inA = new Set(a);
+  const [x, y] = [a.find((l) => !inB.has(l)) ?? '', b.find((l) => !inA.has(l)) ?? ''];
+  let i = 0;
+  while (i < x.length && x[i] === y[i]) i += 1;
+  return `before "${x.slice(Math.max(0, i - 60), i + 120)}" | after "${y.slice(Math.max(0, i - 60), i + 120)}"`;
+};
+const lessonPage = async (server, webDir, id) => {
+  const res = await fetch(`${server.base}/learn/calculus_1/concept/${id}`);
+  const html = normalise(await res.text(), webDir);
+  return { status: res.status, visible: visible(html), payload: payload(html), size: html.length };
+};
+const same = (a, b) => a.status === b.status && a.visible === b.visible && a.payload.join('\n') === b.payload.join('\n');
 
 if (only.includes('content')) {
   say('## Same content');
   const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
-  for (const [db, ids] of [['same', rows.ids], ['thin', rows.ids.filter((_, i) => i % 8 === 0)], ['missing', rows.ids.filter((_, i) => i % 8 === 1)], ['down', rows.ids.filter((_, i) => i % 8 === 2)]]) {
+  const each = (n, k) => rows.ids.filter((_, i) => i % n === k);
+  // The comparison itself: silent for the same page twice, loud for one changed word.
+  const sample = each(40, 0);
+  for (const s of Object.values(servers)) await s.probe('?db=same');
+  let noise = 0;
+  for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.before, before, id))) noise += 1;
+  await servers.after.probe('?db=edited');
+  let caught = 0;
+  for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
+  if (noise || caught !== sample.length) failed = true;
+  say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
+  for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
     const bad = [];
-    let questions = 0;
     for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
     for (const id of ids) {
-      const [a, b] = await Promise.all(Object.entries(servers).map(async ([k, s]) => {
-        const res = await fetch(`${s.base}/learn/calculus_1/concept/${id}`);
-        const html = normalise(await res.text(), builds[k]);
-        return { status: res.status, visible: visible(html), payload: payloadTexts(html) };
-      }));
-      if (a.payload.length > 5000) questions += 1;
-      if (a.status !== 200 || a.status !== b.status || a.visible !== b.visible || a.payload !== b.payload) {
-        bad.push(`${id}(${a.status}/${b.status}${a.visible !== b.visible ? ' visible' : ''}${a.payload !== b.payload ? ' payload' : ''})`);
-      }
+      const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
+      if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
-    if (bad.length || questions !== ids.length) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length} of ${ids.length} lesson pages identical, ${questions} with full lesson data; after-build has loaded the bundle by now: ${loaded}${bad.length ? `; differ: ${bad.slice(0, 5).join(', ')}` : ''}`);
-    if (db === 'same' && loaded) failed = true;
+    if (bad.length || (db === 'same' && loaded)) failed = true;
+    say(`- database ${db}: ${ids.length - bad.length} of ${ids.length} lesson pages identical; after-build has loaded the bundle by now: ${loaded}`);
+    bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
   }
   for (const s of Object.values(servers)) await s.stop();
   for (const s of SCENARIOS.filter((x) => /quiz|chat/.test(x.name))) {
     for (const db of ['same', 'thin']) {
       const [a, b] = [await coldRequest(before, rows.dir, { ...s, db }), await coldRequest(after, rows.dir, { ...s, db })];
       const clean = (r) => JSON.stringify(r.prompts).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, 'TIME').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'ID');
-      const same = a.prompts.length > 0 && clean(a) === clean(b) && a.status === b.status;
-      if (!same) failed = true;
-      say(`- ${s.name}, database ${db}: ${same ? 'identical' : 'DIFFERENT'} prompts (${a.prompts.length}, ${clean(a).length} characters, lesson guidance ${/derivative/i.test(clean(a)) ? 'present' : 'absent'}); bundle loaded before ${a.bundle}, after ${b.bundle}`);
+      const equal = a.prompts.length > 0 && clean(a) === clean(b) && a.status === b.status;
+      if (!equal) failed = true;
+      say(`- ${s.name}, database ${db}: ${equal ? 'identical' : 'DIFFERENT'} prompts (${a.prompts.length}, ${clean(a).length} characters, lesson guidance ${/derivative/i.test(clean(a)) ? 'present' : 'absent'}); bundle loaded before ${a.bundle}, after ${b.bundle}`);
     }
   }
   say();
@@ -113,19 +137,22 @@ if (only.includes('cpu')) {
     say(`| ${s.name} | ${show(got.before)} | ${show(got.after)} | ${(stats(got.after).median - stats(got.before).median).toFixed(0)} |`);
   }
   say();
-  say('## CPU per repeat visit on a running server, ms: middle value (lowest to highest) of 5 rounds of 20');
+  say('## CPU per repeat visit, ms: middle value (lowest to highest) of 10 rounds of 20, builds taking turns');
   say('| Request | Before | After |');
   say('| --- | --- | --- |');
   for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|poll/.test(x.name) && !x.db)) {
-    const got = {};
-    for (const [k, dir] of Object.entries(builds)) {
-      const server = await startServer(dir, rows.dir);
-      const hit = async (n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
-      await hit(40);
-      got[k] = [];
-      for (let r = 0; r < 5; r += 1) { const a = await server.probe(); await hit(20); got[k].push(((await server.probe()).cpuMs - a.cpuMs) / 20); }
-      await server.stop();
+    const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
+    const hit = async (server, n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
+    const got = { before: [], after: [] };
+    for (const server of Object.values(servers)) await hit(server, 60);
+    for (let r = 0; r < 10; r += 1) {
+      for (const k of r % 2 ? ['after', 'before'] : ['before', 'after']) {
+        const start = await servers[k].probe();
+        await hit(servers[k], 20);
+        got[k].push(((await servers[k].probe()).cpuMs - start.cpuMs) / 20);
+      }
     }
+    for (const server of Object.values(servers)) await server.stop();
     const f = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(1)} (${min.toFixed(1)} to ${max.toFixed(1)})`; };
     say(`| ${s.name} | ${f(got.before)} | ${f(got.after)} |`);
   }
