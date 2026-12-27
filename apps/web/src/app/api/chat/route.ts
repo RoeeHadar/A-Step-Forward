@@ -9,7 +9,7 @@ import {
   getLearnerProfile,
   getConceptMastery,
   fetchLessonAgentHintsByConceptIds,
-  fetchLessonByConceptId,
+  fetchLessonForPrompt,
   getLearnerPersona,
   fetchAgentNotes,
   getDueReviews,
@@ -2033,7 +2033,7 @@ async function buildContextPrompt(
 
     if (contextNeeds.hybridTools || contextNeeds.methodAuthority) {
     const lesson = conceptId
-      ? await fetchLessonByConceptId(conceptId).catch(() => null)
+      ? await fetchLessonForPrompt(conceptId).catch(() => null)
       : null;
     if (lesson?.lesson) {
       addConceptGrounding(lesson.lesson.concept_id);

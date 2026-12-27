@@ -74,7 +74,7 @@ jobs:
         run: node tests/cold-start/check.mjs
 
       - name: Install Chromium
-        if: matrix.part == 'requests'
+        if: always() && matrix.part == 'requests'
         working-directory: after/apps/web
         run: pnpm exec playwright install --with-deps chromium
 

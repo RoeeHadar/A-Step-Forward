@@ -3318,6 +3318,21 @@ export async function fetchLessonByConceptId(
 }
 
 /**
+ * Lesson text for a prompt (tutor pack, get_lesson tool). Same as
+ * fetchLessonByConceptId, but an alias such as derivatives_chain_rule, which
+ * normally has no Neon row, reads the lesson behind it from Neon instead of loading
+ * the ~29 MB bundle. The lesson keeps the id the bundle gives it, because chat
+ * citations are checked against that id. Question ids are Neon's, so code that
+ * stores or filters by question id should keep using fetchLessonByConceptId.
+ */
+export async function fetchLessonForPrompt(conceptId: string): Promise<LessonWithQuestions | null> {
+  const lessonId = bundledLessonId(conceptId);
+  if (!lessonId || lessonId === conceptId) return fetchLessonByConceptId(conceptId);
+  const found = await fetchLessonByConceptId(lessonId);
+  return found && { ...found, lesson: { ...found.lesson, id: lessonId } };
+}
+
+/**
  * Lightweight fetch of agent hints for one or more concept IDs. Used by the
  * Tutor route to inject `key_insights`, `common_misconceptions`,
  * `tutor_pacing_hint`, and `detect_phrase_*` triggers into the system prompt

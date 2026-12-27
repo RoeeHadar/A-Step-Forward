@@ -30,13 +30,14 @@ const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').repla
 /**
  * Everything the page hands to the browser code, including questions that are
  * not on screen yet. Lines are sorted and reference numbers dropped, because
- * they depend on streaming order; code references only keep their export name.
+ * they depend on streaming order; code references only keep their export name,
+ * and the random id that Next.js gives each request is masked.
  */
 const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
   return flight
     .split('\n')
-    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"'))
+    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"'))
     .sort();
 };
 const firstDiff = (a, b) => {
@@ -62,7 +63,10 @@ if (only.includes('content')) {
   const sample = each(40, 0);
   for (const s of Object.values(servers)) await s.probe('?db=same');
   let noise = 0;
-  for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.before, before, id))) noise += 1;
+  for (const id of sample) {
+    const [a, b] = [await lessonPage(servers.before, before, id), await lessonPage(servers.before, before, id)];
+    if (!same(a, b)) { noise += 1; say(`  - ${id}: ${firstDiff(a.payload, b.payload)}`); }
+  }
   await servers.after.probe('?db=edited');
   let caught = 0;
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
