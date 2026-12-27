@@ -1,5 +1,5 @@
 /**
- * Loaded with `node --require` into the real `next start` process.
+ * Loaded with `node --import` into the real `next start` process.
  *
  * - Records every JavaScript chunk or JSON string over 5 MB that the process
  *   loads. Only the lesson bundle is that large.
@@ -7,11 +7,10 @@
  *   lessons as database rows, so a run needs no secret and no network.
  * - Serves /__probe: CPU used so far, what was loaded, captured model prompts.
  */
-'use strict';
-const fs = require('node:fs');
-const http = require('node:http');
-const Module = require('node:module');
-const { createHash } = require('node:crypto');
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import Module from 'node:module';
 
 const BIG = 5_000_000;
 const big = [];

@@ -71,7 +71,7 @@ if (only.includes('content')) {
 
 if (only.includes('entries')) {
   say('## Pages and routes that load the lesson bundle when their code is loaded');
-  const preload = path.join(path.dirname(fileURLToPath(import.meta.url)), 'preload.cjs');
+  const preload = path.join(path.dirname(fileURLToPath(import.meta.url)), 'preload.mjs');
   for (const [k, dir] of Object.entries(builds)) {
     const manifest = JSON.parse(fs.readFileSync(path.join(dir, '.next/server/app-paths-manifest.json'), 'utf8'));
     const entries = Object.entries(manifest);
@@ -82,7 +82,7 @@ if (only.includes('entries')) {
     await Promise.all([1, 2, 3, 4].map(async () => {
       for (let e = queue.shift(); e; e = queue.shift()) {
         const [name, file] = e;
-        const stdout = await new Promise((resolve) => execFile(process.execPath, ['--require', preload, '-e', code(file)], { cwd: dir, env: { PATH: process.env.PATH, ...testEnv, COLD_START_ROWS: rows.dir } }, (err, so, se) => resolve(so || `ERR ${se.slice(0, 200)}`)));
+        const stdout = await new Promise((resolve) => execFile(process.execPath, ['--import', preload, '-e', code(file)], { cwd: dir, env: { PATH: process.env.PATH, ...testEnv, COLD_START_ROWS: rows.dir } }, (err, so, se) => resolve(so || `ERR ${se.slice(0, 200)}`)));
         const n = /BIG=(\d+)/.exec(stdout)?.[1];
         if (n == null) errors.push(`${name}: ${stdout}`);
         else if (Number(n) > 0) hit.push(name);

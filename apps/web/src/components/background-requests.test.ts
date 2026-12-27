@@ -34,11 +34,15 @@ const show = (visibilityState: 'visible' | 'hidden') => {
 };
 const fetchMock = vi.fn(async () => Response.json({ items: [], unread: 0 }));
 
-function mount(render: () => unknown): () => void {
+let cleanups: Array<void | (() => void)> = [];
+const unmount = () => {
+  cleanups.forEach((cleanup) => cleanup?.());
+  cleanups = [];
+};
+function mount(render: () => unknown): void {
   effects.length = 0;
   render();
-  const cleanups = effects.map((effect) => effect());
-  return () => cleanups.forEach((cleanup) => cleanup?.());
+  cleanups = effects.map((effect) => effect());
 }
 
 beforeEach(() => {
@@ -58,6 +62,7 @@ beforeEach(() => {
   refresh.mockClear();
 });
 afterEach(() => {
+  unmount();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -65,30 +70,28 @@ afterEach(() => {
 describe('notifications bell', () => {
   const start = async () => {
     const { NotificationsBell } = await import('./notifications-bell');
-    return mount(() => NotificationsBell());
+    mount(() => NotificationsBell());
   };
 
   it('asks once on load, then every minute while the tab is visible', async () => {
-    const unmount = await start();
+    await start();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledWith('/api/notifications');
     vi.advanceTimersByTime(10 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(11);
-    unmount();
   });
 
   it('sends nothing while the tab is hidden and catches up once when it is shown', async () => {
-    const unmount = await start();
+    await start();
     show('hidden');
     vi.advanceTimersByTime(60 * MINUTE);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     show('visible');
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    unmount();
   });
 
   it('stops asking after it is removed', async () => {
-    const unmount = await start();
+    await start();
     unmount();
     show('visible');
     vi.advanceTimersByTime(10 * MINUTE);
@@ -102,28 +105,27 @@ describe.each(['memory', 'progress'] as const)('%s page', (name) => {
       const { MemoryPageContent } = await import('./memory-page-content');
       // The page only reads lastUpdated itself; the rest goes to the mocked overview.
       const snapshot = { lastUpdated: null } as Parameters<typeof MemoryPageContent>[0]['snapshot'];
-      return mount(() => MemoryPageContent({ snapshot }));
+      mount(() => MemoryPageContent({ snapshot }));
+      return;
     }
     const { ProgressPageContent } = await import('./progress-page-content');
-    return mount(() => ProgressPageContent({ snapshot: null, learnerId: 'l' }));
+    mount(() => ProgressPageContent({ snapshot: null, learnerId: 'l' }));
   };
 
   it('refreshes every 5 minutes while visible', async () => {
-    const unmount = await start();
+    await start();
     vi.advanceTimersByTime(5 * MINUTE - 1);
     expect(refresh).toHaveBeenCalledTimes(0);
     vi.advanceTimersByTime(25 * MINUTE + 1);
     expect(refresh).toHaveBeenCalledTimes(6);
-    unmount();
   });
 
   it('does not refresh while hidden and refreshes at once when shown again', async () => {
-    const unmount = await start();
+    await start();
     show('hidden');
     vi.advanceTimersByTime(60 * MINUTE);
     expect(refresh).toHaveBeenCalledTimes(0);
     show('visible');
     expect(refresh).toHaveBeenCalledTimes(1);
-    unmount();
   });
 });

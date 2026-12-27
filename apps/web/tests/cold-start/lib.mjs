@@ -43,7 +43,7 @@ export async function startServer(webDir, rowsDir) {
   const port = nextPort++;
   const child = spawn(
     process.execPath,
-    ['--require', path.join(here, 'preload.cjs'), 'node_modules/next/dist/bin/next', 'start', '-p', String(port)],
+    ['--import', path.join(here, 'preload.mjs'), 'node_modules/next/dist/bin/next', 'start', '-p', String(port)],
     { cwd: webDir, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...testEnv, COLD_START_ROWS: rowsDir } },
   );
   let log = '';

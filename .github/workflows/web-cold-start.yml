@@ -51,7 +51,11 @@ jobs:
 
       # `next start` loads every page up front by default. Vercel loads only the
       # requested one, so turn that off to measure one request at a time.
+      # Both builds use a stand-in font answer, because Google Fonts gives this
+      # runner an address that Next.js 15.3 cannot read.
       - name: Build both
+        env:
+          NEXT_FONT_GOOGLE_MOCKED_RESPONSES: ${{ github.workspace }}/after/apps/web/tests/cold-start/google-fonts.cjs
         run: |
           for d in before after; do
             sed -i 's/experimental: {}/experimental: { preloadEntriesOnStart: false }/' $d/apps/web/next.config.mjs
