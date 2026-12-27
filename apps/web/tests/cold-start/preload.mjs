@@ -110,7 +110,7 @@ globalThis.fetch = async (input, init) => {
       return json({ message: String(err.message) }, 500);
     }
   }
-  if (url.includes('api.clerk.com')) {
+  if (url.includes('/v1/users/')) {
     return json({
       object: 'user', id: 'user_test', first_name: 'Test', public_metadata: {},
       email_addresses: [], phone_numbers: [], web3_wallets: [], external_accounts: [],
@@ -131,6 +131,13 @@ globalThis.fetch = async (input, init) => {
 // ---- probe ---------------------------------------------------------------
 const emit = http.Server.prototype.emit;
 http.Server.prototype.emit = function (event, req, res) {
+  // Sign-in checks run in Next's middleware sandbox, which has its own fetch,
+  // so CLERK_API_URL points at this server and the public key is served here.
+  if (event === 'request' && req.url.startsWith('/v1/jwks')) {
+    res.setHeader('content-type', 'application/json');
+    res.end(`{"keys":[${process.env.COLD_START_JWK}]}`);
+    return true;
+  }
   if (event !== 'request' || !req.url.startsWith('/__probe')) return emit.apply(this, arguments);
   const db = new URL(req.url, 'http://x').searchParams.get('db');
   if (db) state.db = db;

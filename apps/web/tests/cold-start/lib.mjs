@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { generateKeyPairSync, createSign } from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 const b64 = (v) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
 
-/** A signed-in session token that the server can verify offline. */
+/** A signed-in session token; preload.mjs serves the matching public key. */
 export function sessionToken() {
   const now = Math.floor(Date.now() / 1000);
   const claims = { iss: 'https://clerk.example.com', sub: 'user_test', sid: 'sess_test', iat: now - 60, nbf: now - 60, exp: now + 7200 };
@@ -21,7 +22,7 @@ export const PUBLISHABLE_KEY = `pk_live_${Buffer.from('clerk.example.com$').toSt
 export const testEnv = {
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: PUBLISHABLE_KEY,
   CLERK_SECRET_KEY: 'sk_live_test',
-  CLERK_JWT_KEY: publicKey.export({ type: 'spki', format: 'pem' }),
+  COLD_START_JWK: JSON.stringify({ ...publicKey.export({ format: 'jwk' }), kid: 'test', alg: 'RS256', use: 'sig' }),
   DATABASE_URL: 'postgresql://u:p@ep-test.us-east-2.aws.neon.tech/db',
   LLM_BASE_URL: 'https://llm.example.com/v1',
   LLM_API_KEY: 'test',
@@ -38,14 +39,22 @@ export function writeRows(webDir) {
   return { dir, ids: Object.keys(bundle) };
 }
 
-let nextPort = 4100;
+const freePort = () => new Promise((resolve, reject) => {
+  const s = net.createServer().on('error', reject).listen(0, () => { const { port } = s.address(); s.close(() => resolve(port)); });
+});
+// A script that crashes must not leave its servers running for the next one.
+const running = new Set();
+process.on('exit', () => running.forEach((child) => child.kill('SIGKILL')));
+
 export async function startServer(webDir, rowsDir) {
-  const port = nextPort++;
+  const port = await freePort();
   const child = spawn(
     process.execPath,
     ['--import', path.join(here, 'preload.mjs'), 'node_modules/next/dist/bin/next', 'start', '-p', String(port)],
-    { cwd: webDir, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...testEnv, COLD_START_ROWS: rowsDir } },
+    { cwd: webDir, env: { PATH: process.env.PATH, HOME: process.env.HOME, ...testEnv, CLERK_API_URL: `http://localhost:${port}`, COLD_START_ROWS: rowsDir } },
   );
+  running.add(child);
+  child.on('exit', () => running.delete(child));
   let log = '';
   await new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error(`server did not start:\n${log}`)), 60_000);
@@ -100,7 +109,7 @@ export async function coldRequest(webDir, rowsDir, scenario) {
     const body = await res.text();
     await sleep(150);
     const after = await server.probe();
-    return { status: res.status, body, cpuMs: after.cpuMs - before.cpuMs, bundle: after.big.length > 0, big: after.big, prompts: after.prompts, log: server.log() };
+    return { status: res.status, auth: res.headers.get('x-clerk-auth-message') ?? res.headers.get('x-clerk-auth-reason'), body, cpuMs: after.cpuMs - before.cpuMs, bundle: after.big.length > 0, big: after.big, prompts: after.prompts, log: server.log() };
   } finally {
     await server.stop();
   }

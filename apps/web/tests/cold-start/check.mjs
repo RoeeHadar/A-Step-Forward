@@ -13,7 +13,7 @@ for (const s of SCENARIOS) {
   const ok = r.status === s.status && r.bundle === s.bundle;
   if (!ok) failed += 1;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${s.name}: status ${r.status} (expected ${s.status}), lesson bundle ${r.bundle ? 'loaded' : 'not loaded'} (expected ${s.bundle ? 'loaded' : 'not loaded'})`);
-  if (r.status !== s.status) console.log(r.log.slice(-1500), r.body.slice(0, 500));
+  if (r.status !== s.status) console.log('sign-in check:', r.auth, r.log.slice(-1500), r.body.slice(0, 500));
 }
 console.log(failed ? `${failed} of ${SCENARIOS.length} failed` : `all ${SCENARIOS.length} passed`);
 process.exit(failed ? 1 : 0);
