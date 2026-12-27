@@ -90,6 +90,9 @@ import {
 import { conceptMatchesSubjects } from './concept-scope';
 import { resolveConceptAlias } from './concept-aliases';
 import { resolveLessonConceptId } from './lesson-concept-resolve';
+import { isConceptInBundle } from './lesson-bundle-membership';
+import { lessonNeedsBundle } from './lesson-bundle-digest';
+import { hasMeaningfulAgentHints } from './lesson-content-score';
 import {
   answersMatch,
   coerceBooleanAnswer,
@@ -700,7 +703,6 @@ export async function fetchDiagnosticItemForConcept(
   );
   const { stemAllowedForProfile, stemMatchesSlotKind } = await import('./diagnostic-stem-filter');
   const { resolveConceptAliasCanonical } = await import('./concept-aliases');
-  const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
   const { stemAlreadyAsked } = await import('./diagnostic-stem-dedupe');
 
   const topicId = resolveConceptAliasCanonical(conceptId);
@@ -786,6 +788,7 @@ export async function fetchDiagnosticItemForConcept(
       if (relaxed) return relaxed;
     }
 
+    const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
     const fromBank = pickDiagnosticItemFromLessonBank(
       topicId,
       profile,
@@ -818,6 +821,7 @@ export async function fetchDiagnosticItemForConcept(
     const picked = pickFromRows(mapped);
     if (picked) return picked;
 
+    const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
     return pickDiagnosticItemFromLessonBank(
       topicId,
       profile,
@@ -3243,6 +3247,19 @@ async function hydrateLessonRow(lesson: LessonRow): Promise<LessonWithQuestions>
 }
 
 /**
+ * mergeLessonWithBundle, but the ~29 MB static bundle is only loaded when it
+ * would change the result (Neon row missing or thinner than the bundle).
+ */
+async function withBundleFallback(
+  fromDb: LessonWithQuestions | null,
+  conceptId: string,
+): Promise<LessonWithQuestions | null> {
+  if (!lessonNeedsBundle(fromDb, conceptId)) return fromDb;
+  const { mergeLessonWithBundle } = await import('./lesson-bundle');
+  return mergeLessonWithBundle(fromDb, conceptId);
+}
+
+/**
  * Loads a full authored lesson (sections + questions) by URL slug.
  *
  * Routes under `/app/lessons/l/[lessonId]` pass the **concept_id** slug
@@ -3250,8 +3267,7 @@ async function hydrateLessonRow(lesson: LessonRow): Promise<LessonWithQuestions>
  * deep-links stay stable across re-seeds.
  */
 export async function fetchLessonById(lessonId: string): Promise<LessonWithQuestions | null> {
-  const { mergeLessonWithBundle } = await import('./lesson-bundle');
-  if (!sql) return mergeLessonWithBundle(null, lessonId);
+  if (!sql) return withBundleFallback(null, lessonId);
   try {
     const lessonRows = (await sql`
       SELECT id, concept_id, subject, level, math_track,
@@ -3266,20 +3282,19 @@ export async function fetchLessonById(lessonId: string): Promise<LessonWithQuest
     const lesson = lessonRows[0];
     const conceptId = lesson?.concept_id ?? lessonId;
     const fromDb = lesson ? await hydrateLessonRow(lesson) : null;
-    return mergeLessonWithBundle(fromDb, conceptId);
+    return await withBundleFallback(fromDb, conceptId);
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
       console.warn('fetchLessonById failed:', err);
     }
-    return mergeLessonWithBundle(null, lessonId);
+    return withBundleFallback(null, lessonId);
   }
 }
 
 export async function fetchLessonByConceptId(
   conceptId: string,
 ): Promise<LessonWithQuestions | null> {
-  const { mergeLessonWithBundle } = await import('./lesson-bundle');
-  if (!sql) return mergeLessonWithBundle(null, conceptId);
+  if (!sql) return withBundleFallback(null, conceptId);
   try {
     const lessonRows = (await sql`
       SELECT id, concept_id, subject, level, math_track,
@@ -3292,13 +3307,12 @@ export async function fetchLessonByConceptId(
     `) as LessonRow[];
     const lesson = lessonRows[0];
     const fromDb = lesson ? await hydrateLessonRow(lesson) : null;
-    return mergeLessonWithBundle(fromDb, conceptId);
+    return await withBundleFallback(fromDb, conceptId);
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
       console.warn('fetchLessonByConceptId failed:', err);
     }
-    const { mergeLessonWithBundle } = await import('./lesson-bundle');
-    return mergeLessonWithBundle(null, conceptId);
+    return withBundleFallback(null, conceptId);
   }
 }
 
@@ -3315,7 +3329,6 @@ export async function fetchLessonAgentHintsByConceptIds(
 > {
   if (conceptIds.length === 0) return [];
 
-  const { resolveAgentHintsRow } = await import('./lesson-bundle');
   const byConceptId = new Map<
     string,
     { concept_id: string; title_en: string; title_he: string; agent_hints: LessonAgentHints }
@@ -3348,7 +3361,15 @@ export async function fetchLessonAgentHintsByConceptIds(
     agent_hints: LessonAgentHints;
   }> = [];
   for (const conceptId of conceptIds) {
-    const row = resolveAgentHintsRow(conceptId, byConceptId.get(conceptId) ?? null);
+    const fromDb = byConceptId.get(conceptId) ?? null;
+    if (fromDb && hasMeaningfulAgentHints(fromDb.agent_hints)) {
+      resolved.push(fromDb);
+      continue;
+    }
+    // Only a missing or empty Neon row needs the ~29 MB bundle.
+    if (!isConceptInBundle(conceptId)) continue;
+    const { resolveAgentHintsRow } = await import('./lesson-bundle');
+    const row = resolveAgentHintsRow(conceptId, fromDb);
     if (row) resolved.push(row);
   }
   return resolved;

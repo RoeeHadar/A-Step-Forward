@@ -6,22 +6,13 @@
  * `lessons-bundle.generated.json` / Neon `lesson_questions`.
  */
 import { createHash } from 'node:crypto';
+import { GATE_BANK_FORMAT_VERSION, type GateQuestionKind } from '@/lib/gate-bank-format';
 import { getBundledLesson } from '@/lib/lesson-bundle';
 import { resolveConceptAlias } from '@/lib/concept-aliases';
 import { resolveCorrectBool } from '@/lib/answer-normalize';
 import type { LessonQuestionRow, LessonPointsLevel } from '@/lib/neon-db';
 
-/** v3: exam-style multipart corpus preferred; v2 lesson-bank hard items still accepted. */
-export const GATE_BANK_FORMAT_VERSION = 3 as const;
-
-/** Kinds the week-gate UI + grader support today. */
-export type GateQuestionKind =
-  | 'mcq'
-  | 'true_false'
-  | 'numeric'
-  | 'short_answer'
-  | 'open'
-  | 'derivation';
+export { GATE_BANK_FORMAT_VERSION, type GateQuestionKind };
 
 const SUPPORTED: ReadonlySet<string> = new Set<GateQuestionKind>([
   'mcq',
