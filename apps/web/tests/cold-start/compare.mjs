@@ -151,28 +151,36 @@ if (only.includes('cold')) {
 
 if (only.includes('repeat')) {
   say('## CPU per repeat visit, ms: middle value (lowest to highest) of 20 rounds of 20, builds taking turns');
-  say('| Request | Before | After | Memory clean-up in it, before / after | Memory in use, MB |');
+  say('| Request | Build | CPU | Pauses for memory clean-up | Memory in use, MB |');
   say('| --- | --- | --- | --- | --- |');
   for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|card|poll/.test(x.name) && !x.db)) {
-    const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
     const hit = async (server, n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
-    const got = { before: [], after: [] };
-    const gc = { before: [], after: [] };
-    const heap = {};
+    const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
+    if (/in database/.test(s.name)) {
+      // Same code as "after", but with the bundle in memory: tells apart what the
+      // changed code costs from what a smaller heap costs.
+      const k = 'after, lessons file loaded first';
+      servers[k] = await startServer(after, rows.dir);
+      await servers[k].probe('?db=thin');
+      await hit(servers[k], 1);
+      if (!(await servers[k].probe('?db=same')).big.length) throw new Error('the bundle was not loaded');
+    }
+    const names = Object.keys(servers);
+    const got = Object.fromEntries(names.map((k) => [k, { cpu: [], gc: [], heap: 0 }]));
     for (const server of Object.values(servers)) await hit(server, 200);
     for (let r = 0; r < 20; r += 1) {
-      for (const k of r % 2 ? ['after', 'before'] : ['before', 'after']) {
+      for (const k of r % 2 ? [...names].reverse() : names) {
         const start = await servers[k].probe();
         await hit(servers[k], 20);
         const end = await servers[k].probe();
-        got[k].push((end.cpuMs - start.cpuMs) / 20);
-        gc[k].push((end.gcMs - start.gcMs) / 20);
-        heap[k] = end.heapMb;
+        got[k].cpu.push((end.cpuMs - start.cpuMs) / 20);
+        got[k].gc.push((end.gcMs - start.gcMs) / 20);
+        got[k].heap = end.heapMb;
       }
     }
     for (const server of Object.values(servers)) await server.stop();
     const f = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(1)} (${min.toFixed(1)} to ${max.toFixed(1)})`; };
-    say(`| ${s.name} | ${f(got.before)} | ${f(got.after)} | ${stats(gc.before).median.toFixed(1)} / ${stats(gc.after).median.toFixed(1)} | ${heap.before.toFixed(0)} / ${heap.after.toFixed(0)} |`);
+    for (const k of names) say(`| ${s.name} | ${k} | ${f(got[k].cpu)} | ${stats(got[k].gc).median.toFixed(1)} | ${got[k].heap.toFixed(0)} |`);
   }
 }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${out.join('\n')}\n`);
