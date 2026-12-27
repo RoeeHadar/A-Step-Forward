@@ -18,7 +18,7 @@ const rows = writeRows(before);
 const builds = { before, after };
 const out = [];
 const say = (line = '') => { console.log(line); out.push(line); };
-const only = (process.env.COMPARE_ONLY ?? 'content,entries,cpu').split(',');
+const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
 let failed = false;
 
 /** Drops what differs between any two builds: asset hashes, module numbers, the build id. */
@@ -135,8 +135,9 @@ if (only.includes('entries')) {
   say();
 }
 
-if (only.includes('cpu')) {
-  const stats = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return { median: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2, min: s[0], max: s.at(-1) }; };
+const stats = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return { median: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2, min: s[0], max: s.at(-1) }; };
+
+if (only.includes('cold')) {
   const show = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(0)} (${min.toFixed(0)} to ${max.toFixed(0)})`; };
   say(`## CPU for the first request to a fresh server, ms: middle value (lowest to highest) of ${N}`);
   say('| Request | Before | After | Change |');
@@ -146,25 +147,32 @@ if (only.includes('cpu')) {
     for (let i = 0; i < N; i += 1) for (const k of i % 2 ? ['after', 'before'] : ['before', 'after']) got[k].push((await coldRequest(builds[k], rows.dir, s)).cpuMs);
     say(`| ${s.name} | ${show(got.before)} | ${show(got.after)} | ${(stats(got.after).median - stats(got.before).median).toFixed(0)} |`);
   }
-  say();
-  say('## CPU per repeat visit, ms: middle value (lowest to highest) of 10 rounds of 20, builds taking turns');
-  say('| Request | Before | After |');
-  say('| --- | --- | --- |');
+}
+
+if (only.includes('repeat')) {
+  say('## CPU per repeat visit, ms: middle value (lowest to highest) of 20 rounds of 20, builds taking turns');
+  say('| Request | Before | After | Memory clean-up in it, before / after | Memory in use, MB |');
+  say('| --- | --- | --- | --- | --- |');
   for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|card|poll/.test(x.name) && !x.db)) {
     const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
     const hit = async (server, n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
     const got = { before: [], after: [] };
-    for (const server of Object.values(servers)) await hit(server, 60);
-    for (let r = 0; r < 10; r += 1) {
+    const gc = { before: [], after: [] };
+    const heap = {};
+    for (const server of Object.values(servers)) await hit(server, 200);
+    for (let r = 0; r < 20; r += 1) {
       for (const k of r % 2 ? ['after', 'before'] : ['before', 'after']) {
         const start = await servers[k].probe();
         await hit(servers[k], 20);
-        got[k].push(((await servers[k].probe()).cpuMs - start.cpuMs) / 20);
+        const end = await servers[k].probe();
+        got[k].push((end.cpuMs - start.cpuMs) / 20);
+        gc[k].push((end.gcMs - start.gcMs) / 20);
+        heap[k] = end.heapMb;
       }
     }
     for (const server of Object.values(servers)) await server.stop();
     const f = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(1)} (${min.toFixed(1)} to ${max.toFixed(1)})`; };
-    say(`| ${s.name} | ${f(got.before)} | ${f(got.after)} |`);
+    say(`| ${s.name} | ${f(got.before)} | ${f(got.after)} | ${stats(gc.before).median.toFixed(1)} / ${stats(gc.after).median.toFixed(1)} | ${heap.before.toFixed(0)} / ${heap.after.toFixed(0)} |`);
   }
 }
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${out.join('\n')}\n`);

@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import Module from 'node:module';
+import { PerformanceObserver } from 'node:perf_hooks';
 
 const BIG = 5_000_000;
 const big = [];
@@ -25,7 +26,8 @@ JSON.parse = function (text, ...rest) {
   return parse.call(this, text, ...rest);
 };
 
-const state = { db: 'same', prompts: [], sql: 0 };
+const state = { db: 'same', prompts: [], sql: 0, gcMs: 0 };
+new PerformanceObserver((list) => list.getEntries().forEach((e) => { state.gcMs += e.duration; })).observe({ entryTypes: ['gc'] });
 
 // ---- database rows -------------------------------------------------------
 // COLD_START_ROWS holds one file per lesson, so faking the database never
@@ -150,6 +152,6 @@ http.Server.prototype.emit = function (event, req, res) {
   if (db) state.db = db;
   const { user, system } = process.cpuUsage();
   res.setHeader('content-type', 'application/json');
-  res.end(JSON.stringify({ cpuMs: (user + system) / 1000, big, sql: state.sql, prompts: state.prompts.splice(0) }));
+  res.end(JSON.stringify({ cpuMs: (user + system) / 1000, gcMs: state.gcMs, heapMb: process.memoryUsage().heapUsed / 1e6, big, sql: state.sql, prompts: state.prompts.splice(0) }));
   return true;
 };
