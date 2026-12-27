@@ -1,9 +1,11 @@
 name: Cron â€” Decay sweep (weekly)
 
 on:
-  schedule:
-    # 04:00 UTC every Sunday
-    - cron: "0 4 * * 0"
+  # Weekly schedule is off until the backlog has been counted, because the first
+  # successful run archives it for every learner. The same goes for a manual run.
+  # See docs/infra/cron-jobs.md. To turn it back on, uncomment:
+  # schedule:
+  #   - cron: "0 4 * * 0"  # 04:00 UTC every Sunday
   workflow_dispatch:
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install worker dependencies
-        run: uv sync --all-groups
+        run: uv sync --package workers
 
       - name: Run decay sweep job
         env:
@@ -38,4 +40,4 @@ jobs:
           NEO4J_URI: ${{ secrets.NEO4J_URI }}
           NEO4J_PASSWORD: ${{ secrets.NEO4J_PASSWORD }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: uv run python -m workers.jobs.decay
+        run: uv run --package workers python -m workers.jobs.decay

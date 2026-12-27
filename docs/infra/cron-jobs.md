@@ -17,8 +17,41 @@ Both routes require `CRON_SECRET` via `Authorization: Bearer` (Vercel cron) or `
 | --- | --- | --- |
 | Dream sweep (manual) | `.github/workflows/cron-dream-memory.yml` | `workflow_dispatch` → calls live `WEB_BASE_URL` |
 | Consolidate (manual) | `.github/workflows/cron-consolidate-memory.yml` | `workflow_dispatch` (if present) |
-| Dreaming (Python worker) | `.github/workflows/cron-dreaming.yml` | Daily 03:00 UTC — Render/worker path |
-| Decay sweep | `.github/workflows/cron-decay.yml` | Weekly Sun 04:00 UTC |
+| Dreaming (Python worker) | `.github/workflows/cron-dreaming.yml` | `workflow_dispatch` only — placeholder job, does nothing yet |
+| Decay sweep | `.github/workflows/cron-decay.yml` | `workflow_dispatch` only — schedule off until the backlog is counted (see below) |
+
+## Before turning the Decay schedule back on
+
+`workers.jobs.decay` archives every memory whose strength is below 0.05, for all learners at once.
+It had no successful run between 2026-06-24 and the fix, so the first run works through that backlog.
+Archived rows are kept (`archived_at` is set) but default memory searches leave them out.
+
+Run this read-only query against the database first. It returns how many memories would be archived:
+
+```sql
+SELECT count(*) AS would_be_archived
+FROM (
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM episodic_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM semantic_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM procedural_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM affective_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM context_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM reflective_memories
+  UNION ALL
+  SELECT salience, decay_tau_days, last_accessed_at, archived_at, deleted_at FROM source_memories
+) m
+WHERE archived_at IS NULL AND deleted_at IS NULL
+  AND salience * exp(-extract(epoch FROM now() - last_accessed_at) / 86400
+      / greatest(decay_tau_days, 0.5)) < 0.05;
+```
+
+If the number is acceptable, uncomment `schedule` in `.github/workflows/cron-decay.yml`.
+`--dry-run` only logs that the job would run; it does not count.
 
 ## Required secrets
 
