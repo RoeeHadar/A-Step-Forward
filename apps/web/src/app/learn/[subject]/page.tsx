@@ -461,6 +461,8 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
                       <Link
                         key={c.id}
                         href={`/learn/${subject}/concept/${c.id}`}
+                        // A grid shows dozens of cards; each prefetch is a server call.
+                        prefetch={false}
                         className={`${cardClass} group`}
                       >
                         {cardBody}

@@ -5,10 +5,10 @@ import { useRouter } from 'next/navigation';
 
 /**
  * Soft-refresh the current RSC page when the tab becomes visible again, and on
- * a slow interval while focused — so Memory / Progress reflect plan changes,
+ * a slow interval while focused (each refresh re-renders the page on the server) — so Memory / Progress reflect plan changes,
  * mastery bumps, and persona writes without requiring a manual refresh.
  */
-export function usePageLiveRefresh(intervalMs = 45_000) {
+export function usePageLiveRefresh(intervalMs = 300_000) {
   const router = useRouter();
   const lastRefresh = useRef(0);
 

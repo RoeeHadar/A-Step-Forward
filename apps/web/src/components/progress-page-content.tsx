@@ -38,7 +38,7 @@ export function ProgressPageContent({
 }) {
   const { messages, locale } = useI18n();
   const router = useRouter();
-  usePageLiveRefresh(40_000);
+  usePageLiveRefresh();
   const refreshLabel = locale === 'he' ? 'רענון' : 'Refresh';
 
   const resolved =
