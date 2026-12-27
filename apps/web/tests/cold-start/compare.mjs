@@ -74,16 +74,22 @@ if (only.includes('content')) {
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
     const bad = [];
+    const broken = []; // error page on both builds: not caused by the change, but reported
     for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
     for (const id of ids) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
-      if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
+      if (a.status >= 500 && b.status === a.status) broken.push(id);
+      else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
     if (bad.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length} of ${ids.length} lesson pages identical; after-build has loaded the bundle by now: ${loaded}`);
+    say(`- database ${db}: ${ids.length - bad.length - broken.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on both builds; after-build has loaded the bundle by now: ${loaded}`);
+    if (broken.length) say(`  - error on both builds: ${broken.join(', ')}`);
     bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
   }
+  const errors = servers.before.log().split('\n').filter((l) => /error/i.test(l));
+  if (errors.length) say(`- errors in the log of the before-build: ${[...new Set(errors.map((l) => l.trim().slice(0, 300)))].slice(0, 5).join(' | ')}`);
+  console.log(servers.before.log().slice(-3000));
   for (const s of Object.values(servers)) await s.stop();
   for (const s of SCENARIOS.filter((x) => /quiz|chat/.test(x.name))) {
     for (const db of ['same', 'thin']) {

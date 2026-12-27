@@ -3292,9 +3292,23 @@ export async function fetchLessonById(lessonId: string): Promise<LessonWithQuest
   }
 }
 
+/**
+ * `forPrompt`: the lesson is only read as text (tutor pack, get_lesson tool).
+ * An alias such as derivatives_chain_rule normally has no Neon row; then the
+ * lesson behind it comes from Neon instead of the ~29 MB bundle. It keeps the
+ * id the bundle gives it, because chat citations are checked against that id.
+ * Question ids are Neon's, so callers that store or filter by question id must
+ * not set this.
+ */
 export async function fetchLessonByConceptId(
   conceptId: string,
+  { forPrompt = false }: { forPrompt?: boolean } = {},
 ): Promise<LessonWithQuestions | null> {
+  const lessonId = forPrompt ? bundledLessonId(conceptId) : undefined;
+  if (lessonId && lessonId !== conceptId) {
+    const found = await fetchLessonByConceptId(lessonId);
+    return found && { ...found, lesson: { ...found.lesson, id: lessonId } };
+  }
   if (!sql) return withBundleFallback(null, conceptId);
   try {
     const lessonRows = (await sql`
@@ -3315,21 +3329,6 @@ export async function fetchLessonByConceptId(
     }
     return withBundleFallback(null, conceptId);
   }
-}
-
-/**
- * Lesson text for a prompt (tutor pack, get_lesson tool). Same as
- * fetchLessonByConceptId, but an alias such as derivatives_chain_rule, which
- * normally has no Neon row, reads the lesson behind it from Neon instead of loading
- * the ~29 MB bundle. The lesson keeps the id the bundle gives it, because chat
- * citations are checked against that id. Question ids are Neon's, so code that
- * stores or filters by question id should keep using fetchLessonByConceptId.
- */
-export async function fetchLessonForPrompt(conceptId: string): Promise<LessonWithQuestions | null> {
-  const lessonId = bundledLessonId(conceptId);
-  if (!lessonId || lessonId === conceptId) return fetchLessonByConceptId(conceptId);
-  const found = await fetchLessonByConceptId(lessonId);
-  return found && { ...found, lesson: { ...found.lesson, id: lessonId } };
 }
 
 /**
