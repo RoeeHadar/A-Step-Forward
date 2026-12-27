@@ -44,6 +44,8 @@ function lessonRow(conceptId) {
     return null;
   }
   const lesson = { ...entry.lesson, id: uuid(conceptId) };
+  // The column is TEXT; the bundle has numbers and booleans in it for some questions.
+  for (const q of entry.questions) if (q.correct_answer != null) q.correct_answer = String(q.correct_answer);
   lessonIdByUuid.set(lesson.id, conceptId);
   if (state.db === 'edited') {
     // One changed word at the end of the last question: the comparison must notice.

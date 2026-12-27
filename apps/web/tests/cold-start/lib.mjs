@@ -93,6 +93,7 @@ export const SCENARIOS = [
   { name: 'grading job, rejected key', path: '/api/cron/grade-attempts?limit=8', init: () => ({ method: 'POST', headers: { 'x-cron-secret': 'wrong' } }), status: 401, bundle: false },
   { name: 'subject page', path: '/learn/calculus_1', status: 200, bundle: false },
   { name: 'lesson page, lesson in database', path: `/learn/calculus_1/concept/${CONCEPT}`, status: 200, bundle: false },
+  { name: 'advance request from a lesson card', path: `/learn/calculus_1/concept/${CONCEPT}`, init: () => ({ headers: { rsc: '1', 'next-router-prefetch': '1' } }), status: 200, bundle: false },
   { name: 'lesson page, thinner lesson in database', path: `/learn/calculus_1/concept/${CONCEPT}`, db: 'thin', status: 200, bundle: true },
   { name: 'notifications poll', path: '/api/notifications', init: () => ({ headers: signedIn() }), status: 200, bundle: false },
   { name: 'custom quiz', path: '/api/quiz/custom', init: () => post({ time_limit_min: 20, topics: [CONCEPT] }), status: 503, bundle: false },

@@ -150,7 +150,7 @@ if (only.includes('cpu')) {
   say('## CPU per repeat visit, ms: middle value (lowest to highest) of 10 rounds of 20, builds taking turns');
   say('| Request | Before | After |');
   say('| --- | --- | --- |');
-  for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|poll/.test(x.name) && !x.db)) {
+  for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|card|poll/.test(x.name) && !x.db)) {
     const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
     const hit = async (server, n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
     const got = { before: [], after: [] };
