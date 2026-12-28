@@ -25,7 +25,6 @@ import {
   targetDifficultyForSlot,
   type DiagnosticServedItem,
 } from '@/lib/diagnostic-plan';
-import { pickDiagnosticItemFromLessonBank } from '@/lib/diagnostic-lesson-bank';
 import type { DiagnosticSlotKind } from '@/lib/diagnostic-stem-filter';
 import { DIAGNOSTIC_QUESTIONS_PER_SESSION } from '@/lib/diagnostic-start';
 import {
@@ -212,6 +211,8 @@ async function tryPickForSlot(
     );
     if (item) return item;
 
+    // Loaded on demand: the lesson bank pulls in the ~29 MB lesson bundle.
+    const { pickDiagnosticItemFromLessonBank } = await import('@/lib/diagnostic-lesson-bank');
     const fromBank = pickDiagnosticItemFromLessonBank(
       slot.concept_id,
       profile,

@@ -12,7 +12,7 @@ import type { LearnerMemorySnapshot } from '@/lib/neon-db';
 export function MemoryPageContent({ snapshot }: { snapshot: LearnerMemorySnapshot }) {
   const { messages, locale } = useI18n();
   const router = useRouter();
-  usePageLiveRefresh(40_000);
+  usePageLiveRefresh();
   const refreshLabel = locale === 'he' ? 'רענון' : 'Refresh';
 
   const lastUpdatedText = snapshot.lastUpdated

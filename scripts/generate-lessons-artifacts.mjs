@@ -3,6 +3,7 @@
  * Regenerate:
  *   - apps/web/src/lib/lessons-index.generated.json  (lightweight catalog)
  *   - apps/web/src/lib/lessons-bundle.generated.json   (full lesson payloads for DB fallback)
+ *   - apps/web/src/lib/lessons-digest.generated.json   (sizes that tell when the bundle is needed)
  *
  * Usage: node scripts/generate-lessons-artifacts.mjs
  */
@@ -13,6 +14,21 @@ import { normalizeLesson, validateLesson } from './lib/normalize-lesson.mjs';
 const LESSONS_DIR = 'scripts/seed_data/lessons';
 const INDEX_OUT = 'apps/web/src/lib/lessons-index.generated.json';
 const BUNDLE_OUT = 'apps/web/src/lib/lessons-bundle.generated.json';
+const DIGEST_OUT = 'apps/web/src/lib/lessons-digest.generated.json';
+
+/** Mirrors sectionContentScore in apps/web/src/lib/lesson-content-score.ts (parity-tested there). */
+function sectionContentScore(sections) {
+  if (!sections?.length) return 0;
+  const kinds = new Set(sections.map((s) => s.kind));
+  const bodyHe = sections.reduce((n, s) => n + (s.body_he_md?.length ?? 0), 0);
+  return (
+    sections.length +
+    (kinds.has('worked_example') ? 3 : 0) +
+    (kinds.has('definition') ? 1 : 0) +
+    (kinds.has('exercise_set') ? 2 : 0) +
+    (bodyHe > 500 ? 2 : 0)
+  );
+}
 
 const files = fs.readdirSync(LESSONS_DIR).filter((f) => f.endsWith('.json')).sort();
 const index = [];
@@ -95,6 +111,19 @@ index.sort((a, b) => a.id.localeCompare(b.id));
 
 fs.writeFileSync(INDEX_OUT, `${JSON.stringify(index, null, 2)}\n`, 'utf-8');
 fs.writeFileSync(BUNDLE_OUT, `${JSON.stringify(bundle, null, 2)}\n`, 'utf-8');
+
+const digest = Object.fromEntries(
+  Object.entries(bundle).map(([id, { lesson, questions }]) => [
+    id,
+    {
+      score: sectionContentScore(lesson.sections),
+      title_he: lesson.title_he?.length ?? 0,
+      summary_he: lesson.summary_he?.length ?? 0,
+      questions: questions.length,
+    },
+  ]),
+);
+fs.writeFileSync(DIGEST_OUT, `${JSON.stringify(digest, null, 2)}\n`, 'utf-8');
 
 console.log(`[generate-lessons-artifacts] index=${index.length} bundle=${Object.keys(bundle).length} errors=${errors.length}`);
 if (errors.length) {

@@ -90,6 +90,8 @@ import {
 import { conceptMatchesSubjects } from './concept-scope';
 import { resolveConceptAlias } from './concept-aliases';
 import { resolveLessonConceptId } from './lesson-concept-resolve';
+import { bundledLessonId, lessonNeedsBundle } from './lesson-bundle-digest';
+import { hasMeaningfulAgentHints } from './lesson-content-score';
 import {
   answersMatch,
   coerceBooleanAnswer,
@@ -700,7 +702,6 @@ export async function fetchDiagnosticItemForConcept(
   );
   const { stemAllowedForProfile, stemMatchesSlotKind } = await import('./diagnostic-stem-filter');
   const { resolveConceptAliasCanonical } = await import('./concept-aliases');
-  const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
   const { stemAlreadyAsked } = await import('./diagnostic-stem-dedupe');
 
   const topicId = resolveConceptAliasCanonical(conceptId);
@@ -786,6 +787,7 @@ export async function fetchDiagnosticItemForConcept(
       if (relaxed) return relaxed;
     }
 
+    const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
     const fromBank = pickDiagnosticItemFromLessonBank(
       topicId,
       profile,
@@ -818,6 +820,7 @@ export async function fetchDiagnosticItemForConcept(
     const picked = pickFromRows(mapped);
     if (picked) return picked;
 
+    const { pickDiagnosticItemFromLessonBank } = await import('./diagnostic-lesson-bank');
     return pickDiagnosticItemFromLessonBank(
       topicId,
       profile,
@@ -3243,6 +3246,21 @@ async function hydrateLessonRow(lesson: LessonRow): Promise<LessonWithQuestions>
 }
 
 /**
+ * mergeLessonWithBundle, but the ~29 MB static bundle is only loaded when it
+ * would change the result (Neon row missing or thinner than the bundle).
+ */
+async function withBundleFallback(
+  fromDb: LessonWithQuestions | null,
+  conceptId: string,
+): Promise<LessonWithQuestions | null> {
+  if (!lessonNeedsBundle(fromDb, conceptId)) return fromDb;
+  // Shows in the runtime logs when production still pays for the bundle, and why.
+  logger.info('[lesson-bundle] used', { conceptId, reason: fromDb ? 'thinner in Neon' : 'not in Neon' });
+  const { mergeLessonWithBundle } = await import('./lesson-bundle');
+  return mergeLessonWithBundle(fromDb, conceptId);
+}
+
+/**
  * Loads a full authored lesson (sections + questions) by URL slug.
  *
  * Routes under `/app/lessons/l/[lessonId]` pass the **concept_id** slug
@@ -3250,8 +3268,7 @@ async function hydrateLessonRow(lesson: LessonRow): Promise<LessonWithQuestions>
  * deep-links stay stable across re-seeds.
  */
 export async function fetchLessonById(lessonId: string): Promise<LessonWithQuestions | null> {
-  const { mergeLessonWithBundle } = await import('./lesson-bundle');
-  if (!sql) return mergeLessonWithBundle(null, lessonId);
+  if (!sql) return withBundleFallback(null, lessonId);
   try {
     const lessonRows = (await sql`
       SELECT id, concept_id, subject, level, math_track,
@@ -3266,20 +3283,33 @@ export async function fetchLessonById(lessonId: string): Promise<LessonWithQuest
     const lesson = lessonRows[0];
     const conceptId = lesson?.concept_id ?? lessonId;
     const fromDb = lesson ? await hydrateLessonRow(lesson) : null;
-    return mergeLessonWithBundle(fromDb, conceptId);
+    return await withBundleFallback(fromDb, conceptId);
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
       console.warn('fetchLessonById failed:', err);
     }
-    return mergeLessonWithBundle(null, lessonId);
+    return withBundleFallback(null, lessonId);
   }
 }
 
+/**
+ * `forPrompt`: the lesson is only read as text (tutor pack, get_lesson tool).
+ * An alias such as derivatives_chain_rule normally has no Neon row; then the
+ * lesson behind it comes from Neon instead of the ~29 MB bundle. It keeps the
+ * id the bundle gives it, because chat citations are checked against that id.
+ * Question ids are Neon's, so callers that store or filter by question id must
+ * not set this.
+ */
 export async function fetchLessonByConceptId(
   conceptId: string,
+  { forPrompt = false }: { forPrompt?: boolean } = {},
 ): Promise<LessonWithQuestions | null> {
-  const { mergeLessonWithBundle } = await import('./lesson-bundle');
-  if (!sql) return mergeLessonWithBundle(null, conceptId);
+  const lessonId = forPrompt ? bundledLessonId(conceptId) : undefined;
+  if (lessonId && lessonId !== conceptId) {
+    const found = await fetchLessonByConceptId(lessonId);
+    return found && { ...found, lesson: { ...found.lesson, id: lessonId } };
+  }
+  if (!sql) return withBundleFallback(null, conceptId);
   try {
     const lessonRows = (await sql`
       SELECT id, concept_id, subject, level, math_track,
@@ -3292,13 +3322,12 @@ export async function fetchLessonByConceptId(
     `) as LessonRow[];
     const lesson = lessonRows[0];
     const fromDb = lesson ? await hydrateLessonRow(lesson) : null;
-    return mergeLessonWithBundle(fromDb, conceptId);
+    return await withBundleFallback(fromDb, conceptId);
   } catch (err) {
     if (process.env.NODE_ENV !== 'production') {
       console.warn('fetchLessonByConceptId failed:', err);
     }
-    const { mergeLessonWithBundle } = await import('./lesson-bundle');
-    return mergeLessonWithBundle(null, conceptId);
+    return withBundleFallback(null, conceptId);
   }
 }
 
@@ -3315,18 +3344,24 @@ export async function fetchLessonAgentHintsByConceptIds(
 > {
   if (conceptIds.length === 0) return [];
 
-  const { resolveAgentHintsRow } = await import('./lesson-bundle');
   const byConceptId = new Map<
     string,
     { concept_id: string; title_en: string; title_he: string; agent_hints: LessonAgentHints }
   >();
+
+  // Neon only has rows for real lesson ids, so also ask for the lesson behind
+  // an alias such as derivatives_chain_rule. Otherwise every alias looks
+  // missing and loads the bundle.
+  const lookupIds = [
+    ...new Set(conceptIds.flatMap((id) => [id, bundledLessonId(id) ?? id])),
+  ];
 
   if (sql) {
     try {
       const rows = (await sql`
         SELECT concept_id, title_en, title_he, agent_hints
         FROM lessons
-        WHERE concept_id = ANY(${conceptIds}::text[])
+        WHERE concept_id = ANY(${lookupIds}::text[])
       `) as Array<{
         concept_id: string;
         title_en: string;
@@ -3348,7 +3383,22 @@ export async function fetchLessonAgentHintsByConceptIds(
     agent_hints: LessonAgentHints;
   }> = [];
   for (const conceptId of conceptIds) {
-    const row = resolveAgentHintsRow(conceptId, byConceptId.get(conceptId) ?? null);
+    const fromDb = byConceptId.get(conceptId) ?? null;
+    if (fromDb && hasMeaningfulAgentHints(fromDb.agent_hints)) {
+      resolved.push(fromDb);
+      continue;
+    }
+    const lessonId = bundledLessonId(conceptId);
+    if (!lessonId) continue;
+    const behindAlias = byConceptId.get(lessonId);
+    if (!fromDb && behindAlias && hasMeaningfulAgentHints(behindAlias.agent_hints)) {
+      resolved.push(behindAlias);
+      continue;
+    }
+    // Only a missing or empty Neon row needs the ~29 MB bundle.
+    logger.info('[lesson-bundle] used', { conceptId, reason: 'hints missing in Neon' });
+    const { resolveAgentHintsRow } = await import('./lesson-bundle');
+    const row = resolveAgentHintsRow(conceptId, fromDb);
     if (row) resolved.push(row);
   }
   return resolved;

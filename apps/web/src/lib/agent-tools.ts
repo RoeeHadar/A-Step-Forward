@@ -161,7 +161,7 @@ const getLessonTool: AgentTool = {
     const conceptId = asString(args.concept_id);
     if (!conceptId) return { observation: 'No concept_id provided.' };
     try {
-      const lesson = await fetchLessonByConceptId(conceptId).catch(() => null);
+      const lesson = await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null);
       if (!lesson) {
         return {
           observation: `No authored lesson found for concept "${conceptId}". Answer from general knowledge if you can help; do not invent a lesson citation.`,

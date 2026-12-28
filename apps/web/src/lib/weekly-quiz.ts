@@ -17,7 +17,7 @@ import { countGateAttempts, GATE_PASS_THRESHOLD } from './test-attempts';
 import {
   GATE_BANK_FORMAT_VERSION,
   type GateQuestionKind,
-} from './gate-question-bank';
+} from './gate-bank-format';
 import {
   formatExamStyleStem,
   pickExamStyleItems,

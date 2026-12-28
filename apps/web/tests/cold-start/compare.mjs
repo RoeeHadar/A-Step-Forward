@@ -1,0 +1,187 @@
+/**
+ * Compares two production builds on the same machine:
+ *   node tests/cold-start/compare.mjs <before webDir> <after webDir> [cold starts per case]
+ *
+ * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical
+ * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
+ * 3. CPU: per cold request (alternating builds) and per repeat visit
+ */
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { coldRequest, SCENARIOS, startServer, testEnv, writeRows } from './lib.mjs';
+
+const [before, after] = process.argv.slice(2, 4).map((p) => path.resolve(p));
+const N = Number(process.argv[4] ?? 10);
+const rows = writeRows(before);
+const builds = { before, after };
+const out = [];
+const say = (line = '') => { console.log(line); out.push(line); };
+const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
+let failed = false;
+
+/** Drops what differs between any two builds: asset hashes, module numbers, the build id. */
+const normalise = (html, webDir) => {
+  const buildId = fs.readFileSync(path.join(webDir, '.next/BUILD_ID'), 'utf8').trim();
+  return html.replaceAll(buildId, 'BUILD').replace(/_next\/static\/[^"'\\ )]+/g, 'ASSET').replace(/static\/chunks\/[^"'\\ )]+/g, 'ASSET');
+};
+const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '');
+/**
+ * Everything the page hands to the browser code, including questions that are
+ * not on screen yet. Lines are sorted and reference numbers dropped, because
+ * they depend on streaming order; code references only keep their export name,
+ * and the random id that Next.js gives each request is masked.
+ */
+const payload = (html) => {
+  const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
+  return flight
+    .split('\n')
+    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"'))
+    .sort();
+};
+const firstDiff = (a, b) => {
+  const inB = new Set(b);
+  const inA = new Set(a);
+  const [x, y] = [a.find((l) => !inB.has(l)) ?? '', b.find((l) => !inA.has(l)) ?? ''];
+  let i = 0;
+  while (i < x.length && x[i] === y[i]) i += 1;
+  return `before "${x.slice(Math.max(0, i - 60), i + 120)}" | after "${y.slice(Math.max(0, i - 60), i + 120)}"`;
+};
+const lessonPage = async (server, webDir, id) => {
+  const res = await fetch(`${server.base}/learn/calculus_1/concept/${id}`);
+  const html = normalise(await res.text(), webDir);
+  return { status: res.status, visible: visible(html), payload: payload(html), size: html.length };
+};
+const same = (a, b) => a.status === b.status && a.visible === b.visible && a.payload.join('\n') === b.payload.join('\n');
+
+if (only.includes('content')) {
+  say('## Same content');
+  const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
+  const each = (n, k) => rows.ids.filter((_, i) => i % n === k);
+  // The comparison itself: silent for the same page twice, loud for one changed word.
+  const sample = each(40, 0);
+  for (const s of Object.values(servers)) await s.probe('?db=same');
+  let noise = 0;
+  for (const id of sample) {
+    const [a, b] = [await lessonPage(servers.before, before, id), await lessonPage(servers.before, before, id)];
+    if (!same(a, b)) { noise += 1; say(`  - ${id}: ${firstDiff(a.payload, b.payload)}`); }
+  }
+  await servers.after.probe('?db=edited');
+  let caught = 0;
+  for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
+  if (noise || caught !== sample.length) failed = true;
+  say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
+  for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
+    const bad = [];
+    const broken = []; // error page on both builds: not caused by the change, but reported
+    for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
+    for (const id of ids) {
+      const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
+      if (a.status >= 500 && b.status === a.status) broken.push(id);
+      else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
+    }
+    const loaded = (await servers.after.probe()).big.length > 0;
+    if (bad.length || (db === 'same' && loaded)) failed = true;
+    say(`- database ${db}: ${ids.length - bad.length - broken.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on both builds; after-build has loaded the bundle by now: ${loaded}`);
+    if (broken.length) say(`  - error on both builds: ${broken.join(', ')}`);
+    bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
+  }
+  const errors = servers.before.log().split('\n').filter((l) => /error/i.test(l));
+  if (errors.length) say(`- errors in the log of the before-build: ${[...new Set(errors.map((l) => l.trim().slice(0, 300)))].slice(0, 5).join(' | ')}`);
+  console.log(servers.before.log().slice(-3000));
+  for (const s of Object.values(servers)) await s.stop();
+  for (const s of SCENARIOS.filter((x) => /quiz|chat/.test(x.name))) {
+    for (const db of ['same', 'thin']) {
+      const [a, b] = [await coldRequest(before, rows.dir, { ...s, db }), await coldRequest(after, rows.dir, { ...s, db })];
+      const clean = (r) => JSON.stringify(r.prompts).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z?/g, 'TIME').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'ID');
+      const equal = a.prompts.length > 0 && clean(a) === clean(b) && a.status === b.status;
+      if (!equal) failed = true;
+      say(`- ${s.name}, database ${db}: ${equal ? 'identical' : 'DIFFERENT'} prompts (${a.prompts.length}, ${clean(a).length} characters, lesson guidance ${/derivative/i.test(clean(a)) ? 'present' : 'absent'}); bundle loaded before ${a.bundle}, after ${b.bundle}`);
+    }
+  }
+  say();
+}
+
+if (only.includes('entries')) {
+  say('## Pages and routes that load the lesson bundle when their code is loaded');
+  const preload = path.join(path.dirname(fileURLToPath(import.meta.url)), 'preload.mjs');
+  for (const [k, dir] of Object.entries(builds)) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(dir, '.next/server/app-paths-manifest.json'), 'utf8'));
+    const entries = Object.entries(manifest);
+    const hit = [];
+    const errors = [];
+    const code = (file) => `globalThis.AsyncLocalStorage=require('async_hooks').AsyncLocalStorage;require('next/dist/server/require-hook');require('next/dist/server/node-environment');const M=require('module'),c=M.prototype._compile;let n=0;M.prototype._compile=function(s,...r){if(s.length>5e6)n++;return c.call(this,s,...r)};require(${JSON.stringify(path.join(dir, '.next/server', file))});process.stdout.write('BIG='+n);process.exit(0)`;
+    const queue = [...entries];
+    await Promise.all([1, 2, 3, 4].map(async () => {
+      for (let e = queue.shift(); e; e = queue.shift()) {
+        const [name, file] = e;
+        const stdout = await new Promise((resolve) => execFile(process.execPath, ['--import', preload, '-e', code(file)], { cwd: dir, env: { PATH: process.env.PATH, ...testEnv, COLD_START_ROWS: rows.dir } }, (err, so, se) => resolve(so || `ERR ${se.slice(0, 200)}`)));
+        const n = /BIG=(\d+)/.exec(stdout)?.[1];
+        if (n == null) errors.push(`${name}: ${stdout}`);
+        else if (Number(n) > 0) hit.push(name);
+      }
+    }));
+    say(`- ${k}: ${hit.length} of ${entries.length} (${entries.filter(([n]) => n.endsWith('/page')).length} pages, ${entries.filter(([n]) => n.endsWith('/route')).length} routes)${errors.length ? `; could not load ${errors.length}: ${errors.slice(0, 2).join(' | ')}` : ''}`);
+    if (k === 'after' && hit.length) { failed = true; say(`  ${hit.join(', ')}`); }
+  }
+  const size = (dir) => {
+    const found = [];
+    const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : found.push([fs.statSync(path.join(d, e.name)).size, e.name])));
+    walk(path.join(dir, '.next/static'));
+    return found.sort((a, b) => b[0] - a[0])[0];
+  };
+  for (const [k, dir] of Object.entries(builds)) { const [bytes, name] = size(dir); say(`- ${k}: largest file sent to browsers is ${(bytes / 1e6).toFixed(1)} MB (${name})`); }
+  say();
+}
+
+const stats = (xs) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return { median: s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2, min: s[0], max: s.at(-1) }; };
+
+if (only.includes('cold')) {
+  const show = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(0)} (${min.toFixed(0)} to ${max.toFixed(0)})`; };
+  say(`## CPU for the first request to a fresh server, ms: middle value (lowest to highest) of ${N}`);
+  say('| Request | Before | After | Change |');
+  say('| --- | --- | --- | --- |');
+  for (const s of SCENARIOS) {
+    const got = { before: [], after: [] };
+    for (let i = 0; i < N; i += 1) for (const k of i % 2 ? ['after', 'before'] : ['before', 'after']) got[k].push((await coldRequest(builds[k], rows.dir, s)).cpuMs);
+    say(`| ${s.name} | ${show(got.before)} | ${show(got.after)} | ${(stats(got.after).median - stats(got.before).median).toFixed(0)} |`);
+  }
+}
+
+if (only.includes('repeat')) {
+  say('## CPU per repeat visit, ms: middle value (lowest to highest) of 20 rounds of 20, builds taking turns');
+  say('| Request | Build | CPU | Pauses for memory clean-up | Memory in use, MB |');
+  say('| --- | --- | --- | --- | --- |');
+  for (const s of SCENARIOS.filter((x) => /control|rejected|subject|in database|card|poll/.test(x.name) && !x.db)) {
+    const hit = async (server, n) => { for (let i = 0; i < n; i += 1) await (await fetch(server.base + s.path, s.init?.())).text(); };
+    const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
+    if (/in database/.test(s.name)) {
+      // Same code as "after", but with the bundle in memory: tells apart what the
+      // changed code costs from what a smaller heap costs.
+      const k = 'after, lessons file loaded first';
+      servers[k] = await startServer(after, rows.dir);
+      await servers[k].probe('?db=thin');
+      await hit(servers[k], 1);
+      if (!(await servers[k].probe('?db=same')).big.length) throw new Error('the bundle was not loaded');
+    }
+    const names = Object.keys(servers);
+    const got = Object.fromEntries(names.map((k) => [k, { cpu: [], gc: [], heap: 0 }]));
+    for (const server of Object.values(servers)) await hit(server, 200);
+    for (let r = 0; r < 20; r += 1) {
+      for (const k of r % 2 ? [...names].reverse() : names) {
+        const start = await servers[k].probe();
+        await hit(servers[k], 20);
+        const end = await servers[k].probe();
+        got[k].cpu.push((end.cpuMs - start.cpuMs) / 20);
+        got[k].gc.push((end.gcMs - start.gcMs) / 20);
+        got[k].heap = end.heapMb;
+      }
+    }
+    for (const server of Object.values(servers)) await server.stop();
+    const f = (xs) => { const { median, min, max } = stats(xs); return `${median.toFixed(1)} (${min.toFixed(1)} to ${max.toFixed(1)})`; };
+    for (const k of names) say(`| ${s.name} | ${k} | ${f(got[k].cpu)} | ${stats(got[k].gc).median.toFixed(1)} | ${got[k].heap.toFixed(0)} |`);
+  }
+}
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${out.join('\n')}\n`);
+process.exit(failed ? 1 : 0);

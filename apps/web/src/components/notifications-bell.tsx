@@ -52,8 +52,16 @@ export function NotificationsBell() {
 
   useEffect(() => {
     reload();
-    const id = window.setInterval(reload, 60_000);
-    return () => window.clearInterval(id);
+    // Hidden tabs skip the poll and catch up as soon as they are shown again.
+    const reloadIfVisible = () => {
+      if (document.visibilityState === 'visible') reload();
+    };
+    const id = window.setInterval(reloadIfVisible, 60_000);
+    document.addEventListener('visibilitychange', reloadIfVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', reloadIfVisible);
+    };
   }, [reload]);
 
   useEffect(() => {
