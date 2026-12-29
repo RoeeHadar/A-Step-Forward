@@ -3,6 +3,7 @@ import {
   bootstrapOnboardingPlan,
   learnerHasPlan,
 } from '@/lib/onboarding-plan-bootstrap';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,7 +71,7 @@ export async function POST() {
       week_count: result.week_count,
     });
   } catch (err) {
-    console.error('[plans/bootstrap]', err);
+    console.error('[plans/bootstrap]', loggableError(err));
     return Response.json(
       { error: 'bootstrap_failed' },
       { status: 500 },

@@ -28,12 +28,24 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           LIMIT: ${{ inputs.limit || '8' }}
         run: |
-          if [ -z "$BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
-            echo "BASE_URL or CRON_SECRET secret missing; skipping (set in repo Secrets)."
-            exit 0
-          fi
           set -euo pipefail
-          curl -sS -X POST \
+          if [ -z "$BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::WEB_BASE_URL or CRON_SECRET is missing in the repository secrets, so nothing was graded."
+            exit 1
+          fi
+          body="$(mktemp)"
+          status=$(curl -sS --max-time 90 -X POST \
             -H "x-cron-secret: $CRON_SECRET" \
-            -w '\nHTTP %{http_code}\n' \
-            "$BASE_URL/api/cron/grade-attempts?limit=$LIMIT"
+            -o "$body" -w '%{http_code}' \
+            "$BASE_URL/api/cron/grade-attempts?limit=$LIMIT")
+          cat "$body"
+          echo
+          echo "HTTP $status"
+          if [ "$status" = "401" ]; then
+            echo "::error::The site rejected the key. CRON_SECRET in the repository secrets differs from CRON_SECRET in Vercel. See docs/infra/cron-jobs.md."
+          fi
+          # 200 means the queue was read and grading is moving; the counts are printed above.
+          if [ "$status" != "200" ]; then
+            echo "::error::Grading did not finish cleanly (HTTP $status)."
+            exit 1
+          fi

@@ -4,6 +4,7 @@ import {
   learnerHasPlan,
   type OnboardingBootstrapPayload,
 } from '@/lib/onboarding-plan-bootstrap';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
       { status: 200 },
     );
   } catch (err) {
-    console.error('[onboarding/submit]', err);
+    console.error('[onboarding/submit]', loggableError(err));
     return Response.json(
       {
         error:
@@ -85,7 +86,7 @@ export async function GET() {
     const hasPlan = await learnerHasPlan(userId);
     return Response.json({ completed: hasPlan, has_plan: hasPlan });
   } catch (err) {
-    console.error('[onboarding/status]', err);
+    console.error('[onboarding/status]', loggableError(err));
     return Response.json({ completed: false, error: String(err) });
   }
 }

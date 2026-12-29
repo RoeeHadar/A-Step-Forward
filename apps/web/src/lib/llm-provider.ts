@@ -387,6 +387,29 @@ interface FetchProvider {
   apiKey: string;
 }
 
+/**
+ * What may be logged from a provider's error reply. The reply can quote the
+ * request or the model's draft (Groq's `failed_generation`), and so the
+ * learner's words. Only rate and size limits keep their message: it holds the
+ * numbers needed to tell which limit was hit.
+ */
+function loggableProviderError(status: number, body: string): Record<string, unknown> {
+  try {
+    const { error } = JSON.parse(body) as {
+      error?: { type?: unknown; code?: unknown; message?: unknown };
+    };
+    return {
+      type: error?.type,
+      code: error?.code,
+      ...(status === 429 || status === 413
+        ? { detail: String(error?.message ?? '').slice(0, 300) }
+        : {}),
+    };
+  } catch {
+    return {};
+  }
+}
+
 async function fetchCompletions(
   provider: FetchProvider,
   body: Record<string, unknown>,
@@ -429,7 +452,7 @@ async function fetchCompletions(
           status: resp.status,
           model: body.model,
           provider: provider.label,
-          body: errBody.slice(0, 300),
+          ...loggableProviderError(resp.status, errBody),
         });
       }
       return resp;
