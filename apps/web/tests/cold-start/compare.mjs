@@ -37,6 +37,9 @@ const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
   return flight
     .split('\n')
+    // Base builds before the answers-as-text fix hold some answers as 15 or true. Only the
+    // quotes may differ; lesson-fallback-render.test.ts keeps the lessons file as text.
+    .map((l) => l.replace(/("correct_answer":)(-?[\d.]+(?:e[-+]?\d+)?|true|false)(?=[,}])/g, '$1"$2"'))
     .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"'))
     .sort();
 };
@@ -74,17 +77,20 @@ if (only.includes('content')) {
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
     const bad = [];
-    const broken = []; // error page on both builds: not caused by the change, but reported
+    const broken = []; // error page on the after-build: fails the check
+    const fixed = []; // error page on the before-build only
     for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
     for (const id of ids) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
-      if (a.status >= 500 && b.status === a.status) broken.push(id);
+      if (b.status >= 500) broken.push(id);
+      else if (a.status >= 500 && b.status === 200 && b.size >= 5000) fixed.push(id);
       else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
-    if (bad.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length - broken.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on both builds; after-build has loaded the bundle by now: ${loaded}`);
-    if (broken.length) say(`  - error on both builds: ${broken.join(', ')}`);
+    if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
+    say(`- database ${db}: ${ids.length - bad.length - broken.length - fixed.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
+    if (broken.length) say(`  - error on the after-build: ${broken.join(', ')}`);
+    if (fixed.length) say(`  - fixed: ${fixed.join(', ')}`);
     bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
   }
   const errors = servers.before.log().split('\n').filter((l) => /error/i.test(l));

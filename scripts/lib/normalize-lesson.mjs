@@ -98,6 +98,10 @@ function normalizeQuestion(q, index) {
     }
   }
 
+  // lesson_questions.correct_answer is TEXT, so pages expect a string. Without
+  // this, a lesson served from the generated bundle crashes on 15 or true.
+  if (out.correct_answer != null) out.correct_answer = String(out.correct_answer);
+
   out.stem_en = out.stem_en ?? '';
   out.stem_he = out.stem_he ?? out.stem_en ?? '';
   out.explanation_en = out.explanation_en ?? '';
