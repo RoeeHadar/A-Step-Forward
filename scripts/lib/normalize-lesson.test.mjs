@@ -85,12 +85,16 @@ test('seeding keeps the content and answer key of every match and ordering quest
         }
       } else if (q.kind === 'ordering' && authored.steps_en) {
         checked.ordering += 1;
-        if (!stored.steps_en || JSON.stringify(stored.correct_order) !== JSON.stringify(authored.correct_order)) {
+        // The key must name every step once; without one, every order is graded as wrong.
+        const everyStep = JSON.stringify(authored.steps_en.map((_, i) => i));
+        const key = stored.correct_order;
+        const complete = Array.isArray(key) && JSON.stringify([...key].sort((a, b) => a - b)) === everyStep;
+        if (!stored.steps_en || !complete || JSON.stringify(key) !== JSON.stringify(authored.correct_order)) {
           lost.push(`${file} #${q.ord}`);
         }
       }
     }
   }
-  assert.ok(checked.match >= 268 && checked.ordering >= 263, JSON.stringify(checked));
+  assert.ok(checked.match >= 268 && checked.ordering >= 273, JSON.stringify(checked));
   assert.deepEqual(lost, []);
 });
