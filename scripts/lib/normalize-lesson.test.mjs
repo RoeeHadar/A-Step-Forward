@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   acceptableAnswersLookBroken,
   agentHintsIsStructured,
+  buildAnswerPayload,
   normalizeLesson,
   validateLessonStrict,
 } from './normalize-lesson.mjs';
@@ -60,4 +62,35 @@ test('normalizeLesson turns number and boolean answers into text, as the databas
     questions.map((q) => q.correct_answer),
     ['15', '0', '7.071068', 'true', 'false', '12', null, undefined],
   );
+});
+
+test('seeding keeps the content and answer key of every match and ordering question', () => {
+  const dir = new URL('../seed_data/lessons/', import.meta.url);
+  const lost = [];
+  const checked = { match: 0, ordering: 0 };
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+    const { questions } = normalizeLesson(JSON.parse(fs.readFileSync(new URL(file, dir), 'utf8')), file);
+    for (const q of questions) {
+      const authored = { ...q.answer_payload, ...q };
+      const stored = buildAnswerPayload(q);
+      if (q.kind === 'match' && authored.left_en) {
+        checked.match += 1;
+        const { left_en, right_en, left_he, right_he } = authored;
+        const key = authored.correct_pairs ?? authored.pairs;
+        try {
+          assert.deepEqual(stored, { left_en, left_he, right_en, right_he, correct_pairs: key });
+          assert.ok(key.length === left_en.length);
+        } catch {
+          lost.push(`${file} #${q.ord}`);
+        }
+      } else if (q.kind === 'ordering' && authored.steps_en) {
+        checked.ordering += 1;
+        if (!stored.steps_en || JSON.stringify(stored.correct_order) !== JSON.stringify(authored.correct_order)) {
+          lost.push(`${file} #${q.ord}`);
+        }
+      }
+    }
+  }
+  assert.ok(checked.match >= 268 && checked.ordering >= 263, JSON.stringify(checked));
+  assert.deepEqual(lost, []);
 });
