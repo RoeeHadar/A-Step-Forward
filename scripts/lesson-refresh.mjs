@@ -25,12 +25,9 @@ const [mode, ...rest] = process.argv.slice(2);
 const args = Object.fromEntries(rest.map((a) => a.replace(/^--/, '').split('=')));
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 if (!url) fail('DATABASE_URL must be set');
-let sql;
-try {
-  sql = neon(url);
-} catch {
-  fail('DATABASE_URL is not a valid address'); // the driver's own message repeats it
-}
+// The driver's own message would print the whole address.
+if (!URL.canParse(url) || !new URL(url).hostname) fail('DATABASE_URL is not a valid address');
+const sql = neon(url);
 
 function fail(message) {
   console.error(`[lesson-refresh] ${message}`);
