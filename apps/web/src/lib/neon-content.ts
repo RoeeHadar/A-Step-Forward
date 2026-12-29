@@ -16,6 +16,7 @@ import type {
   SectionSummary,
   SubjectSummary,
 } from './content-types';
+import { loggableError } from '@/lib/loggable-error';
 
 const databaseUrl = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 
@@ -48,7 +49,7 @@ export async function neonFetchSubjects(): Promise<SubjectSummary[]> {
     `) as Array<{ subject: string; section_count: number; sample_grade: string | null }>;
     return rows;
   } catch (err) {
-    console.error('[neon-content] fetchSubjects failed', err);
+    console.error('[neon-content] fetchSubjects failed', loggableError(err));
     return [];
   }
 }
@@ -64,7 +65,7 @@ export async function neonFetchSections(subject: string): Promise<SectionSummary
     `) as Array<SectionSummary>;
     return rows;
   } catch (err) {
-    console.error('[neon-content] fetchSections failed', err);
+    console.error('[neon-content] fetchSections failed', loggableError(err));
     return [];
   }
 }
@@ -84,7 +85,7 @@ export async function neonFetchSection(
     `) as Array<SectionDetail>;
     return rows[0] ?? null;
   } catch (err) {
-    console.error('[neon-content] fetchSection failed', err);
+    console.error('[neon-content] fetchSection failed', loggableError(err));
     return null;
   }
 }
@@ -100,7 +101,7 @@ export async function neonFetchBagrutExams(subject: string): Promise<BagrutExam[
     `) as Array<BagrutExam>;
     return rows;
   } catch (err) {
-    console.error('[neon-content] fetchBagrutExams failed', err);
+    console.error('[neon-content] fetchBagrutExams failed', loggableError(err));
     return [];
   }
 }

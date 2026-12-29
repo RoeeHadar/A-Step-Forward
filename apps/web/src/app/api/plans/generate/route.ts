@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import { ensureLearningPlan, hasActiveLearningPlan, dbConfigured } from '@/lib/neon-db';
 import { ROLLING_VISIBLE_WEEKS } from '@/lib/plan-worklist';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
     });
     return Response.json({ ok: true, plan_id: plan.id }, { status: 200 });
   } catch (err) {
-    console.error('[plans/generate]', err);
+    console.error('[plans/generate]', loggableError(err));
     return Response.json(
       {
         error:

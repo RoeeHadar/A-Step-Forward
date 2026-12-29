@@ -334,6 +334,7 @@ export {
   type WellbeingPlanBias,
   type WellbeingPlanBiasStored,
 } from './wellbeing-plan-bias';
+import { loggableError } from '@/lib/loggable-error';
 
 export async function getConceptMastery(
   learnerId: string,
@@ -1571,7 +1572,7 @@ export async function generateLearningPlan(
   });
 
   void saveWellbeingPlanBias(learnerId, wellbeingBias).catch((err) => {
-    console.warn('[generateLearningPlan] deferred wellbeing save failed', err);
+    console.warn('[generateLearningPlan] deferred wellbeing save failed', loggableError(err));
   });
 
   return plan;
@@ -1852,7 +1853,7 @@ export async function ensureLearningPlan(
 /** Fire-and-forget first plan after diagnostic — server starts before client POST. */
 export function kickoffOnboardingPlan(learnerId: string): void {
   void ensureLearningPlan(learnerId, { fastPath: true }).catch((err) => {
-    console.error('[kickoffOnboardingPlan]', err);
+    console.error('[kickoffOnboardingPlan]', loggableError(err));
   });
 }
 
@@ -2039,7 +2040,7 @@ export async function advanceRollingPlanWindow(
         s`UPDATE learning_plans SET updated_at = NOW(), plan_last_adjusted_at = NOW(), plan_adjustment_kind = 'mastery' WHERE id = ${stub.id}::uuid`,
       ]);
     } catch (err) {
-      console.warn('[advanceRollingPlanWindow] goal-reached', err);
+      console.warn('[advanceRollingPlanWindow] goal-reached', loggableError(err));
       return { advanced: false, plan: stub };
     }
     return { advanced: true, plan: await loadActivePlanStub(learnerId) };
@@ -2102,7 +2103,7 @@ export async function advanceRollingPlanWindow(
   try {
     await s.transaction(queries);
   } catch (err) {
-    console.warn('[advanceRollingPlanWindow]', err);
+    console.warn('[advanceRollingPlanWindow]', loggableError(err));
     return { advanced: false, plan: stub };
   }
 
@@ -2514,14 +2515,14 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
       `,
     ]);
   } catch (err) {
-    console.warn('[repairPlanHorizon]', err);
+    console.warn('[repairPlanHorizon]', loggableError(err));
   }
 }
 
 export async function getCurrentPlan(learnerId: string): Promise<LearningPlan | null> {
   const s = requireSql();
   await repairPlanHorizon(learnerId).catch((err) => {
-    console.warn('[getCurrentPlan] repairPlanHorizon failed', err);
+    console.warn('[getCurrentPlan] repairPlanHorizon failed', loggableError(err));
   });
   const planRows = (await s`
     SELECT id::text, learner_id, goal, start_date::text, end_date::text, status,
@@ -2825,7 +2826,7 @@ export async function recordChatTurn(
       VALUES (gen_random_uuid(), ${learnerId}, ${agent}, ${role}, ${content}, ${sessionId ?? null}, NOW())
     `;
   } catch (err) {
-    console.warn('[neon-db] recordChatTurn failed', err);
+    console.warn('[neon-db] recordChatTurn failed', loggableError(err));
   }
 }
 
@@ -2848,7 +2849,7 @@ export async function fetchRecentChatTurns(
     `) as ChatTurn[];
     return rows.reverse();
   } catch (err) {
-    console.warn('[neon-db] fetchRecentChatTurns failed', err);
+    console.warn('[neon-db] fetchRecentChatTurns failed', loggableError(err));
     return [];
   }
 }
@@ -2886,7 +2887,7 @@ export async function fetchChatHistory(
         `) as ChatHistoryMessage[]);
     return sessionId ? rows : rows.reverse();
   } catch (err) {
-    console.warn('[neon-db] fetchChatHistory failed', err);
+    console.warn('[neon-db] fetchChatHistory failed', loggableError(err));
     return [];
   }
 }
@@ -2956,7 +2957,7 @@ export async function fetchChatSessionSummaries(
         `) as ChatSessionSummary[]);
     return rows;
   } catch (err) {
-    console.warn('[neon-db] fetchChatSessionSummaries failed', err);
+    console.warn('[neon-db] fetchChatSessionSummaries failed', loggableError(err));
     return [];
   }
 }
@@ -4424,7 +4425,7 @@ export async function getDashboardSnapshot(
       mastery_summary,
     };
   } catch (err) {
-    console.warn('[neon-db] getDashboardSnapshot failed', err);
+    console.warn('[neon-db] getDashboardSnapshot failed', loggableError(err));
     throw new NeonQueryFailedError('getDashboardSnapshot', err);
   }
 }
@@ -4733,7 +4734,7 @@ export async function fetchConceptMasteryBulk(
       }
     }
   } catch (err) {
-    console.warn('[neon-db] fetchConceptMasteryBulk failed', err);
+    console.warn('[neon-db] fetchConceptMasteryBulk failed', loggableError(err));
   }
   return result;
 }
@@ -5079,7 +5080,7 @@ export async function getMemoryTimelineFromNeon(
 
     return records;
   } catch (err) {
-    console.warn('[neon-db] getMemoryTimelineFromNeon failed', err);
+    console.warn('[neon-db] getMemoryTimelineFromNeon failed', loggableError(err));
     throw new NeonQueryFailedError('getMemoryTimelineFromNeon', err);
   }
 }

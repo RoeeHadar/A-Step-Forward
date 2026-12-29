@@ -21,6 +21,7 @@ export {
   type CustomQuizQuestionPublic,
   type CustomQuizReveal,
 } from '@/lib/custom-quiz-strip';
+import { loggableError } from '@/lib/loggable-error';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -93,7 +94,7 @@ export async function persistCustomQuiz(
       questions: withIds,
     });
   } catch (err) {
-    console.warn('[custom-quiz] persist failed', err);
+    console.warn('[custom-quiz] persist failed', loggableError(err));
     return null;
   }
 }
