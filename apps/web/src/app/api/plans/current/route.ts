@@ -5,6 +5,7 @@ import {
   advanceRollingPlanWindow,
   dbConfigured,
 } from '@/lib/neon-db';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,7 +33,7 @@ export async function GET(req: Request) {
     }
     return Response.json({ plan });
   } catch (err) {
-    console.error('[plans/current]', err);
+    console.error('[plans/current]', loggableError(err));
     return Response.json({ plan: null, error: 'db_unavailable' }, { status: 503 });
   }
 }

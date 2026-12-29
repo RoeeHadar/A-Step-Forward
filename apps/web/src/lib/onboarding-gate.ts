@@ -1,6 +1,7 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
 import { dbConfigured, getLearnerProfile } from '@/lib/neon-db';
+import { loggableError } from '@/lib/loggable-error';
 
 /**
  * Redirect logged-in users without a learner profile to /onboarding.
@@ -19,6 +20,6 @@ export async function ensureOnboarded(userId: string, returnTo = '/app'): Promis
     }
   } catch (err) {
     if (err && typeof err === 'object' && 'digest' in err) throw err;
-    console.warn('[onboarding-gate] profile lookup failed', err);
+    console.warn('[onboarding-gate] profile lookup failed', loggableError(err));
   }
 }

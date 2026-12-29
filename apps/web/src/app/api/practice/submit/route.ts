@@ -24,6 +24,7 @@ import { XP_REWARDS } from '@/lib/learner-xp-math';
 import { gradeOpenItemProcess } from '@/lib/process-grader';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import kg from '@/lib/kg-data.json';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -216,7 +217,7 @@ export async function POST(req: Request) {
     }
   } catch (err) {
     // Mastery must not block feedback / progression.
-    console.warn('[practice/submit] mastery update failed (continuing)', err);
+    console.warn('[practice/submit] mastery update failed (continuing)', loggableError(err));
   }
 
   if (correct) {
