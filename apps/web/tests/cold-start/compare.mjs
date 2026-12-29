@@ -26,7 +26,12 @@ const normalise = (html, webDir) => {
   const buildId = fs.readFileSync(path.join(webDir, '.next/BUILD_ID'), 'utf8').trim();
   return html.replaceAll(buildId, 'BUILD').replace(/_next\/static\/[^"'\\ )]+/g, 'ASSET').replace(/static\/chunks\/[^"'\\ )]+/g, 'ASSET');
 };
-const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '');
+const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '')
+  // How the answers of matching questions are laid out, which differs from base builds that
+  // showed formula code in the dropdown. The answers themselves are compared in payload().
+  .replace(/<ul aria-label="(?:Possible answers|תשובות אפשריות)"[\s\S]*?<\/ul>/g, '')
+  .replace(/(<option value="\d+">)[^<]*/g, '$1')
+  .replace(/<select aria-label="[^"]*"/g, '<select');
 /**
  * Everything the page hands to the browser code, including questions that are
  * not on screen yet. Lines are sorted and reference numbers dropped, because
@@ -37,9 +42,6 @@ const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
   return flight
     .split('\n')
-    // Base builds before the answers-as-text fix hold some answers as 15 or true. Only the
-    // quotes may differ; lesson-fallback-render.test.ts keeps the lessons file as text.
-    .map((l) => l.replace(/("correct_answer":)(-?[\d.]+(?:e[-+]?\d+)?|true|false)(?=[,}])/g, '$1"$2"'))
     .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"'))
     .sort();
 };
