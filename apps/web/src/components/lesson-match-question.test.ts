@@ -16,6 +16,19 @@ const render = (id: string, data: LessonWithQuestions, lang: 'he' | 'en') =>
 const optionTexts = (html: string) => [...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => m[1]);
 const only = (id: string) => matching.find((m) => m.id === id)!.data;
 
+describe('matching and ordering questions', () => {
+  it('are never shown as unavailable, in any lesson', () => {
+    const asked = lessons
+      .map(([id, data]) => ({ id, data: { ...data, questions: data.questions.filter((q) => q.kind === 'match' || q.kind === 'ordering') } }))
+      .filter(({ data }) => data.questions.length > 0);
+    const missing = asked.filter(({ id, data }) =>
+      render(id, data, 'he').includes('אינה זמינה') || render(id, data, 'en').includes('question is unavailable'),
+    );
+    expect(asked.reduce((n, { data }) => n + data.questions.length, 0)).toBe(631);
+    expect(missing.map((m) => m.id)).toEqual([]);
+  }, 60_000);
+});
+
 describe('matching questions', () => {
   it('never show formula code in a dropdown, in any lesson', () => {
     const raw: string[] = [];

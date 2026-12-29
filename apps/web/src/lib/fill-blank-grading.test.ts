@@ -29,4 +29,18 @@ describe('grading fill-in questions', () => {
     for (const a of ['משלימות ל-180°', 'משלימות ל־180°', 'משלימות ל-$180°$', 'משלימות', 'supplementary']) expect(grade(q, a)).toBe(true);
     for (const a of ['משלימות ל-90°', '180°', 'שוות']) expect(grade(q, a)).toBe(false);
   });
+
+  it('knows that the focus of y²=2px is (p/2, 0), not (p, 0)', () => {
+    const { q } = fillBlanks.find((f) => f.name === 'analytic_geometry_5pt #19')!;
+    expect(grade(q, 'p/2')).toBe(true);
+    expect(grade(q, 'p')).toBe(false);
+  });
+
+  it('knows that y²=2px has 2p, not 4p, before the x', () => {
+    for (const lesson of ['analytic_geometry_ellipse', 'analytic_geometry_conics']) {
+      const { q } = fillBlanks.find((f) => f.name === `${lesson} #19`)!;
+      expect(grade(q, '2p')).toBe(true);
+      expect(grade(q, '4p')).toBe(false);
+    }
+  });
 });
