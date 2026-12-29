@@ -175,7 +175,7 @@ export async function resolveConceptsWithClassifier(
 
   const cfg = getLLMConfig();
   const models = resolveClassifierModelChain();
-  const model = models[0] ?? cfg.cheapModels[0] ?? 'llama-3.1-8b-instant';
+  const model = models[0] ?? cfg.cheapModels[0] ?? 'openai/gpt-oss-20b';
 
   const completionPromise = llmComplete({
     system: systemPrompt,

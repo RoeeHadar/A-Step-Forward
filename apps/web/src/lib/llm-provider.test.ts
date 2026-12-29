@@ -1,14 +1,19 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getLLMConfig,
   getChatProviders,
   isReasoningModel,
   isToolCapableModel,
+  llmComplete,
+  llmCompleteWithTools,
   llmConfigured,
+  llmStream,
   resetLLMConfigCache,
   resolveModelChain,
   resolveChatModelChain,
+  resolveClassifierModelChain,
   resolveProviderForModel,
+  resolveOutputBody,
   resolveSamplingBody,
   resolveToolModelChain,
   toolCallingAvailable,
@@ -33,7 +38,7 @@ describe('llm-provider config', () => {
     const cfg = getLLMConfig();
     expect(cfg.configured).toBe(true);
     expect(cfg.baseUrl).toContain('groq.com');
-    expect(cfg.primaryModels[0]).toBe('llama-3.3-70b-versatile');
+    expect(cfg.primaryModels[0]).toBe('openai/gpt-oss-120b');
     expect(llmConfigured()).toBe(true);
   });
 
@@ -99,8 +104,8 @@ describe('llm-provider multi-provider (NVIDIA fallback)', () => {
   function baseGroqEnv() {
     process.env.LLM_API_KEY = 'groq-key';
     process.env.LLM_BASE_URL = 'https://api.groq.com/openai/v1';
-    process.env.LLM_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
-    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
+    process.env.LLM_PRIMARY_MODEL = 'openai/gpt-oss-120b';
+    process.env.LLM_CHEAP_MODEL = 'openai/gpt-oss-20b';
     delete process.env.LLM_FALLBACK_MODELS;
     delete process.env.CHAT_MODEL_POLICY;
   }
@@ -128,11 +133,11 @@ describe('llm-provider multi-provider (NVIDIA fallback)', () => {
     expect(providers[1]!.label).toBe('nvidia');
 
     const chain = resolveChatModelChain();
-    expect(chain).toContain('llama-3.3-70b-versatile');
+    expect(chain).toContain('openai/gpt-oss-120b');
     expect(chain).toContain('meta/llama-3.3-70b-instruct');
     expect(chain).toContain('qwen/qwen2.5-72b-instruct');
     // Primary model comes before the NVIDIA fallback.
-    expect(chain.indexOf('llama-3.3-70b-versatile')).toBeLessThan(
+    expect(chain.indexOf('openai/gpt-oss-120b')).toBeLessThan(
       chain.indexOf('meta/llama-3.3-70b-instruct'),
     );
   });
@@ -143,7 +148,7 @@ describe('llm-provider multi-provider (NVIDIA fallback)', () => {
     process.env.NVIDIA_FALLBACK_MODELS = 'meta/llama-3.3-70b-instruct';
     resetLLMConfigCache();
 
-    expect(resolveProviderForModel('llama-3.3-70b-versatile').label).toBe('groq');
+    expect(resolveProviderForModel('openai/gpt-oss-120b').label).toBe('groq');
     expect(resolveProviderForModel('meta/llama-3.3-70b-instruct').label).toBe('nvidia');
     // Unknown model falls back to the primary provider.
     expect(resolveProviderForModel('some-unknown-model').label).toBe('groq');
@@ -194,23 +199,21 @@ describe('tool-calling model selection', () => {
 
   it('resolveToolModelChain keeps only tool-capable models', () => {
     process.env.LLM_API_KEY = 'k';
-    process.env.LLM_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
-    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
-    delete process.env.LLM_FALLBACK_MODELS;
+    process.env.LLM_BASE_URL = 'https://example.test/v1';
+    process.env.LLM_PRIMARY_MODEL = 'openai/gpt-oss-120b';
+    process.env.LLM_FALLBACK_MODELS = 'some-random-model';
+    process.env.LLM_CHEAP_MODEL = 'some-random-model';
     delete process.env.CHAT_MODEL_POLICY;
     resetLLMConfigCache();
-    const chain = resolveToolModelChain();
-    expect(chain).toContain('llama-3.3-70b-versatile');
-    expect(chain).not.toContain('llama-3.1-8b-instant');
+    expect(resolveToolModelChain()).toEqual(['openai/gpt-oss-120b']);
     expect(toolCallingAvailable()).toBe(true);
   });
 
   it('toolCallingAvailable is false when only cheap models exist', () => {
     process.env.LLM_API_KEY = 'k';
-    process.env.LLM_PRIMARY_MODEL = 'llama-3.1-8b-instant';
-    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
+    process.env.LLM_BASE_URL = 'https://example.test/v1';
+    process.env.LLM_CHEAP_MODEL = 'some-random-model';
     process.env.CHAT_MODEL_POLICY = 'cheap';
-    delete process.env.LLM_FALLBACK_MODELS;
     resetLLMConfigCache();
     expect(toolCallingAvailable()).toBe(false);
   });
@@ -250,5 +253,113 @@ describe('resolveSamplingBody', () => {
         topP: 0.5,
       }),
     ).toEqual({ temperature: 0.6, top_p: 0.95 });
+  });
+});
+
+const MODEL_ENV = [
+  'LLM_API_KEY',
+  'LLM_BASE_URL',
+  'LLM_PRIMARY_MODEL',
+  'LLM_FALLBACK_MODELS',
+  'LLM_CHEAP_MODEL',
+  'CHAT_MODEL_POLICY',
+  'GROQ_API_KEY',
+  'GROQ_BASE_URL',
+  'NVIDIA_API_KEY',
+  'NVIDIA_FALLBACK_MODELS',
+];
+const FREE_CHAIN = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+
+describe('models Groq still serves on the free plan', () => {
+  const env = process.env;
+  beforeEach(() => {
+    process.env = { ...env };
+    for (const key of MODEL_ENV) delete process.env[key];
+    process.env.GROQ_API_KEY = 'k';
+    resetLLMConfigCache();
+  });
+  afterEach(() => {
+    process.env = { ...env };
+    resetLLMConfigCache();
+  });
+
+  it('asks only gpt-oss on every route when nothing is configured', () => {
+    expect(resolveChatModelChain()).toEqual(FREE_CHAIN);
+    expect(resolveToolModelChain()).toEqual(FREE_CHAIN);
+    expect(resolveClassifierModelChain()[0]).toBe('openai/gpt-oss-20b');
+    expect(new Set(resolveClassifierModelChain())).toEqual(new Set(FREE_CHAIN));
+    expect(new Set(resolveModelChain('all'))).toEqual(new Set(FREE_CHAIN));
+  });
+
+  it('replaces retired names left in the settings', () => {
+    process.env.LLM_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
+    process.env.LLM_FALLBACK_MODELS = 'openai/gpt-oss-120b,qwen/qwen3.6-27b,llama-3.1-8b-instant';
+    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
+    expect(resolveChatModelChain()).toEqual(FREE_CHAIN);
+    expect(resolveClassifierModelChain()[0]).toBe('openai/gpt-oss-20b');
+  });
+
+  it('replaces a retired cheap model under CHAT_MODEL_POLICY=cheap', () => {
+    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
+    process.env.CHAT_MODEL_POLICY = 'cheap';
+    expect(resolveChatModelChain()).toEqual(['openai/gpt-oss-20b']);
+  });
+
+  it('leaves the same names alone on another host', () => {
+    process.env.LLM_BASE_URL = 'https://example.test/v1';
+    process.env.LLM_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
+    expect(resolveChatModelChain()[0]).toBe('llama-3.3-70b-versatile');
+  });
+});
+
+describe('room for hidden reasoning', () => {
+  const env = process.env;
+  const sent: Array<Record<string, unknown>> = [];
+  beforeEach(() => {
+    process.env = { ...env };
+    for (const key of MODEL_ENV) delete process.env[key];
+    process.env.GROQ_API_KEY = 'k';
+    resetLLMConfigCache();
+    sent.length = 0;
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      sent.push(body);
+      if (body.stream) {
+        return new Response('data: {"choices":[{"delta":{"content":"ok"}}]}\n\ndata: [DONE]\n\n');
+      }
+      return Response.json({ choices: [{ message: { content: 'ok' } }] });
+    });
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    process.env = { ...env };
+    resetLLMConfigCache();
+  });
+
+  it('adds room and low effort for gpt-oss, and changes nothing for other models', () => {
+    expect(resolveOutputBody('openai/gpt-oss-20b', 64)).toEqual({
+      max_tokens: 832,
+      reasoning_effort: 'low',
+    });
+    expect(resolveOutputBody('qwen2.5:32b', 64)).toEqual({ max_tokens: 64 });
+  });
+
+  it('does not grow budgets that are already large', () => {
+    expect(resolveOutputBody('openai/gpt-oss-120b', 6000).max_tokens).toBe(6000);
+  });
+
+  it('is sent by the plain, streaming and tool calls', async () => {
+    const messages = [{ role: 'user' as const, content: 'hi' }];
+    await llmComplete({ messages, maxTokens: 768 });
+    for await (const _ of llmStream({ messages, maxTokens: 768 })) void _;
+    await llmCompleteWithTools({ messages, tools: [], maxTokens: 768 });
+    expect(sent).toHaveLength(3);
+    for (const body of sent) {
+      expect(body).toMatchObject({
+        model: 'openai/gpt-oss-120b',
+        max_tokens: 1536,
+        reasoning_effort: 'low',
+      });
+    }
   });
 });

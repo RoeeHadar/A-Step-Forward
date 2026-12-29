@@ -84,16 +84,22 @@ export interface LLMCompletionResult {
 const DEFAULT_GROQ_BASE = 'https://api.groq.com/openai/v1';
 /**
  * Quality-first learner chat default (ADR-0015).
- * Cheap 8B remains available for classifiers / background via `resolveModelChain('cheap')`.
+ * The smaller model serves classifiers / background via `resolveModelChain('cheap')`.
  */
-const DEFAULT_PRIMARY = 'llama-3.3-70b-versatile';
-const DEFAULT_CHEAP = 'llama-3.1-8b-instant';
-/** Extra quality models when primary fails (auth/rate/empty). */
-const DEFAULT_EXTRA_PRIMARY = [
-  'openai/gpt-oss-120b',
-  'qwen/qwen3.6-27b',
-  'llama-3.1-8b-instant',
-];
+const DEFAULT_PRIMARY = 'openai/gpt-oss-120b';
+const DEFAULT_CHEAP = 'openai/gpt-oss-20b';
+/** Extra models when primary fails (auth/rate/empty). */
+const DEFAULT_EXTRA_PRIMARY = [DEFAULT_CHEAP];
+
+/**
+ * Names Groq shut down for free and developer accounts, and what to ask instead
+ * (https://console.groq.com/docs/deprecations). Env settings may still hold them.
+ */
+const GROQ_RETIRED_MODELS: Record<string, string> = {
+  'llama-3.3-70b-versatile': 'openai/gpt-oss-120b',
+  'qwen/qwen3.6-27b': 'openai/gpt-oss-120b',
+  'llama-3.1-8b-instant': 'openai/gpt-oss-20b',
+};
 
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, '');
@@ -149,9 +155,14 @@ export function getLLMConfig(): LLMProviderConfig {
     unquoteEnv(process.env.GROQ_API_KEY) ||
     (detectProviderLabel(baseUrl) === 'ollama' ? 'ollama' : '');
 
-  const primaryModels = parseModelList(process.env.LLM_PRIMARY_MODEL, [DEFAULT_PRIMARY]);
-  const cheapModels = parseModelList(process.env.LLM_CHEAP_MODEL, [DEFAULT_CHEAP]);
-  const fallbackModels = parseModelList(process.env.LLM_FALLBACK_MODELS, DEFAULT_EXTRA_PRIMARY);
+  const isGroq = detectProviderLabel(baseUrl) === 'groq';
+  const modelList = (raw: string | undefined, fallback: string[]) => {
+    const models = parseModelList(raw, fallback);
+    return isGroq ? [...new Set(models.map((m) => GROQ_RETIRED_MODELS[m] ?? m))] : models;
+  };
+  const primaryModels = modelList(process.env.LLM_PRIMARY_MODEL, [DEFAULT_PRIMARY]);
+  const cheapModels = modelList(process.env.LLM_CHEAP_MODEL, [DEFAULT_CHEAP]);
+  const fallbackModels = modelList(process.env.LLM_FALLBACK_MODELS, DEFAULT_EXTRA_PRIMARY);
 
   const allPrimary = [...new Set([...primaryModels, ...fallbackModels])];
   const configured = Boolean(apiKey) || detectProviderLabel(baseUrl) === 'ollama';
@@ -241,6 +252,24 @@ export function resolveSamplingBody(
   const out: Record<string, number> = { temperature: opts.temperature ?? 0.4 };
   if (opts.topP != null) out.top_p = opts.topP;
   return out;
+}
+
+const REASONING_ROOM_TOKENS = 768;
+/** Budgets above this already have room; growing them risks Groq's tokens-per-minute limit. */
+const REASONING_ROOM_MAX_BUDGET = 2048;
+
+/**
+ * Output budget for the request body. gpt-oss reasons before it answers and that
+ * reasoning is spent from `max_tokens`, so a budget sized for the visible reply
+ * can come back empty. Keep the reasoning short and give it its own room.
+ */
+export function resolveOutputBody(
+  model: string,
+  maxTokens: number,
+): { max_tokens: number; reasoning_effort?: 'low' } {
+  if (!/gpt-oss/i.test(model)) return { max_tokens: maxTokens };
+  const room = maxTokens <= REASONING_ROOM_MAX_BUDGET ? REASONING_ROOM_TOKENS : 0;
+  return { max_tokens: maxTokens + room, reasoning_effort: 'low' };
 }
 
 export function resolveModelChain(tier: LLMModelTier = 'primary'): string[] {
@@ -485,7 +514,7 @@ export async function llmComplete(
       const body: Record<string, unknown> = {
         model,
         messages,
-        max_tokens: opts.maxTokens ?? 2048,
+        ...resolveOutputBody(model, opts.maxTokens ?? 2048),
         ...resolveSamplingBody(model, opts),
       };
       if (opts.jsonMode) {
@@ -552,7 +581,7 @@ export async function* llmStream(
         {
           model,
           messages,
-          max_tokens: opts.maxTokens ?? 1024,
+          ...resolveOutputBody(model, opts.maxTokens ?? 1024),
           ...resolveSamplingBody(model, opts),
           stream: true,
         },
@@ -679,7 +708,7 @@ export interface LLMToolCompletionResult {
 }
 
 /**
- * Models we trust to honor OpenAI-style `tools` / `tool_calls`. Groq's 70B and
+ * Models we trust to honor OpenAI-style `tools` / `tool_calls`. Llama 70B and
  * gpt-oss/qwen3 lines support function calling reliably; the 8B instant model is
  * flaky with tools, and NVIDIA NIM models vary — both are excluded so the loop
  * only ever runs on a capable model and otherwise degrades to the prompt path.
@@ -747,7 +776,7 @@ export async function llmCompleteWithTools(
       const body: Record<string, unknown> = {
         model,
         messages,
-        max_tokens: opts.maxTokens ?? 1024,
+        ...resolveOutputBody(model, opts.maxTokens ?? 1024),
         ...resolveSamplingBody(model, opts),
         tools: opts.tools,
         tool_choice: opts.toolChoice ?? 'auto',
