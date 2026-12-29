@@ -97,8 +97,10 @@ import {
   coerceBooleanAnswer,
   coerceOptionIndex,
   getAcceptedAnswers,
+  isMatchAnswerCorrect,
   numericClose,
   resolveCorrectBool,
+  resolveMatchKey,
 } from './answer-normalize';
 
 neonConfig.fetchConnectionCache = true;
@@ -3190,7 +3192,9 @@ export interface LessonAnswerPayload {
   left_he?: string[];
   right_en?: string[];
   right_he?: string[];
-  correct_pairs?: number[];
+  /** Several stored shapes; read it with resolveMatchKey(). */
+  correct_pairs?: number[] | [number, number][];
+  pairs?: unknown;
   steps_en?: string[];
   steps_he?: string[];
   correct_order?: number[];
@@ -3508,13 +3512,10 @@ export function gradeLessonAnswer(
       };
     }
     case 'match': {
-      const expected = q.answer_payload?.correct_pairs ?? [];
-      const userPairs = Array.isArray(userAnswer)
-        ? (userAnswer as unknown[]).map((v) => (typeof v === 'number' ? v : -1))
-        : [];
       return {
-        correct: userPairs.length === expected.length && arraysEqual(userPairs, expected),
+        correct: isMatchAnswerCorrect(q.answer_payload, userAnswer),
         graded_by: 'server',
+        ...(resolveMatchKey(q.answer_payload) ? {} : { reason: 'no answer key' }),
       };
     }
     case 'ordering': {

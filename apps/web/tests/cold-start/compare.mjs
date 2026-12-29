@@ -16,6 +16,11 @@ const [before, after] = process.argv.slice(2, 4).map((p) => path.resolve(p));
 const N = Number(process.argv[4] ?? 10);
 const rows = writeRows(before);
 const builds = { before, after };
+// Lessons rewritten between the two builds. Their pages are meant to differ when the
+// lesson comes from the lessons file, so those comparisons leave them out and list them.
+const lessonsOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'src/lib/lessons-bundle.generated.json'), 'utf8'));
+const [authoredBefore, authoredAfter] = [lessonsOf(before), lessonsOf(after)];
+const rewritten = new Set(rows.ids.filter((id) => JSON.stringify(authoredBefore[id]) !== JSON.stringify(authoredAfter[id])));
 const out = [];
 const say = (line = '') => { console.log(line); out.push(line); };
 const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
@@ -26,12 +31,7 @@ const normalise = (html, webDir) => {
   const buildId = fs.readFileSync(path.join(webDir, '.next/BUILD_ID'), 'utf8').trim();
   return html.replaceAll(buildId, 'BUILD').replace(/_next\/static\/[^"'\\ )]+/g, 'ASSET').replace(/static\/chunks\/[^"'\\ )]+/g, 'ASSET');
 };
-const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '')
-  // How the answers of matching questions are laid out, which differs from base builds that
-  // showed formula code in the dropdown. The answers themselves are compared in payload().
-  .replace(/<ul aria-label="(?:Possible answers|תשובות אפשריות)"[\s\S]*?<\/ul>/g, '')
-  .replace(/(<option value="\d+">)[^<]*/g, '$1')
-  .replace(/<select aria-label="[^"]*"/g, '<select');
+const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '');
 /**
  * Everything the page hands to the browser code, including questions that are
  * not on screen yet. Lines are sorted and reference numbers dropped, because
@@ -77,7 +77,9 @@ if (only.includes('content')) {
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
   if (noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
-  for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
+  if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; compared only with the database as source`);
+  for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
+    const ids = db === 'same' ? sampled : sampled.filter((id) => !rewritten.has(id));
     const bad = [];
     const broken = []; // error page on the after-build: fails the check
     const fixed = []; // error page on the before-build only

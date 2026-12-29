@@ -9,9 +9,12 @@ import {
   answersMatch,
   displayCorrectAnswer,
   getAcceptedAnswers,
+  isMatchAnswerCorrect,
+  isMatchPickCorrect,
   numericClose,
   coerceOptionIndex,
   resolveCorrectBool,
+  resolveMatchKey,
 } from '@/lib/answer-normalize';
 import type {
   LessonQuestionKind,
@@ -310,16 +313,8 @@ function QuestionCard({
 
   function handleMatchSubmit() {
     if (state.submitted) return;
-    const expected = payload?.correct_pairs ?? [];
-    const n = expected.length;
-    const userPairs: number[] = [];
-    let anyMissing = false;
-    for (let i = 0; i < n; i += 1) {
-      const v = matchSelections[i];
-      if (v == null) anyMissing = true;
-      userPairs.push(v ?? -1);
-    }
-    const correct = !anyMissing && arraysEqual(userPairs, expected);
+    const userPairs = matchLeft.map((_, i) => matchSelections[i] ?? -1);
+    const correct = isMatchAnswerCorrect(payload, userPairs);
     setState({ submitted: true, correct, userAnswer: userPairs, selfAssessed: null });
     void reportAnswer(correct, userPairs);
   }
@@ -591,11 +586,11 @@ function QuestionCard({
           {matchLeft.map((left, i) => {
             const rightOptions = matchRight;
             const userChoice = matchSelections[i] ?? null;
-            const correctIdx = (payload?.correct_pairs ?? [])[i] ?? -1;
+            const correctIdx = resolveMatchKey(payload)?.[i] ?? -1;
             const correctRight = correctIdx >= 0 ? rightOptions[correctIdx] ?? '' : '';
             let cls = 'border-border';
             if (state.submitted) {
-              cls = userChoice === correctIdx ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
+              cls = isMatchPickCorrect(payload, i, userChoice) ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
             }
             return (
               <div key={i} className={`flex flex-col gap-2 rounded-lg border bg-surface-1/50 p-3 text-sm sm:flex-row sm:items-center ${cls}`}>
@@ -620,7 +615,7 @@ function QuestionCard({
                     </option>
                   ))}
                 </select>
-                {state.submitted && userChoice !== correctIdx ? (
+                {state.submitted && !isMatchPickCorrect(payload, i, userChoice) ? (
                   <span className="text-xs text-emerald-400">
                     {lang === 'he' ? 'נכון: ' : 'Correct: '}
                     {matchByLetter && correctIdx >= 0 ? matchAnswerLetter(lang, correctIdx) : correctRight}
