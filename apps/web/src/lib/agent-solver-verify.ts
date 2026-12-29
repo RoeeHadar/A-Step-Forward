@@ -271,6 +271,8 @@ export function buildSolverRevealInstruction(params: {
   practiceGraded?: boolean;
   n?: number;
   hasAuthoritativeSolve?: boolean;
+  /** The learner asked for a hint and not the solution. */
+  hintOnly?: boolean;
 }): string {
   const n = params.n ?? 2;
 
@@ -279,6 +281,13 @@ export function buildSolverRevealInstruction(params: {
       `## Solver reveal policy (practice arena — ADR-0013/0014)`,
       `- Hint ladder only (concept → strategy → setup). NEVER reveal the final answer or full worked solution.`,
       `- Point the learner to the arena Hint / Resign controls. Resign is the sealed escape hatch.`,
+    ].join('\n');
+  }
+
+  if (params.hintOnly) {
+    return [
+      `## Solver reveal policy (ADR-0014) — HINT ONLY`,
+      `- The learner asked for a hint. Give one hint and stop. Do not reveal or offer the final answer.`,
     ].join('\n');
   }
 
