@@ -14,7 +14,7 @@ const question = (name: string) => shown.find((s) => s.name === name)!.q;
 
 describe('grading matching questions', () => {
   it('has the authored lessons to check', () => {
-    expect(shown.length).toBe(268);
+    expect(shown.length).toBe(313);
   });
 
   // In every authored question the answers are written in the order of the items.

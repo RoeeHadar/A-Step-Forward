@@ -6,6 +6,7 @@ import {
   agentHintsIsStructured,
   buildAnswerPayload,
   normalizeLesson,
+  validateLesson,
   validateLessonStrict,
 } from './normalize-lesson.mjs';
 
@@ -95,6 +96,34 @@ test('seeding keeps the content and answer key of every match and ordering quest
       }
     }
   }
-  assert.ok(checked.match >= 268 && checked.ordering >= 273, JSON.stringify(checked));
+  assert.ok(checked.match >= 313 && checked.ordering >= 318, JSON.stringify(checked));
   assert.deepEqual(lost, []);
+});
+
+test('match and ordering content keeps its meaning under every name that lessons use', () => {
+  const payload = (kind, answer_payload) =>
+    normalizeLesson({ concept_id: 'demo', questions: [{ kind, answer_payload }] }, 'demo.json').questions[0].answer_payload;
+  const match = { left_en: ['a', 'b'], left_he: ['א', 'ב'], right_en: ['x', 'y'], right_he: ['ח', 'ט'], correct_pairs: [[0, 0], [1, 1]] };
+  assert.deepEqual(payload('match', { pairs: [
+    { left_en: 'a', left_he: 'א', right_en: 'x', right_he: 'ח' }, { left_en: 'b', left_he: 'ב', right_en: 'y', right_he: 'ט' },
+  ] }), match);
+  assert.deepEqual(payload('match', {
+    pairs_en: [{ left: 'a', right: 'x' }, { left: 'b', right: 'y' }], pairs_he: [{ left: 'א', right: 'ח' }, { left: 'ב', right: 'ט' }],
+  }), match);
+  const steps = { steps_en: ['a', 'b'], steps_he: ['א', 'ב'] };
+  assert.deepEqual(payload('ordering', { items_en: steps.steps_en, items_he: steps.steps_he, correct_order: [1, 0] }), { ...steps, correct_order: [1, 0] });
+  assert.deepEqual(payload('ordering', { order_en: steps.steps_en, order_he: steps.steps_he }), { ...steps, correct_order: [0, 1] });
+  // Index pairs are an answer key, not content.
+  assert.deepEqual(payload('match', { left_en: ['a'], pairs: [[0, 0]] }), { left_en: ['a'], pairs: [[0, 0]] });
+});
+
+test('a match or ordering question that cannot be shown or graded is refused', () => {
+  const errors = (kind, answer_payload) =>
+    validateLesson('demo.json', normalizeLesson({ concept_id: 'demo', sections: [{ kind: 'intuition' }], questions: [{ kind, stem_en: 'x', answer_payload }] }, 'demo.json'))
+      .filter((e) => e.startsWith('q[0]'));
+  const steps = { steps_en: ['a', 'b'], steps_he: ['א', 'ב'] };
+  assert.deepEqual(errors('ordering', { ...steps, correct_order: [0, 1] }), []);
+  assert.match(errors('ordering', steps)[0], /answer key/);
+  assert.match(errors('ordering', { ...steps, steps_he: ['א'], correct_order: [0, 1] })[0], /different number/);
+  assert.match(errors('match', { items: ['a'] })[0], /both languages/);
 });
