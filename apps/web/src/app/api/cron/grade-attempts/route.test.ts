@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Drives the real route and the real drain. Only the database driver and the
@@ -9,17 +9,24 @@ const db = vi.hoisted(() => ({
   fail: '' as string,
   rows: [] as Row[],
   slotFree: true,
+  /** Changes to the stored attempt, and every statement that was run. */
+  stored: {} as Row,
+  ran: [] as Array<{ q: string; values: unknown[] }>,
 }));
 const model = vi.hoisted(() => ({ reply: vi.fn() }));
 
 vi.mock('@neondatabase/serverless', () => ({
   neonConfig: {},
-  neon: () => async (parts: TemplateStringsArray) => {
+  neon: () => async (parts: TemplateStringsArray, ...values: unknown[]) => {
     const q = parts.join('?').replace(/\s+/g, ' ').trim();
+    db.ran.push({ q, values });
     if (db.fail && q.includes(db.fail)) throw new Error('planted database failure');
     if (q.startsWith('SELECT id::text, learner_id FROM test_attempts')) return db.rows;
-    if (q.startsWith('SELECT id::text, learner_id, kind')) return [attempt()];
-    if (q.startsWith('UPDATE grading_slots SET active = active + 1')) {
+    if (q.startsWith('SELECT id::text, learner_id, kind')) return [{ ...attempt(), ...db.stored }];
+    if (q.startsWith('SELECT quiz_id, created_at::text')) {
+      return [{ quiz_id: null, taken_at: TAKEN_AT }];
+    }
+    if (q.startsWith('UPDATE grading_slots SET active = CASE')) {
       return db.slotFree ? [{ active: 1 }] : [];
     }
     return [];
@@ -31,6 +38,8 @@ vi.mock('@/lib/attempt-release-notify', () => ({
 }));
 
 vi.mock('@/lib/llm-provider', () => ({ llmCompleteJson: model.reply }));
+
+const TAKEN_AT = '2026-12-20 10:00:00+00';
 
 /** Two open questions, so grading one never completes the attempt. */
 function attempt(): Row {
@@ -47,8 +56,9 @@ const waiting = (...ids: string[]) => ids.map((id) => ({ id, learner_id: 'l1' })
 const LIST = 'SELECT id::text, learner_id FROM test_attempts';
 const LOAD = 'SELECT id::text, learner_id, kind';
 
+let POST: (req: Request) => Promise<Response>;
+
 async function call(key: string | null = 'right-key') {
-  const { POST } = await import('./route');
   const headers: Record<string, string> = key ? { 'x-cron-secret': key } : {};
   const res = await POST(
     new Request('http://test/api/cron/grade-attempts?limit=8', { method: 'POST', headers }),
@@ -56,13 +66,26 @@ async function call(key: string | null = 'right-key') {
   return { status: res.status, text: await res.text() };
 }
 
-beforeEach(() => {
-  vi.resetModules();
+/**
+ * Loading these modules can stall for seconds while the full suite runs, so it
+ * happens once, outside the time limit of any single test.
+ */
+const LOAD_MS = 60_000;
+async function load() {
   vi.stubEnv('DATABASE_URL', 'postgresql://u:p@example.test/db');
+  await import('@/lib/weekly-quiz');
+  await import('@/lib/learner-xp');
+  ({ POST } = await import('./route'));
+}
+beforeAll(load, LOAD_MS);
+
+beforeEach(() => {
   vi.stubEnv('CRON_SECRET', 'right-key');
   db.fail = '';
   db.rows = [];
   db.slotFree = true;
+  db.stored = {};
+  db.ran = [];
   model.reply.mockReset().mockResolvedValue({ json: { points_earned: 20 } });
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -90,7 +113,10 @@ describe('grading job endpoint', () => {
     expect(JSON.parse(r.text)).toMatchObject({ ok: false, error: 'queue_unavailable' });
   });
 
-  it('answers 500 when the grading tables cannot be prepared', async () => {
+  it('answers 500 when the grading tables cannot be prepared', { timeout: LOAD_MS }, async () => {
+    // Tables are prepared once per server, so this needs a freshly loaded one.
+    vi.resetModules();
+    await load();
     db.fail = 'CREATE TABLE IF NOT EXISTS grading_slots';
     const r = await call();
     expect(r.status).toBe(500);
@@ -144,5 +170,37 @@ describe('grading job endpoint', () => {
     const r = await call();
     expect(r.status).toBe(500);
     expect(JSON.parse(r.text)).toMatchObject({ ok: false, advanced: 1, failed: 1 });
+  });
+});
+
+describe('a scheduled run that grades the last open question of a weekly test', () => {
+  const lastQuestion = {
+    kind: 'weekly_gate', plan_id: 'plan-1', week_num: 3,
+    questions: [{ id: 'q1', topic: 'limits', subject: 's', stem: '1+1?', kind: 'open' }],
+    answers: [{ item_id: 'q1', chosen: '2' }], open_item_ids: ['q1'],
+  };
+  const ran = (start: string) => db.ran.filter((c) => c.q.startsWith(start));
+
+  it('completes the week and saves mastery when the learner passed', async () => {
+    db.rows = waiting('a1');
+    db.stored = lastQuestion;
+    const r = await call();
+    expect(JSON.parse(r.text)).toMatchObject({ ok: true, released: 1 });
+    expect(ran('UPDATE plan_weeks').map((c) => c.values)).toEqual([['plan-1', 'l1', 3]]);
+    expect(ran('INSERT INTO concept_mastery').map((c) => c.values)).toEqual([
+      ['l1', 'limits', 1, TAKEN_AT, TAKEN_AT, TAKEN_AT],
+    ]);
+  });
+
+  it('saves mastery but leaves the week open when the learner failed', async () => {
+    db.rows = waiting('a1');
+    db.stored = lastQuestion;
+    model.reply.mockResolvedValue({ json: { points_earned: 2 } });
+    const r = await call();
+    expect(JSON.parse(r.text)).toMatchObject({ ok: true, released: 1 });
+    expect(ran('UPDATE plan_weeks')).toEqual([]);
+    expect(ran('INSERT INTO concept_mastery').map((c) => c.values)).toEqual([
+      ['l1', 'limits', 0.1, TAKEN_AT, TAKEN_AT, TAKEN_AT],
+    ]);
   });
 });

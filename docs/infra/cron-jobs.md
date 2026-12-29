@@ -53,9 +53,10 @@ Two callers use the same endpoint: Vercel once a day (`apps/web/vercel.json`), a
 - Each run takes up to 8 waiting attempts and grades one open question on each, with the site's AI model.
 - The workflow fails on any answer other than 200. `401` means `CRON_SECRET` in GitHub differs from
   `CRON_SECRET` in Vercel, where it is a **shared** variable (Environment Variables, Shared tab).
-- The endpoint answers `500` when the queue can't be read, when an attempt can't be loaded, or when
-  attempts were waiting and none was graded. In the counts, `busy` means all grading slots were taken
-  and `ungraded` means the AI model gave no usable answer.
+- The endpoint answers `500` when the queue can't be read, when an attempt can't be loaded or throws,
+  or when attempts were waiting and none was graded. In the counts, `busy` means all grading slots
+  were taken and `ungraded` means the AI model gave no usable answer.
+- Slots left behind by a call the host stopped are freed after 2 minutes without grading activity.
 - The key can't be read back: GitHub never shows secrets, and Vercel's copy is a sensitive one. To
   match them again, make a new value, set it in both places, then redeploy.
 - Keep `BOOKING_SECRETS_KEY` set in Vercel: without it, `CRON_SECRET` also encrypts the saved booking

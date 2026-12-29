@@ -415,18 +415,26 @@ async function ensureWeeklyQuizSubmitColumns(): Promise<void> {
   }
 }
 
+/**
+ * `takenAt` is set when the test is graded long after it was taken. The score
+ * then counts from that time, and never replaces mastery the learner earned since.
+ */
 async function updateTopicMasteryFromQuiz(
   learnerId: string,
   conceptId: string,
   topicScore: number,
+  takenAt: string | null = null,
 ): Promise<void> {
   if (!sql) return;
   await sql`
     INSERT INTO concept_mastery (learner_id, concept_id, score, data_points, last_activity, created_at)
-    VALUES (${learnerId}, ${conceptId}, ${topicScore}, 1, NOW(), NOW())
+    VALUES (${learnerId}, ${conceptId}, ${topicScore}, 1, COALESCE(${takenAt}::timestamptz, NOW()), NOW())
     ON CONFLICT (learner_id, concept_id) DO UPDATE SET
       score = EXCLUDED.score,
-      last_activity = NOW()
+      last_activity = EXCLUDED.last_activity
+    WHERE ${takenAt}::timestamptz IS NULL
+       OR concept_mastery.last_activity IS NULL
+       OR concept_mastery.last_activity <= ${takenAt}::timestamptz
   `;
 }
 
@@ -830,9 +838,15 @@ async function markWeekCompleted(
 export async function continueWeeklyQuizGrading(
   userId: string,
   attemptId: string,
+  opts?: {
+    /** True for the scheduled job, which may grade long after the test was taken. */
+    scheduled?: boolean;
+    onItemGraded?: (status: 'pending' | 'graded' | 'failed') => void;
+  },
 ): Promise<QuizSubmitResponse | null> {
   const { gradeNextOpenItem } = await import('./assessment-grading');
   const view = await gradeNextOpenItem(userId, attemptId, {
+    onItemGraded: opts?.onItemGraded,
     onPassed: async ({ planId, weekNum, score }) => {
       if (!planId || weekNum == null) return false;
       const ok = await markWeekCompleted(userId, planId, weekNum);
@@ -850,13 +864,15 @@ export async function continueWeeklyQuizGrading(
   if (!view) return null;
 
   let quizId = attemptId;
+  let takenAt: string | null = null;
   try {
     if (sql) {
       const rows = (await sql`
-        SELECT quiz_id FROM test_attempts
+        SELECT quiz_id, created_at::text AS taken_at FROM test_attempts
         WHERE id = ${attemptId}::uuid AND learner_id = ${userId}
         LIMIT 1
-      `) as Array<{ quiz_id: string | null }>;
+      `) as Array<{ quiz_id: string | null; taken_at: string }>;
+      takenAt = rows[0]?.taken_at ?? null;
       if (rows[0]?.quiz_id) quizId = rows[0].quiz_id;
 
       if (view.grading_status === 'complete' && view.score != null && rows[0]?.quiz_id) {
@@ -873,10 +889,17 @@ export async function continueWeeklyQuizGrading(
     // best-effort sync
   }
 
-  if (view.grading_status === 'complete' && view.per_topic) {
+  // Without the time it was taken, a late score could replace newer mastery.
+  const mayUpdateMastery = !opts?.scheduled || takenAt != null;
+  if (view.grading_status === 'complete' && view.per_topic && mayUpdateMastery) {
     for (const [topic, topicScore] of Object.entries(view.per_topic)) {
       try {
-        await updateTopicMasteryFromQuiz(userId, topic, topicScore);
+        await updateTopicMasteryFromQuiz(
+          userId,
+          topic,
+          topicScore,
+          opts?.scheduled ? takenAt : null,
+        );
       } catch {
         // ignore
       }

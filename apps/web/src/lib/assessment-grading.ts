@@ -149,13 +149,20 @@ function isOpenKind(kind: string): boolean {
   return isOpenAssessmentKind(kind);
 }
 
+/**
+ * A call the host stops midway never gives its slot back. Every caller stops
+ * within 60 seconds (`maxDuration`), so once nobody has taken or given back a
+ * slot for 2 minutes, all counted slots are leftovers and the count restarts.
+ */
 async function tryAcquireSlot(): Promise<boolean> {
   if (!sql) return false;
   try {
     const rows = (await sql`
       UPDATE grading_slots
-      SET active = active + 1, updated_at = NOW()
-      WHERE id = 'global' AND active < ${MAX_CONCURRENT_GRADES}
+      SET active = CASE WHEN updated_at < NOW() - INTERVAL '2 minutes' THEN 1 ELSE active + 1 END,
+          updated_at = NOW()
+      WHERE id = 'global'
+        AND (active < ${MAX_CONCURRENT_GRADES} OR updated_at < NOW() - INTERVAL '2 minutes')
       RETURNING active
     `) as Array<{ active: number }>;
     return rows.length > 0;
@@ -829,7 +836,9 @@ async function finalizeAttempt(
 }
 
 /**
- * Background drain: grade one open item on each pending/grading attempt.
+ * Background drain: grade one open item on each pending/grading attempt, through
+ * the same path as the learner's open tab, so finishing here also completes the
+ * week and saves mastery.
  * Safe to call from cron; completion does not depend on the learner's browser tab.
  */
 export async function drainPendingGradeAttempts(limit = 8): Promise<{
@@ -884,8 +893,11 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
   let ungraded = 0;
   for (const row of rows) {
     try {
+      // Loaded here because weekly-quiz imports this file, and only when needed.
+      const { continueWeeklyQuizGrading } = await import('./weekly-quiz');
       let modelFailed = false;
-      const view = await gradeNextOpenItem(row.learner_id, row.id, {
+      const view = await continueWeeklyQuizGrading(row.learner_id, row.id, {
+        scheduled: true,
         onItemGraded: (status) => {
           modelFailed = status !== 'graded';
         },
