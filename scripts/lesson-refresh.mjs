@@ -18,7 +18,9 @@ import { neon } from '@neondatabase/serverless';
 import { LESSON_COLUMNS, QUESTION_COLUMNS, lessonRow, query, questionRow } from './lib/lesson-rows.mjs';
 import { normalizeLesson, validateLesson } from './lib/normalize-lesson.mjs';
 
-const TABLES = ['lessons', 'lesson_questions', 'lesson_skill_atoms', 'kg_edges'];
+const TABLES = ['lessons', 'lesson_questions', 'lesson_skill_atoms'];
+/** The live database has no kg_edges table; the seed skips it there. */
+const OPTIONAL_TABLES = ['kg_edges'];
 const LESSONS_DIR = 'scripts/seed_data/lessons';
 
 const [mode, ...rest] = process.argv.slice(2);
@@ -113,11 +115,19 @@ function printReport(report, tables, files) {
 async function preview(out, expectNoChange) {
   if (!out) fail('preview needs --out=<file>');
   const files = lessonsFromFiles();
-  const rows = await sql.transaction(
-    TABLES.map((t) => query(sql, `SELECT to_jsonb(t) AS row FROM ${t} t`)),
-    { readOnly: true, isolationLevel: 'RepeatableRead' },
-  );
-  const tables = Object.fromEntries(TABLES.map((t, i) => [t, rows[i].map((r) => r.row)]));
+  const readOnly = { readOnly: true, isolationLevel: 'RepeatableRead' };
+  const [present, dependents] = await sql.transaction([
+    query(sql, 'SELECT t FROM unnest($1::text[]) t WHERE to_regclass(t) IS NOT NULL', [OPTIONAL_TABLES]),
+    query(sql, `SELECT DISTINCT conrelid::regclass::text AS t FROM pg_constraint
+      WHERE contype = 'f' AND confrelid IN ('lessons'::regclass, 'lesson_questions'::regclass)`),
+  ], readOnly);
+  // A refresh deletes lessons, so a table that hangs on them must be in the copy.
+  const unknown = dependents.map((r) => r.t).filter((t) => !TABLES.includes(t));
+  if (unknown.length) fail(`these tables depend on lessons and are not in the copy: ${unknown.join(', ')}`);
+
+  const names = [...TABLES, ...present.map((r) => r.t)];
+  const rows = await sql.transaction(names.map((t) => query(sql, `SELECT to_jsonb(t) AS row FROM ${t} t`)), readOnly);
+  const tables = Object.fromEntries(names.map((t, i) => [t, rows[i].map((r) => r.row)]));
   fs.writeFileSync(out, JSON.stringify(tables));
   const report = compare(tables, files);
   printReport(report, tables, files);
@@ -130,10 +140,11 @@ async function undo(file) {
   if (TABLES.some((t) => !Array.isArray(tables[t])) || !tables.lessons.length || !tables.lesson_questions.length) {
     fail(`${file} is not a full copy of the lesson tables, so nothing was changed`);
   }
+  const optional = OPTIONAL_TABLES.filter((t) => Array.isArray(tables[t]));
   await sql.transaction([
     query(sql, 'DELETE FROM lessons'), // takes lesson_questions and lesson_skill_atoms along
-    query(sql, 'DELETE FROM kg_edges'),
-    ...TABLES.map((t) =>
+    ...optional.map((t) => query(sql, `DELETE FROM ${t}`)),
+    ...[...TABLES, ...optional].map((t) =>
       query(sql, `INSERT INTO ${t} SELECT * FROM jsonb_populate_recordset(NULL::${t}, $1::jsonb)`, [JSON.stringify(tables[t])]),
     ),
   ]);
