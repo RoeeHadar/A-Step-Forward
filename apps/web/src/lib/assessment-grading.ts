@@ -488,6 +488,8 @@ export async function gradeNextOpenItem(
   learnerId: string,
   attemptId: string,
   opts?: {
+    /** Told whether the item picked for this call was really graded. */
+    onItemGraded?: (status: ProcessFeedback['status']) => void;
     /** Called when attempt becomes complete and passed — e.g. mark plan week done */
     onPassed?: (ctx: {
       kind: string;
@@ -633,6 +635,7 @@ export async function gradeNextOpenItem(
     });
 
     feedback[nextId] = graded;
+    opts?.onItemGraded?.(graded.status);
     if (graded.status === 'graded') {
       scores[nextId] = graded.process_score;
     }
@@ -834,9 +837,26 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
   advanced: number;
   released: number;
   needs_human: number;
+  /** Attempts that could not be loaded or threw while grading. */
+  failed: number;
+  /** Attempts skipped because every grading slot was taken. */
+  busy: number;
+  /** Attempts whose question got no usable answer from the model. */
+  ungraded: number;
+  /** Set when the queue itself could not be read, so zero counts mean nothing. */
+  error?: 'queue_unavailable';
 }> {
-  if (!sql) return { scanned: 0, advanced: 0, released: 0, needs_human: 0 };
-  await ensureGradingSchema();
+  const unavailable = {
+    scanned: 0,
+    advanced: 0,
+    released: 0,
+    needs_human: 0,
+    failed: 0,
+    busy: 0,
+    ungraded: 0,
+    error: 'queue_unavailable' as const,
+  };
+  if (!sql || !(await ensureGradingSchema())) return unavailable;
   const cap = Math.max(1, Math.min(20, limit));
   let rows: Array<{ id: string; learner_id: string }> = [];
   try {
@@ -853,20 +873,34 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
     `) as Array<{ id: string; learner_id: string }>;
   } catch (err) {
     logger.error('[assessment-grading] drain list failed', { err: String(err) });
-    return { scanned: 0, advanced: 0, released: 0, needs_human: 0 };
+    return unavailable;
   }
 
   let advanced = 0;
   let released = 0;
   let needsHuman = 0;
+  let failed = 0;
+  let busy = 0;
+  let ungraded = 0;
   for (const row of rows) {
     try {
-      const view = await gradeNextOpenItem(row.learner_id, row.id);
-      if (!view) continue;
-      advanced += 1;
+      let modelFailed = false;
+      const view = await gradeNextOpenItem(row.learner_id, row.id, {
+        onItemGraded: (status) => {
+          modelFailed = status !== 'graded';
+        },
+      });
+      if (!view) {
+        failed += 1;
+        continue;
+      }
+      if (view.busy) busy += 1;
+      else if (modelFailed) ungraded += 1;
+      else advanced += 1;
       if (view.grading_status === 'complete') released += 1;
       if (view.grading_status === 'needs_human') needsHuman += 1;
     } catch (err) {
+      failed += 1;
       logger.warn('[assessment-grading] drain item failed', {
         attempt_id: row.id,
         err: String(err),
@@ -878,6 +912,9 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
     advanced,
     released,
     needs_human: needsHuman,
+    failed,
+    busy,
+    ungraded,
   };
 }
 

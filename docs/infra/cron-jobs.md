@@ -45,4 +45,21 @@ Dream/consolidate cron handlers return `401` without `CRON_SECRET`. Set it in `a
 curl -H "x-cron-secret: $CRON_SECRET" "http://localhost:3000/api/cron/dream-memory?limit=5"
 ```
 
+## Grading job (`/api/cron/grade-attempts`)
+
+Two callers use the same endpoint: Vercel once a day (`apps/web/vercel.json`), and
+`.github/workflows/cron-grade-attempts.yml`, scheduled every 5 minutes (GitHub skips most of those slots).
+
+- Each run takes up to 8 waiting attempts and grades one open question on each, with the site's AI model.
+- The workflow fails on any answer other than 200. `401` means `CRON_SECRET` in GitHub differs from
+  `CRON_SECRET` in Vercel, where it is a **shared** variable (Environment Variables, Shared tab).
+- The endpoint answers `500` when the queue can't be read, when an attempt can't be loaded, or when
+  attempts were waiting and none was graded. In the counts, `busy` means all grading slots were taken
+  and `ungraded` means the AI model gave no usable answer.
+- The key can't be read back: GitHub never shows secrets, and Vercel's copy is a sensitive one. To
+  match them again, make a new value, set it in both places, then redeploy.
+- Keep `BOOKING_SECRETS_KEY` set in Vercel: without it, `CRON_SECRET` also encrypts the saved booking
+  details, and changing it would make them unreadable.
+- Don't use `wire-vercel-env.yml` to match the key: it also replaces the database, sign-in and model keys.
+
 Python worker jobs (`workers.jobs.dreaming`, `workers.jobs.decay`) still support `--dry-run` when `DATABASE_URL` is unset — see legacy notes in repo `services/workers/`.
