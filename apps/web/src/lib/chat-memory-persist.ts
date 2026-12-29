@@ -87,7 +87,11 @@ export async function applyMemoryTagsFromAssistant(
       });
       applied += 1;
     } catch (err) {
-      console.warn('[ASF_MEMORY_TAG_SKIP] parse or write error', { agent, err: String(err) });
+      // Name only: a JSON.parse error message quotes the note, which is about the learner.
+      console.warn('[ASF_MEMORY_TAG_SKIP] parse or write error', {
+        agent,
+        err: err instanceof Error ? err.name : 'unknown',
+      });
     }
   }
   return applied;

@@ -1,5 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { classifyCites, stripAllMachineTags, stripCiteMachineTags, type SoftCitationPayload } from './chat-cite-tags';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  classifyCites,
+  logShadowCitations,
+  parseCiteTags,
+  stripAllMachineTags,
+  stripCiteMachineTags,
+  type SoftCitationPayload,
+} from './chat-cite-tags';
 
 describe('classifyCites', () => {
   it('accepts a valid concept cite', () => {
@@ -38,6 +45,27 @@ describe('classifyCites', () => {
     const result = classifyCites(cites, []);
     expect(result.valid).toEqual([]);
     expect(result.invalid).toEqual(['concept:stats_mean']);
+  });
+});
+
+describe('logShadowCitations', () => {
+  it('logs cited ids and tools, not free text the model added', () => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    logShadowCitations({
+      agent: 'tutor',
+      learnerId: 'user_test',
+      citations: parseCiteTags(
+        '[[ASF_CITE:{"tools":["get_due_queue"],"concept_id":"stats_mean","note":"zq7x","extra":"zq7x"}]]',
+      ),
+    });
+    const lines = stdout.mock.calls.map(([chunk]) => String(chunk));
+    stdout.mockRestore();
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0]!)).toMatchObject({
+      message: 'chat: soft citation shadow',
+      cited: [{ tools: ['get_due_queue'], concept_id: 'stats_mean' }],
+    });
+    expect(lines[0]).not.toContain('zq7x');
   });
 });
 

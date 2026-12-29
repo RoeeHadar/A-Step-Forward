@@ -58,6 +58,16 @@ describe('applyMemoryTagsFromAssistant', () => {
     warnSpy.mockRestore();
   });
 
+  it('does not quote a malformed note in the log', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await applyMemoryTagsFromAssistant(LEARNER, AGENT, '[[ASF_MEMORY_NOTE:{"content": zq7x failed}]]');
+    const logged = JSON.stringify(warnSpy.mock.calls);
+    warnSpy.mockRestore();
+    expect(logged).toContain('[ASF_MEMORY_TAG_SKIP] parse or write error');
+    expect(logged).toContain('SyntaxError');
+    expect(logged).not.toContain('zq7x');
+  });
+
   it('drops a tag with empty content', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const content = tag({ kind: 'observation', content: '' });
