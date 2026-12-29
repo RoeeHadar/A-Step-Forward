@@ -74,6 +74,8 @@ export interface LLMCompletionOptions {
   failureSink?: { current: LLMFailureInfo | null };
   /** Last stream finish_reason when known (e.g. stop | length). */
   finishSink?: { current: string | null };
+  /** Set to the model that produced the text of the last call. */
+  modelSink?: { current: string | null };
 }
 
 export interface LLMCompletionResult {
@@ -532,6 +534,7 @@ export async function llmComplete(
       };
       const content = json.choices?.[0]?.message?.content;
       if (content?.trim()) {
+        if (opts.modelSink) opts.modelSink.current = model;
         return { content, model };
       }
       recordFailure(opts.failureSink, {
@@ -622,6 +625,7 @@ export async function* llmStream(
             const token = choice?.delta?.content;
             if (token) {
               emitted = true;
+              if (opts.modelSink) opts.modelSink.current = model;
               yield token;
             }
           } catch {
