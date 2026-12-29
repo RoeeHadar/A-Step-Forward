@@ -92,14 +92,11 @@ const DEFAULT_CHEAP = 'openai/gpt-oss-20b';
 const DEFAULT_EXTRA_PRIMARY = [DEFAULT_CHEAP];
 
 /**
- * Names Groq shut down for free and developer accounts, and what to ask instead
- * (https://console.groq.com/docs/deprecations). Env settings may still hold them.
+ * The Groq chat models the tutor may ask: served in production and on the free
+ * plan (https://console.groq.com/docs/rate-limits). Env settings can still name
+ * models Groq has shut down, so any other name is skipped. Add new ones here.
  */
-const GROQ_RETIRED_MODELS: Record<string, string> = {
-  'llama-3.3-70b-versatile': 'openai/gpt-oss-120b',
-  'qwen/qwen3.6-27b': 'openai/gpt-oss-120b',
-  'llama-3.1-8b-instant': 'openai/gpt-oss-20b',
-};
+const GROQ_FREE_MODELS = new Set([DEFAULT_PRIMARY, DEFAULT_CHEAP]);
 
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, '');
@@ -158,7 +155,12 @@ export function getLLMConfig(): LLMProviderConfig {
   const isGroq = detectProviderLabel(baseUrl) === 'groq';
   const modelList = (raw: string | undefined, fallback: string[]) => {
     const models = parseModelList(raw, fallback);
-    return isGroq ? [...new Set(models.map((m) => GROQ_RETIRED_MODELS[m] ?? m))] : models;
+    if (!isGroq) return models;
+    const skipped = models.filter((m) => !GROQ_FREE_MODELS.has(m));
+    if (skipped.length === 0) return models;
+    logger.warn('llm: skipping models not on the Groq free list', { skipped });
+    const kept = models.filter((m) => GROQ_FREE_MODELS.has(m));
+    return kept.length ? kept : fallback;
   };
   const primaryModels = modelList(process.env.LLM_PRIMARY_MODEL, [DEFAULT_PRIMARY]);
   const cheapModels = modelList(process.env.LLM_CHEAP_MODEL, [DEFAULT_CHEAP]);
@@ -274,9 +276,9 @@ export function resolveOutputBody(
 
 export function resolveModelChain(tier: LLMModelTier = 'primary'): string[] {
   const cfg = getLLMConfig();
-  if (tier === 'cheap') return [...cfg.cheapModels, ...cfg.primaryModels];
+  if (tier === 'cheap') return [...new Set([...cfg.cheapModels, ...cfg.primaryModels])];
   if (tier === 'all') return [...new Set([...cfg.primaryModels, ...cfg.cheapModels])];
-  return [...cfg.primaryModels, ...cfg.cheapModels];
+  return [...new Set([...cfg.primaryModels, ...cfg.cheapModels])];
 }
 
 /**

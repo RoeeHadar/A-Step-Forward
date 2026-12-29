@@ -55,6 +55,7 @@ describe('llm-provider config', () => {
 
   it('respects LLM_PRIMARY_MODEL and LLM_CHEAP_MODEL lists', () => {
     process.env.LLM_API_KEY = 'k';
+    process.env.LLM_BASE_URL = 'http://localhost:11434/v1';
     process.env.LLM_PRIMARY_MODEL = 'qwen2.5:32b,llama3.3:70b';
     process.env.LLM_CHEAP_MODEL = 'llama3.1:8b';
     resetLLMConfigCache();
@@ -74,6 +75,7 @@ describe('llm-provider config', () => {
 
   it('resolveChatModelChain is quality-first by default', () => {
     process.env.LLM_API_KEY = 'k';
+    process.env.LLM_BASE_URL = 'http://localhost:11434/v1';
     process.env.LLM_CHEAP_MODEL = 'llama3.1:8b';
     process.env.LLM_PRIMARY_MODEL = 'qwen2.5:32b,llama3.3:70b';
     delete process.env.CHAT_MODEL_POLICY;
@@ -85,6 +87,7 @@ describe('llm-provider config', () => {
 
   it('CHAT_MODEL_POLICY=cheap restores single cheap model', () => {
     process.env.LLM_API_KEY = 'k';
+    process.env.LLM_BASE_URL = 'http://localhost:11434/v1';
     process.env.LLM_CHEAP_MODEL = 'llama3.1:8b';
     process.env.LLM_PRIMARY_MODEL = 'qwen2.5:32b';
     process.env.CHAT_MODEL_POLICY = 'cheap';
@@ -286,17 +289,27 @@ describe('models Groq still serves on the free plan', () => {
   it('asks only gpt-oss on every route when nothing is configured', () => {
     expect(resolveChatModelChain()).toEqual(FREE_CHAIN);
     expect(resolveToolModelChain()).toEqual(FREE_CHAIN);
-    expect(resolveClassifierModelChain()[0]).toBe('openai/gpt-oss-20b');
-    expect(new Set(resolveClassifierModelChain())).toEqual(new Set(FREE_CHAIN));
-    expect(new Set(resolveModelChain('all'))).toEqual(new Set(FREE_CHAIN));
+    expect(resolveClassifierModelChain()).toEqual([...FREE_CHAIN].reverse());
+    expect(resolveModelChain('primary')).toEqual(FREE_CHAIN);
+    expect(resolveModelChain('all')).toEqual(FREE_CHAIN);
   });
 
-  it('replaces retired names left in the settings', () => {
-    process.env.LLM_PRIMARY_MODEL = 'llama-3.3-70b-versatile';
-    process.env.LLM_FALLBACK_MODELS = 'openai/gpt-oss-120b,qwen/qwen3.6-27b,llama-3.1-8b-instant';
-    process.env.LLM_CHEAP_MODEL = 'llama-3.1-8b-instant';
+  it.each([
+    ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b,qwen/qwen3.6-27b,llama-3.1-8b-instant', 'llama-3.1-8b-instant'],
+    ['llama-3.3-70b-versatile', 'gemma2-9b-it', 'gemma2-9b-it'],
+    ['qwen/qwen3-32b', 'meta-llama/llama-4-scout-17b-16e-instruct', 'llama-3.1-8b-instant'],
+  ])('skips shut-down models left in the settings: %s | %s | %s', (primary, fallbacks, cheap) => {
+    process.env.LLM_PRIMARY_MODEL = primary;
+    process.env.LLM_FALLBACK_MODELS = fallbacks;
+    process.env.LLM_CHEAP_MODEL = cheap;
     expect(resolveChatModelChain()).toEqual(FREE_CHAIN);
-    expect(resolveClassifierModelChain()[0]).toBe('openai/gpt-oss-20b');
+    expect(resolveToolModelChain()).toEqual(FREE_CHAIN);
+    expect(resolveClassifierModelChain()).toEqual([...FREE_CHAIN].reverse());
+  });
+
+  it('keeps a free model chosen in the settings', () => {
+    process.env.LLM_PRIMARY_MODEL = 'openai/gpt-oss-20b';
+    expect(resolveChatModelChain()).toEqual(['openai/gpt-oss-20b']);
   });
 
   it('replaces a retired cheap model under CHAT_MODEL_POLICY=cheap', () => {
