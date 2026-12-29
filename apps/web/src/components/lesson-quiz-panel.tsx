@@ -128,6 +128,11 @@ function shuffleOrderingIndices(n: number): number[] {
   return shuffled.reverse();
 }
 
+/** Letter for the nth answer of a matching question: א, ב, ג… or A, B, C… */
+export function matchAnswerLetter(lang: Lang, index: number): string {
+  return lang === 'he' ? ('אבגדהוזחטי'[index] ?? String(index + 1)) : String.fromCharCode(65 + index);
+}
+
 function MarkdownInline({ content }: { content: string }) {
   return <MarkdownMath>{content}</MarkdownMath>;
 }
@@ -204,6 +209,9 @@ function QuestionCard({
     question.kind === 'match' && payload
       ? pickPayloadStringArray(lang, payload.right_en, payload.right_he)
       : [];
+  // A native dropdown shows plain text only, so answers with formulas are listed
+  // above it with letters, and the dropdown offers the letters.
+  const matchByLetter = matchRight.some((r) => r.includes('$'));
   const orderingSteps =
     question.kind === 'ordering' && payload
       ? pickPayloadStringArray(lang, payload.steps_en, payload.steps_he)
@@ -565,6 +573,21 @@ function QuestionCard({
       {/* match — left list with a dropdown picking the corresponding right item */}
       {question.kind === 'match' && matchLeft.length > 0 && matchRight.length > 0 ? (
         <div className="space-y-2">
+          {matchByLetter ? (
+            <ul
+              aria-label={lang === 'he' ? 'תשובות אפשריות' : 'Possible answers'}
+              className="grid gap-x-6 gap-y-2 rounded-lg bg-muted/30 p-3 text-sm sm:grid-cols-2"
+            >
+              {matchRight.map((r, ri) => (
+                <li key={ri} className="flex items-baseline gap-2">
+                  <span className="font-semibold text-primary">{matchAnswerLetter(lang, ri)}.</span>
+                  <div className="min-w-0 flex-1 overflow-x-auto">
+                    <MarkdownInline content={r} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {matchLeft.map((left, i) => {
             const rightOptions = matchRight;
             const userChoice = matchSelections[i] ?? null;
@@ -581,6 +604,7 @@ function QuestionCard({
                 </span>
                 <span className="text-xs text-muted-foreground">→</span>
                 <select
+                  aria-label={lang === 'he' ? `תשובה לפריט ${i + 1}` : `Answer for item ${i + 1}`}
                   disabled={state.submitted || busy}
                   value={userChoice ?? ''}
                   onChange={(e) => {
@@ -592,14 +616,14 @@ function QuestionCard({
                   <option value="">{lang === 'he' ? 'בחרו…' : 'Choose…'}</option>
                   {rightOptions.map((r, ri) => (
                     <option key={ri} value={ri}>
-                      {r}
+                      {matchByLetter ? matchAnswerLetter(lang, ri) : r}
                     </option>
                   ))}
                 </select>
                 {state.submitted && userChoice !== correctIdx ? (
                   <span className="text-xs text-emerald-400">
                     {lang === 'he' ? 'נכון: ' : 'Correct: '}
-                    {correctRight}
+                    {matchByLetter && correctIdx >= 0 ? matchAnswerLetter(lang, correctIdx) : correctRight}
                   </span>
                 ) : null}
               </div>
