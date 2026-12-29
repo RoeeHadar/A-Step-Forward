@@ -295,7 +295,7 @@ function QuestionCard({
     if (question.kind === 'numeric') {
       correct = numericClose(openText, expected);
     } else {
-      const accepted = getAcceptedAnswers([expected], expected);
+      const accepted = getAcceptedAnswers(payload?.acceptable_answers, expected);
       correct = answersMatch(openText, accepted);
     }
     setState({ submitted: true, correct, userAnswer: openText, selfAssessed: null });

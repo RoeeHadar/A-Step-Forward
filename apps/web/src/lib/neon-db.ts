@@ -3494,7 +3494,7 @@ export function gradeLessonAnswer(
       if (typeof userAnswer !== 'string' || !q.correct_answer) {
         return { correct: false, graded_by: 'server', reason: 'invalid answer' };
       }
-      const accepted = getAcceptedAnswers([q.correct_answer], q.correct_answer);
+      const accepted = getAcceptedAnswers(q.answer_payload?.acceptable_answers, q.correct_answer);
       return {
         correct: answersMatch(userAnswer, accepted),
         graded_by: 'server',
