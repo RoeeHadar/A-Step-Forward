@@ -35,4 +35,12 @@ describe('grading fill-in questions', () => {
     expect(grade(q, 'p/2')).toBe(true);
     expect(grade(q, 'p')).toBe(false);
   });
+
+  it('knows that y²=2px has 2p, not 4p, before the x', () => {
+    for (const lesson of ['analytic_geometry_ellipse', 'analytic_geometry_conics']) {
+      const { q } = fillBlanks.find((f) => f.name === `${lesson} #19`)!;
+      expect(grade(q, '2p')).toBe(true);
+      expect(grade(q, '4p')).toBe(false);
+    }
+  });
 });
