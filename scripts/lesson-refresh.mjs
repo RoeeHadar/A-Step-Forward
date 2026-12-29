@@ -25,7 +25,12 @@ const [mode, ...rest] = process.argv.slice(2);
 const args = Object.fromEntries(rest.map((a) => a.replace(/^--/, '').split('=')));
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
 if (!url) fail('DATABASE_URL must be set');
-const sql = neon(url);
+let sql;
+try {
+  sql = neon(url);
+} catch {
+  fail('DATABASE_URL is not a valid address'); // the driver's own message repeats it
+}
 
 function fail(message) {
   console.error(`[lesson-refresh] ${message}`);
@@ -97,6 +102,7 @@ function printReport(report, tables, files) {
     `- New lessons: ${report.new.length}, with ${sum(report.new, 'questions')} questions`,
     `- Lessons with changes: ${report.changed.length} (questions: ${sum(report.changed, 'added')} added, ${sum(report.changed, 'changed')} changed, ${sum(report.changed, 'removed')} removed)`,
     `- Lessons already the same: ${report.same.length}`,
+    '- Every question gets a new id, in all lessons, because a refresh writes them again',
     `- Lessons only in the live database, left as they are: ${report.onlyLive.length}${report.onlyLive.length ? ` (${report.onlyLive.join(', ')})` : ''}`,
     '',
     '| Lesson | Lesson parts that change | Questions before | after | added | changed | removed |',

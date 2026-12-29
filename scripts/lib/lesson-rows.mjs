@@ -64,7 +64,7 @@ export function questionRow(q) {
 /** Every skill atom of the lesson, as { skill_atom, role }: taught ones, then the rest. */
 export function atomLinks(data) {
   const taught = new Set(data.agent_hints?.skill_atoms_unlocked ?? []);
-  // Two lessons write some atoms as { id, label_en, label_he }.
+  // Three lessons write some atoms as { id, label_en, label_he }.
   const exercised = new Set(data.questions.flatMap((q) => q.skill_atoms ?? []).map((a) => a?.id ?? a));
   return [
     ...[...taught].map((skill_atom) => ({ skill_atom, role: 'teaches' })),

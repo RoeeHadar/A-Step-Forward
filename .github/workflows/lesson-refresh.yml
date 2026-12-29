@@ -32,8 +32,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,13 +40,17 @@ jobs:
           node-version: '20'
 
       - name: Install the database driver
-        env:
-          DATABASE_URL: ''
         run: npm install --no-save --no-package-lock --ignore-scripts @neondatabase/serverless@1.2.2
 
       - name: Save a copy and list what would change
         if: inputs.action != 'undo'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "::error::Start a new run instead. A re-run would save a half-refreshed copy over the good one."
+            exit 1
+          fi
           set -o pipefail
           node scripts/lesson-refresh.mjs preview --out=lessons-before.json | tee what-would-change.md
           head -c 900000 what-would-change.md >> "$GITHUB_STEP_SUMMARY"
@@ -66,10 +68,14 @@ jobs:
 
       - name: Write the lesson files to the live database
         if: inputs.action == 'refresh'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node scripts/seed-lessons.mjs
 
       - name: Check that nothing is left to change
         if: inputs.action == 'refresh'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node scripts/lesson-refresh.mjs preview --out=lessons-after.json --expect-no-change
 
       - name: Get the saved copy
@@ -82,4 +88,6 @@ jobs:
 
       - name: Put the saved copy back
         if: inputs.action == 'undo'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: node scripts/lesson-refresh.mjs undo --in=lessons-before.json
