@@ -912,7 +912,6 @@ async function finalizeAssistantTurn(
     if (!payload) {
       logger.warn('chat: learner confirmed plan change but no resolvable payload', {
         agent,
-        userMessage: userMessage.slice(0, 80),
       });
       const failureNotice = buildPlanApplyFailureNotice(locale, 'missing_payload');
       await saveAssistantTurn(
@@ -1052,7 +1051,6 @@ async function* streamAgentResponse(
       agent,
       userId,
       kind: failure?.kind ?? 'unknown',
-      preview: message.slice(0, 80),
     });
     yield buildChatFailureMessage({
       agent,

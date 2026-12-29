@@ -133,7 +133,12 @@ export function logShadowCitations(params: {
   logger.info('chat: soft citation shadow', {
     agent: params.agent,
     learnerId: params.learnerId.slice(0, 8),
-    cited: params.citations,
+    // Ids only: `note` and any extra keys are free text from the model.
+    cited: params.citations.map(({ tools, concept_id, lesson_id }) => ({
+      tools,
+      concept_id,
+      lesson_id,
+    })),
     toolsExpected: params.toolsExpected ?? [],
   });
 }

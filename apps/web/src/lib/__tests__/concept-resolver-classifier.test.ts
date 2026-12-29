@@ -126,6 +126,25 @@ describe('classifier hit', () => {
     expect(mockLlmComplete).toHaveBeenCalledOnce();
   });
 
+  it('logs the topic it found but never the learner’s words', async () => {
+    const logSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    mockLlmComplete.mockResolvedValueOnce({
+      content: '{"ids": ["kinematics_1d"]}',
+      model: 'llama-3.1-8b-instant',
+    });
+
+    await resolveConceptsWithClassifier(PHYSICS_MSG, ['physics']);
+    const lines = logSpy.mock.calls.map((args) => String(args[0]));
+    logSpy.mockRestore();
+
+    expect(lines).toHaveLength(1);
+    expect(JSON.parse(lines[0]!)).toEqual({
+      tag: 'ASF_RESOLVER_T2',
+      ids: ['kinematics_1d'],
+      subjects: ['physics'],
+    });
+  });
+
   it('caps results at 3 even when LLM returns more ids', async () => {
     mockLlmComplete.mockResolvedValueOnce({
       content: '{"ids": ["kinematics_1d", "projectile_motion", "forces_newtons_laws", "energy_conservation"]}',
