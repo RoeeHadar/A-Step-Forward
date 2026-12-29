@@ -16,6 +16,11 @@ const [before, after] = process.argv.slice(2, 4).map((p) => path.resolve(p));
 const N = Number(process.argv[4] ?? 10);
 const rows = writeRows(before);
 const builds = { before, after };
+// Lessons rewritten between the two builds. Their pages are meant to differ when the
+// lesson comes from the lessons file, so those comparisons leave them out and list them.
+const lessonsOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'src/lib/lessons-bundle.generated.json'), 'utf8'));
+const [authoredBefore, authoredAfter] = [lessonsOf(before), lessonsOf(after)];
+const rewritten = new Set(rows.ids.filter((id) => JSON.stringify(authoredBefore[id]) !== JSON.stringify(authoredAfter[id])));
 const out = [];
 const say = (line = '') => { console.log(line); out.push(line); };
 const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
@@ -72,19 +77,24 @@ if (only.includes('content')) {
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
   if (noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
-  for (const [db, ids] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
+  if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; compared only with the database as source`);
+  for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
+    const ids = db === 'same' ? sampled : sampled.filter((id) => !rewritten.has(id));
     const bad = [];
-    const broken = []; // error page on both builds: not caused by the change, but reported
+    const broken = []; // error page on the after-build: fails the check
+    const fixed = []; // error page on the before-build only
     for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
     for (const id of ids) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
-      if (a.status >= 500 && b.status === a.status) broken.push(id);
+      if (b.status >= 500) broken.push(id);
+      else if (a.status >= 500 && b.status === 200 && b.size >= 5000) fixed.push(id);
       else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
-    if (bad.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length - broken.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on both builds; after-build has loaded the bundle by now: ${loaded}`);
-    if (broken.length) say(`  - error on both builds: ${broken.join(', ')}`);
+    if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
+    say(`- database ${db}: ${ids.length - bad.length - broken.length - fixed.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
+    if (broken.length) say(`  - error on the after-build: ${broken.join(', ')}`);
+    if (fixed.length) say(`  - fixed: ${fixed.join(', ')}`);
     bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
   }
   const errors = servers.before.log().split('\n').filter((l) => /error/i.test(l));
