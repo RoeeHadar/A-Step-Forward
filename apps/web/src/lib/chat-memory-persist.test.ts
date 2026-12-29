@@ -111,9 +111,10 @@ describe('applyMemoryTagsFromAssistant', () => {
       AGENT,
       expect.objectContaining({ kind: 'observation', content: 'Some content.' }),
     );
+    // The kind is free text from the model, so it stays out of the log.
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('[ASF_MEMORY_TAG_COERCE]'),
-      expect.objectContaining({ kind: 'classified_info' }),
+      { agent: AGENT },
     );
     warnSpy.mockRestore();
   });

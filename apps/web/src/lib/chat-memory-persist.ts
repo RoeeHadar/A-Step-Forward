@@ -66,7 +66,7 @@ export async function applyMemoryTagsFromAssistant(
       const rawKind = parsed.kind ?? 'observation';
       const kind = VALID_KINDS.has(rawKind) ? rawKind : 'observation';
       if (kind !== rawKind) {
-        console.warn('[ASF_MEMORY_TAG_COERCE] unknown kind → observation', { agent, kind: rawKind });
+        console.warn('[ASF_MEMORY_TAG_COERCE] unknown kind → observation', { agent });
       }
 
       // Clamp importance to 1–5.
