@@ -36,7 +36,7 @@ describe('matching questions', () => {
     expect(optionTexts(html).slice(0, 4)).toEqual(['Choose…', 'A', 'B', 'C']);
     const list = /<ul aria-label="Possible answers"[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
     expect(list).toContain('class="katex"');
-    expect(optionTexts(render('geometry_basics', only('geometry_basics'), 'he')).slice(1, 4)).toEqual(['א', 'ב', 'ג']);
+    expect(optionTexts(render('derivatives_trigonometric', only('derivatives_trigonometric'), 'he')).slice(1, 4)).toEqual(['א', 'ב', 'ג']);
   });
 
   it('keep plain answers in the dropdown itself', () => {
