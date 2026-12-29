@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   acceptableAnswersLookBroken,
   agentHintsIsStructured,
+  normalizeLesson,
   validateLessonStrict,
 } from './normalize-lesson.mjs';
 
@@ -47,4 +48,16 @@ test('validateLessonStrict catches unstructured hints, empty atoms, low variety'
   assert.ok(errors.some((e) => e.includes('must exercise >=1 skill_atom')));
   assert.ok(errors.some((e) => e.includes('acceptable_answers look broken')));
   assert.ok(errors.some((e) => e.includes('question-kind diversity too low')));
+});
+
+test('normalizeLesson turns number and boolean answers into text, as the database does', () => {
+  const answers = [15, 0, 7.071068, true, false, '12', null, undefined];
+  const { questions } = normalizeLesson(
+    { concept_id: 'demo', questions: answers.map((correct_answer) => ({ kind: 'numeric', correct_answer })) },
+    'demo.json',
+  );
+  assert.deepEqual(
+    questions.map((q) => q.correct_answer),
+    ['15', '0', '7.071068', 'true', 'false', '12', null, undefined],
+  );
 });
