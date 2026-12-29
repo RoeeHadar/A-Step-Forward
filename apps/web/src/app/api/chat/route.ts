@@ -134,6 +134,7 @@ import kg from '@/lib/kg-data.json';
 import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
 import { getAgentPersona } from '@/lib/agent-prompts';
+import { HINT_ONLY_TURN_INSTRUCTION, wantsHintOnly } from '@/lib/hint-only';
 import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
@@ -308,7 +309,8 @@ function applyPostStreamSolverHygiene(
   const text = stripCiteMachineTags(assistantVisible);
   if (agent !== 'tutor' && agent !== 'coach') return { text, repairNotice: null };
 
-  const solve = trySolveAuthoritative(userMessage);
+  // A correction here spells out the answer, which a hint must not do.
+  const solve = wantsHintOnly(userMessage) ? null : trySolveAuthoritative(userMessage);
   const correctionStall =
     wantsAgentCorrection(userMessage) && looksLikeSocraticStall(text);
 
@@ -2032,6 +2034,9 @@ async function buildContextPrompt(
     }
 
     if (contextNeeds.hybridTools || contextNeeds.methodAuthority) {
+    // On a hint-only turn the worked-out answer stays out of the prompt.
+    const hintOnly = tutorIntent === 'hint_only';
+    const solveText = hintOnly ? '' : message;
     const lesson = conceptId
       ? await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null)
       : null;
@@ -2052,7 +2057,7 @@ async function buildContextPrompt(
         lesson,
         expandNotes,
         expand,
-        userMessage: message,
+        userMessage: solveText,
         locale: responseLocale,
         conceptId,
       });
@@ -2062,7 +2067,7 @@ async function buildContextPrompt(
         lesson,
         expandNotes,
         expand,
-        userMessage: message,
+        userMessage: solveText,
         locale: responseLocale,
         conceptId,
       });
@@ -2070,7 +2075,7 @@ async function buildContextPrompt(
     }
 
     const cycles = countSolverHintCycles(recentForIntent);
-    const authoritativeSolve = trySolveAuthoritative(message);
+    const authoritativeSolve = trySolveAuthoritative(solveText);
     context += `\n\n${buildSolverRevealInstruction({
       cycles,
       wantsFull: wantsFullSolutionNow(message) || tutorIntent === 'worked_solution',
@@ -2078,18 +2083,19 @@ async function buildContextPrompt(
       inPracticeArena: Boolean(practiceContext),
       practiceGraded: practiceContext?.item_graded === true,
       hasAuthoritativeSolve: Boolean(authoritativeSolve),
+      hintOnly,
     })}`;
     }
 
     if (contextNeeds.methodAuthority) {
-    const authoritativeSolve = trySolveAuthoritative(message);
+    const authoritativeSolve = trySolveAuthoritative(solveText);
     const methodInventory = buildMethodSourceInventory({
       conceptId,
       lesson,
       verify: authoritativeSolve,
     });
     context += `\n\n${buildMethodAuthorityBlock(methodInventory, responseLocale)}`;
-    if (isMathTeachingTurn(message) || tutorIntent === 'agent_correction') {
+    if ((isMathTeachingTurn(message) && !hintOnly) || tutorIntent === 'agent_correction') {
       context += `\n\n${METHOD_GROUNDING_TURN_INSTRUCTION}`;
     }
     }
@@ -2246,6 +2252,10 @@ async function buildContextPrompt(
     ) {
       promptTail += `\n\n${WORKED_SOLUTION_TURN_INSTRUCTION}`;
     }
+  }
+  // Also on the shorter retry prompt, where no intent is worked out.
+  if (tutorIntent === 'hint_only' || (minimal && liveAgents && wantsHintOnly(message))) {
+    promptTail += `\n\n${HINT_ONLY_TURN_INSTRUCTION}`;
   }
   promptTail += `\n\n${CHAT_BREVITY_RULE}`;
   const { core, packs } = partitionInjectedContext(context);

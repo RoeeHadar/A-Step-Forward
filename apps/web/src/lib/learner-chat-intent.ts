@@ -5,12 +5,14 @@
  * is classified once; behavior (Socratic vs direct, plan catalog, instructions)
  * flows from the contract — not from ad-hoc heuristics in route.ts.
  */
+import { wantsHintOnly } from '@/lib/hint-only';
 import { isPlanChangeTemplate, normalizePlanChangeMessage } from '@/lib/plan-change-template';
 import { learnerPlanChangeIntentHeuristic } from '@/lib/plan-actions';
 
 /** Ordered by routing priority (classifier checks top → bottom). */
 export type TutorChatIntent =
   | 'plan_template'
+  | 'hint_only'
   | 'conversation_advance'
   | 'agent_correction'
   | 'context_challenge'
@@ -180,8 +182,13 @@ export function wantsAgentCorrection(message: string): boolean {
   return AGENT_CORRECTION_RE.test(message.trim());
 }
 
+/** A "hint" about what to study, not about an exercise. */
+const WHAT_TO_STUDY_RE = /מה (?:\S{1,10} )?ללמוד|\bwhat (?:\S{1,10} ){1,2}(?:study|learn)\b/i;
+const EXERCISE_RE = /פת(?:ור|רו|רי|רון)|משווא|תרגיל|שאלה|=|\b(?:solve|equation|exercise|question|problem|answer)/i;
+
 /** Higher maxTokens budget for continue / step-by-step asks (ADR-0011). */
 export function wantsExpandedOutputBudget(message: string): boolean {
+  if (wantsHintOnly(message)) return false;
   return (
     wantsConversationAdvance(message) ||
     wantsWorkedSolution(message) ||
@@ -244,6 +251,14 @@ export function classifyTutorChatIntent(
   const recent = ctx.recentTurns ?? [];
 
   if (isPlanChangeTemplate(normalized)) return 'plan_template';
+  // Before the solve/simplify checks: "only a hint: how do I solve…" matches those too.
+  if (
+    wantsHintOnly(message) &&
+    !WHAT_TO_STUDY_RE.test(message) &&
+    (!wantsExamAnxietySupport(message) || EXERCISE_RE.test(message))
+  ) {
+    return 'hint_only';
+  }
   if (wantsConversationAdvance(message)) return 'conversation_advance';
   if (wantsAgentCorrection(message)) return 'agent_correction';
   // Teach / solve intents beat anxiety false positives (ADR-0015).
@@ -465,6 +480,18 @@ export function buildTutorInteractionContract(
           locale === 'he'
             ? '## Interaction mode: PLAN APPLY\nאל תוסיף שאלות. אל תמציא תוכנית. השרת מטפל בעדכון.'
             : '## Interaction mode: PLAN APPLY\nNo questions. Do not invent a plan. Server handles the update.',
+      };
+
+    case 'hint_only':
+      return {
+        ...base,
+        teachingStyle: 'socratic',
+        allowSocraticOpening: true,
+        allowTopicChecklist: false,
+        turnInstruction:
+          '## Interaction mode: HINT ONLY\nOne hint, then let the learner try. Never the solution.',
+        learnerPreferenceOverride:
+          'LEARNER PREFERENCE OVERRIDE: Hint only — they asked not to be given the solution.',
       };
 
     case 'conversation_advance':
