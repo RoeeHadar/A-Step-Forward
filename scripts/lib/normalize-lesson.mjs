@@ -98,6 +98,10 @@ function normalizeQuestion(q, index) {
     }
   }
 
+  // lesson_questions.correct_answer is TEXT, so pages expect a string. Without
+  // this, a lesson served from the generated bundle crashes on 15 or true.
+  if (out.correct_answer != null) out.correct_answer = String(out.correct_answer);
+
   out.stem_en = out.stem_en ?? '';
   out.stem_he = out.stem_he ?? out.stem_en ?? '';
   out.explanation_en = out.explanation_en ?? '';
@@ -134,6 +138,36 @@ export function normalizeLesson(raw, fileBase) {
     skill_atom_bank: raw.skill_atom_bank ?? null,
   };
   return normalizeLessonLatex(lesson);
+}
+
+/** The answer_payload that seed-lessons.mjs stores for a normalized question. */
+export function buildAnswerPayload(q) {
+  // Most lessons hold match and ordering content inside answer_payload.
+  const p = q.answer_payload ?? {};
+  switch (q.kind) {
+    case 'mcq_multi':
+      return { correct_indices: [...q.correct_indices].sort((a, b) => a - b) };
+    case 'true_false':
+      return { correct_bool: q.correct_bool };
+    case 'short_answer':
+      return { acceptable_answers: q.acceptable_answers, case_sensitive: Boolean(q.case_sensitive) };
+    case 'match':
+      return {
+        left_en: q.left_en ?? p.left_en, left_he: q.left_he ?? p.left_he,
+        right_en: q.right_en ?? p.right_en, right_he: q.right_he ?? p.right_he,
+        // Some lessons name the key `pairs`.
+        correct_pairs: q.correct_pairs ?? p.correct_pairs ?? p.pairs,
+      };
+    case 'ordering':
+      return {
+        steps_en: q.steps_en ?? p.steps_en, steps_he: q.steps_he ?? p.steps_he,
+        correct_order: q.correct_order ?? p.correct_order,
+      };
+    case 'derivation':
+      return q.expected_steps ? { expected_steps: q.expected_steps } : null;
+    default:
+      return q.answer_payload ?? null;
+  }
 }
 
 export function validateLesson(file, l) {

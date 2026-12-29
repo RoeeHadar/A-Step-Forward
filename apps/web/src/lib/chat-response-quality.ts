@@ -78,6 +78,14 @@ export function scoreResponseQuality(
   return { ok: failures.length === 0, failures };
 }
 
+/** What the learner ended up seeing, judged on the final text. */
+export type ReplyOutcome = 'passed_first_time' | 'repaired' | 'shown_although_failed';
+
+export function classifyReplyOutcome(firstOk: boolean, shownOk: boolean): ReplyOutcome {
+  if (!shownOk) return 'shown_although_failed';
+  return firstOk ? 'passed_first_time' : 'repaired';
+}
+
 export function qualityRepairInstruction(
   locale: ChatResponseLocale,
   failures: QualityFailure[],

@@ -6,6 +6,7 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { ensureTestAttemptsTable } from '@/lib/test-attempts';
+import { loggableError } from '@/lib/loggable-error';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -42,7 +43,7 @@ export async function listRecentTestSourceQuestionIds(
       }
     }
   } catch (err) {
-    console.warn('[practice-test-overlap] list failed', err);
+    console.warn('[practice-test-overlap] list failed', loggableError(err));
   }
   return out;
 }

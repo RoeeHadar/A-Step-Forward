@@ -5,6 +5,7 @@ import 'server-only';
 import { redirect } from 'next/navigation';
 import { dbConfigured } from '@/lib/neon-db';
 import { getAppUser } from '@/lib/social-db';
+import { loggableError } from '@/lib/loggable-error';
 
 /**
  * Redirect signed-in users without a complete app_users profile to /identity.
@@ -23,7 +24,7 @@ export async function ensureIdentityComplete(
     }
   } catch (err) {
     if (err && typeof err === 'object' && 'digest' in err) throw err;
-    console.warn('[identity-gate] lookup failed', err);
+    console.warn('[identity-gate] lookup failed', loggableError(err));
   }
 }
 

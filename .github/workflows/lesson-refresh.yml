@@ -1,0 +1,93 @@
+name: Lesson refresh
+
+# Runs only when started by hand.
+#   preview  reads the live lesson tables, saves a copy and lists what a refresh would change
+#   refresh  does the same, then writes the lesson files from main to the live database
+#   undo     puts back the copy that an earlier run saved (give that run's id)
+# The saved copy holds lesson content only, never learners' data.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        default: preview
+        type: choice
+        options: [preview, refresh, undo]
+      run_id:
+        description: "undo only: id of the refresh run whose saved copy to put back"
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: lesson-refresh
+  cancel-in-progress: false
+
+jobs:
+  lessons:
+    name: ${{ inputs.action }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the database driver
+        run: npm install --no-save --no-package-lock --ignore-scripts @neondatabase/serverless@1.2.2
+
+      - name: Save a copy and list what would change
+        if: inputs.action != 'undo'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" != 1 ]; then
+            echo "::error::Start a new run instead. A re-run would save a half-refreshed copy over the good one."
+            exit 1
+          fi
+          set -o pipefail
+          node scripts/lesson-refresh.mjs preview --out=lessons-before.json | tee what-would-change.md
+          head -c 900000 what-would-change.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the copy for 90 days
+        if: inputs.action != 'undo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lessons-before
+          path: |
+            lessons-before.json
+            what-would-change.md
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Write the lesson files to the live database
+        if: inputs.action == 'refresh'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/seed-lessons.mjs
+
+      - name: Check that nothing is left to change
+        if: inputs.action == 'refresh'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/lesson-refresh.mjs preview --out=lessons-after.json --expect-no-change
+
+      - name: Get the saved copy
+        if: inputs.action == 'undo'
+        uses: actions/download-artifact@v4
+        with:
+          name: lessons-before
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Put the saved copy back
+        if: inputs.action == 'undo'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/lesson-refresh.mjs undo --in=lessons-before.json

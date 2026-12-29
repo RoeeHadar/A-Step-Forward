@@ -120,6 +120,46 @@ export function resolveCorrectBool(
   return null;
 }
 
+/**
+ * Answer key of a matching question: for each left item, the index of its right
+ * item. Lessons store it as [0, 1] or as [[0, 0], [1, 1]] (left, right), under
+ * `correct_pairs` or `pairs`. Null when there is no complete key.
+ */
+export function resolveMatchKey(payload: unknown): number[] | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const p = payload as Record<string, unknown>;
+  const raw = p.correct_pairs ?? p.pairs;
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const key: number[] = Array(raw.length).fill(-1);
+  raw.forEach((entry: unknown, i) => {
+    const [left, right] = Array.isArray(entry) ? entry : [i, entry];
+    if (Number.isInteger(left) && left in key && Number.isInteger(right) && right >= 0) key[left] = right;
+  });
+  return key.includes(-1) ? null : key;
+}
+
+/** True when `picked` is the right answer for a left item, or has the same text as it. */
+export function isMatchPickCorrect(payload: unknown, left: number, picked: unknown): boolean {
+  const expected = resolveMatchKey(payload)?.[left];
+  if (expected == null || !Number.isInteger(picked)) return false;
+  if (picked === expected) return true;
+  const { right_en, right_he } = payload as { right_en?: unknown[]; right_he?: unknown[] };
+  const texts = right_en?.length ? right_en : right_he;
+  const text = texts?.[picked as number];
+  return text != null && text === texts?.[expected];
+}
+
+/** True when every left item of a matching question has a right answer picked. */
+export function isMatchAnswerCorrect(payload: unknown, picks: unknown): boolean {
+  const key = resolveMatchKey(payload);
+  return (
+    key != null &&
+    Array.isArray(picks) &&
+    picks.length === key.length &&
+    picks.every((pick, i) => isMatchPickCorrect(payload, i, pick))
+  );
+}
+
 export function answersMatch(
   userAnswer: string,
   accepted: string[],

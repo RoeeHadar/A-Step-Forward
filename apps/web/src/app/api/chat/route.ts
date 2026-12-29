@@ -57,6 +57,7 @@ import {
   llmComplete,
   llmConfigured,
   resolveChatModelChain,
+  resolveProviderForModel,
   getLLMConfig,
   classifyFetchError,
   type LLMFailureInfo,
@@ -88,6 +89,7 @@ import {
   type ChatResponseLocale,
 } from '@/lib/chat-response-language';
 import {
+  classifyReplyOutcome,
   qualityRepairInstruction,
   scoreResponseQuality,
 } from '@/lib/chat-response-quality';
@@ -914,7 +916,6 @@ async function finalizeAssistantTurn(
     if (!payload) {
       logger.warn('chat: learner confirmed plan change but no resolvable payload', {
         agent,
-        userMessage: userMessage.slice(0, 80),
       });
       const failureNotice = buildPlanApplyFailureNotice(locale, 'missing_payload');
       await saveAssistantTurn(
@@ -1054,7 +1055,6 @@ async function* streamAgentResponse(
       agent,
       userId,
       kind: failure?.kind ?? 'unknown',
-      preview: message.slice(0, 80),
     });
     yield buildChatFailureMessage({
       agent,
@@ -2352,6 +2352,7 @@ async function* streamFromLLM(
     const { label, context } = attempts[i]!;
     const failureSink = { current: null as LLMFailureInfo | null };
     const finishSink = { current: null as string | null };
+    const modelSink = { current: null as string | null };
     const responseLocale = context.responseLocale ?? 'he';
 
     if (context.statusReply?.trim()) {
@@ -2376,6 +2377,7 @@ async function* streamFromLLM(
         models: resolveChatModelChain(),
         failureSink,
         finishSink,
+        modelSink,
       };
       // Buffer first (ADR-0015 quality gate) — do not stream a bad draft.
       let buffer = '';
@@ -2431,7 +2433,10 @@ async function* streamFromLLM(
     // Guided plan-change turns are short slot questions — a quality "repair"
     // rewrite burns another full LLM pass and can blow the Vercel budget so the
     // stream never closes (UI stuck on "thinking…" after the reply appears).
-    if (!quality.ok && !context.planChangeFlow) {
+    const repairTried = !quality.ok && !context.planChangeFlow;
+    let shownModel = modelSink.current;
+    let shownCutOff = finishSink.current === 'length';
+    if (repairTried) {
       logger.info('chat: quality retry', {
         agent,
         failures: quality.failures,
@@ -2447,6 +2452,8 @@ async function* streamFromLLM(
         });
         if (q2.ok || q2.failures.length <= quality.failures.length) {
           draft = repaired;
+          shownModel = modelSink.current;
+          shownCutOff = finishSink.current === 'length';
         }
       }
     }
@@ -2454,6 +2461,24 @@ async function* streamFromLLM(
     // Solver / stall hygiene BEFORE the learner sees tokens (no append-after-display).
     const hygiened = applyPostStreamSolverHygiene(agent, message, draft, responseLocale);
     draft = hygiened.text;
+
+    // Re-score the final text: the repair can fail, and hygiene edits it after.
+    // Codes and model name only — never message text or the learner's id.
+    const shown = scoreResponseQuality(draft, responseLocale, {
+      statusTurn: context.statusTurn,
+    });
+    logger.info('chat: reply outcome', {
+      agent,
+      outcome: classifyReplyOutcome(quality.ok, shown.ok),
+      firstFailures: quality.failures,
+      shownFailures: shown.failures,
+      repairTried,
+      responseLocale,
+      label,
+      provider: shownModel ? resolveProviderForModel(shownModel).label : cfg.providerLabel,
+      model: shownModel,
+      cutOff: shownCutOff,
+    });
 
     // Emit in small chunks so the existing data-stream client still feels streaming.
     const chunkSize = 48;

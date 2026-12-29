@@ -1,0 +1,73 @@
+name: Evals - Tutor (live model)
+
+# 20 invented questions, 3 times each, through the live prompt and model.
+# Started by hand for now. It shares the provider's free limits with the live site.
+# Red when a question fails, when the key or a setting is missing, and when a
+# free limit stops it part-way ("not finished"). See docs/qa/tutor-live-eval.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-tutor-live
+  cancel-in-progress: false
+
+jobs:
+  tutor-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 9.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # A free tier may not fit a full run in one day; carry on from the last one.
+      - name: Fetch replies from an unfinished run
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/web/test-results/tutor-live.json
+          key: tutor-live-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: tutor-live-
+
+      - name: Ask the live tutor
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          # Set these repository variables to match Vercel, if Vercel sets them.
+          LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+          LLM_PRIMARY_MODEL: ${{ vars.LLM_PRIMARY_MODEL }}
+          LLM_FALLBACK_MODELS: ${{ vars.LLM_FALLBACK_MODELS }}
+          LLM_CHEAP_MODEL: ${{ vars.LLM_CHEAP_MODEL }}
+          CHAT_MODEL_POLICY: ${{ vars.CHAT_MODEL_POLICY }}
+          TUTOR_EVAL_FREE_HOST: ${{ vars.TUTOR_EVAL_FREE_HOST }}
+          TUTOR_EVAL_FREE_MODELS: ${{ vars.TUTOR_EVAL_FREE_MODELS }}
+          TUTOR_EVAL_MAX_REQUESTS: ${{ vars.TUTOR_EVAL_MAX_REQUESTS }}
+        run: pnpm --filter @asf/web eval:tutor
+
+      # A run that hit a limit is red, so save even then.
+      - name: Save replies for the next run
+        if: always() && hashFiles('apps/web/test-results/tutor-live.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: apps/web/test-results/tutor-live.json
+          key: tutor-live-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Keep the replies
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tutor-live-replies
+          path: apps/web/test-results/tutor-live.json
+          if-no-files-found: ignore

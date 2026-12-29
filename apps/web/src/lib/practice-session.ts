@@ -18,6 +18,7 @@ import {
   PRACTICE_DEFAULT_GOAL_MINUTES,
 } from '@/lib/practice-arena';
 import { parsePracticeTopicIds } from '@/lib/practice-topics';
+import { loggableError } from '@/lib/loggable-error';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -215,7 +216,7 @@ export async function createPracticeSession(opts: {
     `) as Array<Record<string, unknown>>;
     return rows[0] ? rowToSession(rows[0]) : null;
   } catch (err) {
-    console.warn('[practice-session] create failed', err);
+    console.warn('[practice-session] create failed', loggableError(err));
     return null;
   }
 }
@@ -234,7 +235,7 @@ export async function getPracticeSessionForLearner(
     `) as Array<Record<string, unknown>>;
     return rows[0] ? rowToSession(rows[0]) : null;
   } catch (err) {
-    console.warn('[practice-session] get failed', err);
+    console.warn('[practice-session] get failed', loggableError(err));
     return null;
   }
 }
@@ -253,7 +254,7 @@ export async function getPracticeSessionById(
     `) as Array<Record<string, unknown>>;
     return rows[0] ? rowToSession(rows[0]) : null;
   } catch (err) {
-    console.warn('[practice-session] getById failed', err);
+    console.warn('[practice-session] getById failed', loggableError(err));
     return null;
   }
 }
@@ -274,7 +275,7 @@ export async function listPracticeSessionsForLearner(
     `) as Array<Record<string, unknown>>;
     return rows.map(rowToSession);
   } catch (err) {
-    console.warn('[practice-session] list failed', err);
+    console.warn('[practice-session] list failed', loggableError(err));
     return [];
   }
 }
@@ -331,7 +332,7 @@ export async function markPracticeFingerprintSeen(opts: {
       ON CONFLICT (learner_id, fingerprint) DO NOTHING
     `;
   } catch (err) {
-    console.warn('[practice-session] mark seen failed', err);
+    console.warn('[practice-session] mark seen failed', loggableError(err));
   }
 }
 
@@ -435,7 +436,7 @@ export async function updatePracticeSession(
     `) as Array<Record<string, unknown>>;
     return rows[0] ? rowToSession(rows[0]) : null;
   } catch (err) {
-    console.warn('[practice-session] update failed', err);
+    console.warn('[practice-session] update failed', loggableError(err));
     return null;
   }
 }

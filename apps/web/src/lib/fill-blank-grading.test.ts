@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import bundle from './lessons-bundle.generated.json';
+import { gradeLessonAnswer } from './neon-db';
+import type { LessonWithQuestions } from './neon-db';
+
+const lessons = bundle as unknown as Record<string, LessonWithQuestions>;
+const fillBlanks = Object.entries(lessons).flatMap(([id, { questions }]) =>
+  questions.filter((q) => q.kind === 'fill_blank').map((q) => ({ name: `${id} #${q.ord}`, q })),
+);
+const grade = (q: (typeof fillBlanks)[number]['q'], answer: string) => gradeLessonAnswer(q, answer, undefined).correct;
+
+describe('grading fill-in questions', () => {
+  it('accepts every answer that the lesson lists, in every lesson', () => {
+    expect(fillBlanks.length).toBe(404);
+    const rejected = fillBlanks.flatMap(({ name, q }) =>
+      [q.correct_answer!, ...(q.answer_payload?.acceptable_answers ?? [])]
+        .filter((a) => !grade(q, a))
+        .map((a) => `${name}: ${a}`),
+    );
+    expect(rejected).toEqual([]);
+  });
+
+  it('rejects an empty and an unrelated answer in every lesson', () => {
+    expect(fillBlanks.filter(({ q }) => grade(q, '') || grade(q, 'zzz')).map((s) => s.name)).toEqual([]);
+  });
+
+  it('accepts the Hebrew wording that geometry_basics teaches for a sum of 180°, not the one for 90°', () => {
+    const { q } = fillBlanks.find((s) => s.name === 'geometry_basics #14')!;
+    for (const a of ['משלימות ל-180°', 'משלימות ל־180°', 'משלימות ל-$180°$', 'משלימות', 'supplementary']) expect(grade(q, a)).toBe(true);
+    for (const a of ['משלימות ל-90°', '180°', 'שוות']) expect(grade(q, a)).toBe(false);
+  });
+});

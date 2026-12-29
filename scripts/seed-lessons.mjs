@@ -11,16 +11,20 @@
  *
  * Strategy: per-lesson idempotent. For each input file we DELETE the existing
  * row in `lessons` (cascade drops questions), then INSERT the new lesson and
- * its questions in a single transaction.
+ * its questions in a single transaction. Question ids change each time.
+ * On the live database use the "Lesson refresh" workflow, which keeps a copy
+ * first and can put it back (scripts/lesson-refresh.mjs).
  *
  * Usage:
  *   DATABASE_URL=... node scripts/seed-lessons.mjs
  *   add --dir <path> to seed from a custom directory
  *   add --dry-run to skip writes (validation only)
  */
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { neon } from '@neondatabase/serverless';
+import { LESSON_COLUMNS, QUESTION_COLUMNS, atomLinks, lessonRow, query, questionRow } from './lib/lesson-rows.mjs';
 import { normalizeLesson, validateLesson } from './lib/normalize-lesson.mjs';
 
 const args = new Map();
@@ -44,32 +48,6 @@ const Q_KINDS = new Set([
   'mcq', 'mcq_multi', 'true_false', 'open', 'short_answer',
   'fill_blank', 'numeric', 'match', 'ordering', 'derivation',
 ]);
-
-function buildAnswerPayload(q) {
-  switch (q.kind) {
-    case 'mcq_multi':
-      return { correct_indices: [...q.correct_indices].sort((a, b) => a - b) };
-    case 'true_false':
-      return { correct_bool: q.correct_bool };
-    case 'short_answer':
-      return { acceptable_answers: q.acceptable_answers, case_sensitive: Boolean(q.case_sensitive) };
-    case 'match':
-      return {
-        left_en: q.left_en, left_he: q.left_he,
-        right_en: q.right_en, right_he: q.right_he,
-        correct_pairs: q.correct_pairs,
-      };
-    case 'ordering':
-      return {
-        steps_en: q.steps_en, steps_he: q.steps_he,
-        correct_order: q.correct_order,
-      };
-    case 'derivation':
-      return q.expected_steps ? { expected_steps: q.expected_steps } : null;
-    default:
-      return q.answer_payload ?? null;
-  }
-}
 
 const lessons = [];
 const validationErrors = [];
@@ -121,97 +99,39 @@ const errors = [];
 
 for (const { file, data } of lessons) {
   try {
-    await sql`DELETE FROM lessons WHERE concept_id = ${data.concept_id}`;
-    const rows = await sql`
-      INSERT INTO lessons (
-        concept_id, subject, level, math_track,
-        title_en, title_he, summary_en, summary_he,
-        sections, agent_hints, est_minutes, author, version,
-        level_focus, skill_atom_bank
-      ) VALUES (
-        ${data.concept_id},
-        ${data.subject},
-        ${data.level},
-        ${data.math_track ?? []},
-        ${data.title_en},
-        ${data.title_he},
-        ${data.summary_en},
-        ${data.summary_he},
-        ${JSON.stringify(data.sections)},
-        ${JSON.stringify(data.agent_hints ?? {})},
-        ${data.est_minutes ?? 15},
-        ${data.author ?? 'cursor-claude-2026'},
-        ${data.version ?? 1},
-        ${data.level_focus ? JSON.stringify(data.level_focus) : null},
-        ${data.skill_atom_bank ? JSON.stringify(data.skill_atom_bank) : null}
-      )
-      RETURNING id::text
-    `;
-    const lessonId = rows[0].id;
-    for (const q of data.questions) {
-      const payload = buildAnswerPayload(q);
-      await sql`
-        INSERT INTO lesson_questions (
-          lesson_id, ord, kind, difficulty,
-          stem_en, stem_he, options_en, options_he,
-          correct_index, correct_answer, answer_payload,
-          rubric_en, rubric_he,
-          explanation_en, explanation_he, skill_atoms,
-          points_level_min
-        ) VALUES (
-          ${lessonId}::uuid,
-          ${q.ord},
-          ${q.kind},
-          ${q.difficulty},
-          ${q.stem_en},
-          ${q.stem_he},
-          ${q.options_en ? JSON.stringify(q.options_en) : null}::jsonb,
-          ${q.options_he ? JSON.stringify(q.options_he) : null}::jsonb,
-          ${q.correct_index ?? null},
-          ${q.correct_answer ?? null},
-          ${payload ? JSON.stringify(payload) : null}::jsonb,
-          ${q.rubric_en ?? null},
-          ${q.rubric_he ?? null},
-          ${q.explanation_en},
-          ${q.explanation_he},
-          ${JSON.stringify(q.skill_atoms ?? [])}::jsonb,
-          ${q.points_level_min ?? null}
-        )
-      `;
-      questionsInserted += 1;
-    }
-
-    const taughtAtoms = new Set(data.agent_hints?.skill_atoms_unlocked ?? []);
-    const exercisedAtoms = new Set();
-    for (const q of data.questions) for (const a of q.skill_atoms ?? []) exercisedAtoms.add(a);
-    const allAtoms = new Set([...taughtAtoms, ...exercisedAtoms]);
-
-    for (const atom of allAtoms) {
-      await sql`
+    // One transaction per lesson: a reader sees the old lesson or the new one,
+    // and the whole refresh takes one round trip per lesson.
+    const lessonId = randomUUID();
+    const links = atomLinks(data);
+    const questions = data.questions.map((q) => ({ lesson_id: lessonId, ...questionRow(q) }));
+    await sql.transaction([
+      sql`DELETE FROM lessons WHERE concept_id = ${data.concept_id}`,
+      query(
+        sql,
+        `INSERT INTO lessons (id, ${LESSON_COLUMNS}) SELECT id, ${LESSON_COLUMNS} FROM jsonb_populate_record(NULL::lessons, $1::jsonb)`,
+        [JSON.stringify({ id: lessonId, ...lessonRow(data) })],
+      ),
+      query(
+        sql,
+        `INSERT INTO lesson_questions (lesson_id, ${QUESTION_COLUMNS}) SELECT lesson_id, ${QUESTION_COLUMNS} FROM jsonb_populate_recordset(NULL::lesson_questions, $1::jsonb)`,
+        [JSON.stringify(questions)],
+      ),
+      sql`
         INSERT INTO skill_atoms (id, subject, difficulty)
-        VALUES (${atom}, ${data.subject}, 'medium')
+        SELECT skill_atom, ${data.subject}, 'medium'
+        FROM jsonb_to_recordset(${JSON.stringify(links)}::jsonb) AS x(skill_atom text)
         ON CONFLICT (id) DO NOTHING
-      `;
-    }
-    await sql`DELETE FROM lesson_skill_atoms WHERE lesson_id = ${lessonId}::uuid`;
-    for (const atom of taughtAtoms) {
-      await sql`
+      `,
+      sql`
         INSERT INTO lesson_skill_atoms (lesson_id, skill_atom, role)
-        VALUES (${lessonId}::uuid, ${atom}, 'teaches')
-        ON CONFLICT DO NOTHING
-      `;
-    }
-    for (const atom of exercisedAtoms) {
-      if (taughtAtoms.has(atom)) continue;
-      await sql`
-        INSERT INTO lesson_skill_atoms (lesson_id, skill_atom, role)
-        VALUES (${lessonId}::uuid, ${atom}, 'exercises')
-        ON CONFLICT DO NOTHING
-      `;
-    }
+        SELECT ${lessonId}::uuid, skill_atom, role
+        FROM jsonb_to_recordset(${JSON.stringify(links)}::jsonb) AS x(skill_atom text, role text)
+      `,
+    ]);
+    questionsInserted += questions.length;
 
     inserted += 1;
-    console.log(`  [ok] ${data.concept_id} (${data.questions.length} q, ${allAtoms.size} atoms)`);
+    console.log(`  [ok] ${data.concept_id} (${data.questions.length} q, ${links.length} atoms)`);
   } catch (err) {
     console.error(`  [fail] ${file}: ${err.message}`);
     errors.push({ file, error: err.message });
