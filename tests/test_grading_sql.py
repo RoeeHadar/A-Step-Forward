@@ -23,7 +23,9 @@ CAP = 3
 def statement(start: str, file: str = "assessment-grading.ts") -> str:
     """The one SQL template in the file that begins with `start`, with $1, $2, ... parameters."""
     text = (LIB / file).read_text(encoding="utf-8")
-    found = [t for t in re.findall(r"sql`([^`]*)`", text) if " ".join(t.split()).startswith(start)]
+    found: list[str] = [
+        t for t in re.findall(r"sql`([^`]*)`", text) if " ".join(t.split()).startswith(start)
+    ]
     assert len(found) == 1, f"expected one statement starting {start!r}, found {len(found)}"
     sql = found[0].replace("${MAX_CONCURRENT_GRADES}", str(CAP))
     for n in range(1, sql.count("${") + 1):
@@ -60,7 +62,7 @@ async def idle_for(db: asyncpg.Connection, seconds: int) -> None:
 
 
 async def active(db: asyncpg.Connection) -> int:
-    return await db.fetchval("SELECT active FROM grading_slots WHERE id = 'global'")
+    return int(await db.fetchval("SELECT active FROM grading_slots WHERE id = 'global'"))
 
 
 async def test_cap_holds_while_calls_may_still_be_running(db: asyncpg.Connection) -> None:
