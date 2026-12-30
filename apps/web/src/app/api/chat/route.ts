@@ -2398,8 +2398,6 @@ async function* streamFromLLM(
         i === 0 &&
         attempts.length === 1 &&
         (failure?.kind === 'context_too_large' ||
-          (failure?.kind === 'provider_error' &&
-            context.system.length > CHAT_CONTEXT.maxSystemChars * 0.85) ||
           (failure?.kind === 'unknown' &&
             context.system.length > CHAT_CONTEXT.maxSystemChars * 0.9));
       if (shouldRetryMinimal) {
