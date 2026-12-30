@@ -1,6 +1,6 @@
 /**
  * Live eval of the written-answer grader and of the check on AI-written
- * solutions. About 22 requests, or 8 with GRADING_EVAL_ONLY=solutions. Not part of `pnpm test`; run `pnpm eval:grading`.
+ * solutions. About 24 requests, or 10 with GRADING_EVAL_ONLY=solutions. Not part of `pnpm test`; run `pnpm eval:grading`.
  */
 import fs from 'node:fs';
 import { expect, it } from 'vitest';

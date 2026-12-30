@@ -47,6 +47,20 @@ const CINEMA = corpus('exam_3pt_linear_01');
 const REVENUE = corpus('exam_3pt_fquad_01');
 const TANGENT = corpus('exam_4pt_deriv_rules_01');
 
+const HYPERBOLA: Item = {
+  stem_he: 'נתונה הפונקציה $f(x)=\\frac{1}{x}+2$.',
+  stem_en: 'The function $f(x)=\\frac{1}{x}+2$ is given.',
+  parts: [
+    { label: 'א', body_he: 'מצאו את תחום ההגדרה.', body_en: 'Find the domain.', points: 8 },
+    { label: 'ב', body_he: 'מצאו את נקודת החיתוך עם ציר $x$.', body_en: 'Find the intersection with the $x$-axis.', points: 8 },
+    { label: 'ג', body_he: 'מצאו את תחומי הירידה.', body_en: 'Find the intervals on which $f$ is decreasing.', points: 8 },
+  ],
+  total_points: 24,
+  sample_solution_he:
+    'חלק א: $x\\ne0$.\n\nחלק ב: $\\frac{1}{x}=-2$, לכן $(-\\frac{1}{2},0)$.\n\nחלק ג: $f\'(x)=-\\frac{1}{x^2}<0$, לכן יורדת ב-$(-\\infty,0)$ וב-$(0,\\infty)$.',
+  rubric_he: '8 נקודות לכל חלק.',
+};
+
 function asQuiz(item: Item): CustomQuizQuestion {
   return {
     ord: 1, kind: 'open', difficulty: 'hard', concept_id: 'eval', skill_atoms: [],
@@ -74,6 +88,14 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
   [
     { id: 'cinema, right', right: true, question: asQuiz(CINEMA) },
     { id: 'tangent, right', right: true, question: asQuiz(TANGENT) },
+  ],
+  [
+    {
+      id: 'hyperbola, interval includes a point outside the domain',
+      right: false,
+      question: asQuiz(planted(HYPERBOLA, '$(-\\infty,0)$', '$(-\\infty,0]$')),
+    },
+    { id: 'hyperbola, right', right: true, question: asQuiz(HYPERBOLA) },
   ],
 ];
 
