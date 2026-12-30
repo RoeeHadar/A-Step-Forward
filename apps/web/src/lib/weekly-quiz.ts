@@ -49,6 +49,7 @@ import type {
 } from '@asf/schemas/learning_path';
 import { canonicalConceptId, sanitizeConceptIds } from '@/lib/plan-catalog';
 import { getFrontier } from '@/lib/plan-pacing';
+import { conceptIdsFromWorkItems, parseWorkItemToken } from '@/lib/plan-work-items';
 import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
@@ -317,9 +318,14 @@ async function fetchPlanWeekTopics(
         AND pw.week_number <= ${weekNum}
       ORDER BY pw.week_number DESC
     `) as Array<{ concepts: unknown; week_number: number }>;
+    // Near the exam most of a week is practice entries, like `train:logarithms:12`.
     const topicsOf = (row: { concepts: unknown }) =>
       Array.isArray(row.concepts)
-        ? sanitizeConceptIds(row.concepts.filter((c): c is string => typeof c === 'string'))
+        ? sanitizeConceptIds(
+            conceptIdsFromWorkItems(
+              row.concepts.filter((c): c is string => typeof c === 'string').map(parseWorkItemToken),
+            ),
+          )
         : [];
     return {
       week: rows.filter((r) => r.week_number === weekNum).flatMap(topicsOf),
@@ -330,22 +336,26 @@ async function fetchPlanWeekTopics(
   }
 }
 
-/** Bank questions in this week's earlier tests, in either language, and when last asked. */
+/**
+ * Bank questions in this week's earlier tests, in either language, and when last
+ * asked. `earlierWeeks` adds the tests of the weeks before it.
+ */
 async function fetchAskedQuestionIds(
   userId: string,
   planId: string,
   weekNum: number,
   rotation: number,
+  earlierWeeks: boolean,
 ): Promise<Map<string, number>> {
   if (!sql) return new Map();
   try {
     const rows = (await sql`
-      SELECT q->>'source_question_id' AS id, MAX(rotation)::int AS last
+      SELECT q->>'source_question_id' AS id, MAX(week_num * 1000 + rotation)::int AS last
       FROM weekly_quizzes_ai, jsonb_array_elements(questions) AS q
       WHERE user_id = ${userId}
         AND plan_id = ${planId}
-        AND week_num = ${weekNum}
-        AND rotation < ${rotation}
+        AND ((week_num = ${weekNum} AND rotation < ${rotation})
+          OR (${earlierWeeks}::boolean AND week_num < ${weekNum}))
         AND q->>'source_question_id' IS NOT NULL
       GROUP BY 1
     `) as Array<{ id: string; last: number }>;
@@ -656,18 +666,7 @@ export async function generateWeeklyQuizForUser(
     schoolTopics(early ? ids.filter((id) => id !== 'integrals_applications') : ids);
   const fourUnits = track.pointsGroup === '4pt';
   const weekValid = without(weekConceptIds, fourUnits && weekNum <= 2 && weekConceptIds.length > 1);
-  // Plans store some topics under another name than the goal's list and the level's
-  // page do, such as optimization_problems at 4 units.
-  const goalTopics = new Set(
-    track.goalKeys.flatMap((key) =>
-      (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
-    ),
-  );
-  const fitting = (ids: string[]) => {
-    const forTest = new Set(topicsForTest(ids, profile));
-    return ids.filter((id) => forTest.has(id) || goalTopics.has(id));
-  };
-  const byProfile = fitting(weekValid);
+  const byProfile = topicsForTest(weekValid, profile);
   const profileSubjects = new Set(profile?.subjects ?? []);
   const bySubject = weekValid.filter((id) => {
     if (heldOutForLearner(id, profile)) return false;
@@ -675,11 +674,15 @@ export async function generateWeeklyQuizForUser(
     return profileSubjects.has(kgById[id]!.subject);
   });
   let selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
-  if (selectedConcepts.length === 0 && weekConceptIds.length > 0) {
+  const goBack = selectedConcepts.length === 0 && weekConceptIds.length > 0;
+  if (goBack) {
     // An older plan can have a week with nothing from the learner's exams. Ask about
     // the weeks before it, or, if there is nothing there, where their course begins.
-    const before = fitting(without(earlier, fourUnits && weekNum <= 3));
-    selectedConcepts = (before.length > 0 ? before : [...goalTopics]).slice(0, 3);
+    const before = topicsForTest(without(earlier, fourUnits && weekNum <= 3), profile);
+    const courseStart = track.goalKeys.flatMap((key) =>
+      (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
+    );
+    selectedConcepts = [...new Set(before.length > 0 ? before : courseStart)].slice(0, 3);
   }
   if (selectedConcepts.length === 0) return openSaved();
 
@@ -693,7 +696,9 @@ export async function generateWeeklyQuizForUser(
       logger.warn('weekly test: student picture could not be read', { err: loggableError(err) });
       return null;
     }),
-    rotation > 0 ? fetchAskedQuestionIds(userId, planId, weekNum, rotation) : new Map<string, number>(),
+    rotation > 0 || goBack
+      ? fetchAskedQuestionIds(userId, planId, weekNum, rotation, goBack)
+      : new Map<string, number>(),
   ]);
   const standings = new Map(
     (picture?.concepts ?? []).map((c) => [

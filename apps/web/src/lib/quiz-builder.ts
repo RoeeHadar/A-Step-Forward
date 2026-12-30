@@ -38,6 +38,7 @@ import { checkQuizAnswers } from '@/lib/quiz-answer-check';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { loggableError } from '@/lib/loggable-error';
 import { logger } from '@/lib/logger';
+import { canonicalConceptId } from '@/lib/plan-catalog';
 import { getFrontier } from '@/lib/plan-pacing';
 import type { ConceptPicture } from '@/lib/student-picture';
 import { loadStudentPicture } from '@/lib/student-picture-load';
@@ -162,7 +163,10 @@ function questionCountFromBudget(
  */
 export function topicsForTest(topics: string[], profile: LearnerProfileRow | null): string[] {
   const goal = new Set(
-    learnerTrack(profile).goalKeys.flatMap((k) => getFrontier(k)?.core.map((c) => c.id) ?? []),
+    learnerTrack(profile).goalKeys.flatMap((k) =>
+      // A plan holds the canonical id, the goal's list may hold another one.
+      (getFrontier(k)?.core ?? []).flatMap((c) => [c.id, canonicalConceptId(c.id) ?? c.id]),
+    ),
   );
   return topics.filter(
     (id) =>
