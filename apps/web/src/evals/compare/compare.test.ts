@@ -186,6 +186,8 @@ describe('runComparison', () => {
     });
     const { reply, fixedText } = report.runs[0]!.ours;
     expect(fixedText).toBe(true);
+    // Learners see a fixed text too, so people still judge it.
+    expect(blindSheet([mentor], report.runs, 'a').leftOut).toEqual([]);
     expect(reply).toContain('משוואות טריגונומטריות');
     expect(reply).not.toContain('trigonometry_equations');
   }, 60_000);

@@ -236,6 +236,7 @@ describe('the student in the chat prompt', () => {
     const { prompts } = await ask('tutor', { message: 'תזכור שאני מעדיף להתחיל מדוגמה' });
     expect(student.saved).toEqual(['להתחיל מדוגמה']);
     expect(prompts[0]).toMatch(/shared persona\)\n+### מה ביקשתי לזכור\n- להתחיל מדוגמה/);
+    expect(prompts[0]).toMatch(/`### מה ביקשתי לזכור`[^\n]*comes before what they chose at sign-up/);
   }, 60_000);
 
   it.each(['tutor', 'coach'])('%s keeps the request when the prompt is long', async (agent) => {
