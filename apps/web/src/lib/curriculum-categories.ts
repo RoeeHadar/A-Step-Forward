@@ -839,7 +839,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         exam_paper: 'paper_1',
         concept_ids: [
           'limits_5pt',
-          'limits_at_infinity',
           'limits_trigonometric_5pt',
           'continuity',
           'derivatives_intro',
@@ -855,7 +854,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'integrals_substitution_basic',
           'integration_substitution',
           'volumes_of_revolution',
-          'derivatives_exponential_logarithm',
           'derivatives_rules',
           'derivatives_applications',
           'integrals_intro',
@@ -877,9 +875,7 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'combinatorics_5pt',
           'combinatorics',
           'function_transformations',
-          'logarithms',
           'sequences_5pt',
-          'exponential_growth_decay_models',
         ],
       },
       {
@@ -931,6 +927,18 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'analytic_geometry_parabola',
           'analytic_geometry_ellipse',
           'circles',
+        ],
+      },
+      {
+        id: 'paper2_exp_log_5pt',
+        heLabel: 'שאלון 2 — גדילה ודעיכה, פונקציות מעריכיות ולוגריתמיות',
+        enLabel: 'Paper 2 — Growth & Decay, Exponential & Logarithmic Functions',
+        exam_paper: 'paper_2',
+        concept_ids: [
+          'logarithms',
+          'exponential_growth_decay_models',
+          'limits_at_infinity',
+          'derivatives_exponential_logarithm',
         ],
       },
       {

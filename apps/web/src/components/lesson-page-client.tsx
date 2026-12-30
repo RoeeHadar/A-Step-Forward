@@ -112,7 +112,7 @@ export function LessonPageClient({
   const tutorHref = `/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`;
 
   return (
-    <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,42.5rem)] xl:gap-x-24">
+    <div className="grid grid-cols-1 gap-x-16 lg:grid-cols-[15rem_minmax(0,42.5rem)] xl:gap-x-24">
       <div className="lg:col-start-2" dir={lessonTextDir(lang)}>
         {header}
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-muted-foreground">

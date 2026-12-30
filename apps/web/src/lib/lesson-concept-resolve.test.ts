@@ -56,6 +56,9 @@ describe('resolveVariantLessonId', () => {
     expect(resolveVariantLessonId('limits', '4pt')).toBe('limits_4pt');
     expect(resolveVariantLessonId('limits', '5pt')).toBe('limits_5pt');
     expect(resolveVariantLessonId('limits', 'uni')).toBe('limits_epsilon_delta');
+    // Paper 572 has its own lesson; Calculus 1 keeps the general one.
+    expect(resolveVariantLessonId('limits_at_infinity', '5pt')).toBe('limits_at_infinity__5pt');
+    expect(resolveVariantLessonId('limits_at_infinity', 'calc1')).toBe('limits_at_infinity');
     expect(resolveVariantLessonId('analytic_geometry', '4pt')).toBe('analytic_geometry_4pt');
     // Prefer __5pt when both analytic_geometry__5pt and analytic_geometry_5pt exist
     expect(resolveVariantLessonId('analytic_geometry', '5pt')).toBe('analytic_geometry__5pt');

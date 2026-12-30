@@ -1,0 +1,1290 @@
+{
+  "concept_id": "limits_at_infinity__5pt",
+  "subject": "math",
+  "level": "high_school",
+  "math_track": [
+    "5pt"
+  ],
+  "title_en": "Limits for paper 572: exponential and logarithmic functions",
+  "title_he": "גבולות לשאלון 572: פונקציות מעריכיות ולוגריתמיות",
+  "summary_en": "Two graphs, one strength ladder, and one question: where does the power, or the inside of the ln, go? Everything about limits that you need for asymptotes in paper 572.",
+  "summary_he": "שני גרפים, סולם חוזק אחד, ושאלה אחת: לאן הולכת החזקה, או לאן הולך מה שבתוך ה-ln? כל מה שצריך לדעת על גבולות כדי למצוא אסימפטוטות בשאלון 572.",
+  "est_minutes": 40,
+  "author": "claude-2026",
+  "version": 1,
+  "level_focus": null,
+  "skill_atom_bank": [
+    "exp_power_direction",
+    "exp_fraction_two_ends",
+    "growth_strength_order",
+    "ln_inside_direction",
+    "domain_ends_exp_ln"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "title_en": "Two graphs that tell you everything",
+      "title_he": "שני גרפים שמספרים הכול",
+      "body_en_md": "In paper 571 you asked \"who is stronger?\" about powers of $x$. In paper 572 two new players join: $e^x$ and $\\ln x$. You do not need a list of rules for them. You need to **see their graphs in your head**.\n\n![The graphs of e to the x and ln x with their asymptotes](/content/graphs/limits/exp-and-ln.svg)\n\n| | Left end | Right end |\n|---|---|---|\n| $e^x$ | $x\\to-\\infty$: goes to $0$ from above | $x\\to\\infty$: goes to $\\infty$, very fast |\n| $\\ln x$ | $x\\to 0^+$: goes to $-\\infty$ | $x\\to\\infty$: goes to $\\infty$, very slowly |\n\nNotice how different they are. $e^x$ exists for every $x$ and is always positive. $\\ln x$ exists **only for** $x>0$, so its \"left end\" is not $-\\infty$ but $0$.\n\nEverything in this lesson is built from these four facts.",
+      "body_he_md": "בשאלון 571 שאלתם \"מי חזק יותר?\" על חזקות של $x$. בשאלון 572 מצטרפים שני שחקנים חדשים: $e^x$ ו-$\\ln x$. לא צריך בשבילם רשימת כללים. צריך **לראות את הגרפים שלהם בראש**.\n\n![הגרפים של e בחזקת x ושל ln x עם האסימפטוטות שלהם](/content/graphs/limits/exp-and-ln.svg)\n\n| | קצה שמאלי | קצה ימני |\n|---|---|---|\n| $e^x$ | $x\\to-\\infty$: הולכת ל-$0$ מלמעלה | $x\\to\\infty$: הולכת ל-$\\infty$, מהר מאוד |\n| $\\ln x$ | $x\\to 0^+$: הולכת ל-$-\\infty$ | $x\\to\\infty$: הולכת ל-$\\infty$, לאט מאוד |\n\nשימו לב כמה הן שונות. $e^x$ קיימת לכל $x$ ותמיד חיובית. $\\ln x$ קיימת **רק עבור** $x>0$, ולכן \"הקצה השמאלי\" שלה הוא לא $-\\infty$ אלא $0$.\n\nכל מה שיש בשיעור הזה בנוי מארבע העובדות האלה."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Why does e to the x vanish on the left?",
+      "title_he": "למה e בחזקת x נעלמת משמאל?",
+      "body_en_md": "A negative power means \"one divided by\":\n\n$$\ne^{-10}=\\frac{1}{e^{10}}\\approx\\frac{1}{22026}\\approx 0.000045\n$$\n\nThe more negative the power, the larger the denominator, and the closer the result is to $0$. **It never reaches $0$ and is never negative**, because one divided by a positive number is always positive. So $y=0$ is a horizontal asymptote of $e^x$, but only on the left.\n\nAnd $e^{-x}$? It is the mirror image: it vanishes on the **right** and explodes on the left. This is why you should not memorise \"$e$ to some power goes to $0$\". Instead, always ask:\n\n> **Where does the power go?**\n>\n> - The power goes to $\\infty$: the expression explodes to $\\infty$.\n> - The power goes to $-\\infty$: the expression vanishes to $0$.\n> - The power goes to a number $k$: the expression goes to $e^k$.\n\nFor example, in $e^{1/x}$ as $x\\to\\infty$ the power goes to $0$, so the expression goes to $e^0=1$. In $e^{-x^2}$ the power goes to $-\\infty$ at both ends, so the graph goes down to $0$ on both sides.",
+      "body_he_md": "חזקה שלילית פירושה \"אחד חלקי\":\n\n$$\ne^{-10}=\\frac{1}{e^{10}}\\approx\\frac{1}{22026}\\approx 0.000045\n$$\n\nככל שהחזקה שלילית יותר, המכנה גדול יותר, והתוצאה קרובה יותר ל-$0$. **היא אף פעם לא מגיעה ל-$0$ ואף פעם לא שלילית**, כי אחד חלקי מספר חיובי הוא תמיד חיובי. לכן $y=0$ היא אסימפטוטה אופקית של $e^x$, אבל רק משמאל.\n\nומה עם $e^{-x}$? זו תמונת הראי: היא נעלמת **מימין** ומתפוצצת משמאל. לכן לא כדאי לשנן \"$e$ בחזקת משהו הולך ל-$0$\". במקום זה שואלים תמיד:\n\n> **לאן הולכת החזקה?**\n>\n> - החזקה הולכת ל-$\\infty$: הביטוי מתפוצץ ל-$\\infty$.\n> - החזקה הולכת ל-$-\\infty$: הביטוי נעלם ל-$0$.\n> - החזקה הולכת למספר $k$: הביטוי הולך ל-$e^k$.\n\nלמשל, ב-$e^{1/x}$ כש-$x\\to\\infty$ החזקה הולכת ל-$0$, ולכן הביטוי הולך ל-$e^0=1$. ב-$e^{-x^2}$ החזקה הולכת ל-$-\\infty$ בשני הקצוות, ולכן הגרף יורד ל-$0$ משני הצדדים."
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Worked example 1: one asymptote, on one side",
+      "title_he": "דוגמה פתורה 1: אסימפטוטה אחת, בצד אחד",
+      "body_en_md": "**Find the horizontal asymptotes of $f(x)=5-2e^{-x}$.**\n\nThere is an exponent, so check **both ends** and ask each time where the power goes.\n\n**Right, $x\\to\\infty$:** the power $-x$ goes to $-\\infty$, so $e^{-x}\\to 0$. What remains is:\n$$\nf(x)\\to 5-2\\cdot 0=5\n$$\nThere is an asymptote $y=5$ on the right. Because we subtract a small positive number from $5$, the graph approaches it **from below**.\n\n**Left, $x\\to-\\infty$:** the power $-x$ goes to $+\\infty$, so $e^{-x}$ explodes. We subtract something enormous from $5$, so $f(x)\\to-\\infty$. There is no asymptote on the left.\n\n**Check:** $f(10)=5-2e^{-10}\\approx 4.9999$ and $f(-10)=5-2e^{10}\\approx -44{,}048$. This fits.\n\n**Answer:** one horizontal asymptote, $y=5$, on the right only.",
+      "body_he_md": "**מצאו את האסימפטוטות האופקיות של $f(x)=5-2e^{-x}$.**\n\nיש כאן חזקה של $e$, לכן בודקים את **שני הקצוות** ושואלים בכל פעם לאן הולכת החזקה.\n\n**מימין, $x\\to\\infty$:** החזקה $-x$ הולכת ל-$-\\infty$, לכן $e^{-x}\\to 0$. נשאר:\n$$\nf(x)\\to 5-2\\cdot 0=5\n$$\nיש אסימפטוטה $y=5$ מימין. מכיוון שמחסרים מ-$5$ מספר חיובי קטן, הגרף מתקרב אליה **מלמטה**.\n\n**משמאל, $x\\to-\\infty$:** החזקה $-x$ הולכת ל-$+\\infty$, לכן $e^{-x}$ מתפוצצת. מחסרים מ-$5$ משהו עצום, ולכן $f(x)\\to-\\infty$. אין אסימפטוטה משמאל.\n\n**בדיקה:** $f(10)=5-2e^{-10}\\approx 4.9999$ וגם $f(-10)=5-2e^{10}\\approx -44{,}048$. זה מתאים.\n\n**תשובה:** אסימפטוטה אופקית אחת, $y=5$, רק מימין.",
+      "difficulty": "easy",
+      "example_number": 1
+    },
+    {
+      "kind": "checkpoint",
+      "title_en": "Stop and practise",
+      "title_he": "עצרו ותרגלו",
+      "body_en_md": "Find the horizontal asymptotes of $f(x)=3+4e^{x}$. Check each end separately.",
+      "body_he_md": "מצאו את האסימפטוטות האופקיות של $f(x)=3+4e^{x}$. בדקו כל קצה בנפרד.",
+      "checkpoint_solution_en": "**Left:** the power $x$ goes to $-\\infty$, so $e^x\\to 0$ and $f(x)\\to 3$. The asymptote is $y=3$, approached from above because we add a positive number.\n\n**Right:** the power goes to $\\infty$, so $f(x)\\to\\infty$. There is no asymptote on this side.",
+      "checkpoint_solution_he": "**משמאל:** החזקה $x$ הולכת ל-$-\\infty$, לכן $e^x\\to 0$ ו-$f(x)\\to 3$. האסימפטוטה היא $y=3$, והגרף מתקרב אליה מלמעלה כי מוסיפים מספר חיובי.\n\n**מימין:** החזקה הולכת ל-$\\infty$, לכן $f(x)\\to\\infty$. אין אסימפטוטה בצד הזה."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Fractions with e to the x: a different story at each end",
+      "title_he": "שברים עם e בחזקת x: סיפור אחר בכל קצה",
+      "body_en_md": "In a fraction such as $\\dfrac{4e^x-3}{e^x+1}$, the role of $e^x$ **changes from end to end**:\n\n- **On the right**, $e^x$ is the strongest thing there is. The plain numbers next to it are negligible, just like the $100$ next to $x$ in paper 571. The coefficients of $e^x$ decide.\n- **On the left**, $e^x$ is almost $0$. Now **it** is negligible, and only the plain numbers are left.\n\nSo at one end you look at the coefficients of $e^x$, and at the other end at the plain numbers. That is why such a function usually has **two different horizontal asymptotes**. You saw the same thing with square roots in 571, but for a different reason: there a sign changed, and here the strong one became the weak one.\n\nAnd if the powers are different, such as $e^{2x}$ and $e^x$? On the right the larger power is stronger, because $e^{2x}=e^x\\cdot e^x$. On the left both vanish.",
+      "body_he_md": "בשבר כמו $\\dfrac{4e^x-3}{e^x+1}$, התפקיד של $e^x$ **משתנה מקצה לקצה**:\n\n- **מימין** $e^x$ הוא הדבר החזק ביותר. המספרים הרגילים שלידו זניחים, בדיוק כמו ה-$100$ שליד $x$ בשאלון 571. המקדמים של $e^x$ קובעים.\n- **משמאל** $e^x$ הוא כמעט $0$. עכשיו **הוא** זניח, ונשארים רק המספרים הרגילים.\n\nכלומר בקצה אחד מסתכלים על המקדמים של $e^x$, ובקצה השני על המספרים הרגילים. לכן לפונקציה כזו יש בדרך כלל **שתי אסימפטוטות אופקיות שונות**. ראיתם את זה גם עם שורשים ב-571, אבל מסיבה אחרת: שם סימן התחלף, וכאן החזק נעשה החלש.\n\nואם החזקות שונות, למשל $e^{2x}$ ו-$e^x$? מימין החזקה הגדולה חזקה יותר, כי $e^{2x}=e^x\\cdot e^x$. משמאל שתיהן נעלמות."
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Worked example 2: two different asymptotes",
+      "title_he": "דוגמה פתורה 2: שתי אסימפטוטות שונות",
+      "body_en_md": "**Find the asymptotes of $f(x)=\\dfrac{4e^x-3}{e^x+1}$ perpendicular to the axes.**\n\n**Domain.** The denominator is $e^x+1$. Since $e^x>0$, it is always greater than $1$ and is never zero. So the function is defined for every $x$, and **there is no vertical asymptote**.\n\n**Right, $x\\to\\infty$.** The $e^x$ terms are the strong ones. To see it clearly, divide everything by $e^x$:\n$$\n\\frac{4-\\frac{3}{e^x}}{1+\\frac{1}{e^x}}\\to\\frac{4-0}{1+0}=4\n$$\nThe asymptote on the right is $y=4$.\n\n**Left, $x\\to-\\infty$.** Here $e^x\\to 0$, so simply put $0$ in its place:\n$$\n\\frac{4\\cdot 0-3}{0+1}=-3\n$$\nThe asymptote on the left is $y=-3$.\n\n![Graph rising from the asymptote y=-3 on the left to y=4 on the right](/content/graphs/limits/exp-fraction.svg)\n\n**Common mistake:** writing $y=4$ for both ends. Dividing by $e^x$ is useful on the right, where $e^x$ is huge. On the left it is tiny, and there substitution of $0$ is enough.",
+      "body_he_md": "**מצאו את האסימפטוטות של $f(x)=\\dfrac{4e^x-3}{e^x+1}$ המאונכות לצירים.**\n\n**תחום הגדרה.** המכנה הוא $e^x+1$. מכיוון ש-$e^x>0$, הוא תמיד גדול מ-$1$ ולא מתאפס. לכן הפונקציה מוגדרת לכל $x$, ו**אין אסימפטוטה אנכית**.\n\n**מימין, $x\\to\\infty$.** האיברים עם $e^x$ הם החזקים. כדי לראות את זה בבירור, מחלקים הכול ב-$e^x$:\n$$\n\\frac{4-\\frac{3}{e^x}}{1+\\frac{1}{e^x}}\\to\\frac{4-0}{1+0}=4\n$$\nהאסימפטוטה מימין היא $y=4$.\n\n**משמאל, $x\\to-\\infty$.** כאן $e^x\\to 0$, ולכן פשוט שמים $0$ במקומו:\n$$\n\\frac{4\\cdot 0-3}{0+1}=-3\n$$\nהאסימפטוטה משמאל היא $y=-3$.\n\n![גרף שעולה מהאסימפטוטה y=-3 משמאל אל y=4 מימין](/content/graphs/limits/exp-fraction.svg)\n\n**טעות נפוצה:** לכתוב $y=4$ בשני הקצוות. חילוק ב-$e^x$ עוזר מימין, ששם $e^x$ ענק. משמאל הוא זעיר, ושם מספיק להציב $0$.",
+      "difficulty": "medium",
+      "example_number": 2
+    },
+    {
+      "kind": "theory",
+      "title_en": "The strength ladder: ln x, powers of x, e to the x",
+      "title_he": "סולם החוזק: מי גדל הכי מהר?",
+      "body_en_md": "What happens when $e^x$, $x^2$ and $\\ln x$ meet in the same function? Look at the numbers:\n\n| $x$ | $\\ln x$ | $x^2$ | $e^x$ |\n|---|---|---|---|\n| $5$ | $1.6$ | $25$ | $148$ |\n| $10$ | $2.3$ | $100$ | $22{,}026$ |\n| $20$ | $3.0$ | $400$ | $485{,}165{,}195$ |\n\nAll three go to $\\infty$, but at completely different speeds. As $x\\to\\infty$:\n\n$$\n\\ln x\\;\\ll\\;\\text{any positive power of }x\\;\\ll\\;e^x\n$$\n\n**Why does $e^x$ win?** When $x$ grows by $1$, $e^x$ is multiplied by about $2.7$. But $x^2$ is multiplied by a number that gets closer and closer to $1$: from $x=20$ to $x=21$ it grows only from $400$ to $441$. Repeated multiplication beats every power.\n\nSo in a fraction, the stronger one decides:\n\n$$\n\\frac{x^2}{e^x}\\to 0,\\quad \\frac{e^x}{x^2}\\to\\infty,\\quad \\frac{\\ln x}{x}\\to 0\n$$\n\nA product such as $x\\cdot e^{-x}$ is a fraction in disguise: $\\dfrac{x}{e^x}$. Rewrite it, and then ask who is stronger.",
+      "body_he_md": "מה קורה כש-$e^x$, $x^2$ ו-$\\ln x$ נפגשים באותה פונקציה? הסתכלו על המספרים:\n\n| $x$ | $\\ln x$ | $x^2$ | $e^x$ |\n|---|---|---|---|\n| $5$ | $1.6$ | $25$ | $148$ |\n| $10$ | $2.3$ | $100$ | $22{,}026$ |\n| $20$ | $3.0$ | $400$ | $485{,}165{,}195$ |\n\nשלושתן הולכות ל-$\\infty$, אבל במהירויות שונות לגמרי. כש-$x\\to\\infty$, הסדר מהחלש לחזק הוא: $\\ln x$, אחריו כל חזקה חיובית של $x$, ואחריה $e^x$.\n\n$$\n\\ln x\\;\\ll\\;x^n\\;\\ll\\;e^x\n$$\n\n**למה $e^x$ מנצחת?** כש-$x$ גדל ב-$1$, $e^x$ מוכפלת בערך פי $2.7$. לעומת זאת $x^2$ מוכפל במספר שהולך ומתקרב ל-$1$: מ-$x=20$ ל-$x=21$ הוא גדל רק מ-$400$ ל-$441$. הכפלה חוזרת מנצחת כל חזקה.\n\nלכן בשבר החזק קובע:\n\n$$\n\\frac{x^2}{e^x}\\to 0,\\quad \\frac{e^x}{x^2}\\to\\infty,\\quad \\frac{\\ln x}{x}\\to 0\n$$\n\nמכפלה כמו $x\\cdot e^{-x}$ היא שבר בתחפושת: $\\dfrac{x}{e^x}$. קודם כותבים אותה כשבר, ואז שואלים מי חזק יותר."
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Worked example 3: x against e to the x",
+      "title_he": "דוגמה פתורה 3: x מול e בחזקת x",
+      "body_en_md": "**Given $f(x)=x\\cdot e^{-x}$. What happens at each end of the graph?**\n\nFirst, rewrite it as a fraction: $f(x)=\\dfrac{x}{e^x}$. The domain is every $x$, because $e^x$ is never zero.\n\n**Right, $x\\to\\infty$.** Both go to $\\infty$, so there is a battle: $x$ against $e^x$. We know who wins, $e^x$, and it is in the denominator. So $f(x)\\to 0$, and $y=0$ is an asymptote on the right.\n\n**Left, $x\\to-\\infty$.** Here there is **no battle**. The first factor $x$ goes to $-\\infty$ and the second factor $e^{-x}$ goes to $+\\infty$. Negative times positive, both huge: $f(x)\\to-\\infty$. No asymptote.\n\n![Graph of x times e to the minus x: falls on the left, peaks at x=1, returns to zero on the right](/content/graphs/limits/x-exp-minus-x.svg)\n\n**Does this fit the rest of the investigation?** $f'(x)=e^{-x}(1-x)$, so there is a maximum at $x=1$. After it the graph goes down and approaches $0$ from above. It fits.\n\n**The lesson from this example:** before using \"who is stronger\", check whether there is a battle at all. On the left both factors pull in the same direction.",
+      "body_he_md": "**נתונה $f(x)=x\\cdot e^{-x}$. מה קורה בכל קצה של הגרף?**\n\nקודם כותבים כשבר: $f(x)=\\dfrac{x}{e^x}$. תחום ההגדרה הוא כל $x$, כי $e^x$ לא מתאפסת.\n\n**מימין, $x\\to\\infty$.** המונה והמכנה הולכים שניהם ל-$\\infty$, ולכן יש קרב: $x$ מול $e^x$. אנחנו יודעים מי מנצחת, $e^x$, והיא במכנה. לכן $f(x)\\to 0$, ו-$y=0$ היא אסימפטוטה מימין.\n\n**משמאל, $x\\to-\\infty$.** כאן **אין קרב**. הגורם הראשון $x$ הולך ל-$-\\infty$, והגורם השני $e^{-x}$ הולך ל-$+\\infty$. שלילי כפול חיובי, ושניהם ענקיים: $f(x)\\to-\\infty$. אין אסימפטוטה.\n\n![גרף של x כפול e בחזקת מינוס x: יורד משמאל, מגיע לשיא ב-x=1 וחוזר לאפס מימין](/content/graphs/limits/x-exp-minus-x.svg)\n\n**זה מסתדר עם שאר החקירה?** $f'(x)=e^{-x}(1-x)$, ולכן יש מקסימום ב-$x=1$. אחריו הגרף יורד ומתקרב ל-$0$ מלמעלה. זה מסתדר.\n\n**מה לומדים מהדוגמה:** לפני ששואלים \"מי חזק יותר\", בודקים אם בכלל יש קרב. משמאל שני הגורמים מושכים לאותו כיוון.",
+      "difficulty": "medium",
+      "example_number": 3
+    },
+    {
+      "kind": "checkpoint",
+      "title_en": "Stop and practise",
+      "title_he": "עצרו ותרגלו",
+      "body_en_md": "Given $f(x)=\\dfrac{x^2}{e^x}$. What happens as $x\\to\\infty$ and as $x\\to-\\infty$? At which end is there a battle?",
+      "body_he_md": "נתונה $f(x)=\\dfrac{x^2}{e^x}$. מה קורה כש-$x\\to\\infty$ וכש-$x\\to-\\infty$? באיזה קצה יש קרב?",
+      "checkpoint_solution_en": "**Right:** a battle between $x^2$ and $e^x$. The exponential wins and it is in the denominator, so $f(x)\\to 0$. Asymptote $y=0$.\n\n**Left:** no battle. The numerator $x^2$ goes to $+\\infty$ and the denominator $e^x$ goes to $0$ from above. Dividing something huge by something tiny and positive gives $\\infty$. No asymptote.",
+      "checkpoint_solution_he": "**מימין:** קרב בין $x^2$ ל-$e^x$. הפונקציה המעריכית מנצחת והיא במכנה, לכן $f(x)\\to 0$. אסימפטוטה $y=0$.\n\n**משמאל:** אין קרב. המונה $x^2$ הולך ל-$+\\infty$ והמכנה $e^x$ הולך ל-$0$ מלמעלה. משהו ענק חלקי משהו זעיר וחיובי נותן $\\infty$. אין אסימפטוטה."
+    },
+    {
+      "kind": "theory",
+      "title_en": "ln: look at what is inside",
+      "title_he": "ln: מסתכלים מה יש בפנים",
+      "body_en_md": "$\\ln$ accepts only **positive** numbers. So for $\\ln(\\dots)$ the first step is always the domain, and then one question:\n\n> **Where does the inside go?**\n>\n> - The inside goes to $0$ from above: $\\ln$ falls to $-\\infty$. This is a **vertical asymptote**.\n> - The inside goes to $\\infty$: $\\ln$ climbs to $\\infty$, slowly.\n> - The inside goes to a positive number $k$: $\\ln$ goes to $\\ln k$. This is a horizontal asymptote.\n\n**Why $-\\infty$ near zero?** $\\ln(0.001)$ asks \"to which power do we raise $e$ to get $0.001$?\" To get a tiny number we need a very negative power, about $-6.9$. The smaller the number, the more negative the power.\n\n**Two things students miss:**\n\n- $\\ln x$ has **no** horizontal asymptote. It grows slowly ($\\ln 1{,}000{,}000\\approx 13.8$), but it never stops growing.\n- In $\\ln x$ we approach $0$ only **from the right**. There is no graph to the left of $0$, so there is nothing to check there.",
+      "body_he_md": "$\\ln$ מקבלת רק מספרים **חיוביים**. לכן ב-$\\ln(\\dots)$ הצעד הראשון הוא תמיד תחום הגדרה, ואחריו שאלה אחת:\n\n> **לאן הולך מה שבפנים?**\n>\n> - מה שבפנים הולך ל-$0$ מלמעלה: $\\ln$ יורדת ל-$-\\infty$. זו **אסימפטוטה אנכית**.\n> - מה שבפנים הולך ל-$\\infty$: $\\ln$ עולה ל-$\\infty$, לאט.\n> - מה שבפנים הולך למספר חיובי $k$: $\\ln$ הולכת ל-$\\ln k$. זו אסימפטוטה אופקית.\n\n**למה $-\\infty$ ליד אפס?** $\\ln(0.001)$ שואלת \"באיזו חזקה מעלים את $e$ כדי לקבל $0.001$?\" כדי לקבל מספר זעיר צריך חזקה שלילית, בערך $-6.9$. ככל שהמספר קטן יותר, החזקה שלילית יותר.\n\n**שני דברים שתלמידים מפספסים:**\n\n- ל-$\\ln x$ **אין** אסימפטוטה אופקית. היא גדלה לאט ($\\ln 1{,}000{,}000\\approx 13.8$), אבל אף פעם לא מפסיקה לגדול.\n- ב-$\\ln x$ מתקרבים ל-$0$ רק **מימין**. משמאל ל-$0$ אין גרף, ולכן אין שם מה לבדוק."
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Worked example 4: ln x against x",
+      "title_he": "דוגמה פתורה 4: ln x מול x",
+      "body_en_md": "**Find the asymptotes of $f(x)=\\dfrac{\\ln x}{x}$ perpendicular to the axes.**\n\n**Domain.** Both $\\ln x$ and the denominator lead to $x>0$. So there are two ends to check: near $0$ from the right, and $\\infty$.\n\n**Near $x=0$ from the right.** The numerator goes to $-\\infty$. The denominator is tiny and positive. A huge negative number divided by a tiny positive one is even more negative: $f(x)\\to-\\infty$. **Vertical asymptote $x=0$.** There is no battle here: both help each other.\n\n**$x\\to\\infty$.** Both go to $\\infty$, so there is a battle. On the strength ladder $\\ln x$ is weaker than $x$, and $x$ is in the denominator, so $f(x)\\to 0$. **Horizontal asymptote $y=0$.**\n\n![Graph of ln x over x: falls near zero, peaks at x=e, returns slowly to zero](/content/graphs/limits/ln-over-x.svg)\n\n**Check with numbers:** $f(0.01)=\\dfrac{-4.6}{0.01}=-460$ and $f(1000)=\\dfrac{6.9}{1000}=0.0069$.\n\n**What about $x\\ln x$ near $0$?** Here there is a battle: $x$ pulls to $0$ and $\\ln x$ to $-\\infty$. The power wins again, and $x\\ln x\\to 0$. For example $0.001\\cdot(-6.9)=-0.0069$. So there is no vertical asymptote there, and the graph ends in an open point at $(0,0)$.",
+      "body_he_md": "**מצאו את האסימפטוטות של $f(x)=\\dfrac{\\ln x}{x}$ המאונכות לצירים.**\n\n**תחום הגדרה.** גם $\\ln x$ וגם המכנה מובילים ל-$x>0$. לכן יש שני קצוות לבדוק: ליד $0$ מימין, ו-$\\infty$.\n\n**ליד $x=0$ מימין.** המונה הולך ל-$-\\infty$. המכנה זעיר וחיובי. מספר שלילי ענק חלקי מספר חיובי זעיר הוא שלילי עוד יותר: $f(x)\\to-\\infty$. **אסימפטוטה אנכית $x=0$.** אין כאן קרב: שניהם עוזרים זה לזה.\n\n**$x\\to\\infty$.** שניהם הולכים ל-$\\infty$, ולכן יש קרב. בסולם החוזק $\\ln x$ חלשה מ-$x$, ו-$x$ נמצא במכנה, לכן $f(x)\\to 0$. **אסימפטוטה אופקית $y=0$.**\n\n![גרף של ln x חלקי x: יורד ליד אפס, מגיע לשיא ב-x=e וחוזר לאט לאפס](/content/graphs/limits/ln-over-x.svg)\n\n**בדיקה במספרים:** $f(0.01)=\\dfrac{-4.6}{0.01}=-460$ וגם $f(1000)=\\dfrac{6.9}{1000}=0.0069$.\n\n**ומה עם $x\\ln x$ ליד $0$?** כאן יש קרב: $x$ מושך ל-$0$ ו-$\\ln x$ ל-$-\\infty$. שוב החזקה של $x$ מנצחת, ו-$x\\ln x\\to 0$. למשל $0.001\\cdot(-6.9)=-0.0069$. לכן אין שם אסימפטוטה אנכית, והגרף נגמר בנקודה פתוחה ב-$(0,0)$.",
+      "difficulty": "medium",
+      "example_number": 4
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Worked example 5: a fraction inside ln",
+      "title_he": "דוגמה פתורה 5: שבר בתוך ln",
+      "body_en_md": "**Find the domain and the asymptotes of $f(x)=\\ln\\left(\\dfrac{x+1}{x-2}\\right)$.**\n\n**Domain.** The inside must be positive: $\\dfrac{x+1}{x-2}>0$. This happens when the numerator and denominator have the same sign, so $x<-1$ or $x>2$. There are **four** ends to check.\n\nFor each one, ask only: **where does the inside go?**\n\n| End | The inside $\\dfrac{x+1}{x-2}$ | $f(x)$ |\n|---|---|---|\n| $x\\to 2$ from the right | $\\dfrac{3}{\\text{tiny}}\\to\\infty$ | $\\to\\infty$ |\n| $x\\to -1$ from the left | $\\dfrac{\\text{tiny}}{-3}\\to 0$ from above | $\\to-\\infty$ |\n| $x\\to\\infty$ | equal powers: $\\to 1$ | $\\to\\ln 1=0$ |\n| $x\\to-\\infty$ | equal powers: $\\to 1$ | $\\to\\ln 1=0$ |\n\n**Answer:** vertical asymptotes $x=2$ and $x=-1$, horizontal asymptote $y=0$ at both ends.\n\nNotice that $x=-1$ makes the **numerator** zero, and it still gives a vertical asymptote. Inside $\\ln$, both infinity and zero lead to one.",
+      "body_he_md": "**מצאו את תחום ההגדרה ואת האסימפטוטות של $f(x)=\\ln\\left(\\dfrac{x+1}{x-2}\\right)$.**\n\n**תחום הגדרה.** מה שבפנים חייב להיות חיובי: $\\dfrac{x+1}{x-2}>0$. זה קורה כשלמונה ולמכנה יש אותו סימן, כלומר $x<-1$ או $x>2$. יש **ארבעה** קצוות לבדוק.\n\nבכל אחד שואלים רק: **לאן הולך מה שבפנים?**\n>\n\n| קצה | מה שבפנים, $\\dfrac{x+1}{x-2}$ | $f(x)$ |\n|---|---|---|\n| $x\\to 2$ מימין | $3$ חלקי מספר חיובי זעיר, הולך ל-$\\infty$ | הולכת ל-$\\infty$ |\n| $x\\to -1$ משמאל | מספר שלילי זעיר חלקי $-3$, הולך ל-$0$ מלמעלה | הולכת ל-$-\\infty$ |\n| $x\\to\\infty$ | חזקות שוות, הולך ל-$1$ | הולכת ל-$\\ln 1=0$ |\n| $x\\to-\\infty$ | חזקות שוות, הולך ל-$1$ | הולכת ל-$\\ln 1=0$ |\n\n**תשובה:** אסימפטוטות אנכיות $x=2$ ו-$x=-1$, ואסימפטוטה אופקית $y=0$ בשני הקצוות.\n\nשימו לב ש-$x=-1$ מאפס את ה**מונה**, ובכל זאת מתקבלת שם אסימפטוטה אנכית. בתוך $\\ln$, גם אינסוף וגם אפס מובילים לאסימפטוטה כזו.",
+      "difficulty": "hard",
+      "example_number": 5
+    },
+    {
+      "kind": "method_guide",
+      "title_en": "What to do in an exam question",
+      "title_he": "מה עושים בשאלה בבחינה",
+      "body_en_md": "1. **Domain.** For $\\ln$: the inside is positive. For a fraction: the denominator is not zero. List all the ends: $\\infty$, $-\\infty$, and every edge of the domain.\n2. **At each end, translate.** In $e^{(\\dots)}$ ask where the power goes. In $\\ln(\\dots)$ ask where the inside goes.\n3. **Is there a battle?** If everything pulls in the same direction, write the answer. Only if there is a battle, such as $\\dfrac{\\infty}{\\infty}$ or $0\\cdot\\infty$, use the strength ladder: $\\ln x$, then powers of $x$, then $e^x$.\n4. **Fractions with $e^x$:** on the right look at the coefficients of $e^x$, on the left put $0$ in its place.\n5. **Write the equations:** $y=\\dots$ for each end separately, and $x=\\dots$ for each vertical asymptote.\n6. **Check with a calculator.** With $e^x$, substituting $x=10$ and $x=-10$ is enough. Larger numbers may give an error.",
+      "body_he_md": "1. **תחום הגדרה.** ב-$\\ln$: מה שבפנים חיובי. בשבר: המכנה לא מתאפס. רושמים את כל הקצוות: $\\infty$, $-\\infty$, וכל קצה של תחום ההגדרה.\n2. **בכל קצה מתרגמים.** ב-$e^{(\\dots)}$ שואלים לאן הולכת החזקה. ב-$\\ln(\\dots)$ שואלים לאן הולך מה שבפנים.\n3. **יש קרב?** אם הכול מושך לאותו כיוון, כותבים את התשובה. רק אם יש קרב, כמו $\\dfrac{\\infty}{\\infty}$ או $0\\cdot\\infty$, משתמשים בסולם החוזק: $\\ln x$, אחריה חזקות של $x$, אחריהן $e^x$.\n4. **שברים עם $e^x$:** מימין מסתכלים על המקדמים של $e^x$, משמאל שמים $0$ במקומו.\n5. **כותבים משוואות:** $y=\\dots$ לכל קצה בנפרד, ו-$x=\\dots$ לכל אסימפטוטה אנכית.\n6. **בודקים במחשבון.** עם $e^x$ מספיק להציב $x=10$ ו-$x=-10$. מספרים גדולים יותר עלולים לתת שגיאה."
+    },
+    {
+      "kind": "exercise_set",
+      "title_en": "Exercises, from easy to exam level",
+      "title_he": "תרגילים, מהקל אל רמת הבחינה",
+      "body_en_md": "",
+      "body_he_md": "",
+      "exercises": [
+        {
+          "id": "e1",
+          "difficulty": "easy",
+          "body_en": "Where does each go as $x\\to-\\infty$: (a) $e^x$  (b) $e^{-x}$  (c) $e^x+7$?",
+          "body_he": "לאן הולכת כל אחת כש-$x\\to-\\infty$: (א) $e^x$  (ב) $e^{-x}$  (ג) $e^x+7$?",
+          "solution_en": "(a) The power goes to $-\\infty$, so $0$. (b) The power $-x$ goes to $+\\infty$, so $\\infty$. (c) $0+7=7$.",
+          "solution_he": "(א) החזקה הולכת ל-$-\\infty$, לכן $0$. (ב) החזקה $-x$ הולכת ל-$+\\infty$, לכן $\\infty$. (ג) $0+7=7$."
+        },
+        {
+          "id": "e2",
+          "difficulty": "easy",
+          "body_en": "Find the vertical asymptote of $f(x)=\\ln(x-3)$. Does it have a horizontal one?",
+          "body_he": "מצאו את האסימפטוטה האנכית של $f(x)=\\ln(x-3)$. האם יש לה אסימפטוטה אופקית?",
+          "solution_en": "Domain: $x>3$. Near $x=3$ from the right the inside goes to $0$ from above, so $f\\to-\\infty$ and $x=3$ is a vertical asymptote. As $x\\to\\infty$ the inside goes to $\\infty$ and so does $f$, so there is no horizontal asymptote.",
+          "solution_he": "תחום הגדרה: $x>3$. ליד $x=3$ מימין מה שבפנים הולך ל-$0$ מלמעלה, לכן $f\\to-\\infty$ ו-$x=3$ אסימפטוטה אנכית. כש-$x\\to\\infty$ מה שבפנים הולך ל-$\\infty$ וגם $f$, לכן אין אסימפטוטה אופקית."
+        },
+        {
+          "id": "e3",
+          "difficulty": "medium",
+          "body_en": "Find the horizontal asymptotes of $f(x)=\\dfrac{6e^x+10}{3e^x+2}$.",
+          "body_he": "מצאו את האסימפטוטות האופקיות של $f(x)=\\dfrac{6e^x+10}{3e^x+2}$.",
+          "solution_en": "Right: the coefficients of $e^x$ decide, $\\dfrac63=2$, so $y=2$. Left: $e^x\\to 0$, so $\\dfrac{10}{2}=5$ and $y=5$. The denominator is always positive, so there is no vertical asymptote.",
+          "solution_he": "מימין: המקדמים של $e^x$ קובעים, $\\dfrac63=2$, לכן $y=2$. משמאל: $e^x\\to 0$, לכן $\\dfrac{10}{2}=5$ ו-$y=5$. המכנה תמיד חיובי, לכן אין אסימפטוטה אנכית."
+        },
+        {
+          "id": "e4",
+          "difficulty": "medium",
+          "body_en": "Find the horizontal asymptotes of $f(x)=e^{-x^2}+2$.",
+          "body_he": "מצאו את האסימפטוטות האופקיות של $f(x)=e^{-x^2}+2$.",
+          "solution_en": "The power $-x^2$ goes to $-\\infty$ on both sides, because $x^2$ is always positive. So $e^{-x^2}\\to 0$ at both ends, and the asymptote is $y=2$ on the right and on the left.",
+          "solution_he": "החזקה $-x^2$ הולכת ל-$-\\infty$ משני הצדדים, כי $x^2$ תמיד חיובי. לכן $e^{-x^2}\\to 0$ בשני הקצוות, והאסימפטוטה היא $y=2$ מימין ומשמאל."
+        },
+        {
+          "id": "e5",
+          "difficulty": "medium",
+          "body_en": "Given $f(x)=(x-2)e^{x}$. What happens at each end?",
+          "body_he": "נתונה $f(x)=(x-2)e^{x}$. מה קורה בכל קצה?",
+          "solution_en": "Right: both factors go to $\\infty$, no battle, so $f\\to\\infty$. Left: $x-2\\to-\\infty$ and $e^x\\to 0$, a battle. The exponential wins, so $f\\to 0$ and $y=0$ is an asymptote on the left. Check: $f(-10)=-12\\cdot 0.000045\\approx -0.0005$, so the graph approaches from below.",
+          "solution_he": "מימין: שני הגורמים הולכים ל-$\\infty$, אין קרב, לכן $f\\to\\infty$. משמאל: $x-2\\to-\\infty$ ו-$e^x\\to 0$, יש קרב. הפונקציה המעריכית מנצחת, לכן $f\\to 0$ ו-$y=0$ אסימפטוטה משמאל. בדיקה: $f(-10)=-12\\cdot 0.000045\\approx -0.0005$, כלומר הגרף מתקרב מלמטה."
+        },
+        {
+          "id": "e6",
+          "difficulty": "medium",
+          "body_en": "Find all the asymptotes of $f(x)=\\dfrac{3}{e^x-1}$ perpendicular to the axes.",
+          "body_he": "מצאו את כל האסימפטוטות של $f(x)=\\dfrac{3}{e^x-1}$ המאונכות לצירים.",
+          "solution_en": "The denominator is zero when $e^x=1$, so $x=0$ is forbidden, and the numerator is $3$: vertical asymptote $x=0$. Right: the denominator goes to $\\infty$, so $y=0$. Left: $e^x\\to 0$, so $\\dfrac{3}{-1}=-3$ and $y=-3$.",
+          "solution_he": "המכנה מתאפס כש-$e^x=1$, לכן $x=0$ אסור, והמונה הוא $3$: אסימפטוטה אנכית $x=0$. מימין: המכנה הולך ל-$\\infty$, לכן $y=0$. משמאל: $e^x\\to 0$, לכן $\\dfrac{3}{-1}=-3$ ו-$y=-3$."
+        },
+        {
+          "id": "e7",
+          "difficulty": "hard",
+          "body_en": "Given $f(x)=\\dfrac{ae^x+b}{e^x+2}$. The asymptote on the right is $y=3$ and on the left is $y=-1$. Find $a$ and $b$.",
+          "body_he": "נתונה $f(x)=\\dfrac{ae^x+b}{e^x+2}$. האסימפטוטה מימין היא $y=3$ ומשמאל $y=-1$. מצאו את $a$ ואת $b$.",
+          "solution_en": "Right: the coefficients of $e^x$ decide, $\\dfrac a1=3$, so $a=3$. Left: $e^x\\to 0$, so $\\dfrac b2=-1$ and $b=-2$. Check: $f(10)\\approx 2.9996$ and $f(-10)\\approx -0.9999$.",
+          "solution_he": "מימין: המקדמים של $e^x$ קובעים, $\\dfrac a1=3$, לכן $a=3$. משמאל: $e^x\\to 0$, לכן $\\dfrac b2=-1$ ו-$b=-2$. בדיקה: $f(10)\\approx 2.9996$ וגם $f(-10)\\approx -0.9999$."
+        },
+        {
+          "id": "e8",
+          "difficulty": "hard",
+          "body_en": "Given $f(x)=\\dfrac{1}{\\ln x}$. Find the domain, and check what happens at every end of it.",
+          "body_he": "נתונה $f(x)=\\dfrac{1}{\\ln x}$. מצאו את תחום ההגדרה, ובדקו מה קורה בכל קצה שלו.",
+          "solution_en": "Domain: $x>0$ and $\\ln x\\ne 0$, so $x\\ne 1$. Near $0$ from the right: $\\ln x\\to-\\infty$, so $f\\to 0$. There is no vertical asymptote there, only an open point at $(0,0)$. Near $x=1$: from the left $\\ln x$ is tiny and negative, so $f\\to-\\infty$; from the right it is tiny and positive, so $f\\to\\infty$. Vertical asymptote $x=1$. As $x\\to\\infty$: $\\ln x\\to\\infty$, so $f\\to 0$ and $y=0$ is a horizontal asymptote.",
+          "solution_he": "תחום הגדרה: $x>0$ וגם $\\ln x\\ne 0$, כלומר $x\\ne 1$. ליד $0$ מימין: $\\ln x\\to-\\infty$, לכן $f\\to 0$. אין שם אסימפטוטה אנכית, רק נקודה פתוחה ב-$(0,0)$. ליד $x=1$: משמאל $\\ln x$ זעירה ושלילית, לכן $f\\to-\\infty$; מימין היא זעירה וחיובית, לכן $f\\to\\infty$. אסימפטוטה אנכית $x=1$. כש-$x\\to\\infty$: $\\ln x\\to\\infty$, לכן $f\\to 0$ ו-$y=0$ אסימפטוטה אופקית."
+        }
+      ]
+    },
+    {
+      "kind": "pitfall",
+      "title_en": "Four mistakes, and how to avoid them",
+      "title_he": "ארבע טעויות, ואיך נמנעים מהן",
+      "body_en_md": "**1. \"$e$ to a power goes to infinity.\"** Only if the **power** goes to infinity. $e^{-x}$ goes to $0$ on the right, and $e^{1/x}$ goes to $1$. Always look at the power first.\n\n**2. The same asymptote at both ends.** In $\\dfrac{4e^x-3}{e^x+1}$ we get $4$ on the right and $-3$ on the left. If there is an $e^x$ in a fraction, write two separate lines.\n\n**3. \"$\\ln x$ is almost flat, so it has an asymptote.\"** It rises slowly, but passes every height. It reaches $100$ too, when $x=e^{100}$. There is no horizontal asymptote.\n\n**4. Checking an end that does not exist.** For $\\ln x$ there is no $x\\to-\\infty$ and no approaching $0$ from the left. Write the domain first, and you will know which ends to check.",
+      "body_he_md": "**1. \"$e$ בחזקת משהו הולך לאינסוף.\"** רק אם ה**חזקה** הולכת לאינסוף. $e^{-x}$ הולכת ל-$0$ מימין, ו-$e^{1/x}$ הולכת ל-$1$. תמיד מסתכלים קודם על החזקה.\n\n**2. אותה אסימפטוטה בשני הקצוות.** ב-$\\dfrac{4e^x-3}{e^x+1}$ מקבלים $4$ מימין ו-$-3$ משמאל. אם יש $e^x$ בשבר, כותבים שתי שורות נפרדות.\n\n**3. \"$\\ln x$ כמעט שטוחה, אז יש לה אסימפטוטה.\"** היא עולה לאט, אבל עוברת כל גובה. גם ל-$100$ היא מגיעה, כש-$x=e^{100}$. אין לה אסימפטוטה אופקית.\n\n**4. בודקים קצה שלא קיים.** ב-$\\ln x$ אין $x\\to-\\infty$, ואי אפשר להתקרב ל-$0$ משמאל. קודם רושמים תחום הגדרה, ואז יודעים אילו קצוות לבדוק."
+    },
+    {
+      "kind": "why_matters",
+      "title_en": "Where this helps you",
+      "title_he": "איפה זה עוזר לכם",
+      "body_en_md": "The second chapter of paper 572 is about growth and decay and about exponential and logarithmic functions, and an investigation there usually asks for asymptotes. The ends you find here are what turns a list of points into a sketch: does the graph come up from $0$, fall to $-\\infty$, or settle on some line?\n\nIt also has a meaning outside the graph. In a decay process, $M(t)=M_0e^{-kt}$ goes to $0$, and this is the mathematical way to say that the substance almost disappears but never reaches exactly zero. In $5-2e^{-x}$ the asymptote $5$ is a ceiling: a quantity that grows quickly at first, then more and more slowly, and never passes a certain value.\n\nNext: derivatives of these functions (`concept:derivatives_exponential_logarithm`) and growth and decay (`concept:exponential_growth_decay_models`).",
+      "body_he_md": "הפרק השני בשאלון 572 עוסק בגדילה ודעיכה ובפונקציות מעריכיות ולוגריתמיות, ובחקירה שם בדרך כלל מבקשים אסימפטוטות. הקצוות שמוצאים כאן הם מה שהופך רשימת נקודות לסקיצה: האם הגרף עולה מ-$0$, יורד ל-$-\\infty$, או מתייצב על איזה ישר?\n\nיש לזה גם משמעות מחוץ לגרף. בתהליך דעיכה, $M(t)=M_0e^{-kt}$ הולכת ל-$0$, וזו הדרך המתמטית לומר שהחומר כמעט נעלם אבל אף פעם לא מגיע בדיוק לאפס. ב-$5-2e^{-x}$ האסימפטוטה $5$ היא תקרה: גודל שגדל מהר בהתחלה, אחר כך לאט יותר ויותר, ואף פעם לא עובר ערך מסוים.\n\nבהמשך: נגזרות של הפונקציות האלה (`concept:derivatives_exponential_logarithm`) וגדילה ודעיכה (`concept:exponential_growth_decay_models`)."
+    },
+    {
+      "kind": "before_exam",
+      "title_en": "One page before the exam",
+      "title_he": "דף אחד לפני הבחינה",
+      "body_en_md": "| Expression | $x\\to-\\infty$ | $x\\to\\infty$ |\n|---|---|---|\n| $e^x$ | $0$ | $\\infty$ |\n| $e^{-x}$ | $\\infty$ | $0$ |\n| $e^{-x^2}$ | $0$ | $0$ |\n| $x\\cdot e^x$ | $0$ | $\\infty$ |\n| $x\\cdot e^{-x}$ | $-\\infty$ | $0$ |\n\n| Expression | $x\\to 0^+$ | $x\\to\\infty$ |\n|---|---|---|\n| $\\ln x$ | $-\\infty$ | $\\infty$ |\n| $\\dfrac{\\ln x}{x}$ | $-\\infty$ | $0$ |\n| $x\\ln x$ | $0$ | $\\infty$ |\n\n**Do not memorise the tables.** Cover the right-hand columns and rebuild each row from the two graphs and the strength ladder: $\\ln x$, powers of $x$, $e^x$. If you can do that, you know the topic.",
+      "body_he_md": "| ביטוי | $x\\to-\\infty$ | $x\\to\\infty$ |\n|---|---|---|\n| $e^x$ | $0$ | $\\infty$ |\n| $e^{-x}$ | $\\infty$ | $0$ |\n| $e^{-x^2}$ | $0$ | $0$ |\n| $x\\cdot e^x$ | $0$ | $\\infty$ |\n| $x\\cdot e^{-x}$ | $-\\infty$ | $0$ |\n\n| ביטוי | $x\\to 0^+$ | $x\\to\\infty$ |\n|---|---|---|\n| $\\ln x$ | $-\\infty$ | $\\infty$ |\n| $\\dfrac{\\ln x}{x}$ | $-\\infty$ | $0$ |\n| $x\\ln x$ | $0$ | $\\infty$ |\n\n**אל תשננו את הטבלאות.** כסו את עמודות התוצאות ובנו כל שורה מחדש מתוך שני הגרפים ומתוך סולם החוזק: $\\ln x$, חזקות של $x$, $e^x$. אם אתם מצליחים, אתם יודעים את הנושא."
+    },
+    {
+      "kind": "summary",
+      "title_en": "In three sentences",
+      "title_he": "בשלושה משפטים",
+      "body_en_md": "In $e^{(\\dots)}$ ask where the power goes, and in $\\ln(\\dots)$ ask where the inside goes. When two sides fight, the strength ladder decides: $\\ln x$ is the weakest, then powers of $x$, and $e^x$ is the strongest. Always check each end separately, and only ends that exist in the domain.",
+      "body_he_md": "ב-$e^{(\\dots)}$ שואלים לאן הולכת החזקה, וב-$\\ln(\\dots)$ שואלים לאן הולך מה שבפנים. כשיש קרב, סולם החוזק קובע: $\\ln x$ היא החלשה ביותר, אחריה חזקות של $x$, ו-$e^x$ היא החזקה ביותר. תמיד בודקים כל קצה בנפרד, ורק קצוות שקיימים בתחום ההגדרה."
+    }
+  ],
+  "questions": [
+    {
+      "ord": 1,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Where does $e^x$ go as $x\\to-\\infty$?",
+      "stem_he": "לאן הולכת $e^x$ כש-$x\\to-\\infty$?",
+      "explanation_en": "A negative power means one divided by: $e^{-10}=\\dfrac{1}{e^{10}}\\approx 0.000045$. The further left we go, the larger the denominator, so the value shrinks to $0$. It stays positive the whole way, so the graph approaches the $x$-axis from above and never crosses it.",
+      "explanation_he": "חזקה שלילית פירושה אחד חלקי: $e^{-10}=\\dfrac{1}{e^{10}}\\approx 0.000045$. ככל שהולכים שמאלה המכנה גדל, ולכן הערך מתכווץ ל-$0$. הוא נשאר חיובי כל הדרך, ולכן הגרף מתקרב לציר $x$ מלמעלה ואף פעם לא חוצה אותו.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$-\\infty$",
+          "$0$",
+          "$1$",
+          "$\\infty$"
+        ],
+        "options_he": [
+          "$-\\infty$",
+          "$0$",
+          "$1$",
+          "$\\infty$"
+        ],
+        "correct_index": 1
+      },
+      "source_item_id": "5ef30c49-45ee-5afd-b1b0-4cb04910fc34",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual",
+        "graphical"
+      ],
+      "verify": {
+        "expr": "exp(-20)",
+        "expected": 0,
+        "tol": 0.001
+      },
+      "options_en": [
+        "$-\\infty$",
+        "$0$",
+        "$1$",
+        "$\\infty$"
+      ],
+      "options_he": [
+        "$-\\infty$",
+        "$0$",
+        "$1$",
+        "$\\infty$"
+      ],
+      "correct_index": 1
+    },
+    {
+      "ord": 2,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Where does $\\ln x$ go as $x\\to 0^+$?",
+      "stem_he": "לאן הולכת $\\ln x$ כש-$x\\to 0^+$?",
+      "explanation_en": "$\\ln x$ asks which power of $e$ gives $x$. To get a tiny number such as $0.001$ we need a negative power, about $-6.9$, and for $0.000001$ about $-13.8$. The closer $x$ is to $0$, the more negative the power, so $\\ln x\\to-\\infty$.",
+      "explanation_he": "$\\ln x$ שואלת איזו חזקה של $e$ נותנת $x$. כדי לקבל מספר זעיר כמו $0.001$ צריך חזקה שלילית, בערך $-6.9$, ועבור $0.000001$ בערך $-13.8$. ככל ש-$x$ קרוב יותר ל-$0$ החזקה שלילית יותר, ולכן $\\ln x\\to-\\infty$.",
+      "skill_atoms": [
+        "ln_inside_direction"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$0$",
+          "$1$",
+          "$\\infty$",
+          "$-\\infty$"
+        ],
+        "options_he": [
+          "$0$",
+          "$1$",
+          "$\\infty$",
+          "$-\\infty$"
+        ],
+        "correct_index": 3
+      },
+      "source_item_id": "c68cc324-7781-55ef-8025-882b0fcb20ca",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual",
+        "graphical"
+      ],
+      "options_en": [
+        "$0$",
+        "$1$",
+        "$\\infty$",
+        "$-\\infty$"
+      ],
+      "options_he": [
+        "$0$",
+        "$1$",
+        "$\\infty$",
+        "$-\\infty$"
+      ],
+      "correct_index": 3
+    },
+    {
+      "ord": 3,
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\ln x$ rises so slowly that it has a horizontal asymptote on the right.",
+      "stem_he": "נכון או לא נכון: $\\ln x$ עולה כל כך לאט, שיש לה אסימפטוטה אופקית מימין.",
+      "explanation_en": "False. Slow is not the same as stopping. $\\ln x$ passes every height: it reaches $10$ at $x=e^{10}$ and $100$ at $x=e^{100}$. A horizontal asymptote would mean that the values settle near one number, and here they keep growing without end.",
+      "explanation_he": "לא נכון. לאט זה לא אותו דבר כמו לעצור. $\\ln x$ עוברת כל גובה: היא מגיעה ל-$10$ כש-$x=e^{10}$ ול-$100$ כש-$x=e^{100}$. אסימפטוטה אופקית פירושה שהערכים מתייצבים ליד מספר אחד, וכאן הם ממשיכים לגדול בלי סוף.",
+      "skill_atoms": [
+        "ln_inside_direction"
+      ],
+      "answer_payload": {
+        "value": false
+      },
+      "source_item_id": "f9369fbb-20ab-5402-a37c-059825033a0b",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual",
+        "error_analysis"
+      ],
+      "correct_bool": false
+    },
+    {
+      "ord": 4,
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: for a negative enough $x$, the value of $e^x$ is exactly $0$.",
+      "stem_he": "נכון או לא נכון: עבור $x$ שלילי מספיק, הערך של $e^x$ הוא בדיוק $0$.",
+      "explanation_en": "False. $e^x$ for negative $x$ is one divided by a positive number, and such a fraction can be as small as we like but never $0$. A calculator may show $0$ because it rounds. This is also why an equation such as $e^x=0$ has no solution.",
+      "explanation_he": "לא נכון. $e^x$ עבור $x$ שלילי היא אחד חלקי מספר חיובי, ושבר כזה יכול להיות קטן כרצוננו אבל אף פעם לא $0$. מחשבון עשוי להציג $0$ כי הוא מעגל. זו גם הסיבה שלמשוואה $e^x=0$ אין פתרון.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "value": false
+      },
+      "source_item_id": "c54d59fe-8093-5a3d-9963-fb962ff28550",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "correct_bool": false
+    },
+    {
+      "ord": 5,
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "The horizontal asymptote of $f(x)=3+e^{-x}$ on the right is $y=$ ?",
+      "stem_he": "האסימפטוטה האופקית של $f(x)=3+e^{-x}$ מימין היא $y=$ ?",
+      "explanation_en": "Ask where the power goes. As $x\\to\\infty$ the power $-x$ goes to $-\\infty$, so $e^{-x}\\to 0$ and what remains is $3$. We add a small positive number to $3$, so the graph approaches the line from above. On the left the function explodes, so there is no asymptote there.",
+      "explanation_he": "שואלים לאן הולכת החזקה. כש-$x\\to\\infty$ החזקה $-x$ הולכת ל-$-\\infty$, לכן $e^{-x}\\to 0$ ונשאר $3$. מוסיפים ל-$3$ מספר חיובי קטן, ולכן הגרף מתקרב לישר מלמעלה. משמאל הפונקציה מתפוצצת, ולכן אין שם אסימפטוטה.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "value": 3
+      },
+      "source_item_id": "e2c0eef5-9632-58c8-a1b0-8605c2dd48bf",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "3+exp(-20)",
+        "expected": 3,
+        "tol": 0.001
+      },
+      "correct_answer": "3"
+    },
+    {
+      "ord": 6,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Where does $f(x)=3+e^{-x}$ go as $x\\to-\\infty$?",
+      "stem_he": "לאן הולכת $f(x)=3+e^{-x}$ כש-$x\\to-\\infty$?",
+      "explanation_en": "On the left $x$ is negative, so the power $-x$ is positive and grows. For example at $x=-10$ the value is $3+e^{10}\\approx 22029$. So the function goes to $\\infty$ on this side. The minus sign in the power swaps the two ends of $e^x$.",
+      "explanation_he": "משמאל $x$ שלילי, לכן החזקה $-x$ חיובית וגדלה. למשל עבור $x=-10$ הערך הוא $3+e^{10}\\approx 22029$. לכן הפונקציה הולכת ל-$\\infty$ בצד הזה. המינוס שבחזקה מחליף בין שני הקצוות של $e^x$.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$3$",
+          "$0$",
+          "$\\infty$",
+          "$-\\infty$"
+        ],
+        "options_he": [
+          "$3$",
+          "$0$",
+          "$\\infty$",
+          "$-\\infty$"
+        ],
+        "correct_index": 2
+      },
+      "source_item_id": "84731ac2-1e22-5a32-80a0-945018a00a74",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "options_en": [
+        "$3$",
+        "$0$",
+        "$\\infty$",
+        "$-\\infty$"
+      ],
+      "options_he": [
+        "$3$",
+        "$0$",
+        "$\\infty$",
+        "$-\\infty$"
+      ],
+      "correct_index": 2
+    },
+    {
+      "ord": 7,
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Where does $\\dfrac{6e^x+1}{2e^x+5}$ go as $x\\to\\infty$?",
+      "stem_he": "לאן הולך $\\dfrac{6e^x+1}{2e^x+5}$ כש-$x\\to\\infty$?",
+      "explanation_en": "On the right $e^x$ is huge, and the numbers $1$ and $5$ next to it are negligible. The coefficients of $e^x$ decide: $\\dfrac62=3$. You can also divide everything by $e^x$ and see that $\\dfrac{1}{e^x}$ and $\\dfrac{5}{e^x}$ go to $0$.",
+      "explanation_he": "מימין $e^x$ ענק, והמספרים $1$ ו-$5$ שלידו זניחים. המקדמים של $e^x$ קובעים: $\\dfrac62=3$. אפשר גם לחלק הכול ב-$e^x$ ולראות ש-$\\dfrac{1}{e^x}$ ו-$\\dfrac{5}{e^x}$ הולכים ל-$0$.",
+      "skill_atoms": [
+        "exp_fraction_two_ends"
+      ],
+      "answer_payload": {
+        "value": 3
+      },
+      "source_item_id": "4aebf65c-9e63-5571-b4c6-4028321c544e",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "(6*exp(20)+1)/(2*exp(20)+5)",
+        "expected": 3,
+        "tol": 0.001
+      },
+      "correct_answer": "3"
+    },
+    {
+      "ord": 8,
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Where does the same function, $\\dfrac{6e^x+1}{2e^x+5}$, go as $x\\to-\\infty$? (Write a decimal.)",
+      "stem_he": "לאן הולכת אותה פונקציה, $\\dfrac{6e^x+1}{2e^x+5}$, כש-$x\\to-\\infty$? (כתבו מספר עשרוני.)",
+      "explanation_en": "On the left the roles change: $e^x$ is almost $0$, and only the plain numbers remain. Put $0$ in place of $e^x$ and get $\\dfrac{0+1}{0+5}=0.2$. So the same function has the asymptote $y=3$ on the right and $y=0.2$ on the left.",
+      "explanation_he": "משמאל התפקידים מתחלפים: $e^x$ הוא כמעט $0$, ונשארים רק המספרים הרגילים. שמים $0$ במקום $e^x$ ומקבלים $\\dfrac{0+1}{0+5}=0.2$. לכן לאותה פונקציה יש אסימפטוטה $y=3$ מימין ו-$y=0.2$ משמאל.",
+      "skill_atoms": [
+        "exp_fraction_two_ends"
+      ],
+      "answer_payload": {
+        "value": 0.2
+      },
+      "source_item_id": "a5759483-f3c0-53c3-aef2-f52526ebf587",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural",
+        "error_analysis"
+      ],
+      "verify": {
+        "expr": "(6*exp(-20)+1)/(2*exp(-20)+5)",
+        "expected": 0.2,
+        "tol": 0.001
+      },
+      "correct_answer": "0.2"
+    },
+    {
+      "ord": 9,
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Where does $e^{1/x}$ go as $x\\to\\infty$?",
+      "stem_he": "לאן הולכת $e^{1/x}$ כש-$x\\to\\infty$?",
+      "explanation_en": "The question is where the **power** goes, not where $x$ goes. As $x\\to\\infty$ the power $\\dfrac1x$ goes to $0$, so the expression goes to $e^0=1$. Answering \"infinity\" because there is an $e$ is a common mistake. Check: $e^{1/1000}\\approx 1.001$.",
+      "explanation_he": "השאלה היא לאן הולכת ה**חזקה**, ולא לאן הולך $x$. כש-$x\\to\\infty$ החזקה $\\dfrac1x$ הולכת ל-$0$, ולכן הביטוי הולך ל-$e^0=1$. לענות \"אינסוף\" כי יש $e$ זו טעות נפוצה. בדיקה: $e^{1/1000}\\approx 1.001$.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "value": 1
+      },
+      "source_item_id": "50b7f7d9-bbc0-508d-8609-06e585bd5ab0",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "verify": {
+        "expr": "exp(1/1e6)",
+        "expected": 1,
+        "tol": 0.001
+      },
+      "correct_answer": "1"
+    },
+    {
+      "ord": 10,
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "What happens to $e^{1/x}$ near $x=0$?",
+      "stem_he": "מה קורה ל-$e^{1/x}$ ליד $x=0$?",
+      "explanation_en": "Check the power on each side. From the right $\\dfrac1x\\to\\infty$, so the function explodes. From the left $\\dfrac1x\\to-\\infty$, so the function goes to $0$. So $x=0$ is a vertical asymptote, but only because of the right side. On the left the graph calmly approaches the open point $(0,0)$.",
+      "explanation_he": "בודקים את החזקה בכל צד. מימין $\\dfrac1x\\to\\infty$, ולכן הפונקציה מתפוצצת. משמאל $\\dfrac1x\\to-\\infty$, ולכן הפונקציה הולכת ל-$0$. לכן $x=0$ היא אסימפטוטה אנכית, אבל רק בגלל צד ימין. משמאל הגרף מתקרב בשקט לנקודה הפתוחה $(0,0)$.",
+      "skill_atoms": [
+        "exp_power_direction",
+        "domain_ends_exp_ln"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "It goes to $\\infty$ from both sides",
+          "It goes to $1$ from both sides",
+          "From the right to $\\infty$, from the left to $0$",
+          "From the right to $0$, from the left to $\\infty$"
+        ],
+        "options_he": [
+          "הולכת ל-$\\infty$ משני הצדדים",
+          "הולכת ל-$1$ משני הצדדים",
+          "מימין ל-$\\infty$, משמאל ל-$0$",
+          "מימין ל-$0$, משמאל ל-$\\infty$"
+        ],
+        "correct_index": 2
+      },
+      "source_item_id": "26ba93e1-279d-57d8-bbb8-5e8557740705",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual",
+        "application"
+      ],
+      "options_en": [
+        "It goes to $\\infty$ from both sides",
+        "It goes to $1$ from both sides",
+        "From the right to $\\infty$, from the left to $0$",
+        "From the right to $0$, from the left to $\\infty$"
+      ],
+      "options_he": [
+        "הולכת ל-$\\infty$ משני הצדדים",
+        "הולכת ל-$1$ משני הצדדים",
+        "מימין ל-$\\infty$, משמאל ל-$0$",
+        "מימין ל-$0$, משמאל ל-$\\infty$"
+      ],
+      "correct_index": 2
+    },
+    {
+      "ord": 11,
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Where does $x\\cdot e^{-x}$ go as $x\\to\\infty$?",
+      "stem_he": "לאן הולך $x\\cdot e^{-x}$ כש-$x\\to\\infty$?",
+      "explanation_en": "Write the product as a fraction: $\\dfrac{x}{e^x}$. Both parts grow, so there is a battle, and $e^x$ is stronger than every power of $x$. It is in the denominator, so the fraction shrinks to $0$. Check: at $x=20$ the value is about $0.00000004$.",
+      "explanation_he": "כותבים את המכפלה כשבר: $\\dfrac{x}{e^x}$. שני החלקים גדלים, ולכן יש קרב, ו-$e^x$ חזקה מכל חזקה של $x$. היא במכנה, ולכן השבר מתכווץ ל-$0$. בדיקה: עבור $x=20$ הערך הוא בערך $0.00000004$.",
+      "skill_atoms": [
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "value": 0
+      },
+      "source_item_id": "f68e065b-203c-5572-b7ec-576629dad101",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "40*exp(-40)",
+        "expected": 0,
+        "tol": 0.001
+      },
+      "correct_answer": "0"
+    },
+    {
+      "ord": 12,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Where does $x\\cdot e^{-x}$ go as $x\\to-\\infty$?",
+      "stem_he": "לאן הולך $x\\cdot e^{-x}$ כש-$x\\to-\\infty$?",
+      "explanation_en": "There is no battle here. On the left $x$ is a huge negative number, and $e^{-x}$ is a huge positive number, because the power $-x$ is positive. Their product is even more negative, so the function goes to $-\\infty$. For example at $x=-10$: $-10\\cdot 22026=-220260$.",
+      "explanation_he": "כאן אין קרב. משמאל $x$ הוא מספר שלילי ענק, ו-$e^{-x}$ הוא מספר חיובי ענק, כי החזקה $-x$ חיובית. המכפלה שלהם שלילית עוד יותר, ולכן הפונקציה הולכת ל-$-\\infty$. למשל עבור $x=-10$: $-10\\cdot 22026=-220260$.",
+      "skill_atoms": [
+        "growth_strength_order",
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$-\\infty$",
+          "$0$",
+          "$\\infty$",
+          "$-1$"
+        ],
+        "options_he": [
+          "$-\\infty$",
+          "$0$",
+          "$\\infty$",
+          "$-1$"
+        ],
+        "correct_index": 0
+      },
+      "source_item_id": "c74c3c30-7e12-5611-a704-6b545ede137e",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual",
+        "error_analysis"
+      ],
+      "options_en": [
+        "$-\\infty$",
+        "$0$",
+        "$\\infty$",
+        "$-1$"
+      ],
+      "options_he": [
+        "$-\\infty$",
+        "$0$",
+        "$\\infty$",
+        "$-1$"
+      ],
+      "correct_index": 0
+    },
+    {
+      "ord": 13,
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "Where does $\\dfrac{\\ln x}{x}$ go as $x\\to\\infty$?",
+      "stem_he": "לאן הולך $\\dfrac{\\ln x}{x}$ כש-$x\\to\\infty$?",
+      "explanation_en": "Both parts go to $\\infty$, so we ask who is stronger. $\\ln x$ is the weakest on the ladder: at $x=1{,}000{,}000$ it is only about $13.8$. Dividing $13.8$ by a million gives almost nothing, so the fraction goes to $0$ and $y=0$ is an asymptote.",
+      "explanation_he": "שני החלקים הולכים ל-$\\infty$, ולכן שואלים מי חזק יותר. $\\ln x$ היא החלשה ביותר בסולם: עבור $x=1{,}000{,}000$ היא רק בערך $13.8$. $13.8$ חלקי מיליון זה כמעט כלום, ולכן השבר הולך ל-$0$ ו-$y=0$ היא אסימפטוטה.",
+      "skill_atoms": [
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "value": 0
+      },
+      "source_item_id": "ef7860ff-42f6-58d7-a798-3e99ad85130c",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "ln(1e6)/1e6",
+        "expected": 0,
+        "tol": 0.001
+      },
+      "correct_answer": "0"
+    },
+    {
+      "ord": 14,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Where does $\\dfrac{\\ln x}{x}$ go as $x\\to 0^+$?",
+      "stem_he": "לאן הולך $\\dfrac{\\ln x}{x}$ כש-$x\\to 0^+$?",
+      "explanation_en": "The numerator goes to $-\\infty$ and the denominator is tiny and positive. Dividing by a tiny number makes the result even larger in size, and the sign stays negative: at $x=0.01$ we get $\\dfrac{-4.6}{0.01}=-460$. So the function goes to $-\\infty$ and $x=0$ is a vertical asymptote.",
+      "explanation_he": "המונה הולך ל-$-\\infty$ והמכנה זעיר וחיובי. חילוק במספר זעיר מגדיל עוד יותר את הגודל, והסימן נשאר שלילי: עבור $x=0.01$ מקבלים $\\dfrac{-4.6}{0.01}=-460$. לכן הפונקציה הולכת ל-$-\\infty$ ו-$x=0$ היא אסימפטוטה אנכית.",
+      "skill_atoms": [
+        "ln_inside_direction",
+        "domain_ends_exp_ln"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$0$",
+          "$-\\infty$",
+          "$\\infty$",
+          "$1$"
+        ],
+        "options_he": [
+          "$0$",
+          "$-\\infty$",
+          "$\\infty$",
+          "$1$"
+        ],
+        "correct_index": 1
+      },
+      "source_item_id": "bb74f592-0356-54a2-8772-1eafa8461f38",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "options_en": [
+        "$0$",
+        "$-\\infty$",
+        "$\\infty$",
+        "$1$"
+      ],
+      "options_he": [
+        "$0$",
+        "$-\\infty$",
+        "$\\infty$",
+        "$1$"
+      ],
+      "correct_index": 1
+    },
+    {
+      "ord": 15,
+      "kind": "mcq_multi",
+      "difficulty": "medium",
+      "stem_en": "Which go to $0$ as $x\\to\\infty$? (Choose all.)",
+      "stem_he": "אילו ביטויים הולכים ל-$0$ כש-$x\\to\\infty$? (בחרו את כל הנכונים.)",
+      "explanation_en": "Look for a stronger denominator. $e^x$ beats $x^2$, and $x$ beats $\\ln x$, so these two fractions vanish. In $\\dfrac{1}{\\ln x}$ the numerator is fixed and the denominator grows, even if slowly, so it vanishes too. In $\\dfrac{e^x}{x^3}$ the stronger one is above, so it goes to $\\infty$.",
+      "explanation_he": "מחפשים מכנה חזק יותר. $e^x$ מנצחת את $x^2$, ו-$x$ מנצח את $\\ln x$, ולכן שני השברים האלה נעלמים. ב-$\\dfrac{1}{\\ln x}$ המונה קבוע והמכנה גדל, גם אם לאט, ולכן גם הוא נעלם. ב-$\\dfrac{e^x}{x^3}$ החזקה יותר נמצאת למעלה, ולכן הוא הולך ל-$\\infty$.",
+      "skill_atoms": [
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$\\dfrac{x^2}{e^x}$",
+          "$\\dfrac{\\ln x}{x}$",
+          "$\\dfrac{e^x}{x^3}$",
+          "$\\dfrac{1}{\\ln x}$"
+        ],
+        "options_he": [
+          "$\\dfrac{x^2}{e^x}$",
+          "$\\dfrac{\\ln x}{x}$",
+          "$\\dfrac{e^x}{x^3}$",
+          "$\\dfrac{1}{\\ln x}$"
+        ],
+        "correct_indices": [
+          0,
+          1,
+          3
+        ]
+      },
+      "source_item_id": "26058489-b89f-55c9-b4fd-94648df9ac66",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "correct_indices": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "ord": 16,
+      "kind": "ordering",
+      "difficulty": "easy",
+      "stem_en": "Order from the weakest to the strongest as $x\\to\\infty$.",
+      "stem_he": "סדרו מהחלשה ביותר לחזקה ביותר כש-$x\\to\\infty$.",
+      "explanation_en": "Substitute $x=100$ and compare: $\\ln 100\\approx 4.6$, $\\sqrt{100}=10$, $100^2=10{,}000$, and $e^{100}$ is a number with $44$ digits. Logarithms are the slowest, then powers of $x$ according to the size of the power (a root is the power $\\dfrac12$), and the exponential is the fastest.",
+      "explanation_he": "מציבים $x=100$ ומשווים: $\\ln 100\\approx 4.6$, $\\sqrt{100}=10$, $100^2=10{,}000$, ו-$e^{100}$ הוא מספר עם $44$ ספרות. הלוגריתם הוא האיטי ביותר, אחריו חזקות של $x$ לפי גודל החזקה (שורש הוא חזקה $\\dfrac12$), והפונקציה המעריכית היא המהירה ביותר.",
+      "skill_atoms": [
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "steps_en": [
+          "$\\ln x$",
+          "$\\sqrt{x}$",
+          "$x^2$",
+          "$e^x$"
+        ],
+        "steps_he": [
+          "$\\ln x$",
+          "$\\sqrt{x}$",
+          "$x^2$",
+          "$e^x$"
+        ],
+        "correct_order": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "source_item_id": "09d3b43c-bc12-524f-9718-6a16c567f31d",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ]
+    },
+    {
+      "ord": 17,
+      "kind": "match",
+      "difficulty": "medium",
+      "stem_en": "Match each function to what happens as $x\\to\\infty$.",
+      "stem_he": "התאימו לכל פונקציה מה קורה כש-$x\\to\\infty$.",
+      "explanation_en": "Take one at a time. In $4-e^{-x}$ the exponential vanishes and $4$ is left. In $\\dfrac{e^x}{e^x+4}$ the coefficients decide: $1$. In $4-\\ln x$ we subtract something that keeps growing, so $-\\infty$. In $x^4e^{-x}=\\dfrac{x^4}{e^x}$ the exponential wins: $0$.",
+      "explanation_he": "לוקחים אחת אחת. ב-$4-e^{-x}$ הפונקציה המעריכית נעלמת ונשאר $4$. ב-$\\dfrac{e^x}{e^x+4}$ המקדמים קובעים: $1$. ב-$4-\\ln x$ מחסרים משהו שממשיך לגדול, לכן $-\\infty$. ב-$x^4e^{-x}=\\dfrac{x^4}{e^x}$ הפונקציה המעריכית מנצחת: $0$.",
+      "skill_atoms": [
+        "exp_power_direction",
+        "exp_fraction_two_ends",
+        "ln_inside_direction"
+      ],
+      "answer_payload": {
+        "left_en": [
+          "$4-e^{-x}$",
+          "$\\dfrac{e^x}{e^x+4}$",
+          "$4-\\ln x$",
+          "$x^4e^{-x}$"
+        ],
+        "left_he": [
+          "$4-e^{-x}$",
+          "$\\dfrac{e^x}{e^x+4}$",
+          "$4-\\ln x$",
+          "$x^4e^{-x}$"
+        ],
+        "right_en": [
+          "$0$",
+          "$4$",
+          "$-\\infty$",
+          "$1$"
+        ],
+        "right_he": [
+          "$0$",
+          "$4$",
+          "$-\\infty$",
+          "$1$"
+        ],
+        "correct_pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            2
+          ],
+          [
+            3,
+            0
+          ]
+        ]
+      },
+      "source_item_id": "308e422b-d10f-5411-98c4-6a632d333ef6",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ]
+    },
+    {
+      "ord": 18,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "The horizontal asymptote of $f(x)=\\ln\\left(\\dfrac{3x+1}{x+2}\\right)$ on the right is:",
+      "stem_he": "האסימפטוטה האופקית של $f(x)=\\ln\\left(\\dfrac{3x+1}{x+2}\\right)$ מימין היא:",
+      "explanation_en": "Ask where the inside goes. It is a fraction with equal powers, so it goes to $\\dfrac31=3$. Then $\\ln$ of something that approaches $3$ approaches $\\ln 3\\approx 1.1$. The answer $y=3$ is only the inside: we still have to take $\\ln$ of it.",
+      "explanation_he": "שואלים לאן הולך מה שבפנים. זה שבר עם חזקות שוות, ולכן הוא הולך ל-$\\dfrac31=3$. אז $\\ln$ של משהו שמתקרב ל-$3$ מתקרבת ל-$\\ln 3\\approx 1.1$. התשובה $y=3$ היא רק מה שבפנים: עדיין צריך להפעיל עליו $\\ln$.",
+      "skill_atoms": [
+        "ln_inside_direction"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$y=3$",
+          "$y=0$",
+          "$y=\\ln 3$",
+          "There is none"
+        ],
+        "options_he": [
+          "$y=3$",
+          "$y=0$",
+          "$y=\\ln 3$",
+          "אין כזו"
+        ],
+        "correct_index": 2
+      },
+      "source_item_id": "f073b7c0-9f7c-5895-a014-0f3a9e47b925",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "ln((3*1e6+1)/(1e6+2))",
+        "expected": 1.0986122887,
+        "tol": 0.001
+      },
+      "options_en": [
+        "$y=3$",
+        "$y=0$",
+        "$y=\\ln 3$",
+        "There is none"
+      ],
+      "options_he": [
+        "$y=3$",
+        "$y=0$",
+        "$y=\\ln 3$",
+        "אין כזו"
+      ],
+      "correct_index": 2
+    },
+    {
+      "ord": 19,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What are the vertical asymptotes of $f(x)=\\ln(x^2-4)$?",
+      "stem_he": "מהן האסימפטוטות האנכיות של $f(x)=\\ln(x^2-4)$?",
+      "explanation_en": "The inside must be positive: $x^2>4$, so $x<-2$ or $x>2$. At the edges of the domain the inside goes to $0$ from above, and $\\ln$ falls to $-\\infty$. This happens near $x=2$ from the right and near $x=-2$ from the left, so there are two vertical asymptotes.",
+      "explanation_he": "מה שבפנים חייב להיות חיובי: $x^2>4$, כלומר $x<-2$ או $x>2$. בקצוות תחום ההגדרה מה שבפנים הולך ל-$0$ מלמעלה, ו-$\\ln$ יורדת ל-$-\\infty$. זה קורה ליד $x=2$ מימין וליד $x=-2$ משמאל, לכן יש שתי אסימפטוטות אנכיות.",
+      "skill_atoms": [
+        "ln_inside_direction",
+        "domain_ends_exp_ln"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$x=0$",
+          "Only $x=2$",
+          "$x=4$",
+          "$x=2$ and $x=-2$"
+        ],
+        "options_he": [
+          "$x=0$",
+          "רק $x=2$",
+          "$x=4$",
+          "$x=2$ ו-$x=-2$"
+        ],
+        "correct_index": 3
+      },
+      "source_item_id": "4a314dcd-a698-570a-8038-2df8c99f6239",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "graphical",
+        "application"
+      ],
+      "options_en": [
+        "$x=0$",
+        "Only $x=2$",
+        "$x=4$",
+        "$x=2$ and $x=-2$"
+      ],
+      "options_he": [
+        "$x=0$",
+        "רק $x=2$",
+        "$x=4$",
+        "$x=2$ ו-$x=-2$"
+      ],
+      "correct_index": 3
+    },
+    {
+      "ord": 20,
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Where does $\\dfrac{e^{2x}+3e^x}{2e^{2x}+1}$ go as $x\\to\\infty$? (Write a decimal.)",
+      "stem_he": "לאן הולך $\\dfrac{e^{2x}+3e^x}{2e^{2x}+1}$ כש-$x\\to\\infty$? (כתבו מספר עשרוני.)",
+      "explanation_en": "$e^{2x}=e^x\\cdot e^x$, so it is much stronger than $3e^x$ when $x$ is large. The strongest term is $e^{2x}$ above and $2e^{2x}$ below, and the coefficients decide: $\\dfrac12=0.5$. On the left everything with $e$ vanishes and we get $\\dfrac{0}{1}=0$.",
+      "explanation_he": "$e^{2x}=e^x\\cdot e^x$, ולכן היא חזקה בהרבה מ-$3e^x$ כש-$x$ גדול. האיבר החזק הוא $e^{2x}$ למעלה ו-$2e^{2x}$ למטה, והמקדמים קובעים: $\\dfrac12=0.5$. משמאל כל מה שיש בו $e$ נעלם ומקבלים $\\dfrac{0}{1}=0$.",
+      "skill_atoms": [
+        "exp_fraction_two_ends",
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "value": 0.5
+      },
+      "source_item_id": "8fbedae7-d6e6-510d-b337-869b7401a819",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "(exp(40)+3*exp(20))/(2*exp(40)+1)",
+        "expected": 0.5,
+        "tol": 0.001
+      },
+      "correct_answer": "0.5"
+    },
+    {
+      "ord": 21,
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The function $f(x)=\\dfrac{ae^x+4}{e^x+2}$ has the asymptote $y=5$ on the right. Find $a$.",
+      "stem_he": "לפונקציה $f(x)=\\dfrac{ae^x+4}{e^x+2}$ יש אסימפטוטה $y=5$ מימין. מצאו את $a$.",
+      "explanation_en": "On the right the coefficients of $e^x$ decide, so the function goes to $\\dfrac a1=a$, and therefore $a=5$. The numbers $4$ and $2$ do not affect this end. They decide the left end: there $e^x\\to 0$ and the asymptote is $y=\\dfrac42=2$, for every $a$.",
+      "explanation_he": "מימין המקדמים של $e^x$ קובעים, ולכן הפונקציה הולכת ל-$\\dfrac a1=a$, ומכאן $a=5$. המספרים $4$ ו-$2$ לא משפיעים על הקצה הזה. הם קובעים את הקצה השמאלי: שם $e^x\\to 0$ והאסימפטוטה היא $y=\\dfrac42=2$, לכל $a$.",
+      "skill_atoms": [
+        "exp_fraction_two_ends"
+      ],
+      "answer_payload": {
+        "value": 5
+      },
+      "source_item_id": "92ac0d53-88ed-5ca1-b17d-118c7afdfb4a",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "parametric"
+      ],
+      "verify": {
+        "expr": "(5*exp(20)+4)/(exp(20)+2)",
+        "expected": 5,
+        "tol": 0.001
+      },
+      "correct_answer": "5"
+    },
+    {
+      "ord": 22,
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The function $f(x)=\\dfrac{3e^x+b}{e^x+4}$ has the asymptote $y=2$ on the **left**. Find $b$.",
+      "stem_he": "לפונקציה $f(x)=\\dfrac{3e^x+b}{e^x+4}$ יש אסימפטוטה $y=2$ **משמאל**. מצאו את $b$.",
+      "explanation_en": "The asymptote is on the left, so $e^x\\to 0$ and only the plain numbers remain: $\\dfrac b4$. We need $\\dfrac b4=2$, so $b=8$. The $3$ is irrelevant here, because it belongs to the right end, where the asymptote is $y=3$. Reading which side the question asks about is half of the solution.",
+      "explanation_he": "האסימפטוטה היא משמאל, לכן $e^x\\to 0$ ונשארים רק המספרים הרגילים: $\\dfrac b4$. צריך $\\dfrac b4=2$, לכן $b=8$. ה-$3$ לא רלוונטי כאן, כי הוא שייך לקצה הימני, ששם האסימפטוטה היא $y=3$. לשים לב באיזה צד השאלה עוסקת זה חצי מהפתרון.",
+      "skill_atoms": [
+        "exp_fraction_two_ends"
+      ],
+      "answer_payload": {
+        "value": 8
+      },
+      "source_item_id": "bc5b114b-8d71-55dc-8d0e-8b316d89dea5",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "parametric"
+      ],
+      "verify": {
+        "expr": "(3*exp(-20)+8)/(exp(-20)+4)*4",
+        "expected": 8,
+        "tol": 0.001
+      },
+      "correct_answer": "8"
+    },
+    {
+      "ord": 23,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "A student wrote: \"$e^{-x}\\to 0$, so $f(x)=\\dfrac{2}{1+e^{-x}}$ has only the asymptote $y=2$.\" What is missing?",
+      "stem_he": "תלמיד כתב: \"$e^{-x}\\to 0$, ולכן ל-$f(x)=\\dfrac{2}{1+e^{-x}}$ יש רק אסימפטוטה $y=2$.\" מה חסר?",
+      "explanation_en": "The student checked only the right end, where indeed $\\dfrac{2}{1+0}=2$. On the left the power $-x$ goes to $+\\infty$, so the denominator explodes and the fraction goes to $0$. There is a second asymptote, $y=0$, on the left. \"It goes to $0$\" is always a statement about one end.",
+      "explanation_he": "התלמיד בדק רק את הקצה הימני, ושם באמת $\\dfrac{2}{1+0}=2$. משמאל החזקה $-x$ הולכת ל-$+\\infty$, לכן המכנה מתפוצץ והשבר הולך ל-$0$. יש אסימפטוטה שנייה, $y=0$, משמאל. \"הולך ל-$0$\" זו תמיד אמירה על קצה אחד.",
+      "skill_atoms": [
+        "exp_power_direction",
+        "exp_fraction_two_ends"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "The asymptote on the right is $y=1$",
+          "The asymptote $y=0$ on the left",
+          "A vertical asymptote $x=0$",
+          "Nothing is missing"
+        ],
+        "options_he": [
+          "האסימפטוטה מימין היא $y=1$",
+          "האסימפטוטה $y=0$ משמאל",
+          "אסימפטוטה אנכית $x=0$",
+          "לא חסר כלום"
+        ],
+        "correct_index": 1
+      },
+      "source_item_id": "6d8859fd-49f2-5e96-81c3-2f718277b084",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "error_analysis"
+      ],
+      "options_en": [
+        "The asymptote on the right is $y=1$",
+        "The asymptote $y=0$ on the left",
+        "A vertical asymptote $x=0$",
+        "Nothing is missing"
+      ],
+      "options_he": [
+        "האסימפטוטה מימין היא $y=1$",
+        "האסימפטוטה $y=0$ משמאל",
+        "אסימפטוטה אנכית $x=0$",
+        "לא חסר כלום"
+      ],
+      "correct_index": 1
+    },
+    {
+      "ord": 24,
+      "kind": "true_false",
+      "difficulty": "medium",
+      "stem_en": "True or false: to find the asymptotes of $f(x)=\\dfrac{\\ln x}{x}$ we must also check $x\\to-\\infty$.",
+      "stem_he": "נכון או לא נכון: כדי למצוא את האסימפטוטות של $f(x)=\\dfrac{\\ln x}{x}$ צריך לבדוק גם את $x\\to-\\infty$.",
+      "explanation_en": "False. $\\ln x$ is defined only for $x>0$, so the graph has no part on the left side at all. The two ends to check are $x\\to 0^+$ and $x\\to\\infty$. Writing the domain first saves this unnecessary step and prevents an asymptote that does not exist.",
+      "explanation_he": "לא נכון. $\\ln x$ מוגדרת רק עבור $x>0$, ולכן לגרף אין בכלל חלק בצד שמאל. שני הקצוות שצריך לבדוק הם $x\\to 0^+$ ו-$x\\to\\infty$. אם רושמים קודם תחום הגדרה, חוסכים את הצעד המיותר ונמנעים מאסימפטוטה שלא קיימת.",
+      "skill_atoms": [
+        "domain_ends_exp_ln"
+      ],
+      "answer_payload": {
+        "value": false
+      },
+      "source_item_id": "1b874714-ee07-5f85-8aa5-faea20453be5",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "correct_bool": false
+    },
+    {
+      "ord": 25,
+      "kind": "fill_blank",
+      "difficulty": "easy",
+      "stem_en": "The horizontal asymptote of $f(x)=e^{-x^2}+4$ at both ends is $y=$ ____ .",
+      "stem_he": "האסימפטוטה האופקית של $f(x)=e^{-x^2}+4$ בשני הקצוות היא $y=$ ____ .",
+      "explanation_en": "The power is $-x^2$. Since $x^2$ is positive for negative $x$ as well, the power goes to $-\\infty$ on both sides, and $e^{-x^2}\\to 0$. What remains is $4$. That is why the graph looks like a bell standing on the line $y=4$, with its top at $(0,5)$.",
+      "explanation_he": "החזקה היא $-x^2$. מכיוון ש-$x^2$ חיובי גם עבור $x$ שלילי, החזקה הולכת ל-$-\\infty$ משני הצדדים, ו-$e^{-x^2}\\to 0$. נשאר $4$. לכן הגרף נראה כמו פעמון שעומד על הישר $y=4$, והפסגה שלו ב-$(0,5)$.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "acceptable_answers": [
+          "4",
+          "y=4"
+        ],
+        "case_sensitive": false
+      },
+      "source_item_id": "9da0df9f-99be-54fa-92ed-afd1d1397c9c",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "procedural"
+      ],
+      "verify": {
+        "expr": "exp(-36)+4",
+        "expected": 4,
+        "tol": 0.001
+      },
+      "correct_answer": "4"
+    },
+    {
+      "ord": 26,
+      "kind": "short_answer",
+      "difficulty": "easy",
+      "stem_en": "You see $e$ raised to some expression. What do you look at first to know where it goes?",
+      "stem_he": "אתם רואים $e$ בחזקת ביטוי כלשהו. על מה מסתכלים קודם כדי לדעת לאן זה הולך?",
+      "explanation_en": "At the power (the exponent). If it goes to $\\infty$ the expression explodes, if it goes to $-\\infty$ the expression vanishes to $0$, and if it goes to a number $k$ we get $e^k$. Looking only at the letter $e$ or only at $x$ leads to mistakes, as in $e^{-x}$ and $e^{1/x}$.",
+      "explanation_he": "על החזקה (המעריך). אם היא הולכת ל-$\\infty$ הביטוי מתפוצץ, אם היא הולכת ל-$-\\infty$ הביטוי נעלם ל-$0$, ואם היא הולכת למספר $k$ מקבלים $e^k$. להסתכל רק על האות $e$ או רק על $x$ מוביל לטעויות, כמו ב-$e^{-x}$ וב-$e^{1/x}$.",
+      "skill_atoms": [
+        "exp_power_direction"
+      ],
+      "answer_payload": {
+        "acceptable_answers": [
+          "החזקה",
+          "על החזקה",
+          "חזקה",
+          "המעריך",
+          "על המעריך",
+          "מעריך",
+          "לאן הולכת החזקה",
+          "the power",
+          "power",
+          "the exponent",
+          "exponent",
+          "at the power",
+          "at the exponent"
+        ],
+        "case_sensitive": false
+      },
+      "source_item_id": "d00cef0a-f248-5845-84af-0e03704f48b6",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "correct_answer": "החזקה",
+      "acceptable_answers": [
+        "החזקה",
+        "על החזקה",
+        "חזקה",
+        "המעריך",
+        "על המעריך",
+        "מעריך",
+        "לאן הולכת החזקה",
+        "the power",
+        "power",
+        "the exponent",
+        "exponent",
+        "at the power",
+        "at the exponent"
+      ],
+      "case_sensitive": false
+    },
+    {
+      "ord": 27,
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\dfrac{2e^x+6}{e^x-1}$. (a) Find the domain. (b) Find all the asymptotes perpendicular to the axes. (c) What happens to the graph on each side of $x=0$?",
+      "stem_he": "נתונה $f(x)=\\dfrac{2e^x+6}{e^x-1}$. (א) מצאו את תחום ההגדרה. (ב) מצאו את כל האסימפטוטות המאונכות לצירים. (ג) מה קורה לגרף בכל צד של $x=0$?",
+      "explanation_en": "**(a)** $e^x-1\\ne 0$, so $e^x\\ne 1$ and $x\\ne 0$.\n\n**(b)** At $x=0$ the numerator is $8$ and not zero, so $x=0$ is a vertical asymptote. Right end: coefficients of $e^x$, $y=2$. Left end: $e^x\\to 0$, so $\\dfrac{6}{-1}=-6$ and $y=-6$.\n\n**(c)** For $x$ slightly greater than $0$, $e^x-1$ is tiny and positive, so $f\\to\\infty$. For $x$ slightly less than $0$ it is tiny and negative, so $f\\to-\\infty$.",
+      "explanation_he": "**(א)** $e^x-1\\ne 0$, לכן $e^x\\ne 1$ ו-$x\\ne 0$.\n\n**(ב)** ב-$x=0$ המונה הוא $8$ ולא אפס, לכן $x=0$ אסימפטוטה אנכית. קצה ימני: המקדמים של $e^x$, $y=2$. קצה שמאלי: $e^x\\to 0$, לכן $\\dfrac{6}{-1}=-6$ ו-$y=-6$.\n\n**(ג)** עבור $x$ קצת גדול מ-$0$, $e^x-1$ זעיר וחיובי, לכן $f\\to\\infty$. עבור $x$ קצת קטן מ-$0$ הוא זעיר ושלילי, לכן $f\\to-\\infty$.",
+      "skill_atoms": [
+        "exp_fraction_two_ends",
+        "domain_ends_exp_ln"
+      ],
+      "answer_payload": {
+        "steps_en": [
+          "Domain: $x\\ne 0$",
+          "Vertical asymptote $x=0$",
+          "Horizontal: $y=2$ on the right, $y=-6$ on the left",
+          "From the right $f\\to\\infty$, from the left $f\\to-\\infty$"
+        ],
+        "steps_he": [
+          "תחום: $x\\ne 0$",
+          "אסימפטוטה אנכית $x=0$",
+          "אופקיות: $y=2$ מימין, $y=-6$ משמאל",
+          "מימין $f\\to\\infty$, משמאל $f\\to-\\infty$"
+        ]
+      },
+      "source_item_id": "219c103b-cc4a-59f3-8745-b9e8cb566e81",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "application",
+        "graphical"
+      ],
+      "needs_review": true,
+      "rubric_en": "Full marks: domain, one vertical and two different horizontal asymptotes, and the sign on each side of $0$ with a reason. Partial: only one horizontal asymptote.",
+      "rubric_he": "ניקוד מלא: תחום הגדרה, אסימפטוטה אנכית אחת ושתי אסימפטוטות אופקיות שונות, והסימן בכל צד של $0$ עם הסבר. חלקי: רק אסימפטוטה אופקית אחת."
+    },
+    {
+      "ord": 28,
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A friend says: \"$x^{100}$ is so big that $\\dfrac{e^x}{x^{100}}$ must go to $0$.\" Explain why your friend is wrong.",
+      "stem_he": "חבר אומר: \"$x^{100}$ כל כך גדול, ש-$\\dfrac{e^x}{x^{100}}$ חייב ללכת ל-$0$.\" הסבירו למה החבר טועה.",
+      "explanation_en": "At first $x^{100}$ really is larger, for example at $x=10$. But a limit asks what happens in the end.\n\nEvery time $x$ grows by $1$, $e^x$ is multiplied by about $2.7$, while $x^{100}$ is multiplied by $\\left(\\dfrac{x+1}{x}\\right)^{100}$, which gets closer and closer to $1$. At $x=1000$: $x^{100}$ has $301$ digits and $e^{1000}$ has $435$. So the fraction goes to $\\infty$.",
+      "explanation_he": "בהתחלה $x^{100}$ באמת גדול יותר, למשל עבור $x=10$. אבל גבול שואל מה קורה בסוף.\n\nבכל פעם ש-$x$ גדל ב-$1$, $e^x$ מוכפלת בערך פי $2.7$, ואילו $x^{100}$ מוכפל ב-$\\left(\\dfrac{x+1}{x}\\right)^{100}$, שהולך ומתקרב ל-$1$. עבור $x=1000$: ל-$x^{100}$ יש $301$ ספרות ול-$e^{1000}$ יש $435$. לכן השבר הולך ל-$\\infty$.",
+      "skill_atoms": [
+        "growth_strength_order"
+      ],
+      "answer_payload": {
+        "steps_en": [
+          "For small $x$ the power is larger, but a limit is about the end",
+          "$e^x$ is multiplied by a fixed factor each step, $x^{100}$ by a factor that approaches $1$",
+          "So $e^x$ wins and the fraction goes to $\\infty$"
+        ],
+        "steps_he": [
+          "עבור $x$ קטן החזקה גדולה יותר, אבל גבול עוסק במה שקורה בסוף",
+          "$e^x$ מוכפלת בכל צעד בגורם קבוע, ו-$x^{100}$ בגורם שמתקרב ל-$1$",
+          "לכן $e^x$ מנצחת והשבר הולך ל-$\\infty$"
+        ]
+      },
+      "source_item_id": "71d46ba4-fdb7-5170-b735-ddbbb5da1ff7",
+      "points_level_min": "5pt",
+      "archetypes": [
+        "conceptual"
+      ],
+      "needs_review": true,
+      "rubric_en": "Full marks: says that the exponential is stronger than every power for large enough $x$, with a reason or a numerical comparison. Partial: states the rule only.",
+      "rubric_he": "ניקוד מלא: אומרים שהפונקציה המעריכית חזקה מכל חזקה עבור $x$ גדול מספיק, עם נימוק או השוואה מספרית. חלקי: רק מצטטים את הכלל."
+    }
+  ],
+  "agent_hints": {
+    "key_insights": [
+      "Look at the graphs of e^x and ln x before any rule.",
+      "For e to a power, ask where the power goes; for ln, ask where the inside goes.",
+      "In a fraction with e^x the coefficients decide on the right and the plain numbers decide on the left.",
+      "Strength as x grows: ln x, then powers of x, then e^x.",
+      "Check first whether there is a battle at all; often both parts pull the same way."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "ln x has a horizontal asymptote",
+        "correction": "It grows slowly but passes every height.",
+        "detect_phrase_en": "ln is almost flat",
+        "detect_phrase_he": "ln כמעט שטוחה"
+      },
+      {
+        "wrong": "A fraction with e^x has the same asymptote at both ends",
+        "correction": "On the left e^x goes to 0, so only the plain numbers are left.",
+        "detect_phrase_en": "same asymptote on both sides",
+        "detect_phrase_he": "אותה אסימפטוטה בשני הצדדים"
+      },
+      {
+        "wrong": "e to any power goes to infinity",
+        "correction": "Look at where the power itself goes.",
+        "detect_phrase_en": "e always goes to infinity",
+        "detect_phrase_he": "e תמיד הולך לאינסוף"
+      }
+    ],
+    "tutor_pacing_hint": "Ask the learner to sketch e^x and ln x first. Then use one question each time: where does the power go, or where does the inside go? Do not use derivative rules for limits or special limits; paper 572 does not need them.",
+    "diagnostic_signals": {
+      "checks only one end": "Ask what happens to e^x on the other side.",
+      "checks minus infinity for ln x": "Go back to the domain."
+    },
+    "skill_atoms_unlocked": [
+      "exp_power_direction",
+      "exp_fraction_two_ends",
+      "growth_strength_order",
+      "ln_inside_direction",
+      "domain_ends_exp_ln"
+    ]
+  }
+}

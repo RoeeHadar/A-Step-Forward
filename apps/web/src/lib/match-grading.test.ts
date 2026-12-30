@@ -14,12 +14,16 @@ const question = (name: string) => shown.find((s) => s.name === name)!.q;
 
 describe('grading matching questions', () => {
   it('has the authored lessons to check', () => {
-    expect(shown.length).toBe(313);
+    expect(shown.length).toBe(314);
   });
 
-  // In every authored question the answers are written in the order of the items.
+  // Most lessons write the answers in the order of the items. In these the answers are mixed.
+  const MIXED: Record<string, number[]> = {
+    'limits_5pt #20': [2, 3, 0, 1], // 0, 3, -3, 5 from -3, 5, 0, 3
+    'limits_at_infinity__5pt #17': [1, 3, 2, 0], // 4, 1, -∞, 0 from 0, 4, -∞, 1
+  };
   it('accepts the right answer in every lesson', () => {
-    const wrong = shown.filter(({ q, size }) => !grade(q, Array.from({ length: size }, (_, i) => i)));
+    const wrong = shown.filter(({ name, q, size }) => !grade(q, MIXED[name] ?? Array.from({ length: size }, (_, i) => i)));
     expect(wrong.map((s) => s.name)).toEqual([]);
   });
 
