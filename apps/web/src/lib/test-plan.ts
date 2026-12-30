@@ -203,10 +203,14 @@ export function planTests(input: {
   attempts: TestAttemptListItem[];
   exams: MockExamIndexEntry[];
   minutesPerQuestion: number;
+  /** Keeps the topics a test can be built on; the builder swaps the others. */
+  testable: (ids: string[]) => string[];
   /** Topics of the page the student came from. */
   arrivedWith?: string[];
 }): TestsPlan {
   const { picture, week, attempts, minutesPerQuestion } = input;
+  const testable = new Set(input.testable(picture.concepts.map((c) => c.conceptId)));
+  const arrivedWith = input.testable(input.arrivedWith ?? []);
   const byId = new Map(picture.concepts.map((c) => [c.conceptId, c]));
   const scope = picture.scope.flatMap((id) => byId.get(id) ?? []);
   const inWeek = picture.thisWeek.flatMap((id) => byId.get(id) ?? []);
@@ -220,7 +224,7 @@ export function planTests(input: {
 
   const last = (c: ConceptPicture) => Date.parse(c.lastAnswerAt ?? '') || 0;
   const well = picture.concepts
-    .filter(goesWell)
+    .filter((c) => goesWell(c) && testable.has(c.conceptId))
     .sort(
       (a, b) =>
         Number(b.standing === 'growing') - Number(a.standing === 'growing') || last(b) - last(a),
@@ -228,9 +232,9 @@ export function planTests(input: {
     .slice(0, MAX_TOPICS);
 
   let main: TestsPlan['main'];
-  if (input.arrivedWith?.length) {
+  if (arrivedWith.length > 0) {
     main = topicsTest(
-      input.arrivedWith
+      arrivedWith
         .slice(0, MAX_TOPICS)
         .map((id) => ({ id, name: topicNames(id), recent: byId.get(id)?.recent ?? [] })),
       minutesPerQuestion,
@@ -286,7 +290,10 @@ export function planTests(input: {
   }
 
   const steps: TestStep[] = [];
-  const area = areaStep(scope, minutesPerQuestion);
+  const area = areaStep(
+    scope.filter((c) => testable.has(c.conceptId)),
+    minutesPerQuestion,
+  );
   if (area) steps.push(area);
   const exams = EXAM_SUBJECT[picture.pointsGroup ?? '']
     ? examsForLevel(input.exams, picture.pointsGroup)
