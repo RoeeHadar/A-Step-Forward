@@ -69,7 +69,7 @@ Introduce a dedicated module (proposed path: `apps/web/src/lib/wellbeing-plan-bi
 
 **Layer B — persisted `plan_weeks` rewrite (gated):**
 
-> **Off since 2026-12-30** unless `PLAN_AUTO_REWRITE=on`. Every plan save failed until then, so this layer had not been saving plans. Turned on as it is, one wrong answer on a topic the learner rated high replaces the whole plan and starts again at week 1. The 24h spacing below also doesn't hold for mastery shock: the rewrite time is not recorded.
+> **Off since 2026-12-30** unless `PLAN_AUTO_REWRITE=on`. Every save through `generateLearningPlan` failed until then, so this layer had not been saving plans. Turned on as it is, one wrong answer on a topic the learner rated 10 out of 10 replaces the whole plan and starts again at week 1. The 24h spacing below also doesn't hold for mastery shock: the rewrite time is not recorded.
 
 Rewrite active/upcoming week only when a **threshold** is crossed **and** cooldown allows (unless exempt).
 

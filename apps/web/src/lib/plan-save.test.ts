@@ -55,6 +55,14 @@ const change = (extra: Partial<PlanUpdatePayload> = {}) =>
     { agent: 'tutor', source: 'chat' },
   );
 
+const teacherChange = () =>
+  applyPlanFromTeacher({
+    teacherId: 'teacher',
+    studentId: 'noa',
+    reason: 'made-up',
+    plan: { priority_concepts: ['derivatives_rules'] },
+  });
+
 beforeAll(async () => {
   db.pg = new PGlite();
   await db.pg.exec(`
@@ -115,15 +123,40 @@ describe('a plan change that someone asked for', () => {
     expect(await savedPlan()).toMatchObject({ id: result.planId, end: exam });
   });
 
+  it('keeps the exam and goal dates it does not mention, and plans up to them', async () => {
+    await db.pg.exec(`UPDATE learner_profiles SET next_test_name = 'Bagrut',
+      next_test_date = current_date + 40, final_goal_date = current_date + 60`);
+    const dates = async () =>
+      (
+        await db.pg.query(
+          `SELECT next_test_name, next_test_date::text, final_goal_date::text FROM learner_profiles`,
+        )
+      ).rows[0];
+    const before = (await dates()) as { final_goal_date: string };
+    expect(await change()).toMatchObject({ applied: true });
+    expect(await teacherChange()).toEqual({ ok: true });
+    expect(await dates()).toEqual(before);
+    expect((await savedPlan()).end).toBe(before.final_goal_date);
+  });
+
+  it('still clears the exam when asked to', async () => {
+    await db.pg.exec(`UPDATE learner_profiles SET next_test_date = current_date + 40`);
+    expect(await change({ clear_next_test: true })).toMatchObject({ applied: true });
+    const { rows } = await db.pg.query(`SELECT next_test_date FROM learner_profiles`);
+    expect(rows).toEqual([{ next_test_date: null }]);
+  });
+
+  it('gives a plan with topics when the goal date has passed', async () => {
+    await db.pg.exec(`UPDATE learner_profiles SET final_goal_date = current_date - 3`);
+    expect(await teacherChange()).toEqual({ ok: true });
+    const saved = await savedPlan();
+    expect(saved.id).not.toBe(OLD_PLAN);
+    expect(saved.weeks.flat()).toContain('derivatives_rules');
+    expect(saved.end > new Date().toISOString().slice(0, 10)).toBe(true);
+  });
+
   it('is saved when a teacher makes it', async () => {
-    const plan = { priority_concepts: ['derivatives_rules'] };
-    const result = await applyPlanFromTeacher({
-      teacherId: 'teacher',
-      studentId: 'noa',
-      reason: 'made-up',
-      plan,
-    });
-    expect(result).toEqual({ ok: true });
+    expect(await teacherChange()).toEqual({ ok: true });
     const saved = await savedPlan();
     expect(saved.id).not.toBe(OLD_PLAN);
     expect(saved.weeks.flat()).toContain('derivatives_rules');
@@ -153,7 +186,7 @@ describe('a plan change that someone asked for', () => {
   });
 });
 
-describe('one wrong answer on a topic the student rated high', () => {
+describe('one wrong answer on a topic the student rated 10 out of 10', () => {
   const answerWrong = async () => {
     await maybeRefreshLearningPlanForSignals('noa', 'mastery_update');
     // What applyPracticeMasteryUpdate stores: (0.9 * 1 + 0.35) / 2.

@@ -36,7 +36,7 @@ export interface AdaptivePlanRefreshResult {
 /**
  * Off unless PLAN_AUTO_REWRITE=on. A rewrite replaces the whole plan and starts again at
  * week 1, and one wrong answer can be enough to cause it. Changes that a student or a
- * teacher asks for don't come through here and are always saved.
+ * teacher asks for don't come through here.
  */
 function automaticPlanRewritesOn(): boolean {
   return process.env.PLAN_AUTO_REWRITE === 'on';

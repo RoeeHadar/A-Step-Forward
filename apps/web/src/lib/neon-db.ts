@@ -1377,9 +1377,17 @@ export async function generateLearningPlan(
   learnerId: string,
   options: GeneratePlanOptions = {},
 ): Promise<LearningPlan> {
-  const profile = await getLearnerProfile(learnerId);
+  let profile = await getLearnerProfile(learnerId);
   if (!profile) {
     throw new Error('Complete onboarding before generating a learning plan');
+  }
+  // A goal date that has passed counts as no date, as in planHorizon. Kept, it would
+  // drop every week as "after the goal" and save an empty plan.
+  const daysLeft = daysUntilIso(
+    resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date),
+  );
+  if (daysLeft != null && daysLeft < 0) {
+    profile = { ...profile, next_test_date: null, final_goal_date: null };
   }
 
   const mastery = await getConceptMastery(learnerId);
@@ -1735,6 +1743,10 @@ async function persistLearningPlanTransaction(args: {
       quizDue: quizDueIso,
       status,
     });
+  }
+
+  if (persistWeeks.length === 0) {
+    throw new Error('The new plan has no topics, so the old plan was kept');
   }
 
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
@@ -2155,24 +2167,25 @@ export async function applyPlanProfileUpdates(
         ? ['math']
         : null;
 
+  // Callers pass every key, so undefined means "not mentioned" and only null clears.
   const nextTestDate = updates.clear_next_test
     ? null
-    : 'next_test_date' in updates
-      ? (updates.next_test_date ?? null)
+    : updates.next_test_date !== undefined
+      ? updates.next_test_date
       : profile.next_test_date;
   const nextTestName = updates.clear_next_test
     ? null
-    : 'next_test_name' in updates
-      ? (updates.next_test_name ?? null)
+    : updates.next_test_name !== undefined
+      ? updates.next_test_name
       : profile.next_test_name;
   const finalGoalDate =
-    'final_goal_date' in updates
-      ? (updates.final_goal_date ?? null)
+    updates.final_goal_date !== undefined
+      ? updates.final_goal_date
       : profile.final_goal_date;
 
   const examDatesTouched =
-    'next_test_date' in updates ||
-    'final_goal_date' in updates ||
+    updates.next_test_date !== undefined ||
+    updates.final_goal_date !== undefined ||
     updates.clear_next_test === true;
 
   const scheduleExamRefresh = () => {
