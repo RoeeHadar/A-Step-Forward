@@ -148,6 +148,11 @@ describe('lesson search set-up', () => {
     const he = await search('מהו תנע זוויתי?');
     expect(he.map((c) => c.sourceDocId)).toContain('angular_momentum');
     expect(he.every((c) => /[\u0590-\u05FF]/.test(c.text))).toBe(true);
+    // A whole Hebrew sentence with prefixed words: no passage holds every word of it.
+    const sentence = await search('איך משתמשים בחוק שימור התנע הזוויתי בסיבוב?');
+    expect(sentence[0]?.sourceDocId).toMatch(/^angular_momentum/);
+    // Only filler words: nothing to look for, so no passages rather than random ones.
+    expect(await search('מה זה? למה לא?')).toEqual([]);
     expect([...en, ...he].every((c) => c.channel === 'lexical')).toBe(true);
   }, 60_000);
 

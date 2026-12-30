@@ -2,7 +2,8 @@
  * Hybrid RAG retrieval over kg_chunks (authored bilingual corpus).
  *
  * Dense channel : pgvector HNSW cosine over nvidia/nv-embedqa-e5-v5 (1024d).
- * Lexical channel: Postgres FTS (to_tsvector('simple')) + pg_trgm similarity.
+ * Lexical channel: Postgres FTS (to_tsvector('simple')), any content word matches
+ *                  (rag-lexical.ts). pg_trgm similarity is switched off (TRGM_WEIGHT).
  * Fusion        : Reciprocal Rank Fusion (RRF, k=60).
  *
  * Language-filtered (he/en) so Hebrew queries retrieve Hebrew passages and vice
@@ -188,8 +189,7 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
       return rows.map((r) => toChunk(r, 'hybrid'));
     }
 
-    // Lexical-only fallback (embedding API unavailable): fuse FTS + trigram via
-    // RRF so Hebrew (morphology-heavy) still retrieves usefully without dense.
+    // Lexical-only fallback (embedding API unavailable).
     logger.warn('rag-retrieve: embedding unavailable, using lexical-only');
     const rows = (await sql`
       WITH lex AS (
