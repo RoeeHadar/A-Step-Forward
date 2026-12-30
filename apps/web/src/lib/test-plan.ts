@@ -86,11 +86,17 @@ const EXAM_SUBJECT: Record<string, string> = {
   physics1: 'university_physics_1',
 };
 
+/** Strict, unlike `examsForLevel`: an exam at another level is not one. */
+export const isExamForGroup = (
+  exam: Pick<MockExamIndexEntry, 'subject'>,
+  pointsGroup: string | null,
+): boolean => exam.subject === EXAM_SUBJECT[pointsGroup ?? ''];
+
 export function examsForLevel<E extends Pick<MockExamIndexEntry, 'subject'>>(
   exams: E[],
   pointsGroup: string | null,
 ): E[] {
-  const own = exams.filter((e) => e.subject === EXAM_SUBJECT[pointsGroup ?? '']);
+  const own = exams.filter((e) => isExamForGroup(e, pointsGroup));
   return own.length > 0 ? own : exams;
 }
 

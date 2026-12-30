@@ -50,6 +50,19 @@ describe('readiness: concaveReadiness', () => {
 });
 
 describe('readiness: computeReadiness', () => {
+  it('fades with time and does not fall to 0 two weeks after the last answer', () => {
+    const ids = [...criticalConceptsForGoal(GOAL)];
+    const after = (days: number) =>
+      computeReadiness({
+        goalKey: GOAL,
+        masteryScores: Object.fromEntries(ids.map((id) => [id, 1])),
+        activityDays: Object.fromEntries(ids.map((id) => [id, days])),
+      })!.critical_coverage;
+    expect(after(0)).toBe(1);
+    expect(after(14) - after(16)).toBeLessThan(0.05);
+    expect(after(45)).toBeCloseTo(0.5, 5);
+  });
+
   it('returns null for a goal with no frontier', () => {
     expect(computeReadiness({ goalKey: 'nope', masteryScores: {} })).toBeNull();
   });
