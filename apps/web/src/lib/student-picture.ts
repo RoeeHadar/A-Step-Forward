@@ -16,6 +16,7 @@ import { resolveConceptTitles } from '@/lib/concept-display-names';
 import { conceptMatchesSubjects } from '@/lib/concept-scope';
 import { getCategoryById } from '@/lib/curriculum-categories';
 import { toIsoDateOnly } from '@/lib/goal-track';
+import { canonicalConceptId } from '@/lib/plan-catalog';
 import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
 import { isHeldOut } from '@/lib/school-scope';
 import type { LearnerProfileRow } from '@/lib/neon-db';
@@ -318,6 +319,8 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
   const belongs = (id: string) =>
     profile != null &&
     !isHeldOut(id, examTrack) &&
+    // A university id for such a topic, like `uni_integration_techniques`.
+    !isHeldOut(canonicalConceptId(id) ?? id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
   const thisWeek = uniqueByTopic(input.activeWeekConceptIds).filter(belongs);
 

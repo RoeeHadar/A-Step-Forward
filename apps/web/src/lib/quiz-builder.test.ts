@@ -33,6 +33,17 @@ describe('the topics a test is about', () => {
     },
   );
 
+  it('can be a topic of the level page that the catalog levels miss', () => {
+    const three = saved('x', 'bagrut_math_3', '3pt');
+    const four = saved('x', 'bagrut_math_4', '4pt');
+    expect(topicsForTest(['circles', 'functions_exponential'], three)).toHaveLength(2);
+    expect(topicsForTest(['logarithms', 'derivatives_rules'], four)).toHaveLength(2);
+    // Outside the 4-unit exams, and maths for someone who only takes physics.
+    expect(topicsForTest(['combinatorics'], four)).toEqual([]);
+    const physics = saved('x', 'bagrut_physics', 'hs_physics', ['physics']);
+    expect(topicsForTest(['logarithms'], physics)).toEqual([]);
+  });
+
   it('still refuses what is above the level, and what is not a topic', () => {
     const four = saved('x', 'bagrut_math_4', '4pt');
     expect(topicsForTest(['complex_numbers', 'made_up'], four)).toEqual([]);
