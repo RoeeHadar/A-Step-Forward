@@ -34,3 +34,36 @@ export function normalizeLatexInMarkdown(md: string): string {
   const collapsed = collapseEscapes(masked);
   return collapsed.replace(/\u0000ENV(\d+)\u0000/g, (all, i) => blocks[Number(i)] ?? all);
 }
+
+/** Code and formulas that are already delimited, then \( \) and \[ \]. The first match wins. */
+const CODE_OR_MATH =
+  /```[\s\S]*?(?:```|$)|(`+)(?!`)[^`]*?\1(?!`)|\$\$[\s\S]*?\$\$|\$(?:(?!\n[ \t]*\n)[^$])+\$|\\\\|\\\(((?:(?!\n[ \t]*\n)[\s\S])+?)\\\)|\\\[([\s\S]+?)\\\]/g;
+
+/**
+ * Models often write formulas as \( \) and \[ \] even when told to use dollars.
+ * Markdown reads those as escaped brackets and drops the backslash, so the
+ * learner sees raw LaTeX. Rewrite them to the dollar form remark-math reads.
+ *
+ * Inline formulas get `$$`, not `$`: next to a price such as "$5", a single `$`
+ * would pair with the wrong dollar sign. Only a formula that has its line to
+ * itself is shown as a block, because `$$` in running text is always inline.
+ */
+export function convertBracketMath(md: string): string {
+  if (!md || !/\\[([]/.test(md)) return md;
+  return md.replace(CODE_OR_MATH, (all, _tick, inline, block, at: number) => {
+    const tex: string | undefined = inline ?? block;
+    if (tex === undefined || !tex.trim() || tex.includes('$$')) return all;
+    if (block !== undefined) {
+      const before = md.slice(md.lastIndexOf('\n', at) + 1, at);
+      const after = /^[^\n]*/.exec(md.slice(at + all.length))?.[0] ?? '';
+      if (!before.trim() && !after.trim()) {
+        const lines = tex
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean);
+        return ['$$', ...lines, '$$'].join(`\n${before}`);
+      }
+    }
+    return `$$${tex.trim().replace(/\s*\n\s*/g, ' ')}$$`;
+  });
+}

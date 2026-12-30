@@ -11,7 +11,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { describe, expect, it } from 'vitest';
 import bundle from '@/lib/lessons-bundle.generated.json';
-import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
+import { convertBracketMath, normalizeLatexInMarkdown } from '@/lib/normalize-latex';
 import { MarkdownMath } from './markdown-math';
 
 const withRehypeKatex = (text: string) =>
@@ -80,4 +80,43 @@ describe('formulas in lesson texts', () => {
     expect(texts.length).toBeGreaterThan(50);
     for (const text of texts) expect(canonical(now(text))).toBe(canonical(withRehypeKatex(text)));
   }, 60_000);
+});
+
+describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
+  // First what the model wrote, then the same text with dollar signs.
+  it.each([
+    ['inline in Hebrew', 'הנגזרת של \\(x^{2}\\) היא \\(2x\\).', 'הנגזרת של $x^{2}$ היא $2x$.'],
+    [
+      'on a line of its own',
+      'לפי ההגדרה:\n\\[ \\frac{f(x+h)-f(x)}{h}=2x+h \\]\nולכן',
+      'לפי ההגדרה:\n$$\n\\frac{f(x+h)-f(x)}{h}=2x+h\n$$\nולכן',
+    ],
+    ['over several lines', 'So:\n\n\\[\nx^2\n\n+ 1\n\\]\n\ndone', 'So:\n\n$$\nx^2\n+ 1\n$$\n\ndone'],
+    ['in a numbered step', '1. Expand:\n   \\[x^2\\]\n2. Next', '1. Expand:\n   $$\n   x^2\n   $$\n2. Next'],
+    ['a block in running text', 'so \\[x^2\\] holds', 'so $x^2$ holds'],
+    ['in a table', '| a |\n|---|\n| \\(x^2\\) |', '| a |\n|---|\n| $x^2$ |'],
+    [
+      'matrix rows with spacing',
+      '\\[\\begin{pmatrix}1\\\\[4pt]2\\end{pmatrix}\\]',
+      '$$\n\\begin{pmatrix}1\\\\[4pt]2\\end{pmatrix}\n$$',
+    ],
+    ['beside dollar formulas', '$a$ and \\(b\\) and $c$', '$a$ and $b$ and $c$'],
+  ])('%s', (_, written, meant) => {
+    expect(now(written)).toBe(now(meant));
+    expect(now(written)).toContain('class="katex');
+  });
+
+  it('keeps a price next to a formula as a price', () => {
+    expect(now('It costs $5 and \\(x^2\\) more')).toMatch(/^<p>It costs \$5 and <span class="katex">/);
+  });
+
+  it.each([
+    ['inline code', 'Type `\\(x\\)` here'],
+    ['a code block', '```\n\\[x\\]\n```'],
+    ['row spacing in a dollar formula', '$$\n\\begin{pmatrix}1\\\\[4pt]2\\end{pmatrix}\n$$'],
+    ['a formula still being written', 'So \\(x^'],
+    ['ordinary brackets', 'f(x) and [1, 2]'],
+  ])('leaves %s alone', (_, text) => {
+    expect(convertBracketMath(text)).toBe(text);
+  });
 });

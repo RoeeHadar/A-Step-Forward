@@ -6,7 +6,7 @@ import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
 import { mathComponents } from '@/components/katex-html';
 import { cn } from '@/lib/utils';
-import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
+import { convertBracketMath, normalizeLatexInMarkdown } from '@/lib/normalize-latex';
 
 type MarkdownMathProps = {
   children: string;
@@ -16,7 +16,7 @@ type MarkdownMathProps = {
 
 /** Markdown + GFM + LaTeX (KaTeX), with seed-data escape normalization. */
 export function MarkdownMath({ children, className, dir }: MarkdownMathProps) {
-  const content = normalizeLatexInMarkdown(children);
+  const content = convertBracketMath(normalizeLatexInMarkdown(children));
   return (
     <div
       className={cn(
