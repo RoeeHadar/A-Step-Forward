@@ -123,6 +123,19 @@ describe('getPlanPacing', () => {
     expect((await pacing()).critical_coverage).toBeCloseTo(1, 2);
   });
 
+  it('lets the latest answers decide, not the first ones', async () => {
+    await practise(core, {}, 9);
+    await practise(core, { correct: false }, 1);
+    expect((await pacing()).readiness).toBe(0);
+  });
+
+  it('puts the answers of two ids for one topic together', async () => {
+    await practise(['logarithms'], {}, 2);
+    expect((await pacing()).remaining_scope).toBe(core.length - 1);
+    await practise(['logarithmic_equations'], { correct: false }, 1);
+    expect((await pacing()).remaining_scope).toBe(core.length);
+  });
+
   it('fades with the time since the answers', async () => {
     await practise(core, {}, 45);
     expect((await pacing()).critical_coverage).toBeCloseTo(0.5, 2);
@@ -131,6 +144,24 @@ describe('getPlanPacing', () => {
   it('counts a weekly test, from the mastery line', async () => {
     await test('weekly_gate', 'w', { [critical[0]!]: 1, [critical[1]!]: 0.7 }, true);
     expect((await pacing()).critical_coverage).toBeCloseTo(1 / critical.length, 3);
+  });
+
+  it('does not let one answer in another kind of test prove a topic', async () => {
+    await test('custom_quiz', 'q', { [critical[0]!]: 1 }, true);
+    expect((await pacing()).critical_coverage).toBe(0);
+  });
+
+  it('says nothing about a test whose results are not released', async () => {
+    await test('weekly_gate', 'w', { [critical[0]!]: 1 }, true);
+    await db.pg.exec(`UPDATE test_attempts SET grading_status = 'needs_human'`);
+    expect((await pacing()).critical_coverage).toBe(0);
+  });
+
+  it('works before the first practice or test ever made its table', async () => {
+    await practise(core);
+    await db.pg.exec(`ALTER TABLE test_attempts RENAME TO away`);
+    const got = await pacing().finally(() => db.pg.exec(`ALTER TABLE away RENAME TO test_attempts`));
+    expect(got.remaining_scope).toBe(0);
   });
 
   it('opens the exam gate only for an exam at the level of the goal', async () => {
