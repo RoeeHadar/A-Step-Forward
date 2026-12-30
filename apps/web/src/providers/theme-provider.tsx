@@ -18,7 +18,7 @@ function getSystemTheme(): 'light' | 'dark' {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Light by default, like the paper the maths is written on. A saved choice wins;
+  // Light by default. A saved choice wins;
   // the script in the root layout applies it before first paint.
   const [theme, setThemeState] = useState<Theme>('light');
   const [resolved, setResolved] = useState<'light' | 'dark'>('light');

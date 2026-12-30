@@ -426,7 +426,7 @@ export function EducatorStudentWorkspace({
           >
             {t.label}
             {t.id === 'tests' && needsReview.length > 0 ? (
-              <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-accent-amber/20 px-1.5 text-xs font-semibold text-accent-amber">
+              <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-mark px-1.5 text-xs font-semibold text-mark-foreground">
                 {needsReview.length}
               </span>
             ) : null}

@@ -9,7 +9,10 @@ export default async function SignUpPage() {
       <Link href="/">
         <Logo locale={await getServerLocale()} />
       </Link>
-      <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl="/identity" />
+      {/* Slate focus rings again: the form is a light card. */}
+      <div className="[--ring:var(--primary)]">
+        <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" forceRedirectUrl="/identity" />
+      </div>
     </div>
   );
 }

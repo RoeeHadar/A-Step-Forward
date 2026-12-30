@@ -56,8 +56,8 @@ function levelOf(count: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 const LEVEL_CLASSES: Record<number, string> = {
-  0: 'bg-surface-2',
-  1: 'bg-primary/20',
+  0: 'bg-card',
+  1: 'bg-primary/25',
   2: 'bg-primary/40',
   3: 'bg-primary/70',
   4: 'bg-primary',

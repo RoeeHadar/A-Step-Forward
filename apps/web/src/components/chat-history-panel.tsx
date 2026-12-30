@@ -116,7 +116,7 @@ export function ChatHistoryPanel({
                         {s.preview?.trim() || (locale === 'he' ? 'שיחה' : 'Chat')}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">
+                    <div className="mt-0.5 text-xs">
                       {new Date(s.last_at).toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-IL')}, {t.turns(s.turn_count)}
                     </div>
                   </button>
