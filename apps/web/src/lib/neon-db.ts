@@ -145,20 +145,12 @@ export function isNeonLockContention(err: unknown, errCode: string): boolean {
   return msg.includes(errCode) || /division by zero/i.test(msg);
 }
 
-/** First statement in a transaction batch — aborts the whole tx if lock not acquired. */
-function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
-  // Neon HTTP driver mishandles parameterized DO blocks — use a zero-division guard.
-  return txn`
-    SELECT CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 1 / 0 END AS ok
-  `;
-}
-
 /**
- * Like xactLockGuardQuery, for saving a plan. The division has to depend on the lock:
- * Postgres works out a constant `1 / 0` while planning, even in a CASE branch it never
- * takes, so the older form fails every time.
+ * First statement in a transaction batch: fails the whole batch if the lock is taken.
+ * The division has to depend on the lock. Postgres works out a constant `1 / 0` while
+ * planning, even in a CASE branch it never takes, so that form fails every time.
  */
-function planLockGuardQuery(txn: NeonSql, lockKey: string) {
+function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
   return txn`
     SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok
   `;
@@ -180,9 +172,7 @@ export async function persistConsolidationResult(
   const lockKey = learnerAdvisoryLockKey('consolidate', learnerId);
   const clamped = fitPersona(personaText);
   const queries = [
-    // Not `CASE ... ELSE 1 / 0`: Postgres works that constant out while planning,
-    // so it fails every time. Here the divisor is only known when the query runs.
-    s`SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok`,
+    xactLockGuardQuery(s, lockKey),
     s`
       SELECT 1 / (CASE WHEN COALESCE(learner_persona, '') = ${readText}::text THEN 1 ELSE 0 END) AS ok
       FROM learner_profiles WHERE learner_id = ${learnerId} FOR UPDATE
@@ -1766,7 +1756,7 @@ async function persistLearningPlanTransaction(args: {
 
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
   const persistQueries = [
-    planLockGuardQuery(s, lockKey),
+    xactLockGuardQuery(s, lockKey),
     s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`

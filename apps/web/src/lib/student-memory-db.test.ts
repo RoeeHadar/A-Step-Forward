@@ -45,6 +45,8 @@ const persona = async (id: string) =>
   (await db.pg.query<{ t: string }>('SELECT learner_persona t FROM learner_profiles WHERE learner_id=$1', [id])).rows[0]!.t;
 
 beforeAll(async () => {
+  // Brings the exam catalogue with it; the first load takes seconds on a busy machine.
+  await import('./student-picture-load');
   db.pg = new PGlite();
   await db.pg.exec(`
     CREATE TABLE learner_profiles (learner_id text, learner_persona text,
@@ -149,7 +151,7 @@ describe('weak and strong topics on the memory page', () => {
       CREATE TABLE concept_mastery (learner_id text, concept_id text, score float, data_points int, last_activity timestamptz);
       CREATE TABLE practice_sessions (user_id text, attempted int, attempt_log jsonb,
         created_at timestamptz DEFAULT now(), ended_at timestamptz);
-      CREATE TABLE test_attempts (learner_id text, questions jsonb, item_scores jsonb, grading_status text, created_at timestamptz);
+      CREATE TABLE test_attempts (learner_id text, kind text, quiz_id text, answers jsonb, questions jsonb, item_scores jsonb, grading_status text, created_at timestamptz);
       INSERT INTO concept_mastery VALUES ('noa','sequences_geometric',0.1,1,now()), ('noa','logarithms',0.9,4,now());
       INSERT INTO practice_sessions (user_id, attempted, attempt_log) VALUES ('noa', 4,
         '[{"concept_id":"logarithms","correct":false},{"concept_id":"logarithms","correct":true},
