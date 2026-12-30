@@ -394,7 +394,8 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
                 {(isOpen || ((q.options?.length ?? 0) === 0)) && rawChosen ? (
                   <div className="rounded-md border border-border/50 px-3 py-2 text-sm" dir="auto">
                     <span className="mb-1 block text-xs text-muted-foreground">{t.your_answer}</span>
-                    <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>{rawChosen}</MarkdownMath>
+                    {/* Two spaces before a line end keep the learner's own lines apart. */}
+                    <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>{rawChosen.replace(/\n/g, '  \n')}</MarkdownMath>
                   </div>
                 ) : null}
                 {!complete && !isOpen ? (

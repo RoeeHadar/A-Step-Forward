@@ -121,6 +121,33 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
     expect(releaseStrings.join('')).toMatch(/consolidation_started_at\s*=\s*NULL/i);
   });
 
+  it.each([
+    ['an empty rewrite is not saved', '  ', '## מה ביקשתי לזכור\n- להתחיל מדוגמה', null],
+    ['a rewrite cannot drop what the student asked for', '## How they learn\n- examples first',
+      '## מה ביקשתי לזכור\n- להתחיל מדוגמה', '## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## How they learn\n- examples first'],
+    ['requests the rewrite left out do not make it too short', '## How they learn\n- slow',
+      `## מה ביקשתי לזכור\n${'- בקשה מומצאת\n'.repeat(7)}- אחרונה`,
+      `## מה ביקשתי לזכור\n${'- בקשה מומצאת\n'.repeat(7)}- אחרונה\n\n## How they learn\n- slow`],
+    ['a rewrite cannot throw most of the text away', '## x\n- y', `## שלי\n${'- שורה מומצאת שלי\n'.repeat(10)}`, null],
+  ])('%s', async (_name, rewrite, before, saved) => {
+    const { llmCompleteJson } = await import('@/lib/llm-provider');
+    vi.mocked(llmCompleteJson).mockResolvedValueOnce({
+      json: { persona: rewrite, promoted_ids: ['note-1'], notes: '' }, model: 'test-model',
+    } as never);
+    mockGetLearnerPersona.mockResolvedValue({ text: before });
+    mockNeonSql
+      .mockResolvedValueOnce([{ learner_id: 'x' }])
+      .mockResolvedValueOnce(liveNoteRows())
+      .mockResolvedValueOnce(undefined);
+    const result = await consolidateLearnerMemory(freshLearner(), { force: true });
+    if (saved === null) {
+      expect(result).toMatchObject({ ran: false, reason: rewrite.trim() ? 'rewrite_too_short' : 'empty_persona', notes_archived: 0 });
+      expect(mockPersistResult).not.toHaveBeenCalled();
+    } else {
+      expect(mockPersistResult.mock.calls[0]!.slice(1)).toEqual([before, saved, ['note-1']]);
+    }
+  });
+
   it('releases the claim even when the inner LLM call fails', async () => {
     const { llmCompleteJson } = await import('@/lib/llm-provider');
     vi.mocked(llmCompleteJson).mockRejectedValueOnce(new Error('LLM error'));

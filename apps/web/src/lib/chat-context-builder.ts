@@ -9,6 +9,7 @@
  * whole-section budgeting via `fitSystemSections`.
  */
 
+import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { fitSystemSections, type PromptSection } from '@/lib/chat-context-policy';
 
 /** Higher = kept longer under budget pressure. Core (≥90) is never dropped. */
@@ -22,6 +23,7 @@ export const CHAT_SECTION_PRIORITY = {
   statusPack: 80,
   bilingualBriefing: 78,
   durableMemory: 76,
+  earlierChats: 70,
   planCatalog: 68,
   activeWeek: 65,
   ragGrounding: 62,
@@ -76,11 +78,22 @@ export function assembleChatSystemPrompt(
  * Keep private notes that share a token with the current message, high
  * importance (≥4), or durable kinds (preference / misconception / strategy / win)
  * — those must influence teaching even when the question uses different words.
+ * A note on the topic of the question comes before all of these.
  */
 export function filterNotesByRelevance<
-  T extends { content: string; importance?: number | null; kind?: string | null },
->(notes: T[], message: string, opts: { maxKeep?: number; minImportanceKeep?: number } = {}): T[] {
+  T extends {
+    content: string;
+    importance?: number | null;
+    kind?: string | null;
+    related_concept_id?: string | null;
+  },
+>(
+  notes: T[],
+  message: string,
+  opts: { maxKeep?: number; minImportanceKeep?: number; topics?: string[] } = {},
+): T[] {
   const { maxKeep = 5, minImportanceKeep = 4 } = opts;
+  const topics = new Set((opts.topics ?? []).map(catalogDedupeKey));
   const durableKind = /^(preference|misconception|strategy|win)$/i;
   const msg = message.toLowerCase();
   const tokens = new Set(
@@ -99,7 +112,8 @@ export function filterNotesByRelevance<
     const importance = n.importance ?? 0;
     const kindBoost = durableKind.test(n.kind ?? '') ? 3 : 0;
     const importanceBoost = importance >= minImportanceKeep ? 2 : 0;
-    return { n, score: hits * 2 + kindBoost + importanceBoost };
+    const onTopic = n.related_concept_id && topics.has(catalogDedupeKey(n.related_concept_id));
+    return { n, score: (onTopic ? 100 : 0) + hits * 2 + kindBoost + importanceBoost };
   });
 
   return scored
@@ -115,6 +129,7 @@ const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_P
   { match: /^## How to teach this learner/i, id: 'howToTeach' },
   { match: /^## What I know about this learner/i, id: 'durableMemory' },
   { match: /^## My private notes/i, id: 'durableMemory' },
+  { match: /^## From earlier chats/i, id: 'earlierChats' },
   { match: /^## XP /i, id: 'xp' },
   { match: /^## Learner XP/i, id: 'xp' },
   { match: /^## Learner profile/i, id: 'profile' },

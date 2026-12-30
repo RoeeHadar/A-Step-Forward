@@ -8,7 +8,6 @@ import {
   generateLearningPlan,
   getLearnerProfile,
 } from '@/lib/neon-db';
-import { getAppUser } from '@/lib/social-db';
 
 export async function applyPlanFromTeacher(input: {
   teacherId: string;
@@ -17,7 +16,6 @@ export async function applyPlanFromTeacher(input: {
   plan: Record<string, unknown>;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
-    const teacher = await getAppUser(input.teacherId);
     const profile = await getLearnerProfile(input.studentId);
     if (!profile) return { ok: false, error: 'Student has no learning profile yet.' };
 
@@ -55,11 +53,10 @@ export async function applyPlanFromTeacher(input: {
       fastPath: true,
     });
 
-    const teacherLabel = teacher?.real_name ?? 'Teacher';
     await appendLearnerPersonaLine(
       input.studentId,
       'תצפיות אחרונות',
-      `המורה ${teacherLabel} עדכן/ה את התוכנית: ${input.reason.slice(0, 180)}`,
+      `המורה עדכן/ה את התוכנית: ${input.reason.slice(0, 180)}`,
     );
 
     return { ok: true };

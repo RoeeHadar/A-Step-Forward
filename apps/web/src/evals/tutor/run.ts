@@ -98,7 +98,7 @@ export async function runTutorEval(opts: {
 }
 
 /** The promise's value, or null if it takes longer than `ms`. */
-async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
+export async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), ms);
@@ -110,7 +110,7 @@ async function within<T>(ms: number, work: Promise<T>): Promise<T | null> {
   }
 }
 
-async function captureLog<T>(fn: () => Promise<T>): Promise<{ result: T; lines: LogLine[] }> {
+export async function captureLog<T>(fn: () => Promise<T>): Promise<{ result: T; lines: LogLine[] }> {
   const chunks: unknown[][] = [];
   const write = process.stdout.write;
   process.stdout.write = ((chunk: unknown) => {

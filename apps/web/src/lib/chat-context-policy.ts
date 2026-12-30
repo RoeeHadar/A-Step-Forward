@@ -4,6 +4,7 @@
  * / consolidation), not in verbatim chat_turns replay.
  */
 import type { LLMFailureKind } from '@/lib/llm-provider';
+import { personaForChat } from '@/lib/persona-text';
 
 export {
   wantsLearningPlanSnapshot,
@@ -23,7 +24,8 @@ export const CHAT_CONTEXT = {
   maxMemoryTurnChars: 1_200,
   maxMemoryCharsTotal: 4_500,
   maxPersonaChars: 2_500,
-  maxAgentNotes: 8,
+  /** Read before ranking by topic. At most five go into the prompt. */
+  agentNotesToRank: 30,
   maxAgentNoteChars: 280,
   maxSystemChars: 18_000,
   /** Default reply budget — keeps cost/latency down for normal turns. */
@@ -68,7 +70,7 @@ export function truncateChatText(content: string, maxChars: number): string {
 }
 
 export function trimPersonaForChat(text: string): string {
-  return truncateChatText(text.trim(), CHAT_CONTEXT.maxPersonaChars);
+  return personaForChat(text, CHAT_CONTEXT.maxPersonaChars);
 }
 
 export function isLearnerVisibleErrorContent(content: string): boolean {

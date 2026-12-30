@@ -19,6 +19,7 @@ import {
   localizePersonaMarkdown,
   personaNeedsDiagnosticMigration,
 } from './localize-persona';
+import { addPersonaLine, fitPersona } from './persona-text';
 import { resolveConceptTitles } from './concept-display-names';
 import {
   computePacing,
@@ -46,7 +47,7 @@ import {
   resolveGoalConceptId,
   ROLLING_VISIBLE_WEEKS,
 } from './plan-worklist';
-import { daysUntilIso, resolveGoalDeadlineIso } from './goal-track';
+import { daysUntilIso, resolveGoalDeadlineIso, toIsoDateOnly } from './goal-track';
 import {
   conceptsPerWeekFromHours,
   isPlanExpired,
@@ -144,28 +145,38 @@ export function isNeonLockContention(err: unknown, errCode: string): boolean {
   return msg.includes(errCode) || /division by zero/i.test(msg);
 }
 
-/** First statement in a transaction batch — aborts the whole tx if lock not acquired. */
+/**
+ * First statement in a transaction batch: fails the whole batch if the lock is taken.
+ * The division has to depend on the lock. Postgres works out a constant `1 / 0` while
+ * planning, even in a CASE branch it never takes, so that form fails every time.
+ */
 function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
-  // Neon HTTP driver mishandles parameterized DO blocks — use a zero-division guard.
   return txn`
-    SELECT CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 1 / 0 END AS ok
+    SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok
   `;
 }
 
 /**
  * Atomically write consolidated persona + archive promoted notes.
  * Uses a transaction-level advisory lock (safe on Neon pooled HTTP connections).
+ * Saves nothing when the text is no longer `readText`: a line was added while the
+ * model was working, or the text could not be read in the first place.
  */
 export async function persistConsolidationResult(
   learnerId: string,
+  readText: string,
   personaText: string,
   archiveNoteIds: string[],
 ): Promise<{ ok: true } | { ok: false; reason: 'consolidation_in_progress' }> {
   const s = requireSql();
   const lockKey = learnerAdvisoryLockKey('consolidate', learnerId);
-  const clamped = personaText.slice(0, 4000);
+  const clamped = fitPersona(personaText);
   const queries = [
     xactLockGuardQuery(s, lockKey),
+    s`
+      SELECT 1 / (CASE WHEN COALESCE(learner_persona, '') = ${readText}::text THEN 1 ELSE 0 END) AS ok
+      FROM learner_profiles WHERE learner_id = ${learnerId} FOR UPDATE
+    `,
     s`
       UPDATE learner_profiles
       SET learner_persona = ${clamped},
@@ -1362,14 +1373,27 @@ async function hydratePlanConceptFromToken(
   return { ...base, kind: item.kind, target_count: item.target_count ?? null };
 }
 
+/**
+ * A goal date that has passed counts as no date, as in planHorizon. Otherwise every week
+ * is "after the goal": a new plan would be empty, and a running one would get no next week.
+ */
+function withoutPassedGoalDate(profile: LearnerProfileRow): LearnerProfileRow {
+  const daysLeft = daysUntilIso(
+    resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date),
+  );
+  if (daysLeft == null || daysLeft >= 0) return profile;
+  return { ...profile, next_test_date: null, final_goal_date: null };
+}
+
 export async function generateLearningPlan(
   learnerId: string,
   options: GeneratePlanOptions = {},
 ): Promise<LearningPlan> {
-  const profile = await getLearnerProfile(learnerId);
-  if (!profile) {
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) {
     throw new Error('Complete onboarding before generating a learning plan');
   }
+  const profile = withoutPassedGoalDate(storedProfile);
 
   const mastery = await getConceptMastery(learnerId);
 
@@ -1709,6 +1733,8 @@ async function persistLearningPlanTransaction(args: {
 
   for (let i = 0; i < filteredTokenWeekGroups.length; i++) {
     const concepts = filteredTokenWeekGroups[i]!;
+    // A short topic list fills only week 1. An empty week has no test, so it can't be finished.
+    if (concepts.length === 0) continue;
     const weekId = randomUUID();
     const quizDue = new Date(startDate);
     quizDue.setDate(quizDue.getDate() + 7 * (i + 1));
@@ -1722,6 +1748,10 @@ async function persistLearningPlanTransaction(args: {
       quizDue: quizDueIso,
       status,
     });
+  }
+
+  if (persistWeeks.length === 0) {
+    throw new Error('The new plan has no topics, so the old plan was kept');
   }
 
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
@@ -1937,8 +1967,9 @@ export async function advanceRollingPlanWindow(
     return { advanced: false, plan: stub };
   }
 
-  const profile = await getLearnerProfile(learnerId);
-  if (!profile) return { advanced: false, plan: stub };
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) return { advanced: false, plan: stub };
+  const profile = withoutPassedGoalDate(storedProfile);
   const mastery = await getConceptMastery(learnerId);
 
   // Carry-forward remediation (ADR-0010): when advancing via soft override (not a
@@ -2142,24 +2173,30 @@ export async function applyPlanProfileUpdates(
         ? ['math']
         : null;
 
+  // Chat stores an exam's date as the goal date too, so cancelling the exam clears both.
+  const goalIsTheExam =
+    toIsoDateOnly(profile.final_goal_date) === toIsoDateOnly(profile.next_test_date);
+  // Callers pass every key, so undefined means "not mentioned" and only null clears.
   const nextTestDate = updates.clear_next_test
     ? null
-    : 'next_test_date' in updates
-      ? (updates.next_test_date ?? null)
+    : updates.next_test_date !== undefined
+      ? updates.next_test_date
       : profile.next_test_date;
   const nextTestName = updates.clear_next_test
     ? null
-    : 'next_test_name' in updates
-      ? (updates.next_test_name ?? null)
+    : updates.next_test_name !== undefined
+      ? updates.next_test_name
       : profile.next_test_name;
   const finalGoalDate =
-    'final_goal_date' in updates
-      ? (updates.final_goal_date ?? null)
-      : profile.final_goal_date;
+    updates.final_goal_date !== undefined
+      ? updates.final_goal_date
+      : updates.clear_next_test && goalIsTheExam
+        ? null
+        : profile.final_goal_date;
 
   const examDatesTouched =
-    'next_test_date' in updates ||
-    'final_goal_date' in updates ||
+    updates.next_test_date !== undefined ||
+    updates.final_goal_date !== undefined ||
     updates.clear_next_test === true;
 
   const scheduleExamRefresh = () => {
@@ -3761,7 +3798,7 @@ export async function setLearnerPersona(
   text: string,
 ): Promise<void> {
   if (!sql) return;
-  const clamped = text.slice(0, 4000);
+  const clamped = fitPersona(text);
   await sql`
     UPDATE learner_profiles
     SET learner_persona = ${clamped},
@@ -3773,8 +3810,8 @@ export async function setLearnerPersona(
 
 /**
  * Append a single bullet line to the learner persona under the given section
- * heading (creating the section if it doesn't exist). Idempotent on exact
- * duplicate lines. Total length stays clamped to 4000 chars.
+ * heading (creating the section if it doesn't exist). See `addPersonaLine` for
+ * what happens to repeated lines and when the text is full.
  */
 export async function appendLearnerPersonaLine(
   learnerId: string,
@@ -3782,28 +3819,30 @@ export async function appendLearnerPersonaLine(
   line: string,
 ): Promise<void> {
   if (!sql) return;
-  const existing = await getLearnerPersona(learnerId);
-  const cur = existing?.text ?? '';
-  const bullet = `- ${line.trim()}`.replace(/\s+/g, ' ');
-  if (cur.includes(bullet)) return;
-  const header = `## ${section.trim()}`;
-  let next: string;
-  if (cur.includes(header)) {
-    const lines = cur.split('\n');
-    const idx = lines.findIndex((l) => l.trim() === header);
-    let insertAt = lines.length;
-    for (let i = idx + 1; i < lines.length; i += 1) {
-      if (lines[i]?.startsWith('## ')) {
-        insertAt = i;
-        break;
-      }
-    }
-    lines.splice(insertAt, 0, bullet);
-    next = lines.join('\n');
-  } else {
-    next = cur ? `${cur.trim()}\n\n${header}\n${bullet}\n` : `${header}\n${bullet}\n`;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, Math.random() * 30 * attempt));
+    // Read here, not with getLearnerPersona: that answers null when the read fails,
+    // and the save below would then replace the whole text with this one line.
+    const rows = (await sql`
+      SELECT learner_persona AS text FROM learner_profiles WHERE learner_id = ${learnerId}
+    `) as Array<{ text: string | null }>;
+    if (!rows[0]) return;
+    const cur = rows[0].text ?? '';
+    const next = addPersonaLine(cur, section, line);
+    if (next === cur || (await replaceLearnerPersona(learnerId, cur, next))) return;
   }
-  await setLearnerPersona(learnerId, next.slice(0, 4000));
+  throw new Error('learner persona kept changing, line not saved');
+}
+
+/** Saves only over the text that was read. False when someone else saved first. */
+async function replaceLearnerPersona(learnerId: string, read: string, next: string): Promise<boolean> {
+  const rows = (await requireSql()`
+    UPDATE learner_profiles
+    SET learner_persona = ${fitPersona(next)}, learner_persona_updated_at = NOW(), updated_at = NOW()
+    WHERE learner_id = ${learnerId} AND COALESCE(learner_persona, '') = ${read}::text
+    RETURNING learner_id
+  `) as unknown[];
+  return rows.length > 0;
 }
 
 // ── Per-(learner, agent) cumulative additive notes ──────────────────────────
@@ -3902,14 +3941,18 @@ export async function appendAgentNote(
  * note.
  */
 export async function supersedeAgentNote(
+  learnerId: string,
   noteId: string,
   by: string | null,
 ): Promise<void> {
   if (!sql) return;
+  // The id can come from a request, so the owner is always part of the match.
   if (by) {
-    await sql`UPDATE learner_agent_notes SET superseded_by = ${by}::uuid WHERE id = ${noteId}::uuid`;
+    await sql`UPDATE learner_agent_notes SET superseded_by = ${by}::uuid
+              WHERE id = ${noteId}::uuid AND learner_id = ${learnerId}`;
   } else {
-    await sql`UPDATE learner_agent_notes SET archived_at = NOW() WHERE id = ${noteId}::uuid`;
+    await sql`UPDATE learner_agent_notes SET archived_at = NOW()
+              WHERE id = ${noteId}::uuid AND learner_id = ${learnerId}`;
   }
 }
 
@@ -4781,7 +4824,11 @@ export interface LearnerMemoryNote {
 
 export interface LearnerMemoryConceptSignal {
   concept_id: string;
+  /** Share of right answers among `recent`, or the stored average when none is recorded. */
   score: number;
+  /** Latest recorded answers, up to five. */
+  recent: number;
+  right: number;
 }
 
 export interface LearnerMemoryChatTurn {
@@ -4904,21 +4951,26 @@ export async function getLearnerMemorySnapshot(
       notesByAgent[n.agent] = bucket;
     }
 
-    const subjects = profile?.subjects ?? [];
-    const masteryInScope = (conceptId: string) =>
-      subjects.length === 0 || conceptMatchesSubjects(conceptId, subjects);
-
-    const weakConcepts = Object.entries(mastery)
-      .filter(([id, score]) => score < 0.4 && masteryInScope(id))
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, 8)
-      .map(([concept_id, score]) => ({ concept_id, score }));
-
-    const strongConcepts = Object.entries(mastery)
-      .filter(([id, score]) => score >= 0.7 && masteryInScope(id))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([concept_id, score]) => ({ concept_id, score }));
+    // The same picture practice, tests and the chats use: only topics the student
+    // answered on, never a sign-up guess.
+    const { loadStudentPicture } = await import('./student-picture-load');
+    const picture = await loadStudentPicture(learnerId, { profile, plan });
+    const signals = (standing: 'weak' | 'strong') =>
+      picture.concepts
+        .filter((c) => c.standing === standing)
+        .sort((a, b) => Number(b.evidence === 'solid') - Number(a.evidence === 'solid') || b.answers - a.answers)
+        .slice(0, 8)
+        .map((c): LearnerMemoryConceptSignal => {
+          const right = c.recent.filter(Boolean).length;
+          return {
+            concept_id: c.conceptId,
+            score: c.recent.length > 0 ? right / c.recent.length : (mastery[c.conceptId] ?? 0),
+            recent: c.recent.length,
+            right,
+          };
+        });
+    const weakConcepts = signals('weak');
+    const strongConcepts = signals('strong');
 
     const activeWeek =
       plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
@@ -4979,7 +5031,7 @@ export async function getLearnerMemorySnapshot(
       );
       if (migrated && migrated !== personaText && !/Diagnostic calibration/i.test(migrated)) {
         try {
-          await setLearnerPersona(learnerId, migrated);
+          await replaceLearnerPersona(learnerId, personaText, migrated);
           personaText = migrated;
           personaUpdatedAt = new Date().toISOString();
         } catch {

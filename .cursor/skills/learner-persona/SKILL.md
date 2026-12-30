@@ -81,7 +81,7 @@ POST   /api/agent-memory/persona
 PATCH  /api/agent-memory/persona
   body: { section: string, line: string }
   // Appends `- <line>` under `## <section>` (creating the section if
-  // absent). Idempotent on exact-duplicate bullet lines.
+  // absent). A repeated line moves to the end. Rules: `lib/persona-text.ts`.
   → { ok: true }
 ```
 
@@ -96,6 +96,21 @@ All endpoints are scoped to the authenticated Clerk `userId`; you cannot read or
 | Dreaming pass / Memory Steward finds a stable pattern in the agent_notes spanning multiple agents.          | `POST` (full replace) the consolidated body. Preserve sections; remove stale lines older than 30d.                              |
 
 Do **not** write on every turn. The persona is durable, not a chat log.
+
+## What the site does by itself (no model involved)
+
+- "Remember that..." / "from now on..." in a chat is saved under `מה ביקשתי לזכור`
+  (`lib/remember-request.ts`), at most eight lines. It comes first in the text, and
+  the consolidation pass cannot drop it. What is saved is taken from eight fixed
+  lines (example first, short, detailed, steps, picture, simple, slow, hint), never
+  the student's own words, so no personal detail can come along. A message is
+  saved only when all of it is understood, so "stop giving me examples" is not
+  stored as "give examples". "Short" and "detailed" replace each other.
+- When the text is full, the oldest dated observations go first, never the new line.
+  The student's own text gives way only to a "remember that..." request.
+- Chats read `personaForChat()`: requests, then how the student learns, then the six
+  newest observations. Sign-up results and old scores are left out because they go
+  stale; today's facts come from the student picture.
 
 ## When agents should NOT write
 
