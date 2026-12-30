@@ -1,0 +1,55 @@
+name: Check live schema
+
+# Read only. Lists the tables, columns and keys that the migrations in infra/alembic
+# make and the live database lacks. Reads names and row estimates, never learners' rows.
+# "Live" is the DATABASE_URL secret, the one the website and "Migrate Neon" use.
+# Runs only when started by hand. The report is in the run's summary and log.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: reference
+          POSTGRES_USER: reference
+          POSTGRES_PASSWORD: reference
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U reference"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      REFERENCE_URL: postgresql://reference:reference@localhost:5432/reference
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: uv sync
+
+      - name: Apply every migration to an empty reference database (not the live one)
+        run: DATABASE_URL="$REFERENCE_URL" uv run alembic -c infra/alembic.ini upgrade head
+
+      - name: Compare the live database with it, read only
+        env:
+          LIVE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -o pipefail
+          uv run python infra/check_live_schema.py | tee -a "$GITHUB_STEP_SUMMARY"
