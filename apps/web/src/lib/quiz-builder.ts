@@ -33,6 +33,8 @@ import {
   filterConceptIdsForProfile,
 } from '@/lib/quiz-concept-filter';
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
+import { checkQuizAnswers } from '@/lib/quiz-answer-check';
+import { logger } from '@/lib/logger';
 import { examStyleExemplarsForPrompt } from '@/lib/exam-style-corpus';
 
 interface KgConcept {
@@ -510,9 +512,52 @@ function randomId() {
   return globalThis.crypto?.randomUUID() ?? `q_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
+/** Rounds of writing and checking before giving up on a quiz. */
+const MAX_ROUNDS = 2;
+
+/** One round: write questions, then keep those whose solution a separate solve confirms. */
+async function writeCheckedQuestions(
+  userPrompt: string,
+  mode: QuizMode,
+  conceptSet: Set<string>,
+): Promise<{ questions: CustomQuizQuestion[]; model: string } | null> {
+  const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, userPrompt);
+  if (!llmResult) return null;
+
+  const structurallyOk: CustomQuizQuestion[] = [];
+  for (const raw of llmResult.questions) {
+    const q = validateQuestion(raw, mode, conceptSet, structurallyOk.length + 1);
+    if (q) structurallyOk.push(q);
+  }
+
+  // Drop items that ask unsolvable proofs / use inconsistent data patterns.
+  const { kept, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
+    console.warn(
+      '[quiz-builder] dropped unsolvable items:',
+      dropped.map((d) => d.reasons.join('+')),
+    );
+  }
+  if (kept.length === 0) return { questions: [], model: llmResult.model };
+
+  const confirmed = await checkQuizAnswers(kept);
+  if (!confirmed) {
+    logger.warn('quiz: solutions could not be checked, quiz not shown', { questions: kept.length });
+    return null;
+  }
+  const questions = kept.filter((_, i) => confirmed[i]);
+  logger.info('quiz: solutions checked', {
+    questions: kept.length,
+    confirmed: questions.length,
+    model: llmResult.model,
+  });
+  return { questions, model: llmResult.model };
+}
+
 /**
  * Build a fit-to-purpose AI quiz for one learner in Bagrut/university exam style.
- * Returns `null` if Groq is unavailable or output couldn't be parsed.
+ * Returns `null` if the model is unavailable, or no question's solution could be
+ * confirmed: a wrong solution would mark correct learners down.
  */
 export async function buildCustomQuiz(
   learnerId: string,
@@ -570,28 +615,17 @@ export async function buildCustomQuiz(
   const count = questionCountFromBudget(req.time_limit_min, profile);
   const conceptSet = new Set(ctx.map((c) => c.id));
 
-  const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, buildUserPrompt(ctx, mode, count, profile));
-  if (!llmResult) return null;
-
-  const structurallyOk: CustomQuizQuestion[] = [];
-  for (const raw of llmResult.questions) {
-    const q = validateQuestion(raw, mode, conceptSet, structurallyOk.length + 1);
-    if (q) structurallyOk.push(q);
+  const userPrompt = buildUserPrompt(ctx, mode, count, profile);
+  let written: Awaited<ReturnType<typeof writeCheckedQuestions>> = null;
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    written = await writeCheckedQuestions(userPrompt, mode, conceptSet);
+    // Another round only when every question was rejected, not when the model is down.
+    if (!written || written.questions.length > 0) break;
   }
-
-  // Drop items that ask unsolvable proofs / use inconsistent data patterns.
-  // This is the last line of defense when the LLM invents authentic-looking junk.
-  const { kept, dropped } = filterSolvableQuizQuestions(structurallyOk);
-  if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
-    console.warn(
-      '[quiz-builder] dropped unsolvable items:',
-      dropped.map((d) => d.reasons.join('+')),
-    );
-  }
+  if (!written || written.questions.length === 0) return null;
 
   // Re-number ords after filtering.
-  const validated = kept.map((q, i) => ({ ...q, ord: i + 1 }));
-  if (validated.length === 0) return null;
+  const validated = written.questions.map((q, i) => ({ ...q, ord: i + 1 }));
 
   return {
     quiz_id: randomId(),
@@ -606,6 +640,6 @@ export async function buildCustomQuiz(
     })),
     questions: validated,
     picked_reason: picked.reason,
-    model: llmResult.model,
+    model: written.model,
   };
 }

@@ -1,11 +1,18 @@
 name: Evals - Tutor (live model)
 
-# 20 invented questions, 3 times each, through the live prompt and model.
+# "grading": about 18 requests, see "Grading eval" in docs/qa/tutor-live-eval.md.
+# "tutor": 20 invented questions, 3 times each, through the live prompt and model.
 # Started by hand for now. It shares the provider's free limits with the live site.
 # Red when a question fails, when the key or a setting is missing, and when a
 # free limit stops it part-way ("not finished"). See docs/qa/tutor-live-eval.md.
 on:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: What to test
+        type: choice
+        options: [tutor, grading]
+        default: tutor
 
 permissions:
   contents: read
@@ -33,8 +40,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test the grader
+        if: inputs.suite == 'grading'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          # Roee confirmed on Dec 30, 2026 that this Groq account is on the free plan.
+          TUTOR_EVAL_FREE_HOST: api.groq.com
+          TUTOR_EVAL_FREE_MODELS: openai/gpt-oss-120b,openai/gpt-oss-20b
+          TUTOR_EVAL_MAX_REQUESTS: "22"
+        run: pnpm --filter @asf/web eval:grading
+
       # A free tier may not fit a full run in one day; carry on from the last one.
       - name: Fetch replies from an unfinished run
+        if: inputs.suite != 'grading'
         uses: actions/cache/restore@v4
         with:
           path: apps/web/test-results/tutor-live.json
@@ -42,6 +61,7 @@ jobs:
           restore-keys: tutor-live-
 
       - name: Ask the live tutor
+        if: inputs.suite != 'grading'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -58,14 +78,14 @@ jobs:
 
       # A run that hit a limit is red, so save even then.
       - name: Save replies for the next run
-        if: always() && hashFiles('apps/web/test-results/tutor-live.json') != ''
+        if: always() && inputs.suite != 'grading' && hashFiles('apps/web/test-results/tutor-live.json') != ''
         uses: actions/cache/save@v4
         with:
           path: apps/web/test-results/tutor-live.json
           key: tutor-live-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Keep the replies
-        if: always()
+        if: always() && inputs.suite != 'grading'
         uses: actions/upload-artifact@v4
         with:
           name: tutor-live-replies

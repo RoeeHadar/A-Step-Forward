@@ -36,3 +36,12 @@ A full run is about 150 requests (concept lookup, tool planning, answer), more w
 ## Production log
 
 Each model-written reply logs one `chat: reply outcome` line with `outcome` set to `passed_first_time`, `repaired` or `shown_although_failed`, plus failure codes, provider and model. It holds no message text and no learner id. Status replies built from data, and turns where no model answered, are not in it.
+
+## Grading eval
+
+`pnpm --filter @asf/web eval:grading`, or the same workflow with `suite` set to `grading`. Code: `apps/web/src/evals/grading/`. About 18 requests (12 to the main model), 20 minutes.
+
+- **Solutions:** three right and three wrong ones go through the check that runs before an AI-written quiz is shown. All six must be judged correctly.
+- **Grades:** six invented answers, graded twice each. Every grade must fall in the range set for it.
+
+It needs the same settings as above. It stops after one request if Groq does not report the free plan's daily limit.

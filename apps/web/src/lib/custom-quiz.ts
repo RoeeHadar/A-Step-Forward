@@ -4,6 +4,7 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { createPendingAttempt } from '@/lib/assessment-grading';
+import { stemWithParts } from '@/lib/assessment-grading-logic';
 import type { CustomQuizEnvelope } from '@/lib/quiz-builder';
 import {
   buildRevealMap,
@@ -169,7 +170,15 @@ export async function submitCustomQuizForUser(
   const answerByItem = new Map(answers.map((a) => [a.item_id, a.chosen]));
   const closedScores: Record<string, number> = {};
   const normalized = loaded.questions.map((q) => {
-    const stem = locale === 'he' ? q.stem_he : q.stem_en;
+    const stem = stemWithParts(
+      locale === 'he' ? q.stem_he : q.stem_en,
+      q.parts?.map((p) => ({
+        label: p.label,
+        body: locale === 'he' ? p.body_he : p.body_en,
+        points: p.points,
+      })),
+      locale,
+    );
     const rubric = locale === 'he' ? q.rubric_he : q.rubric_en;
     const modelAnswer = locale === 'he' ? q.sample_solution_he : q.sample_solution_en;
     const partsPts =
@@ -199,11 +208,6 @@ export async function submitCustomQuizForUser(
       model_answer: modelAnswer,
       total_points: total,
       skill_atoms: q.skill_atoms,
-      parts: q.parts?.map((p) => ({
-        label: p.label,
-        body: locale === 'he' ? p.body_he : p.body_en,
-        points: p.points,
-      })),
     };
   });
 
