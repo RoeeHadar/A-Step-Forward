@@ -22,6 +22,8 @@ interface Props {
   planId: string;
   weekNum: number;
   token: string;
+  /** The learner's units, so topics carry the same names as in the plan. */
+  pointsGroup?: string | null;
 }
 
 type AnswerMap = Record<string, string>; // item_id → chosen key
@@ -143,6 +145,7 @@ function QuizQuestionCard({
   chosen,
   onChoose,
   lang,
+  pointsGroup,
 }: {
   question: QuizQuestion;
   index: number;
@@ -150,9 +153,10 @@ function QuizQuestionCard({
   chosen: string | undefined;
   onChoose: (key: string) => void;
   lang: Lang;
+  pointsGroup?: string | null;
 }) {
   const t = STR[lang];
-  const titles = resolveConceptTitles(question.topic);
+  const titles = resolveConceptTitles(question.topic, null, pointsGroup);
   const topicLabel = pickConceptTitle(titles, lang);
   const kind = question.kind ?? 'mcq';
   const isClosed =
@@ -484,7 +488,7 @@ function ResultView({
   );
 }
 
-export function WeekQuizClient({ quiz, planId, weekNum, token }: Props) {
+export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Props) {
   const router = useRouter();
   const [lang] = useLanguagePreference('he');
   const t = STR[lang];
@@ -689,6 +693,7 @@ export function WeekQuizClient({ quiz, planId, weekNum, token }: Props) {
             setAnswers((prev) => ({ ...prev, [current.id]: key }))
           }
           lang={lang}
+          pointsGroup={pointsGroup}
         />
       </div>
 

@@ -158,7 +158,8 @@ const order = (id: string) => createHash('sha256').update(id).digest('hex');
 export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] {
   const { conceptIds, goalKeys, pointsGroup, count, rotation } = input;
   if (conceptIds.length === 0 || count <= 0) return [];
-  // An exam item can span topics. All must be this week's or come before them.
+  // An exam item can span topics. week_topics says where it fits; without it,
+  // every topic must be this week's or come before them.
   const known = withPrerequisites(conceptIds, input.prerequisitesOf);
 
   const placed = new Set<string>();
@@ -167,8 +168,9 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
       (it) =>
         !placed.has(it.id) &&
         (it.parts?.length ?? 0) >= 2 &&
-        it.concept_ids.includes(conceptId) &&
-        it.concept_ids.every((c) => known.has(c)) &&
+        (it.week_topics
+          ? it.week_topics.includes(conceptId)
+          : it.concept_ids.includes(conceptId) && it.concept_ids.every((c) => known.has(c))) &&
         it.goal_keys.some((key) => goalKeys.includes(key)),
     );
     const lesson = input.lessonQuestions.filter(
@@ -190,25 +192,40 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     ] satisfies AuthoredPick[];
   });
 
-  const first = takeInTurn(pools, count);
-  if (rotation === 0) return first;
-  // A retake starts, in each topic, where the last test stopped.
-  const next = pools.map((pool) => {
-    const used = first.filter((p) => pool.includes(p)).length;
-    const start = pool.length > 0 ? (rotation * used) % pool.length : 0;
-    return [...pool.slice(start), ...pool.slice(0, start)];
-  });
-  return takeInTurn(next, count);
+  // A retake goes on, in each topic, where the last test stopped. It also
+  // starts with the topics the last test had no room for.
+  let next = pools.filter((pool) => pool.length > 0);
+  let picked = takeInTurn(next, count);
+  for (let i = 0; i < rotation; i += 1) {
+    const last = picked;
+    const used = (pool: AuthoredPick[]) => last.filter((p) => pool.includes(p)).length;
+    const asked = next.filter((pool) => used(pool) > 0).length;
+    next = startAt(next.map((pool) => startAt(pool, used(pool))), asked);
+    picked = takeInTurn(next, count);
+  }
+  return picked;
 }
+
+function startAt<T>(list: T[], n: number): T[] {
+  const start = list.length > 0 ? n % list.length : 0;
+  return [...list.slice(start), ...list.slice(0, start)];
+}
+
+/** A test holds this many multi-part questions; a single question counts as half. */
+const MAX_LOAD = 3;
+const load = (p: AuthoredPick) => (p.source === 'exam_corpus' ? 1 : 0.5);
 
 /** One question per topic in turn, so no topic takes over the test. */
 function takeInTurn(pools: AuthoredPick[][], count: number): AuthoredPick[] {
   const picked: AuthoredPick[] = [];
-  const depth = Math.max(...pools.map((p) => p.length));
+  let total = 0;
+  const depth = Math.max(0, ...pools.map((p) => p.length));
   for (let i = 0; i < depth; i += 1) {
     for (const pool of pools) {
       const next = pool[i];
-      if (next && picked.length < count) picked.push(next);
+      if (!next || picked.length >= count || total + load(next) > MAX_LOAD) continue;
+      picked.push(next);
+      total += load(next);
     }
   }
   return picked;
