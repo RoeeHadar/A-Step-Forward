@@ -26,6 +26,8 @@ interface Grammar {
   /** "Remember that", "from now on". */
   open: RegExp;
   /** "I prefer", "explain to me". Needed once, optional after "and". */
+  /** Openings after which a bare "short answers" is enough. */
+  fromNow: RegExp;
   intro: RegExp;
   and: RegExp;
   end: RegExp;
@@ -36,18 +38,25 @@ const at = (s: string) => new RegExp(`^(?:${s})(?!\\p{L})`, 'iu');
 
 const HE_ANSWER = '(?:הסברים|הסבר|תשובות|תשובה)';
 const HE_WITH = '(?:עם |בעזרת |דרך |על ידי )?';
-const HE_VERB =
-  '(?:להסביר|לתת|להתחיל|לענות|להשתמש|לכתוב|ש?תסביר[יו]?|תן|תני|תנו|ש?תיתן|ש?תתן|ש?תיתני|ש?תתני|ש?תתחיל[יו]?|ש?תענ[הי]|ש?תשתמש[יו]?|ש?תכתו?ב[יו]?)' +
-  '(?: לי| תמיד| קודם| הכול| הכל| את זה| דברים)*';
+const HE_YOU =
+  '(?:תסביר[יו]?|תן|תני|תנו|תיתן|תתן|תיתני|תתני|תתחיל[יו]?|תענ[הי]|תשתמש[יו]?|תכתו?ב[יו]?)';
+const HE_TO = '(?:להסביר|לתת|להתחיל|לענות|להשתמש|לכתוב)';
+const HE_HOW = '(?: לי| תמיד| קודם| הכול| הכל| את זה| דברים)*';
+const HE_HOW_THEY = '(?: יותר| הכי| מאוד| טוב)*';
 const HE: Grammar = {
   open: at(
-    '(?:(?:בבקשה|אז|היי|הי),? )?(?:(?:אני רוצה ש)?ת?(?:זכור|זכרי|זכרו)|(?:מעכשיו|מהיום|מעתה|מכאן)(?: והלאה| ואילך)?)(?: לך| לי| בבקשה| תמיד)*',
+    '(?:(?:בבקשה|אז|היי|הי),? )?(?:(?:אני רוצה ש)?ת?(?:זכור|זכרי|זכרו)|(?:מעכשיו|מהיום|מעתה)(?: והלאה| ואילך)?|מכאן (?:והלאה|ואילך))(?: לך| לי| בבקשה| תמיד)*',
   ),
+  fromNow: /^(?:בבקשה,? )?(?:מעכשיו|מהיום|מעתה|מכאן)/u,
   intro: at(
     [
-      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מעדיפה|מעדיף|אוהבת?|מבינה|מבין|לומדת?|צריכה|צריך|רוצה)(?: יותר| הכי| מאוד| טוב)*(?: לקבל| לראות| ללמוד| להבין| ${HE_VERB})?`,
-      `(?:ש|כי )?(?:קל|נוח|עדיף|צריך|כדאי)(?: לי)?(?: יותר)?(?: ללמוד| להבין| ${HE_VERB})?`,
-      HE_VERB,
+      // "I need to answer in detail" is the student's own task, so after "I" only
+      // what they get counts, or "that you explain".
+      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מעדיפה|מעדיף|אוהבת?|צריכה|צריך|רוצה)${HE_HOW_THEY}(?: לקבל| לראות| להתחיל| ש${HE_YOU}${HE_HOW})?`,
+      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מבינה|מבין|לומדת?)${HE_HOW_THEY}(?= (?:עם|בעזרת|דרך|על ידי|[במ]\\p{L}|ויזואלית|לאט|יותר|צעד|שלב))`,
+      `(?:ש|כי )?(?:קל|נוח|עדיף) לי(?: יותר)?(?: ללמוד| להבין)?`,
+      `(?:ש|כי )?(?:צריך|כדאי|עדיף) (?:${HE_TO} לי|ש${HE_YOU})${HE_HOW}`,
+      `(?:${HE_TO}|ש?${HE_YOU})${HE_HOW}`,
     ].join('|'),
   ),
   and: /^(?:, ?ו?| ו(?=\p{L}))/u,
@@ -58,10 +67,10 @@ const HE: Grammar = {
     ['detailed', at(`${HE_WITH}ב?${HE_ANSWER} (?:יותר )?(?:ארוכים|ארוכות|ארוכה|ארוך|מפורטים|מפורטות|מפורטת|מפורט)|בפירוט|יותר מפורט`)],
     ['steps', at('(?:צעד|שלב) (?:אחר|אחרי) (?:צעד|שלב)|ב?(?:צעדים|שלבים)(?: קטנים| קצרים)?')],
     ['picture', at(
-      // A graph can also be the topic, so it needs the "with".
-      `${HE_WITH}[בל]?(?:ציורים|ציור|שרטוטים|שרטוט|תמונות|תמונה)|(?:עם |בעזרת |דרך |ב)(?:גרפים|גרף)|ויזואלית|בצורה ויזואלית`,
+      // Drawing can be a hobby and a graph the topic, so they need the "with".
+      `(?:עם |בעזרת |דרך |על ידי |ב)(?:ציורים|ציור|שרטוטים|שרטוט|תמונות|תמונה|גרפים|גרף)|ויזואלית|בצורה ויזואלית`,
     )],
-    ['simple', at('במילים (?:יותר )?פשוטות|בשפה (?:יותר )?פשוטה|(?:הסברים|הסבר) (?:יותר )?(?:פשוטים|פשוט)|בפשטות|יותר פשוט')],
+    ['simple', at('במילים (?:יותר )?פשוטות(?: יותר)?|בשפה (?:יותר )?פשוטה|(?:הסברים|הסבר) (?:יותר )?(?:פשוטים|פשוט)|בפשטות|יותר פשוט')],
     ['slow', at('(?:יותר )?לאט(?: לאט)?(?: יותר)?')],
     ['hint', at('(?:עם |ב)?(?:רמזים|רמז)(?: קודם| לפני (?:ה?פתרון|ה?תשובה))?')],
   ],
@@ -80,9 +89,11 @@ const EN: Grammar = {
   open: at(
     "(?:(?:please|ok|hey|always),? )*(?:(?:i want you to )?(?:always )?(?:remember|keep in mind)(?: please)?(?: that)?|from now on(?:,? please)?(?:,? always)?)",
   ),
+  fromNow: /^(?:please,? )?from now on/,
   intro: at(
     [
-      `i (?:always |really |usually )?(?:prefer|like|love|need|want|learn|understand)(?: best| better| more)*(?: to (?:get|see|have)| when you ${EN_VERB}| you ${EN_VERB})?`,
+      `i (?:always |really |usually )?(?:prefer|like|love|need|want)(?: best| better| more)*(?: to (?:get|see|have)| when you ${EN_VERB}| you ${EN_VERB})?`,
+      `i (?:always |really |usually )?(?:learn|understand)(?: best| better| more)*(?= (?:with|using|from|through|visually|slowly|step|in) | visually| slowly| step| when)(?: when you ${EN_VERB})?`,
       `it(?:'s| is) (?:easier|better)(?: for me)?(?: when you ${EN_VERB})?`,
       EN_VERB,
     ].join('|'),
@@ -94,7 +105,7 @@ const EN: Grammar = {
     ['short', at(`${EN_WITH}?(?:an? )?(?:short|shorter|brief) ${EN_ANSWER}|briefly`)],
     ['detailed', at(`${EN_WITH}?(?:an? )?(?:long|longer|detailed|more detailed) ${EN_ANSWER}|in (?:more )?detail`)],
     ['steps', at('step[ -]by[ -]step|(?:in )?(?:small|short) steps')],
-    ['picture', at(`${EN_WITH}(?:an? |some )?graphs?|${EN_WITH}?(?:an? |some )?(?:pictures?|drawings?|diagrams?)|visually`)],
+    ['picture', at(`${EN_WITH}(?:an? |some )?(?:graphs?|pictures?|drawings?|diagrams?)|visually`)],
     ['simple', at(`(?:in |with |using )?(?:simple|simpler) words|(?:an? )?(?:simple|simpler) ${EN_ANSWER}|simply|more simply`)],
     ['slow', at('slowly|more slowly|slower')],
     ['hint', at(`${EN_WITH}?(?:an? |some )?hints?(?: first| before the (?:solution|answer))?`)],
@@ -110,10 +121,12 @@ function read(text: string, g: Grammar): Kind[] {
   let rest = take(g.open, text)?.replace(/^[,: ]+/, '') ?? null;
   while (rest) {
     const afterIntro = take(g.intro, rest);
-    if (afterIntro === null && kinds.length === 0) return [];
+    const bare = kinds.length === 0 && afterIntro === null;
+    if (bare && !g.fromNow.test(text)) return [];
     const said: string = (afterIntro ?? rest).trimStart();
     const found = g.what.map(([kind, re]) => ({ kind, left: take(re, said) })).find((x) => x.left !== null);
-    if (!found) return [];
+    // "From now on, short answers" needs no verb; a topic ("graphs") would.
+    if (!found || (bare && !['short', 'detailed', 'simple'].includes(found.kind))) return [];
     kinds.push(found.kind);
     if (g.end.test(found.left!)) return kinds;
     rest = take(g.and, found.left!);
@@ -123,13 +136,13 @@ function read(text: string, g: Grammar): Kind[] {
 
 /** The lines to keep. Empty for every message that is not fully understood. */
 export function parseRememberRequest(message: string): string[] {
+  if (message.length > MAX_CHARS) return [];
   const text = message
     .trim()
     .toLowerCase()
     .replace(/’/g, "'")
     .replace(/\s+/g, ' ')
     .replace(/[.!]+$/, '');
-  if (text.length > MAX_CHARS) return [];
   const locale = /[\u0590-\u05FF]/.test(text) ? 'he' : 'en';
   const grammar = locale === 'he' ? HE : EN;
   const opened = grammar.open.exec(text);

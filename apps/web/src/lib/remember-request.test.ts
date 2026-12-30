@@ -24,6 +24,11 @@ describe('parseRememberRequest', () => {
     ['Please remember that I like short answers', 'Short explanations'],
     ['remember I like examples', 'Start with an example'],
     ['remember to explain slowly', 'Explain slowly'],
+    ['from now on short answers', 'Short explanations'],
+    ['מעכשיו הסברים קצרים', SHORT],
+    ['מעכשיו תסביר לי במילים פשוטות יותר', 'להסביר במילים פשוטות'],
+    ['תזכור שאני רוצה שתסביר לי לאט', SLOW],
+    ['remember I understand better when you explain slowly', 'Explain slowly'],
     ['remember that I learn best with graphs', 'Explain with a drawing or a graph'],
     ['from now on use short answers', 'Short explanations'],
     ['תזכרי שאני מבינה יותר טוב עם גרפים', 'להסביר בעזרת ציור או גרף'],
@@ -90,6 +95,18 @@ describe('parseRememberRequest', () => {
     'תזכור שצריך למצוא את השיפוע בגרף',
     'תזכור שאני צריך לכתוב תשובה קצרה בשאלה 3',
     'מעכשיו תן לי דוגמה אחרת',
+    'תזכור שאני צריך לענות בפירוט',
+    'תזכור שאני צריך לכתוב תשובה קצרה',
+    'תזכור שאני צריכה לתת דוגמה',
+    'תזכור שצריך להשתמש בשרטוט',
+    'תזכור שאני צריך להסביר צעד אחר צעד',
+    'remember I need to answer in detail',
+    'מכאן תסביר לי צעד אחר צעד',
+    'תזכור שאני אוהבת ציור',
+    'remember I love pictures',
+    'תזכור שאני מבין דוגמאות',
+    'remember that I understand examples',
+    'מעכשיו גרפים',
     'מעכשיו תסביר לי גרפים',
     'תזכור שאני צריך ללמוד גרפים',
     'from now on explain graphs',
@@ -106,7 +123,7 @@ describe('parseRememberRequest', () => {
 
   it('answers fast on a long odd message', () => {
     const start = performance.now();
-    for (const m of ['תזכור' + ' לי'.repeat(60), 'please '.repeat(28), 'מעכשיו להסביר' + ' לי תמיד'.repeat(22)])
+    for (const m of ['תזכור' + ' לי'.repeat(60), 'please '.repeat(28), 'מעכשיו להסביר' + ' לי תמיד'.repeat(22), `${'.'.repeat(100_000)}א`])
       parseRememberRequest(m);
     expect(performance.now() - start).toBeLessThan(200);
   });
