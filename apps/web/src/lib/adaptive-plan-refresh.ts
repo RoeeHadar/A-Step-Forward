@@ -33,6 +33,15 @@ export interface AdaptivePlanRefreshResult {
   trigger: WellbeingTrigger | null;
 }
 
+/**
+ * Off unless PLAN_AUTO_REWRITE=on. A rewrite replaces the whole plan and starts again at
+ * week 1, and one wrong answer can be enough to cause it. Changes that a student or a
+ * teacher asks for don't come through here.
+ */
+function automaticPlanRewritesOn(): boolean {
+  return process.env.PLAN_AUTO_REWRITE === 'on';
+}
+
 function profileInputFromRow(
   profile: NonNullable<Awaited<ReturnType<typeof getLearnerProfile>>>,
 ): WellbeingProfileInput {
@@ -135,6 +144,10 @@ export async function maybeRefreshLearningPlanForSignals(
   }
 
   if (await isFreshOnboardingPlan(learnerId)) {
+    return { refreshed: false, biasSaved: true, trigger: primaryTrigger };
+  }
+
+  if (!automaticPlanRewritesOn()) {
     return { refreshed: false, biasSaved: true, trigger: primaryTrigger };
   }
 
