@@ -129,7 +129,8 @@ const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_P
   { match: /^## Hybrid tool/i, id: 'hybridTools' },
   { match: /^## Method (?:authority|grounding)/i, id: 'methodAuthority' },
   { match: /^## PRACTICE ARENA/i, id: 'practiceArena' },
-  { match: /^## Solver reveal policy/i, id: 'revealPolicy' },
+  // Only where the answer must stay hidden; the other versions may be trimmed.
+  { match: /^## Solver reveal policy (?:\(practice|.*HINT ONLY)/i, id: 'revealPolicy' },
   { match: /^## Learner progress briefing/i, id: 'bilingualBriefing' },
   { match: /^## AUTHORITATIVE learner-facing status/i, id: 'statusPack' },
   { match: /^## Cross-agent|^## Handoff/i, id: 'handoffDigest' },
