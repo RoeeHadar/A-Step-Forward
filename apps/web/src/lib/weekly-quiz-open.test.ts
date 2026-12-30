@@ -14,6 +14,8 @@ const db = vi.hoisted(() => ({
   attempts: 0,
   attemptsSaved: 0,
   lessonsDown: false,
+  answers: [] as Array<Record<string, unknown>>,
+  asked: [] as string[],
 }));
 const model = vi.hoisted(() => ({ reply: vi.fn() }));
 
@@ -29,6 +31,8 @@ vi.mock('@neondatabase/serverless', () => ({
     if (q.startsWith('SELECT id::text, questions FROM weekly_quizzes_ai')) {
       return db.saved ? [db.saved] : [];
     }
+    if (q.startsWith('SELECT attempt_log')) return db.answers.length ? [{ attempt_log: db.answers, at: '2026-12-30T10:00:00Z' }] : [];
+    if (q.startsWith("SELECT q->>'source_question_id'")) return db.asked.map((id) => ({ id, last: 0 }));
     if (q.startsWith('INSERT INTO weekly_quizzes_ai')) {
       // The statement's rule: a row is replaced only while it is still the one read.
       const [fresh, seen] = values.slice(-2) as [string, string | null];
@@ -69,6 +73,8 @@ beforeEach(() => {
   db.attempts = 0;
   db.attemptsSaved = 0;
   db.lessonsDown = false;
+  db.answers = [];
+  db.asked = [];
   model.reply.mockReset().mockResolvedValue(null);
 });
 
@@ -96,6 +102,45 @@ describe('opening the weekly test', () => {
     const multi = quiz!.questions.filter((q) => (q.parts?.length ?? 0) >= 2);
     expect(multi.length).toBeGreaterThan(0);
     for (const q of multi) for (const p of q.parts!) expect(q.stem).not.toContain(p.body);
+  });
+
+  it('starts with the topic the learner keeps getting wrong in practice', async () => {
+    db.concepts = ['logarithms', 'sequences_geometric', 'circles', 'analytic_geometry'];
+    for (const weak of db.concepts) {
+      db.saved = null;
+      db.answers = [1, 2, 3].map((n) => ({
+        concept_id: weak, correct: false, gave_up: false, question_id: `p${n}`, at: `2026-12-30T0${n}:00:00Z`,
+      }));
+      expect((await open())?.questions[0]?.topic).toBe(weak);
+    }
+  });
+
+  it('does not put a topic last after one right answer, but does after three', async () => {
+    db.concepts = ['logarithms', 'sequences_geometric', 'circles', 'analytic_geometry'];
+    const topicsAfter = async (rightAnswers: number) => {
+      db.saved = null;
+      db.answers = Array.from({ length: rightAnswers }, (_, n) => ({
+        concept_id: 'logarithms', correct: true, gave_up: false, question_id: `p${n}`, at: `2026-12-30T0${n}:00:00Z`,
+      }));
+      return (await open())!.questions.map((q) => q.topic);
+    };
+    expect((await topicsAfter(1))[0]).toBe('logarithms');
+    expect(await topicsAfter(3)).not.toContain('logarithms');
+  });
+
+  it('opens even when the practice history cannot be understood', async () => {
+    db.answers = [null as unknown as Record<string, unknown>];
+    expect((await open())?.questions).toHaveLength(3);
+  });
+
+  it('does not repeat the earlier test on a retake', async () => {
+    db.concepts = ['circles', 'logarithms'];
+    await open();
+    const ids = () => db.saved!.questions.map((q) => q.source_question_id as string);
+    const first = ids();
+    Object.assign(db, { saved: null, attempts: 1, asked: first });
+    await open();
+    expect(ids().filter((id) => first.includes(id))).toEqual([]);
   });
 
   it('never sends the solutions to the learner', async () => {

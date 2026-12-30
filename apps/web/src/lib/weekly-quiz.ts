@@ -22,6 +22,8 @@ import {
   type GateQuestionKind,
 } from './gate-bank-format';
 import { listExamStyleItems } from './exam-style-corpus';
+import { catalogDedupeKey } from './concept-aliases';
+import { loadStudentPicture } from './student-picture-load';
 import { learnerTrack, pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
 import { logger } from './logger';
 import { loggableError } from './loggable-error';
@@ -312,6 +314,32 @@ async function fetchPlanWeekConceptIds(
     return sanitizeConceptIds(concepts.filter((c): c is string => typeof c === 'string'));
   } catch {
     return [];
+  }
+}
+
+/** Bank questions in this week's earlier tests, in either language, and when last asked. */
+async function fetchAskedQuestionIds(
+  userId: string,
+  planId: string,
+  weekNum: number,
+  rotation: number,
+): Promise<Map<string, number>> {
+  if (!sql) return new Map();
+  try {
+    const rows = (await sql`
+      SELECT q->>'source_question_id' AS id, MAX(rotation)::int AS last
+      FROM weekly_quizzes_ai, jsonb_array_elements(questions) AS q
+      WHERE user_id = ${userId}
+        AND plan_id = ${planId}
+        AND week_num = ${weekNum}
+        AND rotation < ${rotation}
+        AND q->>'source_question_id' IS NOT NULL
+      GROUP BY 1
+    `) as Array<{ id: string; last: number }>;
+    return new Map(rows.map((r) => [r.id, r.last]));
+  } catch (err) {
+    logger.warn('weekly test: earlier questions could not be read', { err: loggableError(err) });
+    return new Map();
   }
 }
 
@@ -607,10 +635,25 @@ export async function generateWeeklyQuizForUser(
   const selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
   if (selectedConcepts.length === 0) return openSaved();
 
-  const lessonQuestions = await fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
-    logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
-    return [];
-  });
+  const [lessonQuestions, picture, asked] = await Promise.all([
+    fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
+      logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
+      return [];
+    }),
+    // The plan is not needed here: the week's topics are already known.
+    loadStudentPicture(userId, { profile, plan: null }).catch((err) => {
+      logger.warn('weekly test: student picture could not be read', { err: loggableError(err) });
+      return null;
+    }),
+    rotation > 0 ? fetchAskedQuestionIds(userId, planId, weekNum, rotation) : new Map<string, number>(),
+  ]);
+  const standings = new Map(
+    (picture?.concepts ?? []).map((c) => [
+      catalogDedupeKey(c.conceptId),
+      // One right answer is not enough to put a topic last.
+      c.standing === 'strong' && c.evidence !== 'solid' ? 'unknown' : c.standing,
+    ]),
+  );
   const quizKey = [userId, planId, weekNum, weekStartStr, locale, rotation].join('|');
   const generated: StoredWeeklyQuestion[] = pickAuthoredQuestions({
     conceptIds: selectedConcepts,
@@ -621,7 +664,8 @@ export async function generateWeeklyQuizForUser(
     examItems: listExamStyleItems(),
     lessonQuestions,
     count: QUESTION_COUNT,
-    rotation,
+    asked,
+    standingOf: (id) => standings.get(catalogDedupeKey(id)) ?? 'unknown',
   }).map((pick) => fromAuthored(pick, locale, quizKey));
 
   if (saved && generated.length <= saved.questions.length) return openSaved();

@@ -40,7 +40,8 @@ function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
     examItems: listExamStyleItems(),
     lessonQuestions: questionsFor(conceptIds),
     count: 4,
-    rotation: 0,
+    asked: new Map(),
+    standingOf: () => 'unknown',
     ...over,
   });
 }
@@ -115,15 +116,18 @@ describe('pickAuthoredQuestions on the real question bank', () => {
   });
 
   it('gives different questions on a retake and the same ones on a second click', () => {
-    const ids = (rotation: number) => pick(['logarithms'], { rotation, count: 2 }).map((p) => p.item.id);
-    expect(ids(0)).toEqual(ids(0));
-    expect(ids(1).filter((id) => ids(0).includes(id))).toEqual([]);
+    const ids = (asked: string[]) =>
+      pick(['logarithms'], { asked: new Map(asked.map((id) => [id, 0])), count: 2 }).map((p) => p.item.id);
+    const first = ids([]);
+    expect(ids([])).toEqual(first);
+    expect(ids(first).filter((id) => first.includes(id))).toEqual([]);
   });
 
   it('reaches every topic of a long week within two tests', () => {
     const week = ['circles', 'logarithms', 'sequences_geometric', 'functions_exponential', 'word_problems', 'limits'];
-    const asked = [0, 1].flatMap((rotation) => pick(week, { rotation }).map((p) => p.concept_id));
-    expect(new Set(asked)).toEqual(new Set(week));
+    const first = pick(week);
+    const second = pick(week, { asked: new Map(first.map((p) => [p.item.id, 0])) });
+    expect(new Set([...first, ...second].map((p) => p.concept_id))).toEqual(new Set(week));
   });
 
   it('gives no area question in a week that comes before areas', () => {
@@ -193,9 +197,55 @@ describe('retakes', () => {
   it('skip questions already asked in a topic while it has unused ones', () => {
     // The first topic gives 2 of its 4 questions, the others 1 of their 2.
     const week = ['circles', 'exponents', 'word_problems'];
-    const ids = (rotation: number) => pick(week, { rotation }).map((p) => p.item.id);
-    expect(ids(0)).toHaveLength(4);
-    expect(ids(1).filter((id) => ids(0).includes(id))).toEqual([]);
+    const ids = (asked: string[]) => pick(week, { asked: new Map(asked.map((id) => [id, 0])) }).map((p) => p.item.id);
+    const first = ids([]);
+    expect(first).toHaveLength(4);
+    expect(ids(first).filter((id) => first.includes(id))).toEqual([]);
+  });
+
+  it.each([[['definite_integrals']], [['circles', 'logarithms']], [['limits', 'derivatives_rules', 'circles', 'logarithms', 'exponents']]])(
+    'keep changing after the bank of %s runs out',
+    (week) => {
+      const asked = new Map<string, number>();
+      let before: string[] = [];
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const ids = pick(week, { asked }).map((p) => p.item.id).sort();
+        expect(ids.length).toBeGreaterThan(1);
+        if (attempt > 0) expect(ids, `attempt ${attempt}`).not.toEqual(before);
+        ids.forEach((id) => asked.set(id, attempt));
+        before = ids;
+      }
+    },
+  );
+});
+
+describe('weak and strong topics', () => {
+  const week = ['circles', 'sequences_geometric'];
+  const count = (weak: string, strong: string) => {
+    const picks = pick(week, {
+      standingOf: (id) => (id === weak ? 'weak' : id === strong ? 'strong' : 'unknown'),
+    });
+    return picks.filter((p) => p.concept_id === weak).length - picks.filter((p) => p.concept_id === strong).length;
+  };
+
+  it('give the weak topic at least as many questions, and the first one', () => {
+    for (const [weak, strong] of [week, [...week].reverse()] as [string, string][]) {
+      expect(count(weak, strong)).toBeGreaterThanOrEqual(0);
+      const [first] = pick(week, { standingOf: (id) => (id === weak ? 'weak' : 'strong') });
+      expect(first?.concept_id).toBe(weak);
+    }
+  });
+
+  it('leave out the strong topic, not the weak one, when a week is too long', () => {
+    const long = ['circles', 'logarithms', 'sequences_geometric', 'analytic_geometry'];
+    for (const weak of long) {
+      const strong = long.find((id) => id !== weak)!;
+      const topics = pick(long, {
+        standingOf: (id) => (id === weak ? 'weak' : id === strong ? 'strong' : 'unknown'),
+      }).map((p) => p.concept_id);
+      expect(topics).toContain(weak);
+      expect(topics).not.toContain(strong);
+    }
   });
 });
 
