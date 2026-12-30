@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { isConceptInLessonIndex } from './lesson-index';
 import { lessonIdForStudent, ownLessons } from './lesson-scope';
+import { getFrontier } from './plan-pacing';
 
 const goal = (...goalKeys: string[]) => ({ goalKeys, pointsGroup: null });
 
@@ -13,6 +15,28 @@ describe('the lessons that are a student’s own', () => {
     ['friction', 'bagrut_physics', 'friction'],
   ])('%s for %s is %s', (topic, goalKey, lesson) => {
     expect(lessonIdForStudent(topic, goal(goalKey))).toBe(lesson);
+    expect(ownLessons(goal(goalKey))!.has(lesson)).toBe(true);
+  });
+
+  it.each([
+    'bagrut_math_3', 'bagrut_math_4', 'bagrut_math_5', 'bagrut_physics',
+    'calculus1', 'linear_algebra', 'university_prep',
+  ])('every lesson of the %s study plan is the student’s own', (goalKey) => {
+    const own = ownLessons(goal(goalKey))!;
+    const plan = getFrontier(goalKey)!.core.map((c) => c.id);
+    expect(plan.length).toBeGreaterThan(10);
+    const foreign = plan
+      .map((id) => lessonIdForStudent(id, goal(goalKey)))
+      .filter((id) => isConceptInLessonIndex(id) && !own.has(id));
+    expect(foreign).toEqual([]);
+  });
+
+  it.each([
+    ['bagrut_math_4', 'probability_basic'],
+    ['bagrut_math_5', 'areas_between_curves'],
+    ['calculus1', 'derivatives_trigonometric'],
+    ['calculus1', 'volumes_of_revolution'],
+  ])('%s includes %s', (goalKey, lesson) => {
     expect(ownLessons(goal(goalKey))!.has(lesson)).toBe(true);
   });
 

@@ -38,6 +38,7 @@ import {
 } from '@/lib/plan-change-slots';
 import type { LearnerPlanContext } from '@/lib/plan-scope-enrichment';
 import { logger } from '@/lib/logger';
+import { cutText } from '@/lib/cut-text';
 
 export interface ToolContext {
   userId: string;
@@ -63,16 +64,14 @@ export interface AgentTool {
 }
 
 const MAX_OBSERVATION_CHARS = 1600;
-/** Three passages fit whole in one observation; a fourth would be cut off. */
+/** Three passages with their labels (up to about 150 characters) fit in one observation. */
 const PASSAGES = 3;
-const PASSAGE_CHARS = 420;
+const PASSAGE_CHARS = 380;
 
 /** Strip ATX headings + clamp length so a tool body can't hijack prompt sections. */
 function sanitizeObservation(text: string): string {
   const cleaned = text.replace(/(^|\n)#{1,6}[ \t]+/g, '$1').trim();
-  return cleaned.length > MAX_OBSERVATION_CHARS
-    ? `${cleaned.slice(0, MAX_OBSERVATION_CHARS)}…`
-    : cleaned;
+  return cutText(cleaned, MAX_OBSERVATION_CHARS);
 }
 
 function asString(v: unknown): string {

@@ -125,6 +125,17 @@ describe('the lesson search, on made-up questions', () => {
     }
   });
 
+  it('a student of maths and physics finds both, as their own', async () => {
+    const student = { goalKeys: ['bagrut_math_5', 'bagrut_physics'], pointsGroup: '5pt' };
+    for (const [query, lesson] of [
+      ['איך מחשבים כוח חיכוך?', 'friction'],
+      ['How do I find the area between two curves?', 'areas_between_curves'],
+    ] as const) {
+      const found = await retrieveChunks({ query, topK: 4, student });
+      expect(found[0]).toMatchObject({ sourceDocId: lesson, notOwn: false });
+    }
+  });
+
   it('still answers about a topic outside the exams, and says that it is outside', async () => {
     const found = await retrieveChunks({
       query: 'מתי מותר להשתמש בכלל לופיטל?',

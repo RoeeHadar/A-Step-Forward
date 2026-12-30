@@ -17,21 +17,23 @@ AI provider, about 25 seconds).
 
 ## Measured Dec 30, 2026
 
-First four passages, all 327 or 328 lessons in a local Postgres. Before is `main`
-at e5bab27c, which is what the live site ran.
+First four passages, over every lesson file of this branch in a local Postgres.
+Before is the search on `main` at e5bab27c, on the same lessons.
 
 | set | questions | right lesson found | ...in the student's own version | passages not the student's own |
 |---|---|---|---|---|
-| `dev` | 40 | 37 → 38 | 33 → 37 | 68 → 6 of 160 |
-| `test` | 40 | 32 → 38 | 24 → 35 | 81 → 15 of 160 |
-| `final` | 40 | 31 → 32 | 29 → 31 | 90 → 12 of 160 |
-| `follow_up` | 8 | 1 → 8 | 1 → 8 | 26 → 2 of 32 |
-| `other_topic` | 6 | 4 → 6 | 4 → 6 | 14 → 2 of 24 |
+| `dev` | 40 | 38 → 38 | 34 → 37 | 65 → 6 of 160 |
+| `test` | 40 | 33 → 38 | 26 → 35 | 77 → 13 of 160 |
+| `final` | 40 | 32 → 32 | 30 → 31 | 85 → 10 of 160 |
+| `follow_up` | 8 | 1 → 8 | 0 → 8 | 26 of 32 → 2 of 30 |
+| `other_topic` | 6 | 4 → 6 | 4 → 6 | 12 → 0 of 24 |
 
-`final` is the fair one for ordinary questions: the search no longer brings other
-levels, but it finds the topic about as often as before. The misses use none of
-the lesson's words ("קודם כפל או קודם חיבור?"), which word search cannot fix.
+`final` is the fair one for ordinary questions: other levels are mostly gone, but
+the topic is found no more often than before. The misses use none of the lesson's
+words ("קודם כפל או קודם חיבור?"), which word search cannot fix.
 
-The AI classifier that names the topic of a question was off in both columns. It
-is usually on in the tutor, so it may find topics that word search misses.
+"The student's own" is what `ownLessons()` says, the same list the search uses.
+`lesson-scope.test.ts` checks that list against the study plans.
+
+The AI classifier that names the topic of a question was off in both columns.
 Whether the tutor's replies get better was not measured.
