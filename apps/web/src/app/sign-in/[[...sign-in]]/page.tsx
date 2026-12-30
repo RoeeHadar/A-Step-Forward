@@ -6,7 +6,7 @@ import { Logo } from '@/components/logo';
 export default async function SignInPage() {
   return (
     <div className="band flex min-h-screen flex-col items-center justify-center gap-8 p-4">
-      <Link href="/">
+      <Link href="/" prefetch={false}>
         <Logo locale={await getServerLocale()} />
       </Link>
       {/* Slate focus rings again: the form is a light card. */}

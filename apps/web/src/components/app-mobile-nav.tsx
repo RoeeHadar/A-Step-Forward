@@ -23,6 +23,8 @@ export function AppMobileNav() {
             <Link
               key={item.href}
               href={item.href}
+              // On every page, and each prefetch is a server call.
+              prefetch={false}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex min-h-13 flex-1 items-center justify-center whitespace-nowrap border-y-[3px] border-transparent px-0.5 text-center text-sm font-semibold',

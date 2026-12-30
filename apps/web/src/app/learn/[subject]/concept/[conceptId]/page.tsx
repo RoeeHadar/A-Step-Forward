@@ -199,14 +199,14 @@ export default async function ConceptPage({
 
   const tutorHref = `/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`;
   const subjectLink = (
-    <Link href={`/learn/${subject}`} className="text-link">
+    <Link href={`/learn/${subject}`} prefetch={false} className="text-link">
       {t.moreIn} <LocalizedSubjectLabel subject={subject} />
     </Link>
   );
   const header = (
     <header>
       <nav className="text-muted-foreground">
-        <Link href={`/learn/${subject}`} className="hover:text-foreground hover:underline">
+        <Link href={`/learn/${subject}`} prefetch={false} className="hover:text-foreground hover:underline">
           <LocalizedSubjectLabel subject={subject} />
         </Link>
       </nav>
