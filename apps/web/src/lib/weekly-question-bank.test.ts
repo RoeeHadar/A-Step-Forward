@@ -26,6 +26,8 @@ const questionsFor = (ids: string[]): LessonBankQuestion[] =>
     })),
   );
 
+/** Every open question in these lessons is a university method, so AI is asked. */
+const ONLY_ABOVE_SCHOOL = ['sequences_limits', 'volumes_of_revolution'];
 const SCHOOL = ['3pt', '4pt', '5pt', 'hs_physics'];
 
 function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
@@ -53,7 +55,7 @@ describe('pickAuthoredQuestions on the real question bank', () => {
     const topics = Object.keys(byId).filter((id) => byId[id]!.points_levels.includes(level));
     expect(topics.length).toBeGreaterThan(20);
     const empty = topics.filter((id) => pick([id], { goalKeys: [goalKey], pointsGroup: level }).length === 0);
-    expect(empty).toEqual([]);
+    expect(empty.filter((id) => !ONLY_ABOVE_SCHOOL.includes(id))).toEqual([]);
   });
 
   it('asks only about topics of the week, and about each of them', () => {
@@ -102,6 +104,10 @@ describe('pickAuthoredQuestions leaves out unsuitable lesson questions', () => {
     ['easy', { difficulty: 'easy' as const }],
     ['no worked solution to grade against', { explanation_he: '' }],
     ['needs the lesson next to it', { stem_he: 'מתוך הפונקציה בשיעור זה, סקצו.' }],
+    ['a template instead of a question', { stem_he: 'תרגיל מסלול לשיעור זה: יישמו את הרגל limits.' }],
+    ['asks the learner to write the question', { stem_he: 'המציאו התנגשות 1D, פתרו.' }],
+    ['talks about a drawing that is not there', { stem_he: 'בהינתן סקיצה של $y=f(x)$, תארו.' }],
+    ['a university convergence proof', { stem_he: 'תארו טיעון MCT שמראה ש-$(a_n)$ מתכנסת.' }],
     ['above the learner’s level', { points_level_min: '5pt' }],
     ['university level', { points_level_min: 'uni' }],
   ])('%s', (_name, change) => {
@@ -130,15 +136,11 @@ describe('pickAuthoredQuestions leaves out unsuitable lesson questions', () => {
 
 describe('retakes', () => {
   it('skip questions already asked in a topic while it has unused ones', () => {
-    // 3 topics, 4 questions: the first topic gives 2, the others 1 each.
-    const week = ['collisions', 'newton_laws', 'kinematics_1d'];
-    const at = (rotation: number) =>
-      pick(week, { goalKeys: ['bagrut_physics'], pointsGroup: 'hs_physics', rotation });
-    const first = new Set(at(0).map((p) => p.item.id));
-    for (const topic of ['newton_laws', 'kinematics_1d']) {
-      const again = at(1).filter((p) => p.concept_id === topic && first.has(p.item.id));
-      expect(again).toEqual([]);
-    }
+    // The first topic gives 2 of its 4 questions, the others 1 of their 2.
+    const week = ['circles', 'exponents', 'word_problems'];
+    const ids = (rotation: number) => pick(week, { rotation }).map((p) => p.item.id);
+    expect(ids(0)).toHaveLength(4);
+    expect(ids(1).filter((id) => ids(0).includes(id))).toEqual([]);
   });
 });
 

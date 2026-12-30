@@ -96,23 +96,44 @@ export function questionFitsLevel(
 }
 
 /**
- * Some lesson questions only make sense next to their lesson.
- * "שיעור ה-x" is a coordinate, not a lesson.
+ * Lesson questions that cannot stand in a test, from reading all 321 school
+ * ones on Dec 30, 2026. They stay in the lessons.
  */
-const NEEDS_LESSON = /[בה]שיעור(?!י|\s+ה-?\s*\$?[a-z])|\blesson\b/i;
+const NOT_FOR_A_TEST = [
+  // Needs its lesson. "שיעור ה-x" is a coordinate, and "שיעורי" is rates.
+  /שיעור(?!י|\s+ה-?\s*\$?[a-z])|\blesson\b/i,
+  /תרגיל מסלול|תארו מסלול גזירה|reasoning יצירתי/,
+  // Asks the learner to write the question, so there is nothing fixed to grade.
+  /(המציאו|צרו|תכננו|כתבו) (שאלת|בעיית|התנגשות)|קחו נוסחת|חברו שני וקטורים לא מקבילים/,
+  // Talks about a drawing that is not shown.
+  /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
+];
+
+/** University methods inside school topics. */
+const ABOVE_SCHOOL = [
+  /\bMCT\b|נקודת השבת|הוכח שהגבול קיים/, // convergence proofs
+  /varepsilon|\\tan\(2x\)\}\{x\}/, // limits beyond the school course
+  /שיטת המעטפת|גזירה לוגריתמית/, // shell method, logarithmic differentiation
+];
+
+/** Questions filed under the wrong topic. */
+const wrongTopic = (q: LessonBankQuestion) =>
+  q.concept_id === 'sequences_geometric' && q.stem_he.includes('סדרה חשבונית');
 
 function usableLessonQuestion(
   q: LessonBankQuestion,
   pointsGroup: string | null,
   universityTopic: boolean,
 ): boolean {
+  const forSchool = !questionFitsLevel('uni', pointsGroup, universityTopic);
   return (
     (q.kind === 'open' || q.kind === 'derivation') &&
     q.difficulty !== 'easy' &&
     Boolean(q.stem_he?.trim() && q.stem_en?.trim()) &&
     Boolean(q.explanation_he?.trim() && q.explanation_en?.trim()) &&
-    !NEEDS_LESSON.test(q.stem_he) &&
-    !NEEDS_LESSON.test(q.stem_en) &&
+    !NOT_FOR_A_TEST.some((re) => re.test(q.stem_he) || re.test(q.stem_en)) &&
+    !(forSchool && ABOVE_SCHOOL.some((re) => re.test(q.stem_he))) &&
+    !wrongTopic(q) &&
     questionFitsLevel(q.points_level_min, pointsGroup, universityTopic)
   );
 }
