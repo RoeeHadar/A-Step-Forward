@@ -2877,7 +2877,7 @@ export async function fetchChatHistory(
           FROM chat_turns
           WHERE learner_id = ${learnerId} AND agent = ${agent}
             AND session_id = ${sessionId}
-          ORDER BY created_at ASC
+          ORDER BY created_at DESC
           LIMIT ${limit}
         `) as ChatHistoryMessage[])
       : ((await sql`
@@ -2887,7 +2887,8 @@ export async function fetchChatHistory(
           ORDER BY created_at DESC
           LIMIT ${limit}
         `) as ChatHistoryMessage[]);
-    return sessionId ? rows : rows.reverse();
+    // Newest rows are picked first, so a long chat keeps its latest messages; shown oldest first.
+    return rows.reverse();
   } catch (err) {
     console.warn('[neon-db] fetchChatHistory failed', loggableError(err));
     return [];
