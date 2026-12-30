@@ -124,9 +124,9 @@ const NOT_FOR_A_TEST = [
   /תרגיל מסלול|תארו מסלול גזירה|reasoning יצירתי/,
   // Asks the learner to write the question, so there is nothing fixed to grade.
   /(המציאו|צרו|תכננו|כתבו) (שאלת|בעיית|התנגשות)|קחו נוסחת|חברו שני וקטורים לא מקבילים/,
-  // Talks about a drawing that is not shown.
   // Only makes sense next to the lesson's own text or data.
   /לפני חיבור רצועות|^גזרו אחוז בין|^הסבירו איך מגיעים ל-/,
+  // Talks about a drawing that is not shown.
   /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
 ];
 

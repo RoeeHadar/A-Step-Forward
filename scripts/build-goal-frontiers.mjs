@@ -9,7 +9,7 @@
  * all of its transitive prerequisites. The set is topologically ordered by
  * prerequisite depth (foundations first), and each concept is flagged with:
  *
- *   - depth      – longest prereq chain within the frontier (0 = a root)
+ *   - depth      – longest prereq chain below the concept (0 = a root)
  *   - downstream – number of frontier concepts that depend on it directly
  *   - critical   – true when it is a transitive prereq of the goal terminal OR
  *                  its downstream degree is high (see FANOUT_CRITICAL). This is the
@@ -180,14 +180,19 @@ function ancestorsOf(start, allowed) {
   return seen;
 }
 
-/** Longest prereq chain length within `set` (0 = root). Cycle-safe. */
-function depthWithin(id, set, memo, onStack) {
+/**
+ * Longest prereq chain length below `id` (0 = root). Cycle-safe. A prerequisite
+ * outside the goal's set still counts: otherwise areas between curves, whose only
+ * prerequisite (definite integrals) is tagged 5 units, looks like a first topic
+ * at 4 units and lands in a beginner's first week.
+ */
+function depthOf(id, memo, onStack) {
   if (memo.has(id)) return memo.get(id);
   if (onStack.has(id)) return 0; // break cycles defensively
   onStack.add(id);
   let d = 0;
   for (const p of prereqMap[id] ?? []) {
-    if (set.has(p)) d = Math.max(d, depthWithin(p, set, memo, onStack) + 1);
+    d = Math.max(d, depthOf(p, memo, onStack) + 1);
   }
   onStack.delete(id);
   memo.set(id, d);
@@ -249,7 +254,7 @@ function buildFrontier(goalKey) {
   const onStack = new Set();
   const coreArr = [...core].map((id) => ({
     id,
-    depth: depthWithin(id, core, depthMemo, onStack),
+    depth: depthOf(id, depthMemo, onStack),
     downstream: downstream.get(id) ?? 0,
     critical: isCritical(id),
   }));

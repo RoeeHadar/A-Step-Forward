@@ -41,7 +41,7 @@ interface Manifest {
 }
 
 const manifest = frontiers as Manifest;
-const kgById = (kg as { byId: Record<string, unknown> }).byId;
+const kgById = (kg as unknown as { byId: Record<string, { prerequisites: string[] }> }).byId;
 const goalEntries = Object.entries(manifest.goals);
 
 describe('goal-frontier manifest', () => {
@@ -111,6 +111,24 @@ describe('goal-frontier manifest', () => {
           ).toBeGreaterThanOrEqual(g.core[i - 1]!.depth);
         }
       }
+    });
+
+    it('puts a topic after everything it builds on, also through a topic outside the goal', () => {
+      if ((overrides as Record<string, { order?: string[] }>)[goalKey]?.order?.length) return;
+      const place = new Map(g.core.map((c, i) => [c.id, i]));
+      const early: string[] = [];
+      for (const c of g.core) {
+        const seen = new Set<string>();
+        const queue = [...(kgById[c.id]?.prerequisites ?? [])];
+        while (queue.length > 0) {
+          const id = queue.pop()!;
+          if (seen.has(id)) continue;
+          seen.add(id);
+          if ((place.get(id) ?? -1) > place.get(c.id)!) early.push(`${c.id} before ${id}`);
+          queue.push(...(kgById[id]?.prerequisites ?? []));
+        }
+      }
+      expect(early).toEqual([]);
     });
 
     it('reports a consistent critical_count', () => {

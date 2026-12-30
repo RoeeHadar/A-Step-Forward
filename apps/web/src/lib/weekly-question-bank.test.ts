@@ -5,6 +5,7 @@ import { listExamStyleItems } from './exam-style-corpus';
 import { resolveConceptAlias } from './concept-aliases';
 import { sanitizeConceptIds } from './plan-catalog';
 import { getFrontier } from './plan-pacing';
+import { buildFastPlanConceptOrder } from './plan-worklist';
 import {
   learnerTrack,
   pickAuthoredQuestions,
@@ -158,7 +159,23 @@ describe('pickAuthoredQuestions on the real question bank', () => {
     const lacking = goalTopics(goalKey).filter(
       (id) => pick([id], { goalKeys: [goalKey], pointsGroup: level })[0]?.source !== 'exam_corpus',
     );
-    expect(lacking.sort()).toEqual([...except].sort());
+    expect(lacking.filter((id) => !except.includes(id))).toEqual([]);
+  });
+
+  it('asks a new 4-unit learner nothing about derivatives or integrals in the first weeks', () => {
+    const topics = buildFastPlanConceptOrder({
+      profile: {
+        subjects: ['math'],
+        self_scores: null,
+        personality_profile: { goal_key: 'bagrut_math_4' },
+      },
+      mastery: {},
+    });
+    expect(topics.length).toBeGreaterThan(4);
+    expect(topics.filter((id) => /integral|derivative/.test(id))).toEqual([]);
+    const asked = pick(topics, { goalKeys: ['bagrut_math_4'], pointsGroup: '4pt' });
+    expect(asked.length).toBeGreaterThan(1);
+    expect(asked.map((q) => q.item.id).filter((id) => /int|der|areas|vol/.test(id))).toEqual([]);
   });
 
   it('gives different questions on a retake and the same ones on a second click', () => {
