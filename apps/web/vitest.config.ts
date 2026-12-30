@@ -41,7 +41,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
       'server-only': path.resolve(__dirname, './src/test-utils/server-only-stub.ts'),
       '@asf/schemas': path.resolve(__dirname, '../../packages/schemas/ts'),
-      '@asf/ui': path.resolve(__dirname, '../../packages/ui/src/index.ts'),
+      '@asf/ui': path.resolve(__dirname, '../../packages/ui/src'),
     },
   },
 });
