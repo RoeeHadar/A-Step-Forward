@@ -139,6 +139,7 @@ import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
 import { resolveWebChatAgent } from '@/lib/web-agents';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
@@ -1515,7 +1516,8 @@ async function buildContextPrompt(
   );
   const profileSubjects = profile?.subjects ?? [];
   const masteryInScope = (conceptId: string) =>
-    masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds });
+    masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds }) &&
+    !heldOutForLearner(conceptId, profile);
 
   /** Name in the reply's language, so English names don't slip into Hebrew replies. */
   const conceptLabel = (id: string): string => {
@@ -2027,7 +2029,7 @@ async function buildContextPrompt(
     const due = filterDueReviewsForProfile(dueRaw, {
       subjects: profileSubjects,
       planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
-    });
+    }).filter((item) => !heldOutForLearner(item.concept_id, profile));
     coachDueForPack = due;
     context += buildCoachFsrsInstruction({
       due,

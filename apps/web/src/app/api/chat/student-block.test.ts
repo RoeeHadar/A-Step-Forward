@@ -12,6 +12,7 @@ const student = vi.hoisted(() => ({
   picture: 'ok' as 'ok' | 'fails',
   longHistory: false,
   mastery: {} as Record<string, number>,
+  due: [] as object[],
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -29,6 +30,7 @@ vi.mock('@/lib/neon-db', async (original) => {
       ...student.profile,
     }),
     getConceptMastery: async () => student.mastery,
+    getDueReviews: async () => student.due,
     getLearnerPersona: async () =>
       student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
@@ -113,6 +115,7 @@ describe('the student in the chat prompt', () => {
       picture: 'ok',
       longHistory: false,
       mastery: {},
+      due: [],
     });
   });
   afterAll(() => {
@@ -178,6 +181,31 @@ describe('the student in the chat prompt', () => {
     expect(gaps).not.toContain('גבול');
     expect(strengths).toContain('גבול');
     expect(strengths).toContain('אינטגרל');
+  }, 60_000);
+
+  // Integration techniques are outside the 5-unit exams, but part of university Calculus 1.
+  it.each([
+    ['bagrut_math_5', false],
+    ['calculus1', true],
+  ])('goal %s: topics outside the exams are offered: %s', async (goal_key, offered) => {
+    student.answers = [];
+    student.profile = { goal: goal_key, points_group: goal_key === 'calculus1' ? 'calc1' : '5pt', personality_profile: { goal_key } };
+    student.mastery = { integrals_techniques: 0.1, derivatives_intro: 0.3 };
+    student.due = ['integrals_techniques', 'derivatives_intro'].map((concept_id) => ({
+      concept_id,
+      concept_name: concept_id,
+      concept_name_he: null,
+      last_score: 0.4,
+      times_practiced: 3,
+    }));
+    const mentor = (await ask('mentor')).prompts[0]!;
+    const gaps = mentor.split('\n').find((l) => l.startsWith('- פערים'))!;
+    expect(gaps).toContain('נגזר');
+    expect(/אינטגר/.test(gaps)).toBe(offered);
+    const coach = (await ask('coach')).prompts[0]!;
+    const queue = coach.split(/\n(?=## )/).find((s) => s.startsWith('## Spaced-repetition'))!;
+    expect(queue).toContain('derivatives_intro');
+    expect(queue.includes('integrals_techniques')).toBe(offered);
   }, 60_000);
 
   it('is also in the shorter retry prompt', async () => {
