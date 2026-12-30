@@ -19,7 +19,7 @@ export function visibleText(body: string): string {
 
 export async function runChatTurn(
   post: (req: Request) => Promise<Response>,
-  body: { message: string; topic?: string; agent?: string },
+  body: { message: string; topic?: string; agent?: string; practiceContext?: object },
 ): Promise<string> {
   const res = await post(
     new Request('http://test.local/api/chat', {
@@ -28,6 +28,7 @@ export async function runChatTurn(
       body: JSON.stringify({
         agent: body.agent ?? 'tutor',
         topic: body.topic,
+        practiceContext: body.practiceContext,
         messages: [{ role: 'user', content: body.message }],
       }),
     }),

@@ -84,7 +84,7 @@ export function buildAgentBaseline(): string {
     '### Per-turn context the runtime already gives you',
     'When relevant, the runtime prepends extra blocks to this prompt before the conversation starts. Trust them and use them.',
     '- `## Learner profile` — goal, grade, points group, subjects, hours/week, next test, mental_state (anxiety, motivation).',
-    '- `## Mastery so far` — top weak and strong concepts from `concept_mastery`.',
+    '- `## This student` — level, goal, exam, this week, and how they do on this question\'s topic and others. On every question, from graded answers.',
     '- `## What I know about this learner (shared persona)` — CLAUDE.md-style summary of HOW the learner thinks, talks, and learns. Shared across every agent (read-mostly).',
     '- `## My private notes on this learner (agent: <you>)` — your OWN per-(learner, agent) scratchpad. No other agent sees it. Top N by importance.',
     '- `## Relevant curriculum context` — KG concepts whose id / English name / Hebrew name appear in the learner\'s message.',
