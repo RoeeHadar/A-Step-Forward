@@ -9,6 +9,8 @@ import {
   autoFixMath,
   normalizeLatexEscapes,
   maskMathSpans,
+  findPlainTextErrors,
+  findUnclosedBold,
 } from './katex-check.mjs';
 
 test('clean inline + display math produces no errors', () => {
@@ -85,4 +87,22 @@ test('maskMathSpans blanks math + code, keeps prose length', () => {
   const t = 'a $x+1$ b';
   assert.equal(maskMathSpans(t).length, t.length);
   assert.ok(!maskMathSpans(t).includes('x+1'));
+});
+
+test('any LaTeX command outside $...$ is flagged, not only the common ones', () => {
+  // Both shipped: a blank to fill in, and a space between two formulas.
+  assert.equal(findMathErrors('The law is inverse-\\underline{\\hspace{2cm}} in distance.').length, 1);
+  assert.equal(findMathErrors('$f(0)=5$, \\quad $f(2)=9$.').length, 1);
+  assert.deepEqual(findMathErrors('The law is inverse-____ in distance. $x=\\underline{\\hspace{1cm}}$'), []);
+});
+
+test('bold that is never closed is flagged, per paragraph', () => {
+  assert.equal(findUnclosedBold('**Step 1.** Ok.\n\n**Step 2 — Check the units.').length, 1);
+  assert.deepEqual(findUnclosedBold('**Step 1.** Ok.\n\n**Step 2 — $a**b$.** Done'), []);
+});
+
+test('titles must read well as plain text', () => {
+  assert.equal(findPlainTextErrors('Number Sets — $\\mathbb{N}$').length, 1);
+  assert.equal(findPlainTextErrors('Parabola ($y^2=2px$)').length, 1);
+  assert.deepEqual(findPlainTextErrors('Parabola (y²=2px) — ℕ, ℤ'), []);
 });
