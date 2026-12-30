@@ -34,11 +34,10 @@ const CODE_OR_FORMULA =
   /(`+)(?!`).*?[^`]\1(?!`)|(?<![\\$])(\$\$?)(?![\s$])((?:\\.|[^$\\])*?(?:\\\S|[^\s$\\]))\2(?![\d$])/g;
 
 /**
- * Tells a formula's own bars from the border between two cells, as in
- * "|$5|$x$|". Bars of a formula come in pairs, stand inside brackets as in
- * P(A|B), carry limits as in x|_0^1, or follow \right, \big and the like.
+ * Whether bars look like part of a formula: in pairs, inside brackets as in
+ * P(A|B), with limits as in x|_0^1, or after \right, \big and the like.
  */
-function barsBelongToFormula(tex: string): boolean {
+function looksLikeFormula(tex: string): boolean {
   let depth = 0;
   let unpaired = 0;
   for (const [token] of tex.matchAll(/\\(?:left|right|middle|[bB]igg?[lrm]?)\s*\||\\.|[\s\S]/g)) {
@@ -49,40 +48,64 @@ function barsBelongToFormula(tex: string): boolean {
   return unpaired % 2 === 0 || /\|\s*[_^]/.test(tex);
 }
 
-/** `\|` (a norm) is already safe in a table. A column line in {c|c} has no other spelling. */
-function hideBars(tex: string): string {
-  if (/\\begin\{array\}/.test(tex)) return tex;
-  return tex.replace(/\\.|\|/g, (m) => (m === '|' ? '\\vert ' : m));
+/** `\|` (a norm) is already safe in a table. */
+const bars = (text: string) => (text.replace(/\\./g, '').match(/\|/g) ?? []).length;
+const hideBars = (tex: string) => tex.replace(/\\.|\|/g, (m) => (m === '|' ? '\\vert ' : m));
+
+/** Cells as markdown cuts them: at every bar without a backslash. */
+function countCells(line: string): number {
+  const row = line
+    .replace(/^(?:[ \t>]|[-*+][ \t]|\d+[.)][ \t])*/, '')
+    .replace(/\\./g, '')
+    .trim();
+  return bars(row) + 1 - (row.startsWith('|') ? 1 : 0) - (row.length > 1 && row.endsWith('|') ? 1 : 0);
 }
 
-function protectRow(line: string): string {
-  let out = '';
-  let from = 0;
-  CODE_OR_FORMULA.lastIndex = 0;
-  for (let m = CODE_OR_FORMULA.exec(line); m; m = CODE_OR_FORMULA.exec(line)) {
-    const [all, , dollars, tex] = m;
-    if (dollars === undefined || tex === undefined || !tex.includes('|')) continue;
-    if (!barsBelongToFormula(tex)) {
-      // This dollar is a price; the next one may still open a formula.
-      CODE_OR_FORMULA.lastIndex = m.index + dollars.length;
-      continue;
+/**
+ * A row with more cells than the table has columns was cut inside a formula.
+ * Only then are bars hidden, and no more of them than there are cells too many,
+ * so "| $5 | pen | US$ |" keeps its three cells.
+ */
+function protectRow(row: string, columns: number): string {
+  let extra = countCells(row) - columns;
+  let line = row;
+  // Clear cases first; then any formula that fits, such as {x | x>0}.
+  for (const accept of [looksLikeFormula, () => true]) {
+    let out = '';
+    let from = 0;
+    CODE_OR_FORMULA.lastIndex = 0;
+    while (extra > 0) {
+      const m = CODE_OR_FORMULA.exec(line);
+      if (!m) break;
+      const [all, , dollars, tex] = m;
+      if (dollars === undefined || tex === undefined) continue;
+      const count = bars(tex);
+      if (count === 0) continue;
+      // A column line in {c|c} has no other spelling.
+      if (count > extra || tex.includes('\\begin{array}') || !accept(tex)) {
+        // This dollar may be a price; the next one may still open a formula.
+        CODE_OR_FORMULA.lastIndex = m.index + dollars.length;
+        continue;
+      }
+      out += line.slice(from, m.index) + dollars + hideBars(tex) + dollars;
+      from = m.index + all.length;
+      extra -= count;
     }
-    out += line.slice(from, m.index) + dollars + hideBars(tex) + dollars;
-    from = m.index + all.length;
+    line = out + line.slice(from);
   }
-  return out + line.slice(from);
+  return line;
 }
 
 function protectTableBars(md: string): string {
   if (!md.includes('|') || !md.includes('$')) return md;
   const lines = md.split('\n');
-  let inTable = false;
+  let columns = 0; // 0 outside a table
   return lines
     .map((line, i) => {
       const next = lines[i + 1] ?? '';
-      if (line.includes('|') && next.includes('|') && TABLE_DIVIDER.test(next)) inTable = true;
-      else if (!line.trim()) inTable = false;
-      return inTable && line.includes('|') ? protectRow(line) : line;
+      if (line.includes('|') && next.includes('|') && TABLE_DIVIDER.test(next)) columns = countCells(next);
+      else if (!line.trim()) columns = 0;
+      return columns > 0 && line.includes('|') && line.includes('$') ? protectRow(line, columns) : line;
     })
     .join('\n');
 }

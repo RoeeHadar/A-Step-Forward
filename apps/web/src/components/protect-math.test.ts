@@ -29,6 +29,18 @@ describe('a formula with | inside a table', () => {
     expect(html).not.toContain('#cc0000');
   });
 
+  it('finds the formula in a row that also has a price', () => {
+    const html = render('|a|b|\n|---|---|\n|$5|$|x|$|');
+    expect(cells(html)[0]).toBe('$5');
+    expect(formulas(html)).toEqual(['\\vert x\\vert ']);
+  });
+
+  it('keeps a formula in the heading row', () => {
+    const html = render('| $|x|$ | b |\n|---|---|\n| 1 | 2 |');
+    expect(html.match(/<th/g)).toHaveLength(3); // thead and two th
+    expect(formulas(html)).toEqual(['\\vert x\\vert ']);
+  });
+
   it('leaves prices, norms, code and text outside tables alone', () => {
     for (const md of [
       '| a | b |\n|---|---|\n| $5 | $6 |',
@@ -44,6 +56,10 @@ describe('a formula with | inside a table', () => {
       '| a | b |\n|---|---|\n| $5 | US$ |',
       '| a | b |\n|---|---|\n| $5/kg | 6$ |',
       '| a | b |\n|---|---|\n| $5 | `$x$` |',
+      // Nor with one two cells away.
+      '| a | b | c |\n|---|---|---|\n| $5 | 10 | 50$ |',
+      '|a|b|c|\n|---|---|---|\n|$5|pen|$x$|',
+      '| a | b |\n|---|---|\n| $5 (a | b) US$ |',
     ]) {
       expect(protectMath(md)).toBe(md);
     }
@@ -54,6 +70,8 @@ describe('a single bar inside a table', () => {
   it.each([
     ['conditional probability', 'P(A|B)', 'P(A\\vert B)'],
     ['limits of an integral', 'x^2|_0^1', 'x^2\\vert _0^1'],
+    ['a set', '\\{x|x>0\\}', '\\{x\\vert x&gt;0\\}'],
+    ['divides', '3|12', '3\\vert 12'],
     ['a sized bar', '\\left.x\\right|_0', '\\left.x\\right\\vert _0'],
   ])('%s', (_, tex, sent) => {
     const html = render(`| a | b |\n|---|---|\n| $${tex}$ | last |`);
