@@ -24,7 +24,12 @@ import {
 import { listExamStyleItems } from './exam-style-corpus';
 import { catalogDedupeKey } from './concept-aliases';
 import { loadStudentPicture } from './student-picture-load';
-import { learnerTrack, pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
+import {
+  learnerTrack,
+  pickAuthoredQuestions,
+  testHabits,
+  type AuthoredPick,
+} from './weekly-question-bank';
 import { logger } from './logger';
 import { loggableError } from './loggable-error';
 import { answersMatch, getAcceptedAnswers, numericClose } from './answer-normalize';
@@ -41,7 +46,8 @@ import type {
   QuizQuestion,
   QuizSubmitResponse,
 } from '@asf/schemas/learning_path';
-import { sanitizeConceptIds } from '@/lib/plan-catalog';
+import { canonicalConceptId, sanitizeConceptIds } from '@/lib/plan-catalog';
+import { getFrontier } from '@/lib/plan-pacing';
 import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
@@ -625,8 +631,25 @@ export async function generateWeeklyQuizForUser(
 
   const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
 
-  const weekValid = weekConceptIds.filter((id) => Boolean(kgById[id]));
-  const byProfile = filterConceptIdsForProfile(weekValid, profile);
+  const track = learnerTrack(profile);
+  // Plans saved earlier hold the university topic instead of the two school ones
+  // it stood for, and put it in a new 4-unit learner's first weeks. Don't test a
+  // beginner on it.
+  const weekTopics = weekConceptIds.flatMap((id) => {
+    if (id !== 'integrals_applications' || !/^[45]pt$/.test(track.pointsGroup ?? '')) return [id];
+    if (track.pointsGroup === '4pt' && weekNum <= 2 && weekConceptIds.length > 1) return [];
+    return ['areas_between_curves', 'integrals_polynomial_rational'];
+  });
+  const weekValid = [...new Set(weekTopics)].filter((id) => Boolean(kgById[id]));
+  // The levels in kg-data.json miss topics that 4-unit plans teach, such as the
+  // rules of differentiation. What the goal's own topic list has also belongs.
+  const goalTopics = new Set(
+    track.goalKeys.flatMap((key) =>
+      (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
+    ),
+  );
+  const atLevel = new Set(filterConceptIdsForProfile(weekValid, profile));
+  const byProfile = weekValid.filter((id) => atLevel.has(id) || goalTopics.has(id));
   const profileSubjects = new Set(profile?.subjects ?? []);
   const bySubject = weekValid.filter((id) => {
     if (profileSubjects.size === 0) return true;
@@ -660,12 +683,13 @@ export async function generateWeeklyQuizForUser(
     prerequisitesOf: (id) => kgById[id]?.prerequisites ?? [],
     isUniversityTopic: (id) =>
       !(kgById[id]?.points_levels ?? []).some((l) => SCHOOL_TOPIC_LEVELS.has(l)),
-    ...learnerTrack(profile),
+    ...track,
     examItems: listExamStyleItems(),
     lessonQuestions,
     count: QUESTION_COUNT,
     asked,
     standingOf: (id) => standings.get(catalogDedupeKey(id)) ?? 'unknown',
+    habits: testHabits(picture?.howTheyLearn),
   }).map((pick) => fromAuthored(pick, locale, quizKey));
 
   if (saved && generated.length <= saved.questions.length) return openSaved();

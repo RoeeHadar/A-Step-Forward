@@ -15,7 +15,7 @@ import {
 import { TUTOR_CASES } from './cases';
 import { requireLiveModel } from './live-model';
 import { earlierRuns, fingerprint, saveReport } from './resume';
-import { runTutorEval, type EvalReport } from './run';
+import { runTutorEval, type EvalReport, type EvalRun } from './run';
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: 'eval_learner', sessionClaims: null }),
@@ -45,7 +45,7 @@ it('answers every question right 3 times out of 3', async () => {
   });
   if (!print) process.stdout.write('Uncommitted changes: this run cannot be resumed.\n');
   const save = (r: EvalReport) => saveReport(REPORT, print, r);
-  const previous = earlierRuns(REPORT, print);
+  const previous = earlierRuns<EvalRun>(REPORT, print);
   const report = await runTutorEval({
     cases: TUTOR_CASES,
     realFetch: globalThis.fetch,

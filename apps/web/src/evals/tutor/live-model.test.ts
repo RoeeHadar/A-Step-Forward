@@ -90,6 +90,15 @@ describe('meterFetch', () => {
     expect(meter.state.stopped).not.toBeNull();
   });
 
+  it.each([401, 403])('stops when the provider rejects the key (%i)', async (status) => {
+    const real = vi.fn(async () => new Response('no', { status }));
+    const meter = meterFetch(real, LIMITS);
+    await call(meter.fetch);
+    await call(meter.fetch);
+    expect(real).toHaveBeenCalledTimes(1);
+    expect(meter.state.stopped).toMatch(/rejected the key/);
+  });
+
   it('carries on after an ordinary server error', async () => {
     const meter = meterFetch(async () => new Response('oops', { status: 500 }), LIMITS);
     await call(meter.fetch);

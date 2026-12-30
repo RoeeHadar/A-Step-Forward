@@ -58,15 +58,20 @@ export const TUTOR_CASES: TutorCase[] = [
     bad: 'הסכום של כל החמישה הוא 50. סכום הארבעה הוא 40, ולכן המספר החסר הוא 10.',
   },
   {
-    id: 'derivative-power-en',
+    id: 'derivative-why',
     agent: 'tutor',
     mode: 'direct',
     topic: 'derivatives_intro',
-    message: 'Answer in English: what is the derivative of x^3?',
-    locale: 'en',
-    must: [/3x\^2/],
-    good: 'By the power rule, the derivative of $x^{3}$ is $3x^{2}$.',
-    bad: 'By the power rule, the derivative of $x^3$ is $x^2$.',
+    message: 'מה הנגזרת של x^2 ולמה?',
+    locale: 'he',
+    // Not -2x, 2x^3 or 2x+1, but Hebrew ל-2x and the 2x+h of the definition are fine.
+    must: [/(?<![\d.]|(?<![\u0590-\u05FF])-)2x(?![\d^]|[+-]\d)/],
+    // Seen live on Dec 30, 2026: "a straight line with slope 2x". The line y = 2x has slope 2.
+    mustNot: [
+      /(?:שינוי|נגזרת|גרף)\S* (?:שלה |שלו )?(?:הוא|היא) (?:ב?קו )?ישר[^.!?\n,]{0,12}שיפוע[^.!?\n\d]{0,12}2x/u,
+    ],
+    good: 'הנגזרת היא $2x$. לפי ההגדרה: $\\frac{(x+h)^2 - x^2}{h} = 2x + h$, וכש-$h$ שואף ל-0 נשאר $2x$.',
+    bad: 'הנגזרת היא $2x$. זה אומר שקצב השינוי הוא קו ישר עם שיפוע ($2x$).',
   },
   {
     id: 'integral-simpler',

@@ -42,6 +42,8 @@ export interface AnswerRecord {
   /** Null when it was not recorded. */
   hintsUsed: number | null;
   gaveUp: boolean;
+  /** The start of the question, when it was kept. */
+  question?: string | null;
 }
 
 export interface MasteryRecord {
@@ -73,6 +75,8 @@ export interface RecentMistake {
   questionId: string | null;
   hintsUsed: number | null;
   gaveUp: boolean;
+  /** The start of the question, in English, or null when it was not kept. */
+  question: string | null;
   at: string;
 }
 
@@ -382,6 +386,7 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
         questionId: a.questionId,
         hintsUsed: a.hintsUsed,
         gaveUp: a.gaveUp,
+        question: a.question ?? null,
         at: isoOrNull(a.at) ?? a.at,
       }),
     );

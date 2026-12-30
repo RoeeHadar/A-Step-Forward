@@ -29,6 +29,21 @@ export function stemWithParts(
   ].join('\n\n');
 }
 
+/**
+ * One answer text from the box under each sub-question, labelled so that the grader
+ * and the review page can tell the sections apart. Empty when nothing was written.
+ */
+export function joinSectionAnswers(
+  labels: string[],
+  bySection: Record<string, string> | undefined,
+  locale: 'he' | 'en',
+): string {
+  const written = labels.map((label) => (bySection?.[label] ?? '').trim());
+  if (!written.some(Boolean)) return '';
+  const none = locale === 'he' ? 'לא נענה' : 'not answered';
+  return labels.map((label, i) => `(${label})\n${written[i] || none}`).join('\n\n');
+}
+
 export type FeedbackStatus = 'pending' | 'graded' | 'failed';
 
 export interface FeedbackLike {

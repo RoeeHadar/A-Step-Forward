@@ -128,6 +128,49 @@ describe('opening the weekly test', () => {
     expect(await topicsAfter(3)).not.toContain('logarithms');
   });
 
+  it('asks 4-unit learners about the derivative topics in their week', async () => {
+    Object.assign(db.profile, {
+      goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    db.concepts = ['circles', 'derivatives_rules', 'derivatives_applications'];
+    const quiz = await open();
+    expect(new Set(quiz?.questions.map((q) => q.topic))).toEqual(new Set(db.concepts));
+    expect(quiz?.questions.every((q) => (q.parts?.length ?? 0) >= 2)).toBe(true);
+  });
+
+  it('leaves integrals out of the first weeks of an older 4-unit plan, not of later weeks', async () => {
+    Object.assign(db.profile, {
+      goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    db.concepts = ['arithmetic', 'integrals_applications'];
+    const topicsIn = async (week: number) => {
+      db.saved = null;
+      const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', week, 'he');
+      return quiz!.questions.map((q) => q.topic);
+    };
+    expect(new Set(await topicsIn(1))).toEqual(new Set(['arithmetic']));
+    // The old plan's topic now stands for the two that the 4-unit exam has.
+    const later = await topicsIn(3);
+    expect(later).toContain('areas_between_curves');
+    expect(later).not.toContain('integrals_applications');
+  });
+
+  it('asks a 4-unit learner about areas in the week that a new plan has them', async () => {
+    Object.assign(db.profile, {
+      goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    db.concepts = ['areas_between_curves'];
+    const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 9, 'he');
+    expect(quiz!.questions.map((q) => q.topic)).toContain('areas_between_curves');
+  });
+
+  it('gives a shorter test to someone who concentrates for 20 minutes', async () => {
+    db.profile.personality_profile = { goal_key: 'bagrut_math_5', attention_span_min: 20 };
+    const quiz = await open();
+    expect(quiz?.questions).toHaveLength(2);
+    expect(quiz?.time_limit_s).toBe(44 * 60);
+  });
+
   it('opens even when the practice history cannot be understood', async () => {
     db.answers = [null as unknown as Record<string, unknown>];
     expect((await open())?.questions).toHaveLength(3);
@@ -182,7 +225,7 @@ describe('opening the weekly test', () => {
   });
 
   it('asks AI only when the lessons give fewer than two questions', async () => {
-    db.concepts = ['trigonometry_ratios'];
+    db.concepts = ['combinatorics'];
     db.lessonsDown = true;
     expect(await open()).toBeNull();
     expect(model.reply).toHaveBeenCalled();
