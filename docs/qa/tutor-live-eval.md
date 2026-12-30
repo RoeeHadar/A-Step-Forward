@@ -47,3 +47,18 @@ Each model-written reply logs one `chat: reply outcome` line with `outcome` set 
 - **Grades:** seven invented answers, graded twice each. Every grade must fall in the range set for it.
 
 It needs the same settings as above. It stops after one request if Groq does not report the free plan's daily limit.
+
+## Our chat against a plain chatbot
+
+`pnpm --filter @asf/web eval:compare`, or the same workflow with `suite` set to `compare`. Code: `apps/web/src/evals/compare/`. It needs the same settings and stops at the same limits. Don't start it on the same day as the other test: together they would use twice the daily share.
+
+Each question comes from an invented student. It is answered once by the real chat route, which is told about the student, and once by the same model with a one-line prompt and nothing about the student. A pair is kept only when both answers are in, and is judged only when both came from the same model.
+
+When all pairs are in, the run writes:
+
+- `compare-sheet.json`: the question, the note about the student, and answers A and B in a mixed order. Give judges only this file.
+- `compare-key.json`: which answer is ours.
+
+How to judge and read the result: [tutor-compare.md](tutor-compare.md). `tally` in `sheet.ts` counts the votes on one question of that sheet and says how often a result that uneven would come from chance alone.
+
+The site answers some messages with a fixed text and never asks the model. Those are judged too, because learners see them; the summary names them.
