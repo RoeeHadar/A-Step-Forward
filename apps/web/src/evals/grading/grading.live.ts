@@ -1,6 +1,6 @@
 /**
  * Live eval of the written-answer grader and of the check on AI-written
- * solutions. About 20 requests. Not part of `pnpm test`; run `pnpm eval:grading`.
+ * solutions. About 22 requests, or 8 with GRADING_EVAL_ONLY=solutions. Not part of `pnpm test`; run `pnpm eval:grading`.
  */
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
@@ -19,6 +19,11 @@ const FREE_REQUESTS_A_DAY = 100;
 function freePlanOnly(realFetch: typeof fetch): typeof fetch {
   return async (input, init) => {
     const res = await realFetch(input, init);
+    if (res.status === 429) {
+      // Says which limit was hit. The account id in it is nobody's business.
+      const text = (await res.clone().text()).replace(/org_\w+/g, 'org');
+      process.stdout.write(`Groq: ${text.slice(0, 400)}\n`);
+    }
     const daily = Number(res.headers.get('x-ratelimit-limit-requests'));
     if (res.ok && !(daily > 0 && daily <= FREE_REQUESTS_A_DAY)) {
       return new Response(`not a free plan? daily limit ${daily}`, { status: 402 });
@@ -55,7 +60,8 @@ it('grades known answers fairly and tells right solutions from wrong ones', asyn
     );
     await pause();
   }
-  for (let run = 1; run <= TIMES; run += 1) {
+  const times = process.env.GRADING_EVAL_ONLY === 'solutions' ? 0 : TIMES;
+  for (let run = 1; run <= times; run += 1) {
     for (const c of GRADE_CASES) {
       const g = await gradeOpenItemProcess(gradeInput(c));
       const graded = g.status === 'graded';

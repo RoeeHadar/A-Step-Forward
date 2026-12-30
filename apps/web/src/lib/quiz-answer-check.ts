@@ -22,7 +22,7 @@ Return ONLY JSON:
 
 const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key_he" and "key_en" are the official solution that students are graded by, in Hebrew and English.
 
-For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form). Different wording or method does not matter. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
+For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form). Different wording or method does not matter, nor whether intervals of increase or decrease include their endpoints. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
 "match" is true only if every part of the question has the same final result in the independent solution and in each key given. It is false if a part is missing from a key, is "unsolvable", or if a key contradicts itself or the other key.
 
 Return ONLY JSON:

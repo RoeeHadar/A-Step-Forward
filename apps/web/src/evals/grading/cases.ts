@@ -71,6 +71,10 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
     { id: 'revenue, half the interval missing', right: false, question: asQuiz(planted(REVENUE, '$10\\le x\\le 30$', '$x\\ge 10$')) },
     { id: 'taxi, right', right: true, question: asQuiz(corpus('exam_3pt_flinear_01')) },
   ],
+  [
+    { id: 'cinema, right', right: true, question: asQuiz(CINEMA) },
+    { id: 'tangent, right', right: true, question: asQuiz(TANGENT) },
+  ],
 ];
 
 export interface GradeCase {
