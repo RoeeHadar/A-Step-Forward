@@ -2,8 +2,10 @@
 /**
  * Retrieval sanity eval for the hybrid RAG store (recall@k + MRR).
  *
- * Mirrors apps/web/src/lib/rag-retrieve.ts (dense HNSW + word search, fused by RRF) and
- * runs a small bilingual query set against the live dev kg_chunks. A test passes
+ * Checks that the passages in kg_chunks can be found: the website's search terms
+ * (rag-lexical.ts) and dense HNSW, fused by RRF, on a small bilingual query set.
+ * The website also ranks by the student's level and topic; that is measured by
+ * apps/web/src/lib/lesson-search.test.ts. A test passes
  * when a retrieved chunk's doc id or title contains the expected keyword.
  *
  *   node --use-system-ca scripts/rag-eval.mjs
@@ -63,7 +65,6 @@ const CASES = [
   { q: 'אינטגרל לא מסוים', lang: 'he', expect: 'integr' },
 ];
 
-/** Same ranking as rag-retrieve.ts: change both together. */
 async function retrieve(q, lang, vec) {
   const vecStr = vec ? `[${vec.join(',')}]` : null;
   const { groups, tsquery } = buildLexQuery(q, lang);

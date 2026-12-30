@@ -292,6 +292,9 @@ async function main() {
     }
   }
 
+  // Without fresh statistics Postgres reads every passage for each search word.
+  await sql`ANALYZE kg_chunks`;
+
   // 5) summary
   const stats = await sql`
     SELECT lang, source_type,

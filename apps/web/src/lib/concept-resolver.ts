@@ -94,6 +94,19 @@ export function resolveConceptsTiered(message: string, subjects: string[]): Reso
   return { concepts: [], tier: 'none' };
 }
 
+/** Topic of the latest of the student's last three messages that names one. */
+export function lastTopicAskedAbout(
+  turns: Array<{ role: string; content: string }>,
+  subjects: string[],
+): string | null {
+  const asked = turns.filter((t) => t.role === 'user').slice(-3).reverse();
+  for (const turn of asked) {
+    const topic = resolveConceptsTiered(turn.content, subjects).concepts[0];
+    if (topic) return topic.id;
+  }
+  return null;
+}
+
 // ── Tier 2: LLM classifier ───────────────────────────────────────────────────
 
 export interface ClassifierResolveResult {
