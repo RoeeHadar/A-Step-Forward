@@ -4,6 +4,7 @@ import kg from './kg-data.json';
 import { listExamStyleItems } from './exam-style-corpus';
 import { resolveConceptAlias } from './concept-aliases';
 import {
+  learnerTrack,
   pickAuthoredQuestions,
   questionFitsLevel,
   type LessonBankQuestion,
@@ -25,11 +26,14 @@ const questionsFor = (ids: string[]): LessonBankQuestion[] =>
     })),
   );
 
+const SCHOOL = ['3pt', '4pt', '5pt', 'hs_physics'];
+
 function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
   return pickAuthoredQuestions({
     conceptIds,
     prerequisitesOf: (id) => byId[id]?.prerequisites ?? [],
-    goalKey: 'bagrut_math_5',
+    isUniversityTopic: (id) => !byId[id]!.points_levels.some((l) => SCHOOL.includes(l)),
+    goalKeys: ['bagrut_math_5'],
     pointsGroup: '5pt',
     examItems: listExamStyleItems(),
     lessonQuestions: questionsFor(conceptIds),
@@ -48,7 +52,7 @@ describe('pickAuthoredQuestions on the real question bank', () => {
   ])('has a question ready without AI for every %s topic', (level, goalKey) => {
     const topics = Object.keys(byId).filter((id) => byId[id]!.points_levels.includes(level));
     expect(topics.length).toBeGreaterThan(20);
-    const empty = topics.filter((id) => pick([id], { goalKey, pointsGroup: level }).length === 0);
+    const empty = topics.filter((id) => pick([id], { goalKeys: [goalKey], pointsGroup: level }).length === 0);
     expect(empty).toEqual([]);
   });
 
@@ -104,7 +108,7 @@ describe('pickAuthoredQuestions leaves out unsuitable lesson questions', () => {
     const picks = pick(['logarithms'], {
       examItems: [],
       pointsGroup: '4pt',
-      goalKey: 'bagrut_math_4',
+      goalKeys: ['bagrut_math_4'],
       lessonQuestions: [good, { ...good, ...change, id: 'bad' }],
     });
     expect(picks.map((p) => p.item.id)).toEqual(['good']);
@@ -116,8 +120,37 @@ describe('pickAuthoredQuestions leaves out unsuitable lesson questions', () => {
   });
 
   it('lets university learners have university questions', () => {
-    expect(questionFitsLevel('uni', 'calc1')).toBe(true);
-    expect(questionFitsLevel('uni', '5pt')).toBe(false);
-    expect(questionFitsLevel('uni', null)).toBe(false);
+    expect(questionFitsLevel('uni', 'calc1', false)).toBe(true);
+    expect(questionFitsLevel('uni', '5pt', false)).toBe(false);
+    expect(questionFitsLevel('uni', null, false)).toBe(false);
+    // Onboarding stores no level for most university learners.
+    expect(questionFitsLevel('uni', null, true)).toBe(true);
+  });
+});
+
+describe('retakes', () => {
+  it('skip questions already asked in a topic while it has unused ones', () => {
+    // 3 topics, 4 questions: the first topic gives 2, the others 1 each.
+    const week = ['collisions', 'newton_laws', 'kinematics_1d'];
+    const at = (rotation: number) =>
+      pick(week, { goalKeys: ['bagrut_physics'], pointsGroup: 'hs_physics', rotation });
+    const first = new Set(at(0).map((p) => p.item.id));
+    for (const topic of ['newton_laws', 'kinematics_1d']) {
+      const again = at(1).filter((p) => p.concept_id === topic && first.has(p.item.id));
+      expect(again).toEqual([]);
+    }
+  });
+});
+
+describe('learnerTrack', () => {
+  const base = { goal: 'Pass Bagrut — Math 5pt', points_group: '5pt', subjects: ['math'] };
+  it.each([
+    ['the key onboarding stores', { ...base, personality_profile: { goal_key: 'bagrut_math_5' } }, ['bagrut_math_5'], '5pt'],
+    ['no stored key: from the level', { ...base, personality_profile: null }, ['bagrut_math_5'], '5pt'],
+    ['a goal changed after onboarding', { ...base, goal: 'University Calculus 1', points_group: null, personality_profile: { goal_key: 'bagrut_math_5' } }, ['calculus1'], 'calc1'],
+    ['maths and physics', { ...base, points_group: '4pt', subjects: ['math', 'physics'], personality_profile: null }, ['bagrut_math_4', 'bagrut_physics'], '4pt'],
+    ['nothing known', { goal: 'x', points_group: null, subjects: [], personality_profile: null }, [], null],
+  ])('%s', (_name, profile, goalKeys, pointsGroup) => {
+    expect(learnerTrack(profile)).toEqual({ goalKeys, pointsGroup });
   });
 });

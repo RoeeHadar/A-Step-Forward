@@ -1,6 +1,7 @@
 /**
  * Opens the weekly test from inside the site while the server needs 4 s to
- * prepare it, and checks that the learner sees something happen within 1.5 s:
+ * prepare it. The learner must see something happen within 1.5 s, and then a
+ * question with a box for the answer:
  * node tests/cold-start/weekly-test.mjs [webDir]
  */
 import path from 'node:path';
@@ -22,11 +23,12 @@ const during = await page.locator('main').innerText();
 const status = await page.locator('main [role="status"] h1').count();
 await page.waitForTimeout(5000);
 const after = await page.locator('main').innerText();
+const boxes = await page.locator('main textarea').count();
 await browser.close();
 await server.stop();
 
 const first = (text) => text.split('\n')[0];
 console.log(`before the click: "${first(before)}" | 1.5 s after: "${first(during)}" | when ready: "${first(after)}"`);
-const ok = during !== before && status === 1 && after !== before && after !== during;
-console.log(ok ? 'the weekly test shows at once that it is being prepared' : 'FAIL: nothing visible happens while the weekly test is prepared');
+const ok = during !== before && status === 1 && after !== before && boxes === 1;
+console.log(ok ? 'the weekly test shows at once that it is being prepared, then opens' : 'FAIL: the weekly test stays silent while it is prepared, or does not open');
 process.exit(ok ? 0 : 1);

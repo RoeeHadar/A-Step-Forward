@@ -5,7 +5,14 @@
  */
 import { createHash } from 'node:crypto';
 import type { ExamStyleItem } from './exam-style-corpus';
-import type { LessonQuestionRow } from './neon-db';
+import { isClearlyNonBagrutGoalText } from './goal-track';
+import type { LearnerProfileRow, LessonQuestionRow } from './neon-db';
+import {
+  goalKeyToPointsGroup,
+  inferGoalKeyFromGoalText,
+  isValidGoalKey,
+  ONBOARDING_GOALS,
+} from './plan-catalog';
 
 export type LessonBankQuestion = Pick<
   LessonQuestionRow,
@@ -28,7 +35,10 @@ export interface PickAuthoredInput {
   /** The week's topics, already limited to the learner's level. */
   conceptIds: string[];
   prerequisitesOf: (conceptId: string) => string[];
-  goalKey: string | null;
+  /** A topic taught only at university. */
+  isUniversityTopic: (conceptId: string) => boolean;
+  /** Exam items are picked only for these goals. */
+  goalKeys: string[];
   pointsGroup: string | null;
   examItems: readonly ExamStyleItem[];
   lessonQuestions: LessonBankQuestion[];
@@ -37,18 +47,46 @@ export interface PickAuthoredInput {
   rotation: number;
 }
 
+/**
+ * What the learner is studying for. `profile.goal` is display text such as
+ * "Pass Bagrut — Math 5pt"; onboarding keeps the key in personality_profile.
+ */
+export function learnerTrack(
+  profile: Pick<LearnerProfileRow, 'goal' | 'points_group' | 'subjects' | 'personality_profile'> | null,
+): { goalKeys: string[]; pointsGroup: string | null } {
+  const stored = profile?.personality_profile?.goal_key;
+  const fromLevel = ONBOARDING_GOALS.find(
+    (g) => g.points_group != null && g.points_group === profile?.points_group,
+  )?.key;
+  // A goal rewritten later can leave an old bagrut key behind.
+  const key = isClearlyNonBagrutGoalText(profile?.goal)
+    ? inferGoalKeyFromGoalText(profile?.goal)
+    : [stored, profile?.goal].find(
+        (k): k is string => typeof k === 'string' && isValidGoalKey(k),
+      ) ?? fromLevel;
+  const goalKeys = new Set<string>(key ? [key] : []);
+  if (profile?.subjects?.includes('physics')) goalKeys.add('bagrut_physics');
+  return {
+    goalKeys: [...goalKeys],
+    pointsGroup: profile?.points_group ?? goalKeyToPointsGroup(key),
+  };
+}
+
 const SCHOOL_LEVELS = ['3pt', '4pt', '5pt'];
 
 /** A question marked for a higher level than the learner's is never picked. */
 export function questionFitsLevel(
   min: string | null | undefined,
   pointsGroup: string | null,
+  universityTopic: boolean,
 ): boolean {
   if (!min || min === 'hs_physics') return true;
   const need = SCHOOL_LEVELS.indexOf(min);
   const has = SCHOOL_LEVELS.indexOf(pointsGroup ?? '');
-  // University levels are for university learners only.
-  if (need < 0) return pointsGroup != null && has < 0 && pointsGroup !== 'hs_physics';
+  // University levels are for university topics and university learners.
+  if (need < 0) {
+    return universityTopic || (pointsGroup != null && has < 0 && pointsGroup !== 'hs_physics');
+  }
   return has < 0 || need <= has;
 }
 
@@ -58,7 +96,11 @@ export function questionFitsLevel(
  */
 const NEEDS_LESSON = /[בה]שיעור(?!י|\s+ה-?\s*\$?[a-z])|\blesson\b/i;
 
-function usableLessonQuestion(q: LessonBankQuestion, pointsGroup: string | null): boolean {
+function usableLessonQuestion(
+  q: LessonBankQuestion,
+  pointsGroup: string | null,
+  universityTopic: boolean,
+): boolean {
   return (
     (q.kind === 'open' || q.kind === 'derivation') &&
     q.difficulty !== 'easy' &&
@@ -66,7 +108,7 @@ function usableLessonQuestion(q: LessonBankQuestion, pointsGroup: string | null)
     Boolean(q.explanation_he?.trim() && q.explanation_en?.trim()) &&
     !NEEDS_LESSON.test(q.stem_he) &&
     !NEEDS_LESSON.test(q.stem_en) &&
-    questionFitsLevel(q.points_level_min, pointsGroup)
+    questionFitsLevel(q.points_level_min, pointsGroup, universityTopic)
   );
 }
 
@@ -88,42 +130,53 @@ function withPrerequisites(
 const order = (id: string) => createHash('sha256').update(id).digest('hex');
 
 export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] {
-  const { conceptIds, goalKey, pointsGroup, count, rotation } = input;
+  const { conceptIds, goalKeys, pointsGroup, count, rotation } = input;
   if (conceptIds.length === 0 || count <= 0) return [];
   // An exam item can span topics. All must be this week's or come before them.
   const known = withPrerequisites(conceptIds, input.prerequisitesOf);
 
   const placed = new Set<string>();
-  const pools = conceptIds.map((conceptId) => {
+  const pools: AuthoredPick[][] = conceptIds.map((conceptId) => {
     const exam = input.examItems.filter(
       (it) =>
         !placed.has(it.id) &&
         (it.parts?.length ?? 0) >= 2 &&
         it.concept_ids.includes(conceptId) &&
         it.concept_ids.every((c) => known.has(c)) &&
-        (!goalKey || it.goal_keys.includes(goalKey)),
+        it.goal_keys.some((key) => goalKeys.includes(key)),
     );
     const lesson = input.lessonQuestions.filter(
       (q) =>
-        q.concept_id === conceptId && !placed.has(q.id) && usableLessonQuestion(q, pointsGroup),
+        q.concept_id === conceptId &&
+        !placed.has(q.id) &&
+        usableLessonQuestion(q, pointsGroup, input.isUniversityTopic(conceptId)),
     );
     for (const x of [...exam, ...lesson]) placed.add(x.id);
     const byOrder = (a: { id: string }, b: { id: string }) =>
       order(a.id).localeCompare(order(b.id));
-    const pool: AuthoredPick[] = [
+    return [
       ...exam
         .sort(byOrder)
         .map((item) => ({ source: 'exam_corpus' as const, concept_id: conceptId, item })),
       ...lesson
         .sort(byOrder)
         .map((item) => ({ source: 'lesson_bank' as const, concept_id: conceptId, item })),
-    ];
-    // A retake starts where the last test stopped.
-    const start = pool.length > 0 ? (rotation * Math.ceil(count / conceptIds.length)) % pool.length : 0;
-    return [...pool.slice(start), ...pool.slice(0, start)];
+    ] satisfies AuthoredPick[];
   });
 
-  // One question per topic in turn, so no topic takes over the test.
+  const first = takeInTurn(pools, count);
+  if (rotation === 0) return first;
+  // A retake starts, in each topic, where the last test stopped.
+  const next = pools.map((pool) => {
+    const used = first.filter((p) => pool.includes(p)).length;
+    const start = pool.length > 0 ? (rotation * used) % pool.length : 0;
+    return [...pool.slice(start), ...pool.slice(0, start)];
+  });
+  return takeInTurn(next, count);
+}
+
+/** One question per topic in turn, so no topic takes over the test. */
+function takeInTurn(pools: AuthoredPick[][], count: number): AuthoredPick[] {
   const picked: AuthoredPick[] = [];
   const depth = Math.max(...pools.map((p) => p.length));
   for (let i = 0; i < depth; i += 1) {

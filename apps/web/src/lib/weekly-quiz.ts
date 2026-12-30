@@ -22,7 +22,7 @@ import {
   type GateQuestionKind,
 } from './gate-bank-format';
 import { listExamStyleItems } from './exam-style-corpus';
-import { pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
+import { learnerTrack, pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
 import { logger } from './logger';
 import { loggableError } from './loggable-error';
 import { answersMatch, getAcceptedAnswers, numericClose } from './answer-normalize';
@@ -48,6 +48,7 @@ const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 const sql = url ? neon(url) : null;
 
 const ADAPT_WEAK_THRESHOLD = 0.4;
+const SCHOOL_TOPIC_LEVELS = new Set(['3pt', '4pt', '5pt', 'hs_physics']);
 const QUESTION_COUNT = 4;
 /** With fewer authored questions than this, AI is asked for the missing ones. */
 const MIN_QUESTIONS = 2;
@@ -66,6 +67,7 @@ interface KgConcept {
   subject: string;
   level: string;
   prerequisites: string[];
+  points_levels?: string[];
   skill_atoms?: string[];
   bagrut_chapter?: string | null;
   level_scope?: Record<string, string>;
@@ -556,6 +558,7 @@ export async function generateWeeklyQuizForUser(
 
   const rotation = await countGateAttempts(userId, planId, weekNum).catch(() => 0);
 
+  let seen: unknown = null;
   let saved: { id: string; questions: StoredWeeklyQuestion[] } | null = null;
   try {
     const cached = (await sql`
@@ -571,6 +574,7 @@ export async function generateWeeklyQuizForUser(
     `) as Array<{ id: string; questions: unknown }>;
 
     if (cached.length > 0 && cached[0]) {
+      seen = cached[0].questions;
       const rawList = Array.isArray(cached[0].questions) ? cached[0].questions : [];
       const normalized = rawList.map(normalizeStored).filter((q): q is StoredWeeklyQuestion => q != null);
       // Ignore pre-bank easy-MCQ caches so learners are not stuck on trivial gates.
@@ -611,8 +615,9 @@ export async function generateWeeklyQuizForUser(
   const generated: StoredWeeklyQuestion[] = pickAuthoredQuestions({
     conceptIds: selectedConcepts,
     prerequisitesOf: (id) => kgById[id]?.prerequisites ?? [],
-    goalKey: profile?.goal ?? null,
-    pointsGroup: profile?.points_group ?? null,
+    isUniversityTopic: (id) =>
+      !(kgById[id]?.points_levels ?? []).some((l) => SCHOOL_TOPIC_LEVELS.has(l)),
+    ...learnerTrack(profile),
     examItems: listExamStyleItems(),
     lessonQuestions,
     count: QUESTION_COUNT,
@@ -654,7 +659,13 @@ export async function generateWeeklyQuizForUser(
         ${JSON.stringify(generated)}::jsonb
       )
       ON CONFLICT (user_id, week_start, plan_id, week_num, locale, rotation) DO UPDATE
-        SET questions = EXCLUDED.questions
+        -- Only replace what was read above. If another click saved its test in the
+        -- meantime, open that one, so both tabs hold the same questions.
+        SET questions = CASE
+          WHEN weekly_quizzes_ai.questions = ${seen == null ? null : JSON.stringify(seen)}::jsonb
+          THEN EXCLUDED.questions
+          ELSE weekly_quizzes_ai.questions
+        END
       RETURNING id::text, questions
     `) as Array<{ id: string; questions: unknown }>;
     if (inserted[0]?.id) {
@@ -730,6 +741,12 @@ export async function submitWeeklyQuizForUser(
 
   const locale = (args.locale ?? row.locale ?? 'he') === 'en' ? 'en' : 'he';
   const answerByItem = new Map(args.answers.map((a) => [a.item_id, a.chosen]));
+  // Answers to questions this test does not have would be graded as empty.
+  const known = new Set(stored.map((q) => q.id));
+  if (args.answers.some((a) => !known.has(a.item_id))) {
+    logger.warn('weekly test: answers are for other questions, not graded', { quizId });
+    return null;
+  }
 
   const closedScores: Record<string, number> = {};
   for (const q of stored) {
