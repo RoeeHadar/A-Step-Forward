@@ -104,6 +104,9 @@ beforeAll(async () => {
     const log = (msg: string, extra?: object) => logged.push(`${msg} ${JSON.stringify(extra ?? {})}`);
     return { logger: { info: log, warn: log, error: log } };
   });
+  // Loading this for the first time takes seconds on a busy machine, which is
+  // not what the first test measures.
+  await import('./rag-retrieve');
 }, 60_000);
 
 afterAll(async () => {
