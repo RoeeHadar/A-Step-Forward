@@ -74,7 +74,7 @@ function SectionCard({
   className?: string;
 }) {
   return (
-    <section className={cn('border-t border-border pt-6', className)}>
+    <section className={cn('rounded-lg bg-card p-5 md:p-7', className)}>
       <h2 className="font-display text-2xl font-bold">{title}</h2>
       {description ? <p className="mb-4 mt-1 max-w-[65ch] text-muted-foreground">{description}</p> : null}
       {children}
@@ -241,7 +241,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
     !anyAgentNotesVisible;
 
   return (
-    <div className="space-y-10" dir={isHe ? 'rtl' : 'ltr'}>
+    <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
       <div className="space-y-4">
         <p className="max-w-[65ch] text-muted-foreground">{t.readOnlyNotice}</p>
         <div className="flex flex-wrap gap-3">
@@ -274,7 +274,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
       ) : null}
 
       {!showAnything ? (
-        <div className="border-t border-border pt-6">
+        <div className="rounded-lg bg-card p-5 md:p-7">
           <p className="font-display text-2xl font-bold">{t.emptyTitle}</p>
           <p className="mt-2 text-sm text-muted-foreground">{t.emptyBody}</p>
           <Button asChild className="mt-5">
@@ -284,7 +284,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
       ) : nothingMatchesSearch ? (
         <p className="text-center text-muted-foreground">{t.noSearchResults}</p>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-6">
           {profileVisible && snapshot.profile ? (
             <SectionCard
               title={t.profileSectionTitle}

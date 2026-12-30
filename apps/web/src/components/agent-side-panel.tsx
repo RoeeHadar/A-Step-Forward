@@ -108,7 +108,7 @@ export function AgentSidePanel({
       {open ? (
         <div
           className={cn(
-            'fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col border-s border-border bg-background shadow-lg',
+            'fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col border-s border-border bg-card shadow-lg',
           )}
           role="dialog"
           aria-label={isHe ? 'צ׳אט עם סוכן AI' : 'AI agent chat'}

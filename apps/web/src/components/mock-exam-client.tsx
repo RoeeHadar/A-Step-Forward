@@ -238,7 +238,7 @@ function MockExamRunner({
 
   return (
     <div className="mx-auto max-w-3xl pb-16" dir={dir}>
-      <div className="sticky top-16 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
+      <div className="sticky top-16 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-b-lg bg-card px-4 py-3 shadow-md">
         <div>
           <p className="text-sm font-semibold text-muted-foreground">{title}</p>
           <p className="text-sm font-medium">
@@ -277,7 +277,7 @@ function MockExamRunner({
         return (
           <section
             key={section.id}
-            className="mb-12 border-t border-border pt-6"
+            className="mb-6 rounded-lg bg-card p-5 md:p-7"
           >
             <header className="mb-6">
               <p className="text-sm font-semibold text-muted-foreground">
@@ -357,7 +357,7 @@ function MockExamRunner({
       })}
 
       {finished ? (
-        <div className="border-t border-border pt-6">
+        <div className="rounded-lg bg-card p-5 md:p-7">
           {gradingView?.grading_status === 'complete' && gradingView.score != null ? (
             <>
               <p className="font-display text-5xl font-bold">
@@ -485,7 +485,7 @@ export function MockExamClient({
                 : 'Bagrut and university exams in the real format, open questions only'}
             </p>
           </header>
-          <ul>
+          <ul className="rows">
             {exams.map((e) => (
               <li key={e.id}>
                 <button

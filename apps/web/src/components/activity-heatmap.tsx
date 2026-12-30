@@ -56,7 +56,7 @@ function levelOf(count: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 const LEVEL_CLASSES: Record<number, string> = {
-  0: 'bg-card',
+  0: 'bg-surface-2',
   1: 'bg-primary/20',
   2: 'bg-primary/40',
   3: 'bg-primary/70',
@@ -88,7 +88,7 @@ export function ActivityHeatmap({
   const hasData = daily.some((d) => d.count > 0);
 
   return (
-    <section className="border-t border-border pt-6" dir={isHe ? 'rtl' : 'ltr'}>
+    <section className="rounded-lg bg-card p-5 md:p-7" dir={isHe ? 'rtl' : 'ltr'}>
       <h2 className="font-display text-2xl font-bold">{t.title}</h2>
       <p className="text-muted-foreground">{t.last_30}</p>
       <div className="mt-4 space-y-5">

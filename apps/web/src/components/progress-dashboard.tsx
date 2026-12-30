@@ -141,7 +141,7 @@ export function ProgressDashboard({
     t.estimatedGradeWithTrack.replace('{track}', track).replace('{grade}', grade);
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       {userId ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button type="button" variant="outline" className="gap-2" onClick={() => void handleShareProgress()}>
@@ -166,7 +166,7 @@ export function ProgressDashboard({
         </div>
       ) : null}
 
-      <dl className="flex flex-wrap gap-x-14 gap-y-6">
+      <dl className="flex flex-wrap gap-x-14 gap-y-6 py-3">
         <Figure label={t.streak} value={progress.streak_days} unit={t.days} />
         <Figure label={t.lessonsDone} value={progress.lessons_completed} />
         <Figure
@@ -177,12 +177,12 @@ export function ProgressDashboard({
         />
       </dl>
 
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <ActivityHeatmap daily={snapshot.daily_activity} weekly={snapshot.weekly_recap} />
         <LearnerStreakCard streak={snapshot.streak} activity={snapshot.recent_activity} />
       </div>
 
-      <section className="border-t border-border pt-6">
+      <section className="rounded-lg bg-card p-5 md:p-7">
         <h2 className="font-display text-2xl font-bold">{t.masteryByConcept}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.masteryByConceptDesc}</p>
 

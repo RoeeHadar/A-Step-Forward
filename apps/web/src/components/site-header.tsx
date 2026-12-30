@@ -33,7 +33,7 @@ function isClerkAdmin(user: ReturnType<typeof useUser>['user']): boolean {
 }
 
 const iconButtonClass =
-  'inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground';
+  'inline-flex h-10 w-10 items-center justify-center rounded-md text-current opacity-85 transition-opacity hover:opacity-100';
 
 /**
  * The site's only menu. `signedIn` comes from shells that already know it on the
@@ -113,7 +113,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   const needsPhoneMenu = !isSignedIn || isStaffShell || (!hasBottomBar && links.length > 0);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
+    <header className="sticky top-0 band z-50">
       <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 sm:gap-4 lg:gap-8">
         <Link href={brandHref} className="shrink-0">
           <Logo locale={locale} />
@@ -129,8 +129,8 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
               href={link.href}
               aria-current={link.active ? 'page' : undefined}
               className={cn(
-                'flex items-center border-y-[3px] border-transparent px-3 font-semibold transition-colors hover:text-foreground',
-                link.active ? 'border-b-primary text-foreground' : 'text-muted-foreground',
+                'flex items-center border-y-[3px] border-transparent px-3 font-semibold transition-opacity hover:opacity-100',
+                link.active ? 'border-b-mark' : 'opacity-85',
               )}
             >
               {link.label}
@@ -145,7 +145,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
                 type="button"
                 onClick={toggleLocale}
                 lang={otherLocale}
-                className="h-10 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                className="h-10 rounded-md px-3 text-sm font-semibold opacity-85 transition-opacity hover:opacity-100"
               >
                 {otherLanguageName[locale]}
               </button>
@@ -163,14 +163,14 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="hidden h-10 items-center whitespace-nowrap rounded-md px-2 font-semibold text-foreground hover:text-primary min-[380px]:inline-flex sm:px-3"
+                className="hidden h-10 items-center whitespace-nowrap rounded-md px-2 font-semibold hover:underline hover:underline-offset-4 min-[380px]:inline-flex sm:px-3"
               >
                 {nav.signIn}
               </button>
             </SignInButton>
             <Link
               href="/sign-up"
-              className="inline-flex h-10 items-center whitespace-nowrap rounded-md bg-primary px-3 sm:px-4 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
+              className="inline-flex h-10 items-center whitespace-nowrap rounded-md bg-mark px-3 sm:px-4 font-bold text-mark-foreground transition-[filter] hover:brightness-105"
             >
               {nav.signUp}
             </Link>
@@ -264,7 +264,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
       {needsPhoneMenu && menuOpen ? (
         <nav
           id="site-menu"
-          className="border-t border-border px-5 py-2 md:hidden"
+          className="border-t border-band-foreground/20 px-5 py-2 md:hidden"
           aria-label={messages.common.mainNavigation}
         >
           {links.map((link) => (
@@ -273,7 +273,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
               href={link.href}
               aria-current={link.active ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}
-              className="block border-b border-border py-3 font-semibold"
+              className="block border-b border-band-foreground/20 py-3 font-semibold"
             >
               {link.label}
             </Link>
@@ -282,13 +282,13 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="block w-full border-b border-border py-3 text-start font-semibold min-[380px]:hidden"
+                className="block w-full border-b border-band-foreground/20 py-3 text-start font-semibold min-[380px]:hidden"
               >
                 {nav.signIn}
               </button>
             </SignInButton>
           </SignedOut>
-          <div className="flex gap-6 py-3 text-muted-foreground">
+          <div className="flex gap-6 py-3">
             <button type="button" onClick={toggleLocale} lang={otherLocale}>
               {otherLanguageName[locale]}
             </button>

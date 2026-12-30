@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
-import { Assistant, Miriam_Libre } from 'next/font/google';
+import { Assistant } from 'next/font/google';
 
 import { AppProviders } from '@/providers/app-providers';
 import { getServerLocale } from '@/i18n/locale-server';
@@ -8,16 +8,10 @@ import { localeDir } from '@/i18n/locale-storage';
 
 import './globals.css';
 
-// Both faces are drawn for Hebrew first and include Latin.
+// Drawn for Hebrew first, includes Latin. One face for everything.
 const assistant = Assistant({
   subsets: ['hebrew', 'latin'],
   variable: '--font-assistant',
-  display: 'swap',
-});
-const miriam = Miriam_Libre({
-  subsets: ['hebrew', 'latin'],
-  weight: ['400', '700'],
-  variable: '--font-miriam',
   display: 'swap',
 });
 
@@ -54,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#2f5265',
   width: 'device-width',
   initialScale: 1,
 };
@@ -68,7 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${assistant.variable} ${miriam.variable} h-full`}
+      className={`${assistant.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

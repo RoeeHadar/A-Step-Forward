@@ -688,7 +688,7 @@ function QuestionCard({
                   ? 'Write the derivation step by step…'
                   : 'Write your full solution here — show all steps…'
             }
-            className="w-full rounded-lg border border-border bg-background px-3 py-2.5 leading-relaxed focus:border-primary focus:outline-none"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2.5 leading-relaxed focus:border-primary focus:outline-none"
             dir={dir}
           />
           {openText.trim() ? (
@@ -725,7 +725,7 @@ function QuestionCard({
           <button
             type="button"
             onClick={() => setRevealed((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-semibold hover:border-primary/40"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold hover:border-primary/40"
           >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {revealed
@@ -737,7 +737,7 @@ function QuestionCard({
                 : 'Reveal Solution'}
           </button>
           {revealed ? (
-            <div className="space-y-4 rounded-lg border border-border/60 bg-background/50 p-4 text-sm">
+            <div className="space-y-4 rounded-lg border border-border/60 bg-card p-4 text-sm">
               {(() => {
                 const steps = pickPayloadStringArray(
                   lang,

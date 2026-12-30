@@ -25,7 +25,7 @@ export function WeekPath({ steps, current }: { steps: boolean[]; current: number
       viewBox="0 0 640 230"
       aria-hidden
       // The week runs in reading direction.
-      className="hidden h-auto w-full overflow-visible sm:block rtl:-scale-x-100"
+      className="h-auto w-full overflow-visible rtl:-scale-x-100"
       fill="none"
       stroke="currentColor"
     >
@@ -41,7 +41,7 @@ export function WeekPath({ steps, current }: { steps: boolean[]; current: number
             cy={y.toFixed(1)}
             r={isCurrent ? 15 : 9}
             strokeWidth="3"
-            className={isCurrent ? 'fill-mark' : done ? 'fill-primary-foreground' : 'fill-primary'}
+            className={isCurrent ? 'fill-mark stroke-none' : done ? 'fill-band-foreground' : 'fill-band'}
           />
         );
       })}

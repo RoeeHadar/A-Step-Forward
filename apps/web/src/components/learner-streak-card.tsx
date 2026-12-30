@@ -87,7 +87,7 @@ export function LearnerStreakCard({
   const isHe = lang === 'he';
 
   return (
-    <section className="border-t border-border pt-6" dir={isHe ? 'rtl' : 'ltr'}>
+    <section className="rounded-lg bg-card p-5 md:p-7" dir={isHe ? 'rtl' : 'ltr'}>
       <h2 className="font-display text-2xl font-bold">{t.title}</h2>
       <p className="text-muted-foreground">{streak.active_today ? t.active_today : t.not_today}</p>
       <div className="mt-4 space-y-6">

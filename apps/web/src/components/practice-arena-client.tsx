@@ -472,7 +472,7 @@ export function PracticeArenaClient({
                           'min-h-11 rounded-md border px-3 py-1.5 transition-colors',
                           on
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border/70 hover:bg-surface-2/50',
+                            : 'border-border bg-card hover:border-primary',
                         )}
                         aria-pressed={on}
                       >
@@ -548,7 +548,7 @@ export function PracticeArenaClient({
                             'w-full rounded-lg border px-3 py-2 text-start text-sm transition-colors',
                             mcqIndex === i
                               ? 'border-primary bg-primary/10'
-                              : 'border-border/70 hover:bg-surface-2/50',
+                              : 'border-border bg-card hover:border-primary',
                           )}
                         >
                           <MarkdownMath>{opt}</MarkdownMath>
@@ -563,7 +563,7 @@ export function PracticeArenaClient({
                     </label>
                     <textarea
                       id="practice-answer"
-                      className="min-h-[160px] w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                      className="min-h-[160px] w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
                       value={answer}
                       onChange={(e) => setAnswer(e.target.value)}
                       placeholder={

@@ -960,7 +960,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'חוזקות' : 'Strengths'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={2}
                                 value={edit.strengths}
                                 onChange={(e) =>
@@ -976,7 +976,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'לתיקון / ניתוח' : 'Next fix / analysis'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={3}
                                 value={edit.next_fix}
                                 onChange={(e) =>
@@ -992,7 +992,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'היגיון' : 'Logic notes'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={2}
                                 value={edit.logic}
                                 onChange={(e) =>
@@ -1020,7 +1020,7 @@ export function EducatorStudentWorkspace({
                       : 'Updating score/pass releases the attempt to the student and syncs week gates.'}
                   </p>
                   <textarea
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
                     rows={3}
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
@@ -1285,7 +1285,7 @@ export function EducatorStudentWorkspace({
               )}
             </ul>
             <textarea
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}

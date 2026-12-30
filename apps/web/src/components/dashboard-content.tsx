@@ -309,7 +309,7 @@ function ReplanBanner({ isHe }: { isHe: boolean }) {
 }
 
 const bandButtonClass =
-  'inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground transition-[filter] hover:brightness-105 focus-visible:outline-primary-foreground';
+  'inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground transition-[filter] hover:brightness-105';
 
 export function DashboardContent({
   displayName,
@@ -385,7 +385,7 @@ export function DashboardContent({
   return (
     <div dir={isHe ? 'rtl' : 'ltr'}>
       {/* The next step */}
-      <header className="full-bleed -mt-8 bg-primary text-primary-foreground lg:-mt-12">
+      <header className="band full-bleed -mt-8 lg:-mt-12">
         <div className="grid items-center gap-8 py-9 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-12">
           {next ? (
             <>
@@ -458,7 +458,7 @@ export function DashboardContent({
               <h2 className="mb-3 text-2xl font-bold">
                 {next ? t.weekSteps(nextIndex + 1, steps.length) : t.weekDone}
               </h2>
-              <ol>
+              <ol className="rows">
                 {steps.map((step, i) => (
                   <StepRow
                     key={step.concept.concept_id}
@@ -487,9 +487,9 @@ export function DashboardContent({
           {weekSpec ? <WeekTrainingCard spec={weekSpec} /> : null}
         </div>
 
-        <aside className="space-y-9">
+        <aside className="space-y-6">
           {countdown ? (
-            <section>
+            <section className="rounded-lg bg-surface-2 p-5">
               <h2 className="mb-1.5 text-xl font-bold" dir="auto">
                 {goal ?? t.goal}
               </h2>
@@ -506,7 +506,7 @@ export function DashboardContent({
               )}
             </section>
           ) : goal ? (
-            <section>
+            <section className="rounded-lg bg-surface-2 p-5">
               <h2 className="mb-1.5 text-xl font-bold">{t.goal}</h2>
               <p dir="auto">{goal}</p>
             </section>
@@ -522,7 +522,7 @@ export function DashboardContent({
 
           <DueReviewsWidget sectionTitle={t.dueReviews} />
 
-          <section>
+          <section className="rounded-lg bg-card p-5">
             <h2 className="mb-3 text-xl font-bold">{t.askTutor}</h2>
             <AskTutorBox />
             <p className="mt-3 text-sm text-muted-foreground">

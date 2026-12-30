@@ -46,7 +46,7 @@ export default async function LearnPage() {
                   <p className="mt-2.5 max-w-sm text-sm text-muted-foreground">{note}</p>
                 ) : null}
               </div>
-              <div>
+              <div className="rows">
                 {group.courses.map((course) => {
                   const count = sectionCount.get(course.slug) ?? 0;
                   return (

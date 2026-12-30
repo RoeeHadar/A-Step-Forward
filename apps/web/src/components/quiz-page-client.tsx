@@ -638,7 +638,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           </Link>
         </header>
 
-        <section className="mb-8 border-t border-border pt-6">
+        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
           <h2 className="font-display text-xl font-bold">
             {t.timeLabel}
           </h2>
@@ -671,7 +671,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                   'min-h-11 min-w-11 rounded-md border px-3 py-1 transition-colors',
                   timeMin === n
                     ? 'border-primary bg-primary/10 text-foreground'
-                    : 'border-border bg-background text-muted-foreground hover:bg-muted',
+                    : 'border-border bg-card text-muted-foreground hover:bg-muted',
                 )}
               >
                 {n}
@@ -680,7 +680,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           </div>
         </section>
 
-        <section className="mb-8 border-t border-border pt-6">
+        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-bold">
               {t.topicsLabel}
@@ -715,7 +715,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
             </Button>
           </div>
 
-          <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border border-border">
+          <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border border-border bg-card">
             {grouped.length === 0 ? (
               <p className="p-4 text-sm text-muted-foreground">—</p>
             ) : (
@@ -884,7 +884,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                         'w-full rounded-lg border px-4 py-3 text-start transition-colors',
                         selectedNow
                           ? 'border-primary bg-primary/10'
-                          : 'border-border bg-background hover:bg-muted',
+                          : 'border-border bg-card hover:bg-muted',
                       )}
                       aria-pressed={selectedNow}
                     >
@@ -1063,7 +1063,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                         className={`min-h-11 min-w-11 rounded-md border px-3 py-1 transition-colors ${
                           active
                             ? 'border-primary bg-primary/10 text-primary'
-                            : 'border-border bg-background text-muted-foreground hover:bg-muted'
+                            : 'border-border bg-card text-muted-foreground hover:bg-muted'
                         }`}
                       >
                         {label}
@@ -1095,7 +1095,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.resultsTitle}</h1>
         </header>
 
-        <section className="mb-8 border-t border-border pt-6">
+        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Stat
               label={t.resultsScore}
@@ -1105,7 +1105,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           </div>
         </section>
 
-        <section className="mb-8 border-t border-border pt-6">
+        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
           <h2 className="font-display text-xl font-bold">
             {t.resultsPerConcept}
           </h2>
@@ -1134,7 +1134,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         </section>
 
         {/* Per-question review with sample solution reveal */}
-        <section className="mb-8 border-t border-border pt-6">
+        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
           <h2 className="mb-4 font-display text-xl font-bold">
             {isHe ? 'סקירת שאלות' : 'Question Review'}
           </h2>
@@ -1266,7 +1266,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                                 return copy;
                               });
                             }}
-                            className="rounded-md border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
+                            className="rounded-md border border-border bg-card px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
                           >
                             {label}
                           </button>

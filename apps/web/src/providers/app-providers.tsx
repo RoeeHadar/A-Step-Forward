@@ -24,9 +24,9 @@ function WithClerk({ children }: { children: React.ReactNode }) {
       appearance={{
         baseTheme: resolved === 'dark' ? dark : undefined,
         variables: {
-          colorPrimary: resolved === 'dark' ? '#8fa6ff' : '#1f3fc4',
+          colorPrimary: resolved === 'dark' ? '#9ac4da' : '#2c5468',
           fontFamily: 'var(--font-assistant), Arial, sans-serif',
-          borderRadius: '6px',
+          borderRadius: '10px',
         },
       }}
     >

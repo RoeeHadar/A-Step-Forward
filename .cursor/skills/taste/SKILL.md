@@ -24,19 +24,21 @@ of `add-a-frontend-page` (which covers the mechanics of RSC, data, a11y).
 
 ## Ground truth for this project (use these, don't invent)
 
-The site looks like a maths notebook: white squared paper, a blue pen, a red pen for
-corrections and a yellow highlighter. Everything lives in `apps/web/src/app/globals.css`.
+Calm harbour colours: linen pages, slate blue, one honey accent. It should feel inviting
+and grown-up. Two directions were turned down by the owner: pale squared paper with a red pen
+("like a classroom") and bright saturated colours with big round shapes ("like a game or an
+arcade"). Everything lives in `apps/web/src/app/globals.css`.
 
-- **Colors carry one meaning each.** `primary` (pen blue): actions and right answers.
-  `destructive` (red pen): corrections and errors only. `mark` (highlighter): "you are
-  here" and "do this next", nothing else. The rest is `background`, `surface-*`,
-  `foreground`, `muted-foreground`, `border`.
+- **Colors carry one meaning each.** `primary` (slate): actions and right answers. `band`: the
+  same slate as a surface, for the header and the one block that opens a page. `mark` (honey):
+  "you are here", "do this next" and the one button on a band. `destructive` (clay):
+  corrections and errors only. The rest is `background` (linen), `card` (lighter sheet for
+  what is read or worked in), `surface-2`, `foreground`, `muted-foreground`, `border`.
 - **Light is the default theme**; dark is the learner's choice (`asf-theme`).
-- **Type:** Miriam Libre for headings (`.font-display`), Assistant for text. 17px body.
-- **Shape:** one 6px radius. Lists are rows with a rule between them, not grids of cards.
-  A box is for something the learner acts in: a question, the chat, a notice.
-- **Utilities:** `squared` (paper grid, only where maths is worked out), `text-link`, `panel`,
-  `full-bleed`, `prose` for rendered markdown.
+- **Type:** Assistant for everything, 800 for headings (`.font-display`). 17px body.
+- **Shape:** 10px radius on controls, 14px on sheets. A list is one sheet of rows (`.rows`) with
+  a rule between them, not a grid of cards.
+- **Utilities:** `band`, `rows`, `panel`, `text-link`, `full-bleed`, `prose` for rendered markdown.
 - **Navigation:** one bar with five destinations, `src/lib/app-nav-items.ts`. Phones show the
   same five at the bottom. Everything else is in the profile menu.
 - **Words:** plain verbs in sentence case. No emoji, no pills, no small label above a
@@ -67,7 +69,8 @@ meaning**, not decoration (meanings above). One accent per surface. Never place 
 colors of equal weight side by side. All text must meet AA contrast in both themes.
 
 ### 5. Surfaces: rules before boxes
-Separate things with space first, a hairline second, a box last. No shadows on resting
+Put one list or one section on one sheet; inside it separate things with space, then a
+hairline. No sheet inside a sheet. No shadows on resting
 elements, no gradients, no glass.
 
 ### 6. Motion: only as an answer

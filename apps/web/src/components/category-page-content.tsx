@@ -22,7 +22,7 @@ export function CategoryPageContent({ category }: { category: CurriculumCategory
         {t.backToCategories}
       </Link>
       <h1 className="mb-8 font-display text-3xl font-bold sm:text-4xl">{label}</h1>
-      <div>
+      <div className="rows">
         {category.sections.map((section) => {
           const sectionLabel = locale === 'he' ? section.heLabel : section.enLabel;
           const lessonCount = getLessonCountForSection(category.id, section.id);

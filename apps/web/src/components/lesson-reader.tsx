@@ -224,8 +224,8 @@ function SectionBody({
     <div
       className={cn(
         section.kind === 'worked_example' &&
-          'squared rounded-sm border border-border px-5 py-5 sm:px-7 sm:py-6',
-        // The red pen: the only place a lesson uses red.
+          'rounded-lg bg-surface-2 px-5 py-5 sm:px-7 sm:py-6',
+        // The only place a lesson uses the correction colour.
         section.kind === 'pitfall' && 'border-s-[3px] border-destructive ps-5',
         section.kind === 'definition' && 'border-s-[3px] border-primary ps-5',
       )}

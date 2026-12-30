@@ -229,7 +229,7 @@ function QuizQuestionCard({
                   'flex w-full items-start gap-3 min-h-11 rounded-md border px-4 py-3 text-start',
                   chosen === opt.key
                     ? 'border-primary bg-primary/10 font-medium text-primary'
-                    : 'border-border hover:border-primary',
+                    : 'border-border bg-card hover:border-primary',
                 )}
               >
                 <span
@@ -261,7 +261,7 @@ function QuizQuestionCard({
             onChange={(e) => onChoose(e.target.value)}
             rows={kind === 'numeric' || kind === 'short_answer' ? 2 : 8}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
-            className="w-full resize-y rounded-md border border-border bg-background px-4 py-3 text-base leading-relaxed outline-none focus:border-primary"
+            className="w-full resize-y rounded-md border border-border bg-card px-4 py-3 text-base leading-relaxed outline-none focus:border-primary"
             placeholder={placeholder}
           />
         </div>

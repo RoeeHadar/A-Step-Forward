@@ -86,7 +86,7 @@ export function OpenWrittenQuestion({
           placeholder ??
           (isHe ? 'כתבו את הפתרון המלא שלכם כאן, והציגו כל שלב…' : 'Write your full solution here and show all steps…')
         }
-        className="w-full rounded-md border border-border bg-background px-3 py-2.5 focus:border-primary focus:outline-none"
+        className="w-full rounded-md border border-border bg-card px-3 py-2.5 focus:border-primary focus:outline-none"
         dir={dir}
       />
 

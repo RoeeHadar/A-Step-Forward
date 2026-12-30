@@ -123,7 +123,7 @@ export function LegacySeedCompleteArea({
           'inline-flex w-fit items-center justify-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-80',
           completed
             ? 'border-primary/50 bg-primary/10 text-primary'
-            : 'border-border bg-background hover:border-primary/40',
+            : 'border-border bg-card hover:border-primary/40',
         )}
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}

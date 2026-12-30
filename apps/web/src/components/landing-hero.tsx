@@ -51,7 +51,7 @@ export function LandingHero() {
 
   return (
     <>
-      <section className="overflow-hidden border-b border-border">
+      <section className="band overflow-hidden">
         <div className="mx-auto grid max-w-[75rem] px-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="pb-8 pt-10 md:pb-16 md:pe-10 md:pt-20">
             <h1 className="text-[2.375rem] font-bold leading-[1.1] md:text-5xl lg:text-[3.625rem]">
@@ -61,16 +61,16 @@ export function LandingHero() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
               <Link
                 href="/sign-up"
-                className="inline-flex min-h-12 items-center rounded-md bg-primary px-6 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
+                className="inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground transition-[filter] hover:brightness-105"
               >
                 {t.planCta}
               </Link>
-              <Link href={SAMPLE_LESSON} prefetch={false} className="text-link">
+              <Link href={SAMPLE_LESSON} prefetch={false} className="font-bold underline underline-offset-4 hover:decoration-2">
                 {t.sampleLesson}
               </Link>
             </div>
           </div>
-          {/* The paper runs to the edge of the window. */}
+          {/* The graph runs to the edge of the window. */}
           <div className="-mx-5 md:mx-0 md:me-[calc((min(100vw,75rem)-100vw)/2-1.25rem)]">
             <TangentLab />
           </div>
@@ -79,7 +79,7 @@ export function LandingHero() {
 
       <section>
         <Section title={t.coursesTitle} body={t.coursesBody}>
-          <div>
+          <div className="rows">
             {bagrutCourses.map((course) => (
               <CourseRow
                 key={course.slug}
@@ -107,7 +107,7 @@ export function LandingHero() {
 
       <section className="bg-surface-2">
         <Section title={t.tutorTitle} body={t.tutorBody}>
-          <div className="squared relative max-w-3xl self-start rounded-sm border border-border bg-background">
+          <div className="max-w-3xl self-start overflow-hidden rounded-lg bg-card">
             <div dir="ltr" className="space-y-4 px-5 py-7 sm:px-10 sm:py-9">
               <p>
                 <MathLine>
@@ -124,21 +124,21 @@ export function LandingHero() {
                 </span>
               </p>
             </div>
-            <p className="border-t border-border bg-background px-5 py-5 text-lg font-semibold leading-normal text-destructive sm:px-10">
+            <p className="border-t border-border px-5 py-5 text-lg font-semibold leading-normal text-destructive sm:px-10">
               {t.tutorHint}
             </p>
           </div>
         </Section>
       </section>
 
-      <section className="bg-primary text-primary-foreground">
+      <section className="band">
         <div className="mx-auto flex max-w-[75rem] flex-wrap items-center justify-between gap-6 px-5 py-14 md:py-16">
           <h2 className="max-w-2xl text-3xl font-bold leading-tight md:text-[2.125rem]">
             {t.closingTitle}
           </h2>
           <Link
             href="/sign-up"
-            className="inline-flex min-h-12 items-center rounded-md bg-primary-foreground px-6 font-bold text-primary"
+            className="inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground"
           >
             {t.planCta}
           </Link>

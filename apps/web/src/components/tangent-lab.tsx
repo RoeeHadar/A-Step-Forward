@@ -7,7 +7,7 @@ const f = (x: number) => x ** 3 / 3 - x;
 const slopeAt = (x: number) => x * x - 1;
 
 const RANGE = 2.2;
-/** Squared-paper units shown across and above the read-out. */
+/** Units of the graph shown across and above the read-out. */
 const UNITS_WIDE = 5.4;
 const UNITS_HIGH = 3.1;
 const Y_STRETCH = 1.25;
@@ -47,7 +47,7 @@ const STR = {
   },
 } as const;
 
-/** f(x) = x³/3 − x on squared paper, with one point the visitor can drag. */
+/** f(x) = x³/3 − x with one point the visitor can drag. */
 export function TangentLab() {
   const { locale } = useI18n();
   const t = STR[locale];
@@ -91,7 +91,7 @@ export function TangentLab() {
   );
 
   return (
-    <div className="squared relative h-full min-h-[27.5rem] md:min-h-[31rem]">
+    <div className="relative h-full min-h-[27.5rem] md:min-h-[31rem]">
       <svg
         ref={svgRef}
         viewBox={`0 0 ${w} ${h}`}
@@ -108,18 +108,18 @@ export function TangentLab() {
       >
         <path
           d={`M0 ${py(0).toFixed(1)}H${w}M${px(0).toFixed(1)} 0V${h}`}
-          className="stroke-muted-foreground"
-          strokeWidth="1.5"
+          className="stroke-current opacity-25"
+          strokeWidth="1"
         />
         <path
           d={`M${points.join('L')}`}
           fill="none"
-          className="stroke-foreground"
-          strokeWidth="4"
+          className="stroke-current"
+          strokeWidth="3"
         />
         <path
           d={`M${px(x0 - reach).toFixed(1)} ${py(tangentY(x0 - reach)).toFixed(1)}L${px(x0 + reach).toFixed(1)} ${py(tangentY(x0 + reach)).toFixed(1)}`}
-          className="stroke-primary"
+          className="stroke-mark"
           strokeWidth="4"
           strokeLinecap="round"
         />
@@ -127,12 +127,11 @@ export function TangentLab() {
           cx={px(x0).toFixed(1)}
           cy={py(f(x0)).toFixed(1)}
           r="12"
-          className="fill-mark stroke-foreground"
-          strokeWidth="3"
+          className="fill-mark"
         />
       </svg>
 
-      <div className="panel absolute inset-x-4 bottom-4 flex items-center gap-4 px-4 py-3 md:inset-x-6 md:bottom-6">
+      <div className="absolute rounded-lg bg-card text-card-foreground inset-x-4 bottom-4 flex items-center gap-4 px-4 py-3 md:inset-x-6 md:bottom-6">
         <p className="flex-1 leading-snug" aria-live="polite">
           {t.slope}{' '}
           <b dir="ltr" className="tabular-nums">

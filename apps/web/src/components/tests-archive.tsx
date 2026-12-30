@@ -237,9 +237,9 @@ export function TestsArchiveList({ items }: { items: TestAttemptListItem[] }) {
       {items.length === 0 ? (
         <p className="text-muted-foreground">{t.empty}</p>
       ) : (
-        <div>
+        <div className="rows">
           {items.map((a) => (
-            <Link key={a.id} href={`/app/tests/${a.id}`} className="block border-t border-border hover:bg-surface-2">
+            <Link key={a.id} href={`/app/tests/${a.id}`} className="block -mx-4.5 border-t border-border px-4.5 hover:bg-surface-2">
                 <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="min-w-0">
                     <p className="text-lg font-semibold">{attemptLabel(a.kind, a.week_num, t)}</p>
@@ -338,7 +338,7 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
       ) : null}
 
       {Object.keys(attempt.per_topic).length > 0 ? (
-        <Card className="rounded-none border-x-0 border-b-0 px-0">
+        <Card>
           <CardHeader>
             <CardTitle>{t.per_topic}</CardTitle>
           </CardHeader>
@@ -375,7 +375,7 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
           const processScore = itemProcessScore(q, attempt.item_scores, fb);
 
           return (
-            <Card key={q.id} className="rounded-none border-x-0 border-b-0 px-0">
+            <Card key={q.id}>
               <CardHeader>
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-display text-xl font-bold">{idx + 1}</span>

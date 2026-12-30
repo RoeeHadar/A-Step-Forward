@@ -90,7 +90,7 @@ export function WeekTrainingCard({
   return (
     <section dir={isHe ? 'rtl' : 'ltr'}>
       <h2 className="mb-3 text-2xl font-bold">{t.sectionTitle}</h2>
-      <ul>
+      <ul className="rows">
         {spec.recommended.map((action, idx) => (
           <ActionRow key={`${action.kind}-${idx}`} action={action} isHe={isHe} />
         ))}

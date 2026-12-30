@@ -36,7 +36,7 @@ export function SectionPageContent({
       <h1 className="mb-8 font-display text-3xl font-bold sm:text-4xl">{sectionLabel}</h1>
 
       {lessons.length > 0 ? (
-        <div>
+        <div className="rows">
           {lessons.map((lesson) => (
             <CourseRow
               key={lesson.id}

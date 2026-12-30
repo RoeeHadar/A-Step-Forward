@@ -356,7 +356,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
                   </div>
                 ) : null}
 
-                <ul>
+                <ul className="rows self-start">
                   {group.concepts.map((c) => {
                     const title = pickConceptTitle(resolveConceptTitles(c.id), locale);
                     const isNext = c.id === nextConceptId;

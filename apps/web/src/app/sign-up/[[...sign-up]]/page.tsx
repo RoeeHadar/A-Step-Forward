@@ -5,7 +5,7 @@ import { Logo } from '@/components/logo';
 
 export default async function SignUpPage() {
   return (
-    <div className="squared flex min-h-screen flex-col items-center justify-center gap-8 p-4">
+    <div className="band flex min-h-screen flex-col items-center justify-center gap-8 p-4">
       <Link href="/">
         <Logo locale={await getServerLocale()} />
       </Link>

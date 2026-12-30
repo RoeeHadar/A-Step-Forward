@@ -216,7 +216,7 @@ export function IdentitySetupForm({
               value={aboutMe}
               onChange={(e) => setAboutMe(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
               placeholder={isHe ? 'מורה למתמטיקה לבגרות…' : 'Math teacher for Bagrut…'}
             />
           </label>

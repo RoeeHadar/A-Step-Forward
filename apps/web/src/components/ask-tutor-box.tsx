@@ -21,7 +21,7 @@ export function AskTutorBox() {
   return (
     <form
       onSubmit={submit}
-      className="flex rounded-md border-2 border-foreground focus-within:border-primary"
+      className="flex rounded-md border border-border-bright bg-card focus-within:border-primary"
     >
       <input
         value={question}

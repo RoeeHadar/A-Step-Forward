@@ -144,7 +144,7 @@ export function LessonPageClient({
         </div>
       </aside>
 
-      <article className="mt-6 lg:col-start-2" dir={lessonTextDir(lang)}>
+      <article className="-mx-2 mt-6 rounded-lg bg-card px-5 py-7 sm:mx-0 md:px-12 md:py-11 lg:col-start-2" dir={lessonTextDir(lang)}>
         <LessonReader lesson={lesson} sections={sections} lang={lang} learnerLevel={level} />
 
         <LessonQuizPanel data={data} lang={lang} conceptId={conceptId} learnerLevel={level} />

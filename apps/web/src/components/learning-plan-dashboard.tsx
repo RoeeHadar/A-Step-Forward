@@ -329,7 +329,7 @@ export function LearningPlanDashboard({
             </Button>
           </div>
 
-          <ul>
+          <ul className="rows">
             {week.concepts.map((concept) => (
               <ConceptCard
                 key={concept.concept_id}
@@ -347,7 +347,7 @@ export function LearningPlanDashboard({
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-bold">{t.all_weeks}</h2>
           <p className="max-w-[65ch] text-muted-foreground">{t.projected_note}</p>
-          <ol>
+          <ol className="rows">
             {plan.weeks.map((w) => (
               <li
                 key={w.id}

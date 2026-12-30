@@ -36,7 +36,7 @@ export default async function PracticeHistoryPage() {
           {he ? 'עדיין אין תרגולים.' : 'No sessions yet.'}
         </p>
       ) : (
-        <ul>
+        <ul className="rows">
           {rows.map((r) => {
             const labels = practiceTopicLabels(r.topic_ids, he ? 'he' : 'en');
             return (

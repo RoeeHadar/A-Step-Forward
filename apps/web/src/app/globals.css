@@ -5,37 +5,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  A Step Forward: squared paper, one pen.
+  A Step Forward: calm harbour colours.
 
-  - Pen blue (`primary`) is for actions and for work that is right.
-  - Red (`destructive`) is only for corrections and errors.
-  - The yellow highlighter (`mark`) means "you are here" or "do this next".
-  - `.squared` paper is where maths gets worked out: graphs, worked examples.
-  Everything else is plain page, ordered by type and space rather than boxes.
+  - Slate blue (`primary`) is for actions and for work that is right. `band` is
+    the same slate as a surface: the header and the one block that opens a page.
+  - Honey (`mark`) means "you are here" or "do this next".
+  - Clay (`destructive`) is only for corrections and errors.
+  - Pages are linen (`background`); what the learner reads or works in lies on
+    a lighter sheet (`card`).
 */
 
 @layer base {
   :root {
     color-scheme: light;
-    --background: 0 0% 100%;
-    --surface-1: 0 0% 100%;
-    --surface-2: 223 47% 97%;
-    --foreground: 226 39% 13%;
-    --muted: 223 47% 97%;
-    --muted-foreground: 225 17% 40%;
-    --border: 222 29% 88%;
-    --border-bright: 224 20% 68%;
-    --grid: 218 51% 93%;
-    --primary: 228 73% 45%;
-    --primary-foreground: 0 0% 100%;
-    --primary-soft: 228 100% 89%;
-    --mark: 50 100% 71%;
-    --mark-foreground: 226 39% 13%;
-    /* Older accent names still used across the app. Cyan and magenta are the
-       pen; amber is the readable, darker relative of the highlighter. */
+    --background: 36 28% 93%;
+    --surface-1: 40 45% 99%;
+    --surface-2: 200 20% 89%;
+    --foreground: 204 34% 16%;
+    --muted: 200 20% 89%;
+    --muted-foreground: 204 16% 33%;
+    --border: 36 14% 80%;
+    --border-bright: 202 14% 54%;
+    --primary: 201 41% 29%;
+    --primary-foreground: 38 50% 96%;
+    --primary-soft: 200 30% 76%;
+    --band: 201 36% 29%;
+    --band-foreground: 39 48% 94%;
+    --mark: 36 70% 68%;
+    --mark-foreground: 204 34% 16%;
+    /* Older accent names still used across the app. */
     --accent-cyan: var(--primary);
     --accent-magenta: var(--primary);
-    --accent-amber: 40 100% 28%;
+    --accent-amber: 32 72% 29%;
     --ring: var(--primary);
     --card: var(--surface-1);
     --card-foreground: var(--foreground);
@@ -43,28 +44,27 @@
     --accent-foreground: var(--foreground);
     --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
-    --destructive: 4 74% 45%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 12 55% 39%;
+    --destructive-foreground: 38 50% 96%;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 228 40% 12%;
-    --surface-1: 228 40% 12%;
-    --surface-2: 226 38% 15%;
-    --foreground: 225 55% 96%;
-    --muted: 226 38% 15%;
-    --muted-foreground: 225 26% 73%;
-    --border: 227 30% 25%;
-    --border-bright: 226 22% 48%;
-    --grid: 226 36% 19%;
-    --primary: 228 100% 78%;
-    --primary-foreground: 229 52% 12%;
-    --primary-soft: 228 45% 26%;
-    --mark: 48 100% 70%;
-    --accent-amber: 48 100% 70%;
-    --destructive: 5 100% 75%;
-    --destructive-foreground: 229 52% 12%;
+    --background: 204 33% 12%;
+    --surface-1: 203 30% 16%;
+    --surface-2: 202 27% 21%;
+    --foreground: 38 34% 91%;
+    --muted: 202 27% 21%;
+    --muted-foreground: 202 16% 72%;
+    --border: 202 22% 26%;
+    --border-bright: 201 16% 50%;
+    --primary: 200 46% 73%;
+    --primary-foreground: 204 40% 12%;
+    --primary-soft: 201 30% 34%;
+    --band: 202 36% 22%;
+    --accent-amber: 36 70% 70%;
+    --destructive: 14 72% 73%;
+    --destructive-foreground: 204 40% 12%;
   }
 
   html {
@@ -115,18 +115,28 @@
 }
 
 @layer components {
-  /* Headings. Miriam Libre has two weights, so 500 and 600 become bold. */
   .font-display {
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1.2;
   }
 
-  .squared {
-    background-image:
-      linear-gradient(hsl(var(--grid)) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--grid)) 1px, transparent 1px);
-    background-size: 24px 24px;
+  /* Dark block that opens a page. The focus ring has to show on it. */
+  .band {
+    background: hsl(var(--band));
+    color: hsl(var(--band-foreground));
+    --ring: var(--mark);
+  }
+  .band .bg-card {
+    --ring: var(--primary);
+  }
+
+  /* A list of rows on one sheet. The rows bring their own rules between them. */
+  .rows {
+    overflow: hidden;
+    border-radius: 14px;
+    background: hsl(var(--card));
+    padding: 0.125rem 1.125rem;
   }
 
   /* Page-wide band from inside a centred column. */
@@ -152,7 +162,7 @@
   .card-punch,
   .iridescent-border {
     border: 1px solid hsl(var(--border));
-    border-radius: 6px;
+    border-radius: 14px;
     background: hsl(var(--surface-1));
   }
   a.card-punch:hover,
@@ -165,6 +175,15 @@
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
   }
+}
+
+/* Outside the layers, so these win over the rows' own border utilities. */
+.rows > :first-child,
+.rows > li:first-child > :is(a, button) {
+  border-top: 0;
+}
+.rows > :last-child {
+  border-bottom: 0;
 }
 
 @keyframes typing-dot {
@@ -274,7 +293,7 @@
     text-align: left;
     overflow-x: auto;
     border: 1px solid hsl(var(--border));
-    border-radius: 6px;
+    border-radius: 14px;
     background: hsl(var(--muted));
     padding: 1em;
   }
@@ -346,24 +365,24 @@ span.katex *,
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.55;
   --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 14px;
   --shadow-xs: 0 0 #0000;
   --shadow-sm: 0 0 #0000;
-  --shadow-md: 0 4px 16px rgb(20 26 46 / 0.12);
-  --shadow-lg: 0 8px 28px rgb(20 26 46 / 0.16);
-  --shadow-xl: 0 8px 28px rgb(20 26 46 / 0.16);
-  --shadow-2xl: 0 8px 28px rgb(20 26 46 / 0.16);
+  --shadow-md: 0 4px 16px rgb(22 44 56 / 0.12);
+  --shadow-lg: 0 8px 28px rgb(22 44 56 / 0.16);
+  --shadow-xl: 0 8px 28px rgb(22 44 56 / 0.16);
+  --shadow-2xl: 0 8px 28px rgb(22 44 56 / 0.16);
 }
 
 @theme inline {
   --font-sans: var(--font-assistant), Arial, sans-serif;
-  --font-display: var(--font-miriam), Arial, sans-serif;
-  --font-serif: var(--font-miriam), Arial, sans-serif;
+  --font-display: var(--font-assistant), Arial, sans-serif;
+  --font-serif: var(--font-assistant), Arial, sans-serif;
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-surface-1: hsl(var(--surface-1));
@@ -377,6 +396,8 @@ span.katex *,
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-primary-soft: hsl(var(--primary-soft));
+  --color-band: hsl(var(--band));
+  --color-band-foreground: hsl(var(--band-foreground));
   --color-mark: hsl(var(--mark));
   --color-mark-foreground: hsl(var(--mark-foreground));
   --color-accent: hsl(var(--accent));

@@ -1318,7 +1318,7 @@ export default function OnboardingPage() {
                           'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                           exp.mode === v
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-background text-muted-foreground hover:border-border-bright hover:text-foreground',
+                            : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                         )}
                       >
                         {label}
@@ -1361,7 +1361,7 @@ export default function OnboardingPage() {
                                 'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                                 exp.teacherOverall === v
                                   ? 'border-primary bg-primary text-primary-foreground'
-                                  : 'border-border bg-background text-muted-foreground hover:border-border-bright hover:text-foreground',
+                                  : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                               )}
                             >
                               {label}
