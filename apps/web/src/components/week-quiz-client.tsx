@@ -9,6 +9,7 @@ import { cn } from '@asf/ui';
 import { Clock, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
 import {
   gradingUiPhase,
+  joinSectionAnswers,
   maxGradeNextPolls,
 } from '@/lib/assessment-grading-logic';
 import type { QuizQuestion, QuizStartResponse, QuizSubmitResponse } from '@asf/schemas/learning_path';
@@ -27,6 +28,10 @@ interface Props {
 }
 
 type AnswerMap = Record<string, string>; // item_id → chosen key
+type SectionMap = Record<string, Record<string, string>>; // item_id → section label → text
+
+const sectionLabels = (q: QuizQuestion) =>
+  (q.parts?.length ?? 0) >= 2 ? q.parts!.map((p) => p.label) : null;
 
 /**
  * Localised strings for the week-quiz flow. Hebrew is the default; the
@@ -54,6 +59,8 @@ const STR = {
     review_concepts: 'מושגים לחזרה:',
     view_in_tests: 'צפייה במבחן בארכיון',
     write_answer: 'כתבו את הפתרון המלא — שלבים, נימוקים ותשובה סופית.',
+    answer_section: (label: string) => `התשובה לסעיף ${label}`,
+    write_section: 'כתבו כאן את הפתרון של הסעיף',
     write_short: 'כתבו את התשובה הקצרה',
     write_numeric: 'הזינו את התשובה המספרית',
     kind_open: 'שאלה פתוחה',
@@ -93,6 +100,8 @@ const STR = {
     review_concepts: 'Concepts to review:',
     view_in_tests: 'View this test in your archive',
     write_answer: 'Write a full solution — steps, reasoning, and final answer.',
+    answer_section: (label: string) => `Answer to part ${label}`,
+    write_section: 'Write your solution to this part here',
     write_short: 'Enter a short answer',
     write_numeric: 'Enter the numeric answer',
     kind_open: 'Open response',
@@ -144,6 +153,8 @@ function QuizQuestionCard({
   total,
   chosen,
   onChoose,
+  sections,
+  onSection,
   lang,
   pointsGroup,
 }: {
@@ -152,6 +163,8 @@ function QuizQuestionCard({
   total: number;
   chosen: string | undefined;
   onChoose: (key: string) => void;
+  sections: Record<string, string> | undefined;
+  onSection: (label: string, text: string) => void;
   lang: Lang;
   pointsGroup?: string | null;
 }) {
@@ -192,9 +205,9 @@ function QuizQuestionCard({
       </div>
 
       {question.parts && question.parts.length >= 2 ? (
-        <div className="space-y-3">
+        <div className="space-y-6">
           {question.parts.map((part) => (
-            <div key={part.label} className="space-y-1">
+            <div key={part.label} className="space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <span>({part.label})</span>
                 {typeof part.points === 'number' ? (
@@ -209,6 +222,15 @@ function QuizQuestionCard({
               >
                 {part.body}
               </MarkdownMath>
+              <textarea
+                aria-label={t.answer_section(part.label)}
+                value={sections?.[part.label] ?? ''}
+                onChange={(e) => onSection(part.label, e.target.value)}
+                rows={4}
+                dir={lang === 'he' ? 'rtl' : 'ltr'}
+                className="w-full resize-y rounded-md border border-border bg-card px-4 py-3 text-base leading-relaxed outline-none focus:border-primary"
+                placeholder={t.write_section}
+              />
             </div>
           ))}
           {typeof question.total_points === 'number' ? (
@@ -220,7 +242,7 @@ function QuizQuestionCard({
         </div>
       ) : null}
 
-      {isClosed ? (
+      {sectionLabels(question) ? null : isClosed ? (
         <div className="space-y-2">
           {question.options
             .filter((opt) => opt.text && opt.text !== '—')
@@ -495,12 +517,21 @@ export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Pr
   const isHe = lang === 'he';
 
   const [answers, setAnswers] = useState<AnswerMap>({});
+  const [sections, setSections] = useState<SectionMap>({});
   const [currentIdx, setCurrentIdx] = useState(0);
   const [timeLeft, setTimeLeft] = useState(quiz.time_limit_s);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<QuizSubmitResponse | null>(null);
   const [grading, setGrading] = useState(false);
+
+  const answerOf = useCallback(
+    (q: QuizQuestion) => {
+      const labels = sectionLabels(q);
+      return (labels ? joinSectionAnswers(labels, sections[q.id], lang) : (answers[q.id] ?? '')).trim();
+    },
+    [answers, sections, lang],
+  );
 
   const handleSubmit = useCallback(
     async (opts?: { allowEmpty?: boolean }) => {
@@ -509,10 +540,10 @@ export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Pr
       setSubmitError(null);
       try {
         const answerList = quiz.questions
-          .filter((q) => answers[q.id]?.trim())
+          .filter((q) => answerOf(q))
           .map((q) => ({
             item_id: q.id,
-            chosen: answers[q.id]!,
+            chosen: answerOf(q),
             time_spent_s: null,
           }));
 
@@ -546,7 +577,7 @@ export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Pr
         setSubmitting(false);
       }
     },
-    [answers, quiz, planId, weekNum, token, submitting, t, lang],
+    [answerOf, quiz, planId, weekNum, token, submitting, t, lang],
   );
 
   // Chunked process grading: keep calling grade-next until complete.
@@ -645,7 +676,7 @@ export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Pr
 
   const current = quiz.questions[currentIdx] ?? quiz.questions[0];
   if (!current) return null;
-  const answered = Object.keys(answers).length;
+  const answered = quiz.questions.filter((q) => answerOf(q)).length;
   const isLast = currentIdx === quiz.questions.length - 1;
   const timeWarning = timeLeft < 120;
   // Forward/back chevrons need to mirror in RTL so "next" still points
@@ -691,6 +722,13 @@ export function WeekQuizClient({ quiz, planId, weekNum, token, pointsGroup }: Pr
           chosen={answers[current.id]}
           onChoose={(key) =>
             setAnswers((prev) => ({ ...prev, [current.id]: key }))
+          }
+          sections={sections[current.id]}
+          onSection={(label, text) =>
+            setSections((prev) => ({
+              ...prev,
+              [current.id]: { ...prev[current.id], [label]: text },
+            }))
           }
           lang={lang}
           pointsGroup={pointsGroup}
