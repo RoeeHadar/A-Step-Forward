@@ -46,7 +46,7 @@ import {
   resolveGoalConceptId,
   ROLLING_VISIBLE_WEEKS,
 } from './plan-worklist';
-import { daysUntilIso, resolveGoalDeadlineIso } from './goal-track';
+import { daysUntilIso, resolveGoalDeadlineIso, toIsoDateOnly } from './goal-track';
 import {
   conceptsPerWeekFromHours,
   isPlanExpired,
@@ -1373,22 +1373,27 @@ async function hydratePlanConceptFromToken(
   return { ...base, kind: item.kind, target_count: item.target_count ?? null };
 }
 
+/**
+ * A goal date that has passed counts as no date, as in planHorizon. Otherwise every week
+ * is "after the goal": a new plan would be empty, and a running one would get no next week.
+ */
+function withoutPassedGoalDate(profile: LearnerProfileRow): LearnerProfileRow {
+  const daysLeft = daysUntilIso(
+    resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date),
+  );
+  if (daysLeft == null || daysLeft >= 0) return profile;
+  return { ...profile, next_test_date: null, final_goal_date: null };
+}
+
 export async function generateLearningPlan(
   learnerId: string,
   options: GeneratePlanOptions = {},
 ): Promise<LearningPlan> {
-  let profile = await getLearnerProfile(learnerId);
-  if (!profile) {
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) {
     throw new Error('Complete onboarding before generating a learning plan');
   }
-  // A goal date that has passed counts as no date, as in planHorizon. Kept, it would
-  // drop every week as "after the goal" and save an empty plan.
-  const daysLeft = daysUntilIso(
-    resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date),
-  );
-  if (daysLeft != null && daysLeft < 0) {
-    profile = { ...profile, next_test_date: null, final_goal_date: null };
-  }
+  const profile = withoutPassedGoalDate(storedProfile);
 
   const mastery = await getConceptMastery(learnerId);
 
@@ -1962,8 +1967,9 @@ export async function advanceRollingPlanWindow(
     return { advanced: false, plan: stub };
   }
 
-  const profile = await getLearnerProfile(learnerId);
-  if (!profile) return { advanced: false, plan: stub };
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) return { advanced: false, plan: stub };
+  const profile = withoutPassedGoalDate(storedProfile);
   const mastery = await getConceptMastery(learnerId);
 
   // Carry-forward remediation (ADR-0010): when advancing via soft override (not a
@@ -2167,6 +2173,9 @@ export async function applyPlanProfileUpdates(
         ? ['math']
         : null;
 
+  // Chat stores an exam's date as the goal date too, so cancelling the exam clears both.
+  const goalIsTheExam =
+    toIsoDateOnly(profile.final_goal_date) === toIsoDateOnly(profile.next_test_date);
   // Callers pass every key, so undefined means "not mentioned" and only null clears.
   const nextTestDate = updates.clear_next_test
     ? null
@@ -2181,7 +2190,9 @@ export async function applyPlanProfileUpdates(
   const finalGoalDate =
     updates.final_goal_date !== undefined
       ? updates.final_goal_date
-      : profile.final_goal_date;
+      : updates.clear_next_test && goalIsTheExam
+        ? null
+        : profile.final_goal_date;
 
   const examDatesTouched =
     updates.next_test_date !== undefined ||

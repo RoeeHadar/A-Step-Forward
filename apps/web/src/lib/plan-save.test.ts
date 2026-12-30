@@ -33,6 +33,7 @@ vi.mock('@neondatabase/serverless', () => {
 });
 
 import { maybeRefreshLearningPlanForSignals } from './adaptive-plan-refresh';
+import { advanceRollingPlanWindow } from './neon-db';
 import { executePlanUpdate } from './plan-apply';
 import type { PlanUpdatePayload } from './plan-catalog';
 import { applyPlanFromTeacher } from './teacher-plan';
@@ -139,20 +140,30 @@ describe('a plan change that someone asked for', () => {
     expect((await savedPlan()).end).toBe(before.final_goal_date);
   });
 
-  it('still clears the exam when asked to', async () => {
-    await db.pg.exec(`UPDATE learner_profiles SET next_test_date = current_date + 40`);
+  it.each([
+    ['and the goal date that came with it', 40, true],
+    ['but not a goal date of its own', 60, false],
+  ])('clears a cancelled exam, %s', async (_, goalInDays, goalCleared) => {
+    await db.pg.exec(`UPDATE learner_profiles SET next_test_date = current_date + 40,
+      final_goal_date = current_date + ${goalInDays}`);
     expect(await change({ clear_next_test: true })).toMatchObject({ applied: true });
-    const { rows } = await db.pg.query(`SELECT next_test_date FROM learner_profiles`);
-    expect(rows).toEqual([{ next_test_date: null }]);
+    const { rows } = await db.pg.query(
+      `SELECT next_test_date AS exam, final_goal_date IS NULL AS goal_cleared FROM learner_profiles`,
+    );
+    expect(rows).toEqual([{ exam: null, goal_cleared: goalCleared }]);
   });
 
-  it('gives a plan with topics when the goal date has passed', async () => {
+  it('gives a plan with topics that goes on when the goal date has passed', async () => {
     await db.pg.exec(`UPDATE learner_profiles SET final_goal_date = current_date - 3`);
     expect(await teacherChange()).toEqual({ ok: true });
     const saved = await savedPlan();
     expect(saved.id).not.toBe(OLD_PLAN);
     expect(saved.weeks.flat()).toContain('derivatives_rules');
     expect(saved.end > new Date().toISOString().slice(0, 10)).toBe(true);
+
+    await db.pg.exec(`UPDATE plan_weeks SET status = 'completed' WHERE week_number = 1`);
+    expect(await advanceRollingPlanWindow('noa')).toMatchObject({ advanced: true });
+    expect((await savedPlan()).weeks).toHaveLength(saved.weeks.length + 1);
   });
 
   it('is saved when a teacher makes it', async () => {
