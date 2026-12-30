@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import bundle from './lessons-bundle.generated.json';
 import kg from './kg-data.json';
 import { listExamStyleItems } from './exam-style-corpus';
 import { resolveConceptAlias } from './concept-aliases';
+import { sanitizeConceptIds } from './plan-catalog';
 import {
   learnerTrack,
   pickAuthoredQuestions,
@@ -10,6 +11,8 @@ import {
   type LessonBankQuestion,
   type PickAuthoredInput,
 } from './weekly-question-bank';
+
+vi.mock('server-only', () => ({}));
 
 const byId = (kg as unknown as {
   byId: Record<string, { points_levels: string[]; prerequisites: string[] }>;
@@ -45,6 +48,14 @@ function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
     ...over,
   });
 }
+
+/** Everything in the bank was asked before, except one question. */
+const allBut = (id: string) =>
+  new Map(
+    [...listExamStyleItems(), ...Object.values(lessons).flatMap((l) => l.questions ?? [])]
+      .filter((q) => q.id !== id)
+      .map((q) => [q.id, 0]),
+  );
 
 describe('pickAuthoredQuestions on the real question bank', () => {
   it.each([
@@ -113,6 +124,17 @@ describe('pickAuthoredQuestions on the real question bank', () => {
       expect(it.parts.reduce((sum, p) => sum + p.points, 0), it.id).toBe(it.total_points);
       expect(it.sample_solution_he.split('\n').length, it.id).toBe(it.parts.length);
     }
+  });
+
+  it('can pick every filed exam question, by the topic names a study plan uses', () => {
+    // A plan stores derivatives_trigonometric as derivatives_rules, for example.
+    const missed = listExamStyleItems()
+      .filter((it) => it.week_topics?.length)
+      .filter((it) => {
+        const weeks = it.week_topics!.flatMap((topic) => sanitizeConceptIds([topic]));
+        return !weeks.some((id) => pick([id], { asked: allBut(it.id) })[0]?.item.id === it.id);
+      });
+    expect(missed.map((it) => it.id)).toEqual([]);
   });
 
   it('gives different questions on a retake and the same ones on a second click', () => {
