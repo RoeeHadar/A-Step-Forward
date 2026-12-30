@@ -52,9 +52,10 @@ const HE: Grammar = {
     [
       // "I need to answer in detail" is the student's own task, so after "I" only
       // what they get counts, or "that you explain".
-      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מעדיפה|מעדיף|אוהבת?|צריכה|צריך|רוצה)${HE_HOW_THEY}(?: לקבל| לראות| להתחיל| ש${HE_YOU}${HE_HOW})?`,
-      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מבינה|מבין|לומדת?)${HE_HOW_THEY}(?= (?:עם|בעזרת|דרך|על ידי|[במ]\\p{L}|ויזואלית|לאט|יותר|צעד|שלב))`,
-      `(?:ש|כי )?(?:קל|נוח|עדיף) לי(?: יותר)?(?: ללמוד| להבין)?`,
+      `(?:ש|כי )?אני (?:תמיד )?(?:מעדיפה|מעדיף|אוהבת?)${HE_HOW_THEY} להתחיל`,
+      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מעדיפה|מעדיף|אוהבת?|צריכה|צריך|רוצה)${HE_HOW_THEY}(?: לקבל| לראות| ש${HE_YOU}${HE_HOW})?`,
+      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מבינה|מבין|לומדת?)(?:(?: יותר| הכי| טוב)+|(?= ויזואלית))`,
+      `(?:ש|כי )?(?:קל|נוח|עדיף) לי(?: יותר)?(?: ללמוד| להבין)`,
       `(?:ש|כי )?(?:צריך|כדאי|עדיף) (?:${HE_TO} לי|ש${HE_YOU})${HE_HOW}`,
       `(?:${HE_TO}|ש?${HE_YOU})${HE_HOW}`,
     ].join('|'),
@@ -68,7 +69,7 @@ const HE: Grammar = {
     ['steps', at('(?:צעד|שלב) (?:אחר|אחרי) (?:צעד|שלב)|ב?(?:צעדים|שלבים)(?: קטנים| קצרים)?')],
     ['picture', at(
       // Drawing can be a hobby and a graph the topic, so they need the "with".
-      `(?:עם |בעזרת |דרך |על ידי |ב)(?:ציורים|ציור|שרטוטים|שרטוט|תמונות|תמונה|גרפים|גרף)|ויזואלית|בצורה ויזואלית`,
+      `(?:עם |בעזרת |דרך |על ידי )(?:ציורים|ציור|שרטוטים|שרטוט|תמונות|תמונה|גרפים|גרף)|ויזואלית|בצורה ויזואלית`,
     )],
     ['simple', at('במילים (?:יותר )?פשוטות(?: יותר)?|בשפה (?:יותר )?פשוטה|(?:הסברים|הסבר) (?:יותר )?(?:פשוטים|פשוט)|בפשטות|יותר פשוט')],
     ['slow', at('(?:יותר )?לאט(?: לאט)?(?: יותר)?')],
@@ -93,7 +94,7 @@ const EN: Grammar = {
   intro: at(
     [
       `i (?:always |really |usually )?(?:prefer|like|love|need|want)(?: best| better| more)*(?: to (?:get|see|have)| when you ${EN_VERB}| you ${EN_VERB})?`,
-      `i (?:always |really |usually )?(?:learn|understand)(?: best| better| more)*(?= (?:with|using|from|through|visually|slowly|step|in) | visually| slowly| step| when)(?: when you ${EN_VERB})?`,
+      `i (?:always |really |usually )?(?:learn|understand)(?: best| better| more)+(?: when you ${EN_VERB})?`,
       `it(?:'s| is) (?:easier|better)(?: for me)?(?: when you ${EN_VERB})?`,
       EN_VERB,
     ].join('|'),
