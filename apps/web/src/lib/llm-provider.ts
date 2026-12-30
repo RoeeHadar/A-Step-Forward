@@ -29,6 +29,7 @@ export interface LLMFailureInfo {
 }
 
 export type LLMModelTier = 'primary' | 'cheap' | 'all';
+export type ReasoningEffort = 'low' | 'medium' | 'high';
 
 export interface LLMProviderConfig {
   configured: boolean;
@@ -66,6 +67,8 @@ export interface LLMCompletionOptions {
   /** Nucleus sampling. Omitted from the request body when undefined. */
   topP?: number;
   jsonMode?: boolean;
+  /** gpt-oss only, and only in `llmComplete`. Default low. */
+  reasoningEffort?: ReasoningEffort;
   timeoutMs?: number;
   modelTier?: LLMModelTier;
   /** Override the model chain entirely. */
@@ -266,14 +269,16 @@ const REASONING_ROOM_MAX_BUDGET = 2048;
  * Output budget for the request body. gpt-oss reasons before it answers and that
  * reasoning is spent from `max_tokens`, so a budget sized for the visible reply
  * can come back empty. Keep the reasoning short and give it its own room.
+ * A caller that asks for more effort must size `maxTokens` for it.
  */
 export function resolveOutputBody(
   model: string,
   maxTokens: number,
-): { max_tokens: number; reasoning_effort?: 'low' } {
+  effort: ReasoningEffort = 'low',
+): { max_tokens: number; reasoning_effort?: ReasoningEffort } {
   if (!/gpt-oss/i.test(model)) return { max_tokens: maxTokens };
   const room = maxTokens <= REASONING_ROOM_MAX_BUDGET ? REASONING_ROOM_TOKENS : 0;
-  return { max_tokens: maxTokens + room, reasoning_effort: 'low' };
+  return { max_tokens: maxTokens + room, reasoning_effort: effort };
 }
 
 export function resolveModelChain(tier: LLMModelTier = 'primary'): string[] {
@@ -551,7 +556,7 @@ export async function llmComplete(
       const body: Record<string, unknown> = {
         model,
         messages,
-        ...resolveOutputBody(model, opts.maxTokens ?? 2048),
+        ...resolveOutputBody(model, opts.maxTokens ?? 2048, opts.reasoningEffort),
         ...resolveSamplingBody(model, opts),
       };
       if (opts.jsonMode) {

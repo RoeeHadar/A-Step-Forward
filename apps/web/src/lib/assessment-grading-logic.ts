@@ -10,6 +10,25 @@ import {
 
 export const GRADE_ITEM_MAX_RETRIES = 3;
 
+/**
+ * The question as the learner saw it. Attempts store only `stem`, so sub-questions
+ * missing from it would reach neither the grader nor the review page.
+ */
+export function stemWithParts(
+  stem: string,
+  parts: Array<{ label: string; body: string; points?: number }> | undefined,
+  locale: 'he' | 'en',
+): string {
+  const missing = (parts ?? []).filter((p) => p.body.trim() && !stem.includes(p.body.trim()));
+  const unit = locale === 'he' ? "נק'" : 'pts';
+  return [
+    stem.trim(),
+    ...missing.map(
+      (p) => `**(${p.label})**${p.points ? ` (${p.points} ${unit})` : ''}\n${p.body.trim()}`,
+    ),
+  ].join('\n\n');
+}
+
 export type FeedbackStatus = 'pending' | 'graded' | 'failed';
 
 export interface FeedbackLike {
