@@ -233,10 +233,14 @@ Rules:
 export function aggregateProcessScores(
   itemIds: string[],
   scores: Record<string, number>,
+  /** Points per item, for an exam whose questions are not worth the same. */
+  points?: Record<string, number>,
 ): number {
-  if (itemIds.length === 0) return 0;
-  const sum = itemIds.reduce((s, id) => s + (scores[id] ?? 0), 0);
-  return Math.round((sum / itemIds.length) * 10_000) / 10_000;
+  const weight = (id: string) => points?.[id] ?? 1;
+  const total = itemIds.reduce((s, id) => s + weight(id), 0);
+  if (total === 0) return 0;
+  const sum = itemIds.reduce((s, id) => s + (scores[id] ?? 0) * weight(id), 0);
+  return Math.round((sum / total) * 10_000) / 10_000;
 }
 
 export function perTopicFromItemScores(

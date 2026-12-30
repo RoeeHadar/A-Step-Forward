@@ -12,7 +12,6 @@ describe('the topic of each full-exam question', () => {
     const ids = getMockExamById(id)!.sections.flatMap((s) => s.questions.map((q) => q.id));
     expect(Object.keys(ofExam).filter((q) => !ids.includes(q))).toEqual([]);
     expect(Object.values(ofExam).filter((t) => !known.has(t))).toEqual([]);
-    // Questions outside the level's programme have none, and are being replaced.
-    expect(ids.filter((q) => !ofExam[q])).toEqual(id === 'math_5pt_mock_1' ? ['s3q1'] : []);
+    expect(ids.filter((q) => !ofExam[q])).toEqual([]);
   });
 });

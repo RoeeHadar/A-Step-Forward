@@ -70,7 +70,18 @@ function MockExamRunner({
   } | null>(null);
   const persistStarted = useRef(false);
   const answersRef = useRef(answers);
-  answersRef.current = answers;
+  // A question that was unticked keeps its text on screen, but is not handed in.
+  answersRef.current = Object.fromEntries(
+    exam.sections.flatMap((sec) =>
+      sec.questions
+        .filter(
+          (q) =>
+            answers[q.id] &&
+            (sec.choose >= sec.questions.length || selectedBySection[sec.id]?.has(q.id)),
+        )
+        .map((q) => [q.id, answers[q.id]!]),
+    ),
+  );
 
   function finishExam() {
     setFinished(true);
