@@ -17,6 +17,7 @@ import { conceptMatchesSubjects } from '@/lib/concept-scope';
 import { isClearlyNonBagrutGoalText, toIsoDateOnly } from '@/lib/goal-track';
 import { inferGoalKeyFromGoalText } from '@/lib/plan-catalog';
 import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
+import { isHeldOut } from '@/lib/school-scope';
 import type { LearnerProfileRow } from '@/lib/neon-db';
 
 /**
@@ -301,8 +302,11 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
   const pointsGroup = getFrontier(goalKey)?.points_group ?? profile?.points_group ?? null;
   const subjects = profile?.subjects ?? [];
   // Without a profile we cannot tell what belongs, so no topic is claimed.
+  // Answered or planned before, but not in their school exams: left out as well.
+  const examTrack = goalKey?.startsWith('bagrut_math_') ? pointsGroup : null;
   const belongs = (id: string) =>
     profile != null &&
+    !isHeldOut(id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
   const thisWeek = uniqueByTopic(input.activeWeekConceptIds).filter(belongs);
 

@@ -239,6 +239,25 @@ describe('which topics belong to the student', () => {
     expect(p.recentMistakes.map((m) => m.conceptId)).toEqual(['complex_numbers']);
   });
 
+  it('leaves out answered topics that are outside the 5-unit exams, but not at university', () => {
+    const work = {
+      answers: answers('integrals_techniques', 'nnn', 1),
+      activeWeekConceptIds: ['sequences_arithmetic', 'integrals_trigonometric'],
+    };
+    const school = build(work);
+    expect(school.pointsGroup).toBe('5pt');
+    expect(school.concepts.map((c) => c.conceptId)).not.toContain('integrals_techniques');
+    expect(school.recentMistakes).toEqual([]);
+    expect(school.thisWeek).toEqual(['integrals_trigonometric']);
+
+    const prep = build({
+      ...work,
+      profile: profile({ personality_profile: { goal_key: 'university_prep' } }),
+    });
+    expect(topic(prep, 'integrals_techniques').standing).toBe('weak');
+    expect(prep.thisWeek).toContain('sequences_arithmetic');
+  });
+
   it('knows Calculus 1 lessons that the topic list leaves out', () => {
     const p = build({
       profile: profile({ personality_profile: { goal_key: 'calculus1' } }),
