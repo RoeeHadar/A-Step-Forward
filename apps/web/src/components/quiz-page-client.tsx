@@ -12,6 +12,7 @@
  */
 
 import { useMemo, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { MarkdownMath } from '@/components/markdown-math';
 import { AgentSidePanel } from '@/components/agent-side-panel';
 import { maxGradeNextPolls } from '@/lib/assessment-grading-logic';
@@ -21,7 +22,6 @@ import {
   Clock,
   Loader2,
   Search,
-  Sparkles,
   Check,
   X,
 } from 'lucide-react';
@@ -93,13 +93,13 @@ const STR = {
   he: {
     title: 'תרגול מבחן',
     subtitle:
-      'שאלות פתוחות בסגנון בגרות ומבחני אוניברסיטה — הראה/י את כל שלבי הפתרון. ה-AI יבחר שאלות על הנושאים שאתה/את הכי צריך/ה לחזק.',
+      'שאלות פתוחות בסגנון בגרות ומבחני אוניברסיטה. כתבו את כל שלבי הפתרון, ונבחר שאלות בנושאים שהכי כדאי לכם לחזק.',
     timeLabel: 'זמן תרגול (דקות)',
     timeHint: 'כל שאלת בגרות לוקחת כ-22 דקות. שאלת אוניברסיטה כ-35 דקות.',
     quickTime: 'בחירה מהירה',
     topicsLabel: 'נושאים (אופציונלי)',
     topicsHint:
-      'בחר נושאים מסוימים, או השאר ריק כדי שה-AI יבחר את הנושאים החלשים שלך.',
+      'בחר נושאים מסוימים, או השאר ריק ונבחר את הנושאים שכדאי לך לחזק.',
     topicsSelected: 'נבחרו {n}',
     topicsSearchPh: 'חפש נושא…',
     topicsClear: 'נקה',
@@ -131,7 +131,7 @@ const STR = {
     yourAnswer: 'הפתרון שלך',
     buildAnother: 'תרגול נוסף',
     newQuiz: 'תרגול חדש',
-    backToDashboard: 'חזרה ללוח הבקרה',
+    backToDashboard: 'חזרה לשבוע שלי',
     pickedFromTopics: 'מבוסס על הנושאים שבחרת',
     pickedFromPlanWeek: 'מבוסס על נושאי השבוע בתכנית הלימוד שלך',
     pickedFromWeak: 'מבוסס על הנושאים שאתה/את הכי חלש/ה בהם',
@@ -148,13 +148,13 @@ const STR = {
   en: {
     title: 'Exam Practice',
     subtitle:
-      'Open-ended questions in Bagrut and university exam style — show all your work for full credit. The AI picks questions based on your weakest topics.',
+      'Open-ended questions in the style of the bagrut and university exams. Show all your work for full credit. We pick questions from your weakest topics.',
     timeLabel: 'Practice time (minutes)',
     timeHint: 'A Bagrut-style question takes ~22 min. A university question ~35 min.',
     quickTime: 'Quick picks',
     topicsLabel: 'Topics (optional)',
     topicsHint:
-      'Pick specific topics, or leave empty to let the AI focus on your weakest concepts.',
+      'Pick specific topics, or leave empty and we will focus on your weakest ones.',
     topicsSelected: '{n} selected',
     topicsSearchPh: 'Search topics…',
     topicsClear: 'Clear',
@@ -186,7 +186,7 @@ const STR = {
     yourAnswer: 'Your solution',
     buildAnother: 'Practice more',
     newQuiz: 'New practice',
-    backToDashboard: 'Back to dashboard',
+    backToDashboard: 'Back to my week',
     selfAssessTitle: 'Self-assess before scoring',
     selfAssessHint: 'Rate each open question so we can calculate your score.',
     selfAssessConfirm: 'Show results',
@@ -629,14 +629,17 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   // ---------- builder ------------------------------------------------------
   if (phase === 'builder' || phase === 'generating') {
     return (
-      <div className="mx-auto max-w-3xl" dir={dir}>
+      <div className="max-w-3xl" dir={dir}>
         <header className="mb-6">
-          <h1 className="font-display text-3xl font-bold">{t.title}</h1>
-          <p className="mt-2 text-muted-foreground">{t.subtitle}</p>
+          <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.title}</h1>
+          <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">{t.subtitle}</p>
+          <Link href="/app/tests" className="text-link mt-3 inline-block">
+            {isHe ? 'המבחנים הקודמים שלי' : 'My past tests'}
+          </Link>
         </header>
 
-        <section className="card-punch mb-6 rounded-2xl p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <section className="mb-8 border-t border-border pt-6">
+          <h2 className="font-display text-xl font-bold">
             {t.timeLabel}
           </h2>
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -665,7 +668,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                 type="button"
                 onClick={() => setTimeMin(n)}
                 className={cn(
-                  'rounded-full border px-3 py-1 text-xs transition-colors',
+                  'min-h-11 min-w-11 rounded-md border px-3 py-1 transition-colors',
                   timeMin === n
                     ? 'border-primary bg-primary/10 text-foreground'
                     : 'border-border bg-background text-muted-foreground hover:bg-muted',
@@ -677,9 +680,9 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           </div>
         </section>
 
-        <section className="card-punch mb-6 rounded-2xl p-6">
+        <section className="mb-8 border-t border-border pt-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            <h2 className="font-display text-xl font-bold">
               {t.topicsLabel}
             </h2>
             <Badge variant="secondary">
@@ -718,7 +721,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
             ) : (
               grouped.map((g) => (
                 <div key={g.subject} className="border-b border-border last:border-b-0">
-                  <div className="bg-muted/40 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <div className="px-3 pb-1 pt-3 font-semibold">
                     {g.label}
                   </div>
                   <ul>
@@ -731,8 +734,8 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                             type="button"
                             onClick={() => toggleTopic(c.id)}
                             className={cn(
-                              'flex w-full items-center justify-between gap-2 px-3 py-1.5 text-start text-sm transition-colors hover:bg-muted/50',
-                              checked && 'bg-primary/5',
+                              'flex w-full items-center justify-between gap-2 min-h-11 px-3 py-1.5 text-start transition-colors hover:bg-muted/50',
+                              checked && 'font-semibold text-primary',
                             )}
                             aria-pressed={checked}
                           >
@@ -768,9 +771,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           >
             {phase === 'generating' ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            ) : (
-              <Sparkles className="h-4 w-4" aria-hidden />
-            )}
+            ) : null}
             {phase === 'generating' ? t.generating : t.generate}
           </Button>
         </div>
@@ -825,10 +826,10 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           : true;
 
     return (
-      <div className="mx-auto max-w-3xl" dir={dir}>
+      <div className="max-w-3xl" dir={dir}>
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate font-display text-2xl font-bold">{t.title}</h1>
+            <h1 className="font-display text-2xl font-bold">{t.title}</h1>
             <p className="mt-1 text-xs text-muted-foreground">{reasonStr}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -837,7 +838,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
             </Button>
             <div
               className={cn(
-                'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-mono',
+                'inline-flex items-center gap-2 rounded-md border px-3 py-1.5 tabular-nums',
                 overdue
                   ? 'border-destructive bg-destructive/10 text-destructive'
                   : 'border-border bg-muted/40 text-foreground',
@@ -851,29 +852,21 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
 
         <Progress
           value={((cursor + 1) / total) * 100}
-          className="mb-4 h-2 overflow-hidden rounded-full bg-secondary [&>div]:rounded-full [&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-accent-cyan"
+          className="mb-6"
         />
 
-        <section className="card-punch rounded-2xl p-6">
+        <section>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{tx(t.questionOf, { i: cursor + 1, n: total })}</Badge>
-            <Badge
-              className={cn(
-                q.difficulty === 'easy' && 'bg-emerald-500/10 text-emerald-400',
-                q.difficulty === 'medium' && 'bg-accent-amber/10 text-accent-amber',
-                q.difficulty === 'hard' && 'bg-destructive/10 text-destructive',
-              )}
-              variant="secondary"
-            >
-              {q.difficulty}
-            </Badge>
-            {q.total_points > 0 && (
-              <Badge variant="outline">{q.total_points} {t.points}</Badge>
-            )}
+            <span className="font-display text-lg font-bold">{tx(t.questionOf, { i: cursor + 1, n: total })}</span>
+            {q.total_points > 0 ? (
+              <span className="text-muted-foreground">
+                {q.total_points} {t.points}
+              </span>
+            ) : null}
           </div>
 
           {/* Question stem — shared context / scenario */}
-          <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 p-4">
+          <div className="mb-5 text-lg">
             <MarkdownInline content={stem} dir={dir} />
           </div>
 
@@ -888,7 +881,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                       type="button"
                       onClick={() => setAnswer({ mcq: idx })}
                       className={cn(
-                        'w-full rounded-lg border px-4 py-3 text-start text-sm transition-colors',
+                        'w-full rounded-lg border px-4 py-3 text-start transition-colors',
                         selectedNow
                           ? 'border-primary bg-primary/10'
                           : 'border-border bg-background hover:bg-muted',
@@ -907,7 +900,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           {(q.kind === 'open' || q.kind === 'short_answer' || q.kind === 'numeric' || q.kind === 'true_false') ? (
             <div className="space-y-5">
               {/* Show work hint */}
-              <p className="text-xs text-muted-foreground italic">{t.showWorkHint}</p>
+              <p className="text-muted-foreground">{t.showWorkHint}</p>
 
               {/* Multi-part structure */}
               {q.parts && q.parts.length > 0 ? (
@@ -916,9 +909,9 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                     const partBody = isHe ? part.body_he : part.body_en;
                     const partValue = a.parts?.[part.label] ?? '';
                     return (
-                      <div key={part.label} className="rounded-lg border border-border p-4">
+                      <div key={part.label} className="border-t border-border pt-4">
                         <div className="mb-3 flex items-center gap-3">
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          <span className="font-display text-lg font-bold text-primary">
                             {part.label}
                           </span>
                           <div className="flex-1">
@@ -987,7 +980,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   // ---------- grading (process review) ------------------------------------
   if (phase === 'grading' && envelope) {
     return (
-      <div className="mx-auto max-w-3xl py-12 text-center" dir={dir}>
+      <div className="max-w-3xl py-12 text-center" dir={dir}>
         <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
         <h1 className="mt-4 font-display text-2xl font-bold">
           {isHe ? 'בודקים את הפתרונות שלכם…' : 'Reviewing your solutions…'}
@@ -1017,7 +1010,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                   </p>
                   {f.strengths ? <p className="mt-1">{f.strengths}</p> : null}
                   {f.next_fix ? (
-                    <p className="mt-1 text-amber-700 dark:text-amber-400">{f.next_fix}</p>
+                    <p className="mt-1 text-destructive">{f.next_fix}</p>
                   ) : null}
                 </div>
               ))
@@ -1034,12 +1027,12 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
     const allRated = toRate.every(({ i }) => answers[i]?.self);
 
     return (
-      <div className="mx-auto max-w-3xl" dir={dir}>
+      <div className="max-w-3xl" dir={dir}>
         <header className="mb-6">
-          <h1 className="font-display text-3xl font-bold">{t.selfAssessTitle}</h1>
+          <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.selfAssessTitle}</h1>
           <p className="mt-2 text-muted-foreground">{t.selfAssessHint}</p>
         </header>
-        <ul className="card-punch mb-6 space-y-4 rounded-2xl p-6">
+        <ul className="panel mb-6 space-y-4 rounded-2xl p-6">
           {toRate.map(({ q, i }) => {
             const stem = isHe ? q.stem_he : q.stem_en;
             return (
@@ -1047,7 +1040,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                 <p className="mb-2 text-xs font-semibold text-muted-foreground">
                   {t.questionOf.replace('{i}', String(i + 1)).replace('{n}', String(envelope.questions.length))}
                 </p>
-                <div className="mb-3 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
+                <div className="mb-3 text-lg">
                   <MarkdownInline content={stem} dir={dir} />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -1067,7 +1060,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                             return copy;
                           });
                         }}
-                        className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                        className={`min-h-11 min-w-11 rounded-md border px-3 py-1 transition-colors ${
                           active
                             ? 'border-primary bg-primary/10 text-primary'
                             : 'border-border bg-background text-muted-foreground hover:bg-muted'
@@ -1097,12 +1090,12 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   // ---------- results ------------------------------------------------------
   if (phase === 'results' && envelope && displayResults) {
     return (
-      <div className="mx-auto max-w-3xl" dir={dir}>
+      <div className="max-w-3xl" dir={dir}>
         <header className="mb-6">
-          <h1 className="font-display text-3xl font-bold">{t.resultsTitle}</h1>
+          <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.resultsTitle}</h1>
         </header>
 
-        <section className="card-punch mb-6 rounded-2xl p-6">
+        <section className="mb-8 border-t border-border pt-6">
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
             <Stat
               label={t.resultsScore}
@@ -1112,8 +1105,8 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           </div>
         </section>
 
-        <section className="card-punch mb-6 rounded-2xl p-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <section className="mb-8 border-t border-border pt-6">
+          <h2 className="font-display text-xl font-bold">
             {t.resultsPerConcept}
           </h2>
           <ul className="mt-3 space-y-2">
@@ -1127,12 +1120,12 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm" dir="auto">{name}</span>
                     <Badge variant={pct >= 70 ? 'success' : 'secondary'}>
-                      {bucket.correct}/{bucket.total} · {pct}%
+                      {pct}%
                     </Badge>
                   </div>
                   <Progress
                     value={pct}
-                    className="h-1.5 overflow-hidden rounded-full bg-secondary [&>div]:rounded-full [&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-accent-cyan"
+                    className="h-1.5"
                   />
                 </li>
               );
@@ -1141,8 +1134,8 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         </section>
 
         {/* Per-question review with sample solution reveal */}
-        <section className="card-punch mb-6 rounded-2xl p-6">
-          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        <section className="mb-8 border-t border-border pt-6">
+          <h2 className="mb-4 font-display text-xl font-bold">
             {isHe ? 'סקירת שאלות' : 'Question Review'}
           </h2>
           <ul className="space-y-6">
@@ -1187,7 +1180,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                 <li key={i} className="border-b border-border pb-6 last:border-b-0">
                   {/* Question header */}
                   <div className="mb-3 flex items-center gap-2">
-                    <span className="font-mono text-xs text-muted-foreground">#{i + 1}</span>
+                    <span className="font-display text-lg font-bold">{i + 1}</span>
                     {q.total_points > 0 && (
                       <Badge variant="outline" className="text-xs">{q.total_points} {t.points}</Badge>
                     )}
@@ -1215,27 +1208,27 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                       {fb.strengths ? <p>{fb.strengths}</p> : null}
                       {fb.steps_skipped ? <p>{fb.steps_skipped}</p> : null}
                       {fb.next_fix ? (
-                        <p className="text-amber-700 dark:text-amber-400">{fb.next_fix}</p>
+                        <p className="text-destructive">{fb.next_fix}</p>
                       ) : null}
                     </div>
                   ) : null}
 
                   {/* Stem */}
-                  <div className="mb-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                  <div className="mb-3 text-lg">
                     <MarkdownInline content={stem} dir={dir} />
                   </div>
 
                   {/* Student's written answers */}
                   {q.parts && q.parts.length > 0 ? (
                     <div className="mb-3 space-y-2">
-                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t.yourAnswer}</p>
+                      <p className="text-xs font-semibold text-muted-foreground">{t.yourAnswer}</p>
                       {q.parts.map((part) => {
                         const partAnswer = a.parts?.[part.label] ?? '';
                         const partBody = isHe ? part.body_he : part.body_en;
                         return (
                           <div key={part.label} className="rounded-lg border border-border p-3 text-sm">
                             <div className="mb-1 flex items-center gap-2">
-                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-muted text-xs font-bold">
+                              <span className="font-display font-bold">
                                 {part.label}
                               </span>
                               <span className="text-xs text-muted-foreground" dir="auto">{partBody}</span>
@@ -1249,7 +1242,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                     </div>
                   ) : a.text ? (
                     <div className="mb-3">
-                      <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">{t.yourAnswer}</p>
+                      <p className="mb-1 text-xs font-semibold text-muted-foreground">{t.yourAnswer}</p>
                       <div className="rounded-lg border border-border p-3 text-sm whitespace-pre-wrap" dir="auto">
                         {a.text}
                       </div>
@@ -1273,7 +1266,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                                 return copy;
                               });
                             }}
-                            className="rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
+                            className="rounded-md border border-border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted"
                           >
                             {label}
                           </button>
@@ -1285,7 +1278,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                   {/* Rubric */}
                   {rubric ? (
                     <div className="mb-3 rounded-lg border border-dashed border-border p-3 text-xs text-muted-foreground">
-                      <p className="mb-1 font-semibold uppercase tracking-wider">{t.markingScheme}</p>
+                      <p className="mb-1 font-semibold">{t.markingScheme}</p>
                       <MarkdownInline content={rubric} dir={dir} />
                     </div>
                   ) : null}
@@ -1298,12 +1291,11 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
                         onClick={toggleReveal}
                         className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
                       >
-                        <Sparkles className="h-3 w-3" aria-hidden />
                         {revealed ? t.hideSolution : t.revealSolution}
                       </button>
                       {revealed ? (
-                        <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                        <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+                          <p className="mb-2 text-xs font-semibold text-primary">
                             {t.sampleSolution}
                           </p>
                           <MarkdownInline content={sampleSolution} dir={dir} />
@@ -1319,7 +1311,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
 
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={resetToBuilder} className="gap-2">
-            <Sparkles className="h-4 w-4" aria-hidden />
             {t.buildAnother}
           </Button>
           <Button variant="outline" asChild>
@@ -1345,7 +1336,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div>
-      <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-1 font-display text-2xl font-bold">{value}</p>
       {sub ? <p className="text-xs text-muted-foreground">{sub}</p> : null}
     </div>

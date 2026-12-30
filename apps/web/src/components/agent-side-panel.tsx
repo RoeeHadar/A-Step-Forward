@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { MessageCircle, X } from 'lucide-react';
 import { AgentChat } from '@/components/agent-chat';
 import { cn } from '@asf/ui';
-import { agentAccentVars } from '@/lib/design-tokens';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
 import { useChatUiStore } from '@/stores/ui-store';
 import {
@@ -78,11 +77,11 @@ export function AgentSidePanel({
     fabLabel?.[isHe ? 'he' : 'en'] ??
     (practiceContext
       ? isHe
-        ? 'עזרה ממאמן'
-        : 'Ask Coach'
+        ? 'עזרה מהמאמן'
+        : 'Ask the coach'
       : isHe
-        ? 'שאל את הסוכן'
-        : 'Ask an agent');
+        ? 'שאלה למורה'
+        : 'Ask the tutor');
 
   function selectAgent(next: WebLiveAgent) {
     setAgent(next);
@@ -95,26 +94,24 @@ export function AgentSidePanel({
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
-          'fixed bottom-6 z-40 flex items-center gap-2 rounded-full border border-primary/40',
-          'bg-gradient-to-r from-primary to-accent-magenta px-4 py-3 text-sm font-semibold',
-          'text-primary-foreground shadow-lg transition-transform hover:scale-[1.02]',
-          isHe ? 'left-6' : 'right-6',
+          // Above the phone bottom bar
+          'fixed bottom-20 end-5 z-30 flex min-h-11 items-center gap-2 rounded-full bg-primary px-3 md:bottom-6 md:rounded-md md:px-4',
+          'font-bold text-primary-foreground shadow-md transition-[filter] hover:brightness-110',
         )}
         aria-expanded={open}
       >
         <MessageCircle className="h-5 w-5" aria-hidden />
-        {fabText}
+        {/* A round icon on phones, so it hides as little of the lesson as possible */}
+        <span className="max-md:sr-only">{fabText}</span>
       </button>
 
       {open ? (
         <div
           className={cn(
-            'fixed inset-y-0 z-50 flex w-full max-w-md flex-col border-border bg-background shadow-2xl',
-            isHe ? 'left-0 border-r' : 'right-0 border-l',
+            'fixed inset-y-0 end-0 z-50 flex w-full max-w-md flex-col border-s border-border bg-background shadow-lg',
           )}
           role="dialog"
           aria-label={isHe ? 'צ׳אט עם סוכן AI' : 'AI agent chat'}
-          style={agentAccentVars(agent)}
         >
           <header className="flex flex-col gap-3 border-b border-border px-4 py-3">
             <div className="flex items-center justify-between gap-2">
@@ -147,9 +144,8 @@ export function AgentSidePanel({
                   key={name}
                   type="button"
                   onClick={() => selectAgent(name)}
-                  style={name === agent ? agentAccentVars(name) : undefined}
                   className={cn(
-                    'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                    'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
                     name === agent
                       ? 'agent-pill-active'
                       : 'border-border bg-surface-1/40 text-muted-foreground hover:border-primary/40 hover:text-foreground',

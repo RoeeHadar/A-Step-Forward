@@ -1,12 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Clock } from 'lucide-react';
-import { Badge } from '@asf/ui/badge';
 import { Button } from '@asf/ui/button';
 import { cn } from '@asf/ui';
-import type { AgentName } from '@asf/schemas/agents';
 import type { LearningPlan, PlanConcept } from '@asf/schemas/learning_path';
 import { useI18n } from '@/providers/i18n-provider';
 import { DueReviewsWidget } from '@/components/due-reviews-widget';
@@ -15,11 +12,11 @@ import { currentActiveWeek } from '@/lib/learning-path-types';
 import { examPrepContext } from '@/lib/exam-prep';
 import { ExamPrepQuizBanner } from '@/components/exam-prep-quiz-banner';
 import { learnConceptHrefFromProfile } from '@/lib/learn-routes';
-import { getSubjectLabel, subjectIcon } from '@/lib/subject-labels';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
 import { goalCountdownLabel, isBagrutTrack } from '@/lib/goal-track';
 import type { LearnerStreak } from '@/lib/neon-db';
-import { agentAccentVars } from '@/lib/design-tokens';
+import { AskTutorBox } from '@/components/ask-tutor-box';
+import { WeekPath } from '@/components/week-path';
 import { WeekTrainingCard, type ClientWeekTrainingSpec } from '@/components/week-training-card';
 import lessonsIndex from '@/lib/lessons-index.generated.json';
 
@@ -34,149 +31,99 @@ const lessonsById = new Map(
 
 const STR = {
   he: {
-    welcome: (name: string) => `ברוך הבא חזרה, ${name}!`,
-    subtitleNoDate: 'בוא נלמד משהו חדש היום',
-    makhinaCue: 'המסע שלך לאוניברסיטה',
-    daysUntilExam: (n: number) => `${n} ימים עד הבגרות`,
-    daysUntilGoal: (n: number) => `${n} ימים עד יעד הלימוד`,
-    examToday: 'הבגרות היום!',
-    goalToday: 'יום היעד!',
-    viewFullPlan: 'צפה בתוכנית המלאה →',
-    streak: (n: number) => `🔥 ${n} ימים רצף`,
-    estGrade: (g: number) => `ציון משוער: ~${g}`,
-    readinessPct: (p: number) => `מוכנות ליעד: ~${p}%`,
-    kindTrain: 'אימון',
+    nextFor: (name: string) => (name ? `${name}, הצעד הבא שלך` : 'הצעד הבא שלך'),
+    viewFullPlan: 'התוכנית המלאה עד היעד',
+    streak: (n: number) => (n === 1 ? 'למדת היום או אתמול' : `${n} ימי לימוד ברצף`),
+    estGrade: (g: number) => `ציון משוער: בערך ${g}`,
+    readinessPct: (p: number) => `מוכנות ליעד: בערך ${p}%`,
+    kindLesson: 'שיעור',
+    kindTrain: 'תרגול',
     kindRest: 'מנוחה',
-    planTitle: 'התוכנית שלי לשבוע זה',
-    noPlanTitle: 'נראה שאין לך תוכנית עדיין — בוא נתחיל!',
-    noPlanBlurb: 'השלם/י את שאלון ההיכרות כדי לקבל תכנית שבועית — או גלשו בלימוד בינתיים.',
-    noPlanBlurbHasProfile: 'צרו תוכנית שבועית מהמטרות שכבר מילאתם — או גלשו בלימוד בינתיים.',
-    startNow: 'התחל/י עכשיו',
-    createPlan: 'צור/י תוכנית',
-    browseLearn: 'עבור ללימוד',
-    dueReviews: 'חזרה להיום',
-    agents: 'הסוכנים שלך',
-    statusDone: 'הושלם',
-    statusInProgress: 'בתהליך',
-    statusNew: 'חדש',
-    actionStart: 'התחל',
-    actionContinue: 'המשך',
-    minutes: (n: number) => `${n} דק׳`,
-    // R4 — Overflow honesty notice
+    minutes: (n: number) => `${n} דקות`,
+    mastery: (p: number) => `השליטה שלך בנושא: ${p}%.`,
+    weekSteps: (n: number, total: number) => `השבוע, צעד ${n} מתוך ${total}`,
+    weekDone: 'השבוע, כל הצעדים הושלמו',
+    done: 'הושלם',
+    startLesson: 'להתחיל את השיעור',
+    continueLesson: 'להמשיך את השיעור',
+    startPractice: 'להתחיל תרגול',
+    weekDoneTitle: 'סיימת את הצעדים של השבוע',
+    weekDoneBody: 'אפשר לחזור על מה שלמדת, או לבחור נושא חדש.',
+    weekDoneCta: 'לתרגל את נושאי השבוע',
+    noPlanTitle: 'עוד אין לך תוכנית לשבוע',
+    noPlanBlurb: 'כמה שאלות קצרות על המטרה והזמן שלך, ומקבלים תוכנית.',
+    noPlanBlurbHasProfile: 'המטרות שלך כבר שמורות. נשאר ליצור מהן תוכנית.',
+    startNow: 'לענות על השאלות',
+    createPlan: 'ליצור תוכנית',
+    browseLearn: 'לבחור נושא לבד',
+    dueReviews: 'חזרות להיום',
+    askTutor: 'שאלה למורה',
+    otherAgents: 'או לדבר עם',
+    goal: 'היעד שלך',
+    // R4: overflow honesty notice
     overflowTitle: 'לא ייכנס עד היעד',
-    overflowBody: (names: string) =>
-      `${names} — הרחיבו את היעד או הוסיפו שעות לימוד`,
-    overflowCta: 'דברו עם המורה',
-    // R5 — Post-goal re-plan CTA
+    overflowBody: (names: string) => `${names}. אפשר לדחות את היעד או להוסיף שעות לימוד.`,
+    overflowCta: 'לדבר על זה עם המורה',
+    // R5: post-goal re-plan CTA
     replanTitle: 'התוכנית הסתיימה',
-    replanBody: 'התוכנית שלך הגיעה לסיומה. זה הזמן ליצור תוכנית חדשה בהתאם להתקדמות שלך.',
-    replanCta: 'תכנן מחדש',
-    nextWeekLocked: 'שבוע 2 ייפתח לאחר השלמת שבוע 1',
+    replanBody: 'זה הזמן לתוכנית חדשה, לפי מה שכבר למדת.',
+    replanCta: 'ליצור תוכנית חדשה',
+    nextWeekLocked: 'השבוע הבא ייפתח כשתסיימו את השבוע הזה.',
   },
   en: {
-    welcome: (name: string) => `Welcome back, ${name}!`,
-    subtitleNoDate: "Let's learn something new today",
-    makhinaCue: 'Your university prep journey',
-    daysUntilExam: (n: number) => `${n} days until exam`,
-    daysUntilGoal: (n: number) => `${n} days until your goal`,
-    examToday: 'Exam day!',
-    goalToday: 'Goal day!',
-    viewFullPlan: 'View full plan →',
-    streak: (n: number) => `🔥 ${n}-day streak`,
-    estGrade: (g: number) => `Est. grade: ~${g}`,
-    readinessPct: (p: number) => `Goal readiness: ~${p}%`,
+    nextFor: (name: string) => (name ? `${name}, your next step` : 'Your next step'),
+    viewFullPlan: 'The full plan to your goal',
+    streak: (n: number) => (n === 1 ? 'You studied today or yesterday' : `${n} study days in a row`),
+    estGrade: (g: number) => `Estimated grade: about ${g}`,
+    readinessPct: (p: number) => `Ready for your goal: about ${p}%`,
+    kindLesson: 'Lesson',
     kindTrain: 'Practice',
     kindRest: 'Rest',
-    planTitle: 'My Plan for This Week',
-    noPlanTitle: "Looks like you don't have a plan yet — let's get started!",
-    noPlanBlurb: 'Complete onboarding to get a weekly plan — or browse Learn in the meantime.',
-    noPlanBlurbHasProfile: 'Create a weekly plan from the goals you already shared — or browse Learn.',
-    startNow: 'Start now',
+    minutes: (n: number) => `${n} minutes`,
+    mastery: (p: number) => `Your mastery of this topic: ${p}%.`,
+    weekSteps: (n: number, total: number) => `This week, step ${n} of ${total}`,
+    weekDone: 'This week, every step is done',
+    done: 'Done',
+    startLesson: 'Start the lesson',
+    continueLesson: 'Continue the lesson',
+    startPractice: 'Start practising',
+    weekDoneTitle: "You finished this week's steps",
+    weekDoneBody: 'Go over what you learned, or pick something new.',
+    weekDoneCta: "Practise this week's topics",
+    noPlanTitle: "You don't have a plan for the week yet",
+    noPlanBlurb: 'A few short questions about your goal and your time, and you get a plan.',
+    noPlanBlurbHasProfile: 'Your goals are saved. All that is left is to turn them into a plan.',
+    startNow: 'Answer the questions',
     createPlan: 'Create my plan',
-    browseLearn: 'Go to Learn',
-    dueReviews: 'Due for Review Today',
-    agents: 'Your agents',
-    statusDone: 'Done',
-    statusInProgress: 'In Progress',
-    statusNew: 'New',
-    actionStart: 'Start',
-    actionContinue: 'Continue',
-    minutes: (n: number) => `${n} min`,
-    // R4 — Overflow honesty notice
+    browseLearn: 'Pick a topic myself',
+    dueReviews: "Today's reviews",
+    askTutor: 'Ask the tutor',
+    otherAgents: 'Or talk to the',
+    goal: 'Your goal',
+    // R4: overflow honesty notice
     overflowTitle: "Won't fit before your goal",
-    overflowBody: (names: string) =>
-      `${names} — extend your goal date or add more study hours`,
-    overflowCta: 'Talk to your Tutor',
-    // R5 — Post-goal re-plan CTA
-    replanTitle: 'Plan ended',
-    replanBody: "Your plan has reached its end date. It's time to create a new plan based on your progress.",
-    replanCta: 'Re-plan',
-    nextWeekLocked: 'Week 2 unlocks after you complete Week 1',
+    overflowBody: (names: string) => `${names}. You can move the goal date or add study hours.`,
+    overflowCta: 'Talk it over with the tutor',
+    // R5: post-goal re-plan CTA
+    replanTitle: 'Your plan has ended',
+    replanBody: 'Time for a new one, based on what you have already learned.',
+    replanCta: 'Create a new plan',
+    nextWeekLocked: 'Next week opens when you finish this one.',
   },
 } as const;
 
-const AGENT_CARDS: Array<{
-  agent: AgentName;
-  emoji: string;
-  name_he: string;
-  name_en: string;
-  desc_he: string;
-  desc_en: string;
-}> = [
-  {
-    agent: 'tutor',
-    emoji: '🎓',
-    name_he: 'מורה',
-    name_en: 'Tutor',
-    desc_he: 'מדריך עם שאלות — ללמידה עמוקה ותשובות ישירות',
-    desc_en: 'Socratic guidance and cited Q&A from the corpus',
-  },
-  {
-    agent: 'mentor',
-    emoji: '🧭',
-    name_he: 'מנטור',
-    name_en: 'Mentor',
-    desc_he: 'מוטיבציה, הרגלים ותכנון',
-    desc_en: 'Motivation, habits, and planning',
-  },
-  {
-    agent: 'coach',
-    emoji: '🏋️',
-    name_he: 'מאמן',
-    name_en: 'Coach',
-    desc_he: 'תרגול יומי וחיזוק בחולשות',
-    desc_en: 'Daily drills targeting your weak spots',
-  },
-  {
-    agent: 'reviewer',
-    emoji: '📝',
-    name_he: 'מבקר',
-    name_en: 'Reviewer',
-    desc_he: 'משוב מפורט על עבודות ופתרונות',
-    desc_en: 'Rubric-first feedback on your work',
-  },
-];
+const OTHER_AGENTS = [
+  { agent: 'mentor', he: 'המנטור', en: 'mentor' },
+  { agent: 'coach', he: 'המאמן', en: 'coach' },
+  { agent: 'reviewer', he: 'המבקר', en: 'reviewer' },
+] as const;
 
-const MAX_PLAN_ITEMS = 5;
+const DONE_AT = 0.7;
 
 function firstName(displayName: string): string {
   const trimmed = displayName.trim();
   if (!trimmed) return displayName;
   return trimmed.split(/\s+/)[0] ?? trimmed;
-}
-
-function masteryStatus(
-  mastery: number | null | undefined,
-  locale: 'he' | 'en',
-): { label: string; variant: 'success' | 'warning' | 'secondary' } {
-  const t = STR[locale];
-  if (mastery == null || mastery === 0) {
-    return { label: t.actionStart, variant: 'secondary' };
-  }
-  if (mastery >= 0.7) {
-    return { label: t.statusDone, variant: 'success' };
-  }
-  return { label: t.actionContinue, variant: 'warning' };
 }
 
 function conceptDisplayName(concept: PlanConcept, locale: 'he' | 'en'): string {
@@ -187,25 +134,7 @@ function conceptDisplayName(concept: PlanConcept, locale: 'he' | 'en'): string {
   return pickConceptTitle(titles, locale);
 }
 
-function resolvePlanSubject(
-  conceptSubject: string,
-  subjects?: string[] | null,
-  pointsGroup?: string | null,
-): string {
-  if (conceptSubject !== 'math' && conceptSubject !== 'physics') {
-    return conceptSubject;
-  }
-  const enrolled = subjects ?? [];
-  if (enrolled.length === 1) return enrolled[0]!;
-  const specific = enrolled.find(
-    (s) => s.includes('math') || s.includes('physics') || s === 'makhina' || s === 'university_prep',
-  );
-  if (specific) return specific;
-  if (pointsGroup === 'makhina') return 'makhina';
-  return conceptSubject;
-}
-
-function EstimatedGradePill({ isHe, onGradient = false }: { isHe: boolean; onGradient?: boolean }) {
+function EstimatedGrade({ isHe }: { isHe: boolean }) {
   const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
@@ -233,141 +162,89 @@ function EstimatedGradePill({ isHe, onGradient = false }: { isHe: boolean; onGra
     };
   }, [isHe]);
 
-  if (label == null) return null;
-
-  return (
-    <span
-      className={cn(
-        'flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium',
-        onGradient
-          ? 'bg-white/15 text-white backdrop-blur-sm'
-          : 'border border-border bg-card text-muted-foreground',
-      )}
-    >
-      <span aria-hidden>📈</span>
-      {label}
-    </span>
-  );
+  return label == null ? null : <p>{label}</p>;
 }
 
-function PlanItemRow({
-  concept,
-  isHe,
-  pointsGroup,
-  subjects,
-  isFirst,
-}: {
+type Step = {
   concept: PlanConcept;
-  isHe: boolean;
-  pointsGroup?: string | null;
-  subjects?: string[] | null;
-  isFirst?: boolean;
-}) {
-  const locale = isHe ? 'he' : 'en';
-  const t = STR[locale];
-  const kind = concept.kind ?? 'lesson';
-  const href =
-    kind === 'train'
-      ? `/app/practice?concept=${encodeURIComponent(concept.concept_id)}`
-      : kind === 'rest'
-        ? '/app/plan'
-        : learnConceptHrefFromProfile(
-            concept.concept_id,
-            concept.subject,
-            pointsGroup,
-            subjects,
-          );
-  const estMinutes = lessonsById.get(concept.concept_id)?.est_minutes;
-  const status = masteryStatus(concept.mastery, locale);
-  const emoji = subjectIcon(concept.subject);
-  const subjectSlug = resolvePlanSubject(concept.subject, subjects, pointsGroup);
-  const subjectName = getSubjectLabel(subjectSlug, locale);
+  title: string;
+  href: string;
+  kind: 'lesson' | 'train' | 'rest';
+  minutes: number | null;
+  mastery: number | null;
+  done: boolean;
+};
 
-  return (
-    <Link
-      href={href}
-      className={cn(
-        'group flex items-center gap-3 rounded-xl p-4 transition-all duration-200 hover:scale-[1.01]',
-        isFirst ? 'iridescent-border ring-2 ring-primary/40' : 'card-punch shadow-sm',
-      )}
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xl" aria-hidden>
-        {emoji}
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-foreground" dir="auto">
-          {conceptDisplayName(concept, locale)}
-        </p>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
-          <span className="text-xs text-muted-foreground">{subjectName}</span>
-          {kind === 'train' ? (
-            <Badge variant="outline" className="text-xs">
-              {t.kindTrain}
-            </Badge>
-          ) : null}
-          {kind === 'rest' ? (
-            <Badge variant="secondary" className="text-xs">
-              {t.kindRest}
-            </Badge>
-          ) : null}
-          {estMinutes != null && kind === 'lesson' ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-              <Clock className="h-3 w-3" aria-hidden />
-              {t.minutes(estMinutes)}
-            </span>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="flex shrink-0 items-center gap-2">
-        <Badge variant={status.variant} className="text-xs">
-          {status.label}
-        </Badge>
-        <ChevronRight
-          className={cn(
-            'h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5',
-            isHe && 'rotate-180 group-hover:-translate-x-0.5',
-          )}
-          aria-hidden
-        />
-      </div>
-    </Link>
-  );
-}
-
-function SectionHeading({
-  children,
-  accent = 'primary',
-}: {
-  children: ReactNode;
-  accent?: 'primary' | 'cyan';
-}) {
-  return (
-    <h2 className="font-display mb-4 flex items-center gap-2.5 text-xl font-semibold text-foreground">
-      <span
-        className={cn(
-          'h-5 w-1 rounded-full',
-          accent === 'cyan' ? 'bg-accent-cyan' : 'bg-primary',
-        )}
-        aria-hidden
-      />
-      {children}
-    </h2>
-  );
-}
-
-function isMakhinaFocus(
+function toStep(
+  concept: PlanConcept,
+  locale: 'he' | 'en',
   pointsGroup?: string | null,
   subjects?: string[] | null,
-  goal?: string | null,
-): boolean {
-  if (pointsGroup === 'makhina') return true;
-  if (goal === 'makhina' || goal === 'university_prep') return true;
+): Step {
+  const kind = concept.kind ?? 'lesson';
+  const mastery = concept.mastery ?? null;
+  return {
+    concept,
+    kind,
+    mastery,
+    title: conceptDisplayName(concept, locale),
+    href:
+      kind === 'train'
+        ? `/app/practice?concept=${encodeURIComponent(concept.concept_id)}`
+        : kind === 'rest'
+          ? '/app/plan'
+          : learnConceptHrefFromProfile(
+              concept.concept_id,
+              concept.subject,
+              pointsGroup,
+              subjects,
+            ),
+    minutes: kind === 'lesson' ? (lessonsById.get(concept.concept_id)?.est_minutes ?? null) : null,
+    done: mastery != null && mastery >= DONE_AT,
+  };
+}
+
+function StepRow({ step, isCurrent, isHe }: { step: Step; isCurrent: boolean; isHe: boolean }) {
+  const t = STR[isHe ? 'he' : 'en'];
+  const kindLabel =
+    step.kind === 'train' ? t.kindTrain : step.kind === 'rest' ? t.kindRest : t.kindLesson;
+  const detail = step.done
+    ? t.done
+    : step.minutes != null
+      ? `${kindLabel}, ${t.minutes(step.minutes)}`
+      : kindLabel;
+
   return (
-    subjects?.some(
-      (s) => s === 'makhina' || s.includes('makhina') || s === 'university_prep',
-    ) ?? false
+    <li>
+      <Link
+        href={step.href}
+        prefetch={false}
+        aria-current={isCurrent ? 'step' : undefined}
+        className="group grid grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-3 border-t border-border py-4"
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'h-5 w-5 rounded-full border-2',
+            step.done
+              ? 'border-primary bg-primary'
+              : isCurrent
+                ? 'border-foreground bg-mark'
+                : 'border-muted-foreground',
+          )}
+        />
+        <strong
+          dir="auto"
+          className={cn(
+            'text-start text-lg leading-snug group-hover:text-primary group-hover:underline group-hover:underline-offset-4',
+            step.done && 'font-semibold text-muted-foreground',
+          )}
+        >
+          {step.title}
+        </strong>
+        <span className="text-sm text-muted-foreground sm:text-base">{detail}</span>
+      </Link>
+    </li>
   );
 }
 
@@ -399,24 +276,13 @@ function OverflowNotice({
   const displayNames = moreCount > 0 ? `${names} +${moreCount}` : names;
 
   return (
-    <div
-      dir={isHe ? 'rtl' : 'ltr'}
-      className="rounded-xl border border-amber-300/60 bg-amber-50/60 px-4 py-3 text-sm dark:border-amber-500/30 dark:bg-amber-900/10"
-      role="note"
-      aria-label={t.overflowTitle}
-    >
-      <span className="font-semibold text-amber-700 dark:text-amber-400">
-        {t.overflowTitle}:{' '}
-      </span>
-      <span className="text-muted-foreground">{t.overflowBody(displayNames)}</span>
-      {/* Goal editing happens in Tutor chat — /plan-setup has no goal UI. */}
-      <Link
-        href="/app/chat/tutor"
-        className="ms-2 font-medium text-primary hover:underline"
-      >
-        {t.overflowCta} →
+    <p className="mt-6 max-w-2xl" role="note">
+      <strong>{t.overflowTitle}:</strong> {t.overflowBody(displayNames)}{' '}
+      {/* Goal editing happens in Tutor chat; /plan-setup has no goal UI. */}
+      <Link href="/app/chat/tutor" className="text-link">
+        {t.overflowCta}
       </Link>
-    </div>
+    </p>
   );
 }
 
@@ -428,21 +294,22 @@ function OverflowNotice({
 function ReplanBanner({ isHe }: { isHe: boolean }) {
   const t = STR[isHe ? 'he' : 'en'];
   return (
-    <div
-      dir={isHe ? 'rtl' : 'ltr'}
-      className="rounded-xl border border-primary/30 bg-gradient-to-br from-primary/5 to-accent-magenta/5 p-5 shadow-sm"
-      role="alert"
-    >
-      <p className="font-display font-semibold text-foreground">{t.replanTitle}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{t.replanBody}</p>
+    <div className="panel flex flex-wrap items-center justify-between gap-4 p-5" role="alert">
+      <div>
+        <p className="font-display text-lg">{t.replanTitle}</p>
+        <p className="mt-1 text-muted-foreground">{t.replanBody}</p>
+      </div>
       {/* ?replan=1 makes /plan-setup skip its plan-exists shortcut (the expired
           plan is still status='active') and force a fresh bootstrap. */}
-      <Button asChild size="sm" className="mt-3">
+      <Button asChild>
         <Link href="/plan-setup?replan=1">{t.replanCta}</Link>
       </Button>
     </div>
   );
 }
+
+const bandButtonClass =
+  'inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground transition-[filter] hover:brightness-105 focus-visible:outline-primary-foreground';
 
 export function DashboardContent({
   displayName,
@@ -457,6 +324,7 @@ export function DashboardContent({
   teacher,
   weekSpec,
   hasProfile = false,
+  notices,
 }: {
   displayName: string;
   plan: LearningPlan | null;
@@ -470,34 +338,38 @@ export function DashboardContent({
   teacher?: { real_name: string; username: string } | null;
   weekSpec?: ClientWeekTrainingSpec | null;
   hasProfile?: boolean;
+  /** One-off messages about the plan, shown under the next step. */
+  notices?: ReactNode;
 }) {
   const { locale } = useI18n();
   const isHe = locale === 'he';
   const t = STR[isHe ? 'he' : 'en'];
   const name = firstName(displayName);
 
-  const { subtitle, isExamCountdown } = useMemo(() => {
+  const countdown = useMemo(() => {
     const countdownDate =
       finalGoalDate &&
-      (!nextTestDate ||
-        new Date(finalGoalDate).getTime() > new Date(nextTestDate).getTime())
+      (!nextTestDate || new Date(finalGoalDate).getTime() > new Date(nextTestDate).getTime())
         ? finalGoalDate
         : nextTestDate;
-
-    if (!countdownDate) {
-      return { subtitle: goal ?? t.subtitleNoDate, isExamCountdown: false };
-    }
-    const target = new Date(countdownDate);
-    const daysLeft = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-    const bagrut = isBagrutTrack({ goalKey, goal });
+    if (!countdownDate) return null;
+    const daysLeft = Math.ceil(
+      (new Date(countdownDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24),
+    );
     return {
-      subtitle: goalCountdownLabel(isHe ? 'he' : 'en', daysLeft, { isBagrut: bagrut }),
-      isExamCountdown: true,
+      daysLeft,
+      label: goalCountdownLabel(isHe ? 'he' : 'en', daysLeft, {
+        isBagrut: isBagrutTrack({ goalKey, goal }),
+      }),
     };
-  }, [nextTestDate, finalGoalDate, goal, goalKey, isHe, t]);
+  }, [nextTestDate, finalGoalDate, goal, goalKey, isHe]);
 
   const week = plan ? currentActiveWeek(plan) : undefined;
-  const planItems = (week?.concepts ?? []).slice(0, MAX_PLAN_ITEMS);
+  const steps = (week?.concepts ?? []).map((concept) =>
+    toStep(concept, isHe ? 'he' : 'en', pointsGroup, subjects),
+  );
+  const nextIndex = steps.findIndex((step) => !step.done && step.kind !== 'rest');
+  const next = nextIndex >= 0 ? steps[nextIndex] : undefined;
   const nextWeekEmpty =
     !!week &&
     !(plan?.weeks ?? []).find(
@@ -509,157 +381,168 @@ export function DashboardContent({
   );
 
   const streakDays = streak?.current_days ?? 0;
-  const showMakhinaCue = isMakhinaFocus(pointsGroup, subjects, goal);
 
   return (
-    <div dir={isHe ? 'rtl' : 'ltr'} className="space-y-8">
-      {/* Section 1 — Welcome hero */}
-      <header className="relative mb-6 overflow-hidden rounded-2xl bg-primary p-6 shadow-md md:p-8">
-        <div className="bg-grain pointer-events-none absolute inset-0" aria-hidden />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-50"
-          style={{
-            backgroundImage:
-              'radial-gradient(at 15% 20%, hsl(32 68% 55% / 0.35), transparent 55%), radial-gradient(at 85% 90%, hsl(12 55% 55% / 0.3), transparent 55%)',
-          }}
-          aria-hidden
-        />
-        <div className="relative space-y-4 text-primary-foreground">
-          <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">
-            {t.welcome(name)}
-          </h1>
-
-          {showMakhinaCue ? (
-            <p className="text-sm font-medium text-white/90">{t.makhinaCue}</p>
-          ) : null}
-
-          {isExamCountdown ? (
-            <span className="inline-flex rounded-full bg-white/20 px-4 py-1.5 text-sm font-semibold backdrop-blur-sm">
-              {subtitle}
-            </span>
+    <div dir={isHe ? 'rtl' : 'ltr'}>
+      {/* The next step */}
+      <header className="full-bleed -mt-8 bg-primary text-primary-foreground lg:-mt-12">
+        <div className="grid items-center gap-8 py-9 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-12">
+          {next ? (
+            <>
+              <div>
+                <p className="text-lg">{t.nextFor(name)}</p>
+                <h1 className="mb-3 mt-1.5 text-4xl font-bold leading-tight md:text-5xl" dir="auto">
+                  {next.title}
+                </h1>
+                <p className="text-lg">
+                  {[
+                    `${next.kind === 'train' ? t.kindTrain : t.kindLesson}${
+                      next.minutes != null ? `, ${t.minutes(next.minutes)}` : ''
+                    }.`,
+                    next.mastery ? t.mastery(Math.round(next.mastery * 100)) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                </p>
+                <Link href={next.href} className={cn(bandButtonClass, 'mt-6')}>
+                  {next.kind === 'train'
+                    ? t.startPractice
+                    : next.mastery
+                      ? t.continueLesson
+                      : t.startLesson}
+                </Link>
+              </div>
+              <WeekPath steps={steps.map((step) => step.done)} current={nextIndex} />
+            </>
           ) : (
-            <p className="text-white/80">{subtitle}</p>
+            <div className="md:col-span-2">
+              <h1 className="text-4xl font-bold leading-tight md:text-5xl">
+                {steps.length > 0 ? t.weekDoneTitle : t.noPlanTitle}
+              </h1>
+              <p className="mt-3 text-lg">
+                {steps.length > 0
+                  ? t.weekDoneBody
+                  : hasProfile
+                    ? t.noPlanBlurbHasProfile
+                    : t.noPlanBlurb}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link
+                  href={
+                    steps.length > 0 ? '/app/practice' : hasProfile ? '/plan-setup' : '/onboarding'
+                  }
+                  className={bandButtonClass}
+                >
+                  {steps.length > 0 ? t.weekDoneCta : hasProfile ? t.createPlan : t.startNow}
+                </Link>
+                <Link href="/learn" className="font-bold underline underline-offset-4">
+                  {t.browseLearn}
+                </Link>
+              </div>
+            </div>
           )}
-
-          {subjects?.includes('makhina') || pointsGroup === 'makhina' ? (
-            <p className="text-sm text-white/75" dir={isHe ? 'rtl' : 'ltr'}>
-              {isHe ? 'המסע שלך לאוניברסיטה 🎓' : 'Your university prep journey 🎓'}
-            </p>
-          ) : null}
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            {teacher ? (
-              <TeacherChip realName={teacher.real_name} username={teacher.username} />
-            ) : null}
-            {streakDays > 0 ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur-sm">
-                <span aria-hidden>🔥</span>
-                {isHe ? `${streakDays} ימים רצף` : `${streakDays}-day streak`}
-              </span>
-            ) : null}
-            <EstimatedGradePill isHe={isHe} onGradient />
-          </div>
         </div>
       </header>
 
-      {examPrep ? <ExamPrepQuizBanner ctx={examPrep} /> : null}
+      <div className="mt-8 space-y-4 empty:hidden">
+        {notices}
+        {examPrep ? <ExamPrepQuizBanner ctx={examPrep} /> : null}
+        {/* R5: shown when the plan has expired */}
+        {plan?.needs_replan ? <ReplanBanner isHe={isHe} /> : null}
+      </div>
 
-      {/* R5 — Post-goal re-plan CTA (shown when plan has expired) */}
-      {plan?.needs_replan ? <ReplanBanner isHe={isHe} /> : null}
-
-      {/* Section 2 — Learning Plan */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
-        <SectionHeading accent="cyan">{t.planTitle}</SectionHeading>
-        {planItems.length > 0 ? (
-          <div className="space-y-3">
-            {goal ? (
-              <p className="text-sm text-muted-foreground" dir="auto">
-                {goal}
+      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+        <div className="space-y-12">
+          {steps.length > 0 ? (
+            <section>
+              <h2 className="mb-3 text-2xl font-bold">
+                {next ? t.weekSteps(nextIndex + 1, steps.length) : t.weekDone}
+              </h2>
+              <ol>
+                {steps.map((step, i) => (
+                  <StepRow
+                    key={step.concept.concept_id}
+                    step={step}
+                    isCurrent={i === nextIndex}
+                    isHe={isHe}
+                  />
+                ))}
+              </ol>
+              {/* R4: say which concepts did not fit the time left */}
+              {(plan?.overflow_concepts?.length ?? 0) > 0 ? (
+                <OverflowNotice overflowConceptIds={plan!.overflow_concepts!} isHe={isHe} />
+              ) : null}
+              <p className="mt-5">
+                <Link href="/app/plan" className="text-link">
+                  {t.viewFullPlan}
+                </Link>
               </p>
-            ) : null}
-            {planItems.map((concept, idx) => (
-              <PlanItemRow
-                key={concept.concept_id}
-                concept={concept}
-                isHe={isHe}
-                pointsGroup={pointsGroup}
-                subjects={subjects}
-                isFirst={idx === 0}
-              />
-            ))}
-            {/* R4 — Overflow honesty: show concepts that didn't fit the horizon */}
-            {(plan?.overflow_concepts?.length ?? 0) > 0 ? (
-              <OverflowNotice
-                overflowConceptIds={plan!.overflow_concepts!}
-                isHe={isHe}
-              />
-            ) : null}
-            <Link
-              href="/app/plan"
-              className="inline-block text-sm font-medium text-primary hover:underline"
-            >
-              {t.viewFullPlan}
-            </Link>
-            {nextWeekEmpty ? (
-              <p className="text-xs text-muted-foreground" dir="auto">
-                {t.nextWeekLocked}
-              </p>
-            ) : null}
-          </div>
-        ) : (
-          <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/5 to-accent-magenta/5 p-6 text-center">
-            <p className="font-display font-medium">{t.noPlanTitle}</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {hasProfile ? t.noPlanBlurbHasProfile : t.noPlanBlurb}
-            </p>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              {hasProfile ? (
-                <Button asChild size="sm">
-                  <Link href="/plan-setup">{t.createPlan}</Link>
-                </Button>
-              ) : (
-                <Button asChild size="sm">
-                  <Link href="/onboarding">{t.startNow}</Link>
-                </Button>
-              )}
-              <Button asChild variant="outline" size="sm">
-                <Link href="/learn">{t.browseLearn}</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-      </section>
+              {nextWeekEmpty ? (
+                <p className="mt-2 text-sm text-muted-foreground">{t.nextWeekLocked}</p>
+              ) : null}
+            </section>
+          ) : null}
 
-      {/* Section 3 — This week's training (derived spec — routes into existing surfaces) */}
-      {weekSpec ? <WeekTrainingCard spec={weekSpec} /> : null}
-
-      {/* Section 4 — Due Reviews (conditional) */}
-      <DueReviewsWidget sectionTitle={t.dueReviews} hideTitle />
-
-      {/* Section 5 — Compact Agents */}
-      <section className="rounded-2xl border border-border bg-card p-5 shadow-sm md:p-6">
-        <SectionHeading>{t.agents}</SectionHeading>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {AGENT_CARDS.map(({ agent, emoji, name_he, name_en, desc_he, desc_en }) => (
-            <Link
-              key={agent}
-              href={`/app/chat/${agent}`}
-              style={agentAccentVars(agent)}
-              className="card-punch agent-accent-card group flex flex-col gap-2 rounded-xl p-4"
-            >
-              <span className="text-2xl" aria-hidden>
-                {emoji}
-              </span>
-              <p className="font-display font-semibold text-foreground">
-                {isHe ? name_he : name_en}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {isHe ? desc_he : desc_en}
-              </p>
-            </Link>
-          ))}
+          {/* Derived from the active week; every row opens an existing page. */}
+          {weekSpec ? <WeekTrainingCard spec={weekSpec} /> : null}
         </div>
-      </section>
+
+        <aside className="space-y-9">
+          {countdown ? (
+            <section>
+              <h2 className="mb-1.5 text-xl font-bold" dir="auto">
+                {goal ?? t.goal}
+              </h2>
+              {countdown.daysLeft > 0 ? (
+                <p>
+                  <span className="font-display block text-5xl tabular-nums leading-none">
+                    {countdown.daysLeft}
+                  </span>
+                  <span className="sr-only"> </span>
+                  {countdown.label.replace(String(countdown.daysLeft), '').trim()}
+                </p>
+              ) : (
+                <p className="text-lg font-bold">{countdown.label}</p>
+              )}
+            </section>
+          ) : goal ? (
+            <section>
+              <h2 className="mb-1.5 text-xl font-bold">{t.goal}</h2>
+              <p dir="auto">{goal}</p>
+            </section>
+          ) : null}
+
+          <div className="space-y-1 empty:hidden">
+            {streakDays > 0 ? <p>{t.streak(streakDays)}</p> : null}
+            <EstimatedGrade isHe={isHe} />
+            {teacher ? (
+              <TeacherChip realName={teacher.real_name} username={teacher.username} />
+            ) : null}
+          </div>
+
+          <DueReviewsWidget sectionTitle={t.dueReviews} />
+
+          <section>
+            <h2 className="mb-3 text-xl font-bold">{t.askTutor}</h2>
+            <AskTutorBox />
+            <p className="mt-3 text-sm text-muted-foreground">
+              {t.otherAgents}{' '}
+              {OTHER_AGENTS.map((item, i) => (
+                <Fragment key={item.agent}>
+                  {i > 0 ? ', ' : ''}
+                  <Link
+                    href={`/app/chat/${item.agent}`}
+                    prefetch={false}
+                    className="text-primary underline underline-offset-4"
+                  >
+                    {isHe ? item.he : item.en}
+                  </Link>
+                </Fragment>
+              ))}
+            </p>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

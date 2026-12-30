@@ -24,23 +24,23 @@ of `add-a-frontend-page` (which covers the mechanics of RSC, data, a11y).
 
 ## Ground truth for this project (use these, don't invent)
 
-Colors, radii, spacing, and motion are **tokens**, never hardcoded hexes.
+The site looks like a maths notebook: white squared paper, a blue pen, a red pen for
+corrections and a yellow highlighter. Everything lives in `apps/web/src/app/globals.css`.
 
-- **Semantic colors** (from `apps/web/src/app/globals.css`): `background`, `surface-1`,
-  `surface-2`, `foreground`, `muted`/`muted-foreground`, `border`/`border-bright`,
-  `primary` (violet), `accent-cyan`, `accent-magenta`, `accent-amber`, `destructive`,
-  `ring`. Use as Tailwind classes (`bg-surface-1`, `text-muted-foreground`, `border-border`).
-- **Radii / spacing / motion**: `apps/web/src/lib/design-tokens.ts`
-  (`radius.sm|md|lg|xl`, `spacing.page|section|card`, `motion.fast 150ms|normal 250ms|slow 400ms`).
-- **Per-agent identity color**: `agentColors` in `design-tokens.ts` (tutor=violet, mentor=purple,
-  coach=green, qa=sky, reviewer=orange, note_taker=pink, accessibility=teal).
-- **Signature surfaces** (already in `globals.css`, prefer these over ad-hoc effects):
-  `mesh-gradient`, `orb-*` + `orb-float`, `bg-dot-grid`, `glass-surface`,
-  `iridescent-border`, `card-punch`, `.font-display`.
-- **Integrated dynamism** (unique + dynamic without pasted stickers): read
-  `.cursor/skills/taste/references/integrated-dynamism.md` before any motion/motif pass.
-  Extend existing utilities and shared primitives — never corner SVGs, orbit widgets,
-  or duplicate marketing sections on top of the slick baseline.
+- **Colors carry one meaning each.** `primary` (pen blue): actions and right answers.
+  `destructive` (red pen): corrections and errors only. `mark` (highlighter): "you are
+  here" and "do this next", nothing else. The rest is `background`, `surface-*`,
+  `foreground`, `muted-foreground`, `border`.
+- **Light is the default theme**; dark is the learner's choice (`asf-theme`).
+- **Type:** Miriam Libre for headings (`.font-display`), Assistant for text. 17px body.
+- **Shape:** one 6px radius. Lists are rows with a rule between them, not grids of cards.
+  A box is for something the learner acts in: a question, the chat, a notice.
+- **Utilities:** `squared` (paper grid, only where maths is worked out), `text-link`, `panel`,
+  `full-bleed`, `prose` for rendered markdown.
+- **Navigation:** one bar with five destinations, `src/lib/app-nav-items.ts`. Phones show the
+  same five at the bottom. Everything else is in the profile menu.
+- **Words:** plain verbs in sentence case. No emoji, no pills, no small label above a
+  heading, no arrows in link text, no strings joined with middle dots.
 
 ## The taste principles
 
@@ -57,28 +57,22 @@ Vertical rhythm should be regular, not random.
 
 ### 3. Typography scale — few sizes, clear jumps
 Pick a small set of sizes with real contrast between levels (e.g. hero `text-5xl/6xl`,
-section `text-2xl/3xl`, body `text-base`, meta `text-sm`). Headings use `.font-display`
-(Space Grotesk / Heebo). Body line-height generous (`leading-relaxed`). Constrain
+section `text-2xl/3xl`, body `text-base`, meta `text-sm`). Headings use `.font-display`. Body line-height generous (`leading-relaxed`). Constrain
 measure to ~`max-w-prose`/65ch for reading. Weight and size carry hierarchy — avoid
 more than 2–3 weights.
 
 ### 4. Color restraint — neutral canvas, deliberate accent
 The canvas is neutral (`background`, `surface-*`, `muted`). Color is a **tool for
-meaning**, not decoration: `primary` for the main action, agent colors for identity,
-`destructive` only for danger. One accent per surface. Never place two saturated
+meaning**, not decoration (meanings above). One accent per surface. Never place two saturated
 colors of equal weight side by side. All text must meet AA contrast in both themes.
 
-### 5. Depth & surfaces — layer with intention
-Convey elevation with **subtle** borders + soft shadows (`card-punch`) or blur
-(`glass-surface`), not heavy drop shadows. Keep radii consistent from the token scale.
-Reserve the flashy surfaces (`iridescent-border`, orbs, mesh) for hero / focal moments —
-if every card glows, none do.
+### 5. Surfaces: rules before boxes
+Separate things with space first, a hairline second, a box last. No shadows on resting
+elements, no gradients, no glass.
 
-### 6. Motion — purposeful, fast, respectful
-Animate to explain change (enter/leave, state), 150–250ms with ease. Prefer opacity +
-small transform over layout-shifting animations. Everything must degrade under
-`prefers-reduced-motion` (already globally handled — don't fight it). No gratuitous
-autoplay loops except the ambient hero orbs.
+### 6. Motion: only as an answer
+Things move when the learner does something (open, drag, step). Nothing fades in on
+scroll or loops on its own. `prefers-reduced-motion` is handled globally.
 
 ### 7. Alignment & grid — everything on a line
 Elements share edges and a grid. Optical alignment beats "technically centered."
@@ -107,10 +101,10 @@ Copy and verify before calling a UI "done":
 - [ ] ≤3 type sizes/weights per view; headings use .font-display
 - [ ] Neutral canvas + one deliberate accent; AA contrast in light AND dark
 - [ ] Colors/radii/spacing/motion come from tokens, no raw hex/px magic numbers
-- [ ] Elevation via subtle border/shadow/blur; flashy surfaces reserved for focal areas
+- [ ] No card grid, gradient, pill, emoji or label above a heading
 - [ ] Hover/focus/active/disabled + loading + empty states all designed
 - [ ] Works in RTL with logical properties; math stays LTR
-- [ ] Motion 150–250ms, purposeful, safe under reduced-motion
+- [ ] Nothing moves unless the learner acted
 - [ ] Aligned to a grid; consistent gutters
 ```
 

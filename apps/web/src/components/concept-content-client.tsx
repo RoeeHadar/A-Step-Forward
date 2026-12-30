@@ -67,7 +67,7 @@ export function ConceptContentClient({
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+              className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
                 effective === l
                   ? 'bg-primary text-primary-foreground'
                   : 'text-muted-foreground hover:text-foreground'
@@ -79,7 +79,7 @@ export function ConceptContentClient({
         </div>
       ) : null}
 
-      <div className="glass-surface rounded-2xl border-border/60 p-6" dir={dir}>
+      <div className="panel rounded-2xl border-border/60 p-6" dir={dir}>
         {active.image_url ? (
           // External Wikipedia thumbnails - using <img> avoids configuring
           // next/image remotePatterns for every Wikimedia subdomain.
@@ -115,7 +115,7 @@ export function ConceptContentClient({
             Fetched on {new Date(active.fetched_at).toLocaleDateString()} · License:{' '}
             <strong>{active.license}</strong>
           </p>
-          <p className="mt-2 text-[11px]">
+          <p className="mt-2 text-xs">
             Help improve this explanation:{' '}
             <Link
               href={`/app/chat/tutor?context=${encodeURIComponent(`Improve the explanation of ${conceptName}`)}`}

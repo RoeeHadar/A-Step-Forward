@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 import { AgentChat } from '@/components/agent-chat';
 import { ChatAgentSwitcher } from '@/components/chat-agent-switcher';
 import { agentNameSchema, type AgentName } from '@asf/schemas/agents';
-import { agentAccentVars } from '@/lib/design-tokens';
 import {
   isDeprecatedChatAgent,
   resolveWebChatAgent,
@@ -21,10 +20,8 @@ export default async function ChatPage({ params }: { params: Promise<{ agent: st
   const activeAgent: WebLiveAgent = resolveWebChatAgent(slug);
 
   return (
-    <div
-      className="agent-accent-context flex flex-col gap-4"
-      style={agentAccentVars(activeAgent)}
-    >
+    // Fills the window between the menu and, on phones, the bottom bar.
+    <div className="-my-4 flex h-[calc(100dvh-10.5rem)] min-h-[26rem] flex-col gap-4 md:h-[calc(100dvh-6rem)] lg:-my-6 lg:h-[calc(100dvh-7rem)]">
       <ChatAgentSwitcher activeAgent={activeAgent} />
       <AgentChat agent={activeAgent} />
     </div>

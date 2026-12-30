@@ -395,15 +395,12 @@ export function PracticeArenaClient({
     : '';
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8">
+    <div className="flex flex-col gap-6">
       <header className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {he ? 'זירת תרגול' : 'Practice arena'}
-        </p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">
           {he ? 'תרגול בסגנון מבחן' : 'Exam-style practice'}
         </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <p className="max-w-[65ch] text-lg text-muted-foreground">
           {he
             ? 'בחרו נושאים, ענו על שאלות פתוחות בסגנון בגרות/אוניברסיטה, וסיימו כשאתם מוכנים — בלי שעון.'
             : 'Pick topics, answer open bagrut/uni-style questions, and finish when ready — no timer.'}
@@ -453,14 +450,14 @@ export function PracticeArenaClient({
       ) : null}
 
       {(phase === 'pick' || phase === 'error') && !session ? (
-        <div className="space-y-4 rounded-xl border border-border/60 bg-surface-1/50 p-6">
-          <fieldset className="space-y-4">
-            <legend className="text-sm font-medium">
+        <div className="space-y-8">
+          <fieldset className="space-y-6">
+            <legend className="mb-4 font-display text-xl font-bold">
               {he ? 'מה תרצו לתרגל?' : 'What do you want to train?'}
             </legend>
             {topicGroups.map(({ group, topics }) => (
               <div key={group} className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <p className="font-semibold">
                   {group}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -472,9 +469,9 @@ export function PracticeArenaClient({
                         type="button"
                         onClick={() => toggleTopic(t.id)}
                         className={cn(
-                          'rounded-lg border px-3 py-1.5 text-sm transition-colors',
+                          'min-h-11 rounded-md border px-3 py-1.5 transition-colors',
                           on
-                            ? 'border-primary bg-primary/10'
+                            ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-border/70 hover:bg-surface-2/50',
                         )}
                         aria-pressed={on}
@@ -498,15 +495,15 @@ export function PracticeArenaClient({
               </Link>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="max-w-[65ch] text-sm text-muted-foreground">
             {he
-              ? 'יעד רך: ~10 שאלות · עד 12 נושאים · אפשר לסיים בכל רגע'
-              : 'Soft goal: ~10 items · up to 12 topics · finish anytime'}
+              ? 'בערך 10 שאלות, עד 12 נושאים. אפשר לסיים בכל רגע.'
+              : 'About 10 questions, up to 12 topics. Finish whenever you like.'}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="max-w-[65ch] text-sm text-muted-foreground">
             {he
-              ? 'השאלות לקוחות מבנק בסגנון בגרות/אוניברסיטה (אותו אקוסיסטם כמו מבחנים). אין כפילויות מדויקות מול תרגולים קודמים ומול מבחנים שכבר עשיתם — חפיפה קלה בנושא (עם מספרים אחרים) אפשרית.'
-              : 'Items come from the bagrut/uni-style bank (same ecosystem as tests). Exact duplicates vs prior practice and recent tests are avoided; light topical overlap with different numbers is OK.'}
+              ? 'השאלות בסגנון בגרות ואוניברסיטה. שאלה שכבר פגשתם בתרגול או במבחן לא תחזור, אבל ייתכן שתראו שאלה דומה עם מספרים אחרים.'
+              : 'Questions are in the style of the bagrut and university exams. One you have already met in practice or a test won’t come back, though you may see a similar one with different numbers.'}
           </p>
         </div>
       ) : null}
@@ -520,11 +517,17 @@ export function PracticeArenaClient({
 
       {(phase === 'active' || phase === 'feedback') && item ? (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)]">
-          <div className="space-y-5 rounded-xl border border-border/60 bg-surface-1/40 p-6">
+          <div className="space-y-5">
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
-                {item.difficulty} · {item.kind} · {item.source}
-                {item.points_available ? ` · ${item.points_available}pt` : ''}
+                {{ easy: he ? 'קלה' : 'Easy', medium: he ? 'בינונית' : 'Medium', hard: he ? 'קשה' : 'Hard' }[
+                  item.difficulty as string
+                ] ?? item.difficulty}
+                {item.points_available
+                  ? he
+                    ? `, ${item.points_available} נקודות`
+                    : `, ${item.points_available} points`
+                  : ''}
               </span>
             </div>
 
@@ -628,14 +631,9 @@ export function PracticeArenaClient({
                     ) : (
                       <Flag className="me-2 h-4 w-4" />
                     )}
-                    {he ? 'ויתור + פתרון → הבא' : 'Give up + solution → next'}
+                    {he ? 'הראו לי את הפתרון' : 'Show me the solution'}
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  {he
-                    ? 'ויתור מציג את הפתרון המלא; אחר כך לחצו «השאלה הבאה».'
-                    : 'Give up reveals the full solution; then click “Next question”.'}
-                </p>
               </>
             ) : null}
 
@@ -644,13 +642,13 @@ export function PracticeArenaClient({
                 <p
                   className={cn(
                     'text-sm font-semibold',
-                    feedback.correct ? 'text-emerald-600' : 'text-amber-700',
+                    feedback.correct ? 'text-primary' : 'text-destructive',
                   )}
                 >
                   {feedback.correct
                     ? he
-                      ? 'הצלחה (ציון תהליך מספיק)'
-                      : 'Success (process score met)'
+                      ? 'נכון, כל הכבוד על הדרך'
+                      : 'Correct, and well worked out'
                     : feedback.gave_up
                       ? he
                         ? 'ויתרת — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
@@ -659,7 +657,7 @@ export function PracticeArenaClient({
                         ? 'עדיין לא — הנה משוב'
                         : 'Not yet — here’s feedback'}
                   {typeof feedback.process_score === 'number'
-                    ? ` · ${(feedback.process_score * 100).toFixed(0)}%`
+                    ? ` (${(feedback.process_score * 100).toFixed(0)}%)`
                     : ''}
                 </p>
                 {feedback.grading_unavailable ? (
@@ -699,7 +697,7 @@ export function PracticeArenaClient({
                     <Loader2 className="me-2 h-4 w-4 animate-spin" />
                   ) : null}
                   {he ? 'השאלה הבאה' : 'Next question'}
-                  <ArrowRight className="ms-2 h-4 w-4" />
+                  <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden />
                 </Button>
               </div>
             ) : null}
@@ -709,16 +707,16 @@ export function PracticeArenaClient({
       ) : null}
 
       {phase === 'done' && session ? (
-        <div className="space-y-4 rounded-xl border border-border/60 bg-surface-1/50 p-6">
-          <h2 className="text-lg font-semibold">{he ? 'סיכום תרגול' : 'Training summary'}</h2>
+        <div className="space-y-4">
+          <h2 className="font-display text-2xl font-bold">{he ? 'סיכום תרגול' : 'Training summary'}</h2>
           <p className="text-sm text-muted-foreground">
             {he
               ? `${session.correct_count} הצלחות מתוך ${session.attempted}`
               : `${session.correct_count} successes out of ${session.attempted}`}
             {summary?.avg_process_score != null
               ? he
-                ? ` · ממוצע תהליך ${(summary.avg_process_score * 100).toFixed(0)}%`
-                : ` · avg process ${(summary.avg_process_score * 100).toFixed(0)}%`
+                ? `. ציון ממוצע על הדרך: ${(summary.avg_process_score * 100).toFixed(0)}%`
+                : `. Average score for working: ${(summary.avg_process_score * 100).toFixed(0)}%`
               : null}
           </p>
           {summary?.weak_concepts?.length ? (
@@ -742,7 +740,7 @@ export function PracticeArenaClient({
               <Link href="/app/practice/history">{he ? 'היסטוריה' : 'History'}</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/app">{he ? 'ללוח הבקרה' : 'Dashboard'}</Link>
+              <Link href="/app">{he ? 'לשבוע שלי' : 'My week'}</Link>
             </Button>
           </div>
         </div>

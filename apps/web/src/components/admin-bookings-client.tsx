@@ -264,7 +264,7 @@ export function AdminBookingsClient({ gcalQuery }: { gcalQuery: string | null })
             {item.badge ? (
               <span
                 className={cn(
-                  'rounded-md px-1.5 py-0.5 text-[11px] tabular-nums',
+                  'rounded-md px-1.5 py-0.5 text-xs tabular-nums',
                   tab === item.id ? 'bg-primary-foreground/20' : 'bg-surface-2',
                 )}
               >
@@ -363,7 +363,7 @@ export function AdminBookingsClient({ gcalQuery }: { gcalQuery: string | null })
             <h2 className="font-display text-lg font-semibold">{t.calendarTitle}</h2>
             <span
               className={cn(
-                'rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-wide',
+                'rounded-md px-2 py-1 text-xs font-semibold',
                 connected ? 'bg-primary/15 text-primary' : 'bg-accent-amber/15 text-foreground',
               )}
             >

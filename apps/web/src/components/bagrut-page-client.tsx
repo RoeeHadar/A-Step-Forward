@@ -60,7 +60,7 @@ export function BagrutPageClient({
           </ul>
         </div>
 
-        <div className="glass-surface min-h-[70vh] flex-1 overflow-hidden rounded-2xl">
+        <div className="panel min-h-[70vh] flex-1 overflow-hidden rounded-2xl">
           {selected ? (
             <iframe
               src={selected.file_url}

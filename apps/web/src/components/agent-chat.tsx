@@ -15,10 +15,9 @@ import { Button } from '@asf/ui/button';
 import { Textarea } from '@asf/ui/textarea';
 import { cn } from '@asf/ui';
 import { agentDisplayNames, agentNameSchema, type AgentName } from '@asf/schemas/agents';
-import { PremiumBadge } from '@/components/premium-badge';
 import { useI18n } from '@/providers/i18n-provider';
 import { useChatUiStore } from '@/stores/ui-store';
-import { agentAccentVars, agentColors } from '@/lib/design-tokens';
+import { takeChatDraft } from '@/lib/chat-draft';
 import type { PracticeChatContext } from '@/lib/practice-arena';
 
 const CONNECTING_DELAY_MS = 800;
@@ -35,7 +34,7 @@ function timerBadgeClass(remaining: number, total: number): string {
   const ratio = remaining / total;
   if (ratio <= 0.15) return 'bg-destructive/15 text-destructive border-destructive/30';
   if (ratio <= 0.4) return 'bg-accent-amber/15 text-accent-amber border-accent-amber/30';
-  return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+  return 'bg-primary/15 text-primary border-primary/30';
 }
 
 function chatSessionKey(agent: AgentName, practiceItemId?: string | null): string {
@@ -223,6 +222,13 @@ export function AgentChat({
     },
   });
 
+  // A question typed on the dashboard is waiting here, for the learner to send.
+  useEffect(() => {
+    if (compact || agentName !== 'tutor') return;
+    const draft = takeChatDraft();
+    if (draft) setInput(draft);
+  }, [agentName, compact, setInput]);
+
   useEffect(() => {
     const el = chatInputRef.current;
     if (!el) return;
@@ -356,17 +362,15 @@ export function AgentChat({
     void append({ role: 'user', content: wireInput });
   }
 
-  const agentAccent = agentColors[agentName] ?? agentColors.tutor;
   const hasChatContent = messages.length > 0 || isLoading;
 
   return (
     <div
       className={cn(
-        'agent-accent-context flex flex-col',
-        compact ? 'h-full min-h-0' : 'h-[calc(100vh-8rem)]',
+        'flex min-h-0 flex-col',
+        compact ? 'h-full' : 'flex-1',
         showHistory && !compact ? 'lg:flex-row lg:gap-4' : '',
       )}
-      style={agentAccentVars(agentName)}
     >
       {showHistory && !compact ? (
         <ChatHistoryPanel
@@ -383,39 +387,33 @@ export function AgentChat({
             }
           }}
           onNewChat={startNewChat}
-          className="mb-4 w-full shrink-0 lg:mb-0 lg:flex lg:w-56 xl:w-64"
+          className="mb-3 w-full shrink-0 lg:mb-0 lg:flex lg:w-60"
         />
       ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col">
-      <header className={cn('mb-4 flex flex-wrap items-center gap-3', compact && 'mb-2')}>
-        <div
-          className="h-3 w-3 rounded-full"
-          style={{ backgroundColor: agentAccent }}
-          aria-hidden
-        />
-        <h1 className="font-display text-2xl font-semibold text-foreground">
+      <header className={cn('flex flex-wrap items-center gap-3', quickMode && 'mb-3')}>
+        <h1 className="sr-only">
           {(i18nMessages.dashboard?.agentNames as Record<string, string>)?.[agentName] ?? agentDisplayNames[agentName]}
         </h1>
         {quickMode ? (
           <span
             className={cn(
-              'rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums',
+              'rounded-md border px-2.5 py-0.5 text-xs font-semibold tabular-nums',
               timerBadgeClass(remainingSeconds, totalQuickSeconds),
             )}
             role="timer"
             aria-live="polite"
           >
             {isHe
-              ? `⏱ ${formatCountdown(remainingSeconds)} נותרו`
-              : `⏱ ${formatCountdown(remainingSeconds)} remaining`}
+              ? `${formatCountdown(remainingSeconds)} נותרו`
+              : `${formatCountdown(remainingSeconds)} remaining`}
           </span>
         ) : null}
-        <PremiumBadge />
       </header>
 
-      <div className="glass-surface agent-chat-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
+      <div className="panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl">
         {quickMode && timeUp && !timeUpDismissed ? (
           <div
             className="flex flex-wrap items-center justify-between gap-3 border-b border-accent-amber/30 bg-accent-amber/10 px-4 py-3 text-sm"
@@ -427,9 +425,9 @@ export function AgentChat({
             <div className="flex items-center gap-2">
               <Link
                 href="/app?completed=1"
-                className="rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-3 py-1.5 text-xs font-semibold text-primary-foreground"
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground"
               >
-                {isHe ? 'חזרה ללוח הבקרה' : 'Back to Dashboard'}
+                {isHe ? 'חזרה לשבוע שלי' : 'Back to my week'}
               </Link>
               <button
                 type="button"
@@ -443,13 +441,13 @@ export function AgentChat({
           </div>
         ) : null}
         <div
-          className="flex-1 space-y-4 overflow-y-auto p-4"
+          className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-6"
           role="log"
           aria-live="polite"
           aria-label="Chat messages"
         >
           {!hasChatContent ? (
-            <p className="text-center text-muted-foreground">{i18nMessages.chat.empty}</p>
+            <p className="text-lg text-muted-foreground">{i18nMessages.chat.empty}</p>
           ) : (
             messages.map((m) => (
               <div
@@ -457,8 +455,8 @@ export function AgentChat({
                 dir={messageDir(m.content, isHe)}
                 className={
                   m.role === 'user'
-                    ? 'ms-auto max-w-[85%] rounded-2xl rounded-ee-sm bg-primary/90 px-4 py-2 text-primary-foreground'
-                    : 'me-auto max-w-[85%] rounded-2xl rounded-es-sm border border-border glass-surface px-4 py-2 text-foreground'
+                    ? 'ms-auto max-w-[85%] whitespace-pre-wrap rounded-md bg-surface-2 px-4 py-2.5'
+                    : 'max-w-2xl py-1'
                 }
               >
                 {m.role === 'assistant' ? (
@@ -471,10 +469,10 @@ export function AgentChat({
           )}
           {showWarmupBanner && isLoading ? (
             <div
-              className="rounded-lg border border-accent-cyan/30 bg-accent-cyan/10 px-4 py-2 text-sm text-accent-cyan"
+              className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-2 text-sm text-primary"
               role="status"
             >
-              {i18nMessages.chat?.warmup ?? '🔄 Waking the AI up… (first response takes up to 30s)'}
+              {i18nMessages.chat?.warmup ?? 'Waking the AI up… (first response takes up to 30s)'}
             </div>
           ) : null}
           {isPlanAgent && planApplyState === 'applying' ? (
@@ -483,18 +481,18 @@ export function AgentChat({
               role="status"
             >
               {isHe
-                ? '⏳ מעדכן את המטרה והתוכנית השבועית — זה יכול לקחת כמה שניות…'
-                : '⏳ Updating your goal and weekly plan — this may take a few seconds…'}
+                ? 'מעדכן את המטרה והתוכנית השבועית — זה יכול לקחת כמה שניות…'
+                : 'Updating your goal and weekly plan — this may take a few seconds…'}
             </div>
           ) : null}
           {isPlanAgent && planApplyState === 'success' ? (
             <div
-              className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-700 dark:text-emerald-400"
+              className="rounded-lg border border-primary/40 bg-primary/10 px-4 py-2 text-sm text-primary"
               role="status"
             >
               {isHe
-                ? '✅ התוכנית עודכנה. רענון לוח הבקרה…'
-                : '✅ Plan updated. Refreshing your dashboard…'}
+                ? 'התוכנית עודכנה. השבוע שלך מתעדכן…'
+                : 'Plan updated. Refreshing your week…'}
             </div>
           ) : null}
         {isPlanAgent && planApplyState === 'failed' ? (
@@ -503,8 +501,8 @@ export function AgentChat({
               role="alert"
             >
               {isHe
-                ? '⚠️ לא הצלחנו לעדכן את התוכנית. נסו שוב בשיחה — תארו את המטרה והמועד, ואשרו כשהמורה יציג את השינוי.'
-                : '⚠️ We could not update your plan. Try again in chat — describe the goal and date, then confirm when the tutor shows the change.'}
+                ? 'לא הצלחנו לעדכן את התוכנית. נסו שוב בשיחה — תארו את המטרה והמועד, ואשרו כשהמורה יציג את השינוי.'
+                : 'We could not update your plan. Try again in chat — describe the goal and date, then confirm when the tutor shows the change.'}
             </div>
           ) : null}
           {isLoading ? (
@@ -539,7 +537,7 @@ export function AgentChat({
 
         <form
           onSubmit={submitChat}
-          className="glass-surface flex gap-2 border-t border-border p-4"
+          className="flex items-end gap-2 border-t border-border p-3"
         >
           <label htmlFor="chat-input" className="sr-only">
             {i18nMessages.chat.messageLabel}

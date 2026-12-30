@@ -145,7 +145,7 @@ const STR = {
     s0_nextTestNamePh: 'e.g. school midterm, mock Bagrut, semester final',
     s0_nextTestDate: 'Date of next event',
     s0_finalGoalDate: 'Final goal date',
-    s0_timelineHint: 'Optional — leave blank if you do not have a specific deadline yet.',
+    s0_timelineHint: 'Optional, leave blank if you do not have a specific deadline yet.',
     s0_missingPrefix: 'To continue:',
     s0_missingYearsGap: 'Time since last studied ({subject})',
     s1_title: 'Tell us about yourself',
@@ -157,7 +157,7 @@ const STR = {
     s1_hoursUnit: 'hrs/week',
     s1_pastExperience: 'How has your learning experience been in {subject}?',
     s1_pastExperienceHint:
-      'Rate classes, tutors, and self-study for this subject — skip if you prefer not to say.',
+      'Rate classes, tutors, and self-study for this subject, skip if you prefer not to say.',
     s1_exp_share: 'I have prior experience',
     s1_exp_none: 'No prior experience',
     s1_exp_skip: 'Prefer not to answer',
@@ -189,7 +189,7 @@ const STR = {
     s2_anxietyHint:
       '1 = none, 10 = a lot. Affects how the AI talks to you about quizzes.',
     s2_anxietyConsent:
-      'Self-reported stress helps us adjust study pacing and topic order — not a diagnosis, and not shared with third parties.',
+      'Self-reported stress helps us adjust study pacing and topic order, not a diagnosis, and not shared with third parties.',
     s2_confidence:
       'How confident do you feel in your ability to reach your goal?',
     s2_when: 'When do you study best?',
@@ -204,7 +204,7 @@ const STR = {
     s2_no: 'No',
     s2_support: 'Support system',
     s2_supportHint:
-      'Family, friends, or mentors who help you stay on track with school — not technical IT support.',
+      'Family, friends, or mentors who help you stay on track with school, not technical IT support.',
     s2_support_strong: 'Strong',
     s2_support_some: 'Some',
     s2_support_none: 'None',
@@ -213,9 +213,9 @@ const STR = {
       'e.g. I want to qualify for engineering, prove to myself I can, get into a specific program…',
     s3_title: 'Rate your understanding',
     s3_sub:
-      'Rate building-block topics from your path — be honest; the diagnostic will refine this.',
-    s3_scale_low: '1 — never studied',
-    s3_scale_high: '10 — exam-ready',
+      'Rate building-block topics from your path, be honest; the diagnostic will refine this.',
+    s3_scale_low: '1: never studied',
+    s3_scale_high: '10: exam-ready',
     s4_title: 'How do you prefer to learn with the Tutor?',
     s4_sub:
       'Pick the style that feels most comfortable. You can change this later in settings.',
@@ -248,14 +248,14 @@ const STR = {
     s0_unitsHint: 'רק לתלמידי תיכון שנבחנים בבגרות במתמטיקה.',
     s0_university: 'אוניברסיטה / מסלול יעד',
     s0_universityHint:
-      'לכל מוסד לימודים סילabus ודרישות קדם שונים — נתאים את המסלול בהתאם.',
+      'לכל מוסד לימודים סילבוס ודרישות קדם שונים, נתאים את המסלול בהתאם.',
     s0_timeline: 'לוח זמנים',
     s0_nextTestName: 'אירוע או מבחן קרוב',
     s0_nextTestNamePh: 'למשל: מבחן בית-ספרי, בגרות מתכונת, בוחן סוף סמסטר',
     s0_nextTestDate: 'תאריך האירוע הבא',
     s0_finalGoalDate: 'תאריך היעד הסופי',
     s0_timelineHint:
-      'לא חובה — אפשר להשאיר ריק אם אין תאריך יעד ספציפי כרגע.',
+      'לא חובה, אפשר להשאיר ריק אם אין תאריך יעד ספציפי כרגע.',
     s0_missingPrefix: 'כדי להמשיך:',
     s0_missingYearsGap: 'זמן מאז למידה ({subject})',
     s1_title: 'ספר/י לנו על עצמך',
@@ -267,7 +267,7 @@ const STR = {
     s1_hoursUnit: 'שעות בשבוע',
     s1_pastExperience: 'איך הייתה חוויית הלמידה שלך ב{subject}?',
     s1_pastExperienceHint:
-      'דרג/י שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה — אפשר לדלג אם לא רוצים לענות.',
+      'דרג/י שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה, אפשר לדלג אם לא רוצים לענות.',
     s1_exp_share: 'יש לי ניסיון קודם',
     s1_exp_none: 'אין לי ניסיון קודם',
     s1_exp_skip: 'מעדיף/ה לא לענות',
@@ -298,7 +298,7 @@ const STR = {
     s2_anxietyHint:
       '1 = בכלל לא, 10 = מאוד. משפיע על איך ה-AI מדבר איתך על מבחנים.',
     s2_anxietyConsent:
-      'רמת הלחץ שתדווח/י עוזרת לנו להתאים קצב וסדר נושאים — לא אבחון, ולא משותף עם צד שלישי.',
+      'רמת הלחץ שתדווח/י עוזרת לנו להתאים קצב וסדר נושאים, לא אבחון, ולא משותף עם צד שלישי.',
     s2_confidence: 'עד כמה את/ה מאמין/ה ביכולת שלך להגיע ליעד?',
     s2_when: 'מתי את/ה הכי טוב/ה ללמוד?',
     s2_whenHint:
@@ -312,7 +312,7 @@ const STR = {
     s2_no: 'לא',
     s2_support: 'מערכת תמיכה',
     s2_supportHint:
-      'משפחה, חברים או מנטורים שעוזרים לך להתמיד — לא תמיכה טכנית של המערכת.',
+      'משפחה, חברים או מנטורים שעוזרים לך להתמיד, לא תמיכה טכנית של המערכת.',
     s2_support_strong: 'חזקה',
     s2_support_some: 'בינונית',
     s2_support_none: 'אין',
@@ -321,9 +321,9 @@ const STR = {
       'למשל: אני רוצה להתקבל להנדסה, להוכיח לעצמי שאני יכול/ה, להיכנס לתוכנית מסוימת…',
     s3_title: 'דרג/י את ההבנה שלך',
     s3_sub:
-      'דרג/י נושאי יסוד מהמסלול שלך — בכנות; האבחון ידייק את זה.',
-    s3_scale_low: '1 — לא למדתי',
-    s3_scale_high: '10 — מוכן/ה לבחינה',
+      'דרג/י נושאי יסוד מהמסלול שלך, בכנות; האבחון ידייק את זה.',
+    s3_scale_low: '1: לא למדתי',
+    s3_scale_high: '10: מוכן/ה לבחינה',
     s4_title: 'כיצד אתה מעדיף ללמוד עם המורה?',
     s4_sub: 'בחר/י את הסגנון שהכי נוח לך. אפשר לשנות את זה בהמשך בהגדרות.',
     s4_direct: 'הסבר לי ישירות',
@@ -351,33 +351,33 @@ function tx(s: string, params: Record<string, string | number>): string {
 const GOALS: { value: Goal; label_en: string; label_he: string }[] = [
   {
     value: 'bagrut_math_5',
-    label_en: 'Pass Bagrut — Math 5pt',
-    label_he: 'בגרות במתמטיקה — 5 יח׳',
+    label_en: 'Pass Bagrut: Math 5pt',
+    label_he: 'בגרות במתמטיקה: 5 יח׳',
   },
   {
     value: 'bagrut_math_4',
-    label_en: 'Pass Bagrut — Math 4pt',
-    label_he: 'בגרות במתמטיקה — 4 יח׳',
+    label_en: 'Pass Bagrut: Math 4pt',
+    label_he: 'בגרות במתמטיקה: 4 יח׳',
   },
   {
     value: 'bagrut_math_3',
-    label_en: 'Pass Bagrut — Math 3pt',
-    label_he: 'בגרות במתמטיקה — 3 יח׳',
+    label_en: 'Pass Bagrut: Math 3pt',
+    label_he: 'בגרות במתמטיקה: 3 יח׳',
   },
   {
     value: 'bagrut_physics',
-    label_en: 'Pass Bagrut — Physics',
+    label_en: 'Pass Bagrut: Physics',
     label_he: 'בגרות בפיזיקה',
   },
   {
     value: 'calculus1',
-    label_en: 'University — Calculus 1',
-    label_he: 'אוניברסיטה — חדו״א 1',
+    label_en: 'University: Calculus 1',
+    label_he: 'אוניברסיטה: חדו״א 1',
   },
   {
     value: 'linear_algebra',
-    label_en: 'University — Linear Algebra',
-    label_he: 'אוניברסיטה — אלגברה לינארית',
+    label_en: 'University: Linear Algebra',
+    label_he: 'אוניברסיטה: אלגברה לינארית',
   },
   {
     value: 'university_prep',
@@ -412,13 +412,13 @@ const GRADE_LEVELS: { value: string; label_en: string; label_he: string }[] = [
   },
   {
     value: 'university_1',
-    label_en: 'University — 1st year',
-    label_he: 'אוניברסיטה — שנה א׳',
+    label_en: 'University: 1st year',
+    label_he: 'אוניברסיטה: שנה א׳',
   },
   {
     value: 'university_2plus',
-    label_en: 'University — 2nd year+',
-    label_he: 'אוניברסיטה — שנה ב׳+',
+    label_en: 'University: 2nd year+',
+    label_he: 'אוניברסיטה: שנה ב׳+',
   },
 ];
 
@@ -476,43 +476,22 @@ const POINTS_GROUPS: { value: string; label_en: string; label_he: string }[] = [
 function StepIndicator({
   current,
   total,
-  lang,
   t,
   dir,
 }: {
   current: number;
   total: number;
-  lang: Lang;
   t: (typeof STR)[Lang];
   dir: 'rtl' | 'ltr';
 }) {
   return (
-    <div className="mb-8 flex items-center gap-2" dir={dir}>
-      {Array.from({ length: total }, (_, i) => (
-        <div key={i} className="flex items-center gap-2">
-          <div
-            className={cn(
-              'h-2.5 w-2.5 rounded-full transition-all',
-              i < current
-                ? 'bg-accent-cyan'
-                : i === current
-                  ? 'w-5 bg-accent-cyan ring-2 ring-accent-cyan/30'
-                  : 'bg-muted-foreground/30',
-            )}
-          />
-          {i < total - 1 && (
-            <div
-              className={cn(
-                'h-px w-8',
-                i < current ? 'bg-accent-cyan' : 'bg-muted-foreground/30',
-              )}
-            />
-          )}
-        </div>
-      ))}
-      <span className={cn('text-sm text-muted-foreground', lang === 'he' ? 'mr-2' : 'ml-2')}>
-        {tx(t.stepOf, { i: current + 1, n: total })}
-      </span>
+    <div className="mb-8" dir={dir}>
+      <p className="text-muted-foreground">{tx(t.stepOf, { i: current + 1, n: total })}</p>
+      <div className="mt-2 flex gap-1" aria-hidden>
+        {Array.from({ length: total }, (_, i) => (
+          <div key={i} className={cn('h-1.5 flex-1', i <= current ? 'bg-primary' : 'bg-surface-2')} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -540,7 +519,7 @@ function SliderField({
     <div className="space-y-2">
       <div className="flex justify-between text-sm">
         <span className="text-muted-foreground">{label}</span>
-        <span className="font-semibold text-accent-cyan">{displayValue ?? value}</span>
+        <span className="font-semibold text-primary">{displayValue ?? value}</span>
       </div>
       <input
         type="range"
@@ -549,14 +528,14 @@ function SliderField({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-1.5 w-full cursor-pointer accent-cyan-400"
+        className="h-1.5 w-full cursor-pointer accent-primary"
         aria-label={label}
       />
-      <div className="flex justify-between text-xs text-muted-foreground/60">
+      <div className="flex justify-between text-xs text-muted-foreground">
         <span>{min}</span>
         <span>{max}</span>
       </div>
-      {hint && <p className="text-xs text-muted-foreground/70">{hint}</p>}
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -564,20 +543,20 @@ function SliderField({
 // Shared button style helpers — both rely on theme tokens so they
 // repaint correctly when the user toggles light/dark in the header.
 const OPTION_BTN =
-  'w-full text-start px-4 py-2.5 rounded-lg border text-sm transition-colors';
+  'w-full text-start min-h-11 px-4 py-2.5 rounded-md border transition-colors';
 const optionBtnCls = (selected: boolean) =>
   cn(
     OPTION_BTN,
     selected
-      ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+      ? 'border-primary bg-primary text-primary-foreground'
       : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
   );
 const inputCls =
-  'w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground focus:border-accent-cyan focus:outline-none';
+  'w-full rounded-md border border-border bg-card min-h-11 px-3 py-2 text-foreground focus:border-primary focus:outline-none';
 const primaryBtnCls =
-  'w-full rounded-xl bg-accent-cyan py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-cyan-300 disabled:opacity-40';
+  'w-full rounded-md bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40';
 const secondaryBtnCls =
-  'flex-1 rounded-xl border border-border py-3 text-sm text-muted-foreground transition-colors hover:border-border-bright hover:text-foreground';
+  'flex-1 rounded-md border border-border py-3 text-muted-foreground transition-colors hover:border-border-bright hover:text-foreground';
 
 function getStep0MissingFields(input: {
   s1: Step1;
@@ -967,18 +946,18 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
       <main className="mx-auto max-w-xl px-4 py-12" dir={dir}>
-        <StepIndicator current={step} total={4} lang={lang} t={t} dir={dir} />
+        <StepIndicator current={step} total={4} t={t} dir={dir} />
 
         {/* ── Step 0: Goals + timeline ── */}
         {step === 0 && (
           <div className="space-y-6">
             <div>
-              <h1 className="mb-1 text-2xl font-bold">{t.s0_title}</h1>
-              <p className="text-sm text-muted-foreground">{t.s0_sub}</p>
+              <h1 className="mb-2 font-display text-3xl font-bold">{t.s0_title}</h1>
+              <p className="text-lg text-muted-foreground">{t.s0_sub}</p>
             </div>
 
             <div className="space-y-2">
-              <p className="mb-1 block text-sm text-muted-foreground">
+              <p className="mb-1 block font-semibold">
                 {t.s0_subjects}
               </p>
               <div className="flex flex-wrap gap-3">
@@ -988,9 +967,9 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => toggleSubject(sub)}
                     className={cn(
-                      'flex-1 min-w-[7rem] rounded-lg border py-2.5 text-sm font-medium transition-colors',
+                      'flex-1 min-w-[7rem] rounded-md border min-h-11 py-2.5 font-medium transition-colors',
                       s1.subjects.includes(sub)
-                        ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                        ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                     )}
                   >
@@ -1004,7 +983,7 @@ export default function OnboardingPage() {
               <div>
                 <label
                   htmlFor="grade-level"
-                  className="mb-1.5 block text-xs text-muted-foreground"
+                  className="mb-1.5 block text-sm font-semibold"
                 >
                   {t.s0_grade}
                 </label>
@@ -1083,7 +1062,7 @@ export default function OnboardingPage() {
 
             {!isAdultLearner && s1.gradeLevel ? (
               <div className="space-y-2">
-                <p className="mb-1 block text-sm text-muted-foreground">{t.s0_goal}</p>
+                <p className="mb-1 block font-semibold">{t.s0_goal}</p>
                 {visibleGoals.map((g) => (
                   <button
                     key={g.value}
@@ -1138,7 +1117,7 @@ export default function OnboardingPage() {
             {isAdultLearner ? (
               <>
                 <div className="space-y-2">
-                  <p className="mb-1 block text-sm text-muted-foreground">{t.s0_adultGoal}</p>
+                  <p className="mb-1 block font-semibold">{t.s0_adultGoal}</p>
                   {visibleAdultGoals.map((g) => (
                     <button
                       key={g.value}
@@ -1165,7 +1144,7 @@ export default function OnboardingPage() {
                 </div>
                 {s1.subjects.map((sub) => (
                   <div key={sub} className="space-y-2">
-                    <p className="mb-1 block text-sm text-muted-foreground">
+                    <p className="mb-1 block font-semibold">
                       {yearsGapLabelForSubject(sub, lang)}
                     </p>
                     {YEARS_GAP_OPTIONS.map((g) => (
@@ -1191,14 +1170,14 @@ export default function OnboardingPage() {
               </>
             ) : null}
 
-            <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+            <div className="space-y-3 border-t border-border pt-5">
               <p className="text-sm font-medium text-foreground">
                 {t.s0_timeline}
               </p>
               <div>
                 <label
                   htmlFor="next-test-name"
-                  className="mb-1.5 block text-xs text-muted-foreground"
+                  className="mb-1.5 block text-sm font-semibold"
                 >
                   {t.s0_nextTestName}
                 </label>
@@ -1218,7 +1197,7 @@ export default function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="next-test-date"
-                    className="mb-1.5 block text-xs text-muted-foreground"
+                    className="mb-1.5 block text-sm font-semibold"
                   >
                     {t.s0_nextTestDate}
                   </label>
@@ -1235,7 +1214,7 @@ export default function OnboardingPage() {
                 <div>
                   <label
                     htmlFor="final-goal-date"
-                    className="mb-1.5 block text-xs text-muted-foreground"
+                    className="mb-1.5 block text-sm font-semibold"
                   >
                     {t.s0_finalGoalDate}
                   </label>
@@ -1250,7 +1229,7 @@ export default function OnboardingPage() {
                   />
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground/70">
+              <p className="text-xs text-muted-foreground">
                 {t.s0_timelineHint}
               </p>
             </div>
@@ -1263,7 +1242,7 @@ export default function OnboardingPage() {
                 aria-live="polite"
               >
                 {t.s0_missingPrefix}{' '}
-                {step0MissingFields.join(lang === 'he' ? ' · ' : ', ')}
+                {step0MissingFields.join(', ')}
               </p>
             ) : null}
 
@@ -1283,8 +1262,8 @@ export default function OnboardingPage() {
         {step === 1 && (
           <div className="space-y-7">
             <div>
-              <h1 className="mb-1 text-2xl font-bold">{t.s1_title}</h1>
-              <p className="text-sm text-muted-foreground">{t.s1_sub}</p>
+              <h1 className="mb-2 font-display text-3xl font-bold">{t.s1_title}</h1>
+              <p className="text-lg text-muted-foreground">{t.s1_sub}</p>
             </div>
 
             <div className="space-y-3">
@@ -1298,7 +1277,7 @@ export default function OnboardingPage() {
                   onChange={(e) =>
                     setS2((p) => ({ ...p, hoursAuto: e.target.checked }))
                   }
-                  className="accent-cyan-400"
+                  className="accent-primary"
                 />
                 {t.s1_hoursAuto}
               </label>
@@ -1320,7 +1299,7 @@ export default function OnboardingPage() {
               return (
                 <div
                   key={sub}
-                  className="space-y-4 rounded-xl border border-border bg-card p-4"
+                  className="space-y-4 border-t border-border pt-5"
                 >
                   <p className="text-sm font-medium text-foreground">{subName}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1336,9 +1315,9 @@ export default function OnboardingPage() {
                         type="button"
                         onClick={() => patchSubjectExperience(sub, { mode: v })}
                         className={cn(
-                          'rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                          'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                           exp.mode === v
-                            ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                            ? 'border-primary bg-primary text-primary-foreground'
                             : 'border-border bg-background text-muted-foreground hover:border-border-bright hover:text-foreground',
                         )}
                       >
@@ -1379,9 +1358,9 @@ export default function OnboardingPage() {
                                 patchSubjectExperience(sub, { teacherOverall: v })
                               }
                               className={cn(
-                                'rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                                'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                                 exp.teacherOverall === v
-                                  ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                                  ? 'border-primary bg-primary text-primary-foreground'
                                   : 'border-border bg-background text-muted-foreground hover:border-border-bright hover:text-foreground',
                               )}
                             >
@@ -1393,7 +1372,7 @@ export default function OnboardingPage() {
                       <div>
                         <label
                           htmlFor={`teacher-notes-${sub}`}
-                          className="mb-1.5 block text-xs text-muted-foreground"
+                          className="mb-1.5 block text-sm font-semibold"
                         >
                           {tx(t.s1_teacherNotes, { subject: subName })}
                         </label>
@@ -1416,7 +1395,7 @@ export default function OnboardingPage() {
             })}
 
             <div>
-              <p className="mb-2 block text-sm text-muted-foreground">{t.s1_style}</p>
+              <p className="mb-2 block font-semibold">{t.s1_style}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {(
                   [
@@ -1431,9 +1410,9 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => setS2((p) => ({ ...p, style: v }))}
                     className={cn(
-                      'rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                      'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                       s2.style === v
-                        ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                        ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                     )}
                   >
@@ -1457,9 +1436,9 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => setS2((p) => ({ ...p, attentionSpan: v }))}
                     className={cn(
-                      'rounded-lg border py-2.5 text-sm font-medium transition-colors',
+                      'rounded-md border min-h-11 py-2.5 font-medium transition-colors',
                       s2.attentionSpan === v
-                        ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                        ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                     )}
                   >
@@ -1476,7 +1455,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="flex-1 rounded-xl bg-accent-cyan py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-cyan-300"
+                className="flex-1 rounded-md bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {t.next}
               </button>
@@ -1488,8 +1467,8 @@ export default function OnboardingPage() {
         {step === 2 && (
           <div className="space-y-7">
             <div>
-              <h1 className="mb-1 text-2xl font-bold">{t.s2_title}</h1>
-              <p className="text-sm text-muted-foreground">{t.s2_sub}</p>
+              <h1 className="mb-2 font-display text-3xl font-bold">{t.s2_title}</h1>
+              <p className="text-lg text-muted-foreground">{t.s2_sub}</p>
             </div>
 
             <SliderField
@@ -1539,9 +1518,9 @@ export default function OnboardingPage() {
                     type="button"
                     onClick={() => setS3((p) => ({ ...p, preferredTime: v }))}
                     className={cn(
-                      'rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                      'rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                       s3.preferredTime === v
-                        ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                        ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                     )}
                   >
@@ -1553,7 +1532,7 @@ export default function OnboardingPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <p className="mb-2 block text-sm text-muted-foreground">{t.s2_quiet}</p>
+                <p className="mb-2 block font-semibold">{t.s2_quiet}</p>
                 <div className="flex gap-2">
                   {[
                     { v: true, label: t.s2_yes },
@@ -1564,9 +1543,9 @@ export default function OnboardingPage() {
                       type="button"
                       onClick={() => setS3((p) => ({ ...p, hasQuietSpace: v }))}
                       className={cn(
-                        'flex-1 rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                        'flex-1 rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                         s3.hasQuietSpace === v
-                          ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                          ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                       )}
                     >
@@ -1592,9 +1571,9 @@ export default function OnboardingPage() {
                       type="button"
                       onClick={() => setS3((p) => ({ ...p, supportSystem: v }))}
                       className={cn(
-                        'flex-1 rounded-lg border py-2.5 text-xs font-medium transition-colors',
+                        'flex-1 rounded-md border min-h-11 px-2 py-2.5 font-medium transition-colors',
                         s3.supportSystem === v
-                          ? 'border-accent-cyan bg-accent-cyan/10 text-foreground'
+                          ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border bg-card text-muted-foreground hover:border-border-bright hover:text-foreground',
                       )}
                     >
@@ -1608,7 +1587,7 @@ export default function OnboardingPage() {
             <div>
               <label
                 htmlFor="why-this-goal"
-                className="mb-1.5 block text-xs text-muted-foreground"
+                className="mb-1.5 block text-sm font-semibold"
               >
                 {t.s2_why}
               </label>
@@ -1632,7 +1611,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="flex-1 rounded-xl bg-accent-cyan py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-cyan-300"
+                className="flex-1 rounded-md bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
               >
                 {t.next}
               </button>
@@ -1644,8 +1623,8 @@ export default function OnboardingPage() {
         {step === 3 && (
           <div className="space-y-7">
             <div>
-              <h1 className="mb-1 text-2xl font-bold">{t.s4_title}</h1>
-              <p className="text-sm text-muted-foreground">{t.s4_sub}</p>
+              <h1 className="mb-2 font-display text-3xl font-bold">{t.s4_title}</h1>
+              <p className="text-lg text-muted-foreground">{t.s4_sub}</p>
             </div>
 
             <div className="space-y-2">
@@ -1674,14 +1653,14 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="flex-1 rounded-xl bg-accent-cyan py-3 text-sm font-semibold text-neutral-950 transition-colors hover:bg-cyan-300 disabled:opacity-50"
+                className="flex-1 rounded-md bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
               >
                 {submitting ? t.saving : t.createPlan}
               </button>
             </div>
             {error && (
               <p
-                className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive"
+                className="rounded-md bg-destructive/10 px-4 py-2 text-sm text-destructive"
                 role="alert"
               >
                 {error}

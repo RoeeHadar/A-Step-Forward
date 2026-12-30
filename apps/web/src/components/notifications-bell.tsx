@@ -236,7 +236,7 @@ export function NotificationsBell() {
       >
         <Bell className="h-4 w-4" aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-md bg-primary px-1 text-xs font-bold text-primary-foreground">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
@@ -302,7 +302,7 @@ export function NotificationsBell() {
                         {n.body ? (
                           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.body}</p>
                         ) : null}
-                        <p className="mt-1 text-[10px] text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {new Date(n.created_at).toLocaleString(isHe ? 'he-IL' : 'en-US')}
                         </p>
                       </button>

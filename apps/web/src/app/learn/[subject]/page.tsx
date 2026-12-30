@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { currentUser } from '@clerk/nextjs/server';
-import { CheckCircle2, Clock, RefreshCw, BookOpen } from 'lucide-react';
-import { PremiumBadge } from '@/components/premium-badge';
+import { cn } from '@asf/ui';
 import { fetchBagrutExams, fetchSubjects } from '@/lib/content-api';
 import { LocalizedSubjectLabel } from '@/components/localized-subject-label';
 import {
@@ -99,44 +98,20 @@ function masteryStatus(score: number | undefined): 'done' | 'in_progress' | 'nee
   return 'needs_review';
 }
 
-const STATUS_CONFIG = {
-  done: {
-    icon: CheckCircle2,
-    label_en: 'Done',
-    label_he: 'הושלם',
-    classes: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
-    cardBorder: 'border-emerald-500/30',
-  },
-  in_progress: {
-    icon: Clock,
-    label_en: 'In progress',
-    label_he: 'בתהליך',
-    classes: 'bg-accent-amber/15 text-accent-amber border-accent-amber/30',
-    cardBorder: 'border-accent-amber/30',
-  },
-  needs_review: {
-    icon: RefreshCw,
-    label_en: 'Review needed',
-    label_he: 'דרוש חזרה',
-    classes: 'bg-destructive/15 text-destructive border-destructive/30',
-    cardBorder: 'border-destructive/30',
-  },
-} as const;
-
 /** Themed section headers for physics subjects grouped by questionnaire */
-const PHYSICS_SECTION_THEMES: Record<string, { emoji: string; label_en: string; label_he: string }> = {
-  mechanics_hs: { emoji: '⚙️', label_en: 'Mechanics', label_he: 'מכניקה' },
-  electricity_hs: { emoji: '⚡', label_en: 'Electricity & Magnetism', label_he: 'חשמל ומגנטיות' },
-  radiation_matter_hs: { emoji: '☢️', label_en: 'Radiation & Modern Physics', label_he: 'קרינה ופיזיקה מודרנית' },
-  research_lab_hs: { emoji: '🔬', label_en: 'Research & Lab', label_he: 'מחקר ומעבדה' },
+const PHYSICS_SECTION_THEMES: Record<string, { label_en: string; label_he: string }> = {
+  mechanics_hs: { label_en: 'Mechanics', label_he: 'מכניקה' },
+  electricity_hs: { label_en: 'Electricity & Magnetism', label_he: 'חשמל ומגנטיות' },
+  radiation_matter_hs: { label_en: 'Radiation & Modern Physics', label_he: 'קרינה ופיזיקה מודרנית' },
+  research_lab_hs: { label_en: 'Research & Lab', label_he: 'מחקר ומעבדה' },
   // University Physics 1 — mechanics-focused sections
-  kinematics_dynamics_uni: { emoji: '⚙️', label_en: 'Kinematics & Dynamics', label_he: 'קינמטיקה ודינמיקה' },
-  energy_momentum_uni: { emoji: '💫', label_en: 'Energy & Momentum', label_he: 'אנרגיה ותנע' },
-  rigid_body_statics_uni: { emoji: '🔧', label_en: 'Rigid Body & Statics', label_he: 'גוף קשיח ושיווי משקל' },
-  rotation_angular_momentum_uni: { emoji: '🔄', label_en: 'Rotation & Angular Momentum', label_he: 'סיבוב ותנע זוויתי' },
-  systems_of_particles_uni: { emoji: '🎯', label_en: 'Systems of Particles', label_he: 'מערכות חלקיקים' },
-  oscillations_uni: { emoji: '〰️', label_en: 'Oscillations', label_he: 'תנודות' },
-  fluids_uni: { emoji: '💧', label_en: 'Fluids', label_he: 'פלואידים' },
+  kinematics_dynamics_uni: { label_en: 'Kinematics & Dynamics', label_he: 'קינמטיקה ודינמיקה' },
+  energy_momentum_uni: { label_en: 'Energy & Momentum', label_he: 'אנרגיה ותנע' },
+  rigid_body_statics_uni: { label_en: 'Rigid Body & Statics', label_he: 'גוף קשיח ושיווי משקל' },
+  rotation_angular_momentum_uni: { label_en: 'Rotation & Angular Momentum', label_he: 'סיבוב ותנע זוויתי' },
+  systems_of_particles_uni: { label_en: 'Systems of Particles', label_he: 'מערכות חלקיקים' },
+  oscillations_uni: { label_en: 'Oscillations', label_he: 'תנודות' },
+  fluids_uni: { label_en: 'Fluids', label_he: 'פלואידים' },
 };
 
 function isPhysicsSubject(categoryId: string): boolean {
@@ -153,7 +128,7 @@ function physicsSectionHeader(
 ): string {
   const theme = PHYSICS_SECTION_THEMES[sectionId];
   if (!theme) return isHe ? fallbackHe : fallbackEn;
-  return `${theme.emoji} ${isHe ? theme.label_he : theme.label_en}`;
+  return isHe ? theme.label_he : theme.label_en;
 }
 
 const SUBJECT_ALIASES: Record<string, string> = {
@@ -306,190 +281,142 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
   const doneCount = conceptsWithCoverage.filter((c) => c.status === 'done').length;
   const totalWithLesson = conceptsWithCoverage.filter((c) => c.hasLesson).length;
 
-  return (
-    <div className="bg-background">
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <nav className="mb-4 text-sm text-muted-foreground">
-          <Link href="/learn" className="hover:text-foreground">{t.learn}</Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">
-            <LocalizedSubjectLabel subject={subject} />
-          </span>
-        </nav>
+  // The one topic to send a returning learner to: the first they have started and not finished.
+  const orderedConcepts = sectionGroups.flatMap((g) => g.concepts).filter((c) => c.hasLesson);
+  const nextConceptId = learnerId
+    ? (orderedConcepts.find((c) => c.status && c.status !== 'done') ??
+        (doneCount > 0 ? orderedConcepts.find((c) => c.status === null) : undefined))?.id
+    : undefined;
+  const statusLabels = {
+    done: t.statusDone,
+    in_progress: t.statusInProgress,
+    needs_review: t.statusReview,
+  } as const;
+  const tutorHref = `/app/chat/tutor?context=${encodeURIComponent(subject)}`;
 
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-bold">
-              <LocalizedSubjectLabel subject={subject} />
-            </h1>
-            {learnerId && totalWithLesson > 0 ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t.lessonsCompleted
-                  .replace('{done}', String(doneCount))
-                  .replace('{total}', String(totalWithLesson))}
-              </p>
-            ) : null}
-          </div>
+  return (
+    <div className="mx-auto w-full max-w-[75rem] px-5 py-8 md:py-12">
+      <nav className="text-muted-foreground" aria-label={t.learn}>
+        <Link href="/learn" className="hover:text-foreground hover:underline">
+          {t.learn}
+        </Link>
+      </nav>
+
+      <header className="mb-10 mt-1 md:mb-14">
+        <h1 className="text-4xl font-bold leading-tight md:text-5xl">
+          <LocalizedSubjectLabel subject={subject} />
+        </h1>
+        {learnerId && totalWithLesson > 0 ? (
+          <p className="mt-3 text-lg text-muted-foreground">
+            {t.lessonsCompleted
+              .replace('{done}', String(doneCount))
+              .replace('{total}', String(totalWithLesson))}
+          </p>
+        ) : null}
+        <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {bagrut.length > 0 ? (
-            <Link
-              href={`/learn/${subject}/bagrut`}
-              className="rounded-lg border border-border bg-surface-1/50 px-4 py-2 text-sm font-medium hover:border-primary/40"
-            >
+            <Link href={`/learn/${subject}/bagrut`} className="text-link">
               {t.bagrutExams.replace('{count}', String(bagrut.length))}
             </Link>
           ) : null}
-        </header>
-
-        <div className="mb-8 glass-surface rounded-2xl border border-accent-amber/20 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-semibold text-foreground">{t.chatWithTutor}</h2>
-                <PremiumBadge />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t.chatWithTutorDesc}
-              </p>
-            </div>
-            <Link
-              href={`/app/chat/tutor?context=${encodeURIComponent(subject)}`}
-              className="rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
-            >
-              {t.openTutorChat}
-            </Link>
-          </div>
+          <Link href={tutorHref} prefetch={false} className="text-link">
+            {t.openTutorChat}
+          </Link>
         </div>
+      </header>
 
-        {sectionGroups.length > 0 && conceptsWithCoverage.length > 0 ? (
-          <div className="space-y-10">
-            {sectionGroups.map((group, groupIdx) => (
-              <section key={group.id}>
-                {/* Section header — only show if there's more than one group */}
-                {sectionGroups.length > 1 || group.id !== '__all__' ? (
-                  <div className="mb-4 flex items-center gap-3">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-                      {groupIdx + 1}
-                    </div>
-                    <div>
-                      <h2 className="font-display text-lg font-semibold text-foreground">
-                        {isPhysicsSubject(filter.categoryId)
-                          ? physicsSectionHeader(group.id, group.label_en, group.label_he, isHe)
-                          : isHe ? group.label_he : group.label_en}
-                      </h2>
-                    </div>
-                    <div className="ml-auto text-xs text-muted-foreground">
-                      {t.lessonsDone
-                        .replace('{lessons}', String(group.concepts.filter((c) => c.hasLesson).length))
-                        .replace('{done}', String(group.concepts.filter((c) => c.status === 'done').length))}
-                    </div>
+      {sectionGroups.length > 0 && conceptsWithCoverage.length > 0 ? (
+        <div className="space-y-12 md:space-y-16">
+          {sectionGroups.map((group) => {
+            const lessonCount = group.concepts.filter((c) => c.hasLesson).length;
+            const groupDone = group.concepts.filter((c) => c.status === 'done').length;
+            const showHeading = sectionGroups.length > 1 || group.id !== '__all__';
+            return (
+              <section
+                key={group.id}
+                className={cn(
+                  showHeading &&
+                    'grid gap-4 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-14',
+                )}
+              >
+                {showHeading ? (
+                  <div>
+                    <h2 className="text-2xl font-bold">
+                      {isPhysicsSubject(filter.categoryId)
+                        ? physicsSectionHeader(group.id, group.label_en, group.label_he, isHe)
+                        : isHe
+                          ? group.label_he
+                          : group.label_en}
+                    </h2>
+                    <p className="mt-1.5 text-sm text-muted-foreground">
+                      {(learnerId ? t.lessonsDone : t.lessonsCount)
+                        .replace('{lessons}', String(lessonCount))
+                        .replace('{done}', String(groupDone))}
+                    </p>
                   </div>
                 ) : null}
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <ul>
                   {group.concepts.map((c) => {
-                    const statusCfg = c.status ? STATUS_CONFIG[c.status] : null;
-                    const StatusIcon = statusCfg?.icon ?? BookOpen;
-                    const titles = resolveConceptTitles(c.id);
-                    const cardTitle = pickConceptTitle(titles, locale);
-
-                    const contentBadge = c.hasLesson ? t.lessonBadge : null;
-                    const statusLabel = statusCfg
-                      ? c.status === 'done'
-                        ? t.statusDone
-                        : c.status === 'in_progress'
-                          ? t.statusInProgress
-                          : t.statusReview
-                      : null;
-
-                    const cardClass = `glass-surface rounded-xl p-4 transition-all ${
-                      statusCfg
-                        ? `${statusCfg.cardBorder} hover:border-primary/60`
-                        : c.hasLesson
-                          ? 'border-primary/30 hover:border-primary/60'
-                          : 'border-border/60 opacity-90'
-                    }`;
-                    const cardBody = (
-                      <>
-                        <div className="flex items-start justify-between gap-2">
-                          <h3
-                            className={`font-medium text-foreground ${c.hasLesson ? 'group-hover:text-primary' : ''}`}
-                          >
-                            {cardTitle}
-                          </h3>
-                          {statusCfg ? (
-                            <span
-                              className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${statusCfg.classes}`}
-                            >
-                              <StatusIcon className="h-3 w-3" />
-                              {statusLabel}
-                            </span>
-                          ) : !c.hasLesson ? (
-                            <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
-                              {t.soon}
-                            </span>
-                          ) : contentBadge ? (
-                            <span className="shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-medium uppercase text-primary">
-                              {contentBadge}
-                            </span>
-                          ) : null}
-                        </div>
-                        {c.mastery && c.status && c.status !== 'done' ? (
-                          <div className="mt-2">
-                            <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                              <div
-                                className={`h-full rounded-full ${c.status === 'in_progress' ? 'bg-accent-amber' : 'bg-destructive/60'}`}
-                                style={{ width: `${Math.round(c.mastery.score * 100)}%` }}
-                              />
-                            </div>
-                            <p className="mt-0.5 text-[9px] text-muted-foreground">
-                              {t.masteryPct.replace('{pct}', String(Math.round(c.mastery.score * 100)))}
-                            </p>
-                          </div>
-                        ) : null}
-                      </>
-                    );
+                    const title = pickConceptTitle(resolveConceptTitles(c.id), locale);
+                    const isNext = c.id === nextConceptId;
+                    const rowClass =
+                      'flex items-baseline justify-between gap-5 border-t border-border py-3';
+                    const pct = c.mastery ? Math.round(c.mastery.score * 100) : null;
 
                     if (!c.hasLesson) {
                       return (
-                        <div key={c.id} className={cardClass} aria-disabled>
-                          {cardBody}
-                        </div>
+                        <li key={c.id} className={cn(rowClass, 'text-muted-foreground')}>
+                          <span>{title}</span>
+                          <span className="shrink-0 text-sm">{t.soon}</span>
+                        </li>
                       );
                     }
 
                     return (
-                      <Link
-                        key={c.id}
-                        href={`/learn/${subject}/concept/${c.id}`}
-                        // A grid shows dozens of cards; each prefetch is a server call.
-                        prefetch={false}
-                        className={`${cardClass} group`}
-                      >
-                        {cardBody}
-                      </Link>
+                      <li key={c.id}>
+                        <Link
+                          href={`/learn/${subject}/concept/${c.id}`}
+                          // A course lists dozens of lessons; each prefetch is a server call.
+                          prefetch={false}
+                          className={cn(rowClass, 'group')}
+                        >
+                          <span
+                            className={cn(
+                              'text-lg font-semibold leading-snug group-hover:text-primary group-hover:underline group-hover:underline-offset-4',
+                              c.status === 'done' && 'text-muted-foreground',
+                              isNext &&
+                                'bg-mark px-2 text-mark-foreground group-hover:text-mark-foreground',
+                            )}
+                          >
+                            {title}
+                          </span>
+                          {c.status ? (
+                            <span className="shrink-0 text-sm text-muted-foreground">
+                              {statusLabels[c.status]}
+                              {c.status !== 'done' && pct !== null
+                                ? `, ${t.masteryPct.replace('{pct}', String(pct))}`
+                                : null}
+                            </span>
+                          ) : null}
+                        </Link>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               </section>
-            ))}
-          </div>
-        ) : (
-          <section className="mt-2 glass-surface rounded-2xl p-8 text-center">
-            <h2 className="font-display text-xl font-semibold text-foreground">
-              {t.noLessonsYet}
-            </h2>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t.noLessonsDesc}
-            </p>
-            <Link
-              href={`/app/chat/tutor?context=${encodeURIComponent(subject)}`}
-              className="mt-5 inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
-            >
-              {t.openTutorChat}
-            </Link>
-          </section>
-        )}
-      </div>
+            );
+          })}
+        </div>
+      ) : (
+        <section className="max-w-xl">
+          <h2 className="text-2xl font-bold">{t.noLessonsYet}</h2>
+          <p className="mt-2 text-muted-foreground">{t.noLessonsDesc}</p>
+          <Link href={tutorHref} prefetch={false} className="text-link mt-4 inline-block">
+            {t.openTutorChat}
+          </Link>
+        </section>
+      )}
     </div>
   );
 }

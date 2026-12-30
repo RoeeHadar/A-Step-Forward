@@ -213,7 +213,7 @@ export function PersonaEditor({
 
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'} lang={lang}>
-      <Card className="glass-surface border-border/60">
+      <Card className="panel border-border/60">
         <CardHeader>
           <CardTitle>{t.title}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.blurb}</p>
@@ -253,10 +253,10 @@ export function PersonaEditor({
           </div>
 
           {status.kind === 'saved' && (
-            <p className="text-sm text-green-500">{t.saved}</p>
+            <p className="text-sm text-primary">{t.saved}</p>
           )}
           {status.kind === 'rebuilt' && (
-            <p className="text-sm text-green-500">
+            <p className="text-sm text-primary">
               {status.result.ran
                 ? t.rebuild_done(
                     status.result.notes_archived,
@@ -266,15 +266,15 @@ export function PersonaEditor({
             </p>
           )}
           {status.kind === 'reset_done' && (
-            <p className="text-sm text-green-500">{t.reset_done}</p>
+            <p className="text-sm text-primary">{t.reset_done}</p>
           )}
           {status.kind === 'error' && (
-            <p className="text-sm text-red-400">{status.msg}</p>
+            <p className="text-sm text-destructive">{status.msg}</p>
           )}
         </CardContent>
       </Card>
 
-      <Card className="glass-surface border-border/60">
+      <Card className="panel border-border/60">
         <CardHeader>
           <CardTitle className="text-base">{t.notes_title}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.notes_blurb}</p>
@@ -296,7 +296,7 @@ export function PersonaEditor({
         </CardContent>
       </Card>
 
-      <Card className="glass-surface border-destructive/30">
+      <Card className="panel border-destructive/30">
         <CardHeader>
           <CardTitle className="text-base text-destructive">{t.reset_title}</CardTitle>
           <p className="text-sm text-muted-foreground">{t.reset_blurb}</p>

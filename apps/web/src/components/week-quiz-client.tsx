@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@asf/ui/button';
 import { Badge } from '@asf/ui/badge';
 import { cn } from '@asf/ui';
-import { CheckCircle2, XCircle, Clock, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
+import { Clock, ChevronRight, ChevronLeft, Loader2 } from 'lucide-react';
 import {
   gradingUiPhase,
   maxGradeNextPolls,
@@ -82,7 +82,7 @@ const STR = {
     needAnswer: 'Answer at least one question before submitting.',
     next: 'Next',
     previous: 'Previous',
-    back_to_dashboard: 'Back to dashboard',
+    back_to_dashboard: 'Back to my week',
     great: 'Great work! Keep it up.',
     keep_studying: 'Keep studying — you can retake this quiz.',
     per_topic_scores: 'Per-topic scores',
@@ -188,7 +188,7 @@ function QuizQuestionCard({
       </div>
 
       {question.parts && question.parts.length >= 2 ? (
-        <div className="space-y-3 rounded-xl border border-border/60 bg-surface-1/20 p-4">
+        <div className="space-y-3">
           {question.parts.map((part) => (
             <div key={part.label} className="space-y-1">
               <div className="flex items-center gap-2 text-sm font-semibold">
@@ -226,14 +226,14 @@ function QuizQuestionCard({
                 type="button"
                 onClick={() => onChoose(opt.key)}
                 className={cn(
-                  'flex w-full items-start gap-3 rounded-xl border px-4 py-3 text-start transition-all',
+                  'flex w-full items-start gap-3 min-h-11 rounded-md border px-4 py-3 text-start',
                   chosen === opt.key
                     ? 'border-primary bg-primary/10 font-medium text-primary'
-                    : 'border-border bg-surface-1/40 hover:border-primary/40 hover:bg-surface-2/60',
+                    : 'border-border hover:border-primary',
                 )}
               >
                 <span
-                  className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-xs font-semibold"
+                  className="font-display font-bold"
                   dir="ltr"
                   aria-hidden
                 >
@@ -261,7 +261,7 @@ function QuizQuestionCard({
             onChange={(e) => onChoose(e.target.value)}
             rows={kind === 'numeric' || kind === 'short_answer' ? 2 : 8}
             dir={lang === 'he' ? 'rtl' : 'ltr'}
-            className="w-full resize-y rounded-xl border border-border bg-surface-1/40 px-4 py-3 text-base leading-relaxed outline-none focus:border-primary"
+            className="w-full resize-y rounded-md border border-border bg-background px-4 py-3 text-base leading-relaxed outline-none focus:border-primary"
             placeholder={placeholder}
           />
         </div>
@@ -283,11 +283,10 @@ function ProcessFeedbackList({
   if (entries.length === 0) return null;
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-semibold">{t.feedback_title}</h3>
+      <h3 className="font-display text-xl font-bold">{t.feedback_title}</h3>
       {entries.map((f) => (
-        <div key={f.item_id} className="glass-surface space-y-2 rounded-xl p-4 text-sm">
+        <div key={f.item_id} className="space-y-2 border-t border-border pt-4">
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-            <span dir="ltr">{f.item_id.slice(0, 12)}</span>
             <span>
               {t.points}: {f.points_earned}/{f.points_available}
             </span>
@@ -323,7 +322,7 @@ function ProcessFeedbackList({
             </p>
           ) : null}
           {f.next_fix ? (
-            <p className="text-amber-700 dark:text-amber-400">
+            <p className="text-accent-amber">
               <span className="font-medium">{t.next_fix}: </span>
               {f.next_fix}
             </p>
@@ -356,11 +355,10 @@ function ResultView({
 
   if (phase === 'failed') {
     return (
-      <div className="space-y-6 text-center" dir={isHe ? 'rtl' : 'ltr'}>
-        <XCircle className="mx-auto h-16 w-16 text-destructive" />
+      <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
         <p className="text-muted-foreground">{t.grader_failed}</p>
         <ProcessFeedbackList result={result} t={t} />
-        <Button className="w-full" onClick={onGoToDashboard}>
+        <Button onClick={onGoToDashboard}>
           {t.back_to_dashboard}
         </Button>
       </div>
@@ -370,8 +368,8 @@ function ResultView({
   if (phase === 'pending') {
     return (
       <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
-        <div className="text-center">
-          <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+        <div>
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
           <h2 className="mt-4 font-display text-2xl font-bold">{t.reviewing}</h2>
           <p className="mt-2 text-sm text-muted-foreground">{t.score_after_review}</p>
           {openTotal > 0 ? (
@@ -380,7 +378,7 @@ function ResultView({
             </p>
           ) : null}
           {result.busy || result.message ? (
-            <p className="mt-2 text-sm text-amber-700 dark:text-amber-400" role="status">
+            <p className="mt-2 text-sm text-accent-amber" role="status">
               {result.message ?? t.grader_busy}
             </p>
           ) : null}
@@ -400,23 +398,16 @@ function ResultView({
 
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
-      <div className="text-center">
-        {passed ? (
-          <CheckCircle2 className="mx-auto h-16 w-16 text-green-500" />
-        ) : (
-          <XCircle className="mx-auto h-16 w-16 text-destructive" />
-        )}
-        <h2 className="mt-4 font-display text-3xl font-bold">{pct}%</h2>
-        <p className="mt-1 text-muted-foreground">
-          {passed ? t.great : t.keep_studying}
-        </p>
+      <div>
+        <h1 className="font-display text-5xl font-bold tabular-nums">{pct}%</h1>
+        <p className="mt-2 text-lg text-muted-foreground">{passed ? t.great : t.keep_studying}</p>
       </div>
 
       <ProcessFeedbackList result={result} t={t} />
 
       {Object.keys(result.per_topic).length > 0 && (
-        <div className="glass-surface rounded-xl p-4">
-          <h3 className="mb-3 text-sm font-semibold">{t.per_topic_scores}</h3>
+        <div className="border-t border-border pt-5">
+          <h3 className="mb-3 font-display text-xl font-bold">{t.per_topic_scores}</h3>
           <div className="space-y-2">
             {Object.entries(result.per_topic).map(([topic, score]) => (
               <div key={topic} className="flex items-center justify-between gap-3">
@@ -424,20 +415,16 @@ function ResultView({
                   {topic.replace(/_/g, ' ')}
                 </span>
                 <div className="flex items-center gap-2">
-                  <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+                  <div className="h-2 w-24 bg-surface-2">
                     <div
                       className={cn(
-                        'h-full rounded-full',
-                        score >= 0.7
-                          ? 'bg-green-500'
-                          : score >= 0.4
-                            ? 'bg-amber-500'
-                            : 'bg-destructive',
+                        'h-full',
+                        score >= 0.7 ? 'bg-primary' : 'bg-primary/50',
                       )}
                       style={{ width: `${Math.round(score * 100)}%` }}
                     />
                   </div>
-                  <span className="w-10 text-right text-xs text-muted-foreground">
+                  <span className="w-10 text-end text-sm text-muted-foreground">
                     {Math.round(score * 100)}%
                   </span>
                 </div>
@@ -448,7 +435,7 @@ function ResultView({
       )}
 
       {result.plan_adapted && (
-        <div className="rounded-xl border border-accent-cyan/30 bg-accent-cyan/10 px-4 py-3 text-sm text-accent-cyan">
+        <div className="border-s-[3px] border-primary ps-4">
           {t.plan_adapted}
           {result.next_week_concepts && result.next_week_concepts.length > 0 && (
             <span>
@@ -470,7 +457,7 @@ function ResultView({
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {result.weak_concepts.map((c) => (
-              <Badge key={c} variant="secondary" dir="auto">
+              <Badge key={c} variant="secondary" className="text-base" dir="auto">
                 {c.replace(/_/g, ' ')}
               </Badge>
             ))}
@@ -478,13 +465,13 @@ function ResultView({
         </div>
       )}
 
-      <Button className="w-full" onClick={onGoToDashboard}>
+      <Button onClick={onGoToDashboard}>
         {t.back_to_dashboard}
       </Button>
       {result.attempt_id ? (
         <Link
           href={`/app/tests/${result.attempt_id}`}
-          className="block text-center text-sm text-primary hover:underline"
+          className="text-link inline-block"
         >
           {t.view_in_tests}
         </Link>
@@ -582,8 +569,8 @@ export function WeekQuizClient({ quiz, planId, weekNum, token }: Props) {
                 grading_status: 'failed',
                 message:
                   lang === 'he'
-                    ? 'בדיקה ארכה מדי — נסו לרענן.'
-                    : 'Grading took too long — try refreshing.',
+                    ? 'בדיקה ארכה מדי. נסו לרענן.'
+                    : 'Grading took too long. Try refreshing.',
               }
             : prev,
         );
@@ -665,17 +652,17 @@ export function WeekQuizClient({ quiz, planId, weekNum, token }: Props) {
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
       <header className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">{t.title(weekNum)}</h1>
+          <h1 className="font-display text-3xl font-bold">{t.title(weekNum)}</h1>
           <p className="text-sm text-muted-foreground">
             {t.answered(answered, quiz.questions.length)}
           </p>
         </div>
         <div
           className={cn(
-            'flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium',
+            'flex items-center gap-2 text-lg tabular-nums',
             timeWarning
-              ? 'bg-destructive/10 text-destructive'
-              : 'bg-surface-1/60 text-muted-foreground',
+              ? 'text-destructive'
+              : 'text-muted-foreground',
           )}
           dir="ltr"
         >
@@ -685,14 +672,14 @@ export function WeekQuizClient({ quiz, planId, weekNum, token }: Props) {
       </header>
 
       {/* Progress bar */}
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+      <div className="h-1.5 bg-surface-2">
         <div
-          className="h-full rounded-full bg-primary transition-all"
+          className="h-full bg-primary transition-all"
           style={{ width: `${((currentIdx + 1) / quiz.questions.length) * 100}%` }}
         />
       </div>
 
-      <div className="glass-surface rounded-2xl p-6">
+      <div>
         <QuizQuestionCard
           question={current}
           index={currentIdx}

@@ -30,23 +30,25 @@ export default async function PracticeSessionReviewPage({
   const summary = row.summary;
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+    <div className="flex max-w-3xl flex-col gap-6">
       <header className="space-y-2">
         <Link
           href="/app/practice/history"
-          className="text-sm text-primary underline-offset-2 hover:underline"
+          className="text-link"
         >
-          {he ? '← היסטוריה' : '← History'}
+          {he ? 'כל התרגולים' : 'All practice'}
         </Link>
-        <h1 className="font-display text-2xl font-semibold">
-          {he ? 'סיכום סשן' : 'Session review'}
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">
+          {he ? 'סיכום תרגול' : 'Practice review'}
         </h1>
         <p className="text-sm text-muted-foreground">
-          {row.correct_count}/{row.attempted}
-          {labels.length ? ` · ${labels.join(', ')}` : ''}
+          {he
+            ? `${row.correct_count} נכונות מתוך ${row.attempted}`
+            : `${row.correct_count} of ${row.attempted} correct`}
           {summary?.avg_process_score != null
-            ? ` · ${(summary.avg_process_score * 100).toFixed(0)}%`
+            ? ` (${(summary.avg_process_score * 100).toFixed(0)}%)`
             : ''}
+          {labels.length ? `. ${labels.join(', ')}` : ''}
         </p>
       </header>
 
@@ -54,11 +56,11 @@ export default async function PracticeSessionReviewPage({
         {(summary?.attempts ?? row.attempt_log).map((a, i) => (
           <li
             key={`${a.item_id}-${i}`}
-            className="rounded-xl border border-border/60 bg-surface-1/40 p-4 text-sm"
+            className="border-t border-border pt-4"
           >
-            <p className="mb-2 text-xs text-muted-foreground">
-              {a.kind} · {a.difficulty} · {a.correct ? (he ? 'הצלחה' : 'ok') : he ? 'לא' : 'miss'}
-              {a.process_score != null ? ` · ${(a.process_score * 100).toFixed(0)}%` : ''}
+            <p className={a.correct ? 'mb-2 font-semibold text-primary' : 'mb-2 font-semibold text-destructive'}>
+              {a.correct ? (he ? 'נכון' : 'Correct') : he ? 'לא נכון' : 'Not correct'}
+              {a.process_score != null ? ` (${(a.process_score * 100).toFixed(0)}%)` : ''}
             </p>
             <div className="prose prose-sm dark:prose-invert max-w-none" dir={he ? 'rtl' : 'ltr'}>
               <MarkdownMath>{he ? a.stem_he : a.stem_en}</MarkdownMath>

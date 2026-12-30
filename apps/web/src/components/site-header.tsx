@@ -1,64 +1,101 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from '@clerk/nextjs';
-import { Moon, Sun, Sprout, Shield, CalendarDays } from 'lucide-react';
-import { Button } from '@asf/ui/button';
+import { SignedIn, SignedOut, UserButton, useUser } from '@clerk/nextjs';
+import {
+  Brain,
+  CalendarDays,
+  Languages,
+  Menu,
+  Moon,
+  Shield,
+  Sun,
+  TrendingUp,
+  Users,
+  X,
+} from 'lucide-react';
 import { cn } from '@asf/ui';
 import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
-import { useScrollY } from '@/hooks/use-scroll-y';
+import { Logo } from '@/components/logo';
 import { NotificationsBell } from '@/components/notifications-bell';
+import { APP_NAV_ITEMS, isAppNavItemActive } from '@/lib/app-nav-items';
 import type { Locale } from '@/i18n/config';
 
-const publicNavLinks = [
-  { href: '/learn', labelKey: 'learn' as const },
-  { href: '/book', labelKey: 'book' as const },
-];
+const otherLanguageName: Record<Locale, string> = { he: 'English', en: 'עברית' };
 
-const appNavLinks = [
-  { href: '/app', labelKey: 'dashboard' as const },
-  { href: '/learn', labelKey: 'learn' as const },
-  { href: '/book', labelKey: 'book' as const },
-  { href: '/app/progress', labelKey: 'progress' as const },
-  { href: '/app/memory', labelKey: 'memory' as const },
-];
-
-const educatorNavLinks = [
-  { href: '/educator', labelKey: 'roster' as const, exact: true },
-  { href: '/educator/notifications', labelKey: 'notifications' as const },
-  { href: '/educator/profile', labelKey: 'profile' as const },
-];
-
-const localeToggleLabel: Record<Locale, string> = {
-  he: 'EN',
-  en: 'עב',
-};
+type NavLinkItem = { href: string; label: string; active: boolean };
 
 function isClerkAdmin(user: ReturnType<typeof useUser>['user']): boolean {
   return (user?.publicMetadata?.role as string | undefined) === 'admin';
 }
 
-export function SiteHeader() {
+const iconButtonClass =
+  'inline-flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground';
+
+/**
+ * The site's only menu. `signedIn` comes from shells that already know it on the
+ * server, so the right links are there in the first HTML.
+ */
+export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   const pathname = usePathname();
   const { resolved, setTheme } = useTheme();
   const { messages, locale, setLocale } = useI18n();
   const { user } = useUser();
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const isAdmin = isClerkAdmin(user);
-  const isSignedIn = Boolean(user);
-  const toggleTheme = () => setTheme(resolved === 'dark' ? 'light' : 'dark');
-  const otherLocale: Locale = locale === 'he' ? 'en' : 'he';
+  const isSignedIn = signedIn ?? Boolean(user);
   const isEducatorShell = pathname.startsWith('/educator');
   const isAdminShell = pathname.startsWith('/admin');
-  const hideLearnerHeaderNav = isSignedIn && !isEducatorShell && !isAdminShell;
+  const isStaffShell = isEducatorShell || isAdminShell;
 
-  const isActive = (href: string, exact = false) => {
-    if (exact) return pathname === href;
-    return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
-  };
+  const nav = messages.nav;
+  const isDark = resolved === 'dark';
+  const themeLabel = isDark ? messages.common.lightMode : messages.common.darkMode;
+  const toggleTheme = () => setTheme(isDark ? 'light' : 'dark');
+  const otherLocale: Locale = locale === 'he' ? 'en' : 'he';
+  const toggleLocale = () => setLocale(otherLocale);
 
-  const scrolled = useScrollY(8);
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  const under = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  let links: NavLinkItem[];
+  if (isEducatorShell) {
+    links = [
+      { href: '/educator', label: nav.roster, active: pathname === '/educator' },
+      {
+        href: '/educator/notifications',
+        label: nav.notifications,
+        active: under('/educator/notifications'),
+      },
+      { href: '/educator/profile', label: nav.profile, active: under('/educator/profile') },
+    ];
+  } else if (isAdminShell) {
+    links = [
+      { href: '/admin', label: nav.admin, active: pathname === '/admin' },
+      {
+        href: '/admin/bookings',
+        label: messages.book.adminBookingsCta,
+        active: under('/admin/bookings'),
+      },
+      { href: '/learn', label: nav.learn, active: false },
+    ];
+  } else if (isSignedIn) {
+    links = APP_NAV_ITEMS.map((item) => ({
+      href: item.href,
+      label: nav[item.labelKey],
+      active: isAppNavItemActive(pathname, item),
+    }));
+  } else {
+    links = [
+      { href: '/learn', label: nav.learn, active: under('/learn') },
+      { href: '/book', label: nav.book, active: under('/book') },
+    ];
+  }
 
   const brandHref = isEducatorShell
     ? '/educator'
@@ -68,276 +105,190 @@ export function SiteHeader() {
         ? '/app'
         : '/';
 
-  const visiblePublicLinks = publicNavLinks.filter(
-    (link) => !(isAdmin && link.href === '/book'),
-  );
-  const visibleAppLinks = appNavLinks.filter((link) => !(isAdmin && link.href === '/book'));
+  // Learners have the bottom bar on phones; everyone else needs these links in the menu.
+  const needsPhoneMenu = !isSignedIn || isStaffShell;
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-300',
-        scrolled
-          ? 'border-border-bright bg-background/88 shadow-sm'
-          : 'border-border/80 bg-background/70',
-      )}
-    >
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4">
-        <div className="flex items-center gap-6">
-          <Link
-            href={brandHref}
-            className="flex items-center gap-2 transition-opacity hover:opacity-80"
-          >
-            <span
-              className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-primary-foreground shadow-sm"
-              aria-hidden
-            >
-              <Sprout className="h-3.5 w-3.5" />
-            </span>
-            <span className="font-display text-lg font-semibold tracking-tight text-foreground">
-              A Step Forward
-            </span>
-          </Link>
+    <header className="sticky top-0 z-50 border-b border-border bg-background">
+      <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 sm:gap-4 lg:gap-8">
+        <Link href={brandHref} className="shrink-0">
+          <Logo locale={locale} />
+        </Link>
 
-          <nav
-            className="hidden items-center gap-1 md:flex"
-            aria-label={messages.common.mainNavigation}
-          >
-            {isEducatorShell ? (
-              educatorNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={cn(
-                    'relative px-3 py-2 text-sm transition-colors hover:text-foreground',
-                    isActive(link.href, link.exact)
-                      ? 'font-medium text-foreground'
-                      : 'text-muted-foreground',
-                  )}
-                >
-                  {messages.nav[link.labelKey]}
-                  {isActive(link.href, link.exact) && (
-                    <span
-                      className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
-                      aria-hidden
-                    />
-                  )}
-                </Link>
-              ))
-            ) : (
-              <>
-                {hideLearnerHeaderNav ? (
-                  <Link
-                    href="/book"
-                    className={cn(
-                      'relative px-3 py-2 text-sm transition-colors hover:text-foreground',
-                      isActive('/book')
-                        ? 'font-medium text-foreground'
-                        : 'text-muted-foreground',
-                    )}
-                  >
-                    {messages.nav.book}
-                    {isActive('/book') && (
-                      <span
-                        className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
-                        aria-hidden
-                      />
-                    )}
-                  </Link>
-                ) : (
-                  visiblePublicLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className={cn(
-                        'relative px-3 py-2 text-sm transition-colors hover:text-foreground',
-                        isActive(link.href)
-                          ? 'font-medium text-foreground'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {messages.nav[link.labelKey]}
-                      {isActive(link.href) && (
-                        <span
-                          className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
-                          aria-hidden
-                        />
-                      )}
-                    </Link>
-                  ))
-                )}
-                <SignedIn>
-                  {!hideLearnerHeaderNav
-                    ? visibleAppLinks
-                        .filter((link) => !publicNavLinks.some((p) => p.href === link.href))
-                        .map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            className={cn(
-                              'relative px-3 py-2 text-sm transition-colors hover:text-foreground',
-                              isActive(link.href)
-                                ? 'font-medium text-foreground'
-                                : 'text-muted-foreground',
-                            )}
-                          >
-                            {messages.nav[link.labelKey]}
-                            {isActive(link.href) && (
-                              <span
-                                className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
-                                aria-hidden
-                              />
-                            )}
-                          </Link>
-                        ))
-                    : null}
-                  {isAdmin ? (
-                    <Link
-                      href="/admin"
-                      className={cn(
-                        'relative px-3 py-2 text-sm transition-colors hover:text-foreground',
-                        isActive('/admin')
-                          ? 'font-medium text-foreground'
-                          : 'text-muted-foreground',
-                      )}
-                    >
-                      {messages.nav.admin}
-                      {isActive('/admin') && (
-                        <span
-                          className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
-                          aria-hidden
-                        />
-                      )}
-                    </Link>
-                  ) : null}
-                </SignedIn>
-              </>
-            )}
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {isEducatorShell ? (
+        <nav
+          className="hidden h-full flex-1 items-stretch gap-1 md:flex"
+          aria-label={messages.common.mainNavigation}
+        >
+          {links.map((link) => (
             <Link
-              href="/educator"
+              key={link.href}
+              href={link.href}
+              aria-current={link.active ? 'page' : undefined}
               className={cn(
-                'inline-flex rounded-lg px-2.5 py-1.5 text-sm font-medium md:hidden',
-                pathname === '/educator'
-                  ? 'bg-primary/15 text-primary'
-                  : 'text-muted-foreground hover:text-foreground',
+                'flex items-center border-y-[3px] border-transparent px-3 font-semibold transition-colors hover:text-foreground',
+                link.active ? 'border-b-primary text-foreground' : 'text-muted-foreground',
               )}
             >
-              {messages.nav.roster}
+              {link.label}
             </Link>
-          ) : (
-            <>
-              {!hideLearnerHeaderNav ? (
-              <Link
-                href="/learn"
-                className={cn(
-                  'inline-flex rounded-lg px-2.5 py-1.5 text-sm font-medium md:hidden',
-                  isActive('/learn')
-                    ? 'bg-primary/15 text-primary'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {messages.nav.learn}
-              </Link>
-              ) : null}
-              {isAdmin ? (
-                <Link
-                  href="/admin"
-                  className={cn(
-                    'inline-flex rounded-lg px-2.5 py-1.5 text-sm font-medium md:hidden',
-                    isActive('/admin')
-                      ? 'bg-primary/15 text-primary'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {messages.nav.admin}
-                </Link>
-              ) : (
-                <Link
-                  href="/book"
-                  className={cn(
-                    'inline-flex rounded-lg px-2.5 py-1.5 text-sm font-medium md:hidden',
-                    isActive('/book')
-                      ? 'bg-primary/15 text-primary'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {messages.nav.book}
-                </Link>
-              )}
-            </>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setLocale(otherLocale)}
-            className="h-8 min-w-8 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
-            aria-label={messages.common.selectLanguage}
-          >
-            {localeToggleLabel[locale]}
-          </Button>
+          ))}
+        </nav>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={messages.common.toggleTheme}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            {resolved === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </Button>
-
+        <div className="ms-auto flex items-center gap-1">
           <SignedOut>
-            <SignInButton mode="modal">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-sm text-muted-foreground hover:text-foreground"
+            <div className="hidden items-center gap-1 md:flex">
+              <button
+                type="button"
+                onClick={toggleLocale}
+                lang={otherLocale}
+                className="h-10 rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
               >
-                {messages.nav.signIn}
-              </Button>
-            </SignInButton>
+                {otherLanguageName[locale]}
+              </button>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={themeLabel}
+                title={themeLabel}
+                className={iconButtonClass}
+              >
+                {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
+            </div>
+            <Link
+              href="/sign-in"
+              className="hidden h-10 items-center whitespace-nowrap rounded-md px-2 font-semibold text-foreground hover:text-primary min-[380px]:inline-flex sm:px-3"
+            >
+              {nav.signIn}
+            </Link>
             <Link
               href="/sign-up"
-              className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-10 items-center whitespace-nowrap rounded-md bg-primary px-3 sm:px-4 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
             >
-              {messages.nav.signUp}
+              {nav.signUp}
             </Link>
           </SignedOut>
 
           <SignedIn>
-            {isAdmin ? (
-              <span
-                className="hidden rounded-md border border-border bg-surface-1 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:inline"
-                title={messages.nav.admin}
-              >
-                {messages.nav.admin}
-              </span>
-            ) : null}
             <NotificationsBell />
             <UserButton afterSignOutUrl="/">
-              {isAdmin ? (
-                <UserButton.MenuItems>
-                  <UserButton.Link
-                    label={messages.nav.admin}
-                    href="/admin"
-                    labelIcon={<Shield className="h-4 w-4" />}
-                  />
-                  <UserButton.Link
-                    label={messages.book.adminBookingsCta}
-                    href="/admin/bookings"
-                    labelIcon={<CalendarDays className="h-4 w-4" />}
-                  />
-                </UserButton.MenuItems>
-              ) : null}
+              <UserButton.MenuItems>
+                {[
+                  ...(isStaffShell
+                    ? []
+                    : [
+                        <UserButton.Link
+                          key="progress"
+                          label={nav.progress}
+                          href="/app/progress"
+                          labelIcon={<TrendingUp className="h-4 w-4" />}
+                        />,
+                        <UserButton.Link
+                          key="memory"
+                          label={nav.memory}
+                          href="/app/memory"
+                          labelIcon={<Brain className="h-4 w-4" />}
+                        />,
+                        <UserButton.Link
+                          key="friends"
+                          label={nav.friends}
+                          href="/app/friends"
+                          labelIcon={<Users className="h-4 w-4" />}
+                        />,
+                      ]),
+                  ...(isAdmin
+                    ? [
+                        <UserButton.Link
+                          key="admin"
+                          label={nav.admin}
+                          href="/admin"
+                          labelIcon={<Shield className="h-4 w-4" />}
+                        />,
+                        <UserButton.Link
+                          key="bookings"
+                          label={messages.book.adminBookingsCta}
+                          href="/admin/bookings"
+                          labelIcon={<CalendarDays className="h-4 w-4" />}
+                        />,
+                      ]
+                    : [
+                        <UserButton.Link
+                          key="book"
+                          label={nav.book}
+                          href="/book"
+                          labelIcon={<CalendarDays className="h-4 w-4" />}
+                        />,
+                      ]),
+                  <UserButton.Action
+                    key="theme"
+                    label={themeLabel}
+                    labelIcon={
+                      isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />
+                    }
+                    onClick={toggleTheme}
+                  />,
+                  <UserButton.Action
+                    key="language"
+                    label={otherLanguageName[locale]}
+                    labelIcon={<Languages className="h-4 w-4" />}
+                    onClick={toggleLocale}
+                  />,
+                ]}
+              </UserButton.MenuItems>
             </UserButton>
           </SignedIn>
+
+          {needsPhoneMenu ? (
+            <button
+              type="button"
+              className={cn(iconButtonClass, '-me-2 md:hidden')}
+              aria-expanded={menuOpen}
+              aria-controls="site-menu"
+              aria-label={messages.common.mainNavigation}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          ) : null}
         </div>
       </div>
+
+      {needsPhoneMenu && menuOpen ? (
+        <nav
+          id="site-menu"
+          className="border-t border-border px-5 py-2 md:hidden"
+          aria-label={messages.common.mainNavigation}
+        >
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={link.active ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
+              className="block border-b border-border py-3 font-semibold"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <SignedOut>
+            <Link
+              href="/sign-in"
+              onClick={() => setMenuOpen(false)}
+              className="block border-b border-border py-3 font-semibold min-[360px]:hidden"
+            >
+              {nav.signIn}
+            </Link>
+          </SignedOut>
+          <div className="flex gap-6 py-3 text-muted-foreground">
+            <button type="button" onClick={toggleLocale} lang={otherLocale}>
+              {otherLanguageName[locale]}
+            </button>
+            <button type="button" onClick={toggleTheme}>
+              {themeLabel}
+            </button>
+          </div>
+        </nav>
+      ) : null}
     </header>
   );
 }

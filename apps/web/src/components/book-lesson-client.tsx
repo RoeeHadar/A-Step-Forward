@@ -178,10 +178,10 @@ export function BookLessonClient({ isAdmin = false }: { isAdmin?: boolean }) {
   return (
     <div className="mx-auto max-w-3xl space-y-12 px-4 py-10 md:py-14">
       <header className="space-y-4">
-        <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-sm font-medium text-muted-foreground">
           {t.eyebrow}
         </p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+        <h1 className="font-display text-3xl font-semibold text-foreground md:text-4xl">
           {t.title}
         </h1>
         <p className="max-w-prose text-base leading-relaxed text-muted-foreground">{t.subtitle}</p>

@@ -26,7 +26,7 @@ Adding a route under `apps/web/src/app/...` or a feature component under `apps/w
    - Streaming agent calls via Vercel AI SDK (`useChat`).
 5. **Styling**:
    - Tailwind v4 + shadcn/ui primitives. Use the `shadcn` MCP to scaffold.
-   - Respect dark mode, reduced-motion, and the design tokens in `apps/web/src/lib/design-tokens.ts`.
+   - Respect dark mode, reduced-motion, and the tokens in `apps/web/src/app/globals.css`.
 6. **Accessibility**:
    - Semantic HTML; labels on inputs; focus states; aria-*.
    - Test keyboard navigation; lint with `eslint-plugin-jsx-a11y`.

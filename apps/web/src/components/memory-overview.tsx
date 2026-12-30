@@ -1,17 +1,8 @@
 'use client';
 
-import { useState, type ComponentType } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import {
-  Brain,
-  MessageSquare,
-  Search,
-  UserCircle2,
-  Sparkles,
-  Target,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Badge } from '@asf/ui/badge';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
@@ -72,31 +63,20 @@ function localizeNextTestName(name: string | null | undefined, locale: 'he' | 'e
 }
 
 function SectionCard({
-  icon: Icon,
   title,
   description,
   children,
   className,
 }: {
-  icon: ComponentType<{ className?: string }>;
   title: string;
   description?: string;
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={cn('card-punch rounded-2xl p-5 md:p-6', className)}>
-      <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-          <Icon className="h-5 w-5" aria-hidden />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">{title}</h2>
-          {description ? (
-            <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-      </div>
+    <section className={cn('border-t border-border pt-6', className)}>
+      <h2 className="font-display text-2xl font-bold">{title}</h2>
+      {description ? <p className="mb-4 mt-1 max-w-[65ch] text-muted-foreground">{description}</p> : null}
       {children}
     </section>
   );
@@ -105,19 +85,19 @@ function SectionCard({
 function planModeLabel(mode: PlanStudyMode, locale: 'he' | 'en'): string {
   if (locale === 'he') {
     if (mode === 'rest_day') return 'יום מנוחה / רפלקציה';
-    if (mode === 'train_dominant') return 'אימון-דומיננטי';
+    if (mode === 'train_dominant') return 'בעיקר אימון';
     return 'שיעורים + אימון';
   }
   if (mode === 'rest_day') return 'rest / reflect';
-  if (mode === 'train_dominant') return 'train-dominant';
+  if (mode === 'train_dominant') return 'mostly practice';
   return 'lessons + train';
 }
 
 function ProfileField({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value?.trim()) return null;
   return (
-    <div className="rounded-xl bg-surface-1/50 px-4 py-3">
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</dt>
+    <div className="border-b border-border py-2">
+      <dt className="text-sm text-muted-foreground">{label}</dt>
       <dd className="mt-1 text-sm font-medium">{value}</dd>
     </div>
   );
@@ -261,29 +241,19 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
     !anyAgentNotesVisible;
 
   return (
-    <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
-      <div className="rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-transparent to-accent-cyan/5 p-5">
-        <div className="flex flex-wrap items-start gap-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
-            <Brain className="h-6 w-6" aria-hidden />
-          </span>
-          <div className="min-w-0 flex-1 space-y-2">
-            <p className="text-sm leading-relaxed text-muted-foreground">{t.readOnlyNotice}</p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button asChild size="sm">
-                <Link href="/app/chat/tutor">
-                  <MessageSquare className="h-4 w-4" aria-hidden />
-                  {t.chatTutor}
-                </Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/settings/persona">{t.editPersona}</Link>
-              </Button>
-              <Button asChild size="sm" variant="outline">
-                <Link href="/app/chat/mentor">{t.chatMentor}</Link>
-              </Button>
-            </div>
-          </div>
+    <div className="space-y-10" dir={isHe ? 'rtl' : 'ltr'}>
+      <div className="space-y-4">
+        <p className="max-w-[65ch] text-muted-foreground">{t.readOnlyNotice}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/app/chat/tutor">{t.chatTutor}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/settings/persona">{t.editPersona}</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/app/chat/mentor">{t.chatMentor}</Link>
+          </Button>
         </div>
       </div>
 
@@ -304,9 +274,8 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
       ) : null}
 
       {!showAnything ? (
-        <div className="card-punch rounded-2xl p-8 text-center">
-          <Brain className="mx-auto h-12 w-12 text-muted-foreground/60" aria-hidden />
-          <p className="mt-4 text-muted-foreground">{t.emptyTitle}</p>
+        <div className="border-t border-border pt-6">
+          <p className="font-display text-2xl font-bold">{t.emptyTitle}</p>
           <p className="mt-2 text-sm text-muted-foreground">{t.emptyBody}</p>
           <Button asChild className="mt-5">
             <Link href="/app/chat/tutor">{t.noMemoriesCtaLink}</Link>
@@ -315,10 +284,9 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
       ) : nothingMatchesSearch ? (
         <p className="text-center text-muted-foreground">{t.noSearchResults}</p>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-10">
           {profileVisible && snapshot.profile ? (
             <SectionCard
-              icon={UserCircle2}
               title={t.profileSectionTitle}
               description={t.profileSectionDesc}
             >
@@ -372,8 +340,8 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                   }
                 />
                 {snapshot.profile.background_notes ? (
-                  <div className="sm:col-span-2 rounded-xl bg-surface-1/50 px-4 py-3">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <div className="sm:col-span-2 border-b border-border py-2">
+                    <dt className="text-sm text-muted-foreground">
                       {t.fieldNotes}
                     </dt>
                     <dd className="mt-1 text-sm leading-relaxed">
@@ -387,11 +355,10 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
 
           {livePlanVisible && snapshot.livePlan ? (
             <SectionCard
-              icon={Target}
               title={liveSnapshotTitle(lang, snapshot.livePlan.isBagrut)}
               description={
                 isHe
-                  ? 'מצב התוכנית הפעיל — מצב, ימים ליעד, מוכנות ופריטי שיעור/אימון'
+                  ? 'מצב התוכנית הפעיל עם ימים ליעד, מוכנות, שיעורים ואימונים'
                   : 'Active plan state — mode, days to goal, readiness, and lesson/train items'
               }
             >
@@ -419,7 +386,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
               </dl>
               {snapshot.livePlan.activeLessons.length > 0 ? (
                 <div className="mt-4">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-2 text-sm text-muted-foreground">
                     {isHe ? 'שיעורים השבוע' : 'Lessons this week'}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -433,7 +400,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
               ) : null}
               {snapshot.livePlan.activeTrains.length > 0 ? (
                 <div className="mt-4">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-2 text-sm text-muted-foreground">
                     {isHe ? 'אימונים השבוע' : 'Practice trains this week'}
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -455,7 +422,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
 
           {personaVisible ? (
             <SectionCard
-              icon={Sparkles}
               title={t.aboutMeTitle}
               description={t.aboutMeDesc}
             >
@@ -477,7 +443,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
             </SectionCard>
           ) : !hasPersona && !q ? (
             <SectionCard
-              icon={Sparkles}
               title={t.aboutMeTitle}
               description={t.aboutMeDesc}
             >
@@ -487,7 +452,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
 
           {planVisible ? (
             <SectionCard
-              icon={Target}
               title={t.planSectionTitle}
               description={t.planSectionDesc}
             >
@@ -518,7 +482,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                   ),
                 )) ? (
                 <SectionCard
-                  icon={TrendingDown}
                   title={t.weakSectionTitle}
                   description={t.weakSectionDesc}
                 >
@@ -532,7 +495,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                       return (
                         <li
                           key={c.concept_id}
-                          className="flex items-center justify-between rounded-lg bg-surface-1/40 px-3 py-2 text-sm"
+                          className="flex items-center justify-between border-b border-border py-2 text-sm"
                         >
                           <span>{label}</span>
                           <span className="text-muted-foreground">
@@ -553,7 +516,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                   ),
                 )) ? (
                 <SectionCard
-                  icon={TrendingUp}
                   title={t.strongSectionTitle}
                   description={t.strongSectionDesc}
                 >
@@ -567,7 +529,7 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                       return (
                         <li
                           key={c.concept_id}
-                          className="flex items-center justify-between rounded-lg bg-surface-1/40 px-3 py-2 text-sm"
+                          className="flex items-center justify-between border-b border-border py-2 text-sm"
                         >
                           <span>{label}</span>
                           <span className="text-muted-foreground">
@@ -595,7 +557,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                 return (
                   <SectionCard
                     key={agent}
-                    icon={MessageSquare}
                     title={agentLabel}
                     description={t.agentNotesCount(notes.length)}
                   >
@@ -622,7 +583,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
 
             return (
               <SectionCard
-                icon={MessageSquare}
                 title={t.agentNotesSectionTitle}
                 description={t.agentNotesSectionDesc}
               >
@@ -646,7 +606,6 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
               (turn) => matchesSearch(turn.content) || matchesSearch(turn.agent),
             )) ? (
             <SectionCard
-              icon={MessageSquare}
               title={isHe ? 'שיחות אחרונות' : 'Recent conversations'}
               description={
                 isHe
@@ -666,11 +625,10 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                   .map((turn, idx) => (
                     <li
                       key={`${turn.created_at}-${idx}`}
-                      className="rounded-lg bg-surface-1/40 px-3 py-2"
+                      className="border-b border-border py-2"
                     >
                       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                        <Badge variant="outline">{turn.agent}</Badge>
-                        <span>{turn.role === 'user' ? (isHe ? 'את/ה' : 'You') : turn.agent}</span>
+                                                <span>{turn.role === 'user' ? (isHe ? 'את/ה' : 'You') : (agentNames[turn.agent as keyof typeof agentNames] ?? turn.agent)}</span>
                         {turn.created_at ? (
                           <span>{formatDate(turn.created_at, lang)}</span>
                         ) : null}
