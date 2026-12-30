@@ -119,6 +119,11 @@ describe('which topic is offered', () => {
     expect(topicStatus(c).en).toBe('Too early to tell');
   });
 
+  it('offers no review of a topic that only seems to go well', () => {
+    const { others } = offers([strong('old', { evidence: 'thin' }), weak('a')], []);
+    expect(others.some((o) => o.kind === 'review')).toBe(false);
+  });
+
   it('moves on to the next topic when everything so far is strong', () => {
     const { main } = offers([topic('skipped'), strong('a'), strong('b'), topic('c'), topic('d')]);
     expect(main.conceptId).toBe('c');

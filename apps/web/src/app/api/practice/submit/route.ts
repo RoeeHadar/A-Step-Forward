@@ -103,6 +103,8 @@ export async function POST(req: Request) {
     );
   }
 
+  // No written solution is this long, and reading more only costs time.
+  if (typeof body.answer === 'string') body.answer = body.answer.slice(0, 8000);
   const item = session.current_item;
   const notLearned = body.not_learned === true;
   const gaveUp = body.give_up === true || notLearned;

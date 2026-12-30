@@ -259,16 +259,22 @@ const UNITS = new Set(
     'שניות שנייה שניה דקות שעות יחידות יחר יחש מול קלווין'
   ).split(' '),
 );
-/** Letters people type small for N, K, J and the like. Only the checker can tell. */
-const MAYBE_UNIT = /^[nkjlvwaftM]$/;
+/** Case matters for one letter only: "Kg" is kg, but "20 n" could be a formula. */
+const isUnit = (word: string) =>
+  UNITS.has(word) || (word.length > 1 && LOWER_UNITS.has(word.toLowerCase()));
+const LOWER_UNITS = new Set([...UNITS].map((u) => u.toLowerCase()));
 /** Nothing longer is one formula, and reading it would only cost time. */
 const MAX_LENGTH = 200;
 
 /** Whether text after a number is only units: "m/s^2", "J/(kg·K)", 'ס"מ'. */
 function onlyUnits(tail: string): boolean {
-  const s = tail.replace(/["'״׳]/g, '').replace(/\^\s*[({]?-?\d[)}]?|[²³]/g, ' ');
+  const s = tail
+    .replace(/["'״׳]/g, '')
+    .replace(/(?:\^|\*\*)\s*[({]?-?\d[)}]?|[²³]/g, ' ')
+    // "cm2" and "m/s2" are how people type a power without a key for it.
+    .replace(/([a-zA-Zא-ת])\s?[23](?!\d)/g, '$1 ');
   const words = s.match(/[a-zA-ZΩ]+|[א-ת]+/g) ?? [];
-  return words.length > 0 && words.every((w) => UNITS.has(w)) && /^[^\d\-+=]*$/.test(s);
+  return words.length > 0 && words.every(isUnit) && /^[^\d\-+=]*$/.test(s);
 }
 
 /** The number without its unit: "9.8 m/s^2" is 9.8. Null when there is no known unit. */
@@ -319,7 +325,8 @@ function comparePart(answer: string, expected: string): MathVerdict {
       const x = parseFormula(number)!.evaluate({});
       return maybeOtherUnit(x, key.evaluate({})) ? 'unknown' : 'different';
     }
-    if (parseFormula(answer)?.variables.some((v) => MAYBE_UNIT.test(v))) return 'unknown';
+    // Letters next to a number may be a unit we do not know. Only x, y and z never are.
+    if (parseFormula(answer)?.variables.some((v) => !/^[xyz]$/i.test(v))) return 'unknown';
   } else {
     // The key itself has a unit. A bare number, or another unit, is for the checker.
     const number = withoutUnit(expected);

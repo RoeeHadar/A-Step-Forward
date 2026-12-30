@@ -77,12 +77,12 @@ function reasonFor(c: ConceptPicture, thisWeek: boolean, now: Date): Bilingual {
     }
     return thisWeek
       ? {
-          he: 'זה נושא של השבוע, ועוד אין עליו תשובות. נתחיל בקל, עם דוגמה פתורה.',
-          en: 'This is one of this week’s topics, with no answers yet. It starts easy, with a worked example.',
+          he: 'זה נושא של השבוע, ועוד אין עליו תשובות. נתחיל בקל, ויש גם דוגמה פתורה.',
+          en: 'This is one of this week’s topics, with no answers yet. It starts easy, and there is a worked example.',
         }
       : {
-          he: 'זה הנושא הבא במסלול, ועוד אין עליו תשובות. נתחיל בקל, עם דוגמה פתורה.',
-          en: 'This is the next topic on your track, with no answers yet. It starts easy, with a worked example.',
+          he: 'זה הנושא הבא במסלול, ועוד אין עליו תשובות. נתחיל בקל, ויש גם דוגמה פתורה.',
+          en: 'This is the next topic on your track, with no answers yet. It starts easy, and there is a worked example.',
         };
   }
   if (c.reviewDue && days != null && total > 0 && total < 3) {
@@ -172,6 +172,8 @@ export function reviewTopic(p: StudentPicture, exceptId: string): ConceptPicture
     (c) =>
       c.conceptId !== exceptId &&
       (c.standing === 'strong' || c.standing === 'growing') &&
+      // The page says it went well, so a guess from a few answers is not enough.
+      c.evidence === 'solid' &&
       c.lastAnswerAt,
   );
   return fits.findLast((c) => c.reviewDue) ?? fits.at(-1) ?? null;
@@ -233,8 +235,8 @@ export function offerFor(
       c && c.answers > 0
         ? reasonFor(c, p.thisWeek.includes(conceptId), now)
         : {
-            he: 'זה הנושא שממנו הגעת. נתחיל בקל, עם דוגמה פתורה.',
-            en: 'This is the topic you came from. It starts easy, with a worked example.',
+            he: 'זה הנושא שממנו הגעת. נתחיל בקל, ויש גם דוגמה פתורה.',
+            en: 'This is the topic you came from. It starts easy, and there is a worked example.',
           },
   };
 }
