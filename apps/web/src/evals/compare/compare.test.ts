@@ -148,9 +148,8 @@ describe('runComparison', () => {
       limits: LIMITS,
     });
     expect(report.summary).toEqual({ status: 'finished', stopped: null });
-    // The site answers this one with a fixed text; learners see it, so it is judged.
-    const fixed = report.runs.filter((r) => r.ours.fixedText).map((r) => r.id);
-    expect(fixed).toEqual(['mentor-today']);
+    // Every question reaches the model; none gets a fixed text.
+    expect(report.runs.filter((r) => r.ours.fixedText).map((r) => r.id)).toEqual([]);
     const { rows, leftOut } = blindSheet(COMPARE_CASES, report.runs, 'a');
     expect(leftOut).toEqual([]);
     expect(rows).toHaveLength(COMPARE_CASES.length);
@@ -169,20 +168,24 @@ describe('runComparison', () => {
   it('never tells our chat that a student who practised did nothing', async () => {
     await runComparison({ cases: COMPARE_CASES, realFetch: fakeModel(), limits: LIMITS });
     const prompts = bodies.filter((b) => b.stream).map((b) => b.messages[0]!.content);
-    expect(prompts).toHaveLength(COMPARE_CASES.length - 1);
+    expect(prompts).toHaveLength(COMPARE_CASES.length);
     for (const p of prompts) {
       expect(p).not.toMatch(/XP: 0|\b0 XP|Reviews due: 0|No items due for review|No FSRS-due items/);
     }
   }, 60_000);
 
   it('tells the fixed status text what the student did and learns this week', async () => {
-    const mentor = COMPARE_CASES.find((c) => c.id === 'mentor-today')!;
+    const mentor = {
+      ...COMPARE_CASES.find((c) => c.id === 'mentor-today')!,
+      message: 'מה הסטטוס הנוכחי שלי',
+    };
     const report = await runComparison({
       cases: [mentor],
       realFetch: fakeModel(),
       limits: LIMITS,
     });
-    const { reply } = report.runs[0]!.ours;
+    const { reply, fixedText } = report.runs[0]!.ours;
+    expect(fixedText).toBe(true);
     expect(reply).toContain('משוואות טריגונומטריות');
     expect(reply).not.toContain('trigonometry_equations');
   }, 60_000);

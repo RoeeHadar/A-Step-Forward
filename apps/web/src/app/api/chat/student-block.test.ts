@@ -11,7 +11,7 @@ const student = vi.hoisted(() => ({
   profile: {} as object,
   picture: 'ok' as 'ok' | 'fails',
   practiceRow: true,
-  saved: [] as string[],
+  savedTurns: [] as string[],
   afterReply: [] as unknown[],
   reply: '',
   plan: null as object | null,
@@ -44,7 +44,7 @@ vi.mock('@/lib/neon-db', async (original) => {
     getConceptMastery: async () => student.mastery,
     getCurrentPlan: async () => student.plan,
     recordChatTurn: async (...args: unknown[]) => {
-      student.saved.push(JSON.stringify(args));
+      student.savedTurns.push(JSON.stringify(args));
     },
     getLearnerPersona: async () =>
             student.longHistory
@@ -140,7 +140,7 @@ describe('the student in the chat prompt', () => {
       profile: {},
       picture: 'ok',
       practiceRow: true,
-      saved: [],
+      savedTurns: [],
       afterReply: [],
       reply: GOOD,
       plan: null,
@@ -322,7 +322,7 @@ describe('the student in the chat prompt', () => {
         : undefined,
     });
     await Promise.all(student.afterReply.map((w) => (typeof w === 'function' ? w() : w)));
-    const saved = student.saved.at(-1);
+    const saved = student.savedTurns.at(-1);
     expect(saved).toContain('325');
     expect([shown.includes('$95$'), saved!.includes('$95$')]).toEqual([!open, !open]);
   }, 60_000);
