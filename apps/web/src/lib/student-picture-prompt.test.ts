@@ -103,7 +103,7 @@ describe('buildStudentBlock', () => {
     expect(line(elsewhere, '- Weak')).toBeUndefined();
     expect(line(elsewhere, '- Maybe weak')).toMatch(/גבול.*Never state this as a fact/);
     const asked = block(input, { questionTopics: ['limits'] });
-    expect(line(asked, '- THIS QUESTION')).toContain('too few answers to judge');
+    expect(line(asked, '- THIS QUESTION')).toContain('not clear yet how they do here');
     expect(asked).not.toContain('struggle');
   });
 
@@ -119,13 +119,43 @@ describe('buildStudentBlock', () => {
     const text = block({
       // A sign-up guess, not an answer.
       mastery: [{ conceptId: 'limits', score: 0.1, dataPoints: 1, lastActivity: daysAgo(1) }],
-    });
-    expect(text).toContain('no graded answers to go by yet');
+    }, { questionTopics: ['limits'] });
+    // The first point may also be a real answer, or a read may have failed.
+    expect(line(text, '- THIS QUESTION')).toContain('no answers to go by here');
+    expect(text).toContain('no graded answers to go by');
     expect(text).not.toMatch(/^- (Weak|Strong|Maybe weak)/m);
   });
 
   it('nothing known: no block', () => {
     expect(block({ profile: null })).toBe('');
+  });
+
+  it('many lesson answers, known only as an average, are not called few', () => {
+    const text = block({
+      mastery: [{ conceptId: 'limits', score: 0.35, dataPoints: 31, lastActivity: daysAgo(1) }],
+    });
+    expect(line(text, '- Maybe weak')).toMatch(/not certain: [^\n]*גבול/);
+    expect(text).not.toContain('few');
+  });
+
+  it.each([
+    ['2026-12-30T21:59:00Z', 'in 21 days'],
+    ['2027-01-18T22:30:00Z', 'tomorrow'],
+    ['2027-01-19T21:30:00Z', 'tomorrow'],
+    ['2027-01-19T22:30:00Z', 'today'],
+  ])('counts days to the exam by the date in Israel: %s', (at, says) => {
+    // The picture's own date check is UTC; the block is what is tested here.
+    const picture = buildStudentPicture({
+      profile: profile(), mastery: [], answers: [], activeWeekConceptIds: [], now: NOW,
+    });
+    const text = buildStudentBlock(picture, { agent: 'tutor', locale: 'he', now: new Date(at) });
+    expect(line(text, '- Next exam')).toBe(`- Next exam: ${says}.`);
+  });
+
+  it('says nothing about solved examples when only a hint is allowed', () => {
+    const input = { answers: answers('limits', 'nnynn', { hintsUsed: 1 }) };
+    expect(block(input)).toContain('similar solved example');
+    expect(block(input, { hintsOnly: true })).not.toContain('solved example');
   });
 
   it('high exam stress shapes the tone and the rating is not given', () => {

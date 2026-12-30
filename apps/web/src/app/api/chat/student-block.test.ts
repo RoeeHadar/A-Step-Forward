@@ -11,6 +11,7 @@ const student = vi.hoisted(() => ({
   profile: {} as object,
   picture: 'ok' as 'ok' | 'fails',
   longHistory: false,
+  mastery: {} as Record<string, number>,
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -27,6 +28,7 @@ vi.mock('@/lib/neon-db', async (original) => {
       ...(await learnerDb.getLearnerProfile(id)),
       ...student.profile,
     }),
+    getConceptMastery: async () => student.mastery,
     getLearnerPersona: async () =>
       student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
@@ -39,6 +41,11 @@ vi.mock('@/lib/neon-db', async (original) => {
         : [],
   };
 });
+// Checks the open exercise against its stored row; there is no database here.
+vi.mock('@/lib/practice-session', async (original) => ({
+  ...(await original<object>()),
+  resolveTrustedPracticeChatContext: async (_id: string, client: object) => client,
+}));
 vi.mock('@/lib/student-picture-load', () => ({
   loadStudentPicture: async (_id: string, loaded: { profile: LearnerProfileRow }) => {
     if (student.picture === 'fails') throw new Error('made-up failure');
@@ -67,7 +74,7 @@ function answers(conceptId: string, pattern: string): AnswerRecord[] {
   }));
 }
 
-async function ask(agent: string, opts: { topic?: string; tooLarge?: boolean } = {}) {
+async function ask(agent: string, opts: { topic?: string; tooLarge?: boolean; message?: string; practiceContext?: object } = {}) {
   const prompts: string[] = [];
   vi.stubGlobal('fetch', async (_url: unknown, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)) as {
@@ -85,7 +92,8 @@ async function ask(agent: string, opts: { topic?: string; tooLarge?: boolean } =
     );
   });
   const { POST } = await import('./route');
-  const shown = await runChatTurn(POST, { message: QUESTION, agent, topic: opts.topic });
+  const { message = QUESTION, topic, practiceContext } = opts;
+  const shown = await runChatTurn(POST, { message, agent, topic, practiceContext });
   return { prompts, shown, blocks: prompts.map(studentBlock) };
 }
 const studentBlock = (prompt: string) =>
@@ -104,6 +112,7 @@ describe('the student in the chat prompt', () => {
       profile: {},
       picture: 'ok',
       longHistory: false,
+      mastery: {},
     });
   });
   afterAll(() => {
@@ -135,6 +144,40 @@ describe('the student in the chat prompt', () => {
     expect(prompts[0]).not.toContain('## Relevant curriculum');
     expect(prompts[0]!.length).toBeLessThanOrEqual(CHAT_CONTEXT.maxSystemChars);
     expect(blocks[0]).toContain('THIS QUESTION');
+  }, 60_000);
+
+  it.each(['tutor', 'coach'])(
+    '%s keeps the open exercise and the rule not to reveal it, over the limit',
+    async (agent) => {
+      student.longHistory = true;
+      student.profile = { mental_state: { anxiety: 8 }, next_test_date: '2099-01-01' };
+      const { prompts, blocks } = await ask(agent, {
+        message: 'אני לא מבין מה לעשות בשאלה הזאת, מה התשובה?',
+        practiceContext: {
+          session_id: 's', item_id: 'i', concept_id: 'derivatives_intro', kind: 'mcq',
+          difficulty: 'medium', hint_step: 0, item_graded: false,
+          stem_en: 'Made-up stem. '.repeat(40), stem_he: 'שאלה מומצאת. '.repeat(40),
+        },
+      });
+      expect(prompts[0]!.length).toBeLessThanOrEqual(CHAT_CONTEXT.maxSystemChars);
+      expect(prompts[0]).toContain('NEVER reveal the final');
+      expect(prompts[0]).toContain('שאלה מומצאת');
+      expect(prompts[0]).toContain('## Solver reveal policy');
+      expect(blocks[0]).toContain('THIS QUESTION');
+    },
+    60_000,
+  );
+
+  it('the status briefing keeps topics known only from lessons, unless answers disagree', async () => {
+    student.answers = answers('limits', 'yyyy');
+    student.mastery = { limits: 0.2, derivatives_intro: 0.3, integrals_intro: 0.75 };
+    const { prompts } = await ask('mentor');
+    const gaps = prompts[0]!.split('\n').find((l) => l.startsWith('- פערים'));
+    const strengths = prompts[0]!.split('\n').find((l) => l.startsWith('- חוזקות'));
+    expect(gaps).toContain('נגזר');
+    expect(gaps).not.toContain('גבול');
+    expect(strengths).toContain('גבול');
+    expect(strengths).toContain('אינטגרל');
   }, 60_000);
 
   it('is also in the shorter retry prompt', async () => {

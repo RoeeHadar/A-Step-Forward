@@ -141,6 +141,7 @@ import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-cha
 import { resolveWebChatAgent } from '@/lib/web-agents';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
+import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { loggableError } from '@/lib/loggable-error';
 import { daysUntilExam, ANXIETY_THRESHOLD } from '@/lib/wellbeing-plan-bias';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
@@ -1526,28 +1527,28 @@ async function buildContextPrompt(
     );
   };
 
-  // Graded answers beat the stored averages, which also hold sign-up guesses.
-  // Before there are any, the averages still help the planner choose a start.
-  const answered = studentPicture && !studentPicture.isNew ? studentPicture.concepts : null;
-  const fromAnswers = (standing: 'weak' | 'strong') =>
-    answered
-      ?.filter((c) => c.standing === standing && c.evidence === 'solid')
-      .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-      .map((c) => c.conceptId);
-  const weakConcepts =
-    fromAnswers('weak') ??
-    Object.entries(mastery)
-      .filter(([id, score]) => score < 0.4 && masteryInScope(id))
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-      .map(([id]) => id);
-  const strongConcepts =
-    fromAnswers('strong') ??
-    Object.entries(mastery)
-      .filter(([id, score]) => score > 0.7 && masteryInScope(id))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-      .map(([id]) => id);
+  // Graded answers come first. The stored averages fill the rest, as lesson
+  // answers are only there, unless the answers clearly say otherwise.
+  const solid = (studentPicture?.concepts ?? []).filter((c) => c.evidence === 'solid');
+  const solidKeys = new Set(solid.map((c) => catalogDedupeKey(c.conceptId)));
+  const rightShare = (c: { recent: boolean[] }) =>
+    c.recent.filter(Boolean).length / (c.recent.length || 1);
+  const pickConcepts = (standing: 'weak' | 'strong') => {
+    const sign = standing === 'weak' ? 1 : -1;
+    return [
+      ...solid
+        .filter((c) => c.standing === standing)
+        .sort((a, b) => sign * (rightShare(a) - rightShare(b)))
+        .map((c) => c.conceptId),
+      ...Object.entries(mastery)
+        .filter(([, score]) => (standing === 'weak' ? score < 0.4 : score > 0.7))
+        .filter(([id]) => masteryInScope(id) && !solidKeys.has(catalogDedupeKey(id)))
+        .sort((a, b) => sign * (a[1] - b[1]))
+        .map(([id]) => id),
+    ].slice(0, CHAT_CONTEXT.maxWeakStrongConcepts);
+  };
+  const weakConcepts = pickConcepts('weak');
+  const strongConcepts = pickConcepts('strong');
 
   // A1: Universal "Active week" block — injected for all four live agents when a plan exists.
   // Placed in the middle layer (trimmable under pressure) but early enough to survive typical trims.
@@ -1674,6 +1675,7 @@ async function buildContextPrompt(
       locale: responseLocale === 'en' ? 'en' : 'he',
       questionTopics,
       prerequisites: questionTopics.slice(0, 2).flatMap((id) => kgByName[id]?.prerequisites ?? []),
+      hintsOnly: wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded),
     });
     if (block) context += `\n\n${block}`;
   }

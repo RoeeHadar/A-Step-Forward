@@ -32,7 +32,9 @@ export const CHAT_SECTION_PRIORITY = {
   diagnostic: 45,
   handoffDigest: 35,
   xp: 30,
-  practiceArena: 70,
+  /** The open exercise and the rule not to reveal its answer: never dropped. */
+  practiceArena: 90,
+  revealPolicy: 90,
 } as const;
 
 export type ChatSectionId = keyof typeof CHAT_SECTION_PRIORITY | (string & {});
@@ -127,6 +129,7 @@ const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_P
   { match: /^## Hybrid tool/i, id: 'hybridTools' },
   { match: /^## Method (?:authority|grounding)/i, id: 'methodAuthority' },
   { match: /^## PRACTICE ARENA/i, id: 'practiceArena' },
+  { match: /^## Solver reveal policy/i, id: 'revealPolicy' },
   { match: /^## Learner progress briefing/i, id: 'bilingualBriefing' },
   { match: /^## AUTHORITATIVE learner-facing status/i, id: 'statusPack' },
   { match: /^## Cross-agent|^## Handoff/i, id: 'handoffDigest' },

@@ -44,6 +44,8 @@ export interface StudentBlockOptions {
   questionTopics?: string[];
   /** What those topics build on. */
   prerequisites?: string[];
+  /** This turn has its own rules for what may be shown: a hint only, or an open exercise. */
+  hintsOnly?: boolean;
   now?: Date;
 }
 
@@ -51,6 +53,12 @@ function ago(iso: string, now: number): string | null {
   const days = Math.floor((now - Date.parse(iso)) / DAY_MS);
   if (Number.isNaN(days) || days < 0) return null;
   return days === 0 ? 'in the last day' : days === 1 ? '1 day ago' : `${days} days ago`;
+}
+
+/** Days to a calendar date, counted from today in Israel. */
+function daysUntil(date: string, now: number): number {
+  const today = new Date(now).toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
+  return Math.round((Date.parse(date) - Date.parse(today)) / DAY_MS);
 }
 
 /** The block for the system prompt, or '' when the goal and level are unknown and nothing was answered. */
@@ -81,12 +89,12 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   const goal = goalKeyLabel(picture.goalKey, locale);
   if (goal || level) {
     facts.push(
-      `- Studying for: ${goal || level}. In this subject, use the methods and wording of this level. If a question needs more than that, still answer and say it is beyond their level.`,
+      `- Studying for: ${goal || level}. In this subject, use the methods and wording of this level. If a question needs more than that, say it is beyond their level and help anyway.`,
     );
   }
   if (picture.examDate) {
-    const days = Math.ceil((Date.parse(picture.examDate) - now) / DAY_MS);
-    if (days >= 0) facts.push(`- Next exam: ${days === 0 ? 'today' : `in ${days} days`}.`);
+    const days = daysUntil(picture.examDate, now);
+    if (days >= 0) facts.push(`- Next exam: ${days === 0 ? 'today' : days === 1 ? 'tomorrow' : `in ${days} days`}.`);
   }
   const week = find(picture.thisWeek);
   if (week.length > 0) {
@@ -110,10 +118,10 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
       facts.push(`- THIS QUESTION, ${name(c)}${score(c)}: ${meaning}.${last}`);
     } else if (c.answers > 0) {
       facts.push(
-        `- THIS QUESTION, ${name(c)}${score(c)}: too few answers to judge, so ask or check before assuming.${last}`,
+        `- THIS QUESTION, ${name(c)}${score(c)}: not clear yet how they do here, so check before assuming.${last}`,
       );
     } else {
-      facts.push(`- THIS QUESTION, ${name(c)}: they have not answered questions on it here yet.`);
+      facts.push(`- THIS QUESTION, ${name(c)}: no answers to go by here. Do not assume they know it or that they don't.`);
     }
   }
   const shaky = find(opts.prerequisites).filter(
@@ -137,7 +145,7 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   if (strong.length > 0) facts.push(`- Strong: ${list(strong)}.`);
   if (maybeWeak.length > 0) {
     facts.push(
-      `- Maybe weak, too few answers to know: ${maybeWeak.slice(0, MAX_TOPICS).map(name).join('; ')}. Never state this as a fact. Check with a short question.`,
+      `- Maybe weak, not certain: ${maybeWeak.slice(0, MAX_TOPICS).map(name).join('; ')}. Never state this as a fact. Check with a short question.`,
     );
   }
   if (due.length > 0 && agent !== 'reviewer') {
@@ -145,7 +153,7 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   }
 
   const { afterHint, anxiety } = picture.howTheyLearn;
-  if (afterHint.answers >= MIN_HINTED) {
+  if (!opts.hintsOnly && afterHint.answers >= MIN_HINTED) {
     const right = afterHint.correct / afterHint.answers;
     facts.push(
       `- After a hint they got ${afterHint.correct} of ${afterHint.answers} right, so ${
@@ -157,14 +165,14 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   }
   if (anxiety != null && anxiety >= HIGH_ANXIETY) {
     facts.push(
-      '- Exams stress them: stay calm, show what already works, no time pressure. Do not mention this rating.',
+      '- Exams stress them: stay calm and show what already works. Do not press them about time, and do not tell them you know this.',
     );
   }
 
   if (facts.length === 0) return '';
   if (picture.isNew) {
     facts.push(
-      '- There are no graded answers to go by yet. Do not claim to know their strengths or weaknesses. When it helps, ask one short question that shows where to start.',
+      '- There are no graded answers to go by. Do not claim to know their strengths or weaknesses. When it helps, ask one short question that shows where to start.',
     );
   }
 
