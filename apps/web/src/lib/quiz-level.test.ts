@@ -4,7 +4,9 @@ import type { LearnerProfileRow } from './neon-db';
 import { buildStudentPicture, type AnswerRecord } from './student-picture';
 
 const TOPIC = 'inequalities';
-const fake = vi.hoisted(() => ({ picture: null as unknown, difficulty: 'hard', prompt: '' }));
+const fake = vi.hoisted(() => ({
+  picture: null as unknown, difficulty: 'hard', prompt: '', parts: 3, profile: null as unknown,
+}));
 const profile = {
   goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', subjects: ['math'],
   personality_profile: { goal_key: 'bagrut_math_4' },
@@ -14,7 +16,7 @@ vi.mock('server-only', () => ({}));
 vi.mock('@/lib/neon-db', () => ({
   // A sign-up guess: the old average called this student strong before any answer.
   getConceptMastery: async () => ({ inequalities: 0.9 }),
-  getLearnerProfile: async () => profile,
+  getLearnerProfile: async () => fake.profile ?? profile,
   fetchLessonAgentHintsByConceptIds: async () => [],
   getCurrentPlan: async () => null,
 }));
@@ -35,7 +37,7 @@ vi.mock('@/lib/llm-provider', () => ({
         questions: [
           {
             kind: 'open', difficulty: fake.difficulty, concept_id: TOPIC, skill_atoms: [],
-            stem_en: 'Solve x > 1', stem_he: 'פתרו x > 1', parts: [part('א'), part('ב'), part('ג')],
+            stem_en: 'Solve x > 1', stem_he: 'פתרו x > 1', parts: ['א', 'ב', 'ג'].slice(0, fake.parts).map(part),
             total_points: 24, sample_solution_en: 's', sample_solution_he: 's', rubric_en: 'r', rubric_he: 'r',
           },
         ],
@@ -58,6 +60,8 @@ const testFor = async (...right: boolean[]) => {
 
 beforeEach(() => {
   fake.difficulty = 'hard';
+  fake.parts = 3;
+  fake.profile = null;
 });
 
 describe('a test written by AI', () => {
@@ -93,5 +97,13 @@ describe('a test written by AI', () => {
   it('refuses an easy question', async () => {
     fake.difficulty = 'easy';
     expect((await testFor(false, false, false)).level).toBeUndefined();
+  });
+
+  it('takes a medium question with two parts at university only, as its instructions allow', async () => {
+    fake.difficulty = 'medium';
+    fake.parts = 2;
+    expect((await testFor()).level).toBeUndefined();
+    fake.profile = { ...profile, goal: 'Calculus 1', points_group: null, personality_profile: { goal_key: 'calculus1' } };
+    expect((await testFor()).level).toBe('medium');
   });
 });

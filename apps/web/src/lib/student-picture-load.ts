@@ -5,6 +5,7 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { currentActiveWeek } from '@/lib/exam-prep';
+import { getMockExamById } from '@/lib/mock-exam-catalog';
 import examTopics from '@/lib/mock-exam-topics.json';
 import { logger } from '@/lib/logger';
 import { loggableError } from '@/lib/loggable-error';
@@ -73,6 +74,15 @@ export function answersFromPractice(rows: PracticeRow[]): AnswerRecord[] {
 
 const EXAM_TOPICS: Record<string, Record<string, string>> = examTopics;
 
+/** An id can hold a new question after an exam is corrected, so the text has to match too. */
+function examTopic(examId: string | null | undefined, q: { id: string; stem?: string }) {
+  const now = getMockExamById(examId ?? '')
+    ?.sections.flatMap((s) => s.questions)
+    .find((x) => x.id === q.id);
+  if (!now || (q.stem !== now.body_he && q.stem !== now.body_en)) return undefined;
+  return EXAM_TOPICS[examId ?? '']?.[q.id];
+}
+
 /**
  * Items without a score are skipped: we do not know if they were right. A full
  * exam files its questions under chapters, so their topics come from a list, and
@@ -86,7 +96,7 @@ export function answersFromTests(rows: TestRow[]): AnswerRecord[] {
     );
     return (row.questions ?? []).flatMap((q) => {
       const score = row.item_scores?.[q.id];
-      const topic = isExam ? EXAM_TOPICS[row.quiz_id ?? '']?.[q.id] : q.topic;
+      const topic = isExam ? examTopic(row.quiz_id, q) : q.topic;
       if (typeof score !== 'number' || !topic || (isExam && !written.has(q.id))) return [];
       return [
         {

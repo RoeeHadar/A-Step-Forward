@@ -15,6 +15,7 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 
 import { logger } from './logger';
+import { getMockExamById } from './mock-exam-catalog';
 import type { LearnerProfileRow } from './neon-db';
 import type { StudentPicture } from './student-picture';
 import { loadStudentPicture } from './student-picture-load';
@@ -49,12 +50,31 @@ beforeAll(async () => {
       ('dan', '[{"id":"a","topic":"logarithms"}]', '{"a":1}', 'complete'),
       ('noa', '[{"id":"a","topic":"logarithms"}]', '{"a":1}', 'complete'),
       ('noa', '[{"id":"b","topic":"sequences_geometric"}]', '{"b":0}', 'needs_human');
-    INSERT INTO test_attempts (learner_id, kind, quiz_id, questions, answers, item_scores, grading_status)
-    VALUES ('gil', 'mock_exam_seed', 'math_5pt_paper2_mock_1',
-      '[{"id":"chAq1","topic":"chA"},{"id":"chAq2","topic":"chA"},{"id":"chBq1","topic":"chB"}]',
-      '[{"item_id":"chAq1","chosen":" "},{"item_id":"chAq2","chosen":"r=4"},{"item_id":"chBq1","chosen":"x"}]',
-      '{"chAq1":0,"chAq2":0.9,"chBq1":0.2}', 'complete');
   `);
+  const exam = getMockExamById('math_5pt_paper2_mock_1')!.sections.flatMap((x) => x.questions);
+  const sat = (stemOf: (q: (typeof exam)[number]) => string) => [
+    JSON.stringify(
+      exam
+        .filter((q) => ['chAq1', 'chAq2', 'chBq1'].includes(q.id))
+        .map((q) => ({ id: q.id, topic: 'chapter', stem: stemOf(q) })),
+    ),
+    JSON.stringify([
+      { item_id: 'chAq1', chosen: ' ' },
+      { item_id: 'chAq2', chosen: 'r=4' },
+      { item_id: 'chBq1', chosen: 'x' },
+    ]),
+    JSON.stringify({ chAq1: 0, chAq2: 0.9, chBq1: 0.2 }),
+  ];
+  for (const [learner, stemOf] of [
+    ['gil', (q) => q.body_he],
+    ['old-exam', (q) => `an earlier question ${q.id}`],
+  ] as Array<[string, (q: (typeof exam)[number]) => string]>) {
+    await db.pg.query(
+      `INSERT INTO test_attempts (learner_id, kind, quiz_id, questions, answers, item_scores, grading_status)
+       VALUES ($1, 'mock_exam_seed', 'math_5pt_paper2_mock_1', $2, $3, $4, 'complete')`,
+      [learner, ...sat(stemOf)],
+    );
+  }
 }, 30_000);
 
 describe('loadStudentPicture', () => {
@@ -64,6 +84,10 @@ describe('loadStudentPicture', () => {
     expect(p.howTheyLearn).toMatchObject({ gaveUp: 1, afterHint: { answers: 1, correct: 1 } });
     const at = p.concepts.find((c) => c.conceptId === 'logarithms')!.lastAnswerAt!;
     expect(at).toBe(new Date(at).toISOString());
+  });
+
+  it('ignores full-exam answers to a question that has since been replaced', async () => {
+    expect(answered(await loadStudentPicture('old-exam', loaded))).toEqual([]);
   });
 
   it('learns from a full exam by topic, and not from a question they chose to skip', async () => {

@@ -477,10 +477,10 @@ function validateQuestion(
 
   const level = typeof q.concept_id === 'string' ? levels.get(q.concept_id) : undefined;
   if (!level) return null;
-  // Not a drill: an easy item is refused, and a medium one needs three parts.
+  // Not a drill: an easy item is refused, and a medium one is never a short one.
   const parts = Array.isArray(q.parts) ? q.parts.length : 0;
   if (q.difficulty === 'medium') {
-    if (q.kind !== 'open' || parts < 3) return null;
+    if (q.kind !== 'open' || parts < (mode === 'bagrut_open' ? 3 : 2)) return null;
   } else if (q.difficulty !== 'hard' && q.difficulty !== 'very_hard') {
     return null;
   }
