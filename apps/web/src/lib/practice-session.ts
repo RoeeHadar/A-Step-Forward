@@ -51,8 +51,16 @@ export interface PracticeSessionRow {
   ended_at?: string | null;
 }
 
+let tablesReady: Promise<boolean> | null = null;
+
+/** Ten statements, so once per server is enough. A failed run is tried again. */
 async function ensurePracticeTables(): Promise<void> {
-  if (!sql) return;
+  tablesReady ??= createPracticeTables();
+  if (!(await tablesReady)) tablesReady = null;
+}
+
+async function createPracticeTables(): Promise<boolean> {
+  if (!sql) return true;
   try {
     await sql`
       CREATE TABLE IF NOT EXISTS practice_sessions (
@@ -104,8 +112,9 @@ async function ensurePracticeTables(): Promise<void> {
       CREATE INDEX IF NOT EXISTS ix_practice_seen_learner
       ON practice_seen (learner_id)
     `;
+    return true;
   } catch {
-    // concurrent DDL
+    return false; // two servers setting up at the same time
   }
 }
 
