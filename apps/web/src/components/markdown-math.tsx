@@ -3,8 +3,8 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
+import { mathComponents } from '@/components/katex-html';
 import { cn } from '@/lib/utils';
 import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
 
@@ -25,7 +25,7 @@ export function MarkdownMath({ children, className, dir }: MarkdownMathProps) {
       )}
       dir={dir}
     >
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false, throwOnError: false }]]}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} components={mathComponents}>
         {content}
       </ReactMarkdown>
     </div>
