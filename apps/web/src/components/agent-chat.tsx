@@ -9,6 +9,7 @@ import { ChatHistoryPanel } from '@/components/chat-history-panel';
 import { stripPlanMachineTags, shouldApplyPlanImmediately } from '@/lib/plan-actions';
 import { normalizePlanChangeMessage } from '@/lib/plan-change-template';
 import { stripAllMachineTags } from '@/lib/chat-cite-tags';
+import { detectProseLanguage } from '@/lib/prose-language';
 import { useRouter } from 'next/navigation';
 import { Send, Loader2, X, RefreshCw } from 'lucide-react';
 import { Button } from '@asf/ui/button';
@@ -49,14 +50,9 @@ function stripPlanTag(content: string): string {
   return stripAllMachineTags(stripPlanMachineTags(content));
 }
 
-/** Bubble direction from message content (ADR-0015), not UI locale alone. */
+/** Bubble direction from the message's words (ADR-0015); formulas don't count. */
 function messageDir(content: string, uiHe: boolean): 'rtl' | 'ltr' {
-  const hebrew = (content.match(/[\u0590-\u05FF]/g) ?? []).length;
-  const latin = (content.match(/[A-Za-z]/g) ?? []).length;
-  if (hebrew === 0 && latin === 0) return uiHe ? 'rtl' : 'ltr';
-  if (hebrew >= latin * 0.4 && hebrew >= 2) return 'rtl';
-  if (latin > hebrew) return 'ltr';
-  return uiHe ? 'rtl' : 'ltr';
+  return (detectProseLanguage(content) ?? (uiHe ? 'he' : 'en')) === 'he' ? 'rtl' : 'ltr';
 }
 
 export function AgentChat({

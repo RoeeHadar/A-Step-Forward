@@ -4,6 +4,7 @@
  */
 
 import type { ChatResponseLocale } from '@/lib/chat-response-language';
+import { hebrewWords, latinProseWords, stripMath } from '@/lib/prose-language';
 import {
   FILLER_RE,
   GARBAGE_HEBREW_RE,
@@ -17,6 +18,7 @@ export type QualityFailure =
   | 'raw_dump'
   | 'script_mismatch'
   | 'english_in_hebrew'
+  | 'foreign_script'
   | 'empty'
   | 'status_denial'
   | 'invented_plan_offer';
@@ -24,6 +26,8 @@ export type QualityFailure =
 export interface QualityScoreOpts {
   /** True when profile/status packs were injected for this turn. */
   statusTurn?: boolean;
+  /** A script the learner used themselves is not a slip of the model. */
+  learnerMessage?: string;
 }
 
 const PROMPT_LABEL_LEAK_RE =
@@ -43,6 +47,30 @@ const INVENTED_PLAN_OFFER_RE =
 const STATUS_RAW_DUMP_RE =
   /Pass Bagrut|\d{4}-\d{2}-\d{2}/;
 
+/** Letters from alphabets that belong in neither Hebrew nor English. Greek is maths. */
+const FOREIGN_SCRIPTS = [
+  /\p{Script=Cyrillic}/u,
+  /\p{Script=Arabic}/u,
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u,
+  /[\p{Script=Devanagari}\p{Script=Thai}\p{Script=Armenian}\p{Script=Georgian}]/u,
+];
+
+/** Four English words in a row are a phrase, not a term given beside its Hebrew name. */
+const ENGLISH_RUN_RE = /[A-Za-z][A-Za-z'’]+(?:[ ,-]+[A-Za-z'’]+){3,}/;
+const MAX_ENGLISH_SHARE = 0.25;
+const MIN_ENGLISH_WORDS = 4;
+
+/** English prose inside a Hebrew reply. Terms in brackets or quotes are allowed. */
+function hasEnglishProse(reply: string): boolean {
+  const prose = stripMath(reply).replace(/\([^()\n]{1,60}\)|"[^"\n]{1,60}"|״[^״\n]{1,60}״/g, ' ');
+  const english = latinProseWords(prose).length;
+  if (english < MIN_ENGLISH_WORDS) return false;
+  return (
+    ENGLISH_RUN_RE.test(prose) ||
+    english / (english + hebrewWords(prose).length) > MAX_ENGLISH_SHARE
+  );
+}
+
 export function scoreResponseQuality(
   reply: string,
   locale: ChatResponseLocale,
@@ -59,12 +87,17 @@ export function scoreResponseQuality(
   if (FILLER_RE.test(text)) failures.push('filler');
   if (DUMP_RE.test(text) || PROMPT_LABEL_LEAK_RE.test(text)) failures.push('raw_dump');
 
+  const learner = opts.learnerMessage ?? '';
+  if (FOREIGN_SCRIPTS.some((re) => re.test(text) && !re.test(learner))) {
+    failures.push('foreign_script');
+  }
+
   const hebrew = (text.match(/[\u0590-\u05FF]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
 
   if (locale === 'he') {
     if (hebrew < 8 && latin > hebrew * 2) failures.push('script_mismatch');
-    if (EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) failures.push('english_in_hebrew');
+    if ((EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) || hasEnglishProse(text)) failures.push('english_in_hebrew');
   } else if (locale === 'en') {
     if (latin < 8 && hebrew > latin * 2) failures.push('script_mismatch');
   }
@@ -100,6 +133,9 @@ export function qualityRepairInstruction(
       '## THIS TURN — quality repair (mandatory)',
       `הטיוטה הקודמת נכשלה בבדיקת איכות (${reasons}).`,
       'כתוב מחדש תשובה אחת ברורה בעברית תקינה שעונה ישירות על שאלת הלומד.',
+      ...(failures.includes('foreign_script')
+        ? ['הטיוטה הכילה אותיות משפה זרה. כתוב רק באותיות עבריות, ובנוסחאות בלבד באותיות לטיניות או יווניות.']
+        : []),
       extra,
     ].join('\n');
   }

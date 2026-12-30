@@ -134,7 +134,7 @@ export function buildCompactAgentBaseline(): string {
   const conceptCount = concepts.length;
   return [
     '## A Step Forward — compact baseline',
-    'AI-native learning center for Israeli students. Hebrew default; match the learner message language.',
+    'AI-native learning center for Israeli students. The `## Response language` block at the end sets the reply language.',
     'Cite `lesson:<id>` / `concept:<id>` only when you used injected ASF material. Hybrid knowledge is allowed.',
     'Voice: calm classroom teacher — complete sentences; classroom Hebrew or plain academic English; no slang or bureaucratic labels.',
     `Corpus: ~${conceptCount} KG concepts, ~${CORPUS_SUMMARY.authoredLessons} authored lessons, cross-subject edges in kg-cross-edges.json.`,

@@ -29,6 +29,36 @@ describe('chat-response-quality (ADR-0015)', () => {
     expect(enOnly.failures).toContain('script_mismatch');
   });
 
+  it.each([
+    'בוא נתחיל. First we factor the quadratic expression, and then we set each factor equal to zero.',
+    'כדי לפתור נשתמש ב-power rule ואז נעשה simplify ל-expression ונקבל את ה-answer',
+  ])('rejects English prose inside a Hebrew reply: %s', (reply) => {
+    expect(scoreResponseQuality(reply, 'he').failures).toContain('english_in_hebrew');
+    expect(scoreResponseQuality(reply, 'he').failures).not.toContain('foreign_script');
+  });
+
+  it.each(['הנגזרת היא производная של הפונקציה', 'נחשב את המשתנים 变量 ואז נציב', 'זה حد של הפונקציה כולה'])(
+    'rejects letters from another alphabet: %s',
+    (reply) => {
+      expect(scoreResponseQuality(reply, 'he').failures).toEqual(['foreign_script']);
+      expect(qualityRepairInstruction('he', ['foreign_script'])).toContain('אותיות משפה זרה');
+    },
+  );
+
+  it('does not blame the model for a script the learner used', () => {
+    const reply = 'המילה производная פירושה נגזרת, כלומר קצב השינוי.';
+    expect(scoreResponseQuality(reply, 'he', { learnerMessage: 'מה זה производная' }).ok).toBe(true);
+  });
+
+  it.each([
+    'לפי כלל השרשרת (chain rule) גוזרים קודם את הפונקציה החיצונית, ואז כופלים בנגזרת הפנימית.',
+    'הזווית היא $\\theta$ והמהירות היא $v = v_0 + at$, ולכן נציב α = 30 ונקבל את התוצאה.',
+    'נחשב: $$\\lim_{x \\to \\infty} \\frac{\\sqrt{x^2+1}}{x} \\text{ equals one by the rule}$$ ולכן הגבול הוא 1.',
+    'ההצבה נותנת \\(\\sin(2x) = 2 \\sin x \\cos x\\) ומכאן ממשיכים לפתור את המשוואה.',
+  ])('accepts Hebrew with formulas and a term in brackets: %s', (reply) => {
+    expect(scoreResponseQuality(reply, 'he')).toEqual({ ok: true, failures: [] });
+  });
+
   it('accepts a coherent Hebrew answer', () => {
     const ok = scoreResponseQuality(
       'הממוצע הוא סכום הערכים חלקי מספרם. אם חסר ערך אחד, נבודד אותו מהמשוואה.',
