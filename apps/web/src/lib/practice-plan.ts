@@ -28,7 +28,7 @@ export const STEP_NAMES: Record<PracticeStep, Bilingual> = {
   alone: { he: 'לבד', en: 'On your own' },
   review: { he: 'עם נושא ישן', en: 'An older topic' },
   exam: { he: 'שאלת מבחן', en: 'Exam question' },
-  repair: { he: 'רק הצעד שהתפספס', en: 'Just the missed step' },
+  repair: { he: 'עוד אחת קצרה', en: 'One more, a short one' },
   check: { he: 'היכרות', en: 'Getting to know you' },
 };
 
@@ -85,6 +85,12 @@ function reasonFor(c: ConceptPicture, thisWeek: boolean, now: Date): Bilingual {
           en: 'This is the next topic on your track, with no answers yet. It starts easy, with a worked example.',
         };
   }
+  if (c.reviewDue && days != null && total > 0 && total < 3) {
+    return {
+      he: `ההתחלה כאן הייתה טובה, אבל עברו ${days} ימים. כדאי לבדוק מה נשאר.`,
+      en: `A good start here, but it has been ${days} days. Worth checking what stayed.`,
+    };
+  }
   if (c.reviewDue && days != null) {
     return {
       he: `זה הלך טוב, ולא תורגל כבר ${days} ימים. חזרה עכשיו עוזרת לא לשכוח.`,
@@ -105,7 +111,7 @@ function reasonFor(c: ConceptPicture, thisWeek: boolean, now: Date): Bilingual {
   if (total < 3) {
     return wrong > 0
       ? {
-          he: 'הייתה כאן טעות בתשובה האחרונה. עוד מוקדם לדעת אם זה נושא לחיזוק, ולכן נבדוק.',
+          he: 'הייתה כאן טעות לאחרונה. עוד מוקדם לדעת אם זה נושא לחיזוק, ולכן נבדוק.',
           en: 'There was a recent mistake here. It is too early to call it a weak spot, so let’s check.',
         }
       : {
@@ -235,14 +241,14 @@ export function offerFor(
 
 /** One line on where a topic stands. Few answers are never called weak or strong. */
 export function topicStatus(c: ConceptPicture): Bilingual {
+  if (c.standing !== 'unknown' && c.evidence !== 'solid') {
+    return { he: 'עוד מוקדם לדעת', en: 'Too early to tell' };
+  }
   if (c.reviewDue)
     return {
       he: 'הלך טוב. כדאי לחזור על זה בקרוב',
       en: 'Went well. Worth going over soon',
     };
-  if (c.standing !== 'unknown' && c.evidence !== 'solid') {
-    return { he: 'עוד מוקדם לדעת', en: 'Too early to tell' };
-  }
   switch (c.standing) {
     case 'strong':
       return { he: 'הולך טוב', en: 'Going well' };
@@ -327,14 +333,32 @@ export interface LoggedAnswer {
   step?: PracticeStep;
 }
 
-/** After a mistake the next question is only about that; after that the plan goes on. */
+/** A repair is extra: it takes no place from the planned questions. */
+export const plannedCount = (log: Array<{ step?: PracticeStep }>) =>
+  log.filter((a) => a.step !== 'repair').length;
+
+export const sessionDone = (items: number, log: Array<{ step?: PracticeStep }>) =>
+  plannedCount(log) >= items;
+
+/**
+ * After a mistake comes a short question on the same thing, then the plan goes
+ * on. One for every three planned questions at most, so a hard day stays short.
+ */
 export function nextStep(items: number, log: LoggedAnswer[]): PracticeStep {
   const last = log.at(-1);
-  if (last && !last.correct && !last.ungraded && last.step !== 'repair') return 'repair';
+  const repairs = log.length - plannedCount(log);
+  if (
+    last &&
+    !last.correct &&
+    !last.ungraded &&
+    last.step !== 'repair' &&
+    repairs < Math.floor(items / 3) &&
+    !sessionDone(items, log)
+  ) {
+    return 'repair';
+  }
   const steps = stepsFor(items);
-  // A repair is extra: the planned step after it, such as the solved example, still comes.
-  const planned = log.filter((a) => a.step !== 'repair').length;
-  return steps[Math.min(planned, steps.length - 1)]!;
+  return steps[Math.min(plannedCount(log), steps.length - 1)]!;
 }
 
 /**
@@ -377,15 +401,19 @@ export interface BankQuestion {
   points_level_min?: string | null;
 }
 
-const SCHOOL = ['3pt', '4pt', '5pt', 'university'];
+const SCHOOL = ['3pt', '4pt', '5pt'];
 
 /** Some lessons number their questions q1, q2, so the id alone names many questions. */
 export const questionKey = (q: { id: string; lesson_id: string }) =>
   /^q\d+$/.test(q.id) ? `${q.lesson_id}/${q.id}` : q.id;
 
 export function fitsLevel(min: string | null | undefined, pointsGroup: string | null): boolean {
+  if (!min || min === 'hs_physics') return true;
   const own = SCHOOL.indexOf(pointsGroup ?? '');
-  return !min || own < 0 || SCHOOL.indexOf(min) <= own;
+  const need = SCHOOL.indexOf(min);
+  // Every other name ("uni", "university", "course") is above school.
+  if (need < 0) return own < 0 && pointsGroup !== 'hs_physics';
+  return own < 0 || need <= own;
 }
 
 /**

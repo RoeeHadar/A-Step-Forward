@@ -15,13 +15,23 @@ import {
 } from '@/components/practice-question';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
 import type { PracticeChatContext, PracticeSessionPublic } from '@/lib/practice-arena';
-import { STEP_NAMES, type Bilingual, type PracticeOffer } from '@/lib/practice-plan';
+import {
+  nextStep,
+  plannedCount,
+  sessionDone,
+  STEP_NAMES,
+  type Bilingual,
+  type LoggedAnswer,
+  type PracticeOffer,
+  type PracticeStep,
+} from '@/lib/practice-plan';
 import { cn } from '@/lib/utils';
 
 /** One finished question, for the row of marks and the summary. */
 interface Mark {
   name: Bilingual | null;
   result: 'right' | 'wrong' | 'unchecked' | 'not_learned';
+  step?: PracticeStep;
 }
 
 interface Reply {
@@ -148,7 +158,10 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
       const result = { ...data.feedback, not_learned: kind === 'not_learned' };
       setSession(data.session);
       setFeedback(result);
-      setMarks((m) => [...m, { name: item.concept_name, result: markOf(result) }]);
+      setMarks((m) => [
+        ...m,
+        { name: item.concept_name, result: markOf(result), step: item.step ?? undefined },
+      ]);
     } catch {
       failed();
     } finally {
@@ -219,8 +232,16 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
   }
   if (!item) return null;
 
-  const number = marks.length + (feedback ? 0 : 1);
-  const last = marks.length >= session.goal_items;
+  const answered = plannedCount(marks);
+  const repair = item.step === 'repair';
+  const number = answered + (feedback || repair ? 0 : 1);
+  const last = sessionDone(session.goal_items, marks);
+  const log: LoggedAnswer[] = marks.map((m) => ({
+    concept_id: item.concept_id,
+    correct: m.result === 'right',
+    ungraded: m.result === 'unchecked' || m.result === 'not_learned',
+    step: m.step,
+  }));
   const where = item.concept_name ? (he ? item.concept_name.he : item.concept_name.en) : null;
   const step =
     item.step && !check ? (he ? STEP_NAMES[item.step].he : STEP_NAMES[item.step].en) : null;
@@ -235,7 +256,7 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
               key={i}
               className={cn(
                 'h-2 flex-1 rounded-full',
-                marks[i] ? 'bg-primary' : i === marks.length ? 'bg-mark' : 'bg-primary/20',
+                i < answered ? 'bg-primary' : i === answered ? 'bg-mark' : 'bg-primary/20',
               )}
             />
           ))}
@@ -280,7 +301,7 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
           item={item}
           feedback={feedback}
           he={he}
-          willRepair={!last && !check && marks.at(-1)?.result === 'wrong' && item.step !== 'repair'}
+          willRepair={!last && !check && nextStep(session.goal_items, log) === 'repair'}
           last={last}
           busy={busy}
           onNext={() => void next()}

@@ -1,8 +1,9 @@
 /**
  * POST /api/practice/next — the next question, or the end after the planned number.
- * Only after the current one was submitted or given up.
+ * Before the current one was submitted or given up, it returns that one again.
  */
 import { auth } from '@clerk/nextjs/server';
+import { sessionDone } from '@/lib/practice-plan';
 import { servePracticeItem } from '@/lib/practice-queue';
 import {
   getPracticeSessionForLearner,
@@ -39,19 +40,16 @@ export async function POST(req: Request) {
     });
   }
   if (session.current_item && !session.current_graded) {
-    return Response.json(
-      {
-        error: 'submit_required',
-        message: 'Submit or give up before loading the next item.',
-      },
-      { status: 409 },
-    );
+    // Not a new question: the last reply may have been lost on the way.
+    return Response.json({
+      session: toPracticeSessionPublic(session),
+      ended: false,
+    });
   }
 
-  const served =
-    session.attempted >= session.goal_items
-      ? 'nothing_left'
-      : await servePracticeItem(userId, session);
+  const served = sessionDone(session.goal_items, session.attempt_log)
+    ? 'nothing_left'
+    : await servePracticeItem(userId, session);
   if (served === 'conflict') {
     return Response.json({ error: 'session_conflict' }, { status: 409 });
   }

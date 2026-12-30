@@ -11,9 +11,12 @@ import {
   pickQuestion,
   practiceOffers,
   questionKey,
+  sessionDone,
   stepsFor,
+  topicStatus,
   usableForPractice,
   type BankQuestion,
+  type LoggedAnswer,
 } from './practice-plan';
 import type { ConceptPicture, StudentPicture } from './student-picture';
 
@@ -104,6 +107,18 @@ describe('which topic is offered', () => {
     expect(others.find((o) => o.kind === 'review')?.conceptId).toBe('chain rule');
   });
 
+  it('does not say that two old answers went well', () => {
+    const c = topic('a', {
+      standing: 'strong',
+      evidence: 'thin',
+      recent: [T, T],
+      lastAnswerAt: daysAgo(8),
+      reviewDue: true,
+    });
+    expect(offers([c], []).main.reason.en).toContain('Worth checking');
+    expect(topicStatus(c).en).toBe('Too early to tell');
+  });
+
   it('moves on to the next topic when everything so far is strong', () => {
     const { main } = offers([topic('skipped'), strong('a'), strong('b'), topic('c'), topic('d')]);
     expect(main.conceptId).toBe('c');
@@ -135,6 +150,15 @@ describe('the order and level inside a session', () => {
     const wrong = { concept_id: 'a', correct: false };
     expect(nextStep(6, [wrong, { ...wrong, step: 'repair' }])).toBe('example');
     expect(nextStep(6, [{ concept_id: 'a', correct: false, ungraded: true }])).toBe('example');
+  });
+
+  it('adds one repair for every three questions at most, and none after the last', () => {
+    const wrong: LoggedAnswer = { concept_id: 'a', correct: false };
+    const repaired: LoggedAnswer[] = [wrong, { ...wrong, step: 'repair' }];
+    expect(nextStep(3, [...repaired, wrong])).toBe(stepsFor(3).at(-1));
+    expect(nextStep(6, [...repaired, wrong])).toBe('repair');
+    expect(sessionDone(3, [...repaired, wrong])).toBe(false);
+    expect(sessionDone(3, [...repaired, wrong, wrong])).toBe(true);
   });
 
   it('starts by how the topic is going, and bends to the answers', () => {
@@ -193,7 +217,13 @@ describe('picking a question', () => {
   it("never gives a question above the student's units", () => {
     expect(pick([q('hard', { points_level_min: '5pt' })])).toBeUndefined();
     expect(fitsLevel('3pt', '5pt')).toBe(true);
-    expect(fitsLevel('university', '5pt')).toBe(false);
+    for (const above of ['university', 'uni', 'course', 'makhina']) {
+      for (const school of ['3pt', '4pt', '5pt', 'hs_physics']) {
+        for (const level of levelsToTry(school)) expect(fitsLevel(above, level)).toBe(false);
+      }
+      expect(fitsLevel(above, null)).toBe(true);
+    }
+    expect(fitsLevel('hs_physics', 'hs_physics')).toBe(true);
   });
 
   it('prefers the missed skill, then the level', () => {

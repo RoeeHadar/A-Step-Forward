@@ -7,17 +7,14 @@ import { redirect } from 'next/navigation';
 import { QuizPageClient } from '@/components/quiz-page-client';
 import { getAuthContext } from '@/lib/auth';
 import { currentActiveWeek } from '@/lib/exam-prep';
-import kg from '@/lib/kg-data.json';
 import { listMockExams } from '@/lib/mock-exam-catalog';
 import { getCurrentPlan, getLearnerProfile } from '@/lib/neon-db';
-import { minutesPerExamQuestion } from '@/lib/quiz-builder';
+import { minutesPerExamQuestion, topicsForTest } from '@/lib/quiz-builder';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { listTestAttempts } from '@/lib/test-attempts';
 import { planTests } from '@/lib/test-plan';
 
 export const dynamic = 'force-dynamic';
-
-const known = new Set((kg.concepts as Array<{ id: string }>).map((c) => c.id));
 
 export default async function TestsHomePage({
   searchParams,
@@ -47,9 +44,8 @@ export default async function TestsHomePage({
         attempts,
         exams: listMockExams(),
         minutesPerQuestion: minutesPerExamQuestion(profile),
-        arrivedWith: String(topics ?? '')
-          .split(',')
-          .filter((id) => known.has(id)),
+        // The builder drops the others, so the page must not promise them.
+        arrivedWith: topicsForTest(String(topics ?? '').split(','), profile),
       })}
     />
   );

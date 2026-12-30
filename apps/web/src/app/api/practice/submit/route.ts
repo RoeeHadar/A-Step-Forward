@@ -20,6 +20,7 @@ import {
 } from '@/lib/practice-session';
 import { recordCustomQuizPractice, recordLessonAnswer } from '@/lib/neon-db';
 import { awardXp } from '@/lib/learner-xp';
+import { sessionDone } from '@/lib/practice-plan';
 import { XP_REWARDS } from '@/lib/learner-xp-math';
 import { gradeOpenItemProcess } from '@/lib/process-grader';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
               : undefined,
         },
         session: toPracticeSessionPublic(session),
-        goal_reached: session.attempted >= session.goal_items,
+        goal_reached: sessionDone(session.goal_items, session.attempt_log),
       },
       { status: 200 },
     );
@@ -309,6 +310,6 @@ export async function POST(req: Request) {
   return Response.json({
     feedback,
     session: toPracticeSessionPublic(nextSession),
-    goal_reached: attempted >= session.goal_items,
+    goal_reached: sessionDone(session.goal_items, attempt_log),
   });
 }

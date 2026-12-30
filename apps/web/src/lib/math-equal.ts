@@ -64,11 +64,21 @@ function tidy(raw: string): string {
 }
 
 /** Reads one formula, or returns null when any part of it is not understood. */
-export function parseFormula(raw: string): { evaluate: Fn; variables: string[] } | null {
-  const text = tidy(raw);
-  const tokens = text.match(/\d+(?:\.\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()|]|\S/g)
-    // "MR^2" is M times R squared.
-    ?.flatMap((t) => (/^[a-zA-Z]{2}$/.test(t) && !isFunction(t) && !/^pi$/i.test(t) ? [...t] : [t])) ?? [];
+export function parseFormula(
+  raw: string,
+  /** Whether "5e14" is 5·10^14. Otherwise it is 5·e·14. */
+  scientific = true,
+): { evaluate: Fn; variables: string[] } | null {
+  const text = scientific
+    ? tidy(raw).replace(/(\d|\d\.)[eE]([-+]?\d+)(?![\d.a-zA-Z^])/g, '$1*10^($2)')
+    : tidy(raw);
+  const tokens =
+    text
+      .match(/\d+(?:\.\d+)?|\.\d+|[a-zA-Z]+|[-+*/^()|]|\S/g)
+      // "MR^2" is M times R squared.
+      ?.flatMap((t) =>
+        /^[a-zA-Z]{2}$/.test(t) && !isFunction(t) && !/^pi$/i.test(t) ? [...t] : [t],
+      ) ?? [];
   const variables = new Set<string>();
   let at = 0;
   // Open absolute-value bars, so that a closing bar is not read as a factor.
@@ -182,27 +192,121 @@ export function parseFormula(raw: string): { evaluate: Fn; variables: string[] }
 
 const POINTS = [0.37, 1.31, 2.23, -0.71, 3.17, -1.83, 0.89, 5.41];
 
-function compareFormulas(a: string, b: string): MathVerdict {
-  const left = parseFormula(a);
-  const right = parseFormula(b);
+/** Within 1%, or rounded correctly to two digits or more ("0.17" for 1/6). Whole numbers are exact. */
+function closeNumbers(typed: number, key: number, asTyped: string): boolean {
+  const gap = Math.abs(typed - key);
+  if (Number.isInteger(typed) && Number.isInteger(key) && Math.abs(key) <= 1000) return gap === 0;
+  if (gap <= Math.max(Math.abs(key) * 0.01, key === 0 ? 1e-9 : 0)) return true;
+  const decimals = /^\s*[-+−]?\s*(\d*)\.(\d+)\s*$/.exec(asTyped);
+  if (!decimals || (decimals[1]! + decimals[2]!).replace(/^0+/, '').length < 2) return false;
+  return gap <= 0.5 * 10 ** -decimals[2]!.length + 1e-12;
+}
+
+function compareOnce(a: string, b: string, scientific: boolean, fold: boolean): MathVerdict {
+  const left = parseFormula(a, scientific);
+  const right = parseFormula(b, scientific);
   if (!left || !right) return 'unknown';
-  const names = [...new Set([...left.variables, ...right.variables])];
+  const key = (n: string) => (fold ? n.toLowerCase() : n);
+  const names = [...new Set([...left.variables, ...right.variables].map(key))];
   if (names.length === 0) {
     const [x, y] = [left.evaluate({}), right.evaluate({})];
     if (!Number.isFinite(x) || !Number.isFinite(y)) return 'unknown';
-    // Rounded decimals are fine, as for number questions.
-    return Math.abs(x - y) <= Math.max(Math.abs(y) * 0.01, y === 0 ? 1e-9 : 0) ? 'equal' : 'different';
+    return closeNumbers(x, y, a) ? 'equal' : 'different';
   }
   let seen = 0;
+  let close = true;
+  let same = true;
   for (let i = 0; i < POINTS.length; i++) {
-    const env = Object.fromEntries(names.map((n, j) => [n, POINTS[(i + j * 3) % POINTS.length]!]));
-    const [x, y] = [left.evaluate(env), right.evaluate(env)];
-    if (!Number.isFinite(x) && !Number.isFinite(y)) continue;
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return 'different';
-    if (Math.abs(x - y) > 1e-7 * Math.max(1, Math.abs(x), Math.abs(y))) return 'different';
+    const values = Object.fromEntries(
+      names.map((n, j) => [n, POINTS[(i + j * 3) % POINTS.length]!]),
+    );
+    const envFor = (f: { variables: string[] }) =>
+      Object.fromEntries(f.variables.map((n) => [n, values[key(n)]!]));
+    const [x, y] = [left.evaluate(envFor(left)), right.evaluate(envFor(right))];
+    // 2ln(x) and ln(x^2) agree wherever both exist.
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const gap = Math.abs(x - y);
+    if (gap > 1e-7 * Math.max(1, Math.abs(x), Math.abs(y))) same = false;
+    if (gap > 0.02 * Math.abs(y)) close = false;
     seen++;
   }
-  return seen >= 2 ? 'equal' : 'unknown';
+  if (seen < 2) return 'unknown';
+  if (same) return 'equal';
+  // "0.33x" for x/3 is rounding, which a person has to judge.
+  return close ? 'unknown' : 'different';
+}
+
+const lettersTwoWays = (names: string[]) =>
+  new Set(names).size !== new Set(names.map((n) => n.toLowerCase())).size;
+
+function compareFormulas(a: string, b: string): MathVerdict {
+  // A phone starts with a capital: "X^2" is x^2, unless one side uses both letters.
+  const fold = ![a, b].some((s) => lettersTwoWays(parseFormula(s)?.variables ?? []));
+  const verdicts = [true, false].map((scientific) => compareOnce(a, b, scientific, fold));
+  if (verdicts.includes('equal')) return 'equal';
+  return verdicts.includes('unknown') ? 'unknown' : 'different';
+}
+
+/** One unit, such as N, cm² or m/s^2, or a Hebrew word such as מטר. */
+const UNIT_NAME =
+  '(?:kg|km|cm|mm|nm|ms|min|mol|rad|deg(?:rees?)?|hours?|Hz|Pa|eV|kN|kJ|kW|mA|Wb|[NKJmgshVAWCTFLΩ]|[א-ת][א-ת"״\'׳]*)';
+const POWER = '(?:\\^?\\(?-?\\d\\)?|[²³])?';
+const UNIT = new RegExp(
+  `([\\d)²³}])\\s*(?:\\^\\s*\\{?\\s*(?:\\\\circ|°|o)\\s*\\}?|°|\\\\circ|${UNIT_NAME}${POWER}(?:\\s*[*·/]?\\s*${UNIT_NAME}${POWER})*)\\s*C?\\s*[.]?\\s*$`,
+);
+
+/** The number without its unit: "9.8 m/s^2" is 9.8. Null when there is no unit. */
+function withoutUnit(raw: string): string | null {
+  const s = raw
+    .replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, ' $1 ')
+    .replace(/\s+\^/g, '^')
+    .trim();
+  const cut = s.replace(UNIT, '$1');
+  return cut !== s && parseFormula(cut)?.variables.length === 0 ? cut : null;
+}
+
+/** "1,250", "2 1/2" and "75%" as formulas. */
+function plainForms(raw: string): string[] {
+  let s = raw.trim();
+  if (/^[-+−]?[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?(?!\d)/.test(s)) s = s.replace(/,(?=\d{3})/g, '');
+  s = s.replace(/^([-+−]?)(\d+)\s+(\d+)\s*\/\s*(\d+)$/, '$1($2+$3/$4)');
+  const percent = /^(.*\d)\s*\\?%$/.exec(s);
+  return percent ? [percent[1]!, `(${percent[1]})/100`] : [s];
+}
+
+/** Factors between common units. Off by one of these with a unit typed is not simply wrong. */
+const UNIT_FACTORS = [60, 3600, 3.6, 1000 / 60];
+const maybeOtherUnit = (x: number, y: number) => {
+  if (!x || !y || x / y < 0) return false;
+  const near = (r: number, f: number) => Math.abs(r / f - 1) < 0.01;
+  const ratio = Math.max(x / y, y / x);
+  return (
+    near(ratio, 10 ** Math.round(Math.log10(ratio))) || UNIT_FACTORS.some((f) => near(ratio, f))
+  );
+};
+
+function comparePart(answer: string, expected: string): MathVerdict {
+  const key = parseFormula(expected);
+  const direct = key ? plainForms(answer).map((a) => compareFormulas(a, expected)) : [];
+  if (direct.includes('equal')) return 'equal';
+  if (key?.variables.length === 0) {
+    const number = withoutUnit(answer);
+    if (number != null) {
+      const verdict = compareFormulas(plainForms(number)[0]!, expected);
+      if (verdict !== 'different') return verdict;
+      const x = parseFormula(number)!.evaluate({});
+      return maybeOtherUnit(x, key.evaluate({})) ? 'unknown' : 'different';
+    }
+  } else {
+    // The key itself has a unit. A bare number, or another unit, is for the checker.
+    const number = withoutUnit(expected);
+    const typed = withoutUnit(answer) ?? answer;
+    if (number != null && parseFormula(typed)?.variables.length === 0) {
+      const same = answer.replace(/[\s$]/g, '') === expected.replace(/[\s$]/g, '');
+      return same ? 'equal' : 'unknown';
+    }
+  }
+  return direct.length === 0 || direct.includes('unknown') ? 'unknown' : 'different';
 }
 
 /** "f'(x) = 2x" and "y = 2x" name the answer; the answer is what follows. */
@@ -227,6 +331,7 @@ function splitTopLevel(s: string): string[] {
 export function compareMath(answer: string, expected: string): MathVerdict {
   const read = (raw: string) => {
     const s = raw
+      .replace(/^\s*\$?\s*([-+−]?[1-9]\d{0,2}(?:,\d{3})+)(?![\d,])/, (m) => m.replace(/,/g, ''))
       .replace(/\$/g, '')
       .replace(/\\(?:left|right)/g, '')
       .replace(/\s(?:or|and|או)\s|\s+ו(?=[-\s\d(x$])-?/g, ', ')
@@ -239,16 +344,18 @@ export function compareMath(answer: string, expected: string): MathVerdict {
   const a = read(answer);
   const b = read(expected);
   if (a.parts.length === 0 || b.parts.length === 0) return 'unknown';
-  if ([...a.parts, ...b.parts].some((p) => !parseFormula(p))) return 'unknown';
+  const readable = (p: string) =>
+    plainForms(p).every((f) => parseFormula(f)) || withoutUnit(p) != null;
+  if (![...a.parts, ...b.parts].every(readable)) return 'unknown';
   if (a.parts.length !== b.parts.length || a.ordered !== b.ordered) return 'different';
   if (a.ordered) {
-    const each = a.parts.map((p, i) => compareFormulas(p, b.parts[i]!));
+    const each = a.parts.map((p, i) => comparePart(p, b.parts[i]!));
     if (each.includes('different')) return 'different';
     return each.includes('unknown') ? 'unknown' : 'equal';
   }
   const left = [...b.parts];
   for (const part of a.parts) {
-    const verdicts = left.map((p) => compareFormulas(part, p));
+    const verdicts = left.map((p) => comparePart(part, p));
     const hit = verdicts.indexOf('equal');
     if (hit < 0) return verdicts.includes('unknown') ? 'unknown' : 'different';
     left.splice(hit, 1);

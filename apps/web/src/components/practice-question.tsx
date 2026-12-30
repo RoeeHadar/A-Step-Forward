@@ -5,6 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { MarkdownMath } from '@/components/markdown-math';
 import { solutionSteps } from '@/lib/practice-hints';
 import type { PracticeItemPublic } from '@/lib/practice-arena';
+import type { Bilingual } from '@/lib/practice-plan';
 import { typedToMarkdown } from '@/lib/typed-math';
 import { cn } from '@/lib/utils';
 
@@ -213,16 +214,16 @@ export function PracticeQuestion({
   );
 }
 
-/** Shown on the button, put in the text, how far the cursor goes back. */
-const KEYS: Array<[label: string, text: string, back: number, name: string]> = [
-  ['x²', '^2', 0, 'squared'],
-  ['xⁿ', '^()', 1, 'power'],
-  ['√', '√()', 1, 'root'],
-  ['a/b', '()/()', 4, 'fraction'],
-  ['π', 'π', 0, 'pi'],
-  ['∞', '∞', 0, 'infinity'],
-  ['≤', '≤', 0, 'at most'],
-  ['≥', '≥', 0, 'at least'],
+/** Shown on the button, put in the text, how far the cursor goes back, read aloud. */
+const KEYS: Array<[label: string, text: string, back: number, name: Bilingual]> = [
+  ['x²', '^2', 0, { he: 'בריבוע', en: 'squared' }],
+  ['xⁿ', '^()', 1, { he: 'חזקה', en: 'power' }],
+  ['√', '√()', 1, { he: 'שורש', en: 'root' }],
+  ['a/b', '()/()', 4, { he: 'שבר', en: 'fraction' }],
+  ['π', 'π', 0, { he: 'פאי', en: 'pi' }],
+  ['∞', '∞', 0, { he: 'אינסוף', en: 'infinity' }],
+  ['≤', '≤', 0, { he: 'קטן או שווה', en: 'at most' }],
+  ['≥', '≥', 0, { he: 'גדול או שווה', en: 'at least' }],
 ];
 
 function TypedAnswer({
@@ -266,7 +267,7 @@ function TypedAnswer({
           <button
             key={label}
             type="button"
-            aria-label={name}
+            aria-label={he ? name.he : name.en}
             onClick={() => insert(text, back)}
             className="min-h-11 min-w-11 rounded-md bg-surface-2 px-2.5 text-lg hover:brightness-95"
           >
@@ -281,6 +282,8 @@ function TypedAnswer({
         rows={long ? 6 : 1}
         value={value}
         autoComplete="off"
+        autoCapitalize="off"
+        autoCorrect="off"
         spellCheck={false}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
@@ -391,8 +394,8 @@ export function PracticeFeedbackView({
           {willRepair ? (
             <p className="mt-3 text-lg">
               {he
-                ? 'השאלה הבאה קצרה, ורק על אותו דבר.'
-                : 'The next question is short, and only about this.'}
+                ? 'השאלה הבאה קצרה, ובאותו נושא.'
+                : 'The next question is short, and on the same topic.'}
             </p>
           ) : null}
         </div>

@@ -7,9 +7,8 @@ import {
   answersMatch,
   getAcceptedAnswers,
   normalizeAnswerForGrading,
-  numericClose,
 } from '@/lib/answer-normalize';
-import { compareMath, compareWithAccepted } from '@/lib/math-equal';
+import { compareMath, compareWithAccepted, type MathVerdict } from '@/lib/math-equal';
 import type { PracticeStep } from '@/lib/practice-plan';
 
 export const PRACTICE_CLOSED_KINDS = [
@@ -446,18 +445,22 @@ export function extractNumericAnswerCandidates(response: string): string[] {
   return [...new Set(out.map((s) => s.replace(/,/g, '.').trim()).filter(Boolean))];
 }
 
-export function gradePracticeNumericResponse(
-  response: string,
-  expected: string,
-): boolean {
+/**
+ * Whether a typed answer is the expected number. An answer that reads as maths is
+ * judged whole; only a sentence is searched for its number.
+ */
+export function judgeNumericResponse(response: string, expected: string): MathVerdict {
   const exp = expected.trim();
-  if (!exp) return false;
-  // numericClose reads "2x" as 2 and "3/4" as 3, so it only gets plain numbers.
-  const plain = (s: string) => /^[-+−]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s.replace(/\$/g, '').trim());
-  return extractNumericAnswerCandidates(response).some((cand) =>
-    plain(cand) && plain(exp) ? numericClose(cand, exp) : compareMath(cand, exp) === 'equal',
-  );
+  if (!exp || !response.trim()) return 'different';
+  const whole = compareMath(response, exp);
+  if (whole !== 'unknown') return whole;
+  return extractNumericAnswerCandidates(response).some((c) => compareMath(c, exp) === 'equal')
+    ? 'equal'
+    : 'unknown';
 }
+
+export const gradePracticeNumericResponse = (response: string, expected: string): boolean =>
+  judgeNumericResponse(response, expected) === 'equal';
 
 /**
  * Grade a sealed practice item server-side (closed kinds only).
@@ -505,9 +508,8 @@ export function gradePracticeItem(
       }
       const expected = resolvePracticeNumericExpected(item);
       if (!expected) return { correct: false, reason: 'no key' };
-      return {
-        correct: gradePracticeNumericResponse(userAnswer, expected),
-      };
+      const verdict = judgeNumericResponse(userAnswer, expected);
+      return { correct: verdict === 'equal', ...(verdict === 'unknown' ? { unsure: true } : {}) };
     }
     case 'short_answer':
     case 'fill_blank': {

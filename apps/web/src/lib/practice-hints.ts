@@ -19,7 +19,10 @@ export function solutionSteps(explanation: string): string[] {
     const text = part.trim();
     const heading = /^\*\*(.+?)\*\*\s*/s.exec(text);
     if (!heading || !STEP.test(heading[1]!)) return [];
-    const title = heading[1]!.replace(STEP, '').replace(/[.:]\s*$/, '').trim();
+    const title = heading[1]!
+      .replace(STEP, '')
+      .replace(/[.:]\s*$/, '')
+      .trim();
     if (NOT_A_STEP.test(title)) return [];
     const body = text.slice(heading[0].length).replace(ADVICE, '').trim();
     return [title && body ? `${title}: ${body}` : body || title];
@@ -30,6 +33,7 @@ const squash = (s: string) =>
   s
     .toLowerCase()
     .replace(/\\(?:left|right|cdot|,)|[\s$*{}]/g, '')
+    .replace(/\^?\\circ|°/g, '')
     .replace(/\\?frac/g, 'frac');
 
 function givesAway(step: string, answers: string[]): boolean {
@@ -41,9 +45,16 @@ function givesAway(step: string, answers: string[]): boolean {
     // A short answer such as 2 appears everywhere; it is given away after "="
     // or in a step that says little else.
     if (a.length < 4) {
+      // An answer in letters, such as ab, is given away by standing alone or as a power.
+      if (/[a-z]/.test(a)) {
+        const formulas = [...step.matchAll(/\$([^$]+)\$/g)].map((m) => squash(m[1]!));
+        if (formulas.includes(a) || formulas.some((f) => f.includes(`^${a}`))) return true;
+      }
       if (text.length < 14 + a.length && text.includes(a)) return true;
       const literal = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`(?:[=≈:⇒→±]|\\\\pm|\\\\approx|\\\\(?:right|r)arrow)${literal}(?!\\d|\\.\\d|[a-z])`).test(text);
+      return new RegExp(
+        `(?:[=≈:⇒→±]|\\\\pm|\\\\approx|\\\\(?:right|r)arrow)${literal}(?!\\d|\\.\\d|[a-z])`,
+      ).test(text);
     }
     return text.includes(a);
   });
