@@ -17,14 +17,14 @@ const SOLVE_PROMPT = `You are a careful mathematician and physicist checking exa
 Students read either the Hebrew or the English text, so each must be complete on its own.
 Solve every part of every question yourself. Substitute your results back into the original conditions, and check boundary and excluded values.
 If a part cannot be solved from the data given, or has more than one reasonable reading that changes the result, its answer is "unsolvable".
-Never fill in a value or a goal that is not stated, such as the size of an order that has to be finished. If the Hebrew or the English text lacks something needed that the other one states, or they give different numbers or ask for different things, the answer to the parts that depend on it is "unsolvable".
+Never fill in a value or a goal that is not stated, such as the size of an order that has to be finished. Standard constants and usual exam conventions need not be stated (g, no air resistance, a fair die). If the Hebrew or the English text lacks something needed that the other one states, or they give different numbers or ask for different things, the answer to the parts that depend on it is "unsolvable".
 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "parts": [{"label": "...", "answer": "<final result, exact; for a proof, its key step>"}]}]}`;
 
 const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key_he" and "key_en" are the official solution that students are graded by, in Hebrew and English.
 
-For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form). Different wording or method does not matter, nor whether an interval of increase or decrease includes a turning point at its end. Including a point where the function is undefined is still a difference. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
+For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form, results that differ only because g was taken as 10 or as 9.8 m/s²). Different wording or method does not matter, nor whether an interval of increase or decrease includes a turning point at its end. Including a point where the function is undefined is still a difference. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
 "match" is true only if every part of the question has the same final result in the independent solution and in each key given. It is false if a part is missing from a key, is "unsolvable", or if a key contradicts itself or the other key.
 
 Return ONLY JSON:

@@ -83,6 +83,13 @@ describe('checking AI-written solutions before a quiz is shown', () => {
     expect(JSON.stringify(sent[0]!.messages)).not.toContain('write different ones');
   });
 
+  it('checks no more questions than were asked for', async () => {
+    replies = [quiz('a', 'b', 'c'), solved(1), verdict(true)];
+    expect((await build(22))?.questions.map((q) => q.stem_en)).toEqual(['a stem']);
+    expect(JSON.stringify(sent[1]!.messages)).not.toContain('b stem');
+    expect(sent).toHaveLength(3);
+  });
+
   it('does not write more for one missing question of four', async () => {
     replies = [quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, false), solved(2), verdict(true, true)];
     expect((await build(88))?.questions).toHaveLength(3);
@@ -121,7 +128,7 @@ describe('checking AI-written solutions before a quiz is shown', () => {
   it('writes more when fewer than half of the questions were confirmed, and keeps the good one', async () => {
     replies = [
       quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, false), solved(2), verdict(false, false),
-      quiz('a', 'e', 'f', 'g'), solved(2), verdict(true, true), solved(2), verdict(false, true),
+      quiz('a', 'e', 'f', 'g'), solved(2), verdict(true, false), solved(1), verdict(true),
     ];
     expect((await build(90))?.questions.map((q) => [q.ord, q.stem_en])).toEqual([
       [1, 'a stem'], [2, 'e stem'], [3, 'g stem'],

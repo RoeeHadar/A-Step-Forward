@@ -83,6 +83,21 @@ const FACTORIES: Item = {
     'שני מפעלים, A ו-B, מייצרים את אותו מוצר ועובדים יחד על הזמנה אחת של 500 יחידות. מפעל A לבדו היה מסיים את ההזמנה ב-10 שעות. מפעל B עובד בקצב קבוע, מהיר ב-20% מהקצב של מפעל A. אחרי 4 שעות של עבודה משותפת הוגדל הקצב של מפעל A ב-15% לשאר הזמן.',
 };
 
+/** Leaves out g, as exams do. */
+const FREE_FALL: Item = {
+  stem_he: 'כדור נזרק אנכית כלפי מעלה מהקרקע במהירות התחלתית של $20$ מטר לשנייה.',
+  stem_en: 'A ball is thrown vertically upwards from the ground with an initial speed of $20$ m/s.',
+  parts: [
+    { label: 'א', body_he: 'מצאו את הזמן עד לשיא הגובה.', body_en: 'Find the time until the highest point.', points: 8 },
+    { label: 'ב', body_he: 'מצאו את הגובה המרבי.', body_en: 'Find the maximum height.', points: 8 },
+    { label: 'ג', body_he: 'באיזו מהירות יפגע הכדור בקרקע?', body_en: 'At what speed does the ball hit the ground?', points: 8 },
+  ],
+  total_points: 24,
+  sample_solution_he:
+    'חלק א: עם $g=10$ מתקבל $t=\\frac{20}{10}=2$ שניות.\n\nחלק ב: $h=\\frac{20^2}{2\\cdot10}=20$ מטר.\n\nחלק ג: משימור אנרגיה, $20$ מטר לשנייה.',
+  rubric_he: '8 נקודות לכל חלק.',
+};
+
 function asQuiz(item: Item): CustomQuizQuestion {
   return {
     ord: 1, kind: 'open', difficulty: 'hard', concept_id: 'eval', skill_atoms: [],
@@ -105,7 +120,7 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
   ],
   [
     { id: 'revenue, half the interval missing', right: false, question: asQuiz(planted(REVENUE, '$10\\le x\\le 30$', '$x\\ge 10$')) },
-    { id: 'taxi, right', right: true, question: asQuiz(corpus('exam_3pt_flinear_01')) },
+    { id: 'free fall without g, right', right: true, question: asQuiz(FREE_FALL) },
   ],
   [
     { id: 'cinema, right', right: true, question: asQuiz(CINEMA) },

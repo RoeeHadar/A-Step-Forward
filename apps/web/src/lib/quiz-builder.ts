@@ -522,6 +522,8 @@ async function writeCheckedQuestions(
   userPrompt: string,
   mode: QuizMode,
   conceptSet: Set<string>,
+  count: number,
+  have: ReadonlyMap<string, CustomQuizQuestion>,
 ): Promise<{ questions: CustomQuizQuestion[]; model: string } | null> {
   const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, userPrompt);
   if (!llmResult) return null;
@@ -533,7 +535,9 @@ async function writeCheckedQuestions(
   }
 
   // Drop items that ask unsolvable proofs / use inconsistent data patterns.
-  const { kept, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  const { kept: solvable, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  // The model may write more than it was asked for, and checking costs requests.
+  const kept = solvable.filter((q) => !have.has(q.stem_en)).slice(0, count);
   if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
     console.warn(
       '[quiz-builder] dropped unsolvable items:',
@@ -622,7 +626,7 @@ export async function buildCustomQuiz(
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const missing = count - confirmed.size;
     const userPrompt = buildUserPrompt(ctx, mode, missing, profile, [...confirmed.keys()]);
-    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet);
+    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet, missing, confirmed);
     if (!written) break; // the model is unavailable, so another round won't help
     model = written.model;
     for (const q of written.questions) confirmed.set(q.stem_en, q);
