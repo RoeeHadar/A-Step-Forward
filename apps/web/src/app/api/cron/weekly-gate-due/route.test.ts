@@ -169,6 +169,13 @@ describe('weekly test reminders for learners without a teacher', () => {
     expect((await run()).body.reminded).toBe(1);
   });
 
+  it('an earlier passed test does not silence this week', async () => {
+    const { planId } = await learner('solo', 1);
+    await attempt('solo', planId, true, 'complete');
+    await db.query('UPDATE test_attempts SET week_num = 1');
+    expect((await run()).body.reminded).toBe(1);
+  });
+
   it('skips a test that was passed or waits for a grade, not one that was failed', async () => {
     const cases: Array<[string, boolean, string]> = [
       ['passed', true, 'complete'],
@@ -215,7 +222,7 @@ describe('weekly test reminders for learners without a teacher', () => {
 
   it('opening the dashboard reminds only that learner, and the job does not repeat it', async () => {
     const { weekId } = await learner('solo', 1);
-    await learner('other', 1);
+    await learner('other', 5);
     const due = new Date(Date.now() - 86_400_000).toISOString();
     await visitDashboard({ learnerId: 'solo', weekId, weekNumber: 2, quizDueAt: due });
     expect(await inbox('solo')).toHaveLength(1);

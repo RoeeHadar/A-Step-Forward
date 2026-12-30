@@ -41,10 +41,19 @@ async function handle(req: Request) {
     Math.min(MAX_LIMIT, Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT)),
   );
 
+  const errors: string[] = [];
+
+  // One quick statement, so it goes before the loop that can use up the time limit.
+  let reminded = 0;
+  try {
+    reminded = await remindLearnersWithoutTeacher({ limit });
+  } catch (err) {
+    errors.push(`without-teacher:${err instanceof Error ? err.message : 'error'}`);
+  }
+
   const pairs = await listAcceptedTeacherStudentPairs(limit);
   let checked = 0;
   let notified = 0;
-  const errors: string[] = [];
 
   for (const pair of pairs) {
     checked += 1;
@@ -65,13 +74,6 @@ async function handle(req: Request) {
     } catch (err) {
       errors.push(`${pair.student_id}:${err instanceof Error ? err.message : 'error'}`);
     }
-  }
-
-  let reminded = 0;
-  try {
-    reminded = await remindLearnersWithoutTeacher({ limit });
-  } catch (err) {
-    errors.push(`without-teacher:${err instanceof Error ? err.message : 'error'}`);
   }
 
   return Response.json({
