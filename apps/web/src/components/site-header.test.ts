@@ -69,18 +69,27 @@ describe('site header', () => {
   it('gives a learner the five destinations', () => {
     Object.assign(state, { signedIn: true, pathname: '/app/practice' });
     const html = render();
-    expect(links(html)).toEqual(['/app', '/app', '/learn', '/app/practice', '/app/quiz', '/app/chat/tutor']);
+    expect(links(html)).toEqual(['/', '/app', '/learn', '/app/practice', '/app/quiz', '/app/chat/tutor']);
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
   });
 
   it('offers no way out of a half-filled setup form', () => {
     Object.assign(state, { signedIn: true, pathname: '/onboarding' });
-    expect(links(render())).toEqual(['/app']);
+    expect(links(render())).toEqual(['/']);
   });
+
+  it.each(['/', '/app', '/app/chat/tutor', '/learn', '/book', '/onboarding', '/educator', '/admin'])(
+    'opens the homepage from the site icon when signed in on %s',
+    (pathname) => {
+      Object.assign(state, { signedIn: true, pathname });
+      const icon = render().match(/<a [^>]*href="([^"]+)"[^>]*>(?:(?!<\/a>).)*A Step Forward<\/span><\/a>/);
+      expect(icon?.[1]).toBe('/');
+    },
+  );
 
   it('keeps the teacher menu for teachers', () => {
     Object.assign(state, { signedIn: true, pathname: '/educator' });
-    expect(links(render())).toEqual(['/educator', '/educator', '/educator/notifications', '/educator/profile']);
+    expect(links(render())).toEqual(['/', '/educator', '/educator/notifications', '/educator/profile']);
   });
 
   it('has a phone menu wherever there is no bottom bar', () => {
