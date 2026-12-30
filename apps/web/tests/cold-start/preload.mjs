@@ -65,6 +65,12 @@ const pgArray = (value) =>
 
 function selectRows(query, params) {
   if (state.db === 'down') throw new Error('database down');
+  if (/SELECT pw\.concepts/.test(query)) return [{ concepts: ['logarithms', 'derivatives_rules'] }];
+  if (/FROM lesson_questions q\s+JOIN lessons l/.test(query)) {
+    return pgArray(params[0]).flatMap((id) => (lessonRow(id)?.questions ?? [])
+      .filter((q) => q.kind === 'open' || q.kind === 'derivation')
+      .map((q) => ({ ...q, concept_id: id })));
+  }
   if (/\bFROM lesson_questions\b/.test(query) && /WHERE lesson_id =/.test(query)) {
     const row = lessonRow(lessonIdByUuid.get(params[0]) ?? '');
     return (row?.questions ?? []).map((q, i) => ({ ...q, id: uuid(`${params[0]}${i}`), lesson_id: params[0] }));
@@ -83,7 +89,7 @@ function neonResult({ query, params = [] }) {
     ? select
         .replace(/COALESCE\([^)]*\)/g, 'x')
         .split(',')
-        .map((c) => c.trim().split(/\s+AS\s+/i).pop().replace(/::\w+(\[\])?$/, ''))
+        .map((c) => c.trim().split(/\s+AS\s+/i).pop().replace(/::\w+(\[\])?$/, '').replace(/^\w+\./, ''))
     : [];
   return {
     command: 'SELECT',
@@ -113,6 +119,8 @@ globalThis.fetch = async (input, init) => {
   const body = init?.body ?? (typeof input === 'object' && input.text ? await input.text() : '');
   if (url.endsWith('/sql')) {
     const req = parse(String(body));
+    // A weekly test that takes long to prepare (weekly-test.mjs).
+    if (/SELECT pw\.concepts/.test(req.query ?? '')) await new Promise((done) => setTimeout(done, 4000));
     try {
       return json(req.queries ? { results: req.queries.map(neonResult) } : neonResult(req));
     } catch (err) {

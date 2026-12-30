@@ -1,0 +1,147 @@
+/**
+ * Opens a weekly test through the real code. Only the database driver and the
+ * AI provider are replaced; lesson questions come from the real lessons.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import bundle from './lessons-bundle.generated.json';
+
+type Row = Record<string, unknown>;
+const lessons = bundle as unknown as Record<string, { questions: Row[] }>;
+const db = vi.hoisted(() => ({
+  concepts: [] as string[],
+  profile: {} as Record<string, unknown>,
+  saved: null as null | { id: string; questions: Array<Record<string, unknown>> },
+  attempts: 0,
+  attemptsSaved: 0,
+  lessonsDown: false,
+}));
+const model = vi.hoisted(() => ({ reply: vi.fn() }));
+
+vi.mock('@neondatabase/serverless', () => ({
+  neonConfig: {},
+  neon: () => async (parts: TemplateStringsArray, ...values: unknown[]) => {
+    const q = parts.join('?').replace(/\s+/g, ' ').trim();
+    if (q.includes('FROM learner_profiles')) return [db.profile];
+    if (q.startsWith('SELECT pw.concepts')) return [{ concepts: db.concepts }];
+    if (q.startsWith('SELECT id::text, questions, submitted_at')) return db.saved ? [db.saved] : [];
+    if (q.startsWith('INSERT INTO test_attempts')) db.attemptsSaved += 1;
+    if (q.startsWith('SELECT COUNT(*)::int AS n FROM test_attempts')) return [{ n: db.attempts }];
+    if (q.startsWith('SELECT id::text, questions FROM weekly_quizzes_ai')) {
+      return db.saved ? [db.saved] : [];
+    }
+    if (q.startsWith('INSERT INTO weekly_quizzes_ai')) {
+      // The statement's rule: a row is replaced only while it is still the one read.
+      const [fresh, seen] = values.slice(-2) as [string, string | null];
+      expect(q).toContain('WHEN weekly_quizzes_ai.questions = ?::jsonb THEN EXCLUDED.questions');
+      if (!db.saved || JSON.stringify(db.saved.questions) === seen) {
+        db.saved = { id: 'quiz-1', questions: JSON.parse(fresh) };
+      }
+      return [db.saved];
+    }
+    if (q.includes('FROM lesson_questions q JOIN lessons l')) {
+      if (db.lessonsDown) throw new Error('planted database failure');
+      return (values[0] as string[]).flatMap((id) =>
+        (lessons[id]?.questions ?? [])
+          .filter((x) => x.kind === 'open' || x.kind === 'derivation')
+          .map((x) => ({ ...x, concept_id: id })),
+      );
+    }
+    return [];
+  },
+}));
+vi.mock('@/lib/llm-provider', () => ({
+  llmCompleteJson: model.reply,
+  resolveModelChain: () => ['m'],
+}));
+
+process.env.DATABASE_URL = 'postgresql://u:p@x.test/db';
+const { generateWeeklyQuizForUser, submitWeeklyQuizForUser } = await import('./weekly-quiz');
+const open = (locale: 'he' | 'en' = 'he') => generateWeeklyQuizForUser('u1', 'plan-1', 1, locale);
+
+beforeEach(() => {
+  db.concepts = ['logarithms', 'sequences_geometric', 'derivatives_rules'];
+  // As onboarding stores it: the goal is display text, the key sits elsewhere.
+  db.profile = {
+    learner_id: 'u1', goal: 'Pass Bagrut — Math 5pt', points_group: '5pt', subjects: ['math'],
+    personality_profile: { goal_key: 'bagrut_math_5' },
+  };
+  db.saved = null;
+  db.attempts = 0;
+  db.attemptsSaved = 0;
+  db.lessonsDown = false;
+  model.reply.mockReset().mockResolvedValue(null);
+});
+
+const aiQuestion = (id: string) => ({
+  id, topic: 'logarithms', subject: 'math', difficulty: 0.9, kind: 'open',
+  stem: `An AI question ${id}`, options: [], source: 'llm_fallback',
+});
+
+describe('opening the weekly test', () => {
+  it('gives four questions on the week’s topics without asking AI', async () => {
+    const quiz = await open();
+    expect(model.reply).not.toHaveBeenCalled();
+    expect(quiz?.questions).toHaveLength(4);
+    expect(new Set(quiz?.questions.map((q) => q.topic))).toEqual(new Set(db.concepts));
+    for (const q of db.saved!.questions) expect(q.model_answer).toBeTruthy();
+  });
+
+  it('gives two clicks at the same moment the same questions', async () => {
+    const [a, b] = await Promise.all([open(), open()]);
+    expect(a?.questions.map((q) => q.id)).toEqual(b?.questions.map((q) => q.id));
+  });
+
+  it('shows each part of a multi-part question once', async () => {
+    const quiz = await open();
+    const multi = quiz!.questions.filter((q) => (q.parts?.length ?? 0) >= 2);
+    expect(multi.length).toBeGreaterThan(0);
+    for (const q of multi) for (const p of q.parts!) expect(q.stem).not.toContain(p.body);
+  });
+
+  it('never sends the solutions to the learner', async () => {
+    const quiz = await open();
+    for (const q of quiz!.questions) {
+      expect(q).not.toHaveProperty('model_answer');
+      expect(q).not.toHaveProperty('rubric');
+    }
+  });
+
+  it('replaces a saved AI test that ended up with one question', async () => {
+    db.saved = { id: 'old', questions: [aiQuestion('a')] };
+    expect((await open())?.questions).toHaveLength(4);
+  });
+
+  it('keeps a saved test that is complete', async () => {
+    db.saved = { id: 'old', questions: ['a', 'b', 'c', 'd'].map(aiQuestion) };
+    expect((await open())?.questions.map((q) => q.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('gives both clicks the first saved test when they wrote different ones', async () => {
+    db.concepts = ['logarithms']; // one authored exam question, so AI is asked for one more
+    db.lessonsDown = true;
+    // The other click saves its test while this one is still waiting for AI.
+    model.reply.mockImplementation(async () => {
+      db.saved = { id: 'other', questions: [aiQuestion('a'), aiQuestion('b')] };
+      return null;
+    });
+    const quiz = await open();
+    expect(quiz?.quiz_id).toBe('other');
+    expect(quiz?.questions.map((q) => q.id)).toEqual(['a', 'b']);
+  });
+
+  it('does not grade answers to questions the test no longer has', async () => {
+    db.saved = { id: 'old', questions: ['a', 'b', 'c', 'd'].map(aiQuestion) };
+    const answers = [{ item_id: 'gone', chosen: 'my work' }];
+    expect(await submitWeeklyQuizForUser('u1', 'old', { planId: 'p', weekNum: 1, answers })).toBeNull();
+    expect(db.attemptsSaved).toBe(0);
+  });
+
+  it('asks AI only when the lessons give fewer than two questions', async () => {
+    db.concepts = ['trigonometry_ratios'];
+    db.lessonsDown = true;
+    expect(await open()).toBeNull();
+    expect(model.reply).toHaveBeenCalled();
+    // Two questions at a time: four in one request is over Groq's free limit.
+    expect(model.reply.mock.calls[0]![0].messages[0].content).toContain('question_count: 2');
+  });
+});
