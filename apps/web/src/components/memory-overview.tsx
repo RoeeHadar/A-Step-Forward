@@ -628,7 +628,13 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                       className="border-b border-border py-2"
                     >
                       <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                                                <span>{turn.role === 'user' ? (isHe ? 'את/ה' : 'You') : (agentNames[turn.agent as keyof typeof agentNames] ?? turn.agent)}</span>
+                        <span>
+                          {turn.role === 'user'
+                            ? isHe
+                              ? 'את/ה'
+                              : 'You'
+                            : (agentNames[turn.agent as keyof typeof agentNames] ?? turn.agent)}
+                        </span>
                         {turn.created_at ? (
                           <span>{formatDate(turn.created_at, lang)}</span>
                         ) : null}

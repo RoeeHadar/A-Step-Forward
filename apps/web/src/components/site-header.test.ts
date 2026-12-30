@@ -1,4 +1,5 @@
-/** The real header, rendered to HTML, with only the sign-in service and the page address replaced. */
+/** The real header, rendered to HTML. Page address, theme, language, links and the sign-in service are stand-ins. */
+import { readFileSync } from 'node:fs';
 import { createElement, isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -56,6 +57,13 @@ describe('site header', () => {
     const html = render();
     expect(html).toContain('Sign in');
     expect(links(html)).toEqual(['/', '/learn', '/book', '/sign-up']);
+  });
+
+  it('shows sign-in at every phone width: in the bar from 380px, in the menu below it', () => {
+    const source = readFileSync(new URL('./site-header.tsx', import.meta.url), 'utf8');
+    const [inBar] = source.match(/hidden [^"]*min-\[(\d+)px\]:inline-flex/)!.slice(1);
+    const [inMenu] = source.match(/min-\[(\d+)px\]:hidden/)!.slice(1);
+    expect(inBar).toBe(inMenu);
   });
 
   it('gives a learner the five destinations', () => {

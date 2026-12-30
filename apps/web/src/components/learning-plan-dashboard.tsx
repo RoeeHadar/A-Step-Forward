@@ -161,6 +161,14 @@ function ConceptCard({ concept, lang }: { concept: PlanConcept; lang: Lang }) {
             {name}
           </strong>
           <span className="text-muted-foreground">{note}</span>
+          {kind === 'lesson' && concept.suggested_sections.length > 0 ? (
+            <span className="block text-sm text-muted-foreground" dir="auto">
+              {concept.suggested_sections
+                .slice(0, 3)
+                .map((section) => section.title)
+                .join(', ')}
+            </span>
+          ) : null}
         </span>
         {kind === 'lesson' ? (
           <span>
