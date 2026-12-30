@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       feedback: {
         correct: last?.correct ?? false,
         gave_up: last?.gave_up ?? false,
-        grading_unavailable: false,
+        grading_unavailable: last?.ungraded === true,
         process_score: last?.process_score ?? null,
         process: null,
         explanation_en: item.explanation_en || item.model_answer_en || '',
@@ -197,8 +197,13 @@ export async function POST(req: Request) {
     processScore = correct ? 1 : 0;
   }
 
+  // The checker was down and the final answer could not be matched either.
+  const ungraded = gradingUnavailable && !correct;
+
   try {
-    if (item.source === 'authored' && item.lesson_id && item.question_id) {
+    if (ungraded) {
+      // Not evidence that the learner is weak here, so mastery stays as it was.
+    } else if (item.source === 'authored' && item.lesson_id && item.question_id) {
       await recordLessonAnswer({
         learnerId: userId,
         lessonId: item.lesson_id,
@@ -235,13 +240,19 @@ export async function POST(req: Request) {
     kind: item.kind,
     difficulty: item.difficulty,
     correct,
-    process_score: processScore,
+    process_score: ungraded ? null : processScore,
     gave_up: gaveUp,
     stem_en: item.stem_en.slice(0, 240),
     stem_he: item.stem_he.slice(0, 240),
+    question_id: item.question_id ?? null,
+    hints_used: session.hint_step,
+    at: new Date().toISOString(),
+    ...(ungraded ? { ungraded: true } : {}),
   };
 
-  const recent = [...session.recent_correct, correct].slice(-8);
+  const recent = ungraded
+    ? session.recent_correct
+    : [...session.recent_correct, correct].slice(-8);
   const attempted = session.attempted + 1;
   const correctCount = session.correct_count + (correct ? 1 : 0);
   const attempt_log = [...session.attempt_log, logEntry];
@@ -250,7 +261,7 @@ export async function POST(req: Request) {
     correct,
     gave_up: gaveUp,
     grading_unavailable: gradingUnavailable,
-    process_score: processScore,
+    process_score: ungraded ? null : processScore,
     process: processFeedback
       ? {
           strengths: processFeedback.strengths,

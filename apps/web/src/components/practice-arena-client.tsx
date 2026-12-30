@@ -651,7 +651,11 @@ export function PracticeArenaClient({
                 <p
                   className={cn(
                     'text-sm font-semibold',
-                    feedback.correct ? 'text-primary' : 'text-destructive',
+                    feedback.correct
+                      ? 'text-primary'
+                      : feedback.grading_unavailable
+                        ? 'text-muted-foreground'
+                        : 'text-destructive',
                   )}
                 >
                   {feedback.correct
@@ -662,9 +666,13 @@ export function PracticeArenaClient({
                       ? he
                         ? 'ויתרת — הנה הפתרון. אפשר להמשיך לשאלה הבאה.'
                         : 'Gave up — here’s the solution. Continue to the next question.'
-                      : he
-                        ? 'עדיין לא — הנה משוב'
-                        : 'Not yet — here’s feedback'}
+                      : feedback.grading_unavailable
+                        ? he
+                          ? 'התשובה לא נבדקה, והיא לא נספרת כטעות.'
+                          : 'Your answer was not checked, and it does not count as a mistake.'
+                        : he
+                          ? 'עדיין לא — הנה משוב'
+                          : 'Not yet — here’s feedback'}
                   {typeof feedback.process_score === 'number'
                     ? ` (${(feedback.process_score * 100).toFixed(0)}%)`
                     : ''}
@@ -720,8 +728,13 @@ export function PracticeArenaClient({
           <h2 className="font-display text-2xl font-bold">{he ? 'סיכום תרגול' : 'Training summary'}</h2>
           <p className="text-sm text-muted-foreground">
             {he
-              ? `${session.correct_count} הצלחות מתוך ${session.attempted}`
-              : `${session.correct_count} successes out of ${session.attempted}`}
+              ? `${session.correct_count} הצלחות מתוך ${summary?.attempted ?? session.attempted}`
+              : `${session.correct_count} successes out of ${summary?.attempted ?? session.attempted}`}
+            {summary && summary.attempted < session.attempted
+              ? he
+                ? `. לא נבדקו: ${session.attempted - summary.attempted}`
+                : `. Not checked: ${session.attempted - summary.attempted}`
+              : null}
             {summary?.avg_process_score != null
               ? he
                 ? `. ציון ממוצע על הדרך: ${(summary.avg_process_score * 100).toFixed(0)}%`

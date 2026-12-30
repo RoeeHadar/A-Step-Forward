@@ -130,17 +130,30 @@ export interface PracticeAttemptLogEntry {
   gave_up: boolean;
   stem_en: string;
   stem_he: string;
+  /** Absent on answers logged before the student picture existed. */
+  question_id?: string | null;
+  hints_used?: number;
+  at?: string;
+  /** The checker was down, so `correct: false` says nothing about the student. */
+  ungraded?: boolean;
 }
+
+/** What a summary shows. The rest of the log stays on the server. */
+export type PracticeAttemptPublic = Omit<
+  PracticeAttemptLogEntry,
+  'question_id' | 'hints_used' | 'at'
+>;
 
 export interface PracticeSessionSummary {
   topic_ids: string[];
+  /** Answers that were checked. */
   attempted: number;
   correct_count: number;
   hints_used: number;
   avg_process_score: number | null;
   difficulty_end: PracticeDifficulty | null;
   weak_concepts: string[];
-  attempts: PracticeAttemptLogEntry[];
+  attempts: PracticeAttemptPublic[];
 }
 
 export interface PracticeSessionPublic {
@@ -266,6 +279,14 @@ export function practiceSuccessFromProcess(score: number | null | undefined): bo
   return score >= PRACTICE_SUCCESS_PROCESS_SCORE;
 }
 
+/** Answers that were checked, so a score never counts one the checker missed. */
+export function checkedCount(session: {
+  attempted: number;
+  attempt_log: PracticeAttemptLogEntry[];
+}): number {
+  return session.attempted - session.attempt_log.filter((a) => a.ungraded).length;
+}
+
 export function buildPracticeSessionSummary(opts: {
   topicIds: string[];
   attempted: number;
@@ -274,7 +295,8 @@ export function buildPracticeSessionSummary(opts: {
   attempts: PracticeAttemptLogEntry[];
   difficultyEnd?: PracticeDifficulty | null;
 }): PracticeSessionSummary {
-  const scores = opts.attempts
+  const checked = opts.attempts.filter((a) => !a.ungraded);
+  const scores = checked
     .map((a) => a.process_score)
     .filter((s): s is number => typeof s === 'number' && Number.isFinite(s));
   const avg =
@@ -282,7 +304,7 @@ export function buildPracticeSessionSummary(opts: {
       ? scores.reduce((a, b) => a + b, 0) / scores.length
       : null;
   const failByConcept = new Map<string, number>();
-  for (const a of opts.attempts) {
+  for (const a of checked) {
     if (!a.correct) {
       failByConcept.set(a.concept_id, (failByConcept.get(a.concept_id) ?? 0) + 1);
     }
@@ -294,13 +316,19 @@ export function buildPracticeSessionSummary(opts: {
 
   return {
     topic_ids: opts.topicIds,
-    attempted: opts.attempted,
+    attempted: checkedCount({ attempted: opts.attempted, attempt_log: opts.attempts }),
     correct_count: opts.correctCount,
     hints_used: opts.hintsUsed,
     avg_process_score: avg,
     difficulty_end: opts.difficultyEnd ?? null,
     weak_concepts,
-    attempts: opts.attempts,
+    attempts: opts.attempts.map((a) => {
+      const shown = { ...a };
+      delete shown.question_id;
+      delete shown.hints_used;
+      delete shown.at;
+      return shown;
+    }),
   };
 }
 
