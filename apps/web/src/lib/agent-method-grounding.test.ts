@@ -3,14 +3,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  buildMethodAuthorityBlock,
+  buildMethodBlock,
   buildMethodSourceInventory,
   isMathTeachingTurn,
   lacksMethodCitation,
   looksLikeSocraticStall,
   softRepairSocraticStall,
 } from './agent-method-grounding';
-import { buildAgentSkillsPrompt } from './agent-skills';
 
 describe('isMathTeachingTurn', () => {
   it('detects Hebrew solve / geometry asks', () => {
@@ -23,7 +22,7 @@ describe('isMathTeachingTurn', () => {
   });
 });
 
-describe('buildMethodSourceInventory + authority block', () => {
+describe('buildMethodSourceInventory + method block', () => {
   it('marks thin when no lesson/hints/verify', () => {
     const inv = buildMethodSourceInventory({
       conceptId: null,
@@ -31,11 +30,10 @@ describe('buildMethodSourceInventory + authority block', () => {
       verify: null,
     });
     expect(inv.thin).toBe(true);
-    const block = buildMethodAuthorityBlock(inv);
-    expect(block).toContain('Method authority');
-    expect(block).toContain('THIN');
-    expect(block).toContain('refuse to invent');
-    expect(block).not.toContain('Isosceles trapezoid (mandatory'); // disease fix is general
+    const block = buildMethodBlock(inv);
+    expect(block).toContain('Teach the standard method of Israeli schools');
+    expect(block).toContain('cite no lesson');
+    expect(block).not.toMatch(/refuse|ask which/i);
   });
 
   it('lists insights when present', () => {
@@ -49,8 +47,8 @@ describe('buildMethodSourceInventory + authority block', () => {
     });
     expect(inv.thin).toBe(false);
     expect(inv.hasKeyInsights).toBe(true);
-    const block = buildMethodAuthorityBlock(inv);
-    expect(block).toContain('usable');
+    const block = buildMethodBlock(inv);
+    expect(block).toContain('concept:area_perimeter');
     expect(block).toContain('averages the two parallel');
   });
 });
@@ -78,17 +76,8 @@ describe('citation / stall heuristics', () => {
   it('replaces stall with learner-facing recovery (no Method authority jargon)', () => {
     const fixed = softRepairSocraticStall('איך אתה חושב שאתה יכול למצוא את הגובה?', 'he');
     expect(fixed.repaired).toBe(true);
-    expect(fixed.text).toContain('צדקתם');
+    expect(fixed.text).toContain('נעזוב את הדרך הקודמת');
     expect(fixed.text).not.toContain('Method authority');
     expect(fixed.text).not.toContain('Socratic');
-  });
-});
-
-describe('agent-skills method grounding', () => {
-  it('shared skills encode general method contract, not only one shape', () => {
-    const shared = buildAgentSkillsPrompt('tutor');
-    expect(shared).toContain('Method grounding');
-    expect(shared).toContain('refuse freestyle');
-    expect(shared).toContain('uncited construction');
   });
 });

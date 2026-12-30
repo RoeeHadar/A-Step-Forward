@@ -165,12 +165,12 @@ describe('buildStudentBlock', () => {
     expect(block({ profile: profile({ mental_state: { anxiety: 4 } }) })).not.toContain('Exams stress');
   });
 
-  it('each chat is told how to use it, in English topic names for English replies', () => {
+  it('uses English topic names for English replies, in every chat', () => {
     const agents = ['tutor', 'coach', 'mentor', 'reviewer'] as const;
     const texts = agents.map((agent) =>
       block({ answers: answers('limits', 'nnnn') }, { agent, locale: 'en' }),
     );
-    expect(new Set(texts.map((t) => line(t, '- How to use this'))).size).toBe(4);
+    for (const t of texts) expect(t).toContain('Let this shape the answer');
     for (const t of texts) expect(t).not.toMatch(/[\u0590-\u05FF]/);
   });
 

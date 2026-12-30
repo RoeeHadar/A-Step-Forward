@@ -6,7 +6,6 @@ import {
   buildTutorInteractionContract,
   classifyTutorChatIntent,
   looksLikeLearnerQuestion,
-  shouldApplyLearnerPreferenceOverride,
   wantsExamReadinessAnswer,
   wantsExpandedOutputBudget,
   wantsLearnerRecall,
@@ -43,6 +42,14 @@ describe('ADR-0011 learner-chat-intent', () => {
     ).toBe('conversation_advance');
   });
 
+  it('asking for the solution is a request to solve, refusing it is not', () => {
+    for (const m of ['תן לי פתרון מלא', 'תראה לי את הפתרון', 'אני רוצה את הפתרון', 'give me the full solution']) {
+      expect([m, classifyTutorChatIntent(m)]).toEqual([m, 'worked_solution']);
+    }
+    expect(classifyTutorChatIntent('אני לא רוצה את הפתרון, רק רמז')).toBe('hint_only');
+    expect(classifyTutorChatIntent('אל תראה לי את הפתרון')).toBe('hint_only');
+  });
+
   it('detector helpers align with classifier', () => {
     expect(wantsProgressStatus('מה הסטטוס הנוכחי שלי')).toBe(true);
     expect(wantsExamReadinessAnswer('איך אתה חושב שיהיה לי בבגרות')).toBe(true);
@@ -59,10 +66,11 @@ describe('ADR-0011 learner-chat-intent', () => {
     const recovery = buildTutorInteractionContract('recovery_simplify', 'en');
     expect(recovery.allowSocraticOpening).toBe(false);
     expect(recovery.injectLearningPlanSnapshot).toBe(true);
-    expect(recovery.turnInstruction).toContain('RECOVERY');
 
     const worked = buildTutorInteractionContract('worked_solution', 'he');
-    expect(worked.turnInstruction).toContain('WORKED SOLUTION');
+    expect(worked.allowSocraticOpening).toBe(false);
+    // Said once, in the THIS TURN block at the end of the prompt.
+    expect([recovery.turnInstruction, worked.turnInstruction]).toEqual([null, null]);
   });
 
   it('Hebrew status asks look like questions without ASCII word boundaries', () => {
@@ -97,29 +105,5 @@ describe('ADR-0011 learner-chat-intent', () => {
         'מה עשיתי עד כה, מה השיעורים שסיימתי, מה עוד יש לי לעשות ואיך אני מבחינת ההתקדמות שלי',
       ),
     ).toBe('progress_status');
-  });
-
-  it('keeps Direct status override when ReAct is killed', () => {
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'progress_status',
-        planChangeFlow: false,
-        reactEnabled: false,
-      }),
-    ).toBe(true);
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'casual_plan_change',
-        planChangeFlow: false,
-        reactEnabled: false,
-      }),
-    ).toBe(false);
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'casual_plan_change',
-        planChangeFlow: false,
-        reactEnabled: true,
-      }),
-    ).toBe(true);
   });
 });

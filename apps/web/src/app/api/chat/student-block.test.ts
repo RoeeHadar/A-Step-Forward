@@ -195,13 +195,55 @@ describe('the student in the chat prompt', () => {
   }, 60_000);
 
   it.each([
-    [undefined, 'answer first', 'mode: **direct**'],
-    ['socratic', 'Socratic guidance', 'mode: **socratic**'],
-    ['direct', 'answer first', 'mode: **direct**'],
-  ])('teaching mode %s', async (mode, preference, how) => {
+    [undefined, 'mode: **direct**'],
+    ['socratic', 'mode: **socratic**'],
+    ['direct', 'mode: **direct**'],
+  ])('teaching mode %s is said once', async (mode, how) => {
     student.profile = { personality_profile: { tutor_mode: mode } };
     const { prompts } = await ask('tutor');
-    expect(prompts[0]).toContain(preference);
     expect(prompts[0]).toContain(how);
+    expect(prompts[0]!.match(/direct explanations|Dialogue mode|LEARNER PREFERENCE/g)).toHaveLength(1);
+  }, 60_000);
+
+  it('a student who asks for a solution is not also told to wait for one', async () => {
+    const { prompts } = await ask('tutor', { message: 'תן לי פתרון מלא: מצא קיצון של x^3-3x^2' });
+    expect(prompts[0]).toContain('## THIS TURN — worked solution');
+    expect(prompts[0]).toContain('solve it completely');
+    expect(prompts[0]).not.toMatch(/hint ladder|Do NOT skip|cycles/i);
+  }, 60_000);
+
+  it('asking for the solution of an open practice exercise still gets hints only', async () => {
+    const { prompts } = await ask('tutor', {
+      message: 'תן לי פתרון מלא',
+      practiceContext: {
+        session_id: 's', item_id: 'i', concept_id: 'derivatives_intro', kind: 'mcq',
+        difficulty: 'medium', hint_step: 0, item_graded: false, stem_en: 'Stem', stem_he: 'שאלה',
+      },
+    });
+    expect(prompts[0]).toContain('NEVER reveal the final');
+    expect(prompts[0]).not.toMatch(/worked solution \(mandatory\)|Solve to the end|solve it completely/i);
+  }, 60_000);
+
+  it.each([
+    ['mentor', 'יש לי שעה היום. מה כדאי לי לעשות?', '## THIS TURN — what to do now'],
+    ['tutor', 'אני לחוץ מהמבחן ולא ישן בלילה', '## THIS TURN — pressure family'],
+  ])('%s asks the model, and does not send the fixed status text: %s', async (agent, message, turn) => {
+    const { prompts, shown } = await ask(agent, { message });
+    expect(prompts[0]).toContain(turn);
+    expect(shown).toBe(GOOD);
+    expect(prompts[0]!.match(/^הצעד הבא המומלץ עכשיו: .*$/m)?.[0]).toMatch(/נגזרות/);
+  }, 60_000);
+
+  it('a question about their status still gets the fixed text', async () => {
+    const { prompts, shown } = await ask('mentor', { message: 'מה הסטטוס הנוכחי שלי' });
+    expect(prompts).toEqual([]);
+    expect(shown).toContain('הצעד הבא');
+    expect(shown).not.toContain('derivatives_intro');
+  }, 60_000);
+
+  it('teaches when no lesson was found, instead of refusing', async () => {
+    const { prompts } = await ask('tutor');
+    expect(prompts[0]).toContain('Teach the standard method of Israeli schools');
+    expect(prompts[0]).not.toMatch(/refuse|THIN|not citing/);
   }, 60_000);
 });

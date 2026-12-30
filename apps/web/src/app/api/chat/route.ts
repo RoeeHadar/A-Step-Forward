@@ -79,7 +79,6 @@ import {
 import { buildContextNeeds } from '@/lib/chat-context-needs';
 import {
   assembleChatSystemPrompt,
-  buildHowToTeachBlock,
   filterNotesByRelevance,
   partitionInjectedContext,
 } from '@/lib/chat-context-builder';
@@ -102,6 +101,7 @@ import {
   PLAN_OWNERSHIP_TURN_INSTRUCTION,
   PRESSURE_FAMILY_TURN_INSTRUCTION,
   RECOVERY_TURN_INSTRUCTION,
+  STUDY_NEXT_TURN_INSTRUCTION,
   WORKED_SOLUTION_TURN_INSTRUCTION,
   buildWeeklyPlanAbsenceBlock,
   composeLearnerStatusReply,
@@ -118,8 +118,8 @@ import {
   buildTutorInteractionContract,
   classifyTutorChatIntent,
   isPressureFamilyIntent,
+  isTeachingIntent,
   looksLikeLearnerQuestion,
-  shouldApplyLearnerPreferenceOverride,
   wantsAgentCorrection,
   wantsContextChallenge,
   wantsExpandedOutputBudget,
@@ -133,6 +133,7 @@ import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import kg from '@/lib/kg-data.json';
 import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
+import { buildHowToTeachBlock } from '@/lib/teaching-moves';
 import { getAgentPersona } from '@/lib/agent-prompts';
 import { HINT_ONLY_TURN_INSTRUCTION, wantsHintOnly } from '@/lib/hint-only';
 import { resolveAgentSampling } from '@/lib/agent-sampling';
@@ -190,12 +191,11 @@ import {
   wantsFullSolutionNow,
 } from '@/lib/agent-solver-verify';
 import {
-  buildMethodAuthorityBlock,
+  buildMethodBlock,
   buildMethodSourceInventory,
   isMathTeachingTurn,
   lacksMethodCitation,
   looksLikeSocraticStall,
-  METHOD_GROUNDING_TURN_INSTRUCTION,
   softRepairSocraticStall,
 } from '@/lib/agent-method-grounding';
 import { isWithinExamPrepWindow } from '@/lib/exam-prep';
@@ -1312,34 +1312,11 @@ async function buildContextPrompt(
     planSessionRaw?.status === 'awaiting_confirm' &&
     planFlowAffirmative;
 
+  /** A hint was asked for, or a practice exercise is still open. */
+  const answerStaysHidden =
+    wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded);
+
   let context = `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`;
-
-  // Direct THIS-TURN overrides (status, recovery, worked solution) apply even
-  // when ReAct is off. Only plan-mutating contracts are skipped — they promise
-  // a confirmable tool flow the kill-switch cannot stage.
-  if (
-    agent === 'tutor' &&
-    tutorContract?.learnerPreferenceOverride &&
-    shouldApplyLearnerPreferenceOverride({
-      intent: tutorIntent,
-      planChangeFlow,
-      reactEnabled: REACT_ENABLED,
-    })
-  ) {
-    context = `${tutorContract.learnerPreferenceOverride}\n\n${context}`;
-  } else if (agent === 'tutor') {
-    const tutorMode =
-      (profile?.personality_profile as { tutor_mode?: string } | null)?.tutor_mode ?? null;
-    const learnerPref =
-      tutorMode === 'direct'
-        ? 'LEARNER PREFERENCE: This learner prefers direct explanations. Explain concepts clearly and fully before asking follow-up questions. Do not withhold the answer — explain first, then check understanding.'
-        : tutorMode === 'socratic'
-          ? 'LEARNER PREFERENCE: This learner prefers Socratic guidance. Guide with questions; do not give away the answer directly.'
-          : 'LEARNER PREFERENCE: None chosen. Explain clearly first, then check understanding with one question.';
-    context = `${learnerPref}\n\n${context}`;
-  }
-
-  context += `\n\n## Trust hierarchy\n- Current learner message > verified profile/plan/mastery > recent turns > inferred persona/notes. Do not let stale notes redirect the topic.`;
 
   if (!minimal && liveAgents) {
     const tutorModeHow =
@@ -1348,6 +1325,7 @@ async function buildContextPrompt(
       tutorMode: tutorModeHow,
       preferredStyle: profile?.preferred_style ?? null,
       attentionSpanMin: profile?.attention_span ?? null,
+      hintsOnly: answerStaysHidden,
     })}`;
   }
 
@@ -1597,7 +1575,7 @@ async function buildContextPrompt(
         context += `\nGoal: ${learnerFacingGoalLabel(plan.goal, (profile.personality_profile as { goal_key?: string } | null)?.goal_key, responseLocale)} · ${formatLearnerFacingDate(plan.start_date, responseLocale) ?? plan.start_date} → ${formatLearnerFacingDate(plan.end_date, responseLocale) ?? plan.end_date ?? 'open'}`;
         context += `\n${formatPlanWeeksCompact(plan.weeks, minimal ? 'minimal' : 'full')}`;
       }
-    } else if (!minimal) {
+    } else if (!minimal && (agent === 'mentor' || !tutorIntent || !isTeachingIntent(tutorIntent))) {
       context += `\n\n${buildWeeklyPlanAbsenceBlock({
         hasPlanRow: Boolean(plan),
         goal: plan?.goal ?? profile.goal,
@@ -1675,7 +1653,7 @@ async function buildContextPrompt(
       locale: responseLocale === 'en' ? 'en' : 'he',
       questionTopics,
       prerequisites: questionTopics.slice(0, 2).flatMap((id) => kgByName[id]?.prerequisites ?? []),
-      hintsOnly: wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded),
+      hintsOnly: answerStaysHidden,
     });
     if (block) context += `\n\n${block}`;
   }
@@ -1981,7 +1959,7 @@ async function buildContextPrompt(
           concept_id: node.concept_id,
           name: node.name,
           name_he: node.name_he,
-          weak_atoms: node.weak_atoms.map((a) => ({
+          weak_atoms: node.weak_atoms.filter((a) => a.attempts > 0).map((a) => ({
             atom: a.atom,
             mastery: a.mastery,
           })),
@@ -1990,19 +1968,20 @@ async function buildContextPrompt(
           addConceptGrounding(node.concept_id);
         }
         hybridBlockingAtoms = plan.blocking_atoms.map((a) => ({ atom: a.atom }));
-        context += `\n\n## Learning-plan snapshot (goal: ${plan.goal.name})`;
-        for (const node of plan.path.slice(0, 4)) {
-          const pct = Math.round((1 - node.urgency) * 100);
-          context += `\n- [${node.concept_id}] ${node.name_he || node.name} ~${pct}%`;
-          if (agent === 'coach' && node.weak_atoms.length > 0) {
-            const atoms = node.weak_atoms
-              .slice(0, 3)
-              .map((a) => `${a.atom} (${Math.round(a.mastery * 100)}%)`)
-              .join(', ');
-            context += ` — weak atoms: ${atoms}`;
-          }
+        // Nothing practised is not the same as knowing nothing, so only
+        // practised topics are listed.
+        const practised = plan.path
+          .slice(0, 4)
+          .map((node) => ({ node, atoms: node.weak_atoms.filter((a) => a.attempts > 0) }))
+          .filter(({ atoms }) => atoms.length > 0);
+        if (practised.length > 0) {
+          context += `\n\n## Learning-plan snapshot (what stands before: ${conceptLabel(goalConcept)})`;
         }
-        if (plan.blocking_atoms.length > 0) {
+        for (const { node, atoms } of practised) {
+          const weak = atoms.slice(0, 3).map((a) => `${a.atom} (${Math.round(a.mastery * 100)}%)`);
+          context += `\n- ${conceptLabel(node.concept_id)} (${node.concept_id}), weak skills: ${weak.join(', ')}`;
+        }
+        if (practised.length > 0 && plan.blocking_atoms.length > 0) {
           const tops = plan.blocking_atoms.slice(0, 3).map((a) => a.atom).join(', ');
           context += `\n- Blocking: ${tops}`;
         }
@@ -2104,7 +2083,7 @@ async function buildContextPrompt(
         locale: responseLocale,
         conceptId,
       });
-      context += `\n\n${pack.block}`;
+      if (pack.block) context += `\n\n${pack.block}`;
     } else {
       const pack = buildTutorSolverToolPack({
         lesson,
@@ -2114,12 +2093,12 @@ async function buildContextPrompt(
         locale: responseLocale,
         conceptId,
       });
-      context += `\n\n${pack.block}`;
+      if (pack.block) context += `\n\n${pack.block}`;
     }
 
     const cycles = countSolverHintCycles(recentForIntent);
     const authoritativeSolve = trySolveAuthoritative(solveText);
-    context += `\n\n${buildSolverRevealInstruction({
+    const revealPolicy = buildSolverRevealInstruction({
       cycles,
       wantsFull: wantsFullSolutionNow(message) || tutorIntent === 'worked_solution',
       confirmed: learnerConfirmedReveal(message),
@@ -2127,7 +2106,8 @@ async function buildContextPrompt(
       practiceGraded: practiceContext?.item_graded === true,
       hasAuthoritativeSolve: Boolean(authoritativeSolve),
       hintOnly,
-    })}`;
+    });
+    if (revealPolicy) context += `\n\n${revealPolicy}`;
     }
 
     if (contextNeeds.methodAuthority) {
@@ -2137,10 +2117,7 @@ async function buildContextPrompt(
       lesson,
       verify: authoritativeSolve,
     });
-    context += `\n\n${buildMethodAuthorityBlock(methodInventory, responseLocale)}`;
-    if ((isMathTeachingTurn(message) && !hintOnly) || tutorIntent === 'agent_correction') {
-      context += `\n\n${METHOD_GROUNDING_TURN_INSTRUCTION}`;
-    }
+    context += `\n\n${buildMethodBlock(methodInventory)}`;
     }
     }
   }
@@ -2204,6 +2181,12 @@ async function buildContextPrompt(
         mastery: masteryScores[c.concept_id] ?? null,
       })),
       plannerPathIds: weakConcepts,
+      conceptTitles: Object.fromEntries(
+        weakConcepts.map((id) => {
+          const titles = resolveConceptTitles(id);
+          return [id, { he: titles.title_he, en: titles.title_en }];
+        }),
+      ),
     });
     const briefingInput = {
       goalKey,
@@ -2248,18 +2231,25 @@ async function buildContextPrompt(
           })),
       ),
     };
-    if (contextNeeds.bilingualBriefing) {
-      context += `\n\n${buildBilingualProgressBriefing(briefingInput)}`;
-    }
 
     const skipStatusPack =
       Boolean(practiceContext) ||
       tutorIntent === 'agent_correction' ||
       !contextNeeds.statusPack;
-    if (!skipStatusPack) {
-      context += `\n\n${buildLearnerFacingStatusPack(briefingInput)}`;
+    // The status pack holds the same facts, so only one of the two is sent.
+    if (contextNeeds.bilingualBriefing && skipStatusPack) {
+      context += `\n\n${buildBilingualProgressBriefing(briefingInput, responseLocale === 'en' ? 'en' : 'he')}`;
     }
-    if (contextNeeds.statusPack) {
+    if (!skipStatusPack) {
+      context += `\n\n${buildLearnerFacingStatusPack(briefingInput, responseLocale === 'en' ? 'en' : 'he')}`;
+    }
+    // Only a question about their status gets the fixed text. "What should I do
+    // with an hour?" or "I'm stressed" needs an answer to what they wrote.
+    if (
+      contextNeeds.statusPack &&
+      (wantsContextChallenge(message) ||
+        (tutorIntent === 'progress_status' && wantsProgressStatus(message)))
+    ) {
       statusReply = composeLearnerStatusReply(
         briefingInput,
         responseLocale === 'en' ? 'en' : 'he',
@@ -2278,7 +2268,11 @@ async function buildContextPrompt(
       !practiceContext &&
       contextNeeds.statusPack
     ) {
-      promptTail += `\n\n${PRESSURE_FAMILY_TURN_INSTRUCTION}`;
+      promptTail += `\n\n${
+        tutorIntent === 'study_next'
+          ? STUDY_NEXT_TURN_INSTRUCTION
+          : PRESSURE_FAMILY_TURN_INSTRUCTION
+      }`;
       if (tutorIntent === 'context_challenge') {
         promptTail += `\n\n${CONTEXT_CHALLENGE_TURN_INSTRUCTION}`;
       }
@@ -2291,6 +2285,7 @@ async function buildContextPrompt(
     }
     if (
       agent === 'tutor' &&
+      !answerStaysHidden &&
       (tutorIntent === 'worked_solution' || tutorIntent === 'conversation_advance')
     ) {
       promptTail += `\n\n${WORKED_SOLUTION_TURN_INSTRUCTION}`;
@@ -2473,7 +2468,7 @@ async function* streamFromLLM(
       return failure ?? { kind: 'empty_response', provider: cfg.providerLabel };
     }
 
-    const quality = scoreResponseQuality(draft, responseLocale, {
+    const quality = scoreResponseQuality(stripAllMachineTags(draft), responseLocale, {
       statusTurn: context.statusTurn,
       learnerMessage: message,
     });
@@ -2494,7 +2489,7 @@ async function* streamFromLLM(
         `${context.system}\n\n${qualityRepairInstruction(responseLocale, quality.failures)}`,
       );
       if (repaired) {
-        const q2 = scoreResponseQuality(repaired, responseLocale, {
+        const q2 = scoreResponseQuality(stripAllMachineTags(repaired), responseLocale, {
           statusTurn: context.statusTurn,
           learnerMessage: message,
         });
@@ -2512,7 +2507,7 @@ async function* streamFromLLM(
 
     // Re-score the final text: the repair can fail, and hygiene edits it after.
     // Codes and model name only — never message text or the learner's id.
-    const shown = scoreResponseQuality(draft, responseLocale, {
+    const shown = scoreResponseQuality(stripAllMachineTags(draft), responseLocale, {
       statusTurn: context.statusTurn,
       learnerMessage: message,
     });

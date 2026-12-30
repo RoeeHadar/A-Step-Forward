@@ -7,7 +7,9 @@ import {
   buildCoachHybridToolPack,
   buildTutorSolverToolPack,
   formatVerifyNumericToolResult,
+  formatWorkedExampleToolResult,
 } from './agent-hybrid-tools';
+import type { LessonWithQuestions } from './neon-db';
 import {
   buildSolverRevealInstruction,
   countSolverHintCycles,
@@ -90,7 +92,7 @@ describe('solver reveal policy', () => {
     expect(cycles).toBe(2);
   });
 
-  it('blocks full dump when asked early', () => {
+  it('solves to the end when asked, also the first time', () => {
     expect(wantsFullSolutionNow('תן לי את הפתרון המלא')).toBe(true);
     expect(wantsFullSolutionNow('אוקיי, אז איך לפתור')).toBe(true);
     const block = buildSolverRevealInstruction({
@@ -99,7 +101,7 @@ describe('solver reveal policy', () => {
       confirmed: false,
       inPracticeArena: false,
     });
-    expect(block).toMatch(/concrete method step|Do NOT dump/i);
+    expect(block).toBe(''); // no rule against it; how to solve is in teaching-moves.ts
   });
 
   it('forces teaching when authoritative solve is present', () => {
@@ -110,8 +112,8 @@ describe('solver reveal policy', () => {
       inPracticeArena: false,
       hasAuthoritativeSolve: true,
     });
-    expect(block).toContain('AUTHORITATIVE SOLVE PRESENT');
-    expect(block).toContain('Do NOT invent');
+    expect(block).toContain('already has the correct method and numbers');
+    expect(block).toContain('Do not invent another construction');
   });
 
   it('does not treat bare כן as reveal confirm', () => {
@@ -189,7 +191,8 @@ describe('hybrid tool packs', () => {
     });
     expect(pack.toolsUsed).toContain('get_due_queue');
     expect(pack.toolsUsed).toContain('solver.verify_numeric');
-    expect(pack.block).toContain('Hybrid tool results');
+    expect(pack.block).toContain('## Lesson and checked results');
+    expect(pack.block).not.toContain('get_due_queue'); // nothing is due
     expect(pack.verifyExpected?.expected).toBe(5 * 3 - (2 + 4));
     expect(formatVerifyNumericToolResult(pack.verifyExpected)).toContain('AUTHORITATIVE');
   });
@@ -204,18 +207,48 @@ describe('hybrid tool packs', () => {
     });
     expect(pack.toolsUsed).toContain('curriculum.get_worked_example');
     expect(pack.toolsUsed).not.toContain('get_due_queue');
-    expect(pack.block).toContain('memory.expand');
+    expect(pack.toolsUsed).toContain('memory.expand');
+    expect(pack.block).toBe('');
   });
 });
 
 describe('agent-skills ADR-0014', () => {
   it('coach and tutor mention hybrid/solver policy', () => {
     const coach = buildAgentSkillsPrompt('coach');
-    expect(coach).toContain('ADR-0014');
-    expect(coach).toContain('get_due_queue');
+    expect(coach).toContain('ASF_CITE');
+    expect(coach).toContain('Never say something is due');
     const tutor = buildAgentSkillsPrompt('tutor');
-    expect(tutor).toContain('Shared solver');
-    expect(tutor).toContain('Soft citation');
-    expect(tutor).toContain('Method grounding');
+    expect(tutor).toContain('your result must match them');
+    expect(tutor).toContain('ASF_CITE');
+  });
+});
+
+describe('worked example in the prompt', () => {
+  const lesson = (body: string) =>
+    ({
+      lesson: {
+        concept_id: 'c',
+        title_he: 'שיעור',
+        title_en: 'Lesson',
+        sections: [{ kind: 'worked_example', title_he: 'דוגמה', title_en: 'Example', body_he_md: body, body_en_md: body }],
+      },
+    }) as unknown as LessonWithQuestions;
+
+  it('ends at a whole step when it is too long', () => {
+    const step = (n: number) => `### שלב ${n}: ${'חישוב '.repeat(60)}$x=${n}$.`;
+    const text = formatWorkedExampleToolResult(lesson([1, 2, 3, 4].map(step).join('\n')));
+    expect(text).toMatch(/\$x=2\$\. \(the lesson goes on\)$/);
+    expect(text).not.toContain('שלב 3');
+  });
+
+  it('never ends inside a formula', () => {
+    const text = formatWorkedExampleToolResult(
+      lesson(`משפט שלם. $${'a. + '.repeat(400)}b$ סוף.`),
+    );
+    expect(text).toMatch(/משפט שלם\. \(the lesson goes on\)$/);
+  });
+
+  it('is whole when it fits', () => {
+    expect(formatWorkedExampleToolResult(lesson('הכול כאן: $x=1$'))).toMatch(/\$x=1\$$/);
   });
 });

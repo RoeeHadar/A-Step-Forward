@@ -26,17 +26,6 @@ const LEVEL_NAMES: Record<string, { he: string; en: string }> = {
   physics1: { he: 'פיזיקה 1', en: 'Physics 1' },
 };
 
-const HOW_TO_USE: Record<WebLiveAgent, string> = {
-  tutor:
-    'Start the explanation from what they already do well, and slow down on the step they usually miss. Choose the example from their level and, when it fits, from this week.',
-  coach:
-    'Choose drills from their weak topics and from topics due for review, at their level. Start with one they can solve, then raise the difficulty.',
-  mentor:
-    'Tie advice to their goal, the time left and this week. Name one real strength and one topic to work on, not a list.',
-  reviewer:
-    'When the work repeats something they got wrong before, say so kindly and give one exercise on it. Judge the work by what their level requires.',
-};
-
 export interface StudentBlockOptions {
   agent: WebLiveAgent;
   locale: 'he' | 'en';
@@ -112,7 +101,8 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
       const meaning = {
         weak: 'they struggle here, so take smaller steps and check the first one',
         growing: 'partly there, so skip what they know and focus on the hard step',
-        strong: 'they are good at this, so be brief and go to the hard part',
+        strong:
+          'usually good at this, so skip the basics and go to the hard part. If they say they are lost, believe them and explain that step fully',
         unknown: 'no clear picture yet',
       }[c.standing];
       facts.push(`- THIS QUESTION, ${name(c)}${score(c)}: ${meaning}.${last}`);
@@ -179,6 +169,6 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   return [
     '## This student',
     ...facts,
-    `- How to use this: ${HOW_TO_USE[agent]} Let it shape the answer; mention a fact only when it helps them now, in natural words. Never invent facts about them. What they write now comes first.`,
+    '- Let this shape the answer. Mention a fact only when it helps them now, in natural words, and never add facts about them.',
   ].join('\n');
 }

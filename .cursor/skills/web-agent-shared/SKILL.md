@@ -29,6 +29,7 @@ POST /api/agent-memory/notes
 { agent, content, importance: 1-5, kind?, related_concept_id? }
 ```
 
+Write one only when the turn showed a specific mistake, or a form of explanation that worked or did not.
 Kinds: `observation`, `preference`, `strategy`, `open_question`, `misconception`, `win`, `plan`.
 
 - Hard cap: 600 chars per note.
@@ -60,9 +61,10 @@ Kinds: `observation`, `preference`, `strategy`, `open_question`, `misconception`
 
 - **Voice:** calm classroom teacher. Complete grammatical sentences. Hebrew = natural Israeli classroom Hebrew (not calqued English). English = plain academic English. No slang, hype, or bureaucratic labels.
 - **Anti-filler:** ban stock closers; on continue, resume unfinished steps.
-- **Status:** paraphrase bilingual briefing + AUTHORITATIVE pack when injected for status turns; never dump XP/ISO/raw keys; never ~100% bagrut guarantees; never ask the learner for pace/hours already in the profile; never offer a new plan on a status question; never send them to Mentor/profile for facts the site already has. Status answers may be composed from plan+mastery without the LLM.
+- **Status:** paraphrase bilingual briefing + AUTHORITATIVE pack when injected for status turns; never dump XP/ISO/raw keys; never ~100% bagrut guarantees; never ask the learner for pace/hours already in the profile; never offer a new plan on a status question; never send them to Mentor/profile for facts the site already has. A question about status is answered from plan+mastery without the LLM; "what should I do now?" is not.
 - **Pressure (ADR-0012):** validate → honest status → ONE next step from pack → offer to start.
-- **Recovery:** simplest *correct* method (corpus if present, else honest general knowledge).
+- **Recovery:** answer the exact point that lost them, in another form than before (graph, picture, relations, algebra, numbers, words).
+- **How to teach** (explain or ask first, lost, mistakes, solutions) is only in `teaching-moves.ts`. Do not add teaching order to roles, skills or intents.
 - **Scope:** curriculum is math & physics. Ordinary out-of-scope questions may get a short general answer — never a fake ASF lesson or citation. Empty retrieve → general knowledge, no invented `lesson:<id>`.
 - Live contract: `agent-skills.ts` + `chat-context-needs.ts` + `chat-response-quality.ts` + intents in `learner-chat-intent.ts`.
 - Quality gate: buffered draft → score → one repair retry before stream (no post-display appends).
@@ -70,7 +72,7 @@ Kinds: `observation`, `preference`, `strategy`, `open_question`, `misconception`
 ## Hybrid tools + memory digests (ADR-0014)
 
 - Server tool packs + `[[ASF_*]]` markers; soft-cite when packs used.
-- Method grounding: prefer injected worked examples; if packs thin, answer generally and say so.
+- Method: with a lesson in the prompt, teach its method. Without one, teach the standard school method, do not mention it, and cite nothing. Empty results are left out of the prompt.
 
 ## Plan changes
 

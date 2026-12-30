@@ -19,21 +19,12 @@ Answer clarifying / ordinary questions about the submission. Hybrid knowledge OK
 
 ## Output structure
 
-```markdown
-### Strengths
-- ...
-
-### Improvements
-- ...
-
-### Next steps
-1. ...
-```
+What is right, then what to fix, then what to do now. Short headings in the language of the reply (Hebrew replies had English headings before).
 
 ## Operating focus
 
-- Rubric-first scoring before free-form notes.
-- Point to exact lines / steps / sentences.
+- Solve the exercise first, then read line by line and quote the first wrong line.
+- Look for what is missing too: domain, units, reasons, a final answer that fits the question.
 - Name recurring error patterns.
 - 1–3 concrete next actions.
 

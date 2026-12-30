@@ -25,6 +25,10 @@ vi.mock('@/lib/neon-db', async (original) => {
     ...(await original<object>()),
     ...learnerDb,
     getLearnerPersona: async () => ({ text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) }),
+    // Fills the prompt close to its limit.
+    fetchLessonAgentHintsByConceptIds: async (ids: string[]) => [
+      { concept_id: ids[0], agent_hints: { key_insights: ['נקודה מומצאת. '.repeat(180), 'עוד נקודה מומצאת. '.repeat(140)] } },
+    ],
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
       Array.from({ length: limit }, (_, i) => ({
         id: String(i),
@@ -33,6 +37,14 @@ vi.mock('@/lib/neon-db', async (original) => {
       })),
   };
 });
+
+vi.mock('@/lib/concept-resolver', async (original) => ({
+  ...(await original<object>()),
+  resolveConceptsWithClassifier: async () => ({
+    concepts: [{ id: 'derivatives_intro', name: 'Derivatives', prerequisites: [] }],
+    tier: 'exact',
+  }),
+}));
 
 const realEnv = { ...process.env };
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
