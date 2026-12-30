@@ -15,9 +15,12 @@
 export type LexLang = 'en' | 'he';
 
 export const LEX_MAX_GROUPS = 12;
+/** Weight of word search next to meaning search; rag-eval.mjs uses the same value. */
+export const LEX_WEIGHT_HYBRID = 0.25;
 
+// Not 'mean': in a statistics question it is the topic.
 const STOP_EN = new Set(
-  'a an the of to in on for and or is are was be do does did i you we it this that what how why when which who where vs with by at as from my me can should use using mean means find not if into its than then there'.split(
+  'a an the of to in on for and or is are was be do does did i you we it this that what how why when which who where vs with by at as from my me can should use using means find not if into its than then there'.split(
     ' ',
   ),
 );
@@ -27,6 +30,8 @@ const STOP_HE = new Set(
   ),
 );
 const HE_PREFIX = 'והבלמשכ';
+/** Vowel points and cantillation; they would split a word. Not the maqaf (05BE), which joins two. */
+const NIQQUD = /[\u0591-\u05BD\u05BF-\u05C7]/g;
 
 export interface LexQuery {
   /** One to_tsquery text per query word, e.g. "'בכלל' | 'כלל'". */
@@ -39,7 +44,7 @@ export function buildLexQuery(query: string, lang: LexLang): LexQuery {
   const stop = lang === 'he' ? STOP_HE : STOP_EN;
   const seen = new Set<string>();
   const groups: string[] = [];
-  for (const w of (query ?? '').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+  for (const w of (query ?? '').toLowerCase().replace(NIQQUD, '').match(/[\p{L}\p{N}]+/gu) ?? []) {
     if (w.length < 2 || stop.has(w) || seen.has(w)) continue;
     seen.add(w);
     const alts = [w];

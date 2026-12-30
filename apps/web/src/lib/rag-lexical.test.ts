@@ -33,6 +33,15 @@ describe('buildLexQuery (AS-46 OR lexical channel)', () => {
     expect(buildLexQuery('', 'he')).toEqual({ groups: [], tsquery: '' });
   });
 
+  it('keeps "mean", which is a topic in statistics', () => {
+    expect(buildLexQuery('What is the mean?', 'en').groups).toEqual(["'mean'"]);
+  });
+
+  it('ignores Hebrew vowel points and splits on a maqaf', () => {
+    expect(buildLexQuery('נִגְזֶרֶת', 'he').groups).toEqual(["'נגזרת'"]);
+    expect(buildLexQuery('דו־ממדי', 'he').groups).toEqual(["'דו'", "'ממדי' | 'מדי'"]);
+  });
+
   it('dedupes and caps the number of groups', () => {
     const words = Array.from({ length: 30 }, (_, i) => `word${i}`).join(' ');
     expect(buildLexQuery(`${words} word0 word1`, 'en').groups).toHaveLength(LEX_MAX_GROUPS);

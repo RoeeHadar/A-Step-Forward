@@ -14,7 +14,7 @@ import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import { logger } from '@/lib/logger';
 import { embedQuery } from '@/lib/rag-embed';
-import { buildLexQuery } from '@/lib/rag-lexical';
+import { buildLexQuery, LEX_WEIGHT_HYBRID } from '@/lib/rag-lexical';
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 const sql = url ? neon(url) : null;
@@ -26,7 +26,6 @@ const DEFAULT_CANDIDATE_K = 40;
 // Lexical is OR-of-lexemes ranked by coverage then ts_rank_cd; at weight 1 next to dense it
 // still pulled nDCG below dense-only, so it is down-weighted in hybrid. Trigram was net
 // negative in every configuration, so it is off (0 also skips its scan via the WHERE guard).
-export const LEX_WEIGHT_HYBRID = 0.25;
 export const TRGM_WEIGHT = 0;
 
 export type RagLang = 'en' | 'he';

@@ -16,7 +16,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { makeEmbedder } from './lib/rag-embed.mjs';
 // The website's own query builder; Node 22.18+ reads the TypeScript file directly.
-import { buildLexQuery } from '../apps/web/src/lib/rag-lexical.ts';
+import { buildLexQuery, LEX_WEIGHT_HYBRID } from '../apps/web/src/lib/rag-lexical.ts';
 
 const ROOT = process.cwd();
 const WEB = path.join(ROOT, 'apps/web');
@@ -53,6 +53,7 @@ const CASES = [
   { q: 'Explain the Pythagorean theorem', lang: 'en', expect: 'pythag' },
   { q: 'What is a limit of a function?', lang: 'en', expect: 'limit' },
   { q: 'How do I integrate by parts?', lang: 'en', expect: 'part' },
+  { q: 'How do I find the mean?', lang: 'en', expect: 'statistic' },
   { q: 'derivative of sine and cosine', lang: 'en', expect: 'deriv' },
   { q: 'מהם כללי הגזירה של מכפלת פונקציות?', lang: 'he', expect: 'rules' },
   { q: 'איך עובד כלל השרשרת בגזירה?', lang: 'he', expect: 'chain' },
@@ -66,7 +67,7 @@ const CASES = [
 async function retrieve(q, lang, vec) {
   const vecStr = vec ? `[${vec.join(',')}]` : null;
   const { groups, tsquery } = buildLexQuery(q, lang);
-  const lexWeight = vec ? 0.25 : 1;
+  const lexWeight = vec ? LEX_WEIGHT_HYBRID : 1;
   return sql`
     WITH dense AS (
       SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> ${vecStr}::vector) AS rnk
