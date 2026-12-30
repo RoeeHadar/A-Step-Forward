@@ -11,7 +11,8 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { describe, expect, it } from 'vitest';
 import bundle from '@/lib/lessons-bundle.generated.json';
-import { convertBracketMath, normalizeLatexInMarkdown } from '@/lib/normalize-latex';
+import { convertBracketMath } from '@/lib/bracket-math';
+import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
 import { MarkdownMath } from './markdown-math';
 
 const withRehypeKatex = (text: string) =>
@@ -93,7 +94,29 @@ describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
     ],
     ['over several lines', 'So:\n\n\\[\nx^2\n\n+ 1\n\\]\n\ndone', 'So:\n\n$$\nx^2\n+ 1\n$$\n\ndone'],
     ['in a numbered step', '1. Expand:\n   \\[x^2\\]\n2. Next', '1. Expand:\n   $$\n   x^2\n   $$\n2. Next'],
-    ['a block in running text', 'so \\[x^2\\] holds', 'so $x^2$ holds'],
+    ['a block in running text', 'so \\[x^2\\] holds', 'so\n$$\nx^2\n$$\nholds'],
+    ['a block with a full stop', 'so\n\\[x \\tag{1}\\].', 'so\n$$\nx \\tag{1}.\n$$'],
+    [
+      'a block after a list marker',
+      '- \\[\\begin{align*}a&=b\\\\c&=d\\end{align*}\\]\n- b',
+      '- $$\n  \\begin{align*}a&=b\\\\c&=d\\end{align*}\n  $$\n- b',
+    ],
+    ['a block in a quote', '> Rule:\n> \\[\n> \\frac{a}{b}\n> \\]\n> ok', '> Rule:\n> $$\n> \\frac{a}{b}\n> $$\n> ok'],
+    ['a block in bold', '**\\[x\\]**', '**$x$**'],
+    ['ending in a dollar sign', 'Cost: \\(20\\$\\).', 'Cost: $$ 20\\$ $$.'],
+    ['side by side', '\\(a\\)\\(b\\)', '$a$ $b$'],
+    ['ending in a space command', '\\(x\\ \\)', '$$ x\\  $$'],
+    [
+      'between prices',
+      'A pen is $3. Let \\(x\\) be pens, total $20, so \\(3x=20\\).',
+      'A pen is \\$3. Let $$x$$ be pens, total \\$20, so $$3x=20$$.',
+    ],
+    [
+      'between escaped prices',
+      'A pen is \\$3. Let \\(x\\) be pens, total \\$20.',
+      'A pen is \\$3. Let $$x$$ be pens, total \\$20.',
+    ],
+    ['after two prices', '$3 and $5, so \\(x\\)', '\\$3 and \\$5, so $$x$$'],
     ['in a table', '| a |\n|---|\n| \\(x^2\\) |', '| a |\n|---|\n| $x^2$ |'],
     [
       'matrix rows with spacing',
@@ -103,7 +126,8 @@ describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
     ['beside dollar formulas', '$a$ and \\(b\\) and $c$', '$a$ and $b$ and $c$'],
   ])('%s', (_, written, meant) => {
     expect(now(written)).toBe(now(meant));
-    expect(now(written)).toContain('class="katex');
+    expect(now(written)).toMatch(/class="katex(-display)?"/);
+    expect(now(written)).not.toContain('katex-error');
   });
 
   it('keeps a price next to a formula as a price', () => {
@@ -113,6 +137,10 @@ describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
   it.each([
     ['inline code', 'Type `\\(x\\)` here'],
     ['a code block', '```\n\\[x\\]\n```'],
+    ['a tilde code block', '~~~\n\\(x\\)\n~~~'],
+    ['a longer code block', '````\n```\n\\(x\\)\n```\n````'],
+    ['code still being written', '```\n\\(x\\) $5'],
+    ['a reference, and a dollar block still being written', 'As \\[1\\] says:\n\n$$\n\\frac{1}{'],
     ['row spacing in a dollar formula', '$$\n\\begin{pmatrix}1\\\\[4pt]2\\end{pmatrix}\n$$'],
     ['a formula still being written', 'So \\(x^'],
     ['ordinary brackets', 'f(x) and [1, 2]'],

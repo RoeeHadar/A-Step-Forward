@@ -6,7 +6,8 @@ import remarkMath from 'remark-math';
 import 'katex/dist/katex.min.css';
 import { mathComponents } from '@/components/katex-html';
 import { cn } from '@/lib/utils';
-import { convertBracketMath, normalizeLatexInMarkdown } from '@/lib/normalize-latex';
+import { convertBracketMath } from '@/lib/bracket-math';
+import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
 
 type MarkdownMathProps = {
   children: string;
