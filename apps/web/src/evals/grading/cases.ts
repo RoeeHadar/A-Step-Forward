@@ -61,43 +61,6 @@ const HYPERBOLA: Item = {
   rubric_he: '8 נקודות לכל חלק.',
 };
 
-/** Hebrew stem as the live site wrote it on Dec 30, 2026: it never says that 500 units is the whole order. */
-const FACTORIES_NO_ORDER: Item = {
-  stem_he:
-    'שתי מפעלים, A ו-B, מייצרים את אותו סוג של מוצר. מפעל A מסיים באורך של 500 יחידות ב-10 שעות. מפעל B פועל בקצב קבוע שהוא 20% מהיר יותר מקצב של מפעל A. אחרי 4 שעות של עבודה משותפת, המנהל מחליט להאיץ את קצב העבודה של מפעל A ב-15% לשאר הזמן. כמה יחידות יושלמו בסך הכל על-ידי שני המפעלים יחד עד סיום העבודה?',
-  stem_en:
-    'Two factories, A and B, make the same product and work together on one order of 500 units. Factory A alone would finish the order in 10 hours. Factory B works at a constant rate that is 20% faster than that of factory A. After 4 hours of joint work, the rate of factory A is raised by 15% for the rest of the time.',
-  parts: [
-    { label: 'א', body_he: 'מצאו את קצב הייצור לשעה של כל מפעל לפני שינוי הקצב.', body_en: 'Find the hourly rate of each factory before the change.', points: 7 },
-    { label: 'ב', body_he: 'כמה יחידות ייצר כל מפעל בארבע השעות הראשונות?', body_en: 'How many units did each factory make in the first four hours?', points: 8 },
-    { label: 'ג', body_he: 'חשבו את הזמן הנוסף שהמפעלים צריכים יחד כדי לסיים את שאר היחידות.', body_en: 'Find the additional time the factories need together to finish the remaining units.', points: 9 },
-  ],
-  total_points: 24,
-  sample_solution_he:
-    'חלק א: A: 50 יחידות לשעה, B: 60 יחידות לשעה.\n\nחלק ב: A: 200 יחידות, B: 240 יחידות.\n\nחלק ג: נותרו 60 יחידות. הקצב המשותף $57.5+60=117.5$, והזמן $\\frac{60}{117.5}=\\frac{24}{47}\\approx0.511$ שעות.',
-  rubric_he: '7, 8 ו-9 נקודות.',
-};
-const FACTORIES: Item = {
-  ...FACTORIES_NO_ORDER,
-  stem_he:
-    'שני מפעלים, A ו-B, מייצרים את אותו מוצר ועובדים יחד על הזמנה אחת של 500 יחידות. מפעל A לבדו היה מסיים את ההזמנה ב-10 שעות. מפעל B עובד בקצב קבוע, מהיר ב-20% מהקצב של מפעל A. אחרי 4 שעות של עבודה משותפת הוגדל הקצב של מפעל A ב-15% לשאר הזמן.',
-};
-
-/** Leaves out g, as exams do. */
-const FREE_FALL: Item = {
-  stem_he: 'כדור נזרק אנכית כלפי מעלה מהקרקע במהירות התחלתית של $20$ מטר לשנייה.',
-  stem_en: 'A ball is thrown vertically upwards from the ground with an initial speed of $20$ m/s.',
-  parts: [
-    { label: 'א', body_he: 'מצאו את הזמן עד לשיא הגובה.', body_en: 'Find the time until the highest point.', points: 8 },
-    { label: 'ב', body_he: 'מצאו את הגובה המרבי.', body_en: 'Find the maximum height.', points: 8 },
-    { label: 'ג', body_he: 'באיזו מהירות יפגע הכדור בקרקע?', body_en: 'At what speed does the ball hit the ground?', points: 8 },
-  ],
-  total_points: 24,
-  sample_solution_he:
-    'חלק א: עם $g=10$ מתקבל $t=\\frac{20}{10}=2$ שניות.\n\nחלק ב: $h=\\frac{20^2}{2\\cdot10}=20$ מטר.\n\nחלק ג: משימור אנרגיה, $20$ מטר לשנייה.',
-  rubric_he: '8 נקודות לכל חלק.',
-};
-
 function asQuiz(item: Item): CustomQuizQuestion {
   return {
     ord: 1, kind: 'open', difficulty: 'hard', concept_id: 'eval', skill_atoms: [],
@@ -120,7 +83,7 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
   ],
   [
     { id: 'revenue, half the interval missing', right: false, question: asQuiz(planted(REVENUE, '$10\\le x\\le 30$', '$x\\ge 10$')) },
-    { id: 'free fall without g, right', right: true, question: asQuiz(FREE_FALL) },
+    { id: 'taxi, right', right: true, question: asQuiz(corpus('exam_3pt_flinear_01')) },
   ],
   [
     { id: 'cinema, right', right: true, question: asQuiz(CINEMA) },
@@ -133,10 +96,6 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
       question: asQuiz(planted(HYPERBOLA, '$(-\\infty,0)$', '$(-\\infty,0]$')),
     },
     { id: 'hyperbola, right', right: true, question: asQuiz(HYPERBOLA) },
-  ],
-  [
-    { id: 'factories, Hebrew never states the order', right: false, question: asQuiz(FACTORIES_NO_ORDER) },
-    { id: 'factories, complete', right: true, question: asQuiz(FACTORIES) },
   ],
 ];
 

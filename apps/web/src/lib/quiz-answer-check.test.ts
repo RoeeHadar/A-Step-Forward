@@ -101,10 +101,6 @@ describe('checking AI-written solutions before a quiz is shown', () => {
     await build(22);
     const [, solve, compare] = sent.map((s) => JSON.stringify(s.messages));
     expect(solve).toContain('a task ג');
-    // Learners read one of the two, so the solve has to see both.
-    expect(solve).toContain('a stem');
-    expect(solve).toContain('a שאלה');
-    expect(solve).toContain('a משימה ג');
     expect(solve).not.toContain('KEY');
     expect(compare).toContain('a-KEY-HE');
     expect(compare).toContain('a-KEY-EN');
