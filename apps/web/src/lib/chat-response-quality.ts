@@ -4,6 +4,7 @@
  */
 
 import type { ChatResponseLocale } from '@/lib/chat-response-language';
+import { hebrewWords, latinProseWords, stripMath } from '@/lib/prose-language';
 import {
   FILLER_RE,
   GARBAGE_HEBREW_RE,
@@ -17,6 +18,7 @@ export type QualityFailure =
   | 'raw_dump'
   | 'script_mismatch'
   | 'english_in_hebrew'
+  | 'foreign_script'
   | 'empty'
   | 'status_denial'
   | 'invented_plan_offer';
@@ -24,6 +26,8 @@ export type QualityFailure =
 export interface QualityScoreOpts {
   /** True when profile/status packs were injected for this turn. */
   statusTurn?: boolean;
+  /** A script the learner used themselves is not a slip of the model. */
+  learnerMessage?: string;
 }
 
 const PROMPT_LABEL_LEAK_RE =
@@ -43,6 +47,42 @@ const INVENTED_PLAN_OFFER_RE =
 const STATUS_RAW_DUMP_RE =
   /Pass Bagrut|\d{4}-\d{2}-\d{2}/;
 
+/** Letters from alphabets that belong in neither Hebrew nor English. Greek is maths. */
+const FOREIGN_SCRIPTS = [
+  /\p{Script=Cyrillic}/u,
+  /\p{Script=Arabic}/u,
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u,
+  /[\p{Script=Devanagari}\p{Script=Thai}\p{Script=Armenian}\p{Script=Georgian}]/u,
+];
+
+const QUOTED_RE = /(?<!\p{L})"[^"\n]{1,400}"(?!\p{L})|“[^”\n]{1,400}”|(?<!\p{L})״[^״\n]{1,400}״(?!\p{L})|\*\*[A-Za-z' -]{1,40}\*\*|(?<!\p{L})'[^'\n]{1,400}'(?!\p{L})|«[^»\n]{1,400}»|^\s*>.*$|\([^()\n]{1,80}\)/gmu;
+const ENGLISH_RUN_RE = /[A-Za-z][A-Za-z'’]+(?:[ ,-]+[A-Za-z'’]+){2,}/g;
+/** Words that make a run of English a sentence and not the name of a term. */
+const SENTENCE_WORD_RE = /\b(?:the|is|are|was|we|you|it|this|that|then|let's|let|our|your|will|can|how|what)\b/i;
+/** Asks for an English term. Complaining about English must keep the check on. */
+const ASKS_ENGLISH_TERM_RE =
+  /(?:איך (?:אומרים|קוראים|כותבים)|מה (?:המילה|השם|המונח|פירוש|התרגום)|תרגמ?[םי]?(?= )|לתרגם).*אנגלית|\b(?:how do (?:you|i|we) say|translate|what is .* called)\b/i;
+const MAX_ENGLISH_SHARE = 0.33;
+const MIN_ENGLISH_WORDS = 4;
+
+/**
+ * English prose inside a Hebrew reply. Quotes, terms in brackets and words the
+ * learner wrote are allowed: a rewrite costs one of the day's few free requests.
+ */
+function hasEnglishProse(reply: string, learnerMessage: string): boolean {
+  if (ASKS_ENGLISH_TERM_RE.test(learnerMessage)) return false;
+  const known = new Set((learnerMessage.match(/[A-Za-z'’]+/g) ?? []).map((w) => w.toLowerCase()));
+  const prose = stripMath(reply.replace(QUOTED_RE, ' ')).replace(/[A-Za-z'’]+/g, (w) =>
+    known.has(w.toLowerCase()) ? ' ' : w,
+  );
+  if ((prose.match(ENGLISH_RUN_RE) ?? []).some((run) => SENTENCE_WORD_RE.test(run))) return true;
+  const english = latinProseWords(prose).length;
+  return (
+    english >= MIN_ENGLISH_WORDS &&
+    english / (english + hebrewWords(prose).length) > MAX_ENGLISH_SHARE
+  );
+}
+
 export function scoreResponseQuality(
   reply: string,
   locale: ChatResponseLocale,
@@ -59,12 +99,17 @@ export function scoreResponseQuality(
   if (FILLER_RE.test(text)) failures.push('filler');
   if (DUMP_RE.test(text) || PROMPT_LABEL_LEAK_RE.test(text)) failures.push('raw_dump');
 
+  const learner = opts.learnerMessage ?? '';
+  if (FOREIGN_SCRIPTS.some((re) => re.test(text) && !re.test(learner))) {
+    failures.push('foreign_script');
+  }
+
   const hebrew = (text.match(/[\u0590-\u05FF]/g) ?? []).length;
   const latin = (text.match(/[A-Za-z]/g) ?? []).length;
 
   if (locale === 'he') {
     if (hebrew < 8 && latin > hebrew * 2) failures.push('script_mismatch');
-    if (EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) failures.push('english_in_hebrew');
+    if ((EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) || hasEnglishProse(text, learner)) failures.push('english_in_hebrew');
   } else if (locale === 'en') {
     if (latin < 8 && hebrew > latin * 2) failures.push('script_mismatch');
   }
@@ -100,6 +145,9 @@ export function qualityRepairInstruction(
       '## THIS TURN — quality repair (mandatory)',
       `הטיוטה הקודמת נכשלה בבדיקת איכות (${reasons}).`,
       'כתוב מחדש תשובה אחת ברורה בעברית תקינה שעונה ישירות על שאלת הלומד.',
+      ...(failures.includes('foreign_script')
+        ? ['הטיוטה הכילה אותיות משפה זרה. כתוב רק באותיות עבריות, ובנוסחאות בלבד באותיות לטיניות או יווניות.']
+        : []),
       extra,
     ].join('\n');
   }

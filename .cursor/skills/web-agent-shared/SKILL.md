@@ -44,7 +44,8 @@ Kinds: `observation`, `preference`, `strategy`, `open_question`, `misconception`
 
 ## Bilingual + math + language (ADR-0015)
 
-- Resolve language once per turn: explicit request → latest substantive message → profile → UI locale.
+- Resolve language once per turn: explicit request → latest substantive message → profile → UI locale. Refusing a language ("אל תענה באנגלית") asks for the other one; formulas carry no language (`prose-language.ts`).
+- The `## Response language` block goes last in the prompt, after the brevity rule.
 - Math always LTR in `$...$` / `$$...$$`.
 - No external links.
 
