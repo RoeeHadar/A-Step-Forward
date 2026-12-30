@@ -68,6 +68,20 @@ class MemorySearchInput(FlexibleModel):
     types: list[MemoryType] = Field(default_factory=list)
 
 
+class MemoryHealthReport(FlexibleModel):
+    learner_id: str = ""
+    window_start: datetime | None = None
+    window_end: datetime | None = None
+    items_reviewed: int = 0
+    items_promoted: int = 0
+    items_archived: int = 0
+    items_merged: int = 0
+    conflicts_resolved: int = 0
+    conflicts_pending: int = 0
+    coverage_gaps: list[str] = Field(default_factory=list)
+    drift_notes: list[str] = Field(default_factory=list)
+
+
 def __getattr__(name: str) -> Any:
     model = flexible_model(name)
     globals()[name] = model

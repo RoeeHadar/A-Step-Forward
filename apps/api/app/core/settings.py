@@ -56,7 +56,7 @@ class APISettings(BaseSettings):
     llm_cheap_model: str = "llama-3.1-8b-instant"
 
     admin_key: str = ""  # X-Admin-Key for POST /v1/admin/dream; empty refuses every call
-    booking_api_secret: str = ""  # if set, POST /v1/bookings requires X-Booking-Secret
+    booking_api_secret: str = ""  # X-Booking-Secret for POST /v1/bookings; empty refuses every call
 
     @field_validator(
         "clerk_jwks_url",
