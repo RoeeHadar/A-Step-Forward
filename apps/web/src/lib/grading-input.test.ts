@@ -70,7 +70,7 @@ describe('the grader sees the whole question', () => {
     const { gradeOpenItemProcess } = await import('./process-grader');
     await gradeOpenItemProcess({
       item_id: 'q1', response: 'x',
-      stem: `${'s'.repeat(3000)}STEM-END`, model_answer: `${'m'.repeat(3000)}ANSWER-END`,
+      stem: `${'s'.repeat(2500)}STEM-END`, model_answer: `${'m'.repeat(2500)}ANSWER-END`,
     });
     const asked = JSON.stringify(model.reply.mock.calls[0]);
     expect(asked).toContain('STEM-END');

@@ -20,10 +20,10 @@ If a part cannot be solved from the data given, or has more than one reasonable 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "parts": [{"label": "...", "answer": "<final result, exact; for a proof, its key step>"}]}]}`;
 
-const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key" is the official solution that students are graded by.
+const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key_he" and "key_en" are the official solution that students are graded by, in Hebrew and English.
 
 For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form). Different wording or method does not matter. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
-"match" is true only if every part of the question has the same final result in both. It is false if a part is missing from the key, is "unsolvable", or if the key contradicts itself.
+"match" is true only if every part of the question has the same final result in the independent solution and in each key given. It is false if a part is missing from a key, is "unsolvable", or if a key contradicts itself or the other key.
 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "differences": "<per part, or 'none'>", "match": true|false}]}`;
@@ -34,8 +34,8 @@ function entries(json: { questions?: unknown } | undefined): Map<number, Entry> 
   if (!Array.isArray(json?.questions)) return null;
   return new Map(
     (json.questions as Entry[])
-      .filter((e) => e && typeof e === 'object' && typeof e.q === 'number')
-      .map((e) => [e.q as number, e]),
+      .filter((e) => e && typeof e === 'object')
+      .map((e) => [Number(e.q), e]),
   );
 }
 
@@ -77,8 +77,8 @@ async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | 
           questions.map((q, i) => ({
             q: i + 1,
             independent: independent.get(i + 1)?.parts ?? 'unsolvable',
-            // The Hebrew text is what most learners read and are graded by.
-            key: q.sample_solution_he || q.sample_solution_en,
+            key_he: q.sample_solution_he || undefined,
+            key_en: q.sample_solution_en || undefined,
             key_option:
               q.kind === 'mcq' && q.correct_index != null
                 ? q.options_en?.[q.correct_index]
@@ -98,17 +98,20 @@ async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | 
 }
 
 /**
- * Whether each question's solution agrees with a separate solve. `null` means the
- * check could not run, which says nothing about the questions.
+ * Whether each question's solution agrees with a separate solve. A question that
+ * could not be checked counts as not confirmed. `null` means none could be, which
+ * says nothing about the questions.
  */
 export async function checkQuizAnswers(
   questions: CustomQuizQuestion[],
 ): Promise<boolean[] | null> {
   const out: boolean[] = [];
+  let ran = false;
   for (let i = 0; i < questions.length; i += BATCH) {
-    const part = await checkBatch(questions.slice(i, i + BATCH));
-    if (!part) return null;
-    out.push(...part);
+    const batch = questions.slice(i, i + BATCH);
+    const result = await checkBatch(batch);
+    if (result) ran = true;
+    out.push(...(result ?? batch.map(() => false)));
   }
-  return out;
+  return ran ? out : null;
 }

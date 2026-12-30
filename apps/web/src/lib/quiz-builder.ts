@@ -616,16 +616,20 @@ export async function buildCustomQuiz(
   const conceptSet = new Set(ctx.map((c) => c.id));
 
   const userPrompt = buildUserPrompt(ctx, mode, count, profile);
-  let written: Awaited<ReturnType<typeof writeCheckedQuestions>> = null;
+  const confirmed = new Map<string, CustomQuizQuestion>();
+  let model: string | undefined;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    written = await writeCheckedQuestions(userPrompt, mode, conceptSet);
-    // Another round only when every question was rejected, not when the model is down.
-    if (!written || written.questions.length > 0) break;
+    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet);
+    if (!written) break; // the model is unavailable, so another round won't help
+    model = written.model;
+    for (const q of written.questions) confirmed.set(q.stem_en, q);
+    // Each round costs 3 or more requests, so a short quiz is fine, a stub is not.
+    if (confirmed.size * 2 >= count) break;
   }
-  if (!written || written.questions.length === 0) return null;
+  if (confirmed.size === 0) return null;
 
   // Re-number ords after filtering.
-  const validated = written.questions.map((q, i) => ({ ...q, ord: i + 1 }));
+  const validated = [...confirmed.values()].slice(0, count).map((q, i) => ({ ...q, ord: i + 1 }));
 
   return {
     quiz_id: randomId(),
@@ -640,6 +644,6 @@ export async function buildCustomQuiz(
     })),
     questions: validated,
     picked_reason: picked.reason,
-    model: written.model,
+    model,
   };
 }

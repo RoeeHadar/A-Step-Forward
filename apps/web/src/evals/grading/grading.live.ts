@@ -1,6 +1,6 @@
 /**
  * Live eval of the written-answer grader and of the check on AI-written
- * solutions. About 18 requests. Not part of `pnpm test`; run `pnpm eval:grading`.
+ * solutions. About 20 requests. Not part of `pnpm test`; run `pnpm eval:grading`.
  */
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
@@ -28,7 +28,14 @@ function freePlanOnly(realFetch: typeof fetch): typeof fetch {
 }
 
 it('grades known answers fairly and tells right solutions from wrong ones', async () => {
-  const meter = meterFetch(freePlanOnly(globalThis.fetch), requireLiveModel(process.env));
+  const byModel: Record<string, number> = {};
+  const real = freePlanOnly(globalThis.fetch);
+  const counted: typeof fetch = (input, init) => {
+    const { model } = JSON.parse(String(init?.body)) as { model: string };
+    byModel[model] = (byModel[model] ?? 0) + 1;
+    return real(input, init);
+  };
+  const meter = meterFetch(counted, requireLiveModel(process.env));
   globalThis.fetch = meter.fetch;
   const pauseMs = Number(process.env.TUTOR_EVAL_PAUSE_SECONDS || 65) * 1000;
   // A stopped run can't answer anything, so there is no limit left to wait for.
@@ -64,7 +71,7 @@ it('grades known answers fairly and tells right solutions from wrong ones', asyn
   const text = [
     `## Grading eval: ${stopped ? 'not finished' : bad ? 'failed' : 'passed'}`,
     stopped ? `Stopped early: ${stopped}.` : '',
-    `${lines.length - bad} of ${lines.length} as expected. Requests: ${requests}.`,
+    `${lines.length - bad} of ${lines.length} as expected. Requests: ${requests} (${JSON.stringify(byModel)}).`,
     ...lines,
   ].filter(Boolean).join('\n');
   process.stdout.write(`${text}\n`);

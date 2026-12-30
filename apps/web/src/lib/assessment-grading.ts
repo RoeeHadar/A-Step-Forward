@@ -896,8 +896,8 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
   let ungraded = 0;
   const startedAt = Date.now();
   for (const row of rows) {
-    // The host stops the call after 60 seconds, and one grade can take 30. What is
-    // left stays in the queue for the next run.
+    // The host stops the call after 60 seconds, and a slow grade can take most of
+    // that. What is left stays in the queue for the next run.
     if (Date.now() - startedAt > DRAIN_START_BUDGET_MS) break;
     try {
       // Loaded here because weekly-quiz imports this file, and only when needed.

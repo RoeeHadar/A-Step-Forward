@@ -77,6 +77,7 @@ describe('checking AI-written solutions before a quiz is shown', () => {
     expect(solve).toContain('a task ג');
     expect(solve).not.toContain('KEY');
     expect(compare).toContain('a-KEY-HE');
+    expect(compare).toContain('a-KEY-EN');
   });
 
   it('solves on the smaller model, with more than low effort', async () => {
@@ -92,6 +93,21 @@ describe('checking AI-written solutions before a quiz is shown', () => {
   it('writes a new quiz once when every question was rejected', async () => {
     replies = [quiz('bad'), solved(1), verdict(false), quiz('good'), solved(1), verdict(true)];
     expect((await build(22))?.questions.map((q) => q.stem_en)).toEqual(['good stem']);
+  });
+
+  it('writes more when fewer than half of the questions were confirmed, and keeps the good one', async () => {
+    replies = [
+      quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, false), solved(2), verdict(false, false),
+      quiz('a', 'e', 'f', 'g'), solved(2), verdict(true, true), solved(2), verdict(false, true),
+    ];
+    expect((await build(90))?.questions.map((q) => [q.ord, q.stem_en])).toEqual([
+      [1, 'a stem'], [2, 'e stem'], [3, 'g stem'],
+    ]);
+  });
+
+  it('keeps what was confirmed when the check of the other questions fails', async () => {
+    replies = [quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, true)];
+    expect((await build(90))?.questions.map((q) => q.stem_en)).toEqual(['a stem', 'b stem']);
   });
 
   it('gives up after two rejected quizzes', async () => {
