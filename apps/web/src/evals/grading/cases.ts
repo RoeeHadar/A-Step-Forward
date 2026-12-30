@@ -61,6 +61,28 @@ const HYPERBOLA: Item = {
   rubric_he: '8 נקודות לכל חלק.',
 };
 
+/** Hebrew stem as the live site wrote it on Dec 30, 2026: it never says that 500 units is the whole order. */
+const FACTORIES_NO_ORDER: Item = {
+  stem_he:
+    'שתי מפעלים, A ו-B, מייצרים את אותו סוג של מוצר. מפעל A מסיים באורך של 500 יחידות ב-10 שעות. מפעל B פועל בקצב קבוע שהוא 20% מהיר יותר מקצב של מפעל A. אחרי 4 שעות של עבודה משותפת, המנהל מחליט להאיץ את קצב העבודה של מפעל A ב-15% לשאר הזמן. כמה יחידות יושלמו בסך הכל על-ידי שני המפעלים יחד עד סיום העבודה?',
+  stem_en:
+    'Two factories, A and B, make the same product and work together on one order of 500 units. Factory A alone would finish the order in 10 hours. Factory B works at a constant rate that is 20% faster than that of factory A. After 4 hours of joint work, the rate of factory A is raised by 15% for the rest of the time.',
+  parts: [
+    { label: 'א', body_he: 'מצאו את קצב הייצור לשעה של כל מפעל לפני שינוי הקצב.', body_en: 'Find the hourly rate of each factory before the change.', points: 7 },
+    { label: 'ב', body_he: 'כמה יחידות ייצר כל מפעל בארבע השעות הראשונות?', body_en: 'How many units did each factory make in the first four hours?', points: 8 },
+    { label: 'ג', body_he: 'חשבו את הזמן הנוסף שהמפעלים צריכים יחד כדי לסיים את שאר היחידות.', body_en: 'Find the additional time the factories need together to finish the remaining units.', points: 9 },
+  ],
+  total_points: 24,
+  sample_solution_he:
+    'חלק א: A: 50 יחידות לשעה, B: 60 יחידות לשעה.\n\nחלק ב: A: 200 יחידות, B: 240 יחידות.\n\nחלק ג: נותרו 60 יחידות. הקצב המשותף $57.5+60=117.5$, והזמן $\\frac{60}{117.5}=\\frac{24}{47}\\approx0.511$ שעות.',
+  rubric_he: '7, 8 ו-9 נקודות.',
+};
+const FACTORIES: Item = {
+  ...FACTORIES_NO_ORDER,
+  stem_he:
+    'שני מפעלים, A ו-B, מייצרים את אותו מוצר ועובדים יחד על הזמנה אחת של 500 יחידות. מפעל A לבדו היה מסיים את ההזמנה ב-10 שעות. מפעל B עובד בקצב קבוע, מהיר ב-20% מהקצב של מפעל A. אחרי 4 שעות של עבודה משותפת הוגדל הקצב של מפעל A ב-15% לשאר הזמן.',
+};
+
 function asQuiz(item: Item): CustomQuizQuestion {
   return {
     ord: 1, kind: 'open', difficulty: 'hard', concept_id: 'eval', skill_atoms: [],
@@ -96,6 +118,10 @@ export const SOLUTION_CASES: Array<Array<{ id: string; right: boolean; question:
       question: asQuiz(planted(HYPERBOLA, '$(-\\infty,0)$', '$(-\\infty,0]$')),
     },
     { id: 'hyperbola, right', right: true, question: asQuiz(HYPERBOLA) },
+  ],
+  [
+    { id: 'factories, Hebrew never states the order', right: false, question: asQuiz(FACTORIES_NO_ORDER) },
+    { id: 'factories, complete', right: true, question: asQuiz(FACTORIES) },
   ],
 ];
 

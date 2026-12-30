@@ -39,9 +39,9 @@ Each model-written reply logs one `chat: reply outcome` line with `outcome` set 
 
 ## Grading eval
 
-`pnpm --filter @asf/web eval:grading`, or the same workflow with `suite` set to `grading` (or `solutions`, for the first part only: 10 requests, all to the smaller model). Code: `apps/web/src/evals/grading/`. About 24 requests (14 to the main model), 20 minutes.
+`pnpm --filter @asf/web eval:grading`, or the same workflow with `suite` set to `grading` (or `solutions`, for the first part only: 12 requests, all to the smaller model). Code: `apps/web/src/evals/grading/`. About 26 requests (14 to the main model), 20 minutes.
 
-- **Solutions:** six right and four wrong ones go through the check that runs before an AI-written quiz is shown. All ten must be judged correctly.
+- **Solutions:** seven right and five faulty ones go through the check that runs before an AI-written quiz is shown. All twelve must be judged correctly.
 - **Grades:** seven invented answers, graded twice each. Every grade must fall in the range set for it.
 
 It needs the same settings as above. It stops after one request if Groq does not report the free plan's daily limit.

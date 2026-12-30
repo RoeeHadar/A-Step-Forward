@@ -14,8 +14,10 @@ import type { CustomQuizQuestion } from '@/lib/quiz-builder';
 const BATCH = 2;
 
 const SOLVE_PROMPT = `You are a careful mathematician and physicist checking exam questions before students get them.
+Students read either the Hebrew or the English text, so each must be complete on its own.
 Solve every part of every question yourself. Substitute your results back into the original conditions, and check boundary and excluded values.
 If a part cannot be solved from the data given, or has more than one reasonable reading that changes the result, its answer is "unsolvable".
+Never fill in a value or a goal that is not stated, such as the size of an order that has to be finished. If the Hebrew or the English text lacks something needed that the other one states, or they give different numbers or ask for different things, the answer to the parts that depend on it is "unsolvable".
 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "parts": [{"label": "...", "answer": "<final result, exact; for a proof, its key step>"}]}]}`;
@@ -52,9 +54,16 @@ async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | 
         content: JSON.stringify(
           questions.map((q, i) => ({
             q: i + 1,
-            stem: q.stem_en,
-            parts: q.parts?.map((p) => ({ label: p.label, task: p.body_en })),
-            options: q.options_en,
+            hebrew: {
+              stem: q.stem_he,
+              parts: q.parts?.map((p) => ({ label: p.label, task: p.body_he })),
+              options: q.options_he,
+            },
+            english: {
+              stem: q.stem_en,
+              parts: q.parts?.map((p) => ({ label: p.label, task: p.body_en })),
+              options: q.options_en,
+            },
           })),
         ),
       },
