@@ -26,17 +26,6 @@ const LEVEL_NAMES: Record<string, { he: string; en: string }> = {
   physics1: { he: 'פיזיקה 1', en: 'Physics 1' },
 };
 
-const HOW_TO_USE: Record<WebLiveAgent, string> = {
-  tutor:
-    'Start the explanation from what they already do well, and slow down on the step they usually miss. Choose the example from their level and, when it fits, from this week.',
-  coach:
-    'Choose drills from their weak topics and from topics due for review, at their level. Start with one they can solve, then raise the difficulty.',
-  mentor:
-    'Tie advice to their goal, the time left and this week. Name one real strength and one topic to work on, not a list.',
-  reviewer:
-    'When the work repeats something they got wrong before, say so kindly and give one exercise on it. Judge the work by what their level requires.',
-};
-
 export interface StudentBlockOptions {
   agent: WebLiveAgent;
   locale: 'he' | 'en';
@@ -61,6 +50,14 @@ function daysUntil(date: string, now: number): number {
   return Math.round((Date.parse(date) - Date.parse(today)) / DAY_MS);
 }
 
+/** A change in the latest answers, oldest first: two alike after at least two of the other kind. */
+function trend(recent: boolean[]): string {
+  const latest = recent.at(-1);
+  if (recent.length < 4 || recent.at(-2) !== latest) return '';
+  if (recent.slice(0, -2).filter((right) => right !== latest).length < 2) return '';
+  return latest ? ', improving: the latest 2 are right' : ', slipping: the latest 2 are wrong';
+}
+
 /** The block for the system prompt, or '' when the goal and level are unknown and nothing was answered. */
 export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOptions): string {
   const { agent, locale } = opts;
@@ -75,7 +72,7 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   ];
   const score = (c: ConceptPicture) =>
     c.recent.length > 0
-      ? ` (${c.recent.filter(Boolean).length} of the last ${c.recent.length} right)`
+      ? ` (${c.recent.filter(Boolean).length} of the last ${c.recent.length} right${trend(c.recent)})`
       : '';
   const list = (topics: ConceptPicture[]) =>
     topics
@@ -112,7 +109,8 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
       const meaning = {
         weak: 'they struggle here, so take smaller steps and check the first one',
         growing: 'partly there, so skip what they know and focus on the hard step',
-        strong: 'they are good at this, so be brief and go to the hard part',
+        strong:
+          'usually good at this, so skip the basics and go to the hard part. If they say they are lost, believe them and explain that step fully',
         unknown: 'no clear picture yet',
       }[c.standing];
       facts.push(`- THIS QUESTION, ${name(c)}${score(c)}: ${meaning}.${last}`);
@@ -142,6 +140,8 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   const maybeWeak = others.filter((c) => c.evidence === 'thin' && c.standing === 'weak');
   const due = others.filter((c) => c.reviewDue && c.evidence === 'solid');
   if (weak.length > 0) facts.push(`- Weak: ${list(weak)}.`);
+  const moving = solid('growing').filter((c) => trend(c.recent));
+  if (moving.length > 0) facts.push(`- Partly there, and changing: ${list(moving)}.`);
   if (strong.length > 0) facts.push(`- Strong: ${list(strong)}.`);
   if (maybeWeak.length > 0) {
     facts.push(
@@ -179,6 +179,6 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   return [
     '## This student',
     ...facts,
-    `- How to use this: ${HOW_TO_USE[agent]} Let it shape the answer; mention a fact only when it helps them now, in natural words. Never invent facts about them. What they write now comes first.`,
+    '- Let this shape the answer. Mention a fact only when it helps them now, in natural words, and never add facts about them.',
   ].join('\n');
 }

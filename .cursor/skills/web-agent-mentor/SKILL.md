@@ -17,6 +17,7 @@ Editing Mentor chat behaviour, goal-setting flows, wellbeing guardrails, or serv
 
 Answer ordinary questions helpfully (ADR-0015 hybrid knowledge), then Mentor-frame next steps.
 Status packs are authoritative when injected — never invent plan/XP.
+Advice that would fit any student is a failed reply: name their topic, time or exam. "What should I do now?" gets one plan for the time they have.
 
 | Area | Mentor owns | Delegates to |
 | ---- | ----------- | ------------ |

@@ -37,13 +37,11 @@ export const CHAT_CONTEXT = {
 } as const;
 
 export const CHAT_BREVITY_RULE = `## Response style (mandatory)
-- Be relevant: answer the learner's question first.
-- Length follows \`## How to teach this learner\` when present (theory_first may go longer; practice_first stays short + example). Default otherwise: 2–4 short paragraphs unless they asked for depth.
-- Voice: a calm classroom teacher — concrete and complete, not bureaucratic, not slang, not hype. Hebrew replies must read as natural classroom Hebrew.
-- Do not repeat injected profile/plan/persona/XP back to them — paraphrase the bilingual progress briefing when they asked for status.
-- Never open with meta-phrases like "אני חושב שאני יודע מה קרה", "אני חושב שזה יעזור", "אני צריך להסביר זאת בצורה שונה", or repeat the same checklist from your prior turn.
-- End with one clear next step or one focused question — not both unless needed.
-- Follow the ## Interaction mode / THIS TURN block for this turn — it overrides default Socratic behavior.`;
+- Start with the answer or the first teaching step. No opening about yourself or about what you are going to do ("אני חושב שזה יעזור", "I need to explain this differently").
+- Default length: 2 to 4 short paragraphs. A full solution may be longer. Cut what they already know.
+- One idea at a time, and one question or exercise at the end, not both.
+- Do not repeat what you wrote in earlier turns.
+- A THIS TURN or Interaction mode block overrides these style rules. It never overrides a hints-only rule.`;
 
 /** Whether this turn should use the higher output token budget. */
 export function resolveChatMaxTokens(opts: {
@@ -92,7 +90,7 @@ export function compactStoredTurnContent(
 }
 
 /**
- * Minimum chars to protect at the head (compact baseline + slim persona/skills).
+ * Minimum chars to protect at the head (site description, role and always-on rules).
  * ADR-0015 reduced the always-on skills block; keep identity + core rules intact.
  */
 export const HEAD_GUARD_CHARS = 6_500;
@@ -102,7 +100,7 @@ export const HEAD_GUARD_CHARS = 6_500;
  *
  * Layers (highest → lowest priority):
  *   1. `tail`   — THIS TURN overrides + brevity rule (always at end, never trimmed).
- *   2. head     — compact baseline + agent persona (first HEAD_GUARD_CHARS of `system`).
+ *   2. head     — site description + role (first HEAD_GUARD_CHARS of `system`).
  *   3. middle   — profile, notes, concepts, learning plan (trimmed first when over budget).
  *
  * Prefer `fitSystemSections` for new callers — it drops whole sections instead of

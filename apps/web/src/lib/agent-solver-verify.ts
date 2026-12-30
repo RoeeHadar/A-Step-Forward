@@ -263,6 +263,12 @@ export function learnerConfirmedReveal(message: string): boolean {
   );
 }
 
+export const ARENA_REVEAL_POLICY = [
+  '## Solver reveal policy (practice arena — ADR-0013/0014)',
+  '- Hint ladder only (concept → strategy → setup). NEVER reveal the final answer or full worked solution.',
+  '- Point the learner to the arena Hint / Resign controls. Resign is the sealed escape hatch.',
+].join('\n');
+
 export function buildSolverRevealInstruction(params: {
   cycles: number;
   wantsFull: boolean;
@@ -277,11 +283,7 @@ export function buildSolverRevealInstruction(params: {
   const n = params.n ?? 2;
 
   if (params.inPracticeArena && !params.practiceGraded) {
-    return [
-      `## Solver reveal policy (practice arena — ADR-0013/0014)`,
-      `- Hint ladder only (concept → strategy → setup). NEVER reveal the final answer or full worked solution.`,
-      `- Point the learner to the arena Hint / Resign controls. Resign is the sealed escape hatch.`,
-    ].join('\n');
+    return ARENA_REVEAL_POLICY;
   }
 
   if (params.hintOnly) {
@@ -293,44 +295,21 @@ export function buildSolverRevealInstruction(params: {
 
   if (params.hasAuthoritativeSolve && (params.wantsFull || params.cycles >= 1)) {
     return [
-      `## Solver reveal policy (ADR-0014) — AUTHORITATIVE SOLVE PRESENT`,
-      `- \`solver.verify_numeric\` already computed the correct method/numbers. Teach THAT method step-by-step.`,
-      `- Do NOT invent alternate constructions (e.g. "upper isosceles triangle with base = short base").`,
-      `- Do NOT stall with empty Socratic loops ("how do you think…?") after the learner asked how to solve or corrected you.`,
-      `- State height/area from the pack; show the overhang / Pythagoras check once.`,
+      `## Solving this exercise`,
+      `- \`solver.verify_numeric\` below already has the correct method and numbers. Teach that method, step by step, and end with its result.`,
+      `- Do not invent another construction, and do not answer with "how do you think…?": they asked how to solve it.`,
     ].join('\n');
   }
 
-  if (params.confirmed && params.cycles >= n) {
+  // How to give a solution is said in teaching-moves.ts.
+  if (params.wantsFull || (params.confirmed && params.cycles >= n)) return '';
+
+  if (params.cycles >= n) {
     return [
-      `## Solver reveal policy (ADR-0014)`,
-      `- Learner confirmed after ≥${n} hint/attempt cycles — you MAY give a full worked solution.`,
-      `- Ground steps in the worked-example pack / agent_hints. Cite \`concept:<id>\` / \`lesson:<id>\`.`,
-      `- Still run arithmetic self-check before the final number.`,
+      `## Solving this exercise`,
+      `- They already got ${params.cycles} hints. Do not give another one like them. If they are still stuck, show the full solution, then let them try a similar exercise.`,
     ].join('\n');
   }
 
-  if (params.wantsFull && params.cycles < n) {
-    return [
-      `## Solver reveal policy (ADR-0014) — MANDATORY`,
-      `- Learner asked how to solve / for a full solution, but only ${params.cycles}/${n} varied hint/attempt cycles so far.`,
-      `- Give the next NEW concrete method step (not a vague "think about the structure" question).`,
-      `- Prefer one scaffolded step from the corpus / verify pack. When cycles reach ${n}, you may OFFER a full solution and wait for confirm.`,
-    ].join('\n');
-  }
-
-  if (params.cycles >= n && !params.confirmed) {
-    return [
-      `## Solver reveal policy (ADR-0014)`,
-      `- ≥${n} cycles complete. You may OFFER a full worked solution (one short question: "רוצה פתרון מלא?").`,
-      `- Do not dump it until the learner confirms.`,
-    ].join('\n');
-  }
-
-  return [
-    `## Solver reveal policy (ADR-0014)`,
-    `- Hint ladder: concept → strategy → setup. One new hint type per turn after an attempt.`,
-    `- Explicit "full solution" does NOT skip the ladder. Offer only after ${n} cycles, then wait for confirm.`,
-    `- Never invent geometric shortcuts that contradict the standard bagrut construction.`,
-  ].join('\n');
+  return '';
 }

@@ -37,16 +37,35 @@ function clip(s: string, max: number): string {
   return t.length <= max ? t : `${t.slice(0, max - 1)}…`;
 }
 
-function workedExampleSnippet(section: LessonSection, locale: 'he' | 'en'): string {
+/** Room for worked examples in one prompt. */
+const EXAMPLE_CHARS = 1_100;
+
+/**
+ * As much of a worked example as fits, ending where a step or a sentence ends.
+ * Half a formula is worse than none: the model copies it.
+ */
+function workedExampleSnippet(section: LessonSection, locale: 'he' | 'en', max: number): string {
   const title = locale === 'he' ? section.title_he || section.title_en : section.title_en;
   const body = locale === 'he' ? section.body_he_md || section.body_en_md : section.body_en_md;
-  return clip(`${title}: ${body}`, 420);
+  const text = `${title}: ${body}`.replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const head = text.slice(0, max);
+  const step = head.lastIndexOf(' ### ');
+  const end = step > max / 3 ? step : lastSentenceEnd(head);
+  return end > 0 ? `${head.slice(0, end).trim()} (the lesson goes on)` : '';
+}
+
+/** Where the last whole sentence ends, outside a formula. 0 when there is none. */
+function lastSentenceEnd(text: string): number {
+  for (let i = text.length - 1; i > 0; i--) {
+    if (!/[.!?:]/.test(text[i]!) || !/\s/.test(text[i + 1] ?? '')) continue;
+    if ((text.slice(0, i).match(/\$/g)?.length ?? 0) % 2 === 0) return i + 1;
+  }
+  return 0;
 }
 
 export function formatDueQueueToolResult(due: DueReviewItem[], max = 5): string {
-  if (due.length === 0) {
-    return `- (empty) No FSRS-due items in scope.`;
-  }
+  if (due.length === 0) return '';
   return due
     .slice(0, max)
     .map(
@@ -74,7 +93,6 @@ export function formatWeakAtomsToolResult(
   if (blocking.length) {
     lines.push(`- blocking: ${blocking.slice(0, 3).map((b) => b.atom).join(', ')}`);
   }
-  if (lines.length === 0) return `- (none) No weak atoms on the current path snapshot.`;
   return lines.join('\n');
 }
 
@@ -82,26 +100,31 @@ export function formatWorkedExampleToolResult(
   lesson: LessonWithQuestions | null,
   locale: 'he' | 'en' = 'he',
 ): string {
-  if (!lesson?.lesson) return `- (none) No authored lesson for this concept.`;
+  if (!lesson?.lesson) return '';
   const row = lesson.lesson;
   const examples = (row.sections ?? []).filter((s: LessonSection) => s.kind === 'worked_example');
   if (examples.length === 0) {
     const hints = row.agent_hints?.key_insights?.slice(0, 3) ?? [];
     if (hints.length) {
       return [
-        `- lesson:\`concept:${row.concept_id}\` (hints only — no worked_example section)`,
+        `- lesson \`concept:${row.concept_id}\`, main points:`,
         ...hints.map((h: string) => `  - ${clip(h, 160)}`),
       ].join('\n');
     }
-    return `- (none) Lesson \`concept:${row.concept_id}\` has no worked_example / key_insights.`;
+    return '';
   }
   const lines = [
-    `- lesson:\`concept:${row.concept_id}\` title=${locale === 'he' ? row.title_he || row.title_en : row.title_en}`,
+    `- lesson \`concept:${row.concept_id}\`: ${locale === 'he' ? row.title_he || row.title_en : row.title_en}`,
   ];
+  let room = EXAMPLE_CHARS;
   for (const ex of examples.slice(0, 2)) {
-    lines.push(`  - ${workedExampleSnippet(ex, locale)}`);
+    const text = workedExampleSnippet(ex, locale, room);
+    if (!text) break;
+    lines.push(`  - ${text}`);
+    room -= text.length;
+    if (room < 300) break;
   }
-  return lines.join('\n');
+  return lines.length > 1 ? lines.join('\n') : '';
 }
 
 export function formatMemoryExpandToolResult(
@@ -111,9 +134,7 @@ export function formatMemoryExpandToolResult(
   const filtered = conceptId
     ? notes.filter((n) => !n.related_concept_id || n.related_concept_id === conceptId)
     : notes;
-  if (filtered.length === 0) {
-    return `- (empty) No expandable notes for this topic.`;
-  }
+  if (filtered.length === 0) return '';
   return filtered
     .slice(0, 6)
     .map((n) => `- [${n.kind}|imp=${n.importance}] ${clip(n.content, 160)}`)
@@ -121,9 +142,7 @@ export function formatMemoryExpandToolResult(
 }
 
 export function formatVerifyNumericToolResult(solve: AuthoritativeSolve | null): string {
-  if (!solve) {
-    return `- (n/a) Stem did not match a deterministic verify pattern. Rely on arithmetic self-check + worked example.`;
-  }
+  if (!solve) return '';
   if (solve.kind === 'isosceles_trapezoid') {
     return [
       `- pattern: isosceles_trapezoid_height_area`,
@@ -145,84 +164,62 @@ export function formatVerifyNumericToolResult(solve: AuthoritativeSolve | null):
   ].join('\n');
 }
 
-const SOFT_CITE_HINT = `When you use any result below, emit once at the end (stripped from learner view): [[ASF_CITE:{"tools":["tool_id",…],"concept_id":"…"}]]`;
-
-/**
- * Coach pack: due + weak atoms + optional expand + worked example + verify.
- */
-export function buildCoachHybridToolPack(params: {
-  due: DueReviewItem[];
-  pathNodes: WeakAtomPathNode[];
-  blockingAtoms?: Array<{ atom: string }>;
-  lesson: LessonWithQuestions | null;
-  expandNotes: LearnerAgentNote[];
-  expand: boolean;
-  userMessage: string;
-  locale?: 'he' | 'en';
-  conceptId?: string | null;
-}): HybridToolPack {
-  const locale = params.locale ?? 'he';
-  const toolsUsed: HybridToolId[] = ['get_due_queue', 'get_weak_atoms'];
-  const parts: string[] = [
-    `## Hybrid tool results (authoritative — ADR-0014)`,
-    `Treat these as ground truth for this turn. Prefer corpus method from worked examples; persona is tie-break only.`,
-    SOFT_CITE_HINT,
-    ``,
-    `### get_due_queue`,
-    formatDueQueueToolResult(params.due),
-    ``,
-    `### get_weak_atoms`,
-    formatWeakAtomsToolResult(params.pathNodes, params.blockingAtoms ?? []),
-  ];
-
-  if (params.expand) {
-    toolsUsed.push('memory.expand');
-    parts.push(``, `### memory.expand`, formatMemoryExpandToolResult(params.expandNotes, params.conceptId));
-  }
-
-  toolsUsed.push('curriculum.get_worked_example');
-  parts.push(
-    ``,
-    `### curriculum.get_worked_example`,
-    formatWorkedExampleToolResult(params.lesson, locale),
-  );
-
-  const verify = trySolveAuthoritative(params.userMessage);
-  toolsUsed.push('solver.verify_numeric');
-  parts.push(``, `### solver.verify_numeric`, formatVerifyNumericToolResult(verify));
-
-  return { block: parts.join('\n'), toolsUsed, verifyExpected: verify };
+/** The block with the results that say something, or '' when none does. */
+function resultsBlock(results: Array<[HybridToolId, string]>): string {
+  const parts = results
+    .filter(([, text]) => text)
+    .map(([id, text]) => `### ${id}\n${text}`);
+  return parts.length ? ['## Lesson and checked results', ...parts].join('\n\n') : '';
 }
 
-/**
- * Tutor pack: worked example + verify (+ optional memory.expand). No due/weak-atom tools.
- */
-export function buildTutorSolverToolPack(params: {
+interface SolverPackParams {
   lesson: LessonWithQuestions | null;
   expandNotes: LearnerAgentNote[];
   expand: boolean;
   userMessage: string;
   locale?: 'he' | 'en';
   conceptId?: string | null;
-}): HybridToolPack {
-  const locale = params.locale ?? 'he';
-  const toolsUsed: HybridToolId[] = ['curriculum.get_worked_example', 'solver.verify_numeric'];
-  const parts: string[] = [
-    `## Hybrid tool results (authoritative — ADR-0014)`,
-    `Shared solver for Tutor. Corpus/canonical method first; cite concept/lesson ids.`,
-    SOFT_CITE_HINT,
-    ``,
-    `### curriculum.get_worked_example`,
-    formatWorkedExampleToolResult(params.lesson, locale),
+}
+
+function buildPack(
+  first: Array<[HybridToolId, string]>,
+  params: SolverPackParams,
+): HybridToolPack {
+  const verifyExpected = trySolveAuthoritative(params.userMessage);
+  const results: Array<[HybridToolId, string]> = [
+    ...first,
+    ...(params.expand
+      ? ([
+          ['memory.expand', formatMemoryExpandToolResult(params.expandNotes, params.conceptId)],
+        ] as Array<[HybridToolId, string]>)
+      : []),
+    [
+      'curriculum.get_worked_example',
+      formatWorkedExampleToolResult(params.lesson, params.locale ?? 'he'),
+    ],
+    ['solver.verify_numeric', formatVerifyNumericToolResult(verifyExpected)],
   ];
+  return { block: resultsBlock(results), toolsUsed: results.map(([id]) => id), verifyExpected };
+}
 
-  if (params.expand) {
-    toolsUsed.push('memory.expand');
-    parts.push(``, `### memory.expand`, formatMemoryExpandToolResult(params.expandNotes, params.conceptId));
-  }
+/** Coach: what is due, weak skills, the lesson's example and checked numbers. */
+export function buildCoachHybridToolPack(
+  params: SolverPackParams & {
+    due: DueReviewItem[];
+    pathNodes: WeakAtomPathNode[];
+    blockingAtoms?: Array<{ atom: string }>;
+  },
+): HybridToolPack {
+  return buildPack(
+    [
+      ['get_due_queue', formatDueQueueToolResult(params.due)],
+      ['get_weak_atoms', formatWeakAtomsToolResult(params.pathNodes, params.blockingAtoms ?? [])],
+    ],
+    params,
+  );
+}
 
-  const verify = trySolveAuthoritative(params.userMessage);
-  parts.push(``, `### solver.verify_numeric`, formatVerifyNumericToolResult(verify));
-
-  return { block: parts.join('\n'), toolsUsed, verifyExpected: verify };
+/** Tutor: the lesson's example and checked numbers. */
+export function buildTutorSolverToolPack(params: SolverPackParams): HybridToolPack {
+  return buildPack([], params);
 }

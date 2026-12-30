@@ -48,10 +48,10 @@ export interface TutorInteractionContract {
   injectPlanCatalog: boolean;
   injectCasualPlanChangeGuide: boolean;
   injectLearningPlanSnapshot: boolean;
-  planGuidanceLine: string;
+  /** Null on teaching turns: the plan is not the subject. */
+  planGuidanceLine: string | null;
+  /** Null when the turn has its own THIS TURN block at the end of the prompt, or needs none. */
   turnInstruction: string | null;
-  /** When set, replaces default learner Socratic/direct preference line. */
-  learnerPreferenceOverride: string | null;
   templateSuggestion: string | null;
 }
 
@@ -89,6 +89,30 @@ const RECOVERY_SIMPLIFY_RE =
 
 const WORKED_SOLUTION_RE =
   /(?:פתור|תפתור|הראה לי איך|תן לי את השלבים|שלב אחר שלב|worked example|show me how|solve (?:it|the)|step[- ]by[- ]step|המשך,?\s*התגובה)/i;
+
+/** Asks to be given the solution: "תן לי פתרון מלא", "can I see the solution?". */
+const SOLUTION_REQUEST_RE = new RegExp(
+  [
+    '(?<!לא |האם )(?:(?:תן|תני|תנו|תראה|תראי|תראו|הראה|תביא|תביאי)(?: לי| לנו)?|(?:^|אני )(?:רוצה|צריך|צריכה)|אפשר)(?: בבקשה)?(?: לראות| לקבל)?(?: את)?(?: כל)? ה?פתרון',
+    '^(?:אז )?מה הפתרון',
+    '^פתרון מלא(?: ל\\S+.*|,? בבקשה)?$',
+    '(?:give|show) (?:me |us )(?:the |a )?(?:full |complete )?solution',
+    '\\b(?:i (?:want|need)|can i (?:see|get|have)) (?:the |a )?(?:full |complete )?solution',
+    '^full solution(?:,? please)?$',
+  ].join('|'),
+  'i',
+);
+
+/** Talks about a solution that is already written, or about what the exam needs. */
+const NOT_A_SOLUTION_REQUEST_RE =
+  /פתרון(?: ה?מלא)? (?:שלי|שלנו|משלי|של (?:חבר|מישהו|המורה|הספר)|ש(?:כתבתי|עשיתי|פתרתי|הגעתי|יצא|קיבלתי))|\b(?:my|our) (?:full |own |complete )?solution|\bi wrote\b|(?:צריך|צריכה|need) .*(?:בבגרות|במבחן|bagrut|exam)/i;
+
+function asksForSolution(message: string): boolean {
+  return message
+    .split(/[,.;:!?\n]+/)
+    .map((clause) => clause.trim())
+    .some((c) => SOLUTION_REQUEST_RE.test(c) && !NOT_A_SOLUTION_REQUEST_RE.test(c));
+}
 
 const CONVERSATION_ADVANCE_RE =
   /(?:כתבת את זה כבר|אמרת את זה|חזרת על|תמשיך|המשך|די עם|stop repeating|you already (?:said|wrote|asked)|move on|continue\b|נעצרה באמצע|cut off|was cut)/i;
@@ -171,7 +195,8 @@ export function wantsRecoverySimplify(message: string): boolean {
 }
 
 export function wantsWorkedSolution(message: string): boolean {
-  return WORKED_SOLUTION_RE.test(message.trim());
+  const t = message.trim();
+  return WORKED_SOLUTION_RE.test(t) || asksForSolution(t);
 }
 
 export function wantsConversationAdvance(message: string): boolean {
@@ -299,23 +324,6 @@ Answer DIRECTLY — timeline verdict using days until exam, hours/week, plan top
 - End with ONE concrete action for remaining days.
 - Plan edits: only if they explicitly ask — then the guided chat flow (propose → confirm). Never invent a rewrite on this turn.`;
 
-const CONVERSATION_ADVANCE_INSTRUCTION = `## Interaction mode: CONTINUE (mandatory)
-Learner asked you to stop repeating or to resume after a cut-off.
-- Do NOT repeat prior questions, bullet lists, or earlier solution steps.
-- If the prior assistant turn was cut mid-solution: resume from the unfinished step only.
-- Do NOT say you need to "explain differently" unless you actually change method.
-Acknowledge briefly, then advance.`;
-
-const AGENT_CORRECTION_INSTRUCTION = `## Interaction mode: LEARNER CORRECTION (mandatory)
-The learner says you were wrong, challenges a construction ("איזה משולש?", "אין משולשים"), and/or supplies a corrected solution.
-- Re-ground from \`## Method authority\` / hybrid packs / arithmetic (mean × count). Drop invented constructions not in sources.
-- If a verify pack is present: teach those steps immediately — no empty Socratic loops.
-- If sources are THIN: refuse freestyle invention; ask which concept they are studying.
-- If they are right: admit it in one clear sentence, restate the correct result with a brief check, thank them.
-- If they are wrong: disagree politely and show the correct steps from sources.
-- Write complete grammatical sentences in their language. Never paste status-pack labels ("הצעה להמשך", "הצעד הבא המומלץ עכשיו", "Recommended next step").
-- Do NOT switch into exam-anxiety / readiness / next-topic mode on this turn.`;
-
 const EXAM_ANXIETY_INSTRUCTION = `## Interaction mode: EXAM ANXIETY (ADR-0012, mandatory)
 Follow the pressure-family 4-beat contract.
 - Validate briefly in natural language.
@@ -344,18 +352,6 @@ Answer from the AUTHORITATIVE learner-facing status pack + profile/plan/persona 
 - No XP/ISO/raw dumps; no "gaps: none flagged"; no knowledge denial.
 - End with the pack's single next step.`;
 
-const RECOVERY_SIMPLIFY_INSTRUCTION = `## Interaction mode: RECOVERY / SIMPLIFY (mandatory)
-1. Drop any failed explanation path from prior turns.
-2. Say whether the topic is required for the current plan / bagrut track, or optional (only if plan/active-week context is injected).
-3. Teach the simplest CORRECT method — prefer injected corpus packs when present; otherwise use honest general knowledge and say you are not citing an ASF lesson.
-4. Never invent a wrong "simple" answer. One short example, then check understanding.
-5. Optional private note (misconception/strategy).`;
-
-const WORKED_SOLUTION_INSTRUCTION = `## Interaction mode: WORKED SOLUTION (mandatory)
-- Prefer injected corpus/KG / hybrid packs when present; otherwise solve from general knowledge without inventing ASF citations.
-- If >~8 steps: roadmap + first 2–3 steps, then ask to continue.
-- Math in \`$...$\` / \`$$...$$\`. No filler closers.`;
-
 const STUDY_HOURS_INSTRUCTION = `## Interaction mode: STUDY HOURS INCREASE (mandatory)
 Acknowledge the extra hours. Continue the guided plan-change conversation so weekly hours update after they confirm a proposal.
 Never tell them to ask parents/teachers for permission. Never send them to a form.`;
@@ -364,12 +360,6 @@ const CASUAL_PLAN_CHANGE_INSTRUCTION = `## Interaction mode: CASUAL PLAN CHANGE 
 Handle the change in this chat: one clarifying question at a time (exact goal/exam, then date), then propose a diff and wait for yes/no.
 Do NOT claim the plan was updated. Do NOT mention a sidebar, a form, or a copy-paste template.
 You may name a concrete example of a specific goal so they know what "specific" means.`;
-
-const LEARN_DIRECT_NOTE = `## Interaction mode: DIRECT LEARN
-Answer the question clearly first. One focused follow-up at most.`;
-
-const LEARN_SOCRATIC_NOTE = `## Interaction mode: LEARN (Socratic)
-Ask one targeted question before explaining unless the learner asked for the answer directly.`;
 
 export function buildPlanTemplateSuggestion(
   ctx: PlanTemplateSuggestionContext,
@@ -431,6 +421,20 @@ export function buildPlanTemplateSuggestion(
   ].join('\n');
 }
 
+/** Turns about the material itself. */
+const TEACHING_INTENTS: ReadonlySet<TutorChatIntent> = new Set<TutorChatIntent>([
+  'learn',
+  'hint_only',
+  'worked_solution',
+  'recovery_simplify',
+  'conversation_advance',
+  'agent_correction',
+]);
+
+export function isTeachingIntent(intent: TutorChatIntent): boolean {
+  return TEACHING_INTENTS.has(intent);
+}
+
 export function buildTutorInteractionContract(
   intent: TutorChatIntent,
   locale: 'he' | 'en',
@@ -455,12 +459,12 @@ export function buildTutorInteractionContract(
     injectPlanCatalog: false,
     injectCasualPlanChangeGuide: false,
     injectLearningPlanSnapshot: false,
-    planGuidanceLine:
-      locale === 'he'
+    planGuidanceLine: TEACHING_INTENTS.has(intent)
+      ? null
+      : locale === 'he'
         ? 'שינוי תוכנית — בשיחה כאן: שאלה אחת בכל פעם, הצגת השינוי, ואישור לפני החלה.'
         : 'Plan changes happen in this chat: one question at a time, show the diff, apply after they confirm.',
     turnInstruction: null,
-    learnerPreferenceOverride: null,
     templateSuggestion,
   };
 
@@ -488,10 +492,7 @@ export function buildTutorInteractionContract(
         teachingStyle: 'socratic',
         allowSocraticOpening: true,
         allowTopicChecklist: false,
-        turnInstruction:
-          '## Interaction mode: HINT ONLY\nOne hint, then let the learner try. Never the solution.',
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Hint only — they asked not to be given the solution.',
+        turnInstruction: null,
       };
 
     case 'conversation_advance':
@@ -500,9 +501,7 @@ export function buildTutorInteractionContract(
         teachingStyle: 'direct',
         allowSocraticOpening: false,
         allowTopicChecklist: false,
-        turnInstruction: CONVERSATION_ADVANCE_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct mode — advance the conversation, no repeated questions.',
+        turnInstruction: null,
       };
 
     case 'agent_correction':
@@ -511,9 +510,7 @@ export function buildTutorInteractionContract(
         teachingStyle: 'direct',
         allowSocraticOpening: false,
         allowTopicChecklist: false,
-        turnInstruction: AGENT_CORRECTION_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — verify the correction; coherent prose only; no status-pack closer.',
+        turnInstruction: null,
       };
 
     case 'context_challenge':
@@ -524,8 +521,6 @@ export function buildTutorInteractionContract(
         allowTopicChecklist: false,
         injectLearningPlanSnapshot: true,
         turnInstruction: CONTEXT_CHALLENGE_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — you know their plan; use the status pack.',
       };
 
     case 'plan_ownership':
@@ -535,8 +530,6 @@ export function buildTutorInteractionContract(
         allowSocraticOpening: false,
         allowTopicChecklist: false,
         turnInstruction: PLAN_OWNERSHIP_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — keep existing plan; no rewrite offer.',
       };
 
     case 'casual_plan_change':
@@ -552,8 +545,6 @@ export function buildTutorInteractionContract(
         ]
           .filter(Boolean)
           .join('\n\n'),
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — handle the plan change in this chat; never send the learner to a form.',
       };
 
     case 'study_hours_increase':
@@ -569,8 +560,6 @@ export function buildTutorInteractionContract(
         ]
           .filter(Boolean)
           .join('\n\n'),
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — continue guided plan-change so hours update after confirm; never mention a template.',
       };
 
     case 'exam_anxiety':
@@ -586,8 +575,6 @@ export function buildTutorInteractionContract(
             ? 'אל תציע תוכנית חדשה. צעד אחד מהשבוע הפעיל. שינוי תוכנית — רק אם ביקשו במפורש, ואז בשיחה כאן.'
             : 'Do not offer a new plan. One step from the active week. Plan edits only if they explicitly ask — then in this chat.',
         turnInstruction: EXAM_ANXIETY_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct 4-beat pressure mode — no topic menu, no plan rewrite.',
       };
 
     case 'exam_readiness':
@@ -601,8 +588,6 @@ export function buildTutorInteractionContract(
             ? 'תן פסק דין ישיר על מוכנות לפי התוכנית (ימים, שעות, נושאים). בלי רשימת נושאים. לעולם אל תבטיח הצלחה.'
             : 'Direct readiness verdict from plan (days, hours, topics). No topic checklist. Never promise success.',
         turnInstruction: EXAM_READINESS_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct mode — readiness verdict first, not discovery questions.',
       };
 
     case 'progress_status':
@@ -612,8 +597,6 @@ export function buildTutorInteractionContract(
         allowSocraticOpening: false,
         allowTopicChecklist: false,
         turnInstruction: PROGRESS_STATUS_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct Mentor-style status — paraphrase briefing only.',
       };
 
     case 'recovery_simplify':
@@ -623,9 +606,7 @@ export function buildTutorInteractionContract(
         allowSocraticOpening: false,
         allowTopicChecklist: false,
         injectLearningPlanSnapshot: true,
-        turnInstruction: RECOVERY_SIMPLIFY_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct recovery — simplest correct corpus method.',
+        turnInstruction: null,
       };
 
     case 'worked_solution':
@@ -634,9 +615,7 @@ export function buildTutorInteractionContract(
         teachingStyle: 'direct',
         allowSocraticOpening: false,
         allowTopicChecklist: false,
-        turnInstruction: WORKED_SOLUTION_INSTRUCTION,
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct worked solution — chunk long proofs.',
+        turnInstruction: null,
       };
 
     case 'study_next':
@@ -646,12 +625,7 @@ export function buildTutorInteractionContract(
         allowSocraticOpening: false,
         allowTopicChecklist: false,
         injectLearningPlanSnapshot: true,
-        turnInstruction:
-          locale === 'he'
-            ? '## Interaction mode: STUDY NEXT (ADR-0012)\nהשתמש ב-AUTHORITATIVE pack. צעד אחד בלבד מהחבילה — בלי תפריט נושאים.'
-            : '## Interaction mode: STUDY NEXT (ADR-0012)\nUse AUTHORITATIVE pack. Exactly one next step — no topic menu.',
-        learnerPreferenceOverride:
-          'LEARNER PREFERENCE OVERRIDE: Direct — one next step from the status pack.',
+        turnInstruction: null,
       };
 
     case 'learn':
@@ -660,32 +634,8 @@ export function buildTutorInteractionContract(
         ...base,
         teachingStyle: pref,
         allowSocraticOpening: pref === 'socratic',
-        turnInstruction: pref === 'direct' ? LEARN_DIRECT_NOTE : LEARN_SOCRATIC_NOTE,
-        learnerPreferenceOverride:
-          pref === 'direct'
-            ? 'LEARNER PREFERENCE: Direct explanations — answer first, then check understanding.'
-            : 'LEARNER PREFERENCE: Socratic guidance — one targeted question before explaining.',
       };
   }
-}
-
-/**
- * Direct THIS-TURN preference overrides apply even when ReAct tools are killed.
- * Only plan-mutating contracts are skipped without ReAct — they promise a
- * confirmable tool flow the kill-switch cannot stage.
- */
-export function shouldApplyLearnerPreferenceOverride(opts: {
-  intent: TutorChatIntent | null;
-  planChangeFlow: boolean;
-  reactEnabled: boolean;
-}): boolean {
-  if (opts.planChangeFlow || !opts.intent) return false;
-  const planMutating =
-    opts.intent === 'casual_plan_change' ||
-    opts.intent === 'study_hours_increase' ||
-    opts.intent === 'plan_template';
-  if (planMutating && !opts.reactEnabled) return false;
-  return true;
 }
 
 /** Apply contract to system prompt fragments (testable without DB). */
@@ -694,14 +644,14 @@ export function appendTutorContractToContext(
   contract: TutorInteractionContract,
 ): string {
   let out = context;
-  if (contract.learnerPreferenceOverride) {
-    out = `${contract.learnerPreferenceOverride}\n\n${out}`;
+  if (contract.planGuidanceLine) {
+    out += `\n\n## Plan guidance\n${contract.planGuidanceLine}`;
   }
-  out += `\n\n## Plan guidance`;
-  out += `\n${contract.planGuidanceLine}`;
   if (contract.turnInstruction) {
     out += `\n\n${contract.turnInstruction}`;
   }
+  // How to teach is said in teaching-moves.ts.
+  if (isTeachingIntent(contract.intent)) return out;
   out += `\n\n## Interaction guardrails`;
   out += contract.allowSocraticOpening
     ? '\n- Socratic opening allowed for this turn.'

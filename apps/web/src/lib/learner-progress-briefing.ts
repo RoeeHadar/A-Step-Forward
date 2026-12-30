@@ -35,7 +35,7 @@ export interface ProgressBriefingInput {
   frontierSize?: number | null;
   remainingScope?: number | null;
   weeksLeft?: number | null;
-  /** Plan-window topics with mastery 0..1 (rest skipped by caller). */
+  /** Topics of the active week with mastery 0..1 (rest skipped by caller). */
   planTopics?: Array<{ name: string; mastery: number | null }>;
 }
 
@@ -192,19 +192,18 @@ export function formatProgressBriefingEn(input: ProgressBriefingInput): string {
   return lines.filter(Boolean).join('\n');
 }
 
-/**
- * Full bilingual briefing block for the system prompt.
- * Always includes HE + EN so the agent can mirror either learner language.
- */
-export function buildBilingualProgressBriefing(input: ProgressBriefingInput): string {
+/** Briefing block for the system prompt, in the reply's language, or both when it is not given. */
+export function buildBilingualProgressBriefing(
+  input: ProgressBriefingInput,
+  locale?: 'he' | 'en',
+): string {
   return [
-    '## Learner progress briefing (bilingual — paraphrase; do NOT dump fields)',
+    '## Learner progress briefing (paraphrase; do NOT dump fields)',
     'Rules: answer in the learner\'s language; never paste XP totals, ISO timestamps, raw JSON keys, or repeated gate score lines; never claim ~100% / guaranteed bagrut success.',
     'Never say you do not know the plan/status when this block is present (ADR-0012).',
     'Never treat points_group (e.g. 5pt) as "already completed 5 units" — it is the track level.',
-    formatProgressBriefingHe(input),
-    '',
-    formatProgressBriefingEn(input),
+    ...(locale !== 'en' ? [formatProgressBriefingHe(input)] : []),
+    ...(locale !== 'he' ? [formatProgressBriefingEn(input)] : []),
   ].join('\n');
 }
 
@@ -330,14 +329,16 @@ export function formatLearnerFacingStatusEn(input: ProgressBriefingInput): strin
     .join('\n');
 }
 
-export function buildLearnerFacingStatusPack(input: ProgressBriefingInput): string {
+export function buildLearnerFacingStatusPack(
+  input: ProgressBriefingInput,
+  locale?: 'he' | 'en',
+): string {
   return [
     '## AUTHORITATIVE learner-facing status pack (ADR-0012)',
-    'Use this **only** for pressure/status/anxiety/pushback / "what next" turns. Paraphrase in the learner\'s language; you may quote short lines. Structured briefing above is internal.',
+    'Use this **only** for pressure/status/anxiety/pushback / "what next" turns. Paraphrase in the learner\'s language; you may quote short lines.',
     'On math teaching, practice-arena help, or learner corrections: **ignore** this pack\'s next-step closer — do not paste "הצעד הבא המומלץ" / "Recommended next step".',
-    formatLearnerFacingStatusHe(input),
-    '',
-    formatLearnerFacingStatusEn(input),
+    ...(locale !== 'en' ? [formatLearnerFacingStatusHe(input)] : []),
+    ...(locale !== 'he' ? [formatLearnerFacingStatusEn(input)] : []),
   ].join('\n');
 }
 
@@ -358,14 +359,21 @@ The learner is anxious, asking status, challenging your knowledge, asking what t
 - Never misread points_group as completed study.
 - Ban garbage Hebrew: "חשוך", "באחריות", "להביא לדמיון", "אתה כבר יש לך", "חששותי".`;
 
+export const STUDY_NEXT_TURN_INSTRUCTION = `## THIS TURN — what to do now (mandatory)
+They ask what to study or do now. Give one plan, not a menu.
+1. Topic: the recommended next step in the status pack, or a weak topic from \`## This student\` when it fits better. Say in one sentence why this one, from their results, their week or their exam.
+2. What exactly to do with it: two or three parts, such as read one example, solve two exercises, check. When they said how much time they have, give minutes that add up to it.
+3. Where on the site to do it.
+4. Offer to start the first part here, now.
+Do not recite their status, do not change their plan, and do not write topic ids.`;
+
 export const AGENT_CORRECTION_TURN_INSTRUCTION = `## THIS TURN — learner correction (mandatory)
-The learner says you erred, challenges your construction, and/or supplies a corrected solution.
-1. Re-check against \`## Method authority\` / hybrid packs / arithmetic (mean × count). Drop any invented construction not in sources.
-2. If \`solver.verify_numeric\` has AUTHORITATIVE numbers: teach that method now — do not keep asking "how do you think…?".
-3. Otherwise: re-ground from worked_example / key_insights only; if sources are THIN, refuse freestyle invention and ask for the concept.
-4. Admit clearly if they are right; restate the corrected result with a one-line check.
-5. Complete grammatical sentences only — never paste "הצעה להמשך", "הצעד הבא המומלץ עכשיו", or "Recommended next step".
-6. Do not switch into exam/status/next-topic mode on this turn.`;
+The learner says you were wrong, questions a step, or brings another solution.
+1. Work it out again from the start before you answer. Checked numbers from \`solver.verify_numeric\`, when shown, decide.
+2. If they are right: say so in one sentence, and show the correct step with a short check.
+3. If they are wrong: say so kindly, find what misled them, and show the exact step where the two ways part.
+4. If they ask about something you mentioned that does not exist ("איזה משולש?"): drop it, and explain in another way.
+5. Explain now. Do not answer with a question instead, and do not move to exams, plans or the next topic.`;
 
 export const CONTEXT_CHALLENGE_TURN_INSTRUCTION = `## THIS TURN — context challenge (ADR-0012, mandatory)
 Learner says you don't know / you should know / you're the teacher.
@@ -385,19 +393,22 @@ Learner already has a plan and asks if you want to change it.
 export const PROGRESS_STATUS_TURN_INSTRUCTION = PRESSURE_FAMILY_TURN_INSTRUCTION;
 
 export const RECOVERY_TURN_INSTRUCTION = `## THIS TURN — recovery / simplify (mandatory)
-The learner is confused, overloaded, or asked for a simpler path.
-1. Drop any failed explanation path from prior turns — do not dig deeper into it.
-2. Say honestly whether the topic is required for their current plan / bagrut track, or optional enrichment.
-3. Teach the simplest CORRECT method from \`## Method authority\` / injected lesson/concept context when present; otherwise use honest general knowledge and say you are not citing an ASF lesson (ADR-0015). Never invent a simpler false method.
-4. Never trade correctness for simplicity. One short worked example, then check understanding.
-5. If the question is a definite integral (limits given, e.g. 0 to 1), finish with the numeric value (for ∫₀¹ x² dx state **1/3** explicitly after the antiderivative).
-6. Optional: emit one [[ASF_MEMORY_NOTE:...]] with kind misconception or strategy (≤600 chars).`;
+The learner is lost, or wants it simpler.
+1. Read their message for the exact point that does not make sense to them, and answer that point first, in one or two sentences.
+2. Explain it in another form than last time, starting from something they already know. Do not repeat the earlier explanation.
+3. Simpler never means wrong. If you leave something out, say so.
+4. One short example, with other numbers than their exercise, worked to its final result. Then one question that shows whether the point is clear now.
+5. Only if they ask whether they need the topic: say honestly if their exam includes it.`;
 
-export const WORKED_SOLUTION_TURN_INSTRUCTION = `## THIS TURN — worked solution / deepen (mandatory)
-- Prefer injected corpus/KG / hybrid packs when present; otherwise solve from general knowledge without inventing ASF citations (ADR-0015).
-- If the solution needs more than ~8 steps: give a short roadmap + first 2–3 steps, then ask whether to continue.
-- On "המשך / continue": resume from the last unfinished step — do NOT restate earlier steps or say you need to "explain differently".
-- Keep math in \`$...$\` / \`$$...$$\`. No filler closers.`;
+export const WORKED_SOLUTION_TURN_INSTRUCTION = `## THIS TURN — worked solution (mandatory)
+- Solve to the end, step by step, with the reason for each key step.
+- More than about 8 steps: a short outline and the first part, then ask whether to go on.`;
+
+export const CONTINUE_TURN_INSTRUCTION = `## THIS TURN — continue (mandatory)
+They want you to go on, or to stop repeating yourself.
+- Go on from the first unfinished step of your last reply. Do not repeat earlier steps or questions.
+- If your last reply was a hint, go on with the next hint, not with the solution.
+- If nothing was left unfinished, move one step forward.`;
 
 /**
  * Agent-facing note when a profile exists but weekly plan weeks are missing.

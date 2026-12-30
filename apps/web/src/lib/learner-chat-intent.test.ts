@@ -3,6 +3,7 @@
  * transcript as regression matrix.
  */
 import { describe, expect, it } from 'vitest';
+import { AGENT_CORRECTION_TURN_INSTRUCTION } from './learner-progress-briefing';
 import { buildPlanChangeRequest } from './plan-change-template';
 import {
   appendTutorContractToContext,
@@ -131,7 +132,6 @@ describe('buildTutorInteractionContract — mode contracts', () => {
     expect(c.injectCasualPlanChangeGuide).toBe(true);
     expect(c.templateSuggestion).toContain('מטרה או מבחן');
     expect(c.turnInstruction).not.toMatch(/sidebar template|תבנית עדכון/i);
-    expect(c.learnerPreferenceOverride).not.toMatch(/sidebar template/i);
   });
 
   it('study_hours_increase never defers to parents (instruction guard)', () => {
@@ -140,11 +140,11 @@ describe('buildTutorInteractionContract — mode contracts', () => {
     expect(c.allowSocraticOpening).toBe(false);
   });
 
-  it('agent_correction forbids status-pack closers', () => {
+  it('agent_correction works the exercise out again and stays on it', () => {
     const c = buildTutorInteractionContract('agent_correction', 'he');
     expect(c.allowSocraticOpening).toBe(false);
-    expect(c.turnInstruction).toContain('LEARNER CORRECTION');
-    expect(c.turnInstruction).toContain('הצעד הבא המומלץ');
+    expect(AGENT_CORRECTION_TURN_INSTRUCTION).toContain('Work it out again');
+    expect(AGENT_CORRECTION_TURN_INSTRUCTION).toContain('do not move to exams, plans');
   });
 
   it('learn respects socratic preference', () => {
@@ -167,6 +167,15 @@ describe('buildTutorInteractionContract — mode contracts', () => {
 });
 
 describe('appendTutorContractToContext', () => {
+  it('says nothing about the plan when the student asks about the material', () => {
+    for (const intent of ['learn', 'worked_solution', 'recovery_simplify'] as const) {
+      const contract = buildTutorInteractionContract(intent, 'he');
+      expect(appendTutorContractToContext('BASE', contract)).not.toContain('Plan guidance');
+    }
+    const next = buildTutorInteractionContract('study_next', 'he');
+    expect(appendTutorContractToContext('BASE', next)).toContain('Plan guidance');
+  });
+
   it('injects guardrails that block checklist for exam_readiness', () => {
     const contract = buildTutorInteractionContract('exam_readiness', 'he');
     const out = appendTutorContractToContext('BASE', contract);

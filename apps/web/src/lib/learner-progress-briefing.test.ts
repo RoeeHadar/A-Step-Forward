@@ -48,6 +48,15 @@ describe('learner-progress-briefing', () => {
     expect(out).toContain('do NOT dump fields');
   });
 
+  it('gives the facts once when the reply language is known', () => {
+    const he = buildBilingualProgressBriefing(SAMPLE, 'he') + buildLearnerFacingStatusPack(SAMPLE, 'he');
+    expect(he).toContain('### תמצית התקדמות');
+    expect(he).not.toContain('(English)');
+    const en = buildBilingualProgressBriefing(SAMPLE, 'en') + buildLearnerFacingStatusPack(SAMPLE, 'en');
+    expect(en).toContain('### Progress briefing (English)');
+    expect(en).not.toContain('(עברית)');
+  });
+
   it('paraphrase-friendly HE summary mentions week and readiness band', () => {
     const he = formatProgressBriefingHe(SAMPLE);
     expect(he).toContain('שבוע פעיל 2');

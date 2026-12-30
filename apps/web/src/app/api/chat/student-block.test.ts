@@ -10,6 +10,11 @@ const student = vi.hoisted(() => ({
   answers: [] as unknown[],
   profile: {} as object,
   picture: 'ok' as 'ok' | 'fails',
+  practiceRow: true,
+  saved: [] as string[],
+  afterReply: [] as unknown[],
+  reply: '',
+  plan: null as object | null,
   longHistory: false,
   mastery: {} as Record<string, number>,
 }));
@@ -18,7 +23,11 @@ vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: 'user_test', sessionClaims: null }),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock('next/server', () => ({ after: () => undefined }));
+vi.mock('next/server', () => ({
+  after: (work: unknown) => {
+    student.afterReply.push(work);
+  },
+}));
 vi.mock('@/lib/neon-db', async (original) => {
   const { learnerDb } = await import('@/evals/tutor/learner');
   return {
@@ -29,6 +38,10 @@ vi.mock('@/lib/neon-db', async (original) => {
       ...student.profile,
     }),
     getConceptMastery: async () => student.mastery,
+    getCurrentPlan: async () => student.plan,
+    recordChatTurn: async (...args: unknown[]) => {
+      student.saved.push(JSON.stringify(args));
+    },
     getLearnerPersona: async () =>
       student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
@@ -44,7 +57,8 @@ vi.mock('@/lib/neon-db', async (original) => {
 // Checks the open exercise against its stored row; there is no database here.
 vi.mock('@/lib/practice-session', async (original) => ({
   ...(await original<object>()),
-  resolveTrustedPracticeChatContext: async (_id: string, client: object) => client,
+  resolveTrustedPracticeChatContext: async (_id: string, client: object) =>
+    student.practiceRow ? client : null,
 }));
 vi.mock('@/lib/student-picture-load', () => ({
   loadStudentPicture: async (_id: string, loaded: { profile: LearnerProfileRow }) => {
@@ -88,7 +102,7 @@ async function ask(agent: string, opts: { topic?: string; tooLarge?: boolean; me
     if (!body.stream) return Response.json({ choices: [{ message: { content: '{"ids":[]}' } }] });
     prompts.push(body.messages[0]!.content);
     return new Response(
-      `data: ${JSON.stringify({ choices: [{ delta: { content: GOOD } }] })}\n\ndata: [DONE]\n\n`,
+      `data: ${JSON.stringify({ choices: [{ delta: { content: student.reply } }] })}\n\ndata: [DONE]\n\n`,
     );
   });
   const { POST } = await import('./route');
@@ -111,6 +125,11 @@ describe('the student in the chat prompt', () => {
       answers: [...answers('derivatives_intro', 'nnyn'), ...answers('limits', 'yyyy')],
       profile: {},
       picture: 'ok',
+      practiceRow: true,
+      saved: [],
+      afterReply: [],
+      reply: GOOD,
+      plan: null,
       longHistory: false,
       mastery: {},
     });
@@ -185,6 +204,7 @@ describe('the student in the chat prompt', () => {
     const { prompts, blocks } = await ask('tutor', { tooLarge: true });
     expect(prompts.at(-1)!.length).toBeLessThan(prompts[0]!.length);
     expect(blocks.at(-1)).toContain('5 יח');
+    expect(prompts.at(-1)).toContain('solve it completely');
   }, 60_000);
 
   it('the chat still answers when the picture cannot be read', async () => {
@@ -195,13 +215,100 @@ describe('the student in the chat prompt', () => {
   }, 60_000);
 
   it.each([
-    [undefined, 'answer first', 'mode: **direct**'],
-    ['socratic', 'Socratic guidance', 'mode: **socratic**'],
-    ['direct', 'answer first', 'mode: **direct**'],
-  ])('teaching mode %s', async (mode, preference, how) => {
+    [undefined, 'mode: **direct**'],
+    ['socratic', 'mode: **socratic**'],
+    ['direct', 'mode: **direct**'],
+  ])('teaching mode %s is said once', async (mode, how) => {
     student.profile = { personality_profile: { tutor_mode: mode } };
     const { prompts } = await ask('tutor');
-    expect(prompts[0]).toContain(preference);
     expect(prompts[0]).toContain(how);
+    expect(prompts[0]!.match(/direct explanations|Dialogue mode|LEARNER PREFERENCE/g)).toHaveLength(1);
+  }, 60_000);
+
+  it('a student who asks for a solution is not also told to wait for one', async () => {
+    const { prompts } = await ask('tutor', { message: 'תן לי פתרון מלא: מצא קיצון של x^3-3x^2' });
+    expect(prompts[0]).toContain('## THIS TURN — worked solution');
+    expect(prompts[0]).toContain('solve it completely');
+    expect(prompts[0]).not.toMatch(/hint ladder|Do NOT skip|cycles/i);
+  }, 60_000);
+
+  it.each([
+    ['tutor', true], ['coach', true], ['mentor', true], ['reviewer', true],
+    ['tutor', false], ['coach', false], ['mentor', false], ['reviewer', false],
+  ])('%s gives hints only on an open exercise, its row found: %s', async (agent, found) => {
+    student.practiceRow = found;
+    const { prompts } = await ask(agent, {
+      // The site can compute this one, and must not hand over the number.
+      message: 'תן לי פתרון מלא. ממוצע של 5 ציונים. הציונים: 70, 80, 90, 85. רוצים ממוצע 84. מה החסר?',
+      practiceContext: {
+        session_id: 's', item_id: 'i', concept_id: 'derivatives_intro', kind: 'mcq',
+        difficulty: 'medium', hint_step: 0, item_graded: false, stem_en: 'Stem', stem_he: 'שאלה',
+      },
+    });
+    expect(prompts[0]).toMatch(/NEVER reveal/);
+    expect(prompts[0]).not.toMatch(/worked solution \(mandatory\)|solve it completely|\$95\$/i);
+  }, 60_000);
+
+  it.each([
+    [true, true], [false, true], [true, false],
+  ])('the site adds the computed answer only when no exercise is open (row found %s, open %s)', async (found, open) => {
+    student.practiceRow = found;
+    student.reply = 'רמז: סכום הציונים הידועים הוא 325. מה חסר כדי להגיע לסכום הרצוי?';
+    const { shown } = await ask('tutor', {
+      message: 'ממוצע של 5 ציונים. הציונים: 70, 80, 90, 85. רוצים ממוצע 84. מה החסר?',
+      practiceContext: open
+        ? {
+            session_id: 's', item_id: 'i', concept_id: 'statistics_descriptive', kind: 'numeric',
+            difficulty: 'medium', hint_step: 0, item_graded: false, stem_en: 'Stem', stem_he: 'שאלה',
+          }
+        : undefined,
+    });
+    await Promise.all(student.afterReply.map((w) => (typeof w === 'function' ? w() : w)));
+    const saved = student.saved.at(-1);
+    expect(saved).toContain('325');
+    expect([shown.includes('$95$'), saved!.includes('$95$')]).toEqual([!open, !open]);
+  }, 60_000);
+
+  it('the status text names only the topics of the active week', async () => {
+    const week = (n: number, id: string, status: string) => ({
+      week_number: n, status,
+      concepts: [{ concept_id: id, name: id, name_he: null, kind: 'new', mastery: null }],
+    });
+    student.plan = {
+      id: 'p', goal: 'g', start_date: '2026-12-20', end_date: null,
+      weeks: [week(1, 'vectors_2d', 'completed'), week(2, 'trigonometry_equations', 'active')],
+    };
+    const { shown } = await ask('mentor', { message: 'מה הסטטוס הנוכחי שלי' });
+    expect(shown).toContain('משוואות טריגונומטריות');
+    expect(shown).not.toMatch(/וקטורים|vectors/);
+  }, 60_000);
+
+  it('"continue" after a hint goes on with hints', async () => {
+    const { prompts } = await ask('tutor', { message: 'תמשיך' });
+    expect(prompts[0]).toContain('the next hint, not with the solution');
+    expect(prompts[0]).not.toContain('Solve to the end');
+  }, 60_000);
+
+  it.each([
+    ['mentor', 'יש לי שעה היום. מה כדאי לי לעשות?', '## THIS TURN — what to do now'],
+    ['tutor', 'אני לחוץ מהמבחן ולא ישן בלילה', '## THIS TURN — pressure family'],
+  ])('%s asks the model, and does not send the fixed status text: %s', async (agent, message, turn) => {
+    const { prompts, shown } = await ask(agent, { message });
+    expect(prompts[0]).toContain(turn);
+    expect(shown).toBe(GOOD);
+    expect(prompts[0]!.match(/^הצעד הבא המומלץ עכשיו: .*$/m)?.[0]).toMatch(/נגזרות/);
+  }, 60_000);
+
+  it('a question about their status still gets the fixed text', async () => {
+    const { prompts, shown } = await ask('mentor', { message: 'מה הסטטוס הנוכחי שלי' });
+    expect(prompts).toEqual([]);
+    expect(shown).toContain('הצעד הבא');
+    expect(shown).not.toContain('derivatives_intro');
+  }, 60_000);
+
+  it('teaches when no lesson was found, instead of refusing', async () => {
+    const { prompts } = await ask('tutor');
+    expect(prompts[0]).toContain('Teach the standard method of Israeli schools');
+    expect(prompts[0]).not.toMatch(/refuse|THIN|not citing/);
   }, 60_000);
 });
