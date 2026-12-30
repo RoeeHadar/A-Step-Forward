@@ -499,7 +499,9 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                         >
                           <span>{label}</span>
                           <span className="text-muted-foreground">
-                            {Math.round(c.score * 100)}%
+                            {c.recent > 0
+                              ? t.recentRight(c.right, c.recent)
+                              : `${Math.round(c.score * 100)}%`}
                           </span>
                         </li>
                       );
@@ -533,7 +535,9 @@ export function MemoryOverview({ snapshot }: { snapshot: LearnerMemorySnapshot }
                         >
                           <span>{label}</span>
                           <span className="text-muted-foreground">
-                            {Math.round(c.score * 100)}%
+                            {c.recent > 0
+                              ? t.recentRight(c.right, c.recent)
+                              : `${Math.round(c.score * 100)}%`}
                           </span>
                         </li>
                       );

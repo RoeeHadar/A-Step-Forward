@@ -78,6 +78,7 @@ const HEADER_MAP_HE: Array<[RegExp, string]> = [
   [/^##\s*Triggers(?:\s*\/\s*|\s+and\s+)preferences\s*$/gim, '## טריגרים והעדפות'],
   [/^##\s*Recent durable observations.*$/gim, '## תצפיות יציבות אחרונות'],
   [/^##\s*Recent observations.*$/gim, '## תצפיות אחרונות'],
+  [/^##\s*What I asked to remember\s*$/gim, '## מה ביקשתי לזכור'],
   [/^##\s*About me\s*$/gim, '## עליי'],
   [/^##\s*Diagnostic calibration\s*$/gim, '## כיול אבחון'],
 ];
@@ -90,6 +91,7 @@ const HEADER_MAP_EN: Array<[RegExp, string]> = [
   [/^##\s*טריגרים והעדפות\s*$/gim, '## Triggers and preferences'],
   [/^##\s*תצפיות יציבות אחרונות.*$/gim, '## Recent durable observations'],
   [/^##\s*תצפיות אחרונות.*$/gim, '## Recent observations'],
+  [/^##\s*מה ביקשתי לזכור\s*$/gim, '## What I asked to remember'],
   [/^##\s*עליי\s*$/gim, '## About me'],
   [/^##\s*כיול אבחון\s*$/gim, '## Diagnostic calibration'],
 ];
