@@ -68,10 +68,13 @@ async function fetchJson<T>(
 export function PracticeArenaClient({
   initialConceptId = null,
   initialTopicIds = [],
+  offeredTopicIds,
   initialQueueMode = 'default',
 }: {
   initialConceptId?: string | null;
   initialTopicIds?: string[];
+  /** Topics with something in them for this learner's exams. */
+  offeredTopicIds: string[];
   initialQueueMode?: PracticeQueueMode;
 }) {
   const [lang] = useLanguagePreference();
@@ -91,7 +94,13 @@ export function PracticeArenaClient({
   );
   const [summary, setSummary] = useState<PracticeSessionSummary | null>(null);
 
-  const topicGroups = useMemo(() => practiceTopicsByGroup(he ? 'he' : 'en'), [he]);
+  const topicGroups = useMemo(
+    () =>
+      practiceTopicsByGroup(he ? 'he' : 'en')
+        .map((g) => ({ ...g, topics: g.topics.filter((t) => offeredTopicIds.includes(t.id)) }))
+        .filter((g) => g.topics.length > 0),
+    [he, offeredTopicIds],
+  );
 
   const stem = useMemo(() => {
     if (!item) return '';

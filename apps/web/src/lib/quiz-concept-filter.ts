@@ -65,6 +65,23 @@ export function heldOutForLearner(
   );
 }
 
+/** For school maths: inside the learner's exams and not above their units. */
+export function fitsSchoolExams(
+  conceptId: string,
+  profile: Parameters<typeof learnerTrack>[0],
+): boolean {
+  const concept = kgById[conceptId];
+  if (!concept) return false;
+  const tracks = learnerTrack(profile).goalKeys.flatMap((key) => SCHOOL_GOAL_TRACKS[key] ?? []);
+  if (concept.subject !== 'math' || tracks.length === 0) return true;
+  const levels = concept.points_levels ?? [];
+  return tracks.some(
+    (track) =>
+      !isHeldOut(conceptId, track) &&
+      (levels.length === 0 || levels.some((l) => allowedLevelsForProfile(track).has(l))),
+  );
+}
+
 export function conceptAllowedForProfile(
   conceptId: string,
   profile: LearnerProfileRow | null,

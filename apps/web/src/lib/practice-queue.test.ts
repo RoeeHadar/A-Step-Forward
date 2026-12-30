@@ -33,8 +33,22 @@ describe('practice keeps to the learner’s exams', () => {
   });
 
   it('gives that topic to a university learner', async () => {
-    db.profile = learner('makhina');
+    db.profile = learner('university_prep');
     expect(await pickPracticeFocusConcept({ learnerId: 'a' })).toBe('integrals_techniques');
+  });
+
+  it('fills a chosen topic group only with what the learner is examined on', async () => {
+    db.mastery = {};
+    const picked = new Set<string | null>();
+    for (let i = 0; i < 60; i++) {
+      picked.add(await pickPracticeFocusConcept({ learnerId: 'a', topicIds: ['sequences'] }));
+    }
+    expect([...picked]).toEqual(['sequences_geometric']);
+  });
+
+  it('returns nothing when a 3-unit learner asks for integrals', async () => {
+    db.profile = { ...learner('bagrut_math_3'), points_group: '3pt' };
+    expect(await pickPracticeFocusConcept({ learnerId: 'a', topicIds: ['calculus_int'] })).toBeNull();
   });
 
   it('opens a topic the learner chose by name', async () => {

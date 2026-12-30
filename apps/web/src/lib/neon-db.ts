@@ -36,7 +36,12 @@ import {
   ensureTestAttemptsTable,
   getLatestGateWeakConcepts,
 } from './test-attempts';
-import { goalKeyToPointsGroup, inferGoalKeyFromGoalText, sanitizeConceptIds } from './plan-catalog';
+import {
+  canonicalConceptId,
+  goalKeyToPointsGroup,
+  inferGoalKeyFromGoalText,
+  sanitizeConceptIds,
+} from './plan-catalog';
 import {
   buildFastPlanConceptOrder,
   bootstrapConceptsForProfile,
@@ -708,7 +713,10 @@ export async function fetchDiagnosticItemForConcept(
   const { resolveConceptAliasCanonical } = await import('./concept-aliases');
   const { stemAlreadyAsked } = await import('./diagnostic-stem-dedupe');
 
-  const topicId = resolveConceptAliasCanonical(conceptId);
+  const topicId =
+    canonicalConceptId(conceptId) === conceptId
+      ? conceptId
+      : resolveConceptAliasCanonical(conceptId);
   if (!conceptAllowedForProfile(topicId, profile)) return null;
 
   const s = requireSql();

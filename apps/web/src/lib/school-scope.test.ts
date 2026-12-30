@@ -6,6 +6,12 @@ import { isConceptInLessonIndex } from './lesson-index';
 import { resolveVariantLessonId } from './lesson-concept-resolve';
 import { conceptAllowedForProfile, heldOutForLearner } from './quiz-concept-filter';
 import scope from './school-scope.json';
+import { canonicalConceptId } from './plan-catalog';
+import {
+  buildFastPlanConceptOrder,
+  CONCEPTS_PER_ROLLING_WEEK,
+  ROLLING_VISIBLE_WEEKS,
+} from './plan-worklist';
 import { droppedFrom2027, isHeldOut, type SchoolTrack } from './school-scope';
 
 const TRACKS = ['3pt', '4pt', '5pt'] as const;
@@ -67,8 +73,8 @@ describe.each(TRACKS)('school programme, %s', (track) => {
 describe('who the school programme applies to', () => {
   it('never limits a prep or university learner, whatever their units', () => {
     for (const [points, goal] of [
-      ['5pt', 'makhina'],
       ['5pt', 'university_prep'],
+      ['5pt', 'מכינה קדם אקדמית'],
       ['calc1', 'calculus1'],
     ] as const) {
       expect(heldOutForLearner('integrals_techniques', learner(points, goal))).toBe(false);
@@ -80,6 +86,32 @@ describe('who the school programme applies to', () => {
   it('does not take topics away from calculus and university plans', () => {
     const calc = goals.calculus1!.core.map((c) => c.id);
     expect(calc).toContain('integrals_techniques');
+  });
+});
+
+describe('examined topics whose lesson alias is a university lesson', () => {
+  const topics = [
+    'areas_between_curves',
+    'integrals_polynomial_rational',
+    'integrals_trigonometric',
+    'integrals_substitution_basic',
+  ];
+
+  it('reach a 5-unit plan under their own name', () => {
+    const core = goals.bagrut_math_5!.core.map((c) => c.id);
+    const profile = learner('5pt', 'bagrut_math_5')!;
+    const plan = buildFastPlanConceptOrder({
+      profile,
+      mastery: Object.fromEntries(core.map((id) => [id, topics.includes(id) ? 0.2 : 0.95])),
+    });
+    expect(topics.length).toBeLessThanOrEqual(ROLLING_VISIBLE_WEEKS * CONCEPTS_PER_ROLLING_WEEK);
+    expect([...plan].sort()).toEqual([...topics].sort());
+  });
+
+  it.each(TRACKS)('no examined topic of the %s plan turns into a held-out one', (track) => {
+    const core = goals[`bagrut_math_${track[0]}`]!.core.map((c) => c.id);
+    const lost = core.filter((id) => isHeldOut(canonicalConceptId(id) ?? id, track));
+    expect(lost).toEqual([]);
   });
 });
 

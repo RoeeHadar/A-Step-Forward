@@ -6,6 +6,7 @@ import lessonsIndex from './lessons-index.generated.json';
 import { isConceptInBundle } from './lesson-bundle-membership';
 import { resolveConceptAlias } from './concept-aliases';
 import kg from './kg-data.json';
+import { isHeldOut } from './school-scope';
 import {
   CALC1_GOAL_RE,
   looksLikeCalculus1Goal,
@@ -44,6 +45,7 @@ interface KgConcept {
   name_he: string | null;
   subject: string;
   level: string;
+  points_levels?: string[];
 }
 
 const lessons = lessonsIndex as LessonIndexEntry[];
@@ -82,12 +84,22 @@ export function isKnownConceptId(conceptId: string): boolean {
   return Boolean(kgById[id] ?? kgById[canonical]);
 }
 
+/**
+ * True when the alias would swap an examined topic for one outside the exams:
+ * "area between curves" for the university lesson on applications of integrals.
+ */
+function aliasLeavesExams(id: string, canonical: string): boolean {
+  return (kgById[id]?.points_levels ?? []).some(
+    (level) => isHeldOut(canonical, level) && !isHeldOut(id, level),
+  );
+}
+
 /** Map alias → canonical KG id for planner persistence. */
 export function canonicalConceptId(conceptId: string): string | null {
   const id = conceptId.trim();
   if (!id) return null;
   const canonical = resolveConceptAlias(id);
-  if (kgById[canonical]) return canonical;
+  if (kgById[canonical] && !aliasLeavesExams(id, canonical)) return canonical;
   if (kgById[id]) return id;
   return null;
 }
