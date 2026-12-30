@@ -1,7 +1,9 @@
 /**
- * POST /api/practice/hint — unlock next hint ladder step (never the final answer).
+ * POST /api/practice/hint — the next step of the solution, then the worked example.
+ * Never the final answer.
  */
 import { auth } from '@clerk/nextjs/server';
+import { hintCount } from '@/lib/practice-arena';
 import {
   getPracticeSessionForLearner,
   toPracticeSessionPublic,
@@ -35,11 +37,10 @@ export async function POST(req: Request) {
     return Response.json({ error: 'already_submitted' }, { status: 409 });
   }
 
-  const nextStep = Math.min(3, session.hint_step + 1);
+  const nextStep = Math.min(hintCount(session.current_item), session.hint_step + 1);
   if (nextStep === session.hint_step) {
     return Response.json({
       session: toPracticeSessionPublic(session),
-      hint: session.current_item.hints[Math.max(0, nextStep - 1)],
     });
   }
 
@@ -58,6 +59,5 @@ export async function POST(req: Request) {
 
   return Response.json({
     session: toPracticeSessionPublic(updated),
-    hint: updated.current_item?.hints[nextStep - 1] ?? null,
   });
 }

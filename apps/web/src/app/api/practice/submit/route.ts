@@ -20,6 +20,7 @@ import {
 } from '@/lib/practice-session';
 import { recordCustomQuizPractice, recordLessonAnswer } from '@/lib/neon-db';
 import { awardXp } from '@/lib/learner-xp';
+import { sessionDone } from '@/lib/practice-plan';
 import { XP_REWARDS } from '@/lib/learner-xp-math';
 import { gradeOpenItemProcess } from '@/lib/process-grader';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
@@ -32,16 +33,16 @@ export const maxDuration = 60;
 
 type KgConcept = { id: string; subject: string };
 
-const kgById = Object.fromEntries(
-  (kg.concepts as KgConcept[]).map((c) => [c.id, c]),
-);
+const kgById = Object.fromEntries((kg.concepts as KgConcept[]).map((c) => [c.id, c]));
+
+/** Lessons read from the file instead of the database have ids such as q1. */
+const isUuid = (id: string | null | undefined): id is string =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id ?? '');
 
 /** Pull a likely final numeric key from a model/explanation string. */
 function extractNumericFromModel(model: string | null | undefined): string | null {
   if (!model?.trim()) return null;
-  const labeled = model.match(
-    /(?:\*\*)?(?:Answer|תשובה)(?:\*\*)?\s*[:：]?\s*\$?([^\n$]+)/i,
-  );
+  const labeled = model.match(/(?:\*\*)?(?:Answer|תשובה)(?:\*\*)?\s*[:：]?\s*\$?([^\n$]+)/i);
   if (labeled?.[1]) {
     const t = labeled[1].replace(/\$/g, '').trim();
     if (t) return t;
@@ -77,32 +78,36 @@ export async function POST(req: Request) {
   if (session.current_graded) {
     // Idempotent recovery: client may have timed out after the server graded.
     const item = session.current_item;
-    const last = [...session.attempt_log]
-      .reverse()
-      .find((a) => a.item_id === item.id);
-    return Response.json({
-      error: 'already_submitted',
-      recovered: true,
-      feedback: {
-        correct: last?.correct ?? false,
-        gave_up: last?.gave_up ?? false,
-        grading_unavailable: last?.ungraded === true,
-        process_score: last?.process_score ?? null,
-        process: null,
-        explanation_en: item.explanation_en || item.model_answer_en || '',
-        explanation_he: item.explanation_he || item.model_answer_he || '',
-        correct_answer:
-          item.kind === 'numeric' || item.kind === 'short_answer' || item.kind === 'fill_blank'
-            ? item.correct_answer
-            : undefined,
+    const last = [...session.attempt_log].reverse().find((a) => a.item_id === item.id);
+    return Response.json(
+      {
+        error: 'already_submitted',
+        recovered: true,
+        feedback: {
+          correct: last?.correct ?? false,
+          gave_up: last?.gave_up ?? false,
+          grading_unavailable: last?.ungraded === true,
+          process_score: last?.process_score ?? null,
+          process: null,
+          explanation_en: item.explanation_en || item.model_answer_en || '',
+          explanation_he: item.explanation_he || item.model_answer_he || '',
+          correct_answer:
+            item.kind === 'numeric' || item.kind === 'short_answer' || item.kind === 'fill_blank'
+              ? item.correct_answer
+              : undefined,
+        },
+        session: toPracticeSessionPublic(session),
+        goal_reached: sessionDone(session.goal_items, session.attempt_log),
       },
-      session: toPracticeSessionPublic(session),
-      goal_reached: session.attempted >= session.goal_items,
-    }, { status: 200 });
+      { status: 200 },
+    );
   }
 
+  // No written solution is this long, and reading more only costs time.
+  if (typeof body.answer === 'string') body.answer = body.answer.slice(0, 8000);
   const item = session.current_item;
-  const gaveUp = body.give_up === true;
+  const notLearned = body.not_learned === true;
+  const gaveUp = body.give_up === true || notLearned;
   const cookieStore = await cookies();
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
 
@@ -111,19 +116,25 @@ export async function POST(req: Request) {
   let processFeedback: Awaited<ReturnType<typeof gradeOpenItemProcess>> | null = null;
   let gradingUnavailable = false;
 
+  // A typed answer the comparison cannot read goes to the checker, like an open one.
+  const closed =
+    isPracticeOpenKind(item.kind) || gaveUp ? null : gradePracticeItem(item, body.answer);
+
   if (gaveUp) {
     correct = false;
     processScore = 0;
-  } else if (isPracticeOpenKind(item.kind)) {
+  } else if (isPracticeOpenKind(item.kind) || closed?.unsure) {
     const answerText = typeof body.answer === 'string' ? body.answer : '';
     // Deterministic floor when the open item has a clear numeric key / model final.
-    const numericKey =
-      resolvePracticeNumericExpected(item) ||
-      extractNumericFromModel(
-        locale === 'he' ? item.model_answer_he || item.explanation_he : item.model_answer_en || item.explanation_en,
-      );
-    const numericHit =
-      numericKey != null && gradePracticeNumericResponse(answerText, numericKey);
+    const numericKey = closed
+      ? null
+      : resolvePracticeNumericExpected(item) ||
+        extractNumericFromModel(
+          locale === 'he'
+            ? item.model_answer_he || item.explanation_he
+            : item.model_answer_en || item.explanation_en,
+        );
+    const numericHit = numericKey != null && gradePracticeNumericResponse(answerText, numericKey);
 
     processFeedback = await gradeOpenItemProcess({
       item_id: item.id,
@@ -192,18 +203,17 @@ export async function POST(req: Request) {
       correct = practiceSuccessFromProcess(processScore);
     }
   } else {
-    const graded = gradePracticeItem(item, body.answer);
-    correct = graded.correct;
+    correct = closed?.correct === true;
     processScore = correct ? 1 : 0;
   }
 
-  // The checker was down and the final answer could not be matched either.
-  const ungraded = gradingUnavailable && !correct;
+  // Not taught yet, or the checker was down and the final answer could not be matched.
+  const ungraded = notLearned || (gradingUnavailable && !correct);
 
   try {
     if (ungraded) {
       // Not evidence that the learner is weak here, so mastery stays as it was.
-    } else if (item.source === 'authored' && item.lesson_id && item.question_id) {
+    } else if (isUuid(item.lesson_id) && isUuid(item.question_id)) {
       await recordLessonAnswer({
         learnerId: userId,
         lessonId: item.lesson_id,
@@ -248,11 +258,11 @@ export async function POST(req: Request) {
     hints_used: session.hint_step,
     at: new Date().toISOString(),
     ...(ungraded ? { ungraded: true } : {}),
+    ...(notLearned ? { not_learned: true } : {}),
+    ...(item.step ? { step: item.step } : {}),
   };
 
-  const recent = ungraded
-    ? session.recent_correct
-    : [...session.recent_correct, correct].slice(-8);
+  const recent = ungraded ? session.recent_correct : [...session.recent_correct, correct].slice(-8);
   const attempted = session.attempted + 1;
   const correctCount = session.correct_count + (correct ? 1 : 0);
   const attempt_log = [...session.attempt_log, logEntry];
@@ -277,7 +287,7 @@ export async function POST(req: Request) {
     explanation_he: item.explanation_he || item.model_answer_he || '',
     correct_answer:
       item.kind === 'numeric' || item.kind === 'short_answer' || item.kind === 'fill_blank'
-        ? resolvePracticeNumericExpected(item) ?? item.correct_answer
+        ? (resolvePracticeNumericExpected(item) ?? item.correct_answer)
         : undefined,
   };
 
@@ -302,6 +312,6 @@ export async function POST(req: Request) {
   return Response.json({
     feedback,
     session: toPracticeSessionPublic(nextSession),
-    goal_reached: attempted >= session.goal_items,
+    goal_reached: sessionDone(session.goal_items, attempt_log),
   });
 }

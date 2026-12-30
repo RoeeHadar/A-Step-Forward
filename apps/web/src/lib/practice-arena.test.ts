@@ -4,14 +4,14 @@ import {
   buildPracticeSessionSummary,
   formatPracticeArenaChatBlock,
   gradePracticeItem,
-  nextDifficulty,
+  gradePracticeNumericResponse,
   parsePracticeChatContext,
   parsePracticeQueueMode,
-  pickExploreFocusConceptId,
   practiceItemFingerprint,
   practiceSuccessFromProcess,
   practiceXpSourceId,
   stemLooksLanguageMixed,
+  stemLooksVagueOrMeta,
   stripPracticeItemForClient,
   type PracticeItemSealed,
 } from './practice-arena';
@@ -102,49 +102,60 @@ describe('practice-arena (ADR-0013)', () => {
     expect(joined).not.toContain('התשובה: x^2');
   });
 
-  it('adapts difficulty from recent results', () => {
-    expect(nextDifficulty([true, true], 'easy')).toBe('medium');
-    expect(nextDifficulty([false, false], 'hard')).toBe('medium');
-  });
-
   it('builds stable XP source ids', () => {
     expect(practiceXpSourceId('sess', 'item')).toBe('practice:sess:item');
   });
 
-  it('parses queue modes including explore', () => {
-    expect(parsePracticeQueueMode('due')).toBe('due');
-    expect(parsePracticeQueueMode('explore')).toBe('explore');
-    expect(parsePracticeQueueMode('nope')).toBe('default');
+  it('knows the first check of a new student, and treats old modes as ordinary', () => {
+    expect(parsePracticeQueueMode('check')).toBe('check');
+    expect(parsePracticeQueueMode('explore')).toBe('default');
   });
 
-  it('explore picker prefers weakest mastery outside the active week', () => {
-    expect(
-      pickExploreFocusConceptId({
-        masteryMap: { a: 0.9, b: 0.2, c: 0.1 },
-        activeConceptIds: ['a', 'c'],
-        candidateConceptIds: ['a', 'b', 'c', 'd'],
-      }),
-    ).toBe('b');
+  it('grades typed answers by value, and leaves what it cannot read to the checker', () => {
+    const typed: PracticeItemSealed = {
+      ...sample,
+      kind: 'short_answer',
+      stem_en: 'Differentiate $f$',
+      stem_he: 'גזרו את $f$',
+      correct_answer: '20*x**3 - 6*x**2 + 7',
+      answer_payload: { acceptable_answers: ['20*x**3 - 6*x**2 + 7'] },
+    };
+    expect(gradePracticeItem(typed, "f'(x) = 20x^3-6x^2+7")).toEqual({ correct: true });
+    expect(gradePracticeItem(typed, '20')).toEqual({ correct: false });
+    expect(gradePracticeItem(typed, 'גזרתי כל איבר')).toEqual({ correct: false, unsure: true });
+    const factor = {
+      ...typed,
+      stem_en: 'Factor $x^2-4$',
+      correct_answer: '(x-2)(x+2)',
+      answer_payload: { acceptable_answers: ['(x-2)(x+2)'] },
+    };
+    expect(gradePracticeItem(factor, 'x^2-4')).toEqual({ correct: false, unsure: true });
+    expect(gradePracticeItem(factor, '(x-2)(x+2)')).toEqual({ correct: true });
   });
 
-  it('explore picker falls back to any candidate outside active week', () => {
-    expect(
-      pickExploreFocusConceptId({
-        masteryMap: {},
-        activeConceptIds: ['a'],
-        candidateConceptIds: ['a', 'd'],
-      }),
-    ).toBe('d');
+  it('does not read 2x as 2, or 3/4 as 3', () => {
+    expect(gradePracticeNumericResponse('2x', '2')).toBe(false);
+    expect(gradePracticeNumericResponse('3/4', '3')).toBe(false);
+    expect(gradePracticeNumericResponse('3/4', '0.75')).toBe(true);
+    expect(gradePracticeNumericResponse('x = 13', '13')).toBe(true);
+    expect(gradePracticeNumericResponse('נגזור ונציב, ולכן התשובה הסופית היא 7', '7')).toBe(true);
+    const number: PracticeItemSealed = { ...sample, kind: 'numeric', correct_answer: '20' };
+    expect(gradePracticeItem(number, '20 N')).toEqual({ correct: true });
+    expect(gradePracticeItem(number, '21')).toEqual({ correct: false });
+    expect(gradePracticeItem(number, '20 n')).toEqual({ correct: false, unsure: true });
   });
 
-  it('explore picker returns null when every candidate is in the active week', () => {
-    expect(
-      pickExploreFocusConceptId({
-        masteryMap: { a: 0.1 },
-        activeConceptIds: ['a', 'd'],
-        candidateConceptIds: ['a', 'd'],
-      }),
-    ).toBeNull();
+  it('gives the worked example as the last hint, or from the start', () => {
+    const hints = [{ en: 'first', he: 'ראשון' }];
+    const example = { en: 'example', he: 'דוגמה' };
+    const item = { ...sample, hints, example, example_open: false };
+    expect(stripPracticeItemForClient(item, 0)).toMatchObject({ hints_left: 2, example: null });
+    expect(stripPracticeItemForClient(item, 1)).toMatchObject({ hints_left: 1, example: null });
+    expect(stripPracticeItemForClient(item, 2)).toMatchObject({ hints_left: 0, example });
+    expect(stripPracticeItemForClient({ ...item, example_open: true }, 0)).toMatchObject({
+      hints_left: 1,
+      example,
+    });
   });
 
   it('parses and formats practice chat context without answer keys', () => {
@@ -234,5 +245,10 @@ describe('practice-arena (ADR-0013)', () => {
     for (const a of summary.attempts) {
       for (const hidden of ['question_id', 'hints_used', 'at']) expect(a).not.toHaveProperty(hidden);
     }
+  });
+
+  it('does not take an integral sign for a skill id', () => {
+    expect(stemLooksVagueOrMeta('חשבו $\\int_0^2 (3x^2+2x)\\,dx$.')).toBe(false);
+    expect(stemLooksVagueOrMeta('Practise free_body_diagram now')).toBe(true);
   });
 });

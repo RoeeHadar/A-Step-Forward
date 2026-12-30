@@ -4,7 +4,7 @@
  * Custom AI quiz: builder ➜ runner ➜ process grading ➜ results.
  *
  * Flow:
- *   builder ── POST /api/quiz/custom ──► running ── submit ──► grading ──► results
+ *   test that fits now ── POST /api/quiz/custom ──► running ── submit ──► grading ──► results
  *
  * Open answers go through chunked process review (`/api/quiz/custom/submit` +
  * `/api/quiz/grade-next` and/or cron `/api/cron/grade-attempts`). Score and
@@ -13,34 +13,26 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { MarkdownMath } from '@/components/markdown-math';
 import { AgentSidePanel } from '@/components/agent-side-panel';
+import { TestsHome } from '@/components/tests-home';
 import { maxGradeNextPolls } from '@/lib/assessment-grading-logic';
 import {
   ChevronLeft,
   ChevronRight,
   Clock,
   Loader2,
-  Search,
   Check,
   X,
 } from 'lucide-react';
 import { Button } from '@asf/ui/button';
 import { Badge } from '@asf/ui/badge';
-import { Input } from '@asf/ui/input';
 import { Textarea } from '@asf/ui/textarea';
 import { Progress } from '@asf/ui/progress';
 import { cn } from '@asf/ui';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
-
-export interface TopicOption {
-  id: string;
-  name: string;
-  name_he: string | null;
-  subject: string;
-  subject_label_en: string;
-  subject_label_he: string;
-}
+import type { TestsPlan } from '@/lib/test-plan';
 
 interface QuizQuestionPart {
   label: string;
@@ -91,21 +83,8 @@ interface CustomQuizEnvelope {
 
 const STR = {
   he: {
-    title: 'תרגול מבחן',
-    subtitle:
-      'שאלות פתוחות בסגנון בגרות ומבחני אוניברסיטה. כתבו את כל שלבי הפתרון, ונבחר שאלות בנושאים שהכי כדאי לכם לחזק.',
-    timeLabel: 'זמן תרגול (דקות)',
-    timeHint: 'כל שאלת בגרות לוקחת כ-22 דקות. שאלת אוניברסיטה כ-35 דקות.',
-    quickTime: 'בחירה מהירה',
-    topicsLabel: 'נושאים (אופציונלי)',
-    topicsHint:
-      'בחרו נושאים, או השאירו ריק ונבחר את אלה שכדאי לכם לחזק.',
-    topicsSelected: 'נבחרו {n}',
-    topicsSearchPh: 'חפש נושא…',
-    topicsClear: 'נקה',
-    generate: 'התחל תרגול',
-    generating: 'מכין שאלות…',
-    genError: 'לא הצלחנו ליצור שאלות. נסה זמן או נושאים אחרים.',
+    title: 'מבחן',
+    genError: 'המבחן לא מוכן כרגע. אפשר לנסות שוב בעוד כמה דקות, או לתרגל בינתיים.',
     questionOf: 'שאלה {i} מתוך {n}',
     timeLeft: 'נשאר',
     timesUp: 'נגמר הזמן — עוד אפשר להגיש',
@@ -129,15 +108,8 @@ const STR = {
     resultsTime: 'זמן',
     resultsPerConcept: 'לפי נושא',
     yourAnswer: 'הפתרון שלך',
-    buildAnother: 'תרגול נוסף',
-    newQuiz: 'תרגול חדש',
-    backToDashboard: 'חזרה לשבוע שלי',
-    pickedFromTopics: 'מבוסס על הנושאים שבחרת',
-    pickedFromPlanWeek: 'מבוסס על נושאי השבוע בתכנית הלימוד שלך',
-    pickedFromWeak: 'מבוסס על הנושאים שאתה/את הכי חלש/ה בהם',
-    pickedFromBootstrap: 'היכרות ראשונית — מבוסס על המקצועות שלך',
-    minute: 'דקה',
-    minutes: 'דקות',
+    buildAnother: 'חזרה למבחנים',
+    newQuiz: 'לעזוב את המבחן',
     part: 'חלק',
     points: 'נקודות',
     partHint: 'הראה/י את כל שלבי הפתרון לחלק זה',
@@ -146,21 +118,8 @@ const STR = {
     selfAssessConfirm: 'הצג תוצאות',
   },
   en: {
-    title: 'Exam Practice',
-    subtitle:
-      'Open-ended questions in the style of the bagrut and university exams. Show all your work for full credit. We pick questions from your weakest topics.',
-    timeLabel: 'Practice time (minutes)',
-    timeHint: 'A Bagrut-style question takes ~22 min. A university question ~35 min.',
-    quickTime: 'Quick picks',
-    topicsLabel: 'Topics (optional)',
-    topicsHint:
-      'Pick specific topics, or leave empty and we will focus on your weakest ones.',
-    topicsSelected: '{n} selected',
-    topicsSearchPh: 'Search topics…',
-    topicsClear: 'Clear',
-    generate: 'Start Practice',
-    generating: 'Preparing questions…',
-    genError: 'Could not generate questions. Try a different time or topics.',
+    title: 'Test',
+    genError: 'The test is not ready right now. Try again in a few minutes, or practise meanwhile.',
     questionOf: 'Question {i} of {n}',
     timeLeft: 'Left',
     timesUp: "Time's up — you can still submit",
@@ -184,18 +143,11 @@ const STR = {
     resultsTime: 'Time',
     resultsPerConcept: 'By concept',
     yourAnswer: 'Your solution',
-    buildAnother: 'Practice more',
-    newQuiz: 'New practice',
-    backToDashboard: 'Back to my week',
+    buildAnother: 'Back to tests',
+    newQuiz: 'Leave the test',
     selfAssessTitle: 'Self-assess before scoring',
     selfAssessHint: 'Rate each open question so we can calculate your score.',
     selfAssessConfirm: 'Show results',
-    pickedFromTopics: 'Based on the topics you chose',
-    pickedFromPlanWeek: 'Based on your current weekly plan topics',
-    pickedFromWeak: 'Based on the topics you struggle with most',
-    pickedFromBootstrap: 'Starter session — based on your subjects',
-    minute: 'minute',
-    minutes: 'minutes',
     part: 'Part',
     points: 'points',
     partHint: 'Show all steps for this part',
@@ -245,8 +197,6 @@ interface QuizSessionPersist {
   cursor: number;
   secondsLeft: number;
   startedAt: number | null;
-  timeMin: number;
-  selected: string[];
   results: {
     correctCount: number;
     total: number;
@@ -271,9 +221,8 @@ function clearQuizSession() {
   }
 }
 
-const QUICK_TIMES = [22, 44, 35, 70];
-
-export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
+export function QuizPageClient({ plan }: { plan: TestsPlan }) {
+  const router = useRouter();
   const [language] = useLanguagePreference();
   const lang = language === 'he' ? 'he' : 'en';
   const t = STR[lang];
@@ -281,9 +230,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   const dir: 'rtl' | 'ltr' = isHe ? 'rtl' : 'ltr';
 
   const [phase, setPhase] = useState<Phase>('builder');
-  const [timeMin, setTimeMin] = useState(22);
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [search, setSearch] = useState('');
   const [genError, setGenError] = useState<string | null>(null);
 
   const [envelope, setEnvelope] = useState<CustomQuizEnvelope | null>(null);
@@ -299,10 +245,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [hydrated, setHydrated] = useState(false);
-
-  // All hooks must be called unconditionally; this one is read inside the
-  // builder branch but lives up here to satisfy the rules of hooks.
-  const grouped = useMemoGroupedTopics(topics, isHe, search);
 
   useEffect(() => {
     try {
@@ -322,8 +264,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
           setCursor(saved.cursor ?? 0);
           setSecondsLeft(saved.secondsLeft ?? saved.envelope.time_limit_s);
           setStartedAt(saved.startedAt ?? null);
-          setTimeMin(saved.timeMin ?? 22);
-          setSelected(new Set(saved.selected ?? []));
           setResults(saved.results ?? null);
           setPhase(saved.phase);
         }
@@ -343,8 +283,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
       cursor,
       secondsLeft,
       startedAt,
-      timeMin,
-      selected: Array.from(selected),
       results,
     });
   }, [
@@ -356,8 +294,6 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
     secondsLeft,
     startedAt,
     results,
-    timeMin,
-    selected,
   ]);
 
   useEffect(() => {
@@ -368,19 +304,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
     return () => clearInterval(id);
   }, [phase, envelope]);
 
-  function toggleTopic(id: string) {
-    const next = new Set(selected);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setSelected(next);
-  }
-
-  function clearTopics() {
-    setSelected(new Set());
-    setSearch('');
-  }
-
-  async function generate() {
+  async function generate(topics: string[], minutes: number) {
     setGenError(null);
     setPhase('generating');
     try {
@@ -389,15 +313,12 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           kind_mix: 'open',
-          time_limit_min: timeMin,
-          topics: Array.from(selected),
+          time_limit_min: minutes,
+          topics,
         }),
       });
       if (!resp.ok) {
-        const body = (await resp.json().catch(() => null)) as {
-          message?: string;
-        } | null;
-        setGenError(body?.message ?? t.genError);
+        setGenError(t.genError);
         setPhase('builder');
         return;
       }
@@ -622,160 +543,20 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
     setAnswers([]);
     setResults(null);
     setCursor(0);
-    setTimeMin(22);
     setPhase('builder');
+    router.refresh();
   }
 
-  // ---------- builder ------------------------------------------------------
+  // ---------- choosing ------------------------------------------------------
   if (phase === 'builder' || phase === 'generating') {
     return (
-      <div className="max-w-3xl" dir={dir}>
-        <header className="mb-6">
-          <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.title}</h1>
-          <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">{t.subtitle}</p>
-          <Link href="/app/tests" className="text-link mt-3 inline-block">
-            {isHe ? 'המבחנים הקודמים שלי' : 'My past tests'}
-          </Link>
-        </header>
-
-        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
-          <h2 className="font-display text-xl font-bold">
-            {t.timeLabel}
-          </h2>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Input
-              type="number"
-              min={3}
-              max={90}
-              value={timeMin}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                if (Number.isFinite(n)) setTimeMin(Math.max(3, Math.min(90, Math.round(n))));
-              }}
-              className="w-28"
-              inputMode="numeric"
-            />
-            <span className="text-sm text-muted-foreground">
-              {timeMin === 1 ? t.minute : t.minutes}
-            </span>
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">{t.timeHint}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">{t.quickTime}:</span>
-            {QUICK_TIMES.map((n) => (
-              <button
-                key={n}
-                type="button"
-                onClick={() => setTimeMin(n)}
-                className={cn(
-                  'min-h-11 min-w-11 rounded-md border px-3 py-1 transition-colors',
-                  timeMin === n
-                    ? 'border-primary bg-primary/10 text-foreground'
-                    : 'border-border bg-card text-muted-foreground hover:bg-muted',
-                )}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-6 rounded-lg bg-card p-5 md:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-xl font-bold">
-              {t.topicsLabel}
-            </h2>
-            <Badge variant="secondary">
-              {tx(t.topicsSelected, { n: selected.size })}
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">{t.topicsHint}</p>
-          <div className="mt-3 flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search
-                className="absolute start-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
-              <Input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t.topicsSearchPh}
-                className="ps-8"
-                dir={dir}
-              />
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={clearTopics}
-              disabled={selected.size === 0 && search.length === 0}
-            >
-              {t.topicsClear}
-            </Button>
-          </div>
-
-          <div className="mt-3 max-h-72 overflow-y-auto rounded-lg border border-border bg-card">
-            {grouped.length === 0 ? (
-              <p className="p-4 text-sm text-muted-foreground">—</p>
-            ) : (
-              grouped.map((g) => (
-                <div key={g.subject} className="border-b border-border last:border-b-0">
-                  <div className="px-3 pb-1 pt-3 font-semibold">
-                    {g.label}
-                  </div>
-                  <ul>
-                    {g.items.map((c) => {
-                      const checked = selected.has(c.id);
-                      const display = isHe && c.name_he ? c.name_he : c.name;
-                      return (
-                        <li key={c.id}>
-                          <button
-                            type="button"
-                            onClick={() => toggleTopic(c.id)}
-                            className={cn(
-                              'flex w-full items-center justify-between gap-2 min-h-11 px-3 py-1.5 text-start transition-colors hover:bg-muted/50',
-                              checked && 'font-semibold text-primary',
-                            )}
-                            aria-pressed={checked}
-                          >
-                            <span className="truncate" dir="auto">
-                              {display}
-                            </span>
-                            {checked ? (
-                              <Check className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-                            ) : null}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        {genError ? (
-          <p className="mb-3 text-sm text-destructive" role="alert">
-            {genError}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Button
-            size="lg"
-            onClick={generate}
-            disabled={phase === 'generating'}
-            className="gap-2"
-          >
-            {phase === 'generating' ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-            ) : null}
-            {phase === 'generating' ? t.generating : t.generate}
-          </Button>
-        </div>
-      </div>
+      <TestsHome
+        plan={plan}
+        he={isHe}
+        busy={phase === 'generating'}
+        error={genError}
+        onStart={(topics, minutes) => void generate(topics, minutes)}
+      />
     );
   }
 
@@ -788,14 +569,9 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
     const stem = isHe ? q.stem_he : q.stem_en;
     const options = isHe ? q.options_he : q.options_en;
     const overdue = secondsLeft < 0;
-    const reasonStr =
-      envelope.picked_reason === 'user_topics'
-        ? t.pickedFromTopics
-        : envelope.picked_reason === 'plan_week'
-          ? t.pickedFromPlanWeek
-          : envelope.picked_reason === 'weakest_mastery'
-            ? t.pickedFromWeak
-            : t.pickedFromBootstrap;
+    const about = envelope.concepts
+      .map((c) => (isHe && c.name_he ? c.name_he : c.name))
+      .join(', ');
 
     function setAnswer(patch: AnswerState) {
       setAnswers((prev) => {
@@ -830,7 +606,7 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="font-display text-2xl font-bold">{t.title}</h1>
-            <p className="mt-1 text-xs text-muted-foreground">{reasonStr}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{about}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" onClick={resetToBuilder}>
@@ -1089,6 +865,13 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
 
   // ---------- results ------------------------------------------------------
   if (phase === 'results' && envelope && displayResults) {
+    const share = (id: string) => {
+      const b = displayResults.perConcept[id];
+      return b && b.total > 0 ? b.correct / b.total : 1;
+    };
+    const weakest = envelope.concepts
+      .filter((c) => share(c.id) < 0.7)
+      .sort((a, b) => share(a.id) - share(b.id))[0];
     return (
       <div className="max-w-3xl" dir={dir}>
         <header className="mb-6">
@@ -1310,20 +1093,20 @@ export function QuizPageClient({ topics }: { topics: TopicOption[] }) {
         </section>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={resetToBuilder} className="gap-2">
+          {weakest ? (
+            <Button asChild>
+              <Link href={`/app/practice?concept=${encodeURIComponent(weakest.id)}`}>
+                {isHe ? 'לתרגל את מה שחסר: ' : 'Practise what was missing: '}
+                <bdi>{isHe && weakest.name_he ? weakest.name_he : weakest.name}</bdi>
+              </Link>
+            </Button>
+          ) : null}
+          <Button variant="outline" onClick={resetToBuilder}>
             {t.buildAnother}
-          </Button>
-          <Button variant="outline" asChild>
-            <a href="/app?completed=1">{t.backToDashboard}</a>
           </Button>
         </div>
         <AgentSidePanel
-          topic={
-            envelope.concepts.find((c) => {
-              const bucket = displayResults.perConcept[c.id];
-              return bucket && bucket.total > 0 && bucket.correct / bucket.total < 0.7;
-            })?.id ?? envelope.concepts[0]?.id
-          }
+          topic={(weakest ?? envelope.concepts[0])?.id}
           fabLabel={{ he: 'שאל את הסוכן על התוצאות', en: 'Ask an agent about results' }}
         />
       </div>
@@ -1341,36 +1124,4 @@ function Stat({ label, value, sub }: { label: string; value: string; sub?: strin
       {sub ? <p className="text-xs text-muted-foreground">{sub}</p> : null}
     </div>
   );
-}
-
-function useMemoGroupedTopics(topics: TopicOption[], isHe: boolean, search: string) {
-  return useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const filtered = q
-      ? topics.filter((c) => {
-          const a = c.name.toLowerCase();
-          const b = (c.name_he ?? '').toLowerCase();
-          return a.includes(q) || b.includes(q);
-        })
-      : topics;
-    const bySubject = new Map<string, { label: string; items: TopicOption[] }>();
-    for (const c of filtered) {
-      const label = isHe ? c.subject_label_he : c.subject_label_en;
-      const bucket = bySubject.get(c.subject);
-      if (bucket) bucket.items.push(c);
-      else bySubject.set(c.subject, { label, items: [c] });
-    }
-    for (const bucket of bySubject.values()) {
-      bucket.items.sort((a, b) => {
-        const an = isHe && a.name_he ? a.name_he : a.name;
-        const bn = isHe && b.name_he ? b.name_he : b.name;
-        return an.localeCompare(bn);
-      });
-    }
-    return Array.from(bySubject.entries()).map(([subject, v]) => ({
-      subject,
-      label: v.label,
-      items: v.items,
-    }));
-  }, [topics, isHe, search]);
 }

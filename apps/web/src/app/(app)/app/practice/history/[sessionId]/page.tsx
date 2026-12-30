@@ -7,6 +7,7 @@ import { getAuthContext } from '@/lib/auth';
 import { getPracticeSessionForLearner } from '@/lib/practice-session';
 import { checkedCount } from '@/lib/practice-arena';
 import { practiceTopicLabels } from '@/lib/practice-topics';
+import { topicNames } from '@/lib/student-picture';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { cn } from '@/lib/utils';
@@ -28,7 +29,9 @@ export default async function PracticeSessionReviewPage({
   const cookieStore = await cookies();
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
   const he = locale === 'he';
-  const labels = practiceTopicLabels(row.topic_ids, he ? 'he' : 'en');
+  const labels = row.concept_filter
+    ? [topicNames(row.concept_filter)[he ? 'he' : 'en']]
+    : practiceTopicLabels(row.topic_ids, he ? 'he' : 'en');
   const summary = row.summary;
 
   return (
@@ -66,7 +69,11 @@ export default async function PracticeSessionReviewPage({
                 a.ungraded ? 'text-muted-foreground' : a.correct ? 'text-primary' : 'text-destructive',
               )}
             >
-              {a.ungraded
+              {a.not_learned
+                ? he
+                  ? 'עוד לא נלמד'
+                  : 'Not learned yet'
+                : a.ungraded
                 ? he
                   ? 'לא נבדק'
                   : 'Not checked'
