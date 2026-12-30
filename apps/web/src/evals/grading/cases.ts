@@ -51,7 +51,8 @@ function asQuiz(item: Item): CustomQuizQuestion {
   return {
     ord: 1, kind: 'open', difficulty: 'hard', concept_id: 'eval', skill_atoms: [],
     stem_en: item.stem_en, stem_he: item.stem_he, parts: item.parts, total_points: item.total_points,
-    sample_solution_en: '', sample_solution_he: item.sample_solution_he,
+    // The maths is what matters here, so one text serves as both.
+    sample_solution_en: item.sample_solution_he, sample_solution_he: item.sample_solution_he,
     rubric_en: '', rubric_he: item.rubric_he,
   };
 }

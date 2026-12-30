@@ -110,6 +110,12 @@ describe('checking AI-written solutions before a quiz is shown', () => {
     expect((await build(90))?.questions.map((q) => q.stem_en)).toEqual(['a stem', 'b stem']);
   });
 
+  it('drops a question that has a solution in only one language', async () => {
+    const half = { ...question('half'), sample_solution_en: '' };
+    replies = [{ questions: [half, question('whole')] }, solved(2), verdict(true, true)];
+    expect((await build(44))?.questions.map((q) => q.stem_en)).toEqual(['whole stem']);
+  });
+
   it('gives up after two rejected quizzes', async () => {
     const round = [quiz('bad'), solved(1), verdict(false)];
     replies = [...round, ...round, ...round];

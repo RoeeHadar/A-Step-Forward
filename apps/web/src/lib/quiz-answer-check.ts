@@ -94,7 +94,12 @@ async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | 
   });
   const verdicts = entries(compared?.json);
   if (!verdicts) return null;
-  return questions.map((_, i) => verdicts.get(i + 1)?.match === true);
+  // Learners in either language are graded by their own copy of the solution.
+  return questions.map(
+    (q, i) =>
+      Boolean(q.sample_solution_he && q.sample_solution_en) &&
+      verdicts.get(i + 1)?.match === true,
+  );
 }
 
 /**
