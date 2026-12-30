@@ -835,6 +835,9 @@ async function finalizeAttempt(
   });
 }
 
+/** No new attempt is started after this long. */
+const DRAIN_START_BUDGET_MS = 25_000;
+
 /**
  * Background drain: grade one open item on each pending/grading attempt, through
  * the same path as the learner's open tab, so finishing here also completes the
@@ -891,7 +894,11 @@ export async function drainPendingGradeAttempts(limit = 8): Promise<{
   let failed = 0;
   let busy = 0;
   let ungraded = 0;
+  const startedAt = Date.now();
   for (const row of rows) {
+    // The host stops the call after 60 seconds, and a slow grade can take most of
+    // that. What is left stays in the queue for the next run.
+    if (Date.now() - startedAt > DRAIN_START_BUDGET_MS) break;
     try {
       // Loaded here because weekly-quiz imports this file, and only when needed.
       const { continueWeeklyQuizGrading } = await import('./weekly-quiz');

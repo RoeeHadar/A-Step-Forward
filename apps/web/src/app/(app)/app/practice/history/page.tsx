@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAuthContext } from '@/lib/auth';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
+import { checkedCount } from '@/lib/practice-arena';
 import { practiceTopicLabels } from '@/lib/practice-topics';
+import { topicNames } from '@/lib/student-picture';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 
@@ -38,7 +40,9 @@ export default async function PracticeHistoryPage() {
       ) : (
         <ul className="rows">
           {rows.map((r) => {
-            const labels = practiceTopicLabels(r.topic_ids, he ? 'he' : 'en');
+            const labels = r.concept_filter
+              ? [topicNames(r.concept_filter)[he ? 'he' : 'en']]
+              : practiceTopicLabels(r.topic_ids, he ? 'he' : 'en');
             return (
               <li
                 key={r.id}
@@ -54,8 +58,13 @@ export default async function PracticeHistoryPage() {
                 </Link>
                 <p className="mt-1 text-muted-foreground">
                   {he
-                    ? `${r.correct_count} נכונות מתוך ${r.attempted}`
-                    : `${r.correct_count} of ${r.attempted} correct`}
+                    ? `${r.correct_count} נכונות מתוך ${checkedCount(r)}`
+                    : `${r.correct_count} of ${checkedCount(r)} correct`}
+                  {checkedCount(r) < r.attempted
+                    ? he
+                      ? `. לא נבדקו: ${r.attempted - checkedCount(r)}`
+                      : `. Not checked: ${r.attempted - checkedCount(r)}`
+                    : ''}
                   {labels.length ? `. ${labels.join(', ')}` : ''}
                 </p>
               </li>

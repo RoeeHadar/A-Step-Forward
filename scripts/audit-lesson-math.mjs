@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { findMathErrors, questionMathFields } from './lib/katex-check.mjs';
+import { findMathErrors, findPlainTextErrors, findUnclosedBold, questionMathFields } from './lib/katex-check.mjs';
 
 const args = new Map();
 for (const a of process.argv.slice(2)) {
@@ -40,7 +40,7 @@ const files = fs
   .sort();
 
 const SECTION_FIELDS = [
-  'body_en_md', 'body_he_md', 'checkpoint_solution_en', 'checkpoint_solution_he',
+  'title_en', 'title_he', 'body_en_md', 'body_he_md', 'checkpoint_solution_en', 'checkpoint_solution_he',
 ];
 
 let total = 0;
@@ -48,15 +48,23 @@ let filesWith = 0;
 for (const file of files) {
   const raw = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
   const errs = [];
+  const check = (text, label) => errs.push(...findMathErrors(text, label), ...findUnclosedBold(text, label));
+  for (const f of ['title_en', 'title_he']) errs.push(...findPlainTextErrors(raw[f], f));
+  for (const f of ['summary_en', 'summary_he']) {
+    errs.push(...findMathErrors(raw[f], f));
+    // Summaries show formulas but no bold.
+    if (raw[f]?.includes('**')) errs.push(`${f}: '**' is shown as it is in a summary`);
+  }
   (raw.sections ?? []).forEach((s, i) => {
-    for (const f of SECTION_FIELDS) errs.push(...findMathErrors(s[f], `section[${i}].${f}`));
+    for (const f of SECTION_FIELDS) check(s[f], `section[${i}].${f}`);
     (s.exercises ?? []).forEach((ex, j) => {
-      errs.push(...findMathErrors(ex.body_en, `section[${i}].exercises[${j}].body_en`));
-      errs.push(...findMathErrors(ex.body_he, `section[${i}].exercises[${j}].body_he`));
+      for (const f of ['body_en', 'body_he', 'solution_en', 'solution_he']) {
+        check(ex[f], `section[${i}].exercises[${j}].${f}`);
+      }
     });
   });
   (raw.questions ?? []).forEach((q, i) => {
-    for (const [text, label] of questionMathFields(q, i)) errs.push(...findMathErrors(text, label));
+    for (const [text, label] of questionMathFields(q, i)) check(text, label);
   });
   if (errs.length) {
     filesWith += 1;

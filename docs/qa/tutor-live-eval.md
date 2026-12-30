@@ -38,3 +38,12 @@ Groq's free plan gives the whole account 100 requests and 200,000 tokens a day p
 ## Production log
 
 Each model-written reply logs one `chat: reply outcome` line with `outcome` set to `passed_first_time`, `repaired` or `shown_although_failed`, plus failure codes, provider and model. It holds no message text and no learner id. Status replies built from data, and turns where no model answered, are not in it.
+
+## Grading eval
+
+`pnpm --filter @asf/web eval:grading`, or the same workflow with `suite` set to `grading` (or `solutions`, for the first part only: 10 requests, all to the smaller model). Code: `apps/web/src/evals/grading/`. About 24 requests (14 to the main model), 20 minutes.
+
+- **Solutions:** six right and four wrong ones go through the check that runs before an AI-written quiz is shown. All ten must be judged correctly.
+- **Grades:** seven invented answers, graded twice each. Every grade must fall in the range set for it.
+
+It needs the same settings as above. It stops after one request if Groq does not report the free plan's daily limit.

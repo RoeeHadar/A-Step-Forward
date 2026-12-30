@@ -8,6 +8,7 @@ import {
   listPracticeSessionsForLearner,
   toPracticeSessionPublic,
 } from '@/lib/practice-session';
+import { checkedCount } from '@/lib/practice-arena';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
       session_id: r.id,
       status: r.status,
       topic_ids: r.topic_ids,
-      attempted: r.attempted,
+      attempted: checkedCount(r),
       correct_count: r.correct_count,
       created_at: r.created_at,
       ended_at: r.ended_at,

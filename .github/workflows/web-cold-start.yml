@@ -32,10 +32,19 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: after
+          fetch-depth: 2
+
+      # The main that "after" was merged with. The event's own base commit can be
+      # older, and then changes made by others count as this pull request's.
+      - name: Find the base
+        id: base
+        run: |
+          sha=$(git -C after rev-parse --verify HEAD^1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ steps.base.outputs.sha }}
           path: before
 
       - uses: pnpm/action-setup@v6
@@ -83,6 +92,16 @@ jobs:
         working-directory: after/apps/web
         run: node tests/cold-start/prefetch.mjs
 
+      - name: Weekly test shows that it is loading
+        if: matrix.part == 'requests'
+        working-directory: after/apps/web
+        run: node tests/cold-start/weekly-test.mjs
+
+      - name: The way back returns to the same line of the lesson
+        if: always() && matrix.part == 'requests'
+        working-directory: after/apps/web
+        run: node tests/cold-start/way-back.mjs
+
       # Informational: shows that these tests catch the old behaviour when the
       # base still has it. Never fails the job.
       - name: Same tests on the base
@@ -95,6 +114,7 @@ jobs:
           cd before/apps/web
           node tests/cold-start/check.mjs || true
           node tests/cold-start/prefetch.mjs || true
+          node tests/cold-start/weekly-test.mjs || true
           pnpm exec vitest run src/components/background-requests.test.ts src/lib/lesson-bundle-graph.test.ts || true
 
       - name: Compare ${{ matrix.part }}

@@ -33,6 +33,10 @@ import {
   filterConceptIdsForProfile,
 } from '@/lib/quiz-concept-filter';
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
+import { checkQuizAnswers } from '@/lib/quiz-answer-check';
+import { logger } from '@/lib/logger';
+import { getFrontier } from '@/lib/plan-pacing';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 import { examStyleExemplarsForPrompt } from '@/lib/exam-style-corpus';
 
 interface KgConcept {
@@ -117,10 +121,19 @@ const UNIVERSITY_GOALS = new Set([
   'calculus1', 'linear_algebra', 'physics1', 'physics2', 'statistics',
 ]);
 
+const LEVEL_KEYS: Record<string, string> = {
+  bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
+  bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
+};
+
+/** The learner's levels as the topic catalog names them. `profile.goal` is display text. */
+export function quizLevelKeys(profile: LearnerProfileRow | null): string[] {
+  return learnerTrack(profile).goalKeys.flatMap((k) => LEVEL_KEYS[k] ?? []);
+}
+
 export function getQuizMode(profile: LearnerProfileRow | null): QuizMode {
-  const goal = profile?.goal ?? '';
-  if (UNIVERSITY_GOALS.has(goal)) return 'university_open';
-  return 'bagrut_open';
+  const isUniversity = learnerTrack(profile).goalKeys.some((k) => UNIVERSITY_GOALS.has(k));
+  return isUniversity ? 'university_open' : 'bagrut_open';
 }
 
 /** Minutes the learner should budget per exam-style item (matches /app/quiz). */
@@ -132,11 +145,22 @@ function questionCountFromBudget(
   timeMin: number,
   profile: LearnerProfileRow | null,
 ): number {
-  const goal = profile?.goal ?? '';
-  const isUniversity = UNIVERSITY_GOALS.has(goal);
-  const minutesPerQuestion = isUniversity ? 35 : 22;
-  const raw = Math.floor(timeMin / minutesPerQuestion);
+  const raw = Math.floor(timeMin / minutesPerExamQuestion(profile));
   return Math.max(1, Math.min(4, raw));
+}
+
+/**
+ * The asked topics that a test may be about. The goal's own list decides first:
+ * the catalog levels miss some, like limits at 4 units, and dropping one would
+ * quietly give a test on something else.
+ */
+export function topicsForTest(topics: string[], profile: LearnerProfileRow | null): string[] {
+  const goal = new Set(
+    learnerTrack(profile).goalKeys.flatMap((k) => getFrontier(k)?.core.map((c) => c.id) ?? []),
+  );
+  return topics.filter(
+    (id) => kgById[id] && (goal.has(id) || filterConceptIdsForProfile([id], profile).length > 0),
+  );
 }
 
 async function pickConcepts(
@@ -146,10 +170,7 @@ async function pickConcepts(
   profile: LearnerProfileRow | null,
 ): Promise<{ ids: string[]; reason: CustomQuizEnvelope['picked_reason'] }> {
   if (req.topics && req.topics.length > 0) {
-    const ids = filterConceptIdsForProfile(
-      req.topics.filter((c) => Boolean(kgById[c])),
-      profile,
-    );
+    const ids = topicsForTest(req.topics, profile);
     if (ids.length > 0) return { ids, reason: 'user_topics' };
   }
 
@@ -287,21 +308,18 @@ function buildUserPrompt(
   mode: QuizMode,
   count: number,
   profile: LearnerProfileRow | null,
+  alreadyWritten: string[] = [],
 ): string {
   const goal = profile?.goal ?? null;
   const grade = effectiveGradeLevel(profile?.grade_level ?? null);
 
-  const GOAL_TO_LEVEL_KEY: Record<string, string> = {
-    bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
-    bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
-  };
-  const levelKey = goal ? (GOAL_TO_LEVEL_KEY[goal] ?? null) : null;
+  const levels = quizLevelKeys(profile);
 
   const profileLine = profile
     ? [
         `Profile: goal=${goal ?? 'n/a'}, grade=${grade ?? 'n/a'}`,
         `subjects=${(profile.subjects ?? []).join(',')}`,
-        levelKey ? `points_level=${levelKey}` : null,
+        levels.length > 0 ? `points_level=${levels.join('+')}` : null,
       ].filter(Boolean).join(', ') + '.'
     : 'Profile: brand-new learner (no profile).';
 
@@ -372,14 +390,14 @@ ${conceptBlocks}
 AUTHENTIC EXEMPLARS from the ASF exam-style corpus (original Bagrut/finals depth — match this standard; invent NEW solvable items; do NOT copy stems):
 ${examStyleExemplarsForPrompt(
   ctx.map((c) => c.id),
-  goal,
+  learnerTrack(profile).goalKeys[0] ?? null,
   3,
 )}
 
 Generate exactly ${count} HARD exam-style question(s) now (difficulty=hard only).
 Each question must test at least one skill_atom from the list above.
 Spread questions across the listed concepts where possible.
-Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches real Bagrut/finals.
+${alreadyWritten.length > 0 ? `The quiz already has these questions, so write different ones: ${alreadyWritten.map((s) => s.slice(0, 200)).join(' | ')}\n` : ''}Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches real Bagrut/finals.
 Follow ALL rules in the system message. Return JSON only.`;
 }
 
@@ -510,9 +528,56 @@ function randomId() {
   return globalThis.crypto?.randomUUID() ?? `q_${Date.now()}_${Math.random().toString(36).slice(2)}`;
 }
 
+/** Rounds of writing and checking before giving up on a quiz. */
+const MAX_ROUNDS = 2;
+
+/** One round: write questions, then keep those whose solution a separate solve confirms. */
+async function writeCheckedQuestions(
+  userPrompt: string,
+  mode: QuizMode,
+  conceptSet: Set<string>,
+  count: number,
+  have: ReadonlyMap<string, CustomQuizQuestion>,
+): Promise<{ questions: CustomQuizQuestion[]; model: string } | null> {
+  const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, userPrompt);
+  if (!llmResult) return null;
+
+  const structurallyOk: CustomQuizQuestion[] = [];
+  for (const raw of llmResult.questions) {
+    const q = validateQuestion(raw, mode, conceptSet, structurallyOk.length + 1);
+    if (q) structurallyOk.push(q);
+  }
+
+  // Drop items that ask unsolvable proofs / use inconsistent data patterns.
+  const { kept: solvable, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  // The model may write more than it was asked for, and checking costs requests.
+  const kept = solvable.filter((q) => !have.has(q.stem_en)).slice(0, count);
+  if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
+    console.warn(
+      '[quiz-builder] dropped unsolvable items:',
+      dropped.map((d) => d.reasons.join('+')),
+    );
+  }
+  if (kept.length === 0) return { questions: [], model: llmResult.model };
+
+  const confirmed = await checkQuizAnswers(kept);
+  if (!confirmed) {
+    logger.warn('quiz: solutions could not be checked, quiz not shown', { questions: kept.length });
+    return null;
+  }
+  const questions = kept.filter((_, i) => confirmed[i]);
+  logger.info('quiz: solutions checked', {
+    questions: kept.length,
+    confirmed: questions.length,
+    model: llmResult.model,
+  });
+  return { questions, model: llmResult.model };
+}
+
 /**
  * Build a fit-to-purpose AI quiz for one learner in Bagrut/university exam style.
- * Returns `null` if Groq is unavailable or output couldn't be parsed.
+ * Returns `null` if the model is unavailable, or no question's solution could be
+ * confirmed: a wrong solution would mark correct learners down.
  */
 export async function buildCustomQuiz(
   learnerId: string,
@@ -534,11 +599,7 @@ export async function buildCustomQuiz(
   const hintsRows = await fetchLessonAgentHintsByConceptIds(picked.ids).catch(() => []);
   const hintsByConcept = new Map(hintsRows.map((r) => [r.concept_id, r.agent_hints]));
 
-  const GOAL_TO_LEVEL_KEY: Record<string, string> = {
-    bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
-    bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
-  };
-  const levelKey = profile?.goal ? (GOAL_TO_LEVEL_KEY[profile.goal] ?? null) : null;
+  const levels = quizLevelKeys(profile);
 
   const ctx: ConceptCtx[] = picked.ids
     .map((id) => kgById[id])
@@ -548,9 +609,7 @@ export async function buildCustomQuiz(
       const kgAtoms = c.skill_atoms ?? [];
       const lessonAtoms = hints?.skill_atoms_unlocked ?? [];
       const mergedAtoms = kgAtoms.length > 0 ? kgAtoms : lessonAtoms;
-      const scopeNote = levelKey && c.level_scope
-        ? (c.level_scope[levelKey] ?? null)
-        : null;
+      const scopeNote = levels.map((k) => c.level_scope?.[k]).find(Boolean) ?? null;
       return {
         id: c.id,
         name_en: c.name,
@@ -570,34 +629,29 @@ export async function buildCustomQuiz(
   const count = questionCountFromBudget(req.time_limit_min, profile);
   const conceptSet = new Set(ctx.map((c) => c.id));
 
-  const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, buildUserPrompt(ctx, mode, count, profile));
-  if (!llmResult) return null;
-
-  const structurallyOk: CustomQuizQuestion[] = [];
-  for (const raw of llmResult.questions) {
-    const q = validateQuestion(raw, mode, conceptSet, structurallyOk.length + 1);
-    if (q) structurallyOk.push(q);
+  const confirmed = new Map<string, CustomQuizQuestion>();
+  let model: string | undefined;
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    const missing = count - confirmed.size;
+    const userPrompt = buildUserPrompt(ctx, mode, missing, profile, [...confirmed.keys()]);
+    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet, missing, confirmed);
+    if (!written) break; // the model is unavailable, so another round won't help
+    model = written.model;
+    for (const q of written.questions) confirmed.set(q.stem_en, q);
+    // Each round costs 3 or more requests: 3 questions of 4 will do, 1 of 2 will not.
+    if (confirmed.size * 4 >= count * 3) break;
   }
-
-  // Drop items that ask unsolvable proofs / use inconsistent data patterns.
-  // This is the last line of defense when the LLM invents authentic-looking junk.
-  const { kept, dropped } = filterSolvableQuizQuestions(structurallyOk);
-  if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
-    console.warn(
-      '[quiz-builder] dropped unsolvable items:',
-      dropped.map((d) => d.reasons.join('+')),
-    );
-  }
+  if (confirmed.size === 0) return null;
 
   // Re-number ords after filtering.
-  const validated = kept.map((q, i) => ({ ...q, ord: i + 1 }));
-  if (validated.length === 0) return null;
+  const validated = [...confirmed.values()].slice(0, count).map((q, i) => ({ ...q, ord: i + 1 }));
 
   return {
     quiz_id: randomId(),
     kind_mix: req.kind_mix ?? 'open',
     mode,
-    time_limit_s: req.time_limit_min * 60,
+    // Fewer questions than the learner made time for: give the time those need.
+    time_limit_s: Math.round((req.time_limit_min * 60 * validated.length) / count),
     concepts: ctx.map((c) => ({
       id: c.id,
       name: c.name_en,
@@ -606,6 +660,6 @@ export async function buildCustomQuiz(
     })),
     questions: validated,
     picked_reason: picked.reason,
-    model: llmResult.model,
+    model,
   };
 }

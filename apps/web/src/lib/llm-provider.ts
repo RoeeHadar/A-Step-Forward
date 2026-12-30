@@ -29,6 +29,7 @@ export interface LLMFailureInfo {
 }
 
 export type LLMModelTier = 'primary' | 'cheap' | 'all';
+export type ReasoningEffort = 'low' | 'medium' | 'high';
 
 export interface LLMProviderConfig {
   configured: boolean;
@@ -66,6 +67,8 @@ export interface LLMCompletionOptions {
   /** Nucleus sampling. Omitted from the request body when undefined. */
   topP?: number;
   jsonMode?: boolean;
+  /** gpt-oss only, and only in `llmComplete`. Default low. */
+  reasoningEffort?: ReasoningEffort;
   timeoutMs?: number;
   modelTier?: LLMModelTier;
   /** Override the model chain entirely. */
@@ -266,14 +269,16 @@ const REASONING_ROOM_MAX_BUDGET = 2048;
  * Output budget for the request body. gpt-oss reasons before it answers and that
  * reasoning is spent from `max_tokens`, so a budget sized for the visible reply
  * can come back empty. Keep the reasoning short and give it its own room.
+ * A caller that asks for more effort must size `maxTokens` for it.
  */
 export function resolveOutputBody(
   model: string,
   maxTokens: number,
-): { max_tokens: number; reasoning_effort?: 'low' } {
+  effort: ReasoningEffort = 'low',
+): { max_tokens: number; reasoning_effort?: ReasoningEffort } {
   if (!/gpt-oss/i.test(model)) return { max_tokens: maxTokens };
   const room = maxTokens <= REASONING_ROOM_MAX_BUDGET ? REASONING_ROOM_TOKENS : 0;
-  return { max_tokens: maxTokens + room, reasoning_effort: 'low' };
+  return { max_tokens: maxTokens + room, reasoning_effort: effort };
 }
 
 export function resolveModelChain(tier: LLMModelTier = 'primary'): string[] {
@@ -374,14 +379,22 @@ const providerBuckets: Record<string, TokenBucket> = {
   nvidia: new TokenBucket(5, 30 / 60),
 };
 
-export function classifyHttpStatus(status: number, provider?: string, model?: string): LLMFailureInfo {
+/** How providers word a 400 for a prompt that is over the model's limit. */
+const TOO_LARGE_TEXT = /context.?length|maximum context|too (?:large|long)|reduce the length/i;
+
+export function classifyHttpStatus(
+  status: number,
+  provider?: string,
+  model?: string,
+  errorBody = '',
+): LLMFailureInfo {
   if (status === 401 || status === 403) {
     return { kind: 'auth_failure', status, provider, model };
   }
   if (status === 429) {
     return { kind: 'rate_limited', status, provider, model };
   }
-  if (status === 413) {
+  if (status === 413 || (status === 400 && TOO_LARGE_TEXT.test(errorBody))) {
     return { kind: 'context_too_large', status, provider, model };
   }
   if (status >= 500 || status >= 400) {
@@ -485,6 +498,8 @@ async function fetchCompletions(
           provider: provider.label,
           ...loggableProviderError(resp.status, errBody),
         });
+        // Hand the text on: the caller needs it to tell why the request failed.
+        return new Response(errBody, { status: resp.status });
       }
       return resp;
     } catch (err) {
@@ -541,7 +556,7 @@ export async function llmComplete(
       const body: Record<string, unknown> = {
         model,
         messages,
-        ...resolveOutputBody(model, opts.maxTokens ?? 2048),
+        ...resolveOutputBody(model, opts.maxTokens ?? 2048, opts.reasoningEffort),
         ...resolveSamplingBody(model, opts),
       };
       if (opts.jsonMode) {
@@ -553,7 +568,7 @@ export async function llmComplete(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Auth failure on one provider must not block a different provider's
         // models later in the chain — skip to the next model instead of aborting.
@@ -619,7 +634,7 @@ export async function* llmStream(
       if (!resp.ok || !resp.body) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Skip to the next model/provider on failure (incl. auth) so a bad
         // primary key still lets NVIDIA fallbacks run.
@@ -815,7 +830,7 @@ export async function llmCompleteWithTools(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         continue;
       }

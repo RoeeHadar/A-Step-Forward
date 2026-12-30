@@ -21,6 +21,7 @@ import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { Logo } from '@/components/logo';
 import { NotificationsBell } from '@/components/notifications-bell';
+import { WayBackToLesson } from '@/components/way-back-to-lesson';
 import { APP_NAV_ITEMS, isAppNavItemActive } from '@/lib/app-nav-items';
 import type { Locale } from '@/i18n/config';
 
@@ -103,14 +104,6 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
     ];
   }
 
-  const brandHref = isEducatorShell
-    ? '/educator'
-    : isAdminShell
-      ? '/admin'
-      : isSignedIn
-        ? '/app'
-        : '/';
-
   // Learners have the bottom bar on phones; everyone else needs these links in the menu.
   const hasBottomBar = under('/app') || under('/learn') || under('/quiz') || under('/settings');
   const needsPhoneMenu = !isSignedIn || isStaffShell || (!hasBottomBar && links.length > 0);
@@ -118,7 +111,8 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   return (
     <header className="sticky top-0 band z-50">
       <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 sm:gap-4 lg:gap-8">
-        <Link href={brandHref} prefetch={prefetch} className="shrink-0">
+        {/* The homepage for everyone; "This week" (or the teacher's list) is the first link beside it. */}
+        <Link href="/" prefetch={false} className="shrink-0">
           <Logo locale={locale} />
         </Link>
 
@@ -304,6 +298,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
           </div>
         </nav>
       ) : null}
+      <WayBackToLesson />
     </header>
   );
 }

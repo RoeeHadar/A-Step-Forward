@@ -2,7 +2,8 @@
  * Compares two production builds on the same machine:
  *   node tests/cold-start/compare.mjs <before webDir> <after webDir> [cold starts per case]
  *
- * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical
+ * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical;
+ *    only a passage that showed a broken formula before may differ, and must show none now
  * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
  * 3. CPU: per cold request (alternating builds) and per repeat visit
  */
@@ -11,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { coldRequest, SCENARIOS, startServer, testEnv, writeRows } from './lib.mjs';
+import { onlyRepairsFormulas } from './repaired.mjs';
 
 const [before, after] = process.argv.slice(2, 4).map((p) => path.resolve(p));
 const N = Number(process.argv[4] ?? 10);
@@ -90,18 +92,21 @@ if (only.includes('content')) {
     const bad = [];
     const broken = []; // error page on the after-build: fails the check
     const fixed = []; // error page on the before-build only
+    const repaired = []; // same data, and only broken formulas look different
     for (const s of Object.values(servers)) await s.probe(`?db=${db}`);
     for (const id of ids) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
       if (b.status >= 500) broken.push(id);
       else if (a.status >= 500 && b.status === 200 && b.size >= 5000) fixed.push(id);
+      else if (a.status === 200 && b.status === 200 && b.size >= 5000 && a.payload.join('\n') === b.payload.join('\n') && onlyRepairsFormulas(a.visible, b.visible)) repaired.push(id);
       else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
     if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length - broken.length - fixed.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
+    say(`- database ${db}: ${ids.length - bad.length - broken.length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
     if (broken.length) say(`  - error on the after-build: ${broken.join(', ')}`);
     if (fixed.length) say(`  - fixed: ${fixed.join(', ')}`);
+    if (repaired.length) say(`  - only broken formulas repaired (${repaired.length}): ${repaired.join(', ')}`);
     bad.slice(0, 3).forEach((x) => say(`  - ${x}`));
   }
   const errors = servers.before.log().split('\n').filter((l) => /error/i.test(l));

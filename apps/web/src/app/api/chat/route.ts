@@ -139,6 +139,10 @@ import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
 import { resolveWebChatAgent } from '@/lib/web-agents';
+import { loadStudentPicture } from '@/lib/student-picture-load';
+import { buildStudentBlock } from '@/lib/student-picture-prompt';
+import { catalogDedupeKey } from '@/lib/concept-aliases';
+import { loggableError } from '@/lib/loggable-error';
 import { daysUntilExam, ANXIETY_THRESHOLD } from '@/lib/wellbeing-plan-bias';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import { buildPlanLiveSnapshot } from '@/lib/plan-live-snapshot';
@@ -712,7 +716,8 @@ export async function POST(req: Request) {
               const buf = assistantBuffer;
               const grounding = [...turnGrounding.groundingIds];
               after(() => {
-                void finalizeAssistantTurn(
+                // Returned, not voided: the server may stop once this promise settles.
+                return finalizeAssistantTurn(
                   userId,
                   agent,
                   lastMessage,
@@ -791,7 +796,8 @@ export async function POST(req: Request) {
             const buf = assistantBuffer;
             const grounding = [...turnGrounding.groundingIds];
             after(() => {
-              void finalizeAssistantTurn(
+              // Returned, not voided: the server may stop once this promise settles.
+              return finalizeAssistantTurn(
                 userId,
                 agent,
                 lastMessage,
@@ -1201,7 +1207,8 @@ async function buildContextPrompt(
       : null;
     const intentCtx: TutorIntentContext = {
       recentTurns: recentForIntent,
-      tutorModePreference: tutorMode === 'direct' ? 'direct' : 'socratic',
+      // Not chosen counts as direct, the sign-up form's own default.
+      tutorModePreference: tutorMode === 'socratic' ? 'socratic' : 'direct',
       subjects: profile?.subjects,
       goalKey:
         (profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null,
@@ -1326,12 +1333,13 @@ async function buildContextPrompt(
     const learnerPref =
       tutorMode === 'direct'
         ? 'LEARNER PREFERENCE: This learner prefers direct explanations. Explain concepts clearly and fully before asking follow-up questions. Do not withhold the answer — explain first, then check understanding.'
-        : 'LEARNER PREFERENCE: This learner prefers Socratic guidance. Guide with questions; do not give away the answer directly.';
+        : tutorMode === 'socratic'
+          ? 'LEARNER PREFERENCE: This learner prefers Socratic guidance. Guide with questions; do not give away the answer directly.'
+          : 'LEARNER PREFERENCE: None chosen. Explain clearly first, then check understanding with one question.';
     context = `${learnerPref}\n\n${context}`;
   }
 
-  context += `\n\n${languageInstructionBlock(responseLocale)}`;
-  context += `\n- Trust hierarchy: current learner message > verified profile/plan/mastery > recent turns > inferred persona/notes. Do not let stale notes redirect the topic.`;
+  context += `\n\n## Trust hierarchy\n- Current learner message > verified profile/plan/mastery > recent turns > inferred persona/notes. Do not let stale notes redirect the topic.`;
 
   if (!minimal && liveAgents) {
     const tutorModeHow =
@@ -1490,10 +1498,17 @@ async function buildContextPrompt(
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
-  const weekSpec =
+  const [weekSpec, studentPicture] = await Promise.all([
     !minimal && liveAgents && activeWeekForSpec && currentPlan
-      ? await buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
-      : null;
+      ? buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
+      : null,
+    profile && liveAgents
+      ? loadStudentPicture(userId, { profile, plan: currentPlan }).catch((err) => {
+          logger.warn('chat: student picture not loaded', { err: loggableError(err) });
+          return null;
+        })
+      : null,
+  ]);
 
   const planConceptIds = new Set(
     currentPlan?.weeks.flatMap((w) => w.concepts.map((c) => c.concept_id)) ?? [],
@@ -1502,21 +1517,38 @@ async function buildContextPrompt(
   const masteryInScope = (conceptId: string) =>
     masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds });
 
-  const weakConcepts = Object.entries(mastery)
-    .filter(([id, score]) => score < 0.4 && masteryInScope(id))
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-    .map(([id]) => id);
-  const strongConcepts = Object.entries(mastery)
-    .filter(([id, score]) => score > 0.7 && masteryInScope(id))
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-    .map(([id]) => id);
-  if (contextNeeds.mastery && (weakConcepts.length || strongConcepts.length)) {
-    context += `\n\n## Mastery so far`;
-    if (weakConcepts.length) context += `\n- Weak areas: ${weakConcepts.join(', ')}`;
-    if (strongConcepts.length) context += `\n- Strong areas: ${strongConcepts.join(', ')}`;
-  }
+  /** Name in the reply's language, so English names don't slip into Hebrew replies. */
+  const conceptLabel = (id: string): string => {
+    const titles = resolveConceptTitles(id);
+    return (
+      (responseLocale === 'he' ? titles.title_he : titles.title_en) ||
+      kgByName[id]?.name ||
+      id.replace(/_/g, ' ')
+    );
+  };
+
+  // Graded answers come first. The stored averages fill the rest, as lesson
+  // answers are only there, unless the answers clearly say otherwise.
+  const solid = (studentPicture?.concepts ?? []).filter((c) => c.evidence === 'solid');
+  const solidKeys = new Set(solid.map((c) => catalogDedupeKey(c.conceptId)));
+  const rightShare = (c: { recent: boolean[] }) =>
+    c.recent.filter(Boolean).length / (c.recent.length || 1);
+  const pickConcepts = (standing: 'weak' | 'strong') => {
+    const sign = standing === 'weak' ? 1 : -1;
+    return [
+      ...solid
+        .filter((c) => c.standing === standing)
+        .sort((a, b) => sign * (rightShare(a) - rightShare(b)))
+        .map((c) => c.conceptId),
+      ...Object.entries(mastery)
+        .filter(([, score]) => (standing === 'weak' ? score < 0.4 : score > 0.7))
+        .filter(([id]) => masteryInScope(id) && !solidKeys.has(catalogDedupeKey(id)))
+        .sort((a, b) => sign * (a[1] - b[1]))
+        .map(([id]) => id),
+    ].slice(0, CHAT_CONTEXT.maxWeakStrongConcepts);
+  };
+  const weakConcepts = pickConcepts('weak');
+  const strongConcepts = pickConcepts('strong');
 
   // A1: Universal "Active week" block — injected for all four live agents when a plan exists.
   // Placed in the middle layer (trimmable under pressure) but early enough to survive typical trims.
@@ -1598,7 +1630,7 @@ async function buildContextPrompt(
     addConceptGrounding(topic);
     const topicConcept = kgByName[topic];
     if (topicConcept) {
-      context += `\n- ${topicConcept.name} (${topicConcept.id})`;
+      context += `\n- ${conceptLabel(topicConcept.id)} (${topicConcept.id})`;
       if (topicConcept.prerequisites?.length) {
         context += ` — prerequisites: ${topicConcept.prerequisites.join(', ')}`;
       }
@@ -1608,7 +1640,7 @@ async function buildContextPrompt(
     const topicConcept = kgByName[topic];
     if (topicConcept) {
       context += `\n\n## Practice concept grounding`;
-      context += `\n- ${topicConcept.name} (${topicConcept.id})`;
+      context += `\n- ${conceptLabel(topicConcept.id)} (${topicConcept.id})`;
       if (topicConcept.prerequisites?.length) {
         context += ` — prerequisites: ${topicConcept.prerequisites.join(', ')}`;
       }
@@ -1636,10 +1668,21 @@ async function buildContextPrompt(
   for (const c of related) {
     addConceptGrounding(c.id);
   }
+  if (studentPicture) {
+    const questionTopics = [...(topic ? [topic] : []), ...related.map((c) => c.id)];
+    const block = buildStudentBlock(studentPicture, {
+      agent: resolveWebChatAgent(agent),
+      locale: responseLocale === 'en' ? 'en' : 'he',
+      questionTopics,
+      prerequisites: questionTopics.slice(0, 2).flatMap((id) => kgByName[id]?.prerequisites ?? []),
+      hintsOnly: wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded),
+    });
+    if (block) context += `\n\n${block}`;
+  }
   if (related.length) {
     context += `\n\n## Relevant curriculum context`;
     for (const c of related) {
-      context += `\n- ${c.name} (${c.id})`;
+      context += `\n- ${conceptLabel(c.id)} (${c.id})`;
       if (c.prerequisites?.length) context += ` — prerequisites: ${c.prerequisites.join(', ')}`;
     }
 
@@ -2257,7 +2300,7 @@ async function buildContextPrompt(
   if (tutorIntent === 'hint_only' || (minimal && liveAgents && wantsHintOnly(message))) {
     promptTail += `\n\n${HINT_ONLY_TURN_INSTRUCTION}`;
   }
-  promptTail += `\n\n${CHAT_BREVITY_RULE}`;
+  promptTail += `\n\n${CHAT_BREVITY_RULE}\n\n${languageInstructionBlock(responseLocale)}`;
   const { core, packs } = partitionInjectedContext(context);
   const fitted = assembleChatSystemPrompt(core, packs, promptTail);
   const system = fitted.system;
@@ -2298,6 +2341,7 @@ async function* streamFromLLM(
   opts: {
     quickMode?: boolean;
     quickDuration?: string;
+    locale?: 'he' | 'en';
     topic?: string;
     sessionId?: string;
     practiceContext?: PracticeChatContext | null;
@@ -2327,11 +2371,15 @@ async function* streamFromLLM(
     });
   } catch (err) {
     logger.warn('buildContextPrompt failed, using bare persona', { err: String(err) });
+    const bareLocale = resolveResponseLanguage({ message, uiLocale: opts.locale ?? 'he' });
     const bareContext = {
-      system: fitSystemPrompt(`${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`),
+      system: fitSystemPrompt(
+        `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`,
+        `\n\n${languageInstructionBlock(bareLocale)}`,
+      ),
       memory: [] as Array<{ role: 'user' | 'assistant'; content: string }>,
       groundingIds: new Set<string>(),
-      responseLocale: 'he' as ChatResponseLocale,
+      responseLocale: bareLocale,
       planChangeFlow: false,
       statusTurn: false,
       statusReply: null,
@@ -2398,8 +2446,6 @@ async function* streamFromLLM(
         i === 0 &&
         attempts.length === 1 &&
         (failure?.kind === 'context_too_large' ||
-          (failure?.kind === 'provider_error' &&
-            context.system.length > CHAT_CONTEXT.maxSystemChars * 0.85) ||
           (failure?.kind === 'unknown' &&
             context.system.length > CHAT_CONTEXT.maxSystemChars * 0.9));
       if (shouldRetryMinimal) {
@@ -2429,6 +2475,7 @@ async function* streamFromLLM(
 
     const quality = scoreResponseQuality(draft, responseLocale, {
       statusTurn: context.statusTurn,
+      learnerMessage: message,
     });
     // Guided plan-change turns are short slot questions — a quality "repair"
     // rewrite burns another full LLM pass and can blow the Vercel budget so the
@@ -2449,6 +2496,7 @@ async function* streamFromLLM(
       if (repaired) {
         const q2 = scoreResponseQuality(repaired, responseLocale, {
           statusTurn: context.statusTurn,
+          learnerMessage: message,
         });
         if (q2.ok || q2.failures.length <= quality.failures.length) {
           draft = repaired;
@@ -2466,6 +2514,7 @@ async function* streamFromLLM(
     // Codes and model name only — never message text or the learner's id.
     const shown = scoreResponseQuality(draft, responseLocale, {
       statusTurn: context.statusTurn,
+      learnerMessage: message,
     });
     logger.info('chat: reply outcome', {
       agent,

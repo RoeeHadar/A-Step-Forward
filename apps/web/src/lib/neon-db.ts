@@ -2877,7 +2877,7 @@ export async function fetchChatHistory(
           FROM chat_turns
           WHERE learner_id = ${learnerId} AND agent = ${agent}
             AND session_id = ${sessionId}
-          ORDER BY created_at ASC
+          ORDER BY created_at DESC
           LIMIT ${limit}
         `) as ChatHistoryMessage[])
       : ((await sql`
@@ -2887,7 +2887,8 @@ export async function fetchChatHistory(
           ORDER BY created_at DESC
           LIMIT ${limit}
         `) as ChatHistoryMessage[]);
-    return sessionId ? rows : rows.reverse();
+    // Newest rows are picked first, so a long chat keeps its latest messages; shown oldest first.
+    return rows.reverse();
   } catch (err) {
     console.warn('[neon-db] fetchChatHistory failed', loggableError(err));
     return [];
@@ -3334,6 +3335,32 @@ export async function fetchLessonByConceptId(
     }
     return withBundleFallback(null, conceptId);
   }
+}
+
+/**
+ * Open questions with a worked solution from the lessons of these topics. Each
+ * comes back under the topic that was asked for, also when that is an alias.
+ */
+export async function fetchOpenLessonQuestions(
+  conceptIds: string[],
+): Promise<Array<LessonQuestionRow & { concept_id: string }>> {
+  if (!sql || conceptIds.length === 0) return [];
+  const topicByLesson = new Map<string, string>();
+  for (const id of conceptIds) {
+    const lessonId = bundledLessonId(id) ?? id;
+    if (!topicByLesson.has(lessonId)) topicByLesson.set(lessonId, id);
+  }
+  const rows = (await sql`
+    SELECT l.concept_id, q.id::text AS id, q.lesson_id, q.ord, q.kind, q.difficulty,
+           q.stem_en, q.stem_he, q.rubric_en, q.rubric_he,
+           q.explanation_en, q.explanation_he, q.skill_atoms, q.points_level_min
+    FROM lesson_questions q
+    JOIN lessons l ON l.id = q.lesson_id
+    WHERE l.concept_id = ANY(${[...topicByLesson.keys()]}::text[])
+      AND q.kind IN ('open', 'derivation')
+    ORDER BY l.concept_id, q.ord
+  `) as Array<LessonQuestionRow & { concept_id: string }>;
+  return rows.map((r) => ({ ...r, concept_id: topicByLesson.get(r.concept_id) ?? r.concept_id }));
 }
 
 /**

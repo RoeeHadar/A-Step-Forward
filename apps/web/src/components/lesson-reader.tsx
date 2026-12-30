@@ -278,7 +278,8 @@ export function LessonReader({
   }, []);
 
   return (
-    <div dir={dir} className="text-lg">
+    // Read by use-lesson-place.ts: until then the lesson is shorter than it will be.
+    <div dir={dir} className="text-lg" data-typeset={showAll || undefined}>
       <p className="text-xl leading-relaxed text-muted-foreground">
         <MathText text={pickLessonText(lang, lesson.summary_he, lesson.summary_en)} dir={dir} />
       </p>

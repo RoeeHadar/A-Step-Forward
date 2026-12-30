@@ -8,8 +8,9 @@ Background memory hygiene runs on **Vercel** (primary for the web app) with **Gi
 | --- | --- | --- |
 | `GET /api/cron/dream-memory?limit=50` | Monday **00:00** | Lightweight note dedupe/cap per learner (no LLM) |
 | `GET /api/cron/consolidate-memory?limit=25` | Monday **02:00** | Heavy LLM persona consolidation sweep |
+| `GET /api/cron/weekly-gate-due?limit=150` | Daily **08:00** | In-app notices for overdue weekly tests (see below) |
 
-Both routes require `CRON_SECRET` via `Authorization: Bearer` (Vercel cron) or `x-cron-secret`.
+These routes require `CRON_SECRET` via `Authorization: Bearer` (Vercel cron) or `x-cron-secret`.
 
 ## GitHub Actions backstops
 
@@ -87,6 +88,18 @@ Dream/consolidate cron handlers return `401` without `CRON_SECRET`. Set it in `a
 ```bash
 curl -H "x-cron-secret: $CRON_SECRET" "http://localhost:3000/api/cron/dream-memory?limit=5"
 ```
+
+## Weekly test reminders (`/api/cron/weekly-gate-due`)
+
+Runs once a day. The same check runs for one learner when they open their dashboard. It only writes to
+`notifications` (the bell on the site); nothing is emailed.
+
+- Learners with a teacher: teacher and learner are told the weekly test is overdue (`notified` in the answer).
+- Learners without an accepted teacher: only the learner is reminded (`reminded` in the answer). At most one
+  reminder in 7 days, and none while the last one for that week is unread, the test was passed or waits for a
+  grade, or the plan's end date has passed.
+- `limit` applies to each group separately.
+- To stop only the second group, remove the two calls to `remindLearnersWithoutTeacher`.
 
 ## Grading job (`/api/cron/grade-attempts`)
 

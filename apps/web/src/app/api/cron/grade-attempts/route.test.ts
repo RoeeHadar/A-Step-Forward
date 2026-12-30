@@ -91,6 +91,21 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('grading job endpoint', () => {
+  it('stops starting attempts before the host cuts the call off, and leaves the rest queued', async () => {
+    db.rows = waiting('a1', 'a2', 'a3');
+    let now = 1_000_000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    model.reply.mockImplementation(async () => {
+      now += 20_000;
+      return { json: { points_earned: 20 } };
+    });
+    const res = await call();
+    clock.mockRestore();
+    expect(model.reply).toHaveBeenCalledTimes(2);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('"advanced":2');
+  });
+
   it('answers 401 when the key differs, is absent, or is not set on the site', async () => {
     expect((await call('other-key')).status).toBe(401);
     expect((await call(null)).status).toBe(401);

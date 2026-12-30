@@ -68,7 +68,13 @@
   }
 
   html {
-    scroll-padding-top: 5.5rem;
+    --way-back: 0rem;
+    scroll-padding-top: calc(5.5rem + var(--way-back));
+  }
+
+  /* Room for the strip that leads back to a lesson (way-back-to-lesson.tsx). */
+  html:has([data-way-back]) {
+    --way-back: 2.75rem;
   }
 
   /* `clip`, not `hidden`: hidden would turn the page into a scroll container
@@ -416,4 +422,15 @@ span.katex *,
   --color-border: hsl(var(--border));
   --color-border-bright: hsl(var(--border-bright));
   --color-ring: hsl(var(--ring));
+}
+
+/* What sticks under the menu moves down with it. Outside the layers, to win over
+   the utility class it adjusts. */
+@media (min-width: 64rem) {
+  html:has([data-way-back]) .lg\:top-24 {
+    top: calc(6rem + var(--way-back));
+  }
+  html:has([data-way-back]) .lg\:top-24.lg\:overflow-y-auto {
+    max-height: calc(100vh - 7rem - var(--way-back));
+  }
 }
