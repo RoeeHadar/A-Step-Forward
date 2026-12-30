@@ -456,7 +456,7 @@ const KINDS: Record<PracticeStep, string[]> = {
   check: ['mcq', 'numeric'],
 };
 
-/** Best fit first: the skill that was missed, then the kind of question and the level. */
+/** Best fit first: the skill that was missed, then the level, then the kind of question. */
 export function pickQuestion<Q extends BankQuestion>(
   questions: Q[],
   want: {
@@ -482,7 +482,9 @@ export function pickQuestion<Q extends BankQuestion>(
         (want.askedBefore.has(questionKey(q)) ? 0 : 100) +
         (q.skill_atoms?.some((a) => skills.has(a)) ? 20 : 0) -
         6 * Math.abs(LEVELS.indexOf(q.difficulty) - level) +
-        (KINDS[want.step].includes(q.kind) ? 10 : 0),
+        (KINDS[want.step].includes(q.kind) ? 5 : 0) -
+        // Not even for the missed skill: a repair is one quick question.
+        (q.kind === 'open' && want.step !== 'exam' ? 30 : 0),
     }));
   if (scored.length === 0) return null;
   const best = Math.max(...scored.map((s) => s.score));

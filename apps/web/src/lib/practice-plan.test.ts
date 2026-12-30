@@ -208,6 +208,8 @@ describe('picking a question', () => {
       expect(pick(bank, { step })).toBe('short');
     }
     expect(pick(bank, { step: 'exam' })).toBe('full');
+    const sameSkill = [q('full', { kind: 'open', skill_atoms: ['chain'] }), q('short')];
+    expect(pick(sameSkill, { step: 'repair', skills: ['chain'] })).toBe('short');
   });
 
   it('repeats an old question only when nothing new is left, and never twice in a session', () => {
