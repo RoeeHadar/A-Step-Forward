@@ -35,6 +35,7 @@ import {
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
 import { checkQuizAnswers } from '@/lib/quiz-answer-check';
 import { logger } from '@/lib/logger';
+import { getFrontier } from '@/lib/plan-pacing';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 import { examStyleExemplarsForPrompt } from '@/lib/exam-style-corpus';
 
@@ -148,6 +149,20 @@ function questionCountFromBudget(
   return Math.max(1, Math.min(4, raw));
 }
 
+/**
+ * The asked topics that a test may be about. The goal's own list decides first:
+ * the catalog levels miss some, like limits at 4 units, and dropping one would
+ * quietly give a test on something else.
+ */
+export function topicsForTest(topics: string[], profile: LearnerProfileRow | null): string[] {
+  const goal = new Set(
+    learnerTrack(profile).goalKeys.flatMap((k) => getFrontier(k)?.core.map((c) => c.id) ?? []),
+  );
+  return topics.filter(
+    (id) => kgById[id] && (goal.has(id) || filterConceptIdsForProfile([id], profile).length > 0),
+  );
+}
+
 async function pickConcepts(
   learnerId: string,
   req: CustomQuizRequest,
@@ -155,10 +170,7 @@ async function pickConcepts(
   profile: LearnerProfileRow | null,
 ): Promise<{ ids: string[]; reason: CustomQuizEnvelope['picked_reason'] }> {
   if (req.topics && req.topics.length > 0) {
-    const ids = filterConceptIdsForProfile(
-      req.topics.filter((c) => Boolean(kgById[c])),
-      profile,
-    );
+    const ids = topicsForTest(req.topics, profile);
     if (ids.length > 0) return { ids, reason: 'user_topics' };
   }
 

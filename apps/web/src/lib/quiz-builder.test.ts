@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
 
 import type { LearnerProfileRow } from './neon-db';
-import { getQuizMode, minutesPerExamQuestion, quizLevelKeys } from './quiz-builder';
+import frontiers from './goal-frontiers.generated.json';
+import { getQuizMode, minutesPerExamQuestion, quizLevelKeys, topicsForTest } from './quiz-builder';
 
 /** As onboarding saves it: `goal` is display text, the key is in the personality profile. */
 const saved = (goal: string, goal_key: string, points_group: string | null, subjects = ['math']) =>
@@ -19,5 +20,21 @@ describe("the student's level, as the AI test writer gets it", () => {
     expect(quizLevelKeys(profile)).toEqual(levels);
     expect(getQuizMode(profile)).toBe(mode);
     expect(minutesPerExamQuestion(profile)).toBe(minutes);
+  });
+});
+
+describe('the topics a test is about', () => {
+  it.each(['bagrut_math_3', 'bagrut_math_4', 'bagrut_math_5'] as const)(
+    'can be any topic of the goal, so an offered test is never swapped: %s',
+    (key) => {
+      const { points_group, core } = frontiers.goals[key];
+      const ids = core.map((c) => c.id);
+      expect(topicsForTest(ids, saved('x', key, points_group))).toEqual(ids);
+    },
+  );
+
+  it('still refuses what is above the level, and what is not a topic', () => {
+    const four = saved('x', 'bagrut_math_4', '4pt');
+    expect(topicsForTest(['complex_numbers', 'made_up'], four)).toEqual([]);
   });
 });
