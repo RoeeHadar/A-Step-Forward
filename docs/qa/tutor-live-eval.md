@@ -14,18 +14,20 @@ or the "Evals - Tutor (live model)" workflow. It needs:
 
 | Setting | Meaning |
 | --- | --- |
-| `LLM_API_KEY` or `GROQ_API_KEY` | The key. Missing key: the run fails. |
+| `LLM_API_KEY` or `GROQ_API_KEY` | The key. Missing key: the run fails. The workflow uses only `GROQ_API_KEY`. |
 | `LLM_BASE_URL`, `LLM_PRIMARY_MODEL`, `LLM_FALLBACK_MODELS`, `LLM_CHEAP_MODEL`, `CHAT_MODEL_POLICY` | Same values as Vercel. Leave unset if Vercel has none. |
-| `TUTOR_EVAL_FREE_HOST` | Host of the provider, such as `api.groq.com`. Set it only after someone has checked that the key is on a free tier. Requests to any other host are blocked. |
+| `TUTOR_EVAL_FREE_HOST` | Host of the provider, such as `api.groq.com`. The workflow defaults to `api.groq.com`. Change it only after someone has checked that the key is on a free tier. Requests to any other host are blocked. |
 | `TUTOR_EVAL_FREE_MODELS` | The models on that key confirmed as free, comma-separated. No other model is asked. The tutor's first model must be on the list. |
-| `TUTOR_EVAL_MAX_REQUESTS` | The run stops here. |
+| `TUTOR_EVAL_MAX_REQUESTS` | The run stops here. The workflow defaults to 30. |
 | `TUTOR_EVAL_PAUSE_SECONDS` | Wait between replies. Default 65, so a full run takes over an hour. |
 
-Results: `passed`, `failed`, or `not_finished`. The run stops at the request limit, or as soon as the provider reports a rate, quota or credit limit, and is then `not_finished`, never `passed`. The next run on the same commit, provider and models carries on where it stopped. Any new commit starts over.
+Results: `passed`, `failed`, or `not_finished`. The run stops at the request limit, or as soon as the provider rejects the key or reports a rate, quota or credit limit, and is then `not_finished`, never `passed`. The next run on the same commit, provider and models carries on where it stopped. Any new commit starts over.
 
 ## Size
 
-A full run is about 150 requests (concept lookup, tool planning, answer), more when replies need a repair, and about 1.4 million characters of prompts. That can be several days of a free tier. If the key is the same as the live site's, it uses up the same limits that learners need, so set `TUTOR_EVAL_MAX_REQUESTS` low.
+Measured on Dec 30, 2026 with the real prompts and a fake model: one pass over the 20 questions is 48 requests (39 to the main model) and about 85,000 prompt tokens on the main model. A lookup that needs a second planning round, or a reply that needs a repair, adds one request each. A full run of 3 passes is therefore about 120 to 180 requests on the main model.
+
+Groq's free plan gives the whole account 100 requests and 200,000 tokens a day per model, and learners use the same account. The workflow stops after 30 requests, so a full run takes about 6 starts, one a day, and more if Groq's limit of 8,000 tokens a minute stops one early. The cap is per start, not per day. Start it from a branch made for the run, not from `main`: any new commit begins the run again.
 
 ## What differs from the live site
 
