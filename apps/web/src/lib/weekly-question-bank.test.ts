@@ -61,7 +61,6 @@ describe('pickAuthoredQuestions on the real question bank', () => {
   it('asks only about topics of the week, and about each of them', () => {
     const week = ['logarithms', 'sequences_geometric', 'derivatives_rules'];
     const picks = pick(week);
-    expect(picks).toHaveLength(4);
     expect(new Set(picks.map((p) => p.concept_id))).toEqual(new Set(week));
   });
 
@@ -72,10 +71,66 @@ describe('pickAuthoredQuestions on the real question bank', () => {
     expect(exam).toEqual(['exam_5pt_log_01']);
   });
 
+  it.each(['definite_integrals', 'areas_between_curves', 'derivatives_applications'])(
+    'gives a 5-unit learner only full 5-unit questions on %s',
+    (topic) => {
+      const picks = pick([topic]);
+      expect(picks).toHaveLength(3);
+      for (const p of picks) {
+        expect(p.source).toBe('exam_corpus');
+        expect(p.source === 'exam_corpus' && p.item.level).toBe('5pt');
+      }
+    },
+  );
+
+  it.each([
+    ['4pt', 'bagrut_math_4', ['areas_between_curves', 'derivatives_rules']],
+    ['3pt', 'bagrut_math_3', ['sequences_arithmetic', 'word_problems']],
+  ])('never gives a 5-unit exam question to a %s learner', (pointsGroup, goalKey, week) => {
+    const picks = pick(week, {
+      goalKeys: [goalKey],
+      pointsGroup,
+      count: 50,
+    });
+    expect(picks.length).toBeGreaterThan(0);
+    for (const p of picks) if (p.source === 'exam_corpus') expect(p.item.level).not.toBe('5pt');
+  });
+
+  it('holds at most three full questions, or a mix that takes no longer', () => {
+    for (const week of [['definite_integrals'], ['circles', 'logarithms'], ['algebra_basics', 'circles']]) {
+      const picks = pick(week, { count: 50 });
+      const full = picks.filter((p) => p.source === 'exam_corpus').length;
+      expect(full + (picks.length - full) / 2).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('files each exam question under real topics of its level, with points that add up', () => {
+    const filed = listExamStyleItems().filter((it) => it.week_topics);
+    expect(filed.length).toBeGreaterThan(20);
+    for (const it of filed) {
+      for (const topic of it.week_topics!) expect(byId[topic]?.points_levels, `${it.id} ${topic}`).toContain(it.level);
+      expect(it.parts.reduce((sum, p) => sum + p.points, 0), it.id).toBe(it.total_points);
+      expect(it.sample_solution_he.split('\n').length, it.id).toBe(it.parts.length);
+    }
+  });
+
   it('gives different questions on a retake and the same ones on a second click', () => {
     const ids = (rotation: number) => pick(['logarithms'], { rotation, count: 2 }).map((p) => p.item.id);
     expect(ids(0)).toEqual(ids(0));
     expect(ids(1).filter((id) => ids(0).includes(id))).toEqual([]);
+  });
+
+  it('reaches every topic of a long week within two tests', () => {
+    const week = ['circles', 'logarithms', 'sequences_geometric', 'functions_exponential', 'word_problems', 'limits'];
+    const asked = [0, 1].flatMap((rotation) => pick(week, { rotation }).map((p) => p.concept_id));
+    expect(new Set(asked)).toEqual(new Set(week));
+  });
+
+  it('gives no area question in a week that comes before areas', () => {
+    const ids = pick(['integrals_polynomial_rational'], { count: 50 }).map((p) => p.item.id);
+    expect(ids).toContain('exam_5pt_int_02');
+    expect(ids).not.toContain('exam_5pt_int_01');
+    expect(ids).not.toContain('exam_5pt_int_03');
   });
 
   it('never repeats a question that two topics share', () => {
