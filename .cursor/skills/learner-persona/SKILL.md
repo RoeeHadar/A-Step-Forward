@@ -101,10 +101,11 @@ Do **not** write on every turn. The persona is durable, not a chat log.
 
 - "Remember that..." / "from now on..." in a chat is saved under `מה ביקשתי לזכור`
   (`lib/remember-request.ts`), at most eight lines. It comes first in the text, and
-  the consolidation pass cannot drop it. Exercises, questions and identity details
-  are not saved.
-- When the text is full, the oldest dated observations go first, never the new line
-  or the student's own text.
+  the consolidation pass cannot drop it. Only short requests about how to teach are
+  saved. Contact details, names, age, school and health are filtered by pattern,
+  which cannot catch every name.
+- When the text is full, the oldest dated observations go first, never the new line.
+  The student's own text gives way only to a "remember that..." request.
 - Chats read `personaForChat()`: requests, then how the student learns, then the six
   newest observations. Sign-up results and old scores are left out because they go
   stale; today's facts come from the student picture.

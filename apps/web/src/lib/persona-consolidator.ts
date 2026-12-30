@@ -36,7 +36,7 @@ import {
   type LearnerAgentNote,
 } from '@/lib/neon-db';
 import { llmCompleteJson } from '@/lib/llm-provider';
-import { askedLines, withAskedLines } from '@/lib/persona-text';
+import { askedLines, withAskedLines, withoutTeacherNames } from '@/lib/persona-text';
 
 neonConfig.fetchConnectionCache = true;
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
@@ -130,7 +130,7 @@ function buildUserPrompt(
 
   return [
     '## Current persona',
-    currentPersona.trim() || '(empty — first consolidation pass)',
+    withoutTeacherNames(currentPersona).trim() || '(empty — first consolidation pass)',
     '',
     '## Live notes from every agent',
     `Total: ${notes.length} notes across ${linesByAgent.size} agents.`,
@@ -298,7 +298,7 @@ async function _consolidateLearnerMemoryInner(
   const liveIds = new Set(notes.map((n) => n.id));
   const validPromoted = result.json.promoted_ids.filter((id) => liveIds.has(id));
 
-  const writeResult = await persistConsolidationResult(learnerId, nextPersona, validPromoted);
+  const writeResult = await persistConsolidationResult(learnerId, currentPersona, nextPersona, validPromoted);
   if (!writeResult.ok) {
     return {
       ran: false,

@@ -8,19 +8,37 @@ const db = vi.hoisted(() => {
 });
 vi.mock('@neondatabase/serverless', () => ({
   neonConfig: {},
-  neon: () => async (strings: TemplateStringsArray, ...values: unknown[]) => {
-    const q = strings.reduce((a, s, i) => `${a}$${i}${s}`);
-    if (db.failNext && q.includes(db.failNext)) {
-      db.failNext = '';
-      throw new Error('made-up failure');
-    }
-    return (await db.pg.query(q, values)).rows;
+  neon: () => {
+    const run = async (on: Pick<PGlite, 'query'>, q: string, values: unknown[]) => {
+      if (db.failNext && q.includes(db.failNext)) {
+        db.failNext = '';
+        throw new Error('made-up failure');
+      }
+      return (await on.query(q, values)).rows;
+    };
+    // Runs when awaited, or inside `transaction`, as the real driver does.
+    const sql = (strings: TemplateStringsArray, ...values: unknown[]) => {
+      const q = strings.reduce((a, s, i) => `${a}$${i}${s}`);
+      return {
+        q,
+        values,
+        then: (ok: (v: unknown) => unknown, no: (e: unknown) => unknown) =>
+          run(db.pg, q, values).then(ok, no),
+        catch: (no: (e: unknown) => unknown) => run(db.pg, q, values).catch(no),
+      };
+    };
+    return Object.assign(sql, {
+      transaction: (queries: Array<{ q: string; values: unknown[] }>) =>
+        db.pg.transaction(async (tx) => {
+          for (const x of queries) await run(tx as unknown as PGlite, x.q, x.values);
+        }),
+    });
   },
 }));
 
 import { loadChatMemory } from './chat-memory-load';
 import { logger } from './logger';
-import { appendLearnerPersonaLine, getLearnerMemorySnapshot, supersedeAgentNote } from './neon-db';
+import { appendLearnerPersonaLine, getLearnerMemorySnapshot, persistConsolidationResult, supersedeAgentNote } from './neon-db';
 
 const NOTE = '00000000-0000-4000-8000-000000000001';
 const persona = async (id: string) =>
@@ -60,6 +78,26 @@ describe('appendLearnerPersonaLine', () => {
     db.failNext = 'SELECT learner_persona';
     await expect(appendLearnerPersonaLine('noa', 'x', 'שורה')).rejects.toThrow('made-up failure');
     expect(await persona('noa')).toBe('## שלי\n- דוגמה קודם');
+  });
+});
+
+describe('persistConsolidationResult', () => {
+  const read = '## שלי\n- דוגמה קודם';
+  it('saves a rewrite of the text as it is now', async () => {
+    expect(await persistConsolidationResult('noa', read, 'חדש', [NOTE])).toEqual({ ok: true });
+    expect(await persona('noa')).toBe('חדש');
+    expect(await persona('dan')).toBe('של דן');
+  });
+
+  it.each([
+    ['a request was saved meanwhile', read, true],
+    ['the text could not be read', '', false],
+  ])('saves nothing when %s', async (_name, readText, added) => {
+    if (added) await appendLearnerPersonaLine('noa', 'מה ביקשתי לזכור', 'להתחיל מדוגמה');
+    const before = await persona('noa');
+    expect(await persistConsolidationResult('noa', readText, 'חדש', [NOTE])).toMatchObject({ ok: false });
+    expect(await persona('noa')).toBe(before);
+    expect((await db.pg.query('SELECT archived_at FROM learner_agent_notes')).rows).toEqual([{ archived_at: null }]);
   });
 });
 

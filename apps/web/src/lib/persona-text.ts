@@ -25,7 +25,9 @@ const EVENT_RE =
   /^(?:שער שבוע \d|Week \d+ gate:|מבחן לדוגמה: ציון|הגיש\/ה מבחן|Submitted seed mock exam|עודכנה תוכנית הלימודים)/;
 const DATE_RE = /^\(\d{4}-\d{2}-\d{2}\) /;
 /** Older lines carry the teacher's name, which must not reach the AI provider. */
-const TEACHER_RE = /^המורה .{1,80}? (?=עדכן\/ה את התוכנית:)/;
+const TEACHER_RE = /^(\s*(?:[-*]\s+)?(?:\(\d{4}-\d{2}-\d{2}\) )?המורה ).{1,80}? (?=עדכן\/ה את התוכנית:)/gm;
+
+export const withoutTeacherNames = (text: string) => text.replace(TEACHER_RE, '$1');
 
 interface Section {
   /** Null for text before the first header. */
@@ -75,7 +77,8 @@ function cutToFit(sections: Section[], max: number): string {
 
 /** Shortens a text to `max`, by whole lines except in a long paragraph. */
 export function fitPersona(text: string, max = PERSONA_MAX_CHARS): string {
-  return text.length <= max ? text : cutToFit(parse(text), max);
+  // What is far past the limit goes first: cutting it line by line is slow.
+  return text.length <= max ? text : cutToFit(parse(text.slice(0, max * 2)), max);
 }
 
 /**
@@ -136,27 +139,26 @@ export function withAskedLines(text: string, asked: string[]): string {
  * go out of date and the chats get today's facts from the graded answers.
  */
 export function personaForChat(text: string, max: number): string {
-  const kept = parse(text)
+  const kept = parse(withoutTeacherNames(text))
     .filter((s) => !is(s, DIAGNOSTIC_RE))
     .map((s) => ({
       ...s,
-      lines: s.lines
-        .filter((l) => l && !DIAGNOSTIC_RE.test(content(l)) && !EVENT_RE.test(content(l)))
-        .map((l) => {
-          const body = content(l);
-          return TEACHER_RE.test(body) ? l.replace(body, body.replace(TEACHER_RE, 'המורה ')) : l;
-        }),
+      lines: s.lines.filter(
+        (l) => l && !DIAGNOSTIC_RE.test(content(l)) && !EVENT_RE.test(content(l)),
+      ),
     }));
   const recent = kept
     .filter((s) => is(s, RECENT_RE))
     // Newest first, so that the cut takes the oldest.
     .map((s) => ({ ...s, lines: s.lines.slice(-CHAT_RECENT_LINES).reverse() }));
+  // `### `, because the prompt is split at `## ` and a part it does not know is
+  // the first to be dropped when the prompt is full.
   return cutToFit(
     [
       ...kept.filter((s) => is(s, ASKED_RE)),
       ...kept.filter((s) => !is(s, ASKED_RE) && !is(s, RECENT_RE)),
       ...recent,
     ],
-    max,
-  );
+    max - kept.length,
+  ).replace(/^## /gm, '### ');
 }

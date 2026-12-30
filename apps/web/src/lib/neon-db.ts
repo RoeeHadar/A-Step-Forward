@@ -156,9 +156,12 @@ function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
 /**
  * Atomically write consolidated persona + archive promoted notes.
  * Uses a transaction-level advisory lock (safe on Neon pooled HTTP connections).
+ * Saves nothing when the text is no longer `readText`: a line was added while the
+ * model was working, or the text could not be read in the first place.
  */
 export async function persistConsolidationResult(
   learnerId: string,
+  readText: string,
   personaText: string,
   archiveNoteIds: string[],
 ): Promise<{ ok: true } | { ok: false; reason: 'consolidation_in_progress' }> {
@@ -166,7 +169,13 @@ export async function persistConsolidationResult(
   const lockKey = learnerAdvisoryLockKey('consolidate', learnerId);
   const clamped = fitPersona(personaText);
   const queries = [
-    xactLockGuardQuery(s, lockKey),
+    // Not `CASE ... ELSE 1 / 0`: Postgres works that constant out while planning,
+    // so it fails every time. Here the divisor is only known when the query runs.
+    s`SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok`,
+    s`
+      SELECT 1 / (CASE WHEN COALESCE(learner_persona, '') = ${readText}::text THEN 1 ELSE 0 END) AS ok
+      FROM learner_profiles WHERE learner_id = ${learnerId} FOR UPDATE
+    `,
     s`
       UPDATE learner_profiles
       SET learner_persona = ${clamped},

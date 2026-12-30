@@ -140,7 +140,7 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
       expect(result).toMatchObject({ ran: false, reason: 'empty_persona', notes_archived: 0 });
       expect(mockPersistResult).not.toHaveBeenCalled();
     } else {
-      expect(mockPersistResult.mock.calls[0]).toContain(saved);
+      expect(mockPersistResult.mock.calls[0]!.slice(1)).toEqual([before, saved, ['note-1']]);
     }
   });
 

@@ -61,6 +61,9 @@ describe('fitPersona and withAskedLines', () => {
     expect(cut.length).toBeLessThanOrEqual(MAX);
     expect(cut.split('\n').every((l) => lines.includes(l))).toBe(true);
     expect(fitPersona('a\n\n\n b ')).toBe('a\n\n\n b ');
+    const start = performance.now();
+    expect(fitPersona('- x\n'.repeat(100_000)).length).toBeGreaterThan(MAX - 10);
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 
   it('puts requests back once, even in a full text', () => {
@@ -82,16 +85,16 @@ describe('personaForChat', () => {
   it('requests, then how they learn, then the newest events', () => {
     const out = personaForChat(text, 2500);
     expect(out.split('\n').filter(Boolean)).toEqual([
-      `## ${ASKED}`, '- תשובות קצרות',
-      '## איך אני לומד', '- דוגמה קודם',
-      `## ${RECENT}`, '- המורה עדכן/ה את התוכנית: יותר תרגול',
+      `### ${ASKED}`, '- תשובות קצרות',
+      '### איך אני לומד', '- דוגמה קודם',
+      `### ${RECENT}`, '- המורה עדכן/ה את התוכנית: יותר תרגול',
       '- תצפית 8', '- תצפית 7', '- תצפית 6', '- תצפית 5', '- תצפית 4',
     ]);
   });
 
   it('a short limit takes the oldest events, never the requests', () => {
-    const out = personaForChat(text, 90);
-    expect(out.length).toBeLessThanOrEqual(90);
+    const out = personaForChat(text, 94);
+    expect(out.length).toBeLessThanOrEqual(94);
     expect(out).toContain('- תשובות קצרות');
     expect(out).not.toContain('תצפית 4');
   });

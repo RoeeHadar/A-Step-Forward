@@ -147,13 +147,14 @@ export function buildChatMemoryBlock(
   if (!memory.lastChat) return '';
   const now = (opts.now ?? new Date()).getTime();
   const name = (id: string) => topicNames(id)[opts.locale];
-  const unclear = stillUnclear(memory, opts.picture).slice(0, MAX_STUCK_TOPICS);
+  // Without the answers there is no telling whether it is still unclear.
+  const unclear = opts.picture ? stillUnclear(memory, opts.picture).slice(0, MAX_STUCK_TOPICS) : [];
   return [
     '## From earlier chats (counted from their own messages)',
     `- Last chat with a topic, ${ago(memory.lastChat.at, now)}: ${memory.lastChat.conceptIds.map(name).join('; ')}.`,
     ...unclear.map(
       (t) =>
-        `- ${name(t.conceptId)}: said they did not understand ${t.notUnderstood} times, last ${ago(t.lastNotUnderstoodAt!, now)}. No good answer on it since.`,
+        `- ${name(t.conceptId)}: said they did not understand ${t.notUnderstood} times, last ${ago(t.lastNotUnderstoodAt!, now)}.`,
     ),
     '- Use this only when the current question is on one of these topics: go on from there, and explain an unclear one in a different way. Otherwise do not bring it up. This is all that is kept from earlier chats: never claim to remember more.',
   ].join('\n');

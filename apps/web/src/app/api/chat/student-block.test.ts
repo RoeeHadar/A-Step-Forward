@@ -213,7 +213,14 @@ describe('the student in the chat prompt', () => {
   it('saves "remember that" and already follows it in the same reply', async () => {
     const { prompts } = await ask('tutor', { message: 'תזכור שאני מעדיף להתחיל מדוגמה' });
     expect(student.saved).toEqual(['אני מעדיף להתחיל מדוגמה']);
-    expect(prompts[0]).toMatch(/shared persona\)\n+## מה ביקשתי לזכור\n- אני מעדיף להתחיל מדוגמה/);
+    expect(prompts[0]).toMatch(/shared persona\)\n+### מה ביקשתי לזכור\n- אני מעדיף להתחיל מדוגמה/);
+  }, 60_000);
+
+  it.each(['tutor', 'coach'])('%s keeps the request when the prompt is long', async (agent) => {
+    student.persona = `## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## שלי\n${'- שורה מומצאת על הלימוד שלי\n'.repeat(80)}`;
+    student.past = [{ content: 'מה זה נגזרת?', sessionId: 'a', at: new Date().toISOString() }];
+    const { prompts } = await ask(agent, { topic: 'derivatives_intro' });
+    expect(prompts[0]).toContain('### מה ביקשתי לזכור\n- להתחיל מדוגמה');
   }, 60_000);
 
   it('saves nothing from an ordinary question', async () => {

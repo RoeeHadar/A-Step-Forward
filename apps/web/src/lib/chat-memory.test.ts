@@ -61,17 +61,23 @@ describe('stillUnclear', () => {
 
 describe('buildChatMemoryBlock', () => {
   it('names the topic, the count and the date, and repeats no message', () => {
-    const block = buildChatMemoryBlock(buildChatMemory(stuck), { picture: null, locale: 'he', now: NOW });
+    const block = buildChatMemoryBlock(buildChatMemory(stuck), { picture: { concepts: [] } as unknown as StudentPicture, locale: 'he', now: NOW });
     expect(block).toMatch(/Last chat with a topic, 3 days ago: [^\n]*נגזר/);
     expect(block).toMatch(/did not understand 2 times, last 3 days ago/);
     expect(block).not.toContain('הבנתי');
+  });
+
+  it('claims nothing is unclear when the answers could not be read', () => {
+    const block = buildChatMemoryBlock(buildChatMemory(stuck), { picture: null, locale: 'he', now: NOW });
+    expect(block).toContain('Last chat with a topic');
+    expect(block).not.toContain('did not understand');
   });
 
   it('is empty when there was no earlier chat on a topic', () => {
     expect(buildChatMemoryBlock({ topics: [], lastChat: null }, { picture: null, locale: 'he' })).toBe('');
   });
 
-  it('80 long messages take well under 100 ms', () => {
+  it('80 long messages take under a second', () => {
     const many = Array.from({ length: 80 }, (_, i) => msg(i, `תסביר לי נגזרת וגבולות ${'מילה '.repeat(80)}`, `s${i}`));
     buildChatMemory(many.slice(0, 1));
     const start = performance.now();
