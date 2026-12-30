@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import type { ExamStyleItem } from './exam-style-corpus';
 import { isClearlyNonBagrutGoalText } from './goal-track';
 import type { LearnerProfileRow, LessonQuestionRow } from './neon-db';
-import type { Standing } from './student-picture';
+import type { Standing, StudentPicture } from './student-picture';
 import {
   goalKeyToPointsGroup,
   inferGoalKeyFromGoalText,
@@ -48,6 +48,22 @@ export interface PickAuthoredInput {
   asked: ReadonlyMap<string, number>;
   /** What the learner's answers so far say about a topic. */
   standingOf: (conceptId: string) => Standing;
+  /** How the learner works best. */
+  habits?: TestHabits;
+}
+
+export interface TestHabits {
+  /** Two full questions at most, not three. */
+  short: boolean;
+  /** Open with the picked topic they know best, not the one they are weakest in. */
+  gentleStart: boolean;
+}
+
+/** Short concentration or a lot of stress about tests, as the learner told us. */
+export function testHabits(how: StudentPicture['howTheyLearn'] | undefined): TestHabits {
+  const stressed = (how?.anxiety ?? 0) >= 7;
+  const minutes = how?.attentionMinutes ?? null;
+  return { short: stressed || (minutes != null && minutes <= 25), gentleStart: stressed };
 }
 
 /**
@@ -109,6 +125,8 @@ const NOT_FOR_A_TEST = [
   // Asks the learner to write the question, so there is nothing fixed to grade.
   /(המציאו|צרו|תכננו|כתבו) (שאלת|בעיית|התנגשות)|קחו נוסחת|חברו שני וקטורים לא מקבילים/,
   // Talks about a drawing that is not shown.
+  // Only makes sense next to the lesson's own text or data.
+  /לפני חיבור רצועות|^גזרו אחוז בין|^הסבירו איך מגיעים ל-/,
   /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
 ];
 
@@ -185,9 +203,17 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     for (const x of [...exam, ...lesson]) placed.add(x.id);
     const byOrder = (a: { id: string }, b: { id: string }) =>
       order(a.id).localeCompare(order(b.id));
+    // Their own level first. Then the easier question while a topic is weak or
+    // new, and the harder one once they are getting it right.
+    const standing = standingOf(conceptId);
+    const harderFirst = standing === 'growing' || standing === 'strong' ? -1 : 1;
+    const byFit = (a: ExamStyleItem, b: ExamStyleItem) =>
+      Number(b.level === pointsGroup) - Number(a.level === pointsGroup) ||
+      harderFirst * (hardness(a) - hardness(b)) ||
+      byOrder(a, b);
     return [
       ...exam
-        .sort(byOrder)
+        .sort(byFit)
         .map((item) => ({ source: 'exam_corpus' as const, concept_id: conceptId, item })),
       ...lesson
         .sort(byOrder)
@@ -206,8 +232,15 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
       strength: STRENGTH[standingOf(pool[0]!.concept_id)],
     }))
     .sort((a, b) => a.asked - b.asked || a.strength - b.strength);
-  return takeInTurn(next.map((n) => n.picks), count);
+  const picks = takeInTurn(next.map((n) => n.picks), count, input.habits?.short ? 2 : MAX_LOAD);
+  if (!input.habits?.gentleStart) return picks;
+  return picks.sort(
+    (a, b) => STRENGTH[standingOf(b.concept_id)] - STRENGTH[standingOf(a.concept_id)],
+  );
 }
+
+const HARDNESS = ['easy', 'medium', 'hard', 'very_hard'];
+const hardness = (it: ExamStyleItem) => HARDNESS.indexOf(it.difficulty);
 
 const STRENGTH: Record<Standing, number> = { weak: 0, growing: 1, unknown: 1, strong: 2 };
 
@@ -216,14 +249,14 @@ const MAX_LOAD = 3;
 const load = (p: AuthoredPick) => (p.source === 'exam_corpus' ? 1 : 0.5);
 
 /** One question per topic in turn, so no topic takes over the test. */
-function takeInTurn(pools: AuthoredPick[][], count: number): AuthoredPick[] {
+function takeInTurn(pools: AuthoredPick[][], count: number, maxLoad: number): AuthoredPick[] {
   const picked: AuthoredPick[] = [];
   let total = 0;
   const depth = Math.max(0, ...pools.map((p) => p.length));
   for (let i = 0; i < depth; i += 1) {
     for (const pool of pools) {
       const next = pool[i];
-      if (!next || picked.length >= count || total + load(next) > MAX_LOAD) continue;
+      if (!next || picked.length >= count || total + load(next) > maxLoad) continue;
       picked.push(next);
       total += load(next);
     }
