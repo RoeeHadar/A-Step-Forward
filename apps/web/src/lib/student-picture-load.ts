@@ -66,6 +66,7 @@ export function answersFromPractice(rows: PracticeRow[]): AnswerRecord[] {
               hintsUsed: a.hints_used ?? null,
               gaveUp: a.gave_up,
               question: a.stem_en || null,
+              difficulty: a.difficulty ?? null,
             },
           ],
     );
@@ -123,26 +124,9 @@ async function read<T>(what: string, fallback: T, query: () => Promise<T>): Prom
   }
 }
 
-/** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
-export async function loadStudentPicture(
-  learnerId: string,
-  loaded: { profile?: LearnerProfileRow | null; plan?: LearningPlan | null } = {},
-): Promise<StudentPicture> {
-  const [profile, plan, mastery, practice, tests] = await Promise.all([
-    loaded.profile !== undefined
-      ? loaded.profile
-      : read('profile', null, () => getLearnerProfile(learnerId)),
-    loaded.plan !== undefined ? loaded.plan : read('plan', null, () => getCurrentPlan(learnerId)),
-    read(
-      'mastery',
-      [],
-      async () =>
-        (await sql!`
-          SELECT concept_id AS "conceptId", score::float AS score,
-                 data_points::int AS "dataPoints", last_activity::text AS "lastActivity"
-          FROM concept_mastery WHERE learner_id = ${learnerId}
-        `) as MasteryRecord[],
-    ),
+/** The student's latest graded answers, in practice and in tests. */
+export async function loadAnswers(learnerId: string): Promise<AnswerRecord[]> {
+  const [practice, tests] = await Promise.all([
     read(
       'practice',
       [],
@@ -167,12 +151,37 @@ export async function loadStudentPicture(
         `) as TestRow[],
     ),
   ]);
+  return [...answersFromPractice(practice), ...answersFromTests(tests)];
+}
+
+/** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
+export async function loadStudentPicture(
+  learnerId: string,
+  loaded: { profile?: LearnerProfileRow | null; plan?: LearningPlan | null } = {},
+): Promise<StudentPicture> {
+  const [profile, plan, mastery, answers] = await Promise.all([
+    loaded.profile !== undefined
+      ? loaded.profile
+      : read('profile', null, () => getLearnerProfile(learnerId)),
+    loaded.plan !== undefined ? loaded.plan : read('plan', null, () => getCurrentPlan(learnerId)),
+    read(
+      'mastery',
+      [],
+      async () =>
+        (await sql!`
+          SELECT concept_id AS "conceptId", score::float AS score,
+                 data_points::int AS "dataPoints", last_activity::text AS "lastActivity"
+          FROM concept_mastery WHERE learner_id = ${learnerId}
+        `) as MasteryRecord[],
+    ),
+    loadAnswers(learnerId),
+  ]);
 
   const week = plan ? currentActiveWeek(plan) : undefined;
   return buildStudentPicture({
     profile,
     mastery,
-    answers: [...answersFromPractice(practice), ...answersFromTests(tests)],
+    answers,
     activeWeekConceptIds: (week?.concepts ?? [])
       .filter((c) => c.kind !== 'rest')
       .map((c) => c.concept_id),

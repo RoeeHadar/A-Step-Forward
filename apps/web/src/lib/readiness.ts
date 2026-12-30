@@ -16,7 +16,7 @@ import { criticalConceptsForGoal, getFrontier, MASTERY_THRESHOLD } from './plan-
 
 /**
  * FSRS-style half-life (days) for unpracticed mastery. A concept last practiced
- * `MASTERY_HALF_LIFE_DAYS` ago is worth half its recorded score for readiness.
+ * `MASTERY_HALF_LIFE_DAYS` ago counts for half in readiness.
  * Conservative (long) so we don't over-penalize; resurfacing/re-checks correct it.
  */
 export const MASTERY_HALF_LIFE_DAYS = 45;
@@ -123,8 +123,10 @@ function coverageOf(
   let mastered = 0;
   for (const id of ids) {
     total += 1;
-    const eff = decayMastery(scores[id] ?? 0, activityDays?.[id] ?? 0, halfLifeDays);
-    if (eff >= MASTERY_THRESHOLD) mastered += 1;
+    // A mastered concept fades. It does not vanish on the day it drops below the line.
+    if ((scores[id] ?? 0) >= MASTERY_THRESHOLD) {
+      mastered += decayMastery(1, activityDays?.[id], halfLifeDays);
+    }
   }
   return { total, mastered };
 }

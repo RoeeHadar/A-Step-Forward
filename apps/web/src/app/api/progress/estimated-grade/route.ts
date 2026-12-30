@@ -3,11 +3,10 @@ import {
   getEstimatedBagrutScore,
   getLearnerProfile,
   getConceptMastery,
-  getSkillsPracticedCount,
+  getPlanPacing,
 } from '@/lib/neon-db';
 import { deriveSubjectFromProfile } from '@/lib/learner-enrollment';
-import { isBagrutTrack, daysUntilIso, resolveGoalDeadlineIso } from '@/lib/goal-track';
-import { computeReadiness } from '@/lib/readiness';
+import { isBagrutTrack } from '@/lib/goal-track';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -30,26 +29,12 @@ export async function GET(req: Request) {
   }
 
   if (!isBagrut) {
-    const [mastery, skillsPracticedCount] = await Promise.all([
-      getConceptMastery(userId).catch(() => ({} as Record<string, number>)),
-      getSkillsPracticedCount(userId).catch(() => 0),
-    ]);
+    const mastery = await getConceptMastery(userId).catch(() => ({}) as Record<string, number>);
     const scores = Object.values(mastery);
     const masteryAvg =
       scores.length > 0 ? scores.reduce((sum, s) => sum + s, 0) / scores.length : 0;
-    const deadline = resolveGoalDeadlineIso(
-      profile?.next_test_date,
-      profile?.final_goal_date,
-    );
-    const daysToExam = daysUntilIso(deadline);
-    const readiness = computeReadiness({
-      goalKey,
-      masteryScores: mastery,
-      daysToExam,
-      skillsPracticedCount,
-    });
-    const readinessPct =
-      readiness != null ? Math.round(readiness.readiness * 100) : null;
+    const pacing = await getPlanPacing(userId, profile, mastery).catch(() => null);
+    const readinessPct = pacing?.readiness != null ? Math.round(pacing.readiness * 100) : null;
 
     return Response.json({
       isBagrut: false,

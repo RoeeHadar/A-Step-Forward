@@ -16,7 +16,8 @@ vi.mock('@neondatabase/serverless', () => ({
 
 import { logger } from './logger';
 import { getMockExamById } from './mock-exam-catalog';
-import type { LearnerProfileRow } from './neon-db';
+import { getPlanPacing, type LearnerProfileRow } from './neon-db';
+import { getFrontier } from './plan-pacing';
 import type { StudentPicture } from './student-picture';
 import { loadStudentPicture } from './student-picture-load';
 
@@ -122,5 +123,70 @@ describe('loadStudentPicture', () => {
     expect(warn.mock.calls.map((c) => c[0])).toEqual(['[student-picture] profile not read']);
     expect(p).toMatchObject({ concepts: [], isNew: false });
     warn.mockRestore();
+  });
+});
+
+describe('getPlanPacing', () => {
+  const at5 = {
+    points_group: '5pt',
+    subjects: ['math'],
+    personality_profile: { goal_key: 'bagrut_math_5' },
+  } as unknown as LearnerProfileRow;
+  const core = getFrontier('bagrut_math_5')!.core.map((c) => c.id);
+  const practise = (who: string, extra: object) =>
+    db.pg.query(
+      `INSERT INTO practice_sessions (user_id, attempted, attempt_log) VALUES ($1, 3, $2)`,
+      [
+        who,
+        JSON.stringify(
+          core.flatMap((concept_id) =>
+            Array.from({ length: 3 }, () => ({
+              concept_id,
+              correct: true,
+              gave_up: false,
+              hints_used: 0,
+              difficulty: 'medium',
+              at: new Date().toISOString(),
+              ...extra,
+            })),
+          ),
+        ),
+      ],
+    );
+  const average = (score: number) => Object.fromEntries(core.map((id) => [id, score]));
+  const passExam = (who: string, exam: string) =>
+    db.pg.query(
+      `INSERT INTO test_attempts (learner_id, kind, quiz_id, questions, grading_status, passed)
+       VALUES ($1, 'mock_exam_seed', $2, '[]', 'complete', true)`,
+      [who, exam],
+    );
+  beforeAll(async () => {
+    await db.pg.exec(`
+      ALTER TABLE test_attempts ADD COLUMN passed boolean;
+      CREATE TABLE skill_practice (learner_id text, skill_atom text, attempts int, successes int);
+      INSERT INTO skill_practice SELECT who, 'atom' || n, 1, 1
+        FROM unnest(ARRAY['perfect', 'hinted', 'guess']) who, generate_series(1, 5) n;
+    `);
+    await practise('perfect', {});
+    await practise('hinted', { hints_used: 1 });
+  });
+  const readiness = async (who: string, score: number) =>
+    (await getPlanPacing(who, at5, average(score)))!;
+
+  it('goes up with practice done alone, not with hints or sign-up guesses', async () => {
+    const perfect = await readiness('perfect', 0.75);
+    expect(perfect.remaining_scope).toBe(0);
+    expect(perfect.readiness).toBeCloseTo(0.7, 5);
+    expect((await readiness('hinted', 0.75)).readiness).toBe(0);
+    expect((await readiness('guess', 0.9)).readiness).toBe(0);
+  });
+
+  it('opens the rest after a full exam at their level, not another one', async () => {
+    await passExam('perfect', 'math_3pt_mock_1');
+    expect((await readiness('perfect', 0.75)).mock_passed).toBe(false);
+    await passExam('perfect', 'math_5pt_mock_1');
+    const after = await readiness('perfect', 0.75);
+    expect(after.mock_passed).toBe(true);
+    expect(after.readiness).toBeCloseTo(0.95, 5);
   });
 });

@@ -15,7 +15,7 @@ import {
   getDueReviews,
   markAtomPracticed,
   getCurrentPlan,
-  computePlanPacing,
+  getPlanPacing,
   saveWellbeingPlanBias,
   setWellbeingChatTrigger,
   evaluateWellbeingSignals,
@@ -128,7 +128,6 @@ import {
   wantsStudyHoursIncrease,
   type TutorIntentContext,
 } from '@/lib/learner-chat-intent';
-import { computeReadiness } from '@/lib/readiness';
 import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import kg from '@/lib/kg-data.json';
 import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
@@ -1938,7 +1937,7 @@ async function buildContextPrompt(
     // Goal-pacing signal (ADR-0009): makes the agent trajectory-aware — how ready
     // the learner is for the goal, how much time is left, and whether they are on
     // pace. Read-only; framing only. Null when the goal has no derived frontier.
-    const pacing = computePlanPacing(profile, mastery);
+    const pacing = currentPlan?.pacing ?? (await getPlanPacing(userId, profile, mastery));
     if (pacing) {
       const readinessPct = Math.round(pacing.goal_readiness * 100);
       const mastered = pacing.frontier_size - pacing.remaining_scope;
@@ -2150,7 +2149,7 @@ async function buildContextPrompt(
     const goalKey =
       (profile.personality_profile as { goal_key?: string } | null)?.goal_key ?? null;
     const mental = profile.mental_state as Record<string, unknown> | null;
-    const pacingForBrief = computePlanPacing(profile, mastery);
+    const pacingForBrief = currentPlan?.pacing ?? (await getPlanPacing(userId, profile, mastery));
     const daysLeft = daysUntilExam(
       {
         subjects: profile.subjects,
@@ -2162,11 +2161,6 @@ async function buildContextPrompt(
       },
       new Date(),
     );
-    const readiness = computeReadiness({
-      goalKey,
-      masteryScores: mastery,
-      daysToExam: daysLeft,
-    });
     const activeWeek =
       currentPlan?.weeks.find((w) => w.status === 'active') ?? currentPlan?.weeks[0];
     const weakConceptLabels = weakConcepts.map((id) => {
@@ -2185,7 +2179,7 @@ async function buildContextPrompt(
       nextTestDate: profile.next_test_date,
       finalGoalDate: profile.final_goal_date,
       planStartIso: currentPlan?.start_date ?? null,
-      readiness: currentPlan?.pacing?.readiness ?? null,
+      readiness: pacingForBrief?.readiness ?? null,
       weakConceptLabels,
       activeLessonLabels,
       activeTrainLabels,
@@ -2229,9 +2223,10 @@ async function buildContextPrompt(
       ),
       xpLevel: xpSnapForBriefing?.level ?? null,
       xpTotal: xpSnapForBriefing?.total_xp ?? null,
-      readinessPct: readiness ? Math.round(readiness.readiness * 100) : null,
-      readinessBand: readiness?.band ?? null,
-      readinessPhase: readiness?.phase ?? null,
+      readinessPct:
+        pacingForBrief?.readiness != null ? Math.round(pacingForBrief.readiness * 100) : null,
+      readinessBand: pacingForBrief?.readiness_band ?? null,
+      readinessPhase: pacingForBrief?.readiness_phase ?? null,
       paceStatus: pacingForBrief?.status ?? null,
       nextStepHe: nextStep?.labelHe ?? null,
       nextStepEn: nextStep?.labelEn ?? null,
