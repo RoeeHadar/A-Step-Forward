@@ -71,10 +71,9 @@ function mergeCuratedSubjects(rows: SubjectSummary[]): SubjectSummary[] {
 }
 
 export async function fetchSubjects(): Promise<SubjectSummary[]> {
-  if (neonConfigured) {
-    const rows = await neonFetchSubjects();
-    if (rows.length > 0) return mergeCuratedSubjects(rows);
-  }
+  // Render reads the same tables, so it has nothing to add, even after a failed query. Asking
+  // it anyway held the Learn pages for up to 4 s each time Render was slow or failing.
+  if (neonConfigured) return mergeCuratedSubjects(await neonFetchSubjects());
   try {
     const rows = await contentFetch<SubjectSummary[]>('/v1/subjects');
     if (rows.length > 0) return mergeCuratedSubjects(rows);
