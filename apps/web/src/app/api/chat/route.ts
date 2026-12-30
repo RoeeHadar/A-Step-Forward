@@ -712,7 +712,8 @@ export async function POST(req: Request) {
               const buf = assistantBuffer;
               const grounding = [...turnGrounding.groundingIds];
               after(() => {
-                void finalizeAssistantTurn(
+                // Returned, not voided: the server may stop once this promise settles.
+                return finalizeAssistantTurn(
                   userId,
                   agent,
                   lastMessage,
@@ -791,7 +792,8 @@ export async function POST(req: Request) {
             const buf = assistantBuffer;
             const grounding = [...turnGrounding.groundingIds];
             after(() => {
-              void finalizeAssistantTurn(
+              // Returned, not voided: the server may stop once this promise settles.
+              return finalizeAssistantTurn(
                 userId,
                 agent,
                 lastMessage,
@@ -2398,8 +2400,6 @@ async function* streamFromLLM(
         i === 0 &&
         attempts.length === 1 &&
         (failure?.kind === 'context_too_large' ||
-          (failure?.kind === 'provider_error' &&
-            context.system.length > CHAT_CONTEXT.maxSystemChars * 0.85) ||
           (failure?.kind === 'unknown' &&
             context.system.length > CHAT_CONTEXT.maxSystemChars * 0.9));
       if (shouldRetryMinimal) {

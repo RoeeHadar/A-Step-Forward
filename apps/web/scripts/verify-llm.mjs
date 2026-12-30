@@ -13,7 +13,7 @@ for (const line of readFileSync(resolve(root, '.env.local'), 'utf8').split(/\r?\
 
 const key = process.env.LLM_API_KEY || process.env.GROQ_API_KEY;
 const base = (process.env.LLM_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, '');
-const model = process.env.LLM_PRIMARY_MODEL || 'llama-3.3-70b-versatile';
+const model = process.env.LLM_PRIMARY_MODEL || 'openai/gpt-oss-120b';
 
 if (!key) {
   console.error('No LLM_API_KEY');
@@ -26,7 +26,8 @@ const res = await fetch(`${base}/chat/completions`, {
   body: JSON.stringify({
     model,
     messages: [{ role: 'user', content: 'Reply with exactly: OK' }],
-    max_tokens: 10,
+    // Room for gpt-oss to reason before it answers.
+    max_tokens: 512,
     temperature: 0,
   }),
 });
@@ -37,4 +38,6 @@ if (!res.ok) {
 }
 const json = await res.json();
 const text = json.choices?.[0]?.message?.content ?? '';
+// Groq sends the plan's daily request limit: 100 on the free plan for gpt-oss (Dec 2026).
+console.log('Requests per day:', res.headers.get('x-ratelimit-limit-requests') ?? 'not reported');
 console.log('LLM verify OK — model responded:', text.trim().slice(0, 40));

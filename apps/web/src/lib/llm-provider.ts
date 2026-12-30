@@ -29,6 +29,7 @@ export interface LLMFailureInfo {
 }
 
 export type LLMModelTier = 'primary' | 'cheap' | 'all';
+export type ReasoningEffort = 'low' | 'medium' | 'high';
 
 export interface LLMProviderConfig {
   configured: boolean;
@@ -66,6 +67,8 @@ export interface LLMCompletionOptions {
   /** Nucleus sampling. Omitted from the request body when undefined. */
   topP?: number;
   jsonMode?: boolean;
+  /** gpt-oss only, and only in `llmComplete`. Default low. */
+  reasoningEffort?: ReasoningEffort;
   timeoutMs?: number;
   modelTier?: LLMModelTier;
   /** Override the model chain entirely. */
@@ -86,16 +89,19 @@ export interface LLMCompletionResult {
 const DEFAULT_GROQ_BASE = 'https://api.groq.com/openai/v1';
 /**
  * Quality-first learner chat default (ADR-0015).
- * Cheap 8B remains available for classifiers / background via `resolveModelChain('cheap')`.
+ * The smaller model serves classifiers / background via `resolveModelChain('cheap')`.
  */
-const DEFAULT_PRIMARY = 'llama-3.3-70b-versatile';
-const DEFAULT_CHEAP = 'llama-3.1-8b-instant';
-/** Extra quality models when primary fails (auth/rate/empty). */
-const DEFAULT_EXTRA_PRIMARY = [
-  'openai/gpt-oss-120b',
-  'qwen/qwen3.6-27b',
-  'llama-3.1-8b-instant',
-];
+const DEFAULT_PRIMARY = 'openai/gpt-oss-120b';
+const DEFAULT_CHEAP = 'openai/gpt-oss-20b';
+/** Extra models when primary fails (auth/rate/empty). */
+const DEFAULT_EXTRA_PRIMARY = [DEFAULT_CHEAP];
+
+/**
+ * The Groq chat models the tutor may ask: served in production and on the free
+ * plan (https://console.groq.com/docs/rate-limits). Env settings can still name
+ * models Groq has shut down, so any other name is skipped. Add new ones here.
+ */
+const GROQ_FREE_MODELS = new Set([DEFAULT_PRIMARY, DEFAULT_CHEAP]);
 
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, '');
@@ -151,9 +157,19 @@ export function getLLMConfig(): LLMProviderConfig {
     unquoteEnv(process.env.GROQ_API_KEY) ||
     (detectProviderLabel(baseUrl) === 'ollama' ? 'ollama' : '');
 
-  const primaryModels = parseModelList(process.env.LLM_PRIMARY_MODEL, [DEFAULT_PRIMARY]);
-  const cheapModels = parseModelList(process.env.LLM_CHEAP_MODEL, [DEFAULT_CHEAP]);
-  const fallbackModels = parseModelList(process.env.LLM_FALLBACK_MODELS, DEFAULT_EXTRA_PRIMARY);
+  const isGroq = detectProviderLabel(baseUrl) === 'groq';
+  const modelList = (raw: string | undefined, fallback: string[]) => {
+    const models = parseModelList(raw, fallback);
+    if (!isGroq) return models;
+    const skipped = models.filter((m) => !GROQ_FREE_MODELS.has(m));
+    if (skipped.length === 0) return models;
+    logger.warn('llm: skipping models not on the Groq free list', { skipped });
+    const kept = models.filter((m) => GROQ_FREE_MODELS.has(m));
+    return kept.length ? kept : fallback;
+  };
+  const primaryModels = modelList(process.env.LLM_PRIMARY_MODEL, [DEFAULT_PRIMARY]);
+  const cheapModels = modelList(process.env.LLM_CHEAP_MODEL, [DEFAULT_CHEAP]);
+  const fallbackModels = modelList(process.env.LLM_FALLBACK_MODELS, DEFAULT_EXTRA_PRIMARY);
 
   const allPrimary = [...new Set([...primaryModels, ...fallbackModels])];
   const configured = Boolean(apiKey) || detectProviderLabel(baseUrl) === 'ollama';
@@ -245,11 +261,31 @@ export function resolveSamplingBody(
   return out;
 }
 
+const REASONING_ROOM_TOKENS = 768;
+/** Budgets above this already have room; growing them risks Groq's tokens-per-minute limit. */
+const REASONING_ROOM_MAX_BUDGET = 2048;
+
+/**
+ * Output budget for the request body. gpt-oss reasons before it answers and that
+ * reasoning is spent from `max_tokens`, so a budget sized for the visible reply
+ * can come back empty. Keep the reasoning short and give it its own room.
+ * A caller that asks for more effort must size `maxTokens` for it.
+ */
+export function resolveOutputBody(
+  model: string,
+  maxTokens: number,
+  effort: ReasoningEffort = 'low',
+): { max_tokens: number; reasoning_effort?: ReasoningEffort } {
+  if (!/gpt-oss/i.test(model)) return { max_tokens: maxTokens };
+  const room = maxTokens <= REASONING_ROOM_MAX_BUDGET ? REASONING_ROOM_TOKENS : 0;
+  return { max_tokens: maxTokens + room, reasoning_effort: effort };
+}
+
 export function resolveModelChain(tier: LLMModelTier = 'primary'): string[] {
   const cfg = getLLMConfig();
-  if (tier === 'cheap') return [...cfg.cheapModels, ...cfg.primaryModels];
+  if (tier === 'cheap') return [...new Set([...cfg.cheapModels, ...cfg.primaryModels])];
   if (tier === 'all') return [...new Set([...cfg.primaryModels, ...cfg.cheapModels])];
-  return [...cfg.primaryModels, ...cfg.cheapModels];
+  return [...new Set([...cfg.primaryModels, ...cfg.cheapModels])];
 }
 
 /**
@@ -343,14 +379,22 @@ const providerBuckets: Record<string, TokenBucket> = {
   nvidia: new TokenBucket(5, 30 / 60),
 };
 
-export function classifyHttpStatus(status: number, provider?: string, model?: string): LLMFailureInfo {
+/** How providers word a 400 for a prompt that is over the model's limit. */
+const TOO_LARGE_TEXT = /context.?length|maximum context|too (?:large|long)|reduce the length/i;
+
+export function classifyHttpStatus(
+  status: number,
+  provider?: string,
+  model?: string,
+  errorBody = '',
+): LLMFailureInfo {
   if (status === 401 || status === 403) {
     return { kind: 'auth_failure', status, provider, model };
   }
   if (status === 429) {
     return { kind: 'rate_limited', status, provider, model };
   }
-  if (status === 413) {
+  if (status === 413 || (status === 400 && TOO_LARGE_TEXT.test(errorBody))) {
     return { kind: 'context_too_large', status, provider, model };
   }
   if (status >= 500 || status >= 400) {
@@ -454,6 +498,8 @@ async function fetchCompletions(
           provider: provider.label,
           ...loggableProviderError(resp.status, errBody),
         });
+        // Hand the text on: the caller needs it to tell why the request failed.
+        return new Response(errBody, { status: resp.status });
       }
       return resp;
     } catch (err) {
@@ -510,7 +556,7 @@ export async function llmComplete(
       const body: Record<string, unknown> = {
         model,
         messages,
-        max_tokens: opts.maxTokens ?? 2048,
+        ...resolveOutputBody(model, opts.maxTokens ?? 2048, opts.reasoningEffort),
         ...resolveSamplingBody(model, opts),
       };
       if (opts.jsonMode) {
@@ -522,7 +568,7 @@ export async function llmComplete(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Auth failure on one provider must not block a different provider's
         // models later in the chain — skip to the next model instead of aborting.
@@ -578,7 +624,7 @@ export async function* llmStream(
         {
           model,
           messages,
-          max_tokens: opts.maxTokens ?? 1024,
+          ...resolveOutputBody(model, opts.maxTokens ?? 1024),
           ...resolveSamplingBody(model, opts),
           stream: true,
         },
@@ -588,7 +634,7 @@ export async function* llmStream(
       if (!resp.ok || !resp.body) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Skip to the next model/provider on failure (incl. auth) so a bad
         // primary key still lets NVIDIA fallbacks run.
@@ -706,7 +752,7 @@ export interface LLMToolCompletionResult {
 }
 
 /**
- * Models we trust to honor OpenAI-style `tools` / `tool_calls`. Groq's 70B and
+ * Models we trust to honor OpenAI-style `tools` / `tool_calls`. Llama 70B and
  * gpt-oss/qwen3 lines support function calling reliably; the 8B instant model is
  * flaky with tools, and NVIDIA NIM models vary — both are excluded so the loop
  * only ever runs on a capable model and otherwise degrades to the prompt path.
@@ -774,7 +820,7 @@ export async function llmCompleteWithTools(
       const body: Record<string, unknown> = {
         model,
         messages,
-        max_tokens: opts.maxTokens ?? 1024,
+        ...resolveOutputBody(model, opts.maxTokens ?? 1024),
         ...resolveSamplingBody(model, opts),
         tools: opts.tools,
         tool_choice: opts.toolChoice ?? 'auto',
@@ -784,7 +830,7 @@ export async function llmCompleteWithTools(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         continue;
       }

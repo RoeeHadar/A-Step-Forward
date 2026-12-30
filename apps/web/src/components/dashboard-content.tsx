@@ -380,13 +380,32 @@ export function DashboardContent({
     [plan, nextTestDate, finalGoalDate],
   );
 
+  const hasPath = steps.length > 1;
+  const nextButton = next ? (
+    <Link href={next.href} className={cn(bandButtonClass, hasPath ? 'mt-6' : 'justify-self-start')}>
+      {next.kind === 'train'
+        ? t.startPractice
+        : next.mastery
+          ? t.continueLesson
+          : t.startLesson}
+    </Link>
+  ) : null;
+
   const streakDays = streak?.current_days ?? 0;
 
   return (
     <div dir={isHe ? 'rtl' : 'ltr'}>
       {/* The next step */}
       <header className="band full-bleed -mt-8 lg:-mt-12">
-        <div className="grid items-center gap-8 py-9 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-12">
+        <div
+          className={cn(
+            'grid items-center gap-8 py-9 md:py-12',
+            // One step has no path to draw, so its button takes the other side.
+            hasPath || !next
+              ? 'md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]'
+              : 'gap-y-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-16',
+          )}
+        >
           {next ? (
             <>
               <div>
@@ -404,15 +423,13 @@ export function DashboardContent({
                     .filter(Boolean)
                     .join(' ')}
                 </p>
-                <Link href={next.href} className={cn(bandButtonClass, 'mt-6')}>
-                  {next.kind === 'train'
-                    ? t.startPractice
-                    : next.mastery
-                      ? t.continueLesson
-                      : t.startLesson}
-                </Link>
+                {hasPath ? nextButton : null}
               </div>
-              <WeekPath steps={steps.map((step) => step.done)} current={nextIndex} />
+              {hasPath ? (
+                <WeekPath steps={steps.map((step) => step.done)} current={nextIndex} />
+              ) : (
+                nextButton
+              )}
             </>
           ) : (
             <div className="md:col-span-2">

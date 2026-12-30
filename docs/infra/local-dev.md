@@ -109,8 +109,8 @@ After merging the content pipeline and running migrations on Neon:
 4. Browse https://a-step-forward-waij.vercel.app/learn — sections and Bagrut exams
    should appear after ingest completes.
 
-Set `BOOKING_API_SECRET` on Render and Vercel (same value) before relying on
-`/book` DB persistence from the Next.js route.
+`BOOKING_API_SECRET` on Render protects the API's `POST /v1/bookings`; without it,
+every call is refused. The site's `/book` page doesn't use that address or secret.
 
 ## Tear down
 

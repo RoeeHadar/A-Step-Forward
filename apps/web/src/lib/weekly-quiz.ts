@@ -38,6 +38,7 @@ import type {
   QuizSubmitResponse,
 } from '@asf/schemas/learning_path';
 import { sanitizeConceptIds } from '@/lib/plan-catalog';
+import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -722,7 +723,7 @@ export async function submitWeeklyQuizForUser(
       id: q.id,
       topic: q.topic,
       subject: q.subject,
-      stem: q.stem,
+      stem: stemWithParts(q.stem, q.parts, locale),
       kind: q.kind,
       options: q.options,
       correct: q.correct,
