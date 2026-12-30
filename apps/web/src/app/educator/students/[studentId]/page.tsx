@@ -17,6 +17,7 @@ import {
 } from '@/lib/neon-db';
 import { listTestAttempts } from '@/lib/test-attempts';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
+import { checkedCount } from '@/lib/practice-arena';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
 
 export const dynamic = 'force-dynamic';
@@ -147,7 +148,7 @@ export default async function EducatorStudentPage({
               session_id: r.id,
               status: r.status,
               topic_ids: r.topic_ids,
-              attempted: r.attempted,
+              attempted: checkedCount(r),
               correct_count: r.correct_count,
               created_at: r.created_at ?? null,
               ended_at: r.ended_at ?? null,

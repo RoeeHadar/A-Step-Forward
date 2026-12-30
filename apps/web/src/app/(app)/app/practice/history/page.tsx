@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAuthContext } from '@/lib/auth';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
+import { checkedCount } from '@/lib/practice-arena';
 import { practiceTopicLabels } from '@/lib/practice-topics';
 import { cookies } from 'next/headers';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
@@ -54,8 +55,13 @@ export default async function PracticeHistoryPage() {
                 </Link>
                 <p className="mt-1 text-muted-foreground">
                   {he
-                    ? `${r.correct_count} נכונות מתוך ${r.attempted}`
-                    : `${r.correct_count} of ${r.attempted} correct`}
+                    ? `${r.correct_count} נכונות מתוך ${checkedCount(r)}`
+                    : `${r.correct_count} of ${checkedCount(r)} correct`}
+                  {checkedCount(r) < r.attempted
+                    ? he
+                      ? `. לא נבדקו: ${r.attempted - checkedCount(r)}`
+                      : `. Not checked: ${r.attempted - checkedCount(r)}`
+                    : ''}
                   {labels.length ? `. ${labels.join(', ')}` : ''}
                 </p>
               </li>
