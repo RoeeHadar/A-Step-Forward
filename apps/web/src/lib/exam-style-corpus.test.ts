@@ -34,6 +34,16 @@ describe('exam-style-corpus', () => {
     expect(stem).toContain('**(');
   });
 
+  it('leaves the weekly test questions out of custom quizzes and mock exams', () => {
+    const topics = ['optimization_problems', 'derivatives_applications', 'limits', 'circles', 'analytic_geometry'];
+    for (const topic of topics) {
+      for (let rotation = 0; rotation < 8; rotation += 1) {
+        const items = pickExamStyleItems({ goalKey: 'bagrut_math_5', conceptIds: [topic], count: 6, rotation });
+        expect(items.filter((it) => it.style_tags.includes('weekly')).map((it) => it.id)).toEqual([]);
+      }
+    }
+  });
+
   it('rotates selections', () => {
     const a = pickExamStyleItems({ goalKey: 'bagrut_math_4', count: 3, rotation: 0 });
     const b = pickExamStyleItems({ goalKey: 'bagrut_math_4', count: 3, rotation: 3 });

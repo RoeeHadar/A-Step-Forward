@@ -20,7 +20,7 @@ export interface ExamStyleItem {
   id: string;
   goal_keys: string[];
   concept_ids: string[];
-  /** Topics whose weekly test may use this item. Without it, concept_ids decide. */
+  /** Topics whose weekly test may use this item; [] means none. Without it, concept_ids decide. */
   week_topics?: string[];
   subject: string;
   level: string;
@@ -117,7 +117,11 @@ export function pickExamStyleItems(input: PickExamStyleInput): ExamStyleItem[] {
   if (count <= 0) return [];
 
   const conceptSet = new Set(conceptIds);
-  let pool = ALL.filter((it) => (it.parts?.length ?? 0) >= 2 && it.stem_en && it.stem_he);
+  // Items written for the weekly test stay there: custom quizzes and mock exams keep their pool.
+  let pool = ALL.filter(
+    (it) =>
+      (it.parts?.length ?? 0) >= 2 && it.stem_en && it.stem_he && !it.style_tags?.includes('weekly'),
+  );
   if (requireGoal && goalKey) {
     const tight = pool.filter((it) => it.goal_keys?.includes(goalKey));
     if (tight.length > 0) pool = tight;
