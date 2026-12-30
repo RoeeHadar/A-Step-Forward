@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  const body = ((await req.json().catch(() => null)) ?? {}) as Record<string, unknown>;
   const style = STYLES.includes(body.style as string) ? (body.style as string) : null;
   const minutes = MINUTES.includes(body.attention_minutes as number)
     ? (body.attention_minutes as number)

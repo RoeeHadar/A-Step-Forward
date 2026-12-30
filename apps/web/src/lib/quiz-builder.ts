@@ -35,6 +35,7 @@ import {
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
 import { checkQuizAnswers } from '@/lib/quiz-answer-check';
 import { logger } from '@/lib/logger';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 import { examStyleExemplarsForPrompt } from '@/lib/exam-style-corpus';
 
 interface KgConcept {
@@ -119,10 +120,19 @@ const UNIVERSITY_GOALS = new Set([
   'calculus1', 'linear_algebra', 'physics1', 'physics2', 'statistics',
 ]);
 
+const LEVEL_KEYS: Record<string, string> = {
+  bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
+  bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
+};
+
+/** The learner's levels as the topic catalog names them. `profile.goal` is display text. */
+export function quizLevelKeys(profile: LearnerProfileRow | null): string[] {
+  return learnerTrack(profile).goalKeys.flatMap((k) => LEVEL_KEYS[k] ?? []);
+}
+
 export function getQuizMode(profile: LearnerProfileRow | null): QuizMode {
-  const goal = profile?.goal ?? '';
-  if (UNIVERSITY_GOALS.has(goal)) return 'university_open';
-  return 'bagrut_open';
+  const isUniversity = learnerTrack(profile).goalKeys.some((k) => UNIVERSITY_GOALS.has(k));
+  return isUniversity ? 'university_open' : 'bagrut_open';
 }
 
 /** Minutes the learner should budget per exam-style item (matches /app/quiz). */
@@ -134,10 +144,7 @@ function questionCountFromBudget(
   timeMin: number,
   profile: LearnerProfileRow | null,
 ): number {
-  const goal = profile?.goal ?? '';
-  const isUniversity = UNIVERSITY_GOALS.has(goal);
-  const minutesPerQuestion = isUniversity ? 35 : 22;
-  const raw = Math.floor(timeMin / minutesPerQuestion);
+  const raw = Math.floor(timeMin / minutesPerExamQuestion(profile));
   return Math.max(1, Math.min(4, raw));
 }
 
@@ -294,17 +301,13 @@ function buildUserPrompt(
   const goal = profile?.goal ?? null;
   const grade = effectiveGradeLevel(profile?.grade_level ?? null);
 
-  const GOAL_TO_LEVEL_KEY: Record<string, string> = {
-    bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
-    bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
-  };
-  const levelKey = goal ? (GOAL_TO_LEVEL_KEY[goal] ?? null) : null;
+  const levels = quizLevelKeys(profile);
 
   const profileLine = profile
     ? [
         `Profile: goal=${goal ?? 'n/a'}, grade=${grade ?? 'n/a'}`,
         `subjects=${(profile.subjects ?? []).join(',')}`,
-        levelKey ? `points_level=${levelKey}` : null,
+        levels.length > 0 ? `points_level=${levels.join('+')}` : null,
       ].filter(Boolean).join(', ') + '.'
     : 'Profile: brand-new learner (no profile).';
 
@@ -375,7 +378,7 @@ ${conceptBlocks}
 AUTHENTIC EXEMPLARS from the ASF exam-style corpus (original Bagrut/finals depth — match this standard; invent NEW solvable items; do NOT copy stems):
 ${examStyleExemplarsForPrompt(
   ctx.map((c) => c.id),
-  goal,
+  learnerTrack(profile).goalKeys[0] ?? null,
   3,
 )}
 
@@ -584,11 +587,7 @@ export async function buildCustomQuiz(
   const hintsRows = await fetchLessonAgentHintsByConceptIds(picked.ids).catch(() => []);
   const hintsByConcept = new Map(hintsRows.map((r) => [r.concept_id, r.agent_hints]));
 
-  const GOAL_TO_LEVEL_KEY: Record<string, string> = {
-    bagrut_math_3: '3pt', bagrut_math_4: '4pt', bagrut_math_5: '5pt',
-    bagrut_physics: 'hs_physics', calculus1: 'calc1', linear_algebra: 'la',
-  };
-  const levelKey = profile?.goal ? (GOAL_TO_LEVEL_KEY[profile.goal] ?? null) : null;
+  const levels = quizLevelKeys(profile);
 
   const ctx: ConceptCtx[] = picked.ids
     .map((id) => kgById[id])
@@ -598,9 +597,7 @@ export async function buildCustomQuiz(
       const kgAtoms = c.skill_atoms ?? [];
       const lessonAtoms = hints?.skill_atoms_unlocked ?? [];
       const mergedAtoms = kgAtoms.length > 0 ? kgAtoms : lessonAtoms;
-      const scopeNote = levelKey && c.level_scope
-        ? (c.level_scope[levelKey] ?? null)
-        : null;
+      const scopeNote = levels.map((k) => c.level_scope?.[k]).find(Boolean) ?? null;
       return {
         id: c.id,
         name_en: c.name,

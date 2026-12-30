@@ -65,7 +65,10 @@ const offers = (...args: Parameters<typeof picture>) => practiceOffers(picture(.
 
 describe('which topic is offered', () => {
   it("puts this week's weak topic before other weak topics, and says what was measured", () => {
-    const { main } = offers([weak('a', { lastAnswerAt: daysAgo(0) }), weak('b'), topic('c')], ['b']);
+    const { main } = offers(
+      [weak('a', { lastAnswerAt: daysAgo(0) }), weak('b'), topic('c')],
+      ['b'],
+    );
     expect(main.conceptId).toBe('b');
     expect(main.reason.he).toContain('ב-3 מתוך 5');
     expect(main).toMatchObject({ items: 6, minutes: 20 });
@@ -94,6 +97,11 @@ describe('which topic is offered', () => {
       ['other', 'later0', 6],
     ]);
     expect(others[1]!.reason.he).toContain('12 ימים');
+  });
+
+  it('reviews the most advanced topic that went well, not the first basics', () => {
+    const { others } = offers([strong('fractions'), strong('chain rule'), weak('a')], []);
+    expect(others.find((o) => o.kind === 'review')?.conceptId).toBe('chain rule');
   });
 
   it('moves on to the next topic when everything so far is strong', () => {
@@ -194,6 +202,14 @@ describe('picking a question', () => {
     expect(pick(bank, { step: 'repair', skills: ['chain'] })).toBe('skill');
   });
 
+  it('keeps full solutions, which need the AI checker, for the last question', () => {
+    const bank = [q('full', { kind: 'open' }), q('short', { difficulty: 'hard' })];
+    for (const step of ['warmup', 'example', 'focus', 'alone', 'review'] as const) {
+      expect(pick(bank, { step })).toBe('short');
+    }
+    expect(pick(bank, { step: 'exam' })).toBe('full');
+  });
+
   it('repeats an old question only when nothing new is left, and never twice in a session', () => {
     const bank = [q('old'), q('new', { difficulty: 'hard' })];
     expect(pick(bank, { askedBefore: new Set(['old']) })).toBe('new');
@@ -210,6 +226,7 @@ describe('picking a question', () => {
     ['is about exam habits', { stem_he: 'נכון או לא: הצבה היא הרגל טוב $x$' }],
     ['has no key', { kind: 'mcq', options_he: ['א', 'ב'], options_en: ['a', 'b'] }],
     ['has no Hebrew', { stem_he: '' }],
+    ['needs a drawing nobody sees', { kind: 'open', stem_he: 'נתון שרטוט של $y=f(x)$. סמנו' }],
   ])('skips a question that %s', (_, over) => {
     expect(usableForPractice(q('x', over), '5pt')).toBe(false);
   });

@@ -157,22 +157,18 @@ export function rankTopics(p: StudentPicture): ConceptPicture[] {
     .map((x) => x.c);
 }
 
-/** An older topic that went well, for a review or to mix into a session. */
+/**
+ * An older topic that went well, for a review or to mix into a session. The most
+ * advanced one first: practising it also goes over the basics under it.
+ */
 export function reviewTopic(p: StudentPicture, exceptId: string): ConceptPicture | null {
-  return (
-    p.concepts
-      .filter(
-        (c) =>
-          c.conceptId !== exceptId &&
-          (c.standing === 'strong' || c.standing === 'growing') &&
-          c.lastAnswerAt,
-      )
-      .sort(
-        (a, b) =>
-          Number(b.reviewDue) - Number(a.reviewDue) ||
-          Date.parse(a.lastAnswerAt!) - Date.parse(b.lastAnswerAt!),
-      )[0] ?? null
+  const fits = p.concepts.filter(
+    (c) =>
+      c.conceptId !== exceptId &&
+      (c.standing === 'strong' || c.standing === 'growing') &&
+      c.lastAnswerAt,
   );
+  return fits.findLast((c) => c.reviewDue) ?? fits.at(-1) ?? null;
 }
 
 /** One session, and up to three others. Never a list of the whole curriculum. */
@@ -407,6 +403,9 @@ export function levelsToTry(pointsGroup: string | null): Array<string | null> {
 const NOT_MATHS =
   /שהשיעור|המפתח המקובל|הרגל|במשפט (?:אחד|קצר)|the lesson|accepted key|in one sentence|exam habit/i;
 
+/** Lesson questions carry no pictures, so "given a sketch" cannot be answered. */
+const NEEDS_DRAWING = /^\s*(?:נתון|נתונה|לפניכם) (?:שרטוט|סרטוט|איור|תרשים)/;
+
 export function usableForPractice(q: BankQuestion, pointsGroup: string | null): boolean {
   if (!isPracticeArenaKind(q.kind) || !fitsLevel(q.points_level_min, pointsGroup)) return false;
   if (!q.stem_en || !q.stem_he || !q.explanation_en || !q.explanation_he) return false;
@@ -416,7 +415,7 @@ export function usableForPractice(q: BankQuestion, pointsGroup: string | null): 
       return false;
     }
   }
-  if (!/[$\d]/.test(q.stem_he)) return false;
+  if (!/[$\d]/.test(q.stem_he) || NEEDS_DRAWING.test(q.stem_he)) return false;
   const payload = q.answer_payload ?? {};
   switch (q.kind) {
     case 'mcq':
@@ -443,7 +442,8 @@ export function usableForPractice(q: BankQuestion, pointsGroup: string | null): 
 }
 
 const QUICK = ['mcq', 'true_false', 'numeric', 'fill_blank', 'short_answer'];
-const WRITTEN = ['numeric', 'short_answer', 'open'];
+/** Checked at once. Full written solutions need the AI checker, whose free limit is small. */
+const WRITTEN = ['numeric', 'short_answer'];
 const KINDS: Record<PracticeStep, string[]> = {
   warmup: QUICK,
   example: WRITTEN,
@@ -456,7 +456,7 @@ const KINDS: Record<PracticeStep, string[]> = {
   check: ['mcq', 'numeric'],
 };
 
-/** Best fit first: the skill that was missed, then the level, then the kind of question. */
+/** Best fit first: the skill that was missed, then the kind of question and the level. */
 export function pickQuestion<Q extends BankQuestion>(
   questions: Q[],
   want: {
@@ -482,7 +482,7 @@ export function pickQuestion<Q extends BankQuestion>(
         (want.askedBefore.has(questionKey(q)) ? 0 : 100) +
         (q.skill_atoms?.some((a) => skills.has(a)) ? 20 : 0) -
         6 * Math.abs(LEVELS.indexOf(q.difficulty) - level) +
-        (KINDS[want.step].includes(q.kind) ? 5 : 0),
+        (KINDS[want.step].includes(q.kind) ? 10 : 0),
     }));
   if (scored.length === 0) return null;
   const best = Math.max(...scored.map((s) => s.score));
