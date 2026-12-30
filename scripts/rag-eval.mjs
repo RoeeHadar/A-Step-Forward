@@ -7,6 +7,7 @@
  * when a retrieved chunk's doc id or title contains the expected keyword.
  *
  *   node --use-system-ca scripts/rag-eval.mjs
+ *   node --use-system-ca scripts/rag-eval.mjs --lexical   # word search only, no AI provider
  *
  * Exit code is non-zero if recall@k falls below --min (default 0.75).
  */
@@ -39,7 +40,9 @@ const MIN = (() => {
 })();
 
 const sql = neon(env('DATABASE_URL'));
-const embedder = makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
+const embedder = process.argv.includes('--lexical')
+  ? null
+  : makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
 
 // Bilingual query set. `expect` is a keyword expected in a retrieved doc id/title.
 const CASES = [
@@ -58,11 +61,11 @@ const CASES = [
 ];
 
 async function retrieve(q, lang, vec) {
-  const vecStr = `[${vec.join(',')}]`;
+  const vecStr = vec ? `[${vec.join(',')}]` : null;
   return sql`
     WITH dense AS (
       SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> ${vecStr}::vector) AS rnk
-      FROM kg_chunks WHERE lang = ${lang} AND embedding IS NOT NULL
+      FROM kg_chunks WHERE lang = ${lang} AND embedding IS NOT NULL AND ${vecStr}::text IS NOT NULL
       ORDER BY embedding <=> ${vecStr}::vector LIMIT ${CAND_K}
     ),
     lex AS (
@@ -91,7 +94,7 @@ async function main() {
   let mrrSum = 0;
   const lines = [];
   for (const c of CASES) {
-    const [vec] = await embedder.embedBatch([c.q], 'query');
+    const [vec] = embedder ? await embedder.embedBatch([c.q], 'query') : [null];
     const rows = await retrieve(c.q, c.lang, vec);
     const kw = c.expect.toLowerCase();
     let rank = 0;
