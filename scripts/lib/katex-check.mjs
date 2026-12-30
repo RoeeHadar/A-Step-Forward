@@ -129,21 +129,6 @@ export function normalizeLatexEscapes(md) {
 }
 
 /**
- * Curated LaTeX macros that, when they appear OUTSIDE a `$...$` span, indicate a
- * missing dollar delimiter (the backslash leaks as literal text). High-precision
- * list to avoid false positives on prose escapes like `\_` or `\*`.
- */
-const LEAKY_MACROS = [
-  'frac', 'dfrac', 'tfrac', 'sqrt', 'cdot', 'times', 'div', 'leq', 'geq', 'le',
-  'ge', 'neq', 'ne', 'approx', 'equiv', 'pm', 'mp', 'infty', 'sum', 'prod',
-  'int', 'lim', 'vec', 'overline', 'overrightarrow', 'hat', 'bar', 'left',
-  'right', 'Rightarrow', 'Leftarrow', 'Leftrightarrow', 'boxed', 'mathbb',
-  'mathbf', 'mathrm', 'operatorname', 'begin', 'end', 'alpha', 'beta', 'gamma',
-  'delta', 'theta', 'lambda', 'sigma', 'omega', 'varphi', 'varepsilon',
-  'tag', // \tag requires amsmath; use \quad\text{(label)} instead
-];
-
-/**
  * LaTeX commands that, when used inside `$$...$$` display math, can cause
  * rendering failures depending on the KaTeX configuration. Prefer the listed
  * alternatives.
@@ -153,7 +138,11 @@ const LEAKY_MACROS = [
  */
 const DISPLAY_MATH_WARN_RE = /\\tag\s*\{/;
 
-const LEAKY_MACRO_RE = new RegExp(`\\\\(?:${LEAKY_MACROS.join('|')})\\b`, 'g');
+/**
+ * Any `\command` outside `$...$` shows on the page as it is written. No list of
+ * commands: \underline and \quad shipped because the old list lacked them.
+ */
+const LEAKY_MACRO_RE = /\\[a-zA-Z]+/g;
 // `^{...}` or `_{...}` (braced sup/sub) leaking outside math.
 const BRACED_SCRIPT_RE = /[\^_]\{[^}]+\}/g;
 // backslash-bracket math delimiters (\( \) \[ \]) that remark-math does NOT
@@ -225,6 +214,21 @@ export function hasUnbalancedDollars(text) {
   const withoutDisplay = text.replace(/\$\$[\s\S]+?\$\$/g, '');
   const singles = withoutDisplay.match(/(?<!\\)\$/g);
   return singles ? singles.length % 2 !== 0 : false;
+}
+
+/** Paragraphs with an odd number of `**`: the learner sees the asterisks. */
+export function findUnclosedBold(rawText, label = '') {
+  if (typeof rawText !== 'string' || !rawText.includes('**')) return [];
+  return maskMathSpans(rawText)
+    .split(/\n[ \t]*\n/)
+    .filter((para) => (para.match(/\*\*/g) ?? []).length % 2 !== 0)
+    .map((para) => `${label}: '**' without its pair in "${para.trim().slice(0, 50)}"`);
+}
+
+/** Lesson titles are shown as plain text (lists, browser tab, tutor), so no `$` and no LaTeX. */
+export function findPlainTextErrors(text, label = '') {
+  if (typeof text !== 'string' || !/[$\\]|\*\*/.test(text)) return [];
+  return [`${label}: "${text}" is shown as plain text — write ℝ or y²=2px instead of $...$ and LaTeX`];
 }
 
 /** Return a list of human-readable math errors for one text field. */
@@ -349,6 +353,9 @@ export function questionMathFields(q, i) {
   push(q.answer_payload?.options_he, 'answer_payload.options_he');
   push(q.answer_payload?.steps_en, 'answer_payload.steps_en');
   push(q.answer_payload?.steps_he, 'answer_payload.steps_he');
+  for (const f of ['left', 'right', 'items', 'order']) {
+    for (const lang of ['en', 'he']) push(q.answer_payload?.[`${f}_${lang}`], `answer_payload.${f}_${lang}`);
+  }
   push(q.rubric_en, 'rubric_en');
   push(q.rubric_he, 'rubric_he');
   return out;

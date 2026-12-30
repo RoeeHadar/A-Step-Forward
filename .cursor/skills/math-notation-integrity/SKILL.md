@@ -31,6 +31,9 @@ enforced as a **blocking CI gate** (`.github/workflows/lint-test.yml` →
 | LaTeX leaking outside `$` | `the slope is \frac{1}{2}` | Wrap it: `the slope is $\frac{1}{2}$`. |
 | Braced sup/sub outside `$` | `### Approximate e^{0.1}` | Wrap: `$e^{0.1}$` (yes, even in headings). |
 | Backslash-bracket delimiters | `\(x+1\)` / `\[y=2\]` | Use `$x+1$` / `$$y=2$$` (remark-math ignores `\( \)`). |
+| LaTeX in a lesson title | `Number Sets — $\mathbb{N}$` | Titles are plain text in most places: write `ℕ`, `y²=2px`. |
+| LaTeX blank outside `$` | `inverse-\underline{\hspace{2cm}}` | Write `____`; inside a formula `\underline` is fine. |
+| Unclosed bold | `**Step 3 — Check units.` | Close it: `**Step 3 — Check units.**` |
 | Unbalanced `$` | `half of $x is gone` | Balance the delimiters. |
 | `$$` fence metadata | `$$expr\n...more\n$$` | Put `$$` on its own line. |
 | Unparseable TeX | `\begin{pmatrix}a&b\c&d` | `\c` is not a command — the row break must be `\\` (see below). |
@@ -55,7 +58,8 @@ the normalizer to "fix" it.
 - Unicode math glyphs in math or `\text{}` — `$x \le 5$`, `$30°$`, `$\text{T·m/A}$`
   all render fine. Do not normalize them to macros (it corrupts `\text{}`).
 - Math inside fenced ```` ``` ```` or inline `` `code` `` — literal, never rendered.
-- Escaped `\$` for money — `$\$100$` renders as `$100`.
+- Escaped `\$` for money — `$\$100$` renders as `$100`, and `|x|` in a formula inside
+  a table. Markdown breaks both; `apps/web/src/lib/protect-math.ts` repairs them on render.
 - Unicode superscript in prose (`x²`) — readable; wrap as `$x^2$` only for polish.
 
 ## Workflow
