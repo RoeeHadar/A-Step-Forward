@@ -51,6 +51,21 @@ describe('chat-response-quality (ADR-0015)', () => {
     expect(scoreResponseQuality(reply, 'he', { learnerMessage: 'מה זה производная' }).ok).toBe(true);
   });
 
+  it.each(['אל תענה לי באנגלית', 'די עם האנגלית, מה זה נגזרת', 'stop using English', 'התרגיל באנגלית, איך פותרים אותו'])(
+    'keeps the check on for a learner who wrote "%s"',
+    (learnerMessage) => {
+      const reply = 'בוא נתחיל. The derivative tells us how fast the function changes at a point.';
+      expect(scoreResponseQuality(reply, 'he', { learnerMessage }).failures).toEqual([
+        'english_in_hebrew',
+      ]);
+    },
+  );
+
+  it('does not take the marks in ס"מ for quotes', () => {
+    const reply = 'הגובה הוא 5 ס"מ. The area is ten and that is the answer. הרוחב הוא 3 ס"מ.';
+    expect(scoreResponseQuality(reply, 'he').failures).toEqual(['english_in_hebrew']);
+  });
+
   it('allows English the learner pasted or asked about', () => {
     const exercise = 'התרגיל מבקש Find the tangent line, כלומר למצוא את משוואת המשיק.';
     expect(scoreResponseQuality(exercise, 'he').ok).toBe(false);
@@ -72,6 +87,7 @@ describe('chat-response-quality (ADR-0015)', () => {
     'בתרגיל כתוב: “Find the equation of the tangent line at x = 2”. כלומר צריך למצוא את משוואת המשיק.',
     'השאלה אומרת:\n\n> A ball is thrown upward with an initial velocity of 20 m/s.\n\nכלומר כדור נזרק כלפי מעלה.',
     'פירוש השאלה "Find the equation of the tangent line to the graph of the function at the given point" הוא מציאת משוואת המשיק.',
+    '**The Chain Rule** הוא כלל השרשרת: גוזרים את החיצונית וכופלים בנגזרת הפנימית.',
     'המהירויות הן Vmax ו Vmin, והמתיחויות הן Tmax ו Tmin.',
     'כלל החזקה – Power Rule. כלל המכפלה – Product Rule. שניהם מופיעים בשאלות גזירה בבגרות.',
   ])('accepts Hebrew with formulas and a term in brackets: %s', (reply) => {

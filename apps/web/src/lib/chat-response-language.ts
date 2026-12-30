@@ -12,11 +12,11 @@ import { detectProseLanguage, stripMath } from '@/lib/prose-language';
 
 export type ChatResponseLocale = 'he' | 'en';
 
-const HE_SMALL_WORDS = '(?: (?:לי|לנו|אותי|איתי|את זה|זה|הכל|הכול|בבקשה|רק|עכשיו|שוב|אולי|פשוט|מעכשיו))*';
+const HE_SMALL_WORDS = '(?: (?:לי|לנו|אותי|איתי|את זה|את ה(?:פתרון|תשובה|הסבר|דרך|נושא|חומר|שלבים|תרגיל)|זה|הכל|הכול|בבקשה|רק|עכשיו|שוב|אולי|פשוט|מעכשיו))*';
 const HE_IMPERATIVE =
-  '(?:ענה|עני|ענו|תענה|תעני|תענו|הסבר|הסבירי|תסביר|תסבירי|תסבירו|(?<=^(?:בבקשה )?)כתוב|כתבי|תכתוב|תכתבי|תכתבו|תרשום|תרשמי|' +
-  'דבר|דברי|תדבר|תדברי|תדברו|עבור|תעבור|תעברי|תחליף|תחליפי|תמשיך|תמשיכי|תן תשובה|תני תשובה)';
-const HE_INFINITIVE = '(?:לענות|להסביר|לכתוב|לדבר|לעבור|להמשיך)';
+  '(?:ענה|עני|ענו|תענה|תעני|תענו|(?<=^(?:בבקשה )?)הסבר|הסבירי|תסביר|תסבירי|תסבירו|(?<=^(?:בבקשה )?)כתוב|כתבי|תכתוב|תכתבי|תכתבו|' +
+  'דבר|דברי|תדבר|תדברי|תדברו|נדבר|נעבור|עבור|תעבור|תעברי|תחליף|תחליפי|תמשיך|תמשיכי|תן תשובה|תני תשובה)';
+const HE_INFINITIVE = '(?:לענות|להסביר|לכתוב|לדבר|לעבור|להמשיך|לקבל (?:תשובה|הסבר))';
 const HE_POLITE = '(?:אז|אולי|בבקשה|רק|גם|אבל|עכשיו|היי|שלום)';
 
 /**
@@ -26,7 +26,7 @@ const HE_POLITE = '(?:אז|אולי|בבקשה|רק|גם|אבל|עכשיו|הי�
  */
 const HE_ASKS_ENGLISH = [
   new RegExp(
-    `(?<![א-ת])(?<!(?:^| )(?:אל|לא|בלי|שלא|ולא) )${HE_IMPERATIVE}${HE_SMALL_WORDS} [בל]?אנגלית(?![א-ת])`,
+    `(?<![א-ת])(?<!(?:^| )(?:אל|לא|בלי|שלא|ולא|אם) )(?:(?<=(?:^|אני )(?:רוצה|מעדיפה?|מבקשת?|אשמח) )ש)?${HE_IMPERATIVE}${HE_SMALL_WORDS} [בל]?אנגלית(?![א-ת])`,
   ),
   new RegExp(
     `^(?:${HE_POLITE} )*(?:אפשר|תוכל|תוכלי|אתה יכול|את יכולה)(?: בבקשה)? ${HE_INFINITIVE}${HE_SMALL_WORDS} [בל]?אנגלית(?![א-ת])`,
@@ -36,7 +36,7 @@ const HE_ASKS_ENGLISH = [
   ),
 ];
 const HE_REFUSES_HEBREW =
-  /(?<![א-ת])(?:אל ת[א-ת]+(?: לי| לנו| איתי)* ב?עברית|(?:בלי|די עם ה) ?עברית$|תפסיקי? ל[א-ת]+(?: לי| לנו| איתי)* ב?עברית$)/;
+  /(?<![א-ת])(?:אל ת[א-ת]+(?: לי| לנו| איתי)* ב?עברית(?: בבקשה| יותר)?$|(?:בלי|די עם ה) ?עברית$|תפסיקי? ל[א-ת]+(?: לי| לנו| איתי)* ב?עברית$)/;
 
 const enRefuses = (language: string) =>
   new RegExp(
@@ -46,8 +46,14 @@ const enRefuses = (language: string) =>
   );
 const EN_REFUSES_ENGLISH = enRefuses('english');
 const EN_REFUSES_HEBREW = enRefuses('hebrew');
+/** "Broken Hebrew", "don't mix Hebrew and English": the learner wants better Hebrew. */
+const EN_BAD_HEBREW =
+  /\b(?:broken|bad|weird|wrong|poor|terrible|awful|strange|mixed|your) hebrew\b|\bmix(?:ing|ed)?\b|\b(?:stop|don't|do not) switch/i;
+const EN_PREFERS_ENGLISH =
+  /\bin english\b.*\b(?:not|instead of)\b.*\bhebrew\b|\bfrom hebrew to english\b|^not (?:in )?hebrew$/i;
 /** "Why don't you answer in Hebrew" wants Hebrew. */
 const EN_WHY_NOT = /\bwhy\b.*(?:n't|\bnot)\b/i;
+const EN_ASKS_HEBREW = /\b(?:in|speak|speaking|use|using) (?:\w+ )?hebrew\b|^hebrew(?: please)?$/i;
 const EN_ASKS_ENGLISH = /\b(?:in|speak|use) english\b|^english(?: please)?$/i;
 const EN_ABOUT_A_WORD = /\b(?:say|word|mean|means|called|translate|translation)\b/i;
 
@@ -65,10 +71,12 @@ function clauseRequest(clause: string): ChatResponseLocale | null {
   const english = /\benglish\b/i.test(clause);
   if (!hebrew && !english) return null;
   if (EN_WHY_NOT.test(clause)) return hebrew ? 'he' : 'en';
+  if (hebrew && EN_BAD_HEBREW.test(clause)) return 'he';
+  if (hebrew && EN_PREFERS_ENGLISH.test(clause)) return 'en';
   if (hebrew && EN_REFUSES_HEBREW.test(clause)) return 'en';
   if (english && EN_REFUSES_ENGLISH.test(clause)) return 'he';
   if (EN_ABOUT_A_WORD.test(clause)) return null;
-  if (hebrew) return 'he';
+  if (EN_ASKS_HEBREW.test(clause)) return 'he';
   return EN_ASKS_ENGLISH.test(clause) ? 'en' : null;
 }
 

@@ -50,6 +50,7 @@ export function detectProseLanguage(text: string): 'he' | 'en' | null {
   if (he === 0) return en === 0 ? null : 'en';
   if (he >= 3 || he >= en) return 'he';
   // "תפתור: Find the…" or "Find the… איך פותרים?": a pasted exercise with a Hebrew request.
+  if (/[.?!\n]\s*[\u05D0-\u05EA]{2,}[\s?!.]*$/.test(prose)) return 'he';
   const words = prose.match(/[\u05D0-\u05EA]{2,}|[A-Za-z]{2,}/g) ?? [];
   const isHebrew = (word: string | undefined) => /^[\u05D0-\u05EA]/.test(word ?? '');
   return isHebrew(words[0]) || (he >= 2 && isHebrew(words.at(-1))) ? 'he' : 'en';

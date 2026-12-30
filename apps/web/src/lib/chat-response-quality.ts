@@ -55,11 +55,13 @@ const FOREIGN_SCRIPTS = [
   /[\p{Script=Devanagari}\p{Script=Thai}\p{Script=Armenian}\p{Script=Georgian}]/u,
 ];
 
-const QUOTED_RE = /"[^"\n]{1,400}"|“[^”\n]{1,400}”|״[^״\n]{1,400}״|(?<![\p{L}])'[^'\n]{1,400}'(?!\p{L})|«[^»\n]{1,400}»|^\s*>.*$|\([^()\n]{1,80}\)/gmu;
+const QUOTED_RE = /(?<!\p{L})"[^"\n]{1,400}"(?!\p{L})|“[^”\n]{1,400}”|(?<!\p{L})״[^״\n]{1,400}״(?!\p{L})|\*\*[A-Za-z' -]{1,40}\*\*|(?<!\p{L})'[^'\n]{1,400}'(?!\p{L})|«[^»\n]{1,400}»|^\s*>.*$|\([^()\n]{1,80}\)/gmu;
 const ENGLISH_RUN_RE = /[A-Za-z][A-Za-z'’]+(?:[ ,-]+[A-Za-z'’]+){2,}/g;
 /** Words that make a run of English a sentence and not the name of a term. */
 const SENTENCE_WORD_RE = /\b(?:the|is|are|was|we|you|it|this|that|then|let's|let|our|your|will|can|how|what)\b/i;
-const ASKS_ABOUT_ENGLISH_RE = /אנגלית|\benglish\b/i;
+/** Asks for an English term. Complaining about English must keep the check on. */
+const ASKS_ENGLISH_TERM_RE =
+  /(?:איך (?:אומרים|קוראים|כותבים)|מה (?:המילה|השם|המונח|פירוש|התרגום)|תרגמ?[םי]?(?= )|לתרגם).*אנגלית|\b(?:how do (?:you|i|we) say|translate|what is .* called)\b/i;
 const MAX_ENGLISH_SHARE = 0.33;
 const MIN_ENGLISH_WORDS = 4;
 
@@ -68,7 +70,7 @@ const MIN_ENGLISH_WORDS = 4;
  * learner wrote are allowed: a rewrite costs one of the day's few free requests.
  */
 function hasEnglishProse(reply: string, learnerMessage: string): boolean {
-  if (ASKS_ABOUT_ENGLISH_RE.test(learnerMessage)) return false;
+  if (ASKS_ENGLISH_TERM_RE.test(learnerMessage)) return false;
   const known = new Set((learnerMessage.match(/[A-Za-z'’]+/g) ?? []).map((w) => w.toLowerCase()));
   const prose = stripMath(reply.replace(QUOTED_RE, ' ')).replace(/[A-Za-z'’]+/g, (w) =>
     known.has(w.toLowerCase()) ? ' ' : w,
