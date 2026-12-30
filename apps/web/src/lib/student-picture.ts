@@ -41,8 +41,6 @@ export interface AnswerRecord {
   gaveUp: boolean;
   /** The start of the question, when it was kept. */
   question?: string | null;
-  /** Of a practice question. Tests do not keep it. */
-  difficulty?: string | null;
 }
 
 export interface MasteryRecord {

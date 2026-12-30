@@ -16,6 +16,7 @@ import {
   type LearningPlan,
 } from '@/lib/neon-db';
 import type { PracticeAttemptLogEntry } from '@/lib/practice-arena';
+import { LATEST_ANSWERS, type ProofAnswer } from '@/lib/proven-topics';
 import {
   buildStudentPicture,
   type AnswerRecord,
@@ -66,7 +67,6 @@ export function answersFromPractice(rows: PracticeRow[]): AnswerRecord[] {
               hintsUsed: a.hints_used ?? null,
               gaveUp: a.gave_up,
               question: a.stem_en || null,
-              difficulty: a.difficulty ?? null,
             },
           ],
     );
@@ -124,9 +124,100 @@ async function read<T>(what: string, fallback: T, query: () => Promise<T>): Prom
   }
 }
 
-/** The student's latest graded answers, in practice and in tests. */
-export async function loadAnswers(learnerId: string): Promise<AnswerRecord[]> {
+/** The table is made the first time someone practises or takes a test. */
+const emptyWithoutTable = (err: unknown): [] => {
+  if ((err as { code?: string }).code === '42P01') return [];
+  throw err;
+};
+
+/** How far back an answer can still prove a topic. By then it counts for little. */
+const PROOF_DAYS = 180;
+/** A weekly test answer proves a topic from here, like the mastery line. */
+const WEEKLY_FROM = 0.8;
+
+/**
+ * The answers behind `provenTopics`. Unlike the picture's reads this goes back by
+ * date, so practising more never pushes a proven topic out. It throws when a read
+ * fails, because an empty list would say that the student proved nothing.
+ */
+export async function loadProofAnswers(learnerId: string): Promise<ProofAnswer[]> {
+  if (!sql) return [];
   const [practice, tests] = await Promise.all([
+    // Left out: answers from before hints were recorded, and right answers with the
+    // solved example on screen. Neither says if the student can do it alone.
+    sql`
+      SELECT "conceptId", at::text AS at, alone, easy, false AS weekly
+      FROM (
+        SELECT *, row_number() OVER (PARTITION BY "conceptId" ORDER BY at DESC, n DESC) AS latest
+        FROM (
+          SELECT a->>'concept_id' AS "conceptId",
+                 COALESCE((a->>'at')::timestamptz, ended_at, created_at) AS at,
+                 (a->>'correct' = 'true' AND a->>'gave_up' IS DISTINCT FROM 'true'
+                   AND a->>'hints_used' = '0') AS alone,
+                 COALESCE(a->>'difficulty' = 'easy', false) AS easy,
+                 n
+          FROM practice_sessions,
+               jsonb_array_elements(CASE WHEN jsonb_typeof(attempt_log) = 'array'
+                 THEN attempt_log ELSE '[]' END) WITH ORDINALITY AS log(a, n)
+          WHERE user_id = ${learnerId}
+            AND created_at > now() - make_interval(days => ${PROOF_DAYS}::int)
+            AND a->>'concept_id' IS NOT NULL
+            AND a->>'ungraded' IS DISTINCT FROM 'true'
+            AND (a->>'hints_used' IS NOT NULL OR a->>'gave_up' = 'true')
+            AND NOT (a->>'correct' = 'true' AND (COALESCE(a->>'step', '') = 'example'
+              OR COALESCE(a->>'example_shown', '') = 'true'))
+        ) graded
+      ) ranked
+      WHERE latest <= ${LATEST_ANSWERS}
+    `.catch(emptyWithoutTable) as Promise<ProofAnswer[]>,
+    // The question texts and answers are only needed to find the topics of a full exam.
+    sql`
+      SELECT kind, quiz_id, item_scores, created_at::text AS at,
+             CASE WHEN kind = 'mock_exam_seed' THEN answers END AS answers,
+             (SELECT jsonb_agg(jsonb_build_object('id', q->'id', 'topic', q->'topic', 'stem',
+                CASE WHEN kind = 'mock_exam_seed' THEN q->'stem' END))
+              FROM jsonb_array_elements(CASE WHEN jsonb_typeof(questions) = 'array'
+                THEN questions ELSE '[]' END) q) AS questions
+      FROM test_attempts
+      WHERE learner_id = ${learnerId} AND grading_status = 'complete'
+        AND created_at > now() - make_interval(days => ${PROOF_DAYS}::int)
+    `.catch(emptyWithoutTable) as Promise<TestRow[]>,
+  ]);
+  return [
+    ...practice,
+    ...tests.flatMap((row) =>
+      answersFromTests([row]).map((a) => ({
+        conceptId: a.conceptId,
+        at: a.at,
+        alone: a.correct,
+        easy: false,
+        weekly:
+          row.kind === 'weekly_gate' && (row.item_scores?.[a.questionId!] ?? 0) >= WEEKLY_FROM,
+      })),
+    ),
+  ];
+}
+
+/** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
+export async function loadStudentPicture(
+  learnerId: string,
+  loaded: { profile?: LearnerProfileRow | null; plan?: LearningPlan | null } = {},
+): Promise<StudentPicture> {
+  const [profile, plan, mastery, practice, tests] = await Promise.all([
+    loaded.profile !== undefined
+      ? loaded.profile
+      : read('profile', null, () => getLearnerProfile(learnerId)),
+    loaded.plan !== undefined ? loaded.plan : read('plan', null, () => getCurrentPlan(learnerId)),
+    read(
+      'mastery',
+      [],
+      async () =>
+        (await sql!`
+          SELECT concept_id AS "conceptId", score::float AS score,
+                 data_points::int AS "dataPoints", last_activity::text AS "lastActivity"
+          FROM concept_mastery WHERE learner_id = ${learnerId}
+        `) as MasteryRecord[],
+    ),
     read(
       'practice',
       [],
@@ -151,37 +242,12 @@ export async function loadAnswers(learnerId: string): Promise<AnswerRecord[]> {
         `) as TestRow[],
     ),
   ]);
-  return [...answersFromPractice(practice), ...answersFromTests(tests)];
-}
-
-/** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
-export async function loadStudentPicture(
-  learnerId: string,
-  loaded: { profile?: LearnerProfileRow | null; plan?: LearningPlan | null } = {},
-): Promise<StudentPicture> {
-  const [profile, plan, mastery, answers] = await Promise.all([
-    loaded.profile !== undefined
-      ? loaded.profile
-      : read('profile', null, () => getLearnerProfile(learnerId)),
-    loaded.plan !== undefined ? loaded.plan : read('plan', null, () => getCurrentPlan(learnerId)),
-    read(
-      'mastery',
-      [],
-      async () =>
-        (await sql!`
-          SELECT concept_id AS "conceptId", score::float AS score,
-                 data_points::int AS "dataPoints", last_activity::text AS "lastActivity"
-          FROM concept_mastery WHERE learner_id = ${learnerId}
-        `) as MasteryRecord[],
-    ),
-    loadAnswers(learnerId),
-  ]);
 
   const week = plan ? currentActiveWeek(plan) : undefined;
   return buildStudentPicture({
     profile,
     mastery,
-    answers,
+    answers: [...answersFromPractice(practice), ...answersFromTests(tests)],
     activeWeekConceptIds: (week?.concepts ?? [])
       .filter((c) => c.kind !== 'rest')
       .map((c) => c.concept_id),

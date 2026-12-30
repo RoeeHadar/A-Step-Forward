@@ -6,10 +6,22 @@
  * a 9 out of 10 the student gave themselves at sign-up does. Pure: no database.
  */
 import { catalogDedupeKey } from '@/lib/concept-aliases';
-import { getFrontier, MASTERY_THRESHOLD } from '@/lib/plan-pacing';
-import type { AnswerRecord } from '@/lib/student-picture';
+import { getFrontier } from '@/lib/plan-pacing';
 
-const LATEST = 5;
+/** One graded answer that says something about working alone. */
+export interface ProofAnswer {
+  conceptId: string;
+  at: string;
+  /** Right, with no hint and without being shown the solution. */
+  alone: boolean;
+  /** A warm-up question. */
+  easy: boolean;
+  /** From a weekly test, which asks only one or two questions on a topic. */
+  weekly: boolean;
+}
+
+/** The latest answers on a topic decide. */
+export const LATEST_ANSWERS = 5;
 const ENOUGH = 3;
 const RIGHT_SHARE = 0.8;
 const DAY_MS = 86_400_000;
@@ -17,50 +29,34 @@ const DAY_MS = 86_400_000;
 export interface ProvenTopics {
   /** 1 for every proven topic. The others are left out. */
   scores: Record<string, number>;
-  /** Days since the last answer on each proven topic. */
+  /** Days since the last answer that proves each topic. */
   days: Record<string, number>;
 }
 
-const alone = (a: AnswerRecord) => a.correct && !a.gaveUp && !a.hintsUsed;
-
-/** `own`: the answers on one topic, oldest first. `average`: its stored score. */
-function isProven(own: AnswerRecord[], average: number): boolean {
-  // Old practice answers do not say whether a hint was used. Tests have no hints.
-  const known = own
-    .filter((a) => a.source === 'test' || a.hintsUsed != null || a.gaveUp)
-    .slice(-LATEST);
-  if (known.length < ENOUGH) {
-    // A weekly test asks one or two questions on a topic and sets the average itself.
-    return average >= MASTERY_THRESHOLD && known.some((a) => a.source === 'test' && a.correct);
-  }
-  const right = known.filter(alone);
+function isProven(latest: ProofAnswer[]): boolean {
+  const right = latest.filter((a) => a.alone);
+  if (latest.length < ENOUGH) return right.length === latest.length && right.some((a) => a.weekly);
   // Warm-up questions alone do not prove a topic.
-  return right.length / known.length >= RIGHT_SHARE && right.some((a) => a.difficulty !== 'easy');
+  return right.length / latest.length >= RIGHT_SHARE && right.some((a) => !a.easy);
 }
 
 export function provenTopics(
   goalKey: string | null | undefined,
-  answers: AnswerRecord[],
-  mastery: Record<string, number>,
+  answers: ProofAnswer[],
   now: Date = new Date(),
 ): ProvenTopics {
-  const byTopic = new Map<string, AnswerRecord[]>();
+  const byTopic = new Map<string, ProofAnswer[]>();
   for (const a of [...answers].sort((x, y) => Date.parse(x.at) - Date.parse(y.at))) {
     const key = catalogDedupeKey(a.conceptId);
     byTopic.set(key, [...(byTopic.get(key) ?? []), a]);
   }
-  const averages = new Map<string, number>();
-  for (const [id, score] of Object.entries(mastery)) {
-    const key = catalogDedupeKey(id);
-    averages.set(key, Math.max(score, averages.get(key) ?? 0));
-  }
   const out: ProvenTopics = { scores: {}, days: {} };
   for (const { id } of getFrontier(goalKey)?.core ?? []) {
-    const key = catalogDedupeKey(id);
-    const own = byTopic.get(key) ?? [];
-    if (!isProven(own, averages.get(key) ?? 0)) continue;
+    const latest = (byTopic.get(catalogDedupeKey(id)) ?? []).slice(-LATEST_ANSWERS);
+    if (!isProven(latest)) continue;
+    const last = latest.findLast((a) => a.alone)!;
     out.scores[id] = 1;
-    out.days[id] = Math.max(0, (now.getTime() - Date.parse(own.at(-1)!.at)) / DAY_MS) || 0;
+    out.days[id] = Math.max(0, (now.getTime() - Date.parse(last.at)) / DAY_MS);
   }
   return out;
 }

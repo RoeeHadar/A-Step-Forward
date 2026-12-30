@@ -1937,9 +1937,9 @@ async function buildContextPrompt(
     // Goal-pacing signal (ADR-0009): makes the agent trajectory-aware — how ready
     // the learner is for the goal, how much time is left, and whether they are on
     // pace. Read-only; framing only. Null when the goal has no derived frontier.
-    const pacing = currentPlan?.pacing ?? (await getPlanPacing(userId, profile, mastery));
+    const pacing = currentPlan?.pacing ?? (await getPlanPacing(userId, profile));
     if (pacing) {
-      const readinessPct = Math.round(pacing.goal_readiness * 100);
+      const readinessPct = Math.round((pacing.readiness ?? pacing.goal_readiness) * 100);
       const mastered = pacing.frontier_size - pacing.remaining_scope;
       const paceHint =
         pacing.status === 'at_risk'
@@ -2149,7 +2149,7 @@ async function buildContextPrompt(
     const goalKey =
       (profile.personality_profile as { goal_key?: string } | null)?.goal_key ?? null;
     const mental = profile.mental_state as Record<string, unknown> | null;
-    const pacingForBrief = currentPlan?.pacing ?? (await getPlanPacing(userId, profile, mastery));
+    const pacingForBrief = currentPlan?.pacing ?? (await getPlanPacing(userId, profile));
     const daysLeft = daysUntilExam(
       {
         subjects: profile.subjects,

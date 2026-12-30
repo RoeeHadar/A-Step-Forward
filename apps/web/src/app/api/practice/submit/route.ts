@@ -256,6 +256,7 @@ export async function POST(req: Request) {
     stem_he: item.stem_he.slice(0, 240),
     question_id: item.question_id ?? null,
     hints_used: session.hint_step,
+    ...(item.example_open ? { example_shown: true } : {}),
     at: new Date().toISOString(),
     ...(ungraded ? { ungraded: true } : {}),
     ...(notLearned ? { not_learned: true } : {}),

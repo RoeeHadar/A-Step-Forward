@@ -380,7 +380,6 @@ describe('reading stored answers', () => {
         hintsUsed: null,
         gaveUp: false,
         question: null,
-        difficulty: 'medium',
       },
     ]);
   });

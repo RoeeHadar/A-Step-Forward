@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     const scores = Object.values(mastery);
     const masteryAvg =
       scores.length > 0 ? scores.reduce((sum, s) => sum + s, 0) / scores.length : 0;
-    const pacing = await getPlanPacing(userId, profile, mastery).catch(() => null);
+    const pacing = await getPlanPacing(userId, profile);
     const readinessPct = pacing?.readiness != null ? Math.round(pacing.readiness * 100) : null;
 
     return Response.json({
