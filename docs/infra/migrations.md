@@ -35,6 +35,11 @@ uv run alembic -c infra/alembic.ini revision -m "describe change"
 | `0006_kg_chunks_384` | kg_chunks embedding dim 384 (sentence-transformers) |
 | `0007_memory_events` | memory_events chat-turn audit log |
 
+## Live database
+
+- "Migrate Neon" applies new migrations when one is merged. "Check live schema" (started by hand, read only) lists what the live database still lacks.
+- Never write to `alembic_version` by hand, and do not use `scripts/run-migration-00*.mjs` on the live database: names no migration has stopped every run from July 11 to December 30, 2026. The one-time repair is `infra/repair_update_history.py`.
+
 ## Rules (see `.cursor/skills/db-migrations/SKILL.md`)
 
 - One concern per migration; descriptive slug
