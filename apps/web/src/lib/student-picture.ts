@@ -139,12 +139,13 @@ const kgConcepts = (
   kg as { concepts: Array<{ id: string; subject: string; points_levels?: string[] }> }
 ).concepts;
 const levelsById = new Map(kgConcepts.map((c) => [c.id, c.points_levels ?? []]));
-const tracksById = new Map(
-  (lessonsIndex as Array<{ id: string; math_track?: string[] | string | null }>).map((l) => [
-    l.id,
-    [l.math_track ?? []].flat(),
-  ]),
-);
+const tracksById = new Map<string, string[]>();
+for (const l of lessonsIndex as Array<{ id: string; math_track?: string[] | string | null }>) {
+  // A level's own lesson (`limits_at_infinity__5pt`) puts its topic on that level too.
+  for (const id of new Set([l.id, l.id.replace(/__\w+$/, '')])) {
+    tracksById.set(id, [...(tracksById.get(id) ?? []), ...[l.math_track ?? []].flat()]);
+  }
+}
 
 function resolveGoalKey(profile: LearnerProfileRow | null): string | null {
   if (!profile) return null;
