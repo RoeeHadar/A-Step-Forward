@@ -279,8 +279,8 @@ export function planTests(input: {
       title: { he: 'קודם קצת תרגול', en: 'A little practice first' },
       lines: [
         {
-          he: 'עוד אין נושא שהולך מספיק טוב בתרגול, ומבחן עכשיו רק ינחש. אחרי כמה תרגולים קצרים יחכה כאן מבחן מתאים.',
-          en: 'No topic is going well enough in practice yet, so a test now would only guess. After a few short sessions a fitting test will be waiting here.',
+          he: 'עוד אין נושא שמוכן למבחן, ומבחן עכשיו רק ינחש. אחרי כמה תרגולים קצרים יחכה כאן מבחן מתאים.',
+          en: 'No topic is ready for a test yet, so a test now would only guess. After a few short sessions a fitting test will be waiting here.',
         },
       ],
       topics: [],
