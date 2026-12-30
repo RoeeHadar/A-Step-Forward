@@ -54,18 +54,26 @@ const render = (sections: Section[]) =>
 const content = (line: string) => line.replace(/^\s*[-*]\s+/, '').replace(DATE_RE, '').trim();
 const is = (s: Section, re: RegExp) => s.title !== null && re.test(s.title);
 
-/** Drops whole lines from the end until the text fits. */
+/** A paragraph longer than this is shortened to fit; anything else goes as a whole line. */
+const PARAGRAPH_CHARS = 200;
+
+/** Takes lines from the end until the text fits. */
 function cutToFit(sections: Section[], max: number): string {
   const left = sections.map((s) => ({ ...s, lines: [...s.lines] }));
   while (render(left).length > max) {
     const last = left.findLast((s) => s.lines.length > 0);
     if (!last) return '';
+    const line = last.lines.pop()!;
+    if (line.length <= PARAGRAPH_CHARS) continue;
+    last.lines.push('');
+    const room = max - render(left).length;
     last.lines.pop();
+    if (room >= PARAGRAPH_CHARS) last.lines.push(line.slice(0, room).replace(/\s+\S*$/, ''));
   }
   return render(left);
 }
 
-/** Shortens a text to `max` without cutting a line in half. */
+/** Shortens a text to `max`, by whole lines except in a long paragraph. */
 export function fitPersona(text: string, max = PERSONA_MAX_CHARS): string {
   return text.length <= max ? text : cutToFit(parse(text), max);
 }

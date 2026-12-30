@@ -96,6 +96,16 @@ describe('personaForChat', () => {
     expect(out).not.toContain('תצפית 4');
   });
 
+  it('shortens one long paragraph instead of losing it', () => {
+    const long = 'אני מעדיף הסברים קצרים. '.repeat(200).trim();
+    for (const out of [personaForChat(`## שלי\n${long}`, 2500), personaForChat(long, 2500)]) {
+      expect(out.length).toBeLessThanOrEqual(2500);
+      expect(out.length).toBeGreaterThan(2450);
+      expect(out).toMatch(/(אני|מעדיף|הסברים|קצרים\.)$/);
+    }
+    expect(fitPersona(long).length).toBeGreaterThan(MAX - 50);
+  });
+
   it('is empty when there is only a sign-up test', () => {
     expect(personaForChat(`## ${DIAGNOSTIC}\n- חלש: גבולות`, 2500)).toBe('');
   });
