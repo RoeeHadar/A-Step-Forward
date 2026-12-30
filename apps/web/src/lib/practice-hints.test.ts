@@ -25,6 +25,7 @@ describe('hintsForQuestion', () => {
     ['$k^2=16$, ולכן $k=\\pm4$.', '4'],
     ['קבלו $3$.', '3'],
     ['זווית מרכזית 100, חצי: $50^\\circ$', '50'],
+    ['זווית ההיקף היא מחצית מהזווית המרכזית, כלומר $50^{\\circ}$ בדיוק.', '50°'],
     ['האיבר האמצעי הוא $ab$ כאן.', 'ab'],
     ['נכתוב את זה כחזקה $4^{-x}$ ונשווה.', '-x'],
     ['מכאן $d=5$, ולכן $y=5$.', 'y=5'],
@@ -48,7 +49,12 @@ describe('hintsForQuestion', () => {
   it('gives nothing when the two languages do not match', () => {
     const he = steps('א.** נסמן $u=x^2$.', 'ב.** נגזור.');
     expect(
-      hintsForQuestion({ explanationHe: he, explanationEn: 'Just do it.', answers: ['1'], kind: 'numeric' }),
+      hintsForQuestion({
+        explanationHe: he,
+        explanationEn: 'Just do it.',
+        answers: ['1'],
+        kind: 'numeric',
+      }),
     ).toEqual([]);
   });
 });

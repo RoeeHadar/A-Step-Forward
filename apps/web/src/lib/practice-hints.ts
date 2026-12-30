@@ -45,11 +45,11 @@ function givesAway(step: string, answers: string[]): boolean {
     // A short answer such as 2 appears everywhere; it is given away after "="
     // or in a step that says little else.
     if (a.length < 4) {
-      // An answer in letters, such as ab, is given away by standing alone or as a power.
-      if (/[a-z]/.test(a)) {
-        const formulas = [...step.matchAll(/\$([^$]+)\$/g)].map((m) => squash(m[1]!));
-        if (formulas.includes(a) || formulas.some((f) => f.includes(`^${a}`))) return true;
-      }
+      const formulas = [...step.matchAll(/\$([^$]+)\$/g)].map((m) => squash(m[1]!));
+      // Standing alone gives it away, except a single digit, which is often just a factor.
+      if (a.length > 1 && formulas.includes(a)) return true;
+      // So does an answer in letters, such as -x, standing as a power.
+      if (/[a-z]/.test(a) && formulas.some((f) => f === a || f.includes(`^${a}`))) return true;
       if (text.length < 14 + a.length && text.includes(a)) return true;
       const literal = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       return new RegExp(

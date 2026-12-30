@@ -138,6 +138,11 @@ describe('practice-arena (ADR-0013)', () => {
     expect(gradePracticeNumericResponse('3/4', '3')).toBe(false);
     expect(gradePracticeNumericResponse('3/4', '0.75')).toBe(true);
     expect(gradePracticeNumericResponse('x = 13', '13')).toBe(true);
+    expect(gradePracticeNumericResponse('נגזור ונציב, ולכן התשובה הסופית היא 7', '7')).toBe(true);
+    const number: PracticeItemSealed = { ...sample, kind: 'numeric', correct_answer: '20' };
+    expect(gradePracticeItem(number, '20 N')).toEqual({ correct: true });
+    expect(gradePracticeItem(number, '21')).toEqual({ correct: false });
+    expect(gradePracticeItem(number, '20 n')).toEqual({ correct: false, unsure: true });
   });
 
   it('gives the worked example as the last hint, or from the start', () => {

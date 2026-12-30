@@ -35,6 +35,17 @@ describe('compareMath', () => {
     ['50°', '50'],
     ['12 ס"מ', '12'],
     ['x = 20 N', '20'],
+    ['5 J/(kg·K)', '5'],
+    ['5 s^{-1}', '5'],
+    ['20°C', '20'],
+    ['2 pi m', '2π'],
+    ['2 פאי', '2π'],
+    ['2,5', '2.5'],
+    ['-0,75', '-0.75'],
+    ['x = 2,5', '2.5'],
+    ['1,250', '1.25'],
+    ['5x10^14', '5e14'],
+    ['5 x 10¹⁴', '5e14'],
     ['5*10^14', '5e14'],
     ['3.3·10^(-19)', '3.3e-19'],
     ['3.3 \\cdot 10^{-19}', '3.3e-19'],
@@ -65,6 +76,9 @@ describe('compareMath', () => {
     ['101', '100'],
     ['0.2', '1/6'],
     ['5x', '5'],
+    ['2,5', '7'],
+    ['2, 5', '5'],
+    ['20 m - 5', '20'],
     ['3x + 3X', '6x + 1'],
     ['6*10^14', '5e14'],
     ['x^3/3', 'x^3/3 + C'],
@@ -79,9 +93,30 @@ describe('compareMath', () => {
     ['', '5'],
     ['log_b y', 'log_b y'],
     ['2 km', '2000'],
+    ['20 n', '20'],
+    ['300 k', '300'],
+    ['5 תפוזים', '5'],
     ['0.33x', 'x/3'],
     ['3', '3 cm^2'],
   ])('does not judge %s against %s', (a, b) => expect(compareMath(a, b)).toBe('unknown'));
+
+  it('takes no time on a long sentence', () => {
+    const start = performance.now();
+    for (const s of [
+      'נגזור ונקבל 6 ואז נציב בפונקציה המקורית כדי לקבל y=7',
+      '5 כי הצבתי את הנתונים בנוסחה (בערך)',
+      `5 ${'א'.repeat(190)}=`,
+      `5 ${'א '.repeat(5000)}(`,
+      `5 ${'m'.repeat(190)}=`,
+      `5 ${'m/s*'.repeat(48)}=`,
+      '('.repeat(199),
+      '1^'.repeat(99),
+      '{'.repeat(5000),
+    ]) {
+      expect(compareMath(s, '7')).toBe('unknown');
+    }
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 
   it('reads nothing dangerous', () => {
     for (const s of ['constructor', 'process.exit()', '(((((', '2^2^2^2^2^2', '__proto__']) {

@@ -42,8 +42,11 @@ function tidy(raw: string): string {
     .replace(/÷/g, '/')
     .replace(/\*\*/g, '^')
     .replace(/\\pi(?![a-z])|π/g, ' pi ')
+    .replace(/פאי/g, ' pi ')
     .replace(/√/g, ' sqrt ')
     .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => `^(${[...m].map((c) => SUPERSCRIPTS.indexOf(c)).join('')})`)
+    // "5 x 10^14": here x is a times sign.
+    .replace(/(\d)\s*[xX]\s*(?=10\s*\^)/g, '$1*')
     .trim()
     .replace(/[.;:]+$/, '');
   // \frac{a}{b} and \sqrt[n]{a}, innermost first.
@@ -247,22 +250,41 @@ function compareFormulas(a: string, b: string): MathVerdict {
   return verdicts.includes('unknown') ? 'unknown' : 'different';
 }
 
-/** One unit, such as N, cm² or m/s^2, or a Hebrew word such as מטר. */
-const UNIT_NAME =
-  '(?:kg|km|cm|mm|nm|ms|min|mol|rad|deg(?:rees?)?|hours?|Hz|Pa|eV|kN|kJ|kW|mA|Wb|[NKJmgshVAWCTFLΩ]|[א-ת][א-ת"״\'׳]*)';
-const POWER = '(?:\\^?\\(?-?\\d\\)?|[²³])?';
-const UNIT = new RegExp(
-  `([\\d)²³}])\\s*(?:\\^\\s*\\{?\\s*(?:\\\\circ|°|o)\\s*\\}?|°|\\\\circ|${UNIT_NAME}${POWER}(?:\\s*[*·/]?\\s*${UNIT_NAME}${POWER})*)\\s*C?\\s*[.]?\\s*$`,
+/** Units by word, without quotes. Case matters: "20 n" could be a formula in n. */
+const UNITS = new Set(
+  (
+    'N K J m g s h V A W C T F L Ω kg km cm mm nm ms min mol rad deg degree degrees hour hours sec ' +
+    'Hz kHz MHz Pa kPa eV MeV kN kJ kW mA mL ml Wb meters units ' +
+    'מטר מטרים סמ קמ ממ מר סמר קמש קג גרם ניוטון גאול וואט וולט אמפר הרץ מעלות מעלה ' +
+    'שניות שנייה שניה דקות שעות יחידות יחר יחש מול קלווין'
+  ).split(' '),
 );
+/** Letters people type small for N, K, J and the like. Only the checker can tell. */
+const MAYBE_UNIT = /^[nkjlvwaftM]$/;
+/** Nothing longer is one formula, and reading it would only cost time. */
+const MAX_LENGTH = 200;
 
-/** The number without its unit: "9.8 m/s^2" is 9.8. Null when there is no unit. */
+/** Whether text after a number is only units: "m/s^2", "J/(kg·K)", 'ס"מ'. */
+function onlyUnits(tail: string): boolean {
+  const s = tail.replace(/["'״׳]/g, '').replace(/\^\s*[({]?-?\d[)}]?|[²³]/g, ' ');
+  const words = s.match(/[a-zA-ZΩ]+|[א-ת]+/g) ?? [];
+  return words.length > 0 && words.every((w) => UNITS.has(w)) && /^[^\d\-+=]*$/.test(s);
+}
+
+/** The number without its unit: "9.8 m/s^2" is 9.8. Null when there is no known unit. */
 function withoutUnit(raw: string): string | null {
   const s = raw
     .replace(/\\(?:text|mathrm)\s*\{([^{}]*)\}/g, ' $1 ')
+    .replace(/\^\s*\{?\s*\\circ\s*\}?|\\circ|°/g, ' deg ')
     .replace(/\s+\^/g, '^')
-    .trim();
-  const cut = s.replace(UNIT, '$1');
-  return cut !== s && parseFormula(cut)?.variables.length === 0 ? cut : null;
+    .replace(/[\s.]+$/, '');
+  // The unit starts at the start of a word. "3e-19 J" and "2 pi m" have more than one.
+  for (const word of s.matchAll(/[a-zA-ZΩ]+|[א-ת]+/g)) {
+    if (word.index === 0 || !onlyUnits(s.slice(word.index))) continue;
+    const number = s.slice(0, word.index).replace(/[\s*·]+$/, '');
+    return parseFormula(number)?.variables.length === 0 ? number : null;
+  }
+  return null;
 }
 
 /** "1,250", "2 1/2" and "75%" as formulas. */
@@ -297,6 +319,7 @@ function comparePart(answer: string, expected: string): MathVerdict {
       const x = parseFormula(number)!.evaluate({});
       return maybeOtherUnit(x, key.evaluate({})) ? 'unknown' : 'different';
     }
+    if (parseFormula(answer)?.variables.some((v) => MAYBE_UNIT.test(v))) return 'unknown';
   } else {
     // The key itself has a unit. A bare number, or another unit, is for the checker.
     const number = withoutUnit(expected);
@@ -329,6 +352,15 @@ function splitTopLevel(s: string): string[] {
 }
 
 export function compareMath(answer: string, expected: string): MathVerdict {
+  if (answer.length > MAX_LENGTH || expected.length > MAX_LENGTH) return 'unknown';
+  // "2,5" is two answers, unless one number is expected. Then the comma may be a decimal point.
+  if (/^[^,]*\d,\d[^,]*$/.test(answer) && !expected.includes(',')) {
+    if (compareLists(answer.replace(',', '.'), expected) === 'equal') return 'equal';
+  }
+  return compareLists(answer, expected);
+}
+
+function compareLists(answer: string, expected: string): MathVerdict {
   const read = (raw: string) => {
     const s = raw
       .replace(/^\s*\$?\s*([-+−]?[1-9]\d{0,2}(?:,\d{3})+)(?![\d,])/, (m) => m.replace(/,/g, ''))
