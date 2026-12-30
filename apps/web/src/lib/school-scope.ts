@@ -32,5 +32,7 @@ export function droppedFrom2027(
 /** Topics that plans, practice and tests must not give a student of this level. */
 export function isHeldOut(conceptId: string, track: string | null | undefined): boolean {
   if (!isSchoolTrack(track)) return false;
-  return outside[track].includes(conceptId) || droppedFrom2027(conceptId, track)?.whole === true;
+  // `sequences_arithmetic__4pt` is one level's lesson on the topic `sequences_arithmetic`.
+  const topic = conceptId.replace(/__\w+$/, '');
+  return outside[track].includes(topic) || droppedFrom2027(topic, track)?.whole === true;
 }

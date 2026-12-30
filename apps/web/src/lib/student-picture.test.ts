@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LearnerProfileRow } from './neon-db';
+import { getCategoryById } from './curriculum-categories';
+import { isHeldOut } from './school-scope';
 import {
   buildStudentPicture,
   type AnswerRecord,
@@ -249,6 +251,8 @@ describe('which topics belong to the student', () => {
     expect(school.concepts.map((c) => c.conceptId)).not.toContain('integrals_techniques');
     expect(school.recentMistakes).toEqual([]);
     expect(school.thisWeek).toEqual(['integrals_trigonometric']);
+    // The lesson a 5-unit student opens for arithmetic sequences, cut from the 2027 exams.
+    expect(build({ activeWeekConceptIds: ['sequences_arithmetic__4pt'] }).thisWeek).toEqual([]);
 
     const prep = build({
       ...work,
@@ -256,6 +260,21 @@ describe('which topics belong to the student', () => {
     });
     expect(topic(prep, 'integrals_techniques').standing).toBe('weak');
     expect(prep.thisWeek).toContain('sequences_arithmetic');
+  });
+
+  it('sees work on every examined topic of the 4-unit page', () => {
+    const units4 = profile({
+      points_group: '4pt',
+      personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    const ids = getCategoryById('high_school_math_4pt')!.concept_ids.filter(
+      (id) => !isHeldOut(id, '4pt'),
+    );
+    expect(ids).toContain('derivatives_rules');
+    for (const id of ids) {
+      const p = build({ profile: units4, answers: answers(id, 'n', 1) });
+      expect(p.recentMistakes.length, id).toBe(1);
+    }
   });
 
   it('knows Calculus 1 lessons that the topic list leaves out', () => {
