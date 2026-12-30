@@ -15,6 +15,7 @@ import { fitSystemSections, type PromptSection } from '@/lib/chat-context-policy
 export const CHAT_SECTION_PRIORITY = {
   core: 100,
   language: 95,
+  student: 89,
   howToTeach: 88,
   profile: 72,
   statusPack: 80,
@@ -107,6 +108,7 @@ export function filterNotesByRelevance<
 
 /** Map known ## headers → section ids for whole-section budgeting. */
 const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_PRIORITY }> = [
+  { match: /^## This student/i, id: 'student' },
   { match: /^## How to teach this learner/i, id: 'howToTeach' },
   { match: /^## What I know about this learner/i, id: 'durableMemory' },
   { match: /^## My private notes/i, id: 'durableMemory' },
@@ -190,7 +192,7 @@ export function buildHowToTeachBlock(opts: {
   preferredStyle?: string | null;
   attentionSpanMin?: number | null;
 }): string {
-  const mode = opts.tutorMode === 'direct' ? 'direct' : 'socratic';
+  const mode = opts.tutorMode === 'socratic' ? 'socratic' : 'direct';
   const style = (opts.preferredStyle ?? 'mixed').trim() || 'mixed';
   const lines = [
     '## How to teach this learner (mandatory — tailor every reply)',
