@@ -149,8 +149,11 @@ describe('buildFastPlanConceptOrder', () => {
     expect(ordered).not.toContain('quadrilaterals');
     expect(ordered).not.toContain('arithmetic');
     const depthById = new Map(frontier.core.map((c) => [c.id, c.depth]));
+    // The deepest mastered topic is the learner's level; nothing may come from below it.
+    const level = Math.max(...mastered.map((id) => depthById.get(id)!));
+    expect(level).toBeGreaterThanOrEqual(depthById.get('limits')!);
     for (const id of ordered.slice(0, 4)) {
-      expect(depthById.get(id)!).toBeGreaterThanOrEqual(7);
+      expect(depthById.get(id)!).toBeGreaterThanOrEqual(level);
     }
     expect(mockBuildLearningPlan).not.toHaveBeenCalled();
   });

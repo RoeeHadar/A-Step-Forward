@@ -15,6 +15,7 @@ import { getAuthContext } from '@/lib/auth';
 import { getLearnerProfile, dbConfigured } from '@/lib/neon-db';
 import { QuizPageClient, type TopicOption } from '@/components/quiz-page-client';
 import kg from '@/lib/kg-data.json';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 
 export const dynamic = 'force-dynamic';
 
@@ -85,11 +86,13 @@ export default async function QuizPage() {
   // Fetch learner profile to filter topics by math units + subjects
   let pointsGroup: string | null = null;
   let subjects: string[] | null = null;
+  let heldOut: (id: string) => boolean = () => false;
   if (dbConfigured) {
     try {
       const profile = await getLearnerProfile(auth.learnerId);
       pointsGroup = profile?.points_group ?? null;
       subjects = profile?.subjects ?? null;
+      heldOut = (id) => heldOutForLearner(id, profile);
     } catch {
       // silently fall back to showing all concepts
     }
@@ -102,6 +105,7 @@ export default async function QuizPage() {
   const concepts =
     allowed.size > 0
       ? allConcepts.filter((c) => {
+          if (heldOut(c.id)) return false;
           const cLevels: string[] = c.points_levels ?? [];
           // Show concept if it has at least one level the student is allowed to see
           return cLevels.length === 0 || cLevels.some((l) => allowed.has(l));

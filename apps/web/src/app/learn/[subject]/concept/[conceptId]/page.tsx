@@ -24,6 +24,7 @@ import {
   isCatalogTitleConcept,
 } from '@/lib/concept-display-names';
 import { isConceptInCurriculumCatalog } from '@/lib/curriculum-categories';
+import { droppedFrom2027 } from '@/lib/school-scope';
 
 export const dynamic = 'force-dynamic';
 
@@ -195,7 +196,7 @@ export default async function ConceptPage({
   const conceptName = pickConceptTitle(titles, locale);
 
   const prerequisites = concept?.prerequisites ?? [];
-
+  const dropped = droppedFrom2027(conceptId, learnerLevel);
 
   const tutorHref = `/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`;
   const subjectLink = (
@@ -226,6 +227,13 @@ export default async function ConceptPage({
               </Link>
             </Fragment>
           ))}
+        </p>
+      ) : null}
+      {dropped ? (
+        <p className="mt-4 max-w-2xl border-s-4 border-mark ps-4">
+          {dropped.whole
+            ? t.notIn2027Whole
+            : t.notIn2027Part.replace('{part}', dropped[locale === 'he' ? 'he' : 'en'])}
         </p>
       ) : null}
     </header>

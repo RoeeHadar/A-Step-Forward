@@ -2,6 +2,8 @@ import 'server-only';
 
 import type { LearnerProfileRow } from '@/lib/neon-db';
 import kg from '@/lib/kg-data.json';
+import { isHeldOut } from '@/lib/school-scope';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 
 interface KgConcept {
   id: string;
@@ -47,12 +49,28 @@ export function allowedLevelsForProfile(
   return levels;
 }
 
+const SCHOOL_GOAL_TRACKS: Record<string, string> = {
+  bagrut_math_3: '3pt',
+  bagrut_math_4: '4pt',
+  bagrut_math_5: '5pt',
+};
+
+/** Outside this learner's school exams. Never true for a prep or university goal. */
+export function heldOutForLearner(
+  conceptId: string,
+  profile: Parameters<typeof learnerTrack>[0],
+): boolean {
+  return learnerTrack(profile).goalKeys.some((key) =>
+    isHeldOut(conceptId, SCHOOL_GOAL_TRACKS[key]),
+  );
+}
+
 export function conceptAllowedForProfile(
   conceptId: string,
   profile: LearnerProfileRow | null,
 ): boolean {
   const c = kgById[conceptId];
-  if (!c) return false;
+  if (!c || heldOutForLearner(conceptId, profile)) return false;
   const subjects = profile?.subjects ?? [];
   if (subjects.length > 0 && !subjects.includes(c.subject)) return false;
   const allowed = allowedLevelsForProfile(profile?.points_group, subjects);

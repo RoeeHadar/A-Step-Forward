@@ -18,6 +18,7 @@ import {
   pickExploreFocusConceptId,
 } from '@/lib/practice-arena';
 import { conceptIdsForTopics } from '@/lib/practice-topics';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import {
   fetchLessonByConceptId,
   getConceptMastery,
@@ -125,16 +126,17 @@ export async function pickPracticeFocusConcept(opts: {
   if (opts.conceptFilter && kgById[opts.conceptFilter]) {
     return opts.conceptFilter;
   }
+  const profile = await getLearnerProfile(opts.learnerId).catch(() => null);
+  const fits = (id: string) => Boolean(kgById[id]) && !heldOutForLearner(id, profile);
 
   if (opts.queueMode === 'due') {
     const due = await getDueReviews(opts.learnerId).catch(() => []);
-    const dueConcept = due.map((d) => d.concept_id).find((id) => kgById[id]);
+    const dueConcept = due.map((d) => d.concept_id).find(fits);
     if (dueConcept) return dueConcept;
   }
 
   if (opts.queueMode === 'explore') {
-    const [profile, mastery, plan] = await Promise.all([
-      getLearnerProfile(opts.learnerId).catch(() => null),
+    const [mastery, plan] = await Promise.all([
       getConceptMastery(opts.learnerId).catch(() => ({}) as Record<string, number>),
       getCurrentPlan(opts.learnerId).catch(() => null),
     ]);
@@ -144,7 +146,8 @@ export async function pickPracticeFocusConcept(opts: {
     const subjects = profile?.subjects ?? [];
     const candidates = (kg.concepts as KgConcept[])
       .filter((c) => subjects.length === 0 || subjects.includes(c.subject))
-      .map((c) => c.id);
+      .map((c) => c.id)
+      .filter(fits);
     const exploreId = pickExploreFocusConceptId({
       masteryMap: mastery as Record<string, number>,
       activeConceptIds: activeIds,
@@ -153,7 +156,7 @@ export async function pickPracticeFocusConcept(opts: {
     if (exploreId) return exploreId;
   }
 
-  const topicConcepts = conceptIdsForTopics(opts.topicIds ?? []).filter((id) => kgById[id]);
+  const topicConcepts = conceptIdsForTopics(opts.topicIds ?? []).filter(fits);
   if (topicConcepts.length) {
     const mastery = (await getConceptMastery(opts.learnerId).catch(
       () => ({}),
@@ -166,15 +169,14 @@ export async function pickPracticeFocusConcept(opts: {
     return ranked[Math.floor(Math.random() * Math.min(3, ranked.length))] ?? ranked[0]!;
   }
 
-  const [profile, mastery] = await Promise.all([
-    getLearnerProfile(opts.learnerId).catch(() => null),
-    getConceptMastery(opts.learnerId).catch(() => ({}) as Record<string, number>),
-  ]);
+  const mastery = await getConceptMastery(opts.learnerId).catch(
+    () => ({}) as Record<string, number>,
+  );
   const masteryMap = mastery as Record<string, number>;
   const weak = Object.entries(masteryMap)
-    .filter(([, s]) => typeof s === 'number')
+    .filter(([id, s]) => typeof s === 'number' && fits(id))
     .sort((a, b) => a[1] - b[1])[0];
-  if (weak && kgById[weak[0]]) return weak[0];
+  if (weak) return weak[0];
 
   const subjects = profile?.subjects ?? [];
   const roots = (kg.concepts as KgConcept[]).filter(
@@ -293,7 +295,10 @@ export async function advancePracticeItem(opts: {
     opts.previousDifficulty ?? 'medium',
   );
 
-  const topicPool = conceptIdsForTopics(opts.topicIds ?? []);
+  const profile = await getLearnerProfile(opts.learnerId).catch(() => null);
+  const topicPool = conceptIdsForTopics(opts.topicIds ?? []).filter(
+    (id) => !heldOutForLearner(id, profile),
+  );
   const tryConcepts = [
     focusConceptId,
     ...topicPool.filter((id) => id !== focusConceptId).slice(0, 4),

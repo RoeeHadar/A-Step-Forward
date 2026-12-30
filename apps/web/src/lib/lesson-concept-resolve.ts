@@ -20,8 +20,9 @@ const UNDERSCORE_TRACK_RE = /_(3pt|4pt|5pt|uni)$/;
 export const TRACK_NAMED_LESSONS: Record<string, Partial<Record<VariantTrack, string>>> = {
   limits: { '4pt': 'limits_4pt', '5pt': 'limits_5pt', uni: 'limits_epsilon_delta' },
   combinatorics: { '5pt': 'combinatorics__5pt' },
-  sequences_arithmetic: { '5pt': 'sequences_5pt' },
-  sequences_geometric: { '5pt': 'sequences_5pt' },
+  // sequences_5pt is about limits and boundedness, which school exams don't ask.
+  sequences_arithmetic: { '5pt': 'sequences_arithmetic__4pt' },
+  sequences_geometric: { '5pt': 'sequences_geometric__4pt' },
   logarithms: { '5pt': 'logarithms__5pt' },
   function_analysis_4pt: { '4pt': 'function_analysis_4pt', '5pt': 'function_analysis_5pt' },
   function_analysis_5pt: { '5pt': 'function_analysis_5pt' },
@@ -60,10 +61,9 @@ export function stripVariantSuffix(conceptId: string): string {
     base === 'analytic_geometry' ||
     base === 'limits' ||
     base === 'combinatorics' ||
-    base === 'sequences' ||
     base === 'function_analysis'
   ) {
-    return base === 'sequences' ? 'sequences_arithmetic' : base;
+    return base;
   }
   return raw;
 }

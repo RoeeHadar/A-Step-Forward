@@ -311,8 +311,11 @@ describe('plan-pacing: selectNextConcepts (anchored)', () => {
     });
     const depth = depthOf(GOAL);
     expect(picked.length).toBe(4);
+    // The deepest mastered topic is the learner's level; nothing may come from below it.
+    const level = Math.max(...[...mastered].map((id) => depth.get(id)!));
+    expect(level).toBeGreaterThanOrEqual(depth.get('limits')!);
     for (const id of picked) {
-      expect(depth.get(id)!).toBeGreaterThanOrEqual(7);
+      expect(depth.get(id)!).toBeGreaterThanOrEqual(level);
     }
     expect(picked).not.toContain('quadrilaterals');
     expect(picked).not.toContain('arithmetic');
