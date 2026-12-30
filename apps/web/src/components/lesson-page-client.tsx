@@ -6,7 +6,9 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@asf/ui';
 import type { LessonWithQuestions, LessonPointsLevel } from '@/lib/neon-db';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
-import { lessonTextDir } from '@/lib/lesson-locale';
+import { useLessonPlace } from '@/hooks/use-lesson-place';
+import { lessonTextDir, pickLessonText } from '@/lib/lesson-locale';
+import { forgetLesson, lessonKey, plainTitle } from '@/lib/lesson-trail';
 import { AgentSidePanel } from './agent-side-panel';
 import { LessonCompleteButton } from './lesson-complete-button';
 import { LessonContents } from './lesson-contents';
@@ -105,6 +107,13 @@ export function LessonPageClient({
   });
 
   const sections = sectionsForLevel(lesson.sections, level);
+  useLessonPlace(
+    {
+      he: plainTitle(pickLessonText('he', lesson.title_he, lesson.title_en)),
+      en: plainTitle(pickLessonText('en', lesson.title_he, lesson.title_en)),
+    },
+    sections.map((_, i) => sectionAnchor(i)),
+  );
   const levels =
     variantTracks.length > 1
       ? variantTracks
@@ -164,7 +173,10 @@ export function LessonPageClient({
               locale={lang}
               variant="outline"
               navigateOnComplete={!engagementTrack}
-              onComplete={engagementTrack ? () => setShowMotivation(true) : undefined}
+              onComplete={() => {
+                forgetLesson(lessonKey(pathname) ?? conceptId);
+                if (engagementTrack) setShowMotivation(true);
+              }}
             />
           </div>
           {engagementTrack && showMotivation ? (

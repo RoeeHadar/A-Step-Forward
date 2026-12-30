@@ -18,6 +18,9 @@ const assistant = Assistant({
 /** Runs before first paint so a saved dark choice does not flash white. */
 const themeScript = `try{var t=localStorage.getItem('asf-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
+/** Notes that the learner already scrolled or typed while the scripts were still loading. */
+const movedScript = `['wheel','touchmove','pointerdown','keydown'].forEach(function(t){addEventListener(t,function(){window.asfMoved=true},{once:true,passive:true})})`;
+
 export const dynamic = 'force-dynamic';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://astepforward.app';
@@ -66,6 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: movedScript }} />
       </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <AppProviders initialLocale={locale}>{children}</AppProviders>

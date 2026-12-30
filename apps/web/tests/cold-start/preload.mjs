@@ -79,8 +79,14 @@ function selectRows(query, params) {
     const ids = /ANY\(/.test(query) ? pgArray(params[0]) : [params[0]];
     return ids.map((id) => lessonRow(id)?.lesson).filter(Boolean);
   }
+  // Asked for by way-back.mjs: a learner who has finished signing up.
+  if (state.db === 'learner' && /\bFROM (app_users|learner_profiles)\b/.test(query)) return [LEARNER];
   return [];
 }
+const LEARNER = {
+  clerk_user_id: 'user_test', learner_id: 'user_test', role: 'learner', username: 'test', real_name: 'Test',
+  profile_complete: true, points_group: '5pt', goal: '', subjects: [],
+};
 function neonResult({ query, params = [] }) {
   state.sql += 1;
   const rows = selectRows(query, params);
