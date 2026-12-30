@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import kg from './kg-data.json';
 import type { LearnerProfileRow } from './neon-db';
 import {
   buildStudentPicture,
@@ -404,3 +405,20 @@ describe('reading stored answers', () => {
     expect(got[0]).toMatchObject({ questionId: 'a', correct: true, source: 'test' });
   });
 });
+
+it.each(['bagrut_math_3', 'bagrut_math_4', 'bagrut_math_5', 'calculus1'])(
+  'puts foundations first for %s, also when a base is not on the list',
+  (goal_key) => {
+    const { scope } = build({ profile: profile({ personality_profile: { goal_key } }) });
+    const needs = new Map(kg.concepts.map((c) => [c.id, c.prerequisites]));
+    const allNeeds = (id: string): string[] =>
+      (needs.get(id) ?? []).flatMap((p) => [p, ...allNeeds(p)]);
+    const early = scope.flatMap((id, i) =>
+      allNeeds(id)
+        .filter((p) => scope.indexOf(p) > i)
+        .map((p) => `${id} before ${p}`),
+    );
+    expect(early).toEqual([]);
+    expect(scope.length).toBeGreaterThan(10);
+  },
+);

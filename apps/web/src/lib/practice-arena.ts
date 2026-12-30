@@ -9,6 +9,8 @@ import {
   normalizeAnswerForGrading,
   numericClose,
 } from '@/lib/answer-normalize';
+import { compareMath, compareWithAccepted } from '@/lib/math-equal';
+import type { PracticeStep } from '@/lib/practice-plan';
 
 export const PRACTICE_CLOSED_KINDS = [
   'mcq',
@@ -34,32 +36,14 @@ export type PracticeItemKind = (typeof PRACTICE_ARENA_KINDS)[number];
 
 export type PracticeDifficulty = 'easy' | 'medium' | 'hard';
 
-export type PracticeQueueMode = 'default' | 'due' | 'explore';
+/** `check`: the first four questions of a new student. */
+export type PracticeQueueMode = 'default' | 'check';
 
 /** Process score at or above this counts as success for adaptation / XP. */
 export const PRACTICE_SUCCESS_PROCESS_SCORE = 0.6;
 
 export function parsePracticeQueueMode(v: unknown): PracticeQueueMode {
-  if (v === 'due' || v === 'explore') return v;
-  return 'default';
-}
-
-/** Pure explore picker: weakest mastery outside the active week, else any candidate outside. */
-export function pickExploreFocusConceptId(opts: {
-  masteryMap: Record<string, number>;
-  activeConceptIds: string[];
-  candidateConceptIds: string[];
-}): string | null {
-  const active = new Set(opts.activeConceptIds);
-  const candidates = new Set(opts.candidateConceptIds);
-  const weakOutside = Object.entries(opts.masteryMap)
-    .filter(
-      ([id, s]) =>
-        typeof s === 'number' && !active.has(id) && candidates.has(id),
-    )
-    .sort((a, b) => a[1] - b[1]);
-  if (weakOutside[0]) return weakOutside[0][0];
-  return opts.candidateConceptIds.find((id) => !active.has(id)) ?? null;
+  return v === 'check' ? v : 'default';
 }
 
 export interface PracticeHintStep {
@@ -100,8 +84,16 @@ export interface PracticeItemSealed {
   explanation_en: string;
   explanation_he: string;
   points_available?: number;
-  hints: [PracticeHintStep, PracticeHintStep, PracticeHintStep];
+  hints: PracticeHintStep[];
+  /** Absent on items sealed before ADR-0013 v3. */
+  step?: PracticeStep;
+  concept_name?: PracticeHintStep;
+  /** A solved example from the lesson: open from the start, or the last hint. */
+  example?: WorkedExample | null;
+  example_open?: boolean;
 }
+
+export type WorkedExample = PracticeHintStep;
 
 /** Client-facing item (keys + unused hints stripped). */
 export interface PracticeItemPublic {
@@ -118,6 +110,11 @@ export interface PracticeItemPublic {
   points_available?: number;
   hint_step: number;
   unlocked_hints: PracticeHintStep[];
+  /** How many more times the hint button helps. */
+  hints_left: number;
+  step: PracticeStep | null;
+  concept_name: PracticeHintStep | null;
+  example: WorkedExample | null;
 }
 
 export interface PracticeAttemptLogEntry {
@@ -134,8 +131,11 @@ export interface PracticeAttemptLogEntry {
   question_id?: string | null;
   hints_used?: number;
   at?: string;
-  /** The checker was down, so `correct: false` says nothing about the student. */
+  /** Nobody checked it, so `correct: false` says nothing about the student. */
   ungraded?: boolean;
+  /** The student said the topic was not learned yet. Also `ungraded`. */
+  not_learned?: boolean;
+  step?: PracticeStep;
 }
 
 /** What a summary shows. The rest of the log stays on the server. */
@@ -332,11 +332,17 @@ export function buildPracticeSessionSummary(opts: {
   };
 }
 
+/** Steps of the solution, and then the worked example if it is not open already. */
+export function hintCount(item: PracticeItemSealed): number {
+  return item.hints.length + (item.example && !item.example_open ? 1 : 0);
+}
+
 export function stripPracticeItemForClient(
   item: PracticeItemSealed,
   hintStep: number,
 ): PracticeItemPublic {
-  const step = Math.max(0, Math.min(3, Math.floor(hintStep)));
+  const total = hintCount(item);
+  const step = Math.max(0, Math.min(total, Math.floor(hintStep)));
   return {
     id: item.id,
     source: item.source,
@@ -351,6 +357,10 @@ export function stripPracticeItemForClient(
     points_available: item.points_available ?? (item.kind === 'open' ? 20 : 5),
     hint_step: step,
     unlocked_hints: item.hints.slice(0, step),
+    hints_left: total - step,
+    step: item.step ?? null,
+    concept_name: item.concept_name ?? null,
+    example: item.example && (item.example_open || step > item.hints.length) ? item.example : null,
   };
 }
 
@@ -382,20 +392,6 @@ export function buildHintLadder(opts: {
       he: `כתוב את הנוסחה / הצעד הראשון עבור ${conceptHe} — בלי לחשב את התשובה הסופית עדיין.`,
     },
   ];
-}
-
-export function nextDifficulty(
-  recentCorrect: boolean[],
-  current: PracticeDifficulty = 'medium',
-): PracticeDifficulty {
-  const last3 = recentCorrect.slice(-3);
-  if (last3.length >= 2 && last3.every(Boolean)) {
-    return current === 'easy' ? 'medium' : 'hard';
-  }
-  if (last3.length >= 2 && last3.every((c) => !c)) {
-    return current === 'hard' ? 'medium' : 'easy';
-  }
-  return current;
 }
 
 export function practiceXpSourceId(sessionId: string, itemId: string): string {
@@ -444,7 +440,7 @@ export function extractNumericAnswerCandidates(response: string): string[] {
   if (eqs.length) push(eqs[eqs.length - 1]?.[1]);
 
   // Standalone numbers (prefer the last)
-  const nums = [...raw.matchAll(/(?:^|[^\d./-])([-+]?\d+(?:[.,]\d+)?)(?![\d./])/g)];
+  const nums = [...raw.matchAll(/(?:^|[^\d./-])([-+]?\d+(?:[.,]\d+)?)(?![\d./^\\]|\s*[xyznkt](?![a-z]))/gi)];
   if (nums.length) push(nums[nums.length - 1]?.[1]);
 
   return [...new Set(out.map((s) => s.replace(/,/g, '.').trim()).filter(Boolean))];
@@ -456,10 +452,11 @@ export function gradePracticeNumericResponse(
 ): boolean {
   const exp = expected.trim();
   if (!exp) return false;
-  for (const cand of extractNumericAnswerCandidates(response)) {
-    if (numericClose(cand, exp)) return true;
-  }
-  return false;
+  // numericClose reads "2x" as 2 and "3/4" as 3, so it only gets plain numbers.
+  const plain = (s: string) => /^[-+−]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(s.replace(/\$/g, '').trim());
+  return extractNumericAnswerCandidates(response).some((cand) =>
+    plain(cand) && plain(exp) ? numericClose(cand, exp) : compareMath(cand, exp) === 'equal',
+  );
 }
 
 /**
@@ -469,7 +466,7 @@ export function gradePracticeNumericResponse(
 export function gradePracticeItem(
   item: PracticeItemSealed,
   userAnswer: unknown,
-): { correct: boolean; reason?: string } {
+): { correct: boolean; reason?: string; unsure?: boolean } {
   if (item.kind === 'open') {
     return { correct: false, reason: 'open_requires_process_grade' };
   }
@@ -524,12 +521,12 @@ export function gradePracticeItem(
       if (!accepted.length) return { correct: false, reason: 'no key' };
       const cs = item.answer_payload?.case_sensitive ?? false;
       if (answersMatch(userAnswer, accepted, cs)) return { correct: true };
-      // Also accept numeric-equivalent finals when the key is numeric
-      const expected = resolvePracticeNumericExpected(item);
-      if (expected && gradePracticeNumericResponse(userAnswer, expected)) {
-        return { correct: true };
-      }
-      return { correct: false };
+      const verdict = compareWithAccepted(userAnswer, accepted);
+      if (verdict === 'different') return { correct: false };
+      // "Factor x²-4": the same value unfactored is not an answer.
+      const asksForForm = /פרק|פשט|צמצ|פתחו|factor|simplify|expand|reduce/i.test(item.stem_he + item.stem_en);
+      if (verdict === 'equal' && !asksForForm) return { correct: true };
+      return { correct: false, unsure: true };
     }
     default:
       return { correct: false, reason: 'unsupported kind' };
@@ -547,6 +544,9 @@ export function stemLooksLanguageMixed(stem: string): boolean {
 export function stemLooksVagueOrMeta(stem: string): boolean {
   const s = stem.replace(/\s+/g, ' ').trim();
   const lower = s.toLowerCase();
+  // Outside formulas only: \int_0 is an integral, not a skill id.
+  const words = s.replace(/\$\$[\s\S]*?\$\$/g, ' ').replace(/\$[^$]+\$/g, ' ');
+  if (/\b[a-z]{3,}(?:_[a-z0-9]+)+\b/i.test(words)) return true;
   const patterns: RegExp[] = [
     /if (given|provided|shown) in (the )?lesson/i,
     /from the (graph|formula) if /i,
@@ -589,7 +589,6 @@ export function stemLooksVagueOrMeta(stem: string): boolean {
     /landmark point/i,
     /שרשרת הצדקה/,
     /תרגיל פרמטר:\s*הכניסו פרמטר/,
-    /\b[a-z]{3,}(?:_[a-z0-9]+){1,}\b/, // skill-atom / habit ids like free_body_diagram
   ];
   return patterns.some((re) => re.test(s) || re.test(lower));
 }

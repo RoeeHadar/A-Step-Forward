@@ -136,7 +136,14 @@ const GOAL_BY_GROUP: Record<string, string> = {
 };
 
 const kgConcepts = (
-  kg as { concepts: Array<{ id: string; subject: string; points_levels?: string[] }> }
+  kg as {
+    concepts: Array<{
+      id: string;
+      subject: string;
+      points_levels?: string[];
+      prerequisites?: string[];
+    }>;
+  }
 ).concepts;
 const levelsById = new Map(kgConcepts.map((c) => [c.id, c.points_levels ?? []]));
 const tracksById = new Map(
@@ -174,17 +181,35 @@ function uniqueByTopic(ids: string[]): string[] {
   });
 }
 
+/** Steps from the first topic. The goal lists put a topic first when its base is not on the list. */
+const depthOf = (() => {
+  const needs = new Map(kgConcepts.map((c) => [c.id, c.prerequisites ?? []]));
+  const known = new Map<string, number>();
+  const depth = (id: string): number => {
+    const found = known.get(id);
+    if (found !== undefined) return found;
+    known.set(id, 0); // Stops a circle.
+    const d = Math.max(-1, ...(needs.get(id) ?? []).map(depth)) + 1;
+    known.set(id, d);
+    return d;
+  };
+  return depth;
+})();
+const foundationsFirst = (ids: string[]) => [...ids].sort((a, b) => depthOf(a) - depthOf(b));
+
 function resolveScope(profile: LearnerProfileRow | null, goalKey: string | null): string[] {
   const frontier = getFrontier(goalKey);
-  if (frontier) return uniqueByTopic(frontier.core.map((c) => c.id));
+  if (frontier) return foundationsFirst(uniqueByTopic(frontier.core.map((c) => c.id)));
   const levels = LEVELS_BY_GROUP[profile?.points_group ?? ''];
   if (!levels) return [];
   const subjects = profile?.subjects ?? [];
-  return uniqueByTopic(
-    kgConcepts
-      .filter((c) => (c.points_levels ?? []).some((l) => levels.includes(l)))
-      .map((c) => c.id)
-      .filter((id) => conceptMatchesSubjects(id, subjects)),
+  return foundationsFirst(
+    uniqueByTopic(
+      kgConcepts
+        .filter((c) => (c.points_levels ?? []).some((l) => levels.includes(l)))
+        .map((c) => c.id)
+        .filter((id) => conceptMatchesSubjects(id, subjects)),
+    ),
   );
 }
 
@@ -259,6 +284,12 @@ function judge(
  * Topic names come from lesson titles, which name the lesson's own level
  * ("— יסודות 3 יח׳"). A 5-unit student must not read that as their level.
  */
+/** For screens: the Hebrew name, or the English one when there is none. */
+export function topicNames(conceptId: string): { en: string; he: string } {
+  const { nameEn, nameHe } = namesOf(conceptId);
+  return { en: nameEn, he: nameHe ?? nameEn };
+}
+
 function namesOf(conceptId: string): { nameEn: string; nameHe: string | null } {
   const titles = resolveConceptTitles(conceptId);
   const clean = (title: string) =>
