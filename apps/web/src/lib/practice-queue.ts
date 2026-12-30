@@ -12,7 +12,6 @@ import {
 } from '@/lib/neon-db';
 import {
   normalizeStemForFingerprint,
-  practiceItemFingerprint,
   PRACTICE_MAX_GENERATED_PER_SESSION,
   type PracticeDifficulty,
   type PracticeItemSealed,
@@ -28,9 +27,9 @@ import {
   nextStep,
   pickQuestion,
   practiceOffers,
-  questionKey,
   reviewTopic,
   showsExample,
+  stemKey,
   usableForPractice,
   type BankQuestion,
   type PracticeOffer,
@@ -160,12 +159,7 @@ function seal(
     source: 'authored',
     lesson_id: q.lesson_id,
     question_id: q.id,
-    fingerprint: practiceItemFingerprint({
-      conceptId,
-      stemEn: q.stem_en,
-      stemHe: q.stem_he,
-      questionId: questionKey(q),
-    }),
+    fingerprint: stemKey(q),
     kind: q.kind as PracticeItemSealed['kind'],
     difficulty: q.difficulty,
     concept_id: conceptId,
@@ -217,7 +211,8 @@ export async function nextPracticeItem(
   const askedNow = new Set(session.seen_ids);
   const askedBefore = new Set([
     ...inTests,
-    ...[...seen].filter((f) => f.startsWith('q:')).map((f) => f.slice(2)),
+    // Older rows hold the question's id, newer ones its text.
+    ...[...seen].map((f) => f.replace(/^q:/, '')),
   ]);
   const standingOf = (id: string) =>
     picture.concepts.find((c) => c.conceptId === id)?.standing ?? 'unknown';
@@ -298,10 +293,6 @@ export async function servePracticeItem(
 ): Promise<PracticeSessionRow | 'nothing_left' | 'conflict'> {
   const item = await nextPracticeItem(learnerId, session);
   if (!item) return 'nothing_left';
-  const key =
-    item.question_id && item.lesson_id
-      ? questionKey({ id: item.question_id, lesson_id: item.lesson_id })
-      : item.id;
   const updated = await updatePracticeSession(
     learnerId,
     session.id,
@@ -310,7 +301,7 @@ export async function servePracticeItem(
       hint_step: 0,
       current_graded: false,
       focus_concept_id: item.concept_id,
-      seen_ids: [...session.seen_ids, key],
+      seen_ids: [...session.seen_ids, item.fingerprint],
       generated_count: session.generated_count + (item.source === 'generated' ? 1 : 0),
     },
     session.version,

@@ -4,6 +4,7 @@
  */
 import {
   isPracticeArenaKind,
+  practiceItemFingerprint,
   practiceQuestionIdLooksBoilerplate,
   stemLooksLanguageMixed,
   stemLooksVagueOrMeta,
@@ -438,6 +439,13 @@ const SCHOOL = ['3pt', '4pt', '5pt'];
 export const questionKey = (q: { id: string; lesson_id: string }) =>
   /^q\d+$/.test(q.id) ? `${q.lesson_id}/${q.id}` : q.id;
 
+/** By its text: every lesson refresh gives the stored questions new ids. */
+export const stemKey = (q: { stem_en: string; stem_he: string }) =>
+  practiceItemFingerprint({ conceptId: '', stemEn: q.stem_en, stemHe: q.stem_he });
+
+const askedIn = (asked: ReadonlySet<string>, q: BankQuestion) =>
+  asked.has(stemKey(q)) || asked.has(questionKey(q));
+
 export function fitsLevel(min: string | null | undefined, pointsGroup: string | null): boolean {
   if (!min || min === 'hs_physics') return true;
   const own = SCHOOL.indexOf(pointsGroup ?? '');
@@ -524,7 +532,7 @@ export function pickQuestion<Q extends BankQuestion>(
     pointsGroup: string | null;
     /** Skills of the question that was missed. */
     skills?: string[];
-    /** Asked in this session: never again today. */
+    /** Keys of what was asked in this session: never again today. */
     askedNow: ReadonlySet<string>;
     /** Asked before, or in a recent test: only when nothing new is left. */
     askedBefore: ReadonlySet<string>;
@@ -534,11 +542,11 @@ export function pickQuestion<Q extends BankQuestion>(
   const level = LEVELS.indexOf(want.difficulty);
   const skills = new Set(want.skills ?? []);
   const scored = questions
-    .filter((q) => usableForPractice(q, want.pointsGroup) && !want.askedNow.has(questionKey(q)))
+    .filter((q) => usableForPractice(q, want.pointsGroup) && !askedIn(want.askedNow, q))
     .map((q) => ({
       q,
       score:
-        (want.askedBefore.has(questionKey(q)) ? 0 : 100) +
+        (askedIn(want.askedBefore, q) ? 0 : 100) +
         (q.skill_atoms?.some((a) => skills.has(a)) ? 20 : 0) -
         6 * Math.abs(LEVELS.indexOf(q.difficulty) - level) +
         (KINDS[want.step].includes(q.kind) ? 5 : 0) -

@@ -13,6 +13,7 @@ import {
   questionKey,
   sessionDone,
   showsExample,
+  stemKey,
   stepsFor,
   topicStatus,
   usableForPractice,
@@ -255,6 +256,14 @@ describe('picking a question', () => {
       expect(fitsLevel(above, null)).toBe(true);
     }
     expect(fitsLevel('hs_physics', 'hs_physics')).toBe(true);
+  });
+
+  it('knows a question again after a lesson refresh gave it a new id', () => {
+    const again = q('new-id', { stem_he: 'חשבו  את $f(2)$. ' });
+    const asked = new Set([stemKey(q('old-id'))]);
+    expect(pick([again], { askedNow: asked })).toBeUndefined();
+    const other = q('other', { stem_en: 'Compute $f(3)$.', stem_he: 'חשבו את $f(3)$.', difficulty: 'hard' });
+    expect(pick([again, other], { askedBefore: asked })).toBe('other');
   });
 
   it('prefers the missed skill, then the level', () => {
