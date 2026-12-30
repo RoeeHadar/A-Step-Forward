@@ -44,8 +44,8 @@ export default async function TestsHomePage({
         attempts,
         exams: listMockExams(),
         minutesPerQuestion: minutesPerExamQuestion(profile),
-        // The builder drops the others, so the page must not promise them.
-        arrivedWith: topicsForTest(String(topics ?? '').split(','), profile),
+        testable: (ids) => topicsForTest(ids, profile),
+        arrivedWith: String(topics ?? '').split(','),
       })}
     />
   );

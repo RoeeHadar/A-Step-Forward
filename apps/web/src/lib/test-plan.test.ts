@@ -49,6 +49,7 @@ function plan(
     attempts: [],
     exams: mockExamIndex,
     minutesPerQuestion: 22,
+    testable: (ids) => ids,
     ...rest,
   });
 }
@@ -82,6 +83,31 @@ describe('the test that comes first', () => {
       kind: 'not_yet',
       action: { href: '/app/practice' },
     });
+  });
+
+  it('never offers a topic the test builder would swap for another', () => {
+    const testable = (ids: string[]) => ids.filter((id) => id !== 'complex_numbers');
+    const both = plan([well('complex_numbers'), well('logarithms')], {
+      testable,
+    }).main;
+    expect(both.topics.map((t) => t.id)).toEqual(['logarithms']);
+    expect(both.action).toEqual({ topics: ['logarithms'], minutes: 22 });
+
+    expect(plan([well('complex_numbers')], { testable }).main.kind).toBe('not_yet');
+    const linked = plan([well('logarithms')], {
+      testable,
+      arrivedWith: ['complex_numbers'],
+    });
+    expect(linked.main.topics.map((t) => t.id)).toEqual(['logarithms']);
+  });
+
+  it('leaves such a topic out of the bigger test too', () => {
+    const ids = ['derivatives_rules', 'derivatives_chain_rule', 'derivatives_intro', 'limits_intro'];
+    const area = plan(ids.map(well), {
+      testable: (all) => all.filter((id) => id !== 'limits_intro'),
+    }).steps.find((s) => s.kind === 'area');
+    expect(area?.action).toMatchObject({ topics: ids.slice(0, 3) });
+    expect(area?.total).toBe(3);
   });
 
   it('is on the topics of the page the student came from', () => {
