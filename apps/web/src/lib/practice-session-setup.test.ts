@@ -44,6 +44,10 @@ describe('practice table setup', () => {
       db.listPracticeFingerprintsSeen('u1'),
     ]);
     expect(setupRuns()).toHaveLength(1);
+    // Both waited for it: no read went out before the last setup statement.
+    const n = setupStatements().length;
+    expect(ran.slice(0, n)).toEqual(setupStatements());
+    expect(ran).toHaveLength(n + 2);
   });
 
   it('is tried again after it failed', async () => {
