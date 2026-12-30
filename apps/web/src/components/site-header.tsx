@@ -37,8 +37,7 @@ const iconButtonClass =
 
 /**
  * The site's only menu. `signedIn` comes from shells that already know it on the
- * server, so the right links are there in the first HTML. Its links are on every
- * page, and each prefetch is a server call, so they load on click.
+ * server, so the right links are there in the first HTML.
  */
 export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   const pathname = usePathname();
@@ -49,6 +48,9 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
 
   const isAdmin = isClerkAdmin(user);
   const isSignedIn = signedIn ?? Boolean(user);
+  // Each prefetch is a server call, and crawlers open every public page. Signed-in
+  // pages keep it: it brings their loading screen, so a click answers at once.
+  const prefetch = isSignedIn ? undefined : false;
   const isEducatorShell = pathname.startsWith('/educator');
   const isAdminShell = pathname.startsWith('/admin');
   const isStaffShell = isEducatorShell || isAdminShell;
@@ -116,7 +118,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   return (
     <header className="sticky top-0 band z-50">
       <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 sm:gap-4 lg:gap-8">
-        <Link href={brandHref} prefetch={false} className="shrink-0">
+        <Link href={brandHref} prefetch={prefetch} className="shrink-0">
           <Logo locale={locale} />
         </Link>
 
@@ -128,7 +130,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              prefetch={false}
+              prefetch={prefetch}
               aria-current={link.active ? 'page' : undefined}
               className={cn(
                 'flex items-center border-y-[3px] border-transparent px-3 font-semibold transition-opacity hover:opacity-100',
@@ -274,7 +276,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <Link
               key={link.href}
               href={link.href}
-              prefetch={false}
+              prefetch={prefetch}
               aria-current={link.active ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}
               className="block border-b border-band-foreground/20 py-3 font-semibold"

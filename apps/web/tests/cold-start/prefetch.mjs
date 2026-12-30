@@ -40,6 +40,8 @@ for (const [width, height] of [[1280, 800], [390, 844]]) {
     await context.close();
   }
 }
+const robots = await fetch(`${server.base}/robots.txt`, { redirect: 'manual' });
+if (robots.status !== 200 || !(await robots.text()).includes('User-agent')) extra.push(`/robots.txt answers ${robots.status}, not the rules`);
 await browser.close();
 await server.stop();
 const expected = Number(process.argv[3] ?? 0);

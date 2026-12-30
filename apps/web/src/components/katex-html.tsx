@@ -16,8 +16,12 @@ export function KatexHtml({ tex, displayMode }: { tex: string; displayMode: bool
   } catch (error) {
     // Unknown commands are shown in red inside the formula; a formula that
     // cannot be read at all is shown as its source, with the reason on hover.
-    html = katex.renderToString(tex, { displayMode, strict: 'ignore', throwOnError: false });
-    if (html.startsWith('<span class="katex-error"')) {
+    try {
+      html = katex.renderToString(tex, { displayMode, strict: 'ignore', throwOnError: false });
+    } catch {
+      html = ''; // Not a reading error: thousands of nested brackets overflow the stack.
+    }
+    if (!html || html.startsWith('<span class="katex-error"')) {
       return (
         <span className="katex-error" title={String(error)} style={{ color: '#cc0000' }}>
           {tex}
@@ -31,12 +35,14 @@ export function KatexHtml({ tex, displayMode }: { tex: string; displayMode: bool
   return <span className={className} dangerouslySetInnerHTML={{ __html: inner }} />;
 }
 
-const isMath = (className: string | undefined) => /\blanguage-math\b/.test(className ?? '');
+/** Empty while the tutor is still writing: the opening $$ arrives before the formula. */
+const texOf = (children: unknown) => String(children ?? '');
+const isMath = (className: string | undefined) => (className ?? '').split(' ').includes('language-math');
 
 function Code({ node, ...props }: ComponentPropsWithoutRef<'code'> & ExtraProps) {
   void node; // the parsed tree, not an HTML attribute
   return isMath(props.className) ? (
-    <KatexHtml tex={String(props.children)} displayMode={false} />
+    <KatexHtml tex={texOf(props.children)} displayMode={false} />
   ) : (
     <code {...props} />
   );
@@ -47,7 +53,7 @@ function Pre({ node, ...props }: ComponentPropsWithoutRef<'pre'> & ExtraProps) {
   void node;
   const { children } = props;
   if (isValidElement<{ className?: string; children?: unknown }>(children) && isMath(children.props.className)) {
-    return <KatexHtml tex={String(children.props.children)} displayMode />;
+    return <KatexHtml tex={texOf(children.props.children)} displayMode />;
   }
   return <pre {...props} />;
 }

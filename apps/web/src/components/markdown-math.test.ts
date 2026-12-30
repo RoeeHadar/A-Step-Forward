@@ -48,9 +48,23 @@ describe('formulas in lesson texts', () => {
     ['Hebrew text inside', '$\\text{שטח} = a < b$'],
     ['unknown command', '$\\nosuchcommand{x}$'],
     ['unreadable formula', 'a $\\frac{$ b $\\text{"<b>"$'],
+    ['just opened', 'So:\n\n$$'],
+    ['opened in a list', '- $$'],
+    ['empty', '$$\n$$'],
+    ['half written', 'So:\n\n$$\n\\frac{1}{'],
+    ['empty math block', '```math\n```'],
+    ['another language', '```math-x\nx^2\n```'],
     ['ordinary code', 'Use `a < b`:\n\n```js\nlet a = "1";\n```'],
   ])('%s', (_, text) => {
     expect(canonical(now(text))).toBe(canonical(withRehypeKatex(text)));
+  });
+
+  it('shows the source of a formula too deep to typeset, and does not fail the page', () => {
+    const tex = `${'\\sqrt{'.repeat(3000)}x${'}'.repeat(3000)}`;
+    const html = now(`before $${tex}$ after`);
+    // Compared as booleans: a failure would print all 3,000 levels.
+    expect(html.includes('class="katex-error"') && html.includes(tex)).toBe(true);
+    expect(html.startsWith('<p>before ') && html.endsWith(' after</p>')).toBe(true);
   });
 
   it('does not let a formula add its own HTML', () => {
