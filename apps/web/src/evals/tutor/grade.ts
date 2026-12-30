@@ -40,7 +40,7 @@ const CUT_OFF = /התשובה נחתכה באמצע|The answer was cut off/;
  * LaTeX source left in the text a learner reads, once the chat's own renderer has run.
  * A real `\backslash` or an escaped dollar sign would be flagged too; no question needs one.
  */
-function showsRawFormula(reply: string): boolean {
+export function showsRawFormula(reply: string): boolean {
   const html = renderToStaticMarkup(createElement(MarkdownMath, null, reply));
   if (html.includes('katex-error')) return true;
   const seen = html

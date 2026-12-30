@@ -863,7 +863,7 @@ export function EducatorStudentWorkspace({
                                   {isHe ? 'תשובה פתוחה' : 'Open answer'}
                                 </p>
                                 <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>
-                                  {ans.trim() || (isHe ? '(ריק)' : '(empty)')}
+                                  {ans.trim().replace(/\n/g, '  \n') || (isHe ? '(ריק)' : '(empty)')}
                                 </MarkdownMath>
                               </div>
                             )}
