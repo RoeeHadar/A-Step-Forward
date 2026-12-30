@@ -306,14 +306,25 @@ const PLAN_CONFIRM_TURN_INSTRUCTION: Record<'he' | 'en', string> = {
 // Keep upstream LLM timeout under Vercel maxDuration (60s on Pro).
 const CHAT_LLM_TIMEOUT_MS = 45_000;
 
+/** A practice exercise is open, or the page says so and its row could not be read. */
+function practiceExerciseOpen(opts: {
+  practiceContext?: PracticeChatContext | null;
+  practiceUnverified?: boolean;
+}): boolean {
+  return Boolean(opts.practiceUnverified || (opts.practiceContext && !opts.practiceContext.item_graded));
+}
+
 function applyPostStreamSolverHygiene(
   agent: string,
   userMessage: string,
   assistantVisible: string,
   locale: 'he' | 'en',
+  exerciseOpen: boolean,
 ): { text: string; repairNotice: string | null } {
   const text = stripCiteMachineTags(assistantVisible);
   if (agent !== 'tutor' && agent !== 'coach') return { text, repairNotice: null };
+  // Every correction below writes out the answer or offers to explain it.
+  if (exerciseOpen) return { text, repairNotice: null };
 
   // A correction here spells out the answer, which a hint must not do.
   const solve = wantsHintOnly(userMessage) ? null : trySolveAuthoritative(userMessage);
@@ -375,6 +386,7 @@ async function saveAssistantTurn(
   childMode: boolean,
   userMessageForVerify?: string,
   groundingIds: Iterable<string> = [],
+  exerciseOpen = false,
 ): Promise<void> {
   const citations = parseCiteTags(content);
   logShadowCitations({
@@ -385,7 +397,8 @@ async function saveAssistantTurn(
   logCiteAudit({ agent, citations, groundingIds });
   const withoutMemory = stripMemoryMachineTags(content);
   const cleaned = userMessageForVerify
-    ? applyPostStreamSolverHygiene(agent, userMessageForVerify, withoutMemory, locale).text
+    ? applyPostStreamSolverHygiene(agent, userMessageForVerify, withoutMemory, locale, exerciseOpen)
+        .text
     : stripCiteMachineTags(withoutMemory);
   const postHit = ruleClassify(cleaned, { childMode });
   const toStore = postHit ? refusalFor(postHit, undefined, locale) : cleaned;
@@ -480,6 +493,8 @@ export async function POST(req: Request) {
   const practiceContext = clientPractice
     ? await resolveTrustedPracticeChatContext(userId, clientPractice).catch(() => null)
     : null;
+  const practiceUnverified = clientPractice != null && !practiceContext;
+  const exerciseOpen = practiceExerciseOpen({ practiceContext, practiceUnverified });
   const topic =
     body.topic?.trim() || practiceContext?.concept_id || undefined;
   const cookieStore = await cookies();
@@ -559,7 +574,7 @@ export async function POST(req: Request) {
         locale,
         sessionId,
         practiceContext,
-        practiceUnverified: clientPractice != null && !practiceContext,
+        practiceUnverified,
         turnGrounding,
       });
     }
@@ -611,6 +626,7 @@ export async function POST(req: Request) {
         childMode,
         lastMessage,
         turnGrounding.groundingIds,
+        exerciseOpen,
       );
       void maybeDreamLearnerNotes(userId, agent);
     }
@@ -711,6 +727,7 @@ export async function POST(req: Request) {
                 planAlreadyApplied,
                 planEagerAttempted,
                 turnGrounding.groundingIds,
+                exerciseOpen,
               );
               if (!planEagerAttempted && finalizeResult) {
                 appendPlanResult(controller, finalizeResult);
@@ -732,6 +749,7 @@ export async function POST(req: Request) {
                   planAlreadyApplied,
                   planEagerAttempted,
                   grounding,
+                  exerciseOpen,
                 ).catch((err) =>
                   logger.warn('chat: deferred finalize failed', { err: String(err) }),
                 );
@@ -791,6 +809,7 @@ export async function POST(req: Request) {
               planAlreadyApplied,
               planEagerAttempted,
               turnGrounding.groundingIds,
+              exerciseOpen,
             );
             if (!planEagerAttempted && finalizeResult) {
               appendPlanResult(controller, finalizeResult);
@@ -812,6 +831,7 @@ export async function POST(req: Request) {
                 planAlreadyApplied,
                 planEagerAttempted,
                 grounding,
+                exerciseOpen,
               ).catch((err) =>
                 logger.warn('chat: deferred finalize (error path) failed', {
                   err: String(err),
@@ -849,6 +869,7 @@ async function finalizeAssistantTurn(
   planAlreadyApplied = false,
   planEagerAttempted = false,
   groundingIds: Iterable<string> = [],
+  exerciseOpen = false,
 ): Promise<PlanApplyResult | null> {
   const visible = stripPlanMachineTags(assistantRaw);
 
@@ -883,6 +904,7 @@ async function finalizeAssistantTurn(
         childMode,
         userMessage,
         groundingIds,
+        exerciseOpen,
       );
       if (guided.applied) {
         logger.info('chat: plan updated (guided flow)', { agent, planId: guided.planId });
@@ -905,6 +927,7 @@ async function finalizeAssistantTurn(
       childMode,
       userMessage,
       groundingIds,
+      exerciseOpen,
     );
     return null;
   }
@@ -936,6 +959,7 @@ async function finalizeAssistantTurn(
         childMode,
         userMessage,
         groundingIds,
+        exerciseOpen,
       );
       return { applied: false, error: 'missing_payload', failureNotice };
     }
@@ -958,6 +982,7 @@ async function finalizeAssistantTurn(
           childMode,
           userMessage,
           groundingIds,
+          exerciseOpen,
         );
         logger.info('chat: plan updated', {
           agent,
@@ -988,6 +1013,7 @@ async function finalizeAssistantTurn(
         childMode,
         userMessage,
         groundingIds,
+        exerciseOpen,
       );
       return { ...result, failureNotice };
     } catch (err) {
@@ -1002,6 +1028,7 @@ async function finalizeAssistantTurn(
         childMode,
         userMessage,
         groundingIds,
+        exerciseOpen,
       );
       return { applied: false, error: String(err), failureNotice };
     }
@@ -1021,6 +1048,7 @@ async function finalizeAssistantTurn(
     childMode,
     userMessage,
     groundingIds,
+    exerciseOpen,
   );
   return null;
 }
@@ -1322,9 +1350,7 @@ async function buildContextPrompt(
 
   /** A hint was asked for, or a practice exercise is still open. */
   const answerStaysHidden =
-    wantsHintOnly(message) ||
-    practiceUnverified ||
-    (practiceContext != null && !practiceContext.item_graded);
+    wantsHintOnly(message) || practiceExerciseOpen({ practiceContext, practiceUnverified });
 
   let context = `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`;
 
@@ -2238,14 +2264,13 @@ async function buildContextPrompt(
       frontierSize: pacingForBrief?.frontier_size ?? null,
       remainingScope: pacingForBrief?.remaining_scope ?? null,
       weeksLeft: pacingForBrief?.weeks_left ?? null,
-      planTopics: (currentPlan?.weeks ?? []).flatMap((w) =>
-        w.concepts
-          .filter((c) => c.kind !== 'rest')
-          .map((c) => ({
-            name: c.name_he || c.name || c.concept_id,
-            mastery: c.mastery ?? masteryScores[c.concept_id] ?? null,
-          })),
-      ),
+      // This week only: the status text presents them as the active week.
+      planTopics: (activeWeek?.concepts ?? [])
+        .filter((c) => c.kind !== 'rest')
+        .map((c) => ({
+          name: conceptLabel(c.concept_id),
+          mastery: c.mastery ?? masteryScores[c.concept_id] ?? null,
+        })),
     };
 
     const skipStatusPack =
@@ -2391,7 +2416,14 @@ async function* streamFromLLM(
     const bareContext = {
       system: fitSystemPrompt(
         `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`,
-        `\n\n${languageInstructionBlock(bareLocale)}`,
+        [
+          practiceExerciseOpen(opts) ? ARENA_REVEAL_POLICY : '',
+          wantsHintOnly(message) ? HINT_ONLY_TURN_INSTRUCTION : '',
+          languageInstructionBlock(bareLocale),
+        ]
+          .filter(Boolean)
+          .map((block) => `\n\n${block}`)
+          .join(''),
       ),
       memory: [] as Array<{ role: 'user' | 'assistant'; content: string }>,
       groundingIds: new Set<string>(),
@@ -2523,7 +2555,13 @@ async function* streamFromLLM(
     }
 
     // Solver / stall hygiene BEFORE the learner sees tokens (no append-after-display).
-    const hygiened = applyPostStreamSolverHygiene(agent, message, draft, responseLocale);
+    const hygiened = applyPostStreamSolverHygiene(
+      agent,
+      message,
+      draft,
+      responseLocale,
+      practiceExerciseOpen(opts),
+    );
     draft = hygiened.text;
 
     // Re-score the final text: the repair can fail, and hygiene edits it after.

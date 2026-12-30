@@ -11,6 +11,10 @@ const student = vi.hoisted(() => ({
   profile: {} as object,
   picture: 'ok' as 'ok' | 'fails',
   practiceRow: true,
+  saved: [] as string[],
+  afterReply: [] as unknown[],
+  reply: '',
+  plan: null as object | null,
   longHistory: false,
   mastery: {} as Record<string, number>,
 }));
@@ -19,7 +23,11 @@ vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: 'user_test', sessionClaims: null }),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock('next/server', () => ({ after: () => undefined }));
+vi.mock('next/server', () => ({
+  after: (work: unknown) => {
+    student.afterReply.push(work);
+  },
+}));
 vi.mock('@/lib/neon-db', async (original) => {
   const { learnerDb } = await import('@/evals/tutor/learner');
   return {
@@ -30,6 +38,10 @@ vi.mock('@/lib/neon-db', async (original) => {
       ...student.profile,
     }),
     getConceptMastery: async () => student.mastery,
+    getCurrentPlan: async () => student.plan,
+    recordChatTurn: async (...args: unknown[]) => {
+      student.saved.push(JSON.stringify(args));
+    },
     getLearnerPersona: async () =>
       student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
@@ -90,7 +102,7 @@ async function ask(agent: string, opts: { topic?: string; tooLarge?: boolean; me
     if (!body.stream) return Response.json({ choices: [{ message: { content: '{"ids":[]}' } }] });
     prompts.push(body.messages[0]!.content);
     return new Response(
-      `data: ${JSON.stringify({ choices: [{ delta: { content: GOOD } }] })}\n\ndata: [DONE]\n\n`,
+      `data: ${JSON.stringify({ choices: [{ delta: { content: student.reply } }] })}\n\ndata: [DONE]\n\n`,
     );
   });
   const { POST } = await import('./route');
@@ -114,6 +126,10 @@ describe('the student in the chat prompt', () => {
       profile: {},
       picture: 'ok',
       practiceRow: true,
+      saved: [],
+      afterReply: [],
+      reply: GOOD,
+      plan: null,
       longHistory: false,
       mastery: {},
     });
@@ -231,6 +247,40 @@ describe('the student in the chat prompt', () => {
     });
     expect(prompts[0]).toMatch(/NEVER reveal/);
     expect(prompts[0]).not.toMatch(/worked solution \(mandatory\)|solve it completely|\$95\$/i);
+  }, 60_000);
+
+  it.each([
+    [true, true], [false, true], [true, false],
+  ])('the site adds the computed answer only when no exercise is open (row found %s, open %s)', async (found, open) => {
+    student.practiceRow = found;
+    student.reply = 'רמז: סכום הציונים הידועים הוא 325. מה חסר כדי להגיע לסכום הרצוי?';
+    const { shown } = await ask('tutor', {
+      message: 'ממוצע של 5 ציונים. הציונים: 70, 80, 90, 85. רוצים ממוצע 84. מה החסר?',
+      practiceContext: open
+        ? {
+            session_id: 's', item_id: 'i', concept_id: 'statistics_descriptive', kind: 'numeric',
+            difficulty: 'medium', hint_step: 0, item_graded: false, stem_en: 'Stem', stem_he: 'שאלה',
+          }
+        : undefined,
+    });
+    await Promise.all(student.afterReply.map((w) => (typeof w === 'function' ? w() : w)));
+    const saved = student.saved.at(-1);
+    expect(saved).toContain('325');
+    expect([shown.includes('$95$'), saved!.includes('$95$')]).toEqual([!open, !open]);
+  }, 60_000);
+
+  it('the status text names only the topics of the active week', async () => {
+    const week = (n: number, id: string, status: string) => ({
+      week_number: n, status,
+      concepts: [{ concept_id: id, name: id, name_he: null, kind: 'new', mastery: null }],
+    });
+    student.plan = {
+      id: 'p', goal: 'g', start_date: '2026-12-20', end_date: null,
+      weeks: [week(1, 'vectors_2d', 'completed'), week(2, 'trigonometry_equations', 'active')],
+    };
+    const { shown } = await ask('mentor', { message: 'מה הסטטוס הנוכחי שלי' });
+    expect(shown).toContain('משוואות טריגונומטריות');
+    expect(shown).not.toMatch(/וקטורים|vectors/);
   }, 60_000);
 
   it('"continue" after a hint goes on with hints', async () => {

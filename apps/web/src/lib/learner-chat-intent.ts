@@ -90,13 +90,29 @@ const RECOVERY_SIMPLIFY_RE =
 const WORKED_SOLUTION_RE =
   /(?:פתור|תפתור|הראה לי איך|תן לי את השלבים|שלב אחר שלב|worked example|show me how|solve (?:it|the)|step[- ]by[- ]step|המשך,?\s*התגובה)/i;
 
-/** Asks to be given the solution: "תן לי פתרון מלא", "I want the full solution". */
-const SOLUTION_REQUEST_RE =
-  /(?<!לא )(?:(?:תן|תני|תנו|תראה|תראי|תראו|הראה|תביא|תביאי)(?: לי| לנו)?|אני (?:רוצה|צריך|צריכה))(?: בבקשה)?(?: את)? ה?פתרון|(?:give|show) (?:me |us )(?:the |a )?(?:full |complete )?solution|\bi (?:want|need) (?:the|a) (?:full |complete )?solution|^(?:פתרון מלא|full solution)(?:,? (?:בבקשה|please))?[.!]?$/i;
+/** Asks to be given the solution: "תן לי פתרון מלא", "can I see the solution?". */
+const SOLUTION_REQUEST_RE = new RegExp(
+  [
+    '(?<!לא |האם )(?:(?:תן|תני|תנו|תראה|תראי|תראו|הראה|תביא|תביאי)(?: לי| לנו)?|(?:^|אני )(?:רוצה|צריך|צריכה)|אפשר)(?: בבקשה)?(?: לראות| לקבל)?(?: את)?(?: כל)? ה?פתרון',
+    '^(?:אז )?מה הפתרון',
+    '^פתרון מלא(?: ל\\S+.*|,? בבקשה)?$',
+    '(?:give|show) (?:me |us )(?:the |a )?(?:full |complete )?solution',
+    '\\b(?:i (?:want|need)|can i (?:see|get|have)) (?:the |a )?(?:full |complete )?solution',
+    '^full solution(?:,? please)?$',
+  ].join('|'),
+  'i',
+);
 
-/** Talks about a solution that is already written, mostly their own. */
-const WRITTEN_SOLUTION_RE =
-  /פתרון(?: ה?מלא)? (?:שלי|שלנו|משלי|ש(?:כתבתי|עשיתי|פתרתי|הגעתי|יצא|קיבלתי))|\bmy (?:full |own |complete )?solution|\bi wrote\b/i;
+/** Talks about a solution that is already written, or about what the exam needs. */
+const NOT_A_SOLUTION_REQUEST_RE =
+  /פתרון(?: ה?מלא)? (?:שלי|שלנו|משלי|של (?:חבר|מישהו|המורה|הספר)|ש(?:כתבתי|עשיתי|פתרתי|הגעתי|יצא|קיבלתי))|\b(?:my|our) (?:full |own |complete )?solution|\bi wrote\b|(?:צריך|צריכה|need) .*(?:בבגרות|במבחן|bagrut|exam)/i;
+
+function asksForSolution(message: string): boolean {
+  return message
+    .split(/[,.;:!?\n]+/)
+    .map((clause) => clause.trim())
+    .some((c) => SOLUTION_REQUEST_RE.test(c) && !NOT_A_SOLUTION_REQUEST_RE.test(c));
+}
 
 const CONVERSATION_ADVANCE_RE =
   /(?:כתבת את זה כבר|אמרת את זה|חזרת על|תמשיך|המשך|די עם|stop repeating|you already (?:said|wrote|asked)|move on|continue\b|נעצרה באמצע|cut off|was cut)/i;
@@ -180,9 +196,7 @@ export function wantsRecoverySimplify(message: string): boolean {
 
 export function wantsWorkedSolution(message: string): boolean {
   const t = message.trim();
-  return (
-    WORKED_SOLUTION_RE.test(t) || (SOLUTION_REQUEST_RE.test(t) && !WRITTEN_SOLUTION_RE.test(t))
-  );
+  return WORKED_SOLUTION_RE.test(t) || asksForSolution(t);
 }
 
 export function wantsConversationAdvance(message: string): boolean {

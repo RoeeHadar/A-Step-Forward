@@ -35,7 +35,7 @@ export interface ProgressBriefingInput {
   frontierSize?: number | null;
   remainingScope?: number | null;
   weeksLeft?: number | null;
-  /** Plan-window topics with mastery 0..1 (rest skipped by caller). */
+  /** Topics of the active week with mastery 0..1 (rest skipped by caller). */
   planTopics?: Array<{ name: string; mastery: number | null }>;
 }
 

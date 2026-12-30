@@ -45,8 +45,11 @@ const NO_REVEAL = any(
   "\\b(?:don't|do not) solve(?: (?:it|this|that|everything|all|for (?:me|us)|yet|please|completely|fully|entirely|before i .*|(?:the|my|this)(?: (?!in|with|by|so|for|like)\\w{1,20}){1,3}))*$",
   '^not the (?:\\S{1,12} )?(?:answer|solution)\\b',
   '\\bno spoilers?\\b|ספוילר',
-  // Not "the equation has no solution".
-  '\\bno (?:full|complete) (?:solution|answer)s?\\b|^no (?:solution|answer)s?,? (?:please|yet|just)\\b',
+  // Not "no solution" alone: that can be the answer to an equation.
+  '^(?:please,? no (?:full |complete )?|no (?:full|complete) )(?:solution|answer)s?(?:,? (?:please|yet|just)(?: .*)?)?$',
+  '^no (?:solution|answer)s?,? (?:please|yet|just)\\b',
+  '\\bno need for (?:the |a )?(?:full |complete )?(?:solution|answer)\\b',
+  '(?:^| )אין (?:לי )?צורך בפתרון',
 );
 
 /** Refuses only one form of the solution, or asks why it was not given. */

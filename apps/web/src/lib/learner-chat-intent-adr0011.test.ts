@@ -43,12 +43,29 @@ describe('ADR-0011 learner-chat-intent', () => {
   });
 
   it('asking for the solution is a request to solve, refusing it is not', () => {
-    for (const m of ['תן לי פתרון מלא', 'תראה לי את הפתרון', 'אני רוצה את הפתרון', 'give me the full solution']) {
+    for (const m of [
+      'תן לי פתרון מלא',
+      'תראה לי את הפתרון',
+      'אני רוצה את הפתרון',
+      'אפשר לקבל פתרון מלא?',
+      'רוצה פתרון מלא',
+      'אני רוצה לראות את הפתרון',
+      'תראה לי את כל הפתרון',
+      'פתרון מלא לתרגיל 3',
+      'מה הפתרון?',
+      'תן לי פתרון מלא, הפתרון שלי לא יצא',
+      'give me the full solution',
+      'can I see the solution?',
+      'My solution is wrong, show me the solution',
+      'I have no full solution, can you give me the solution?',
+    ]) {
       expect([m, classifyTutorChatIntent(m)]).toEqual([m, 'worked_solution']);
     }
     expect(classifyTutorChatIntent('אני לא רוצה את הפתרון, רק רמז')).toBe('hint_only');
     expect(classifyTutorChatIntent('אל תראה לי את הפתרון')).toBe('hint_only');
-    expect(classifyTutorChatIntent('no full solution please')).toBe('hint_only');
+    for (const m of ['no full solution please', 'please no solution', 'אין צורך בפתרון מלא', 'no need for the full solution']) {
+      expect([m, classifyTutorChatIntent(m)]).toEqual([m, 'hint_only']);
+    }
   });
 
   it.each([
@@ -62,6 +79,10 @@ describe('ADR-0011 learner-chat-intent', () => {
     'כמה נקודות מורידים בבגרות אם אין פתרון מלא?',
     'בפתרון מלא מהספר כתוב x=2, למה?',
     'why does this equation have no solution?',
+    'no solution',
+    'אני צריך פתרון מלא בבגרות?',
+    'do I need the full solution in bagrut?',
+    'תראה פתרון של חבר, הוא נכון?',
   ])('does not solve when nobody asked for it: %s', (message) => {
     expect(classifyTutorChatIntent(message)).not.toBe('worked_solution');
     expect(classifyTutorChatIntent(message)).not.toBe('hint_only');
