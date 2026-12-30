@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hmac
 import logging
 from typing import Annotated
 
@@ -10,6 +9,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel
 
 from ..core.settings import APISettings, get_settings
+from ..core.shared_secret import shared_secret_matches
 
 logger = logging.getLogger(__name__)
 
@@ -18,12 +18,9 @@ router = APIRouter(prefix="/v1/admin", tags=["memory-admin"])
 
 def _check_admin_key(x_admin_key: str | None, settings: APISettings) -> None:
     """Raise 403 unless ADMIN_KEY is configured and the header matches it."""
-    configured = settings.admin_key.strip()
-    if not configured:
+    if not settings.admin_key.strip():
         logger.warning("admin request refused: ADMIN_KEY is not set")
-    if not configured or not hmac.compare_digest(
-        (x_admin_key or "").encode(), configured.encode()
-    ):
+    if not shared_secret_matches(settings.admin_key, x_admin_key):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 

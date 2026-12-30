@@ -8,6 +8,7 @@ import pytest
 from app.core.settings import get_settings
 from app.main import create_app
 from httpx import ASGITransport, AsyncClient
+from schemas.memory import MemoryRecord
 
 KEY = "test-admin-key"
 
@@ -79,3 +80,40 @@ async def test_dream_runs_with_matching_key(
     resp = await _post(monkeypatch, KEY, KEY)
     assert resp.status_code == 200
     assert dream_calls == ["learner-test-1"]
+
+
+@pytest.mark.asyncio
+async def test_successful_dream_reports_its_counts(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Runs the real clean-up over two strong and one weak in-memory records."""
+    records = [
+        MemoryRecord(id=str(s), learner_id="learner-test-1", salience=s, decay_tau_days=30.0)
+        for s in (1.0, 0.9, 0.01)
+    ]
+
+    archived: list[str] = []
+
+    class InMemoryRepo:
+        def __init__(self, settings: object) -> None:
+            self.settings = settings
+
+        async def iter_for_learner(self, learner_id: str) -> list[MemoryRecord]:
+            return records
+
+        async def upsert(self, record: MemoryRecord) -> None:
+            archived.append(record.id)
+
+    async def two_duplicates(*_: object, **__: object) -> list[object]:
+        return [object(), object()]
+
+    monkeypatch.setattr("memory_service.stores.repository.MemoryRepository", InMemoryRepo)
+    monkeypatch.setattr("memory_service.hygiene.dreaming.find_near_duplicates", two_duplicates)
+    resp = await _post(monkeypatch, KEY, KEY)
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "learner_id": "learner-test-1",
+        "items_reviewed": 3,
+        "items_promoted": 0,
+        "items_archived": 1,
+        "items_merged": 2,
+    }
+    assert archived == ["0.01"]
