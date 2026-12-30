@@ -67,26 +67,38 @@ export function heldOutForLearner(
   );
 }
 
+/** Learner's school maths goals; empty for physics, prep and university. */
+const schoolGoals = (profile: Parameters<typeof learnerTrack>[0]) =>
+  learnerTrack(profile).goalKeys.filter((key) => key in SCHOOL_GOAL_TRACKS);
+
 /**
- * Whether a practice topic group may offer this to the learner. For school maths:
- * it is on their level's page or in their study plan, and not outside the exams.
- * The levels in kg-data.json are not used: they miss logarithms at 4 units.
+ * School maths that is on the learner's level page or in their study plan, and
+ * not outside the exams. The levels in kg-data.json are not used: they miss
+ * logarithms at 4 units.
  */
-export function fitsSchoolExams(
+export function taughtForSchoolExams(
   conceptId: string,
   profile: Parameters<typeof learnerTrack>[0],
 ): boolean {
-  const concept = kgById[conceptId];
-  if (!concept) return false;
-  const goals = learnerTrack(profile).goalKeys.filter((key) => key in SCHOOL_GOAL_TRACKS);
-  if (concept.subject !== 'math' || goals.length === 0) return true;
-  return goals.some((goal) => {
+  if (kgById[conceptId]?.subject !== 'math') return false;
+  return schoolGoals(profile).some((goal) => {
     const track = SCHOOL_GOAL_TRACKS[goal]!;
     const taught =
       getCategoryById(`high_school_math_${track}`)?.concept_ids.includes(conceptId) ||
       getFrontier(goal)?.core.some((c) => c.id === conceptId);
     return Boolean(taught) && !isHeldOut(conceptId, track);
   });
+}
+
+/** The same, but limits only school maths: true for other subjects and learners. */
+export function fitsSchoolExams(
+  conceptId: string,
+  profile: Parameters<typeof learnerTrack>[0],
+): boolean {
+  const concept = kgById[conceptId];
+  if (!concept) return false;
+  if (concept.subject !== 'math' || schoolGoals(profile).length === 0) return true;
+  return taughtForSchoolExams(conceptId, profile);
 }
 
 export function conceptAllowedForProfile(

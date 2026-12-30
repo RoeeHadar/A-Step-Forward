@@ -94,7 +94,9 @@ export function meterFetch(realFetch: typeof fetch, limits: LiveModelLimits) {
     const res = await realFetch(input, init);
     if (!res.ok) {
       const body = await res.clone().text();
-      if (LIMIT_STATUS.has(res.status) || LIMIT_TEXT.test(body)) {
+      if (res.status === 401 || res.status === 403) {
+        state.stopped = `the provider rejected the key (HTTP ${res.status})`;
+      } else if (LIMIT_STATUS.has(res.status) || LIMIT_TEXT.test(body)) {
         state.stopped = `the provider reported a limit (HTTP ${res.status})`;
       }
     }

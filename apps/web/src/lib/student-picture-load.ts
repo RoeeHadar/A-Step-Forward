@@ -5,6 +5,8 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { currentActiveWeek } from '@/lib/exam-prep';
+import { getMockExamById } from '@/lib/mock-exam-catalog';
+import examTopics from '@/lib/mock-exam-topics.json';
 import { logger } from '@/lib/logger';
 import { loggableError } from '@/lib/loggable-error';
 import {
@@ -14,6 +16,7 @@ import {
   type LearningPlan,
 } from '@/lib/neon-db';
 import type { PracticeAttemptLogEntry } from '@/lib/practice-arena';
+import { LATEST_ANSWERS, type ProofAnswer } from '@/lib/proven-topics';
 import {
   buildStudentPicture,
   type AnswerRecord,
@@ -36,7 +39,10 @@ export interface PracticeRow {
 }
 
 export interface TestRow {
+  kind?: string;
+  quiz_id?: string | null;
   questions: Array<{ id: string; topic: string }> | null;
+  answers?: Array<{ item_id: string; chosen: string }> | null;
   item_scores: Record<string, number> | null;
   at: string;
 }
@@ -60,21 +66,42 @@ export function answersFromPractice(rows: PracticeRow[]): AnswerRecord[] {
               questionId: a.question_id ?? null,
               hintsUsed: a.hints_used ?? null,
               gaveUp: a.gave_up,
+              question: a.stem_en || null,
             },
           ],
     );
   });
 }
 
-/** Items without a score are skipped: we do not know if they were right. */
+const EXAM_TOPICS: Record<string, Record<string, string>> = examTopics;
+
+/** An id can hold a new question after an exam is corrected, so the text has to match too. */
+function examTopic(examId: string | null | undefined, q: { id: string; stem?: string }) {
+  const now = getMockExamById(examId ?? '')
+    ?.sections.flatMap((s) => s.questions)
+    .find((x) => x.id === q.id);
+  if (!now || (q.stem !== now.body_he && q.stem !== now.body_en)) return undefined;
+  return EXAM_TOPICS[examId ?? '']?.[q.id];
+}
+
+/**
+ * Items without a score are skipped: we do not know if they were right. A full
+ * exam files its questions under chapters, so their topics come from a list, and
+ * it lets the student choose questions, so an empty answer there says nothing.
+ */
 export function answersFromTests(rows: TestRow[]): AnswerRecord[] {
-  return rows.flatMap((row) =>
-    (row.questions ?? []).flatMap((q) => {
+  return rows.flatMap((row) => {
+    const isExam = row.kind === 'mock_exam_seed';
+    const written = new Set(
+      (row.answers ?? []).filter((a) => a.chosen?.trim()).map((a) => a.item_id),
+    );
+    return (row.questions ?? []).flatMap((q) => {
       const score = row.item_scores?.[q.id];
-      if (typeof score !== 'number' || !q.topic) return [];
+      const topic = isExam ? examTopic(row.quiz_id, q) : q.topic;
+      if (typeof score !== 'number' || !topic || (isExam && !written.has(q.id))) return [];
       return [
         {
-          conceptId: q.topic,
+          conceptId: topic,
           correct: score >= RIGHT_FROM,
           at: row.at,
           source: 'test' as const,
@@ -83,8 +110,8 @@ export function answersFromTests(rows: TestRow[]): AnswerRecord[] {
           gaveUp: false,
         },
       ];
-    }),
-  );
+    });
+  });
 }
 
 async function read<T>(what: string, fallback: T, query: () => Promise<T>): Promise<T> {
@@ -95,6 +122,80 @@ async function read<T>(what: string, fallback: T, query: () => Promise<T>): Prom
     logger.warn(`[student-picture] ${what} not read`, { err: loggableError(err) });
     return fallback;
   }
+}
+
+/** The table is made the first time someone practises or takes a test. */
+const emptyWithoutTable = (err: unknown): [] => {
+  if ((err as { code?: string }).code === '42P01') return [];
+  throw err;
+};
+
+/** How far back an answer can still prove a topic. By then it counts for little. */
+const PROOF_DAYS = 180;
+/** A weekly test answer proves a topic from here, like the mastery line. */
+const WEEKLY_FROM = 0.8;
+
+/**
+ * The answers behind `provenTopics`. Unlike the picture's reads this goes back by
+ * date, so practising more never pushes a proven topic out. It throws when a read
+ * fails, because an empty list would say that the student proved nothing.
+ */
+export async function loadProofAnswers(learnerId: string): Promise<ProofAnswer[]> {
+  if (!sql) return [];
+  const [practice, tests] = await Promise.all([
+    // Left out: answers from before hints were recorded, and right answers with the
+    // solved example on screen. Neither says if the student can do it alone.
+    sql`
+      SELECT "conceptId", at::text AS at, alone, easy, false AS weekly
+      FROM (
+        SELECT *, row_number() OVER (PARTITION BY "conceptId" ORDER BY at DESC, n DESC) AS latest
+        FROM (
+          SELECT a->>'concept_id' AS "conceptId",
+                 COALESCE((a->>'at')::timestamptz, ended_at, created_at) AS at,
+                 (a->>'correct' = 'true' AND a->>'gave_up' IS DISTINCT FROM 'true'
+                   AND a->>'hints_used' = '0') AS alone,
+                 COALESCE(a->>'difficulty' = 'easy', false) AS easy,
+                 n
+          FROM practice_sessions,
+               jsonb_array_elements(CASE WHEN jsonb_typeof(attempt_log) = 'array'
+                 THEN attempt_log ELSE '[]' END) WITH ORDINALITY AS log(a, n)
+          WHERE user_id = ${learnerId}
+            AND created_at > now() - make_interval(days => ${PROOF_DAYS}::int)
+            AND a->>'concept_id' IS NOT NULL
+            AND a->>'ungraded' IS DISTINCT FROM 'true'
+            AND (a->>'hints_used' IS NOT NULL OR a->>'gave_up' = 'true')
+            AND NOT (a->>'correct' = 'true' AND (COALESCE(a->>'step', '') = 'example'
+              OR COALESCE(a->>'example_shown', '') = 'true'))
+        ) graded
+      ) ranked
+      WHERE latest <= ${LATEST_ANSWERS}
+    `.catch(emptyWithoutTable) as Promise<ProofAnswer[]>,
+    // The question texts and answers are only needed to find the topics of a full exam.
+    sql`
+      SELECT kind, quiz_id, item_scores, created_at::text AS at,
+             CASE WHEN kind = 'mock_exam_seed' THEN answers END AS answers,
+             (SELECT jsonb_agg(jsonb_build_object('id', q->'id', 'topic', q->'topic', 'stem',
+                CASE WHEN kind = 'mock_exam_seed' THEN q->'stem' END))
+              FROM jsonb_array_elements(CASE WHEN jsonb_typeof(questions) = 'array'
+                THEN questions ELSE '[]' END) q) AS questions
+      FROM test_attempts
+      WHERE learner_id = ${learnerId} AND grading_status = 'complete'
+        AND created_at > now() - make_interval(days => ${PROOF_DAYS}::int)
+    `.catch(emptyWithoutTable) as Promise<TestRow[]>,
+  ]);
+  return [
+    ...practice,
+    ...tests.flatMap((row) =>
+      answersFromTests([row]).map((a) => ({
+        conceptId: a.conceptId,
+        at: a.at,
+        alone: a.correct,
+        easy: false,
+        weekly:
+          row.kind === 'weekly_gate' && (row.item_scores?.[a.questionId!] ?? 0) >= WEEKLY_FROM,
+      })),
+    ),
+  ];
 }
 
 /** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
@@ -134,7 +235,7 @@ export async function loadStudentPicture(
       // Only released results: a student must not learn a sealed score here.
       async () =>
         (await sql!`
-          SELECT questions, item_scores, created_at::text AS at
+          SELECT kind, quiz_id, questions, answers, item_scores, created_at::text AS at
           FROM test_attempts
           WHERE learner_id = ${learnerId} AND grading_status = 'complete'
           ORDER BY created_at DESC LIMIT ${TESTS}

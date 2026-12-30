@@ -23,11 +23,15 @@ vi.mock('@/lib/practice-session', () => ({
 
 import { POST } from './route';
 
-const send = () =>
+const LESSON = '00000000-0000-4000-8000-000000000001';
+const QUESTION = '00000000-0000-4000-8000-000000000007';
+const item = () => m.session.current_item as Record<string, unknown>;
+
+const send = (body: Record<string, unknown> = {}) =>
   POST(
     new Request('http://x', {
       method: 'POST',
-      body: JSON.stringify({ session_id: 's', item_id: 'i', answer: 'ניסיון' }),
+      body: JSON.stringify({ session_id: 's', item_id: 'i', answer: 'ניסיון', ...body }),
     }),
   );
 const feedback = { strengths: '', steps_present: '', steps_skipped: '', logic: '', next_fix: '' };
@@ -50,8 +54,10 @@ beforeEach(() => {
       id: 'i',
       kind: 'open',
       source: 'authored',
-      lesson_id: 'l',
-      question_id: 'q7',
+      lesson_id: LESSON,
+      question_id: QUESTION,
+      step: 'alone',
+      hints: [],
       concept_id: 'logarithms',
       skill_atoms: [],
       difficulty: 'medium',
@@ -82,8 +88,53 @@ describe('POST /api/practice/submit', () => {
     await send();
     expect(m.lesson).toHaveBeenCalledWith(expect.objectContaining({ correct: false }));
     expect(patch().recent_correct).toEqual([true, false]);
-    expect(patch().attempt_log[0]).toMatchObject({ question_id: 'q7', hints_used: 2 });
+    expect(patch().attempt_log[0]).toMatchObject({
+      question_id: QUESTION,
+      hints_used: 2,
+      step: 'alone',
+    });
     expect(patch().attempt_log[0].ungraded).toBeUndefined();
     expect(Math.abs(Date.now() - Date.parse(patch().attempt_log[0].at))).toBeLessThan(10_000);
+  });
+
+  it('still records progress for a lesson that is read from the file', async () => {
+    Object.assign(item(), { lesson_id: 'derivatives_chain_rule', question_id: 'q1' });
+    m.grade.mockResolvedValue({ ...feedback, status: 'graded', process_score: 0.9 });
+    await send();
+    expect(m.lesson).not.toHaveBeenCalled();
+    expect(m.custom).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
+  });
+
+  it('takes "not learned yet" as an answer, not as a mistake', async () => {
+    const body = await (await send({ not_learned: true })).json();
+    expect(m.grade).not.toHaveBeenCalled();
+    expect(m.lesson).not.toHaveBeenCalled();
+    expect(patch().recent_correct).toEqual([true]);
+    expect(patch().attempt_log[0]).toMatchObject({ ungraded: true, not_learned: true });
+    expect(body.feedback).toMatchObject({ grading_unavailable: false, process_score: null });
+  });
+
+  it('asks the checker only about a typed answer it cannot compare', async () => {
+    Object.assign(item(), {
+      kind: 'short_answer',
+      stem_en: 'Differentiate',
+      stem_he: 'גזרו',
+      correct_answer: '2*x',
+      answer_payload: { acceptable_answers: ['2*x'] },
+    });
+    m.grade.mockResolvedValue({ ...feedback, status: 'graded', process_score: 0.9 });
+    await send({ answer: '3x' });
+    expect(m.grade).not.toHaveBeenCalled();
+    expect(patch().attempt_log[0]).toMatchObject({ correct: false, process_score: 0 });
+    m.update.mockClear();
+    await send({ answer: 'x כפול שתיים' });
+    expect(m.grade).toHaveBeenCalledOnce();
+    expect(patch().attempt_log[0]).toMatchObject({ correct: true });
+  });
+
+  it('records that a solved example was on screen', async () => {
+    Object.assign(item(), { example_open: true });
+    await send();
+    expect(patch().attempt_log[0]).toMatchObject({ example_shown: true });
   });
 });

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import type { ExamStyleItem } from './exam-style-corpus';
 import { isClearlyNonBagrutGoalText } from './goal-track';
 import type { LearnerProfileRow, LessonQuestionRow } from './neon-db';
+import type { Standing, StudentPicture } from './student-picture';
 import {
   goalKeyToPointsGroup,
   inferGoalKeyFromGoalText,
@@ -43,8 +44,26 @@ export interface PickAuthoredInput {
   examItems: readonly ExamStyleItem[];
   lessonQuestions: LessonBankQuestion[];
   count: number;
-  /** How many times this week's test was already taken. */
-  rotation: number;
+  /** Bank questions in this week's earlier tests, with the last attempt that had them. */
+  asked: ReadonlyMap<string, number>;
+  /** What the learner's answers so far say about a topic. */
+  standingOf: (conceptId: string) => Standing;
+  /** How the learner works best. */
+  habits?: TestHabits;
+}
+
+export interface TestHabits {
+  /** Two full questions at most, not three. */
+  short: boolean;
+  /** Open with the picked topic they know best, not the one they are weakest in. */
+  gentleStart: boolean;
+}
+
+/** Short concentration or a lot of stress about tests, as the learner told us. */
+export function testHabits(how: StudentPicture['howTheyLearn'] | undefined): TestHabits {
+  const stressed = (how?.anxiety ?? 0) >= 7;
+  const minutes = how?.attentionMinutes ?? null;
+  return { short: stressed || (minutes != null && minutes <= 25), gentleStart: stressed };
 }
 
 /**
@@ -105,6 +124,8 @@ const NOT_FOR_A_TEST = [
   /תרגיל מסלול|תארו מסלול גזירה|reasoning יצירתי/,
   // Asks the learner to write the question, so there is nothing fixed to grade.
   /(המציאו|צרו|תכננו|כתבו) (שאלת|בעיית|התנגשות)|קחו נוסחת|חברו שני וקטורים לא מקבילים/,
+  // Only makes sense next to the lesson's own text or data.
+  /לפני חיבור רצועות|^גזרו אחוז בין|^הסבירו איך מגיעים ל-/,
   // Talks about a drawing that is not shown.
   /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
 ];
@@ -156,7 +177,7 @@ function withPrerequisites(
 const order = (id: string) => createHash('sha256').update(id).digest('hex');
 
 export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] {
-  const { conceptIds, goalKeys, pointsGroup, count, rotation } = input;
+  const { conceptIds, goalKeys, pointsGroup, count, asked, standingOf } = input;
   if (conceptIds.length === 0 || count <= 0) return [];
   // An exam item can span topics. week_topics says where it fits; without it,
   // every topic must be this week's or come before them.
@@ -182,9 +203,17 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     for (const x of [...exam, ...lesson]) placed.add(x.id);
     const byOrder = (a: { id: string }, b: { id: string }) =>
       order(a.id).localeCompare(order(b.id));
+    // Their own level first. Then the easier question while a topic is weak or
+    // new, and the harder one once they are getting it right.
+    const standing = standingOf(conceptId);
+    const harderFirst = standing === 'growing' || standing === 'strong' ? -1 : 1;
+    const byFit = (a: ExamStyleItem, b: ExamStyleItem) =>
+      Number(b.level === pointsGroup) - Number(a.level === pointsGroup) ||
+      harderFirst * (hardness(a) - hardness(b)) ||
+      byOrder(a, b);
     return [
       ...exam
-        .sort(byOrder)
+        .sort(byFit)
         .map((item) => ({ source: 'exam_corpus' as const, concept_id: conceptId, item })),
       ...lesson
         .sort(byOrder)
@@ -192,38 +221,42 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     ] satisfies AuthoredPick[];
   });
 
-  // A retake goes on, in each topic, where the last test stopped. It also
-  // starts with the topics the last test had no room for.
-  let next = pools.filter((pool) => pool.length > 0);
-  let picked = takeInTurn(next, count);
-  for (let i = 0; i < rotation; i += 1) {
-    const last = picked;
-    const used = (pool: AuthoredPick[]) => last.filter((p) => pool.includes(p)).length;
-    const asked = next.filter((pool) => used(pool) > 0).length;
-    next = startAt(next.map((pool) => startAt(pool, used(pool))), asked);
-    picked = takeInTurn(next, count);
-  }
-  return picked;
+  // In a topic, questions never asked come first, then those asked longest ago.
+  // Topics follow the same rule, and between equals the weak ones come first.
+  const lastAsked = (p: AuthoredPick) => asked.get(p.item.id) ?? -1;
+  const next = pools
+    .filter((pool) => pool.length > 0)
+    .map((pool) => ({
+      picks: [...pool].sort((a, b) => lastAsked(a) - lastAsked(b)),
+      asked: Math.max(...pool.map(lastAsked)),
+      strength: STRENGTH[standingOf(pool[0]!.concept_id)],
+    }))
+    .sort((a, b) => a.asked - b.asked || a.strength - b.strength);
+  const picks = takeInTurn(next.map((n) => n.picks), count, input.habits?.short ? 2 : MAX_LOAD);
+  if (!input.habits?.gentleStart) return picks;
+  return picks.sort(
+    (a, b) => STRENGTH[standingOf(b.concept_id)] - STRENGTH[standingOf(a.concept_id)],
+  );
 }
 
-function startAt<T>(list: T[], n: number): T[] {
-  const start = list.length > 0 ? n % list.length : 0;
-  return [...list.slice(start), ...list.slice(0, start)];
-}
+const HARDNESS = ['easy', 'medium', 'hard', 'very_hard'];
+const hardness = (it: ExamStyleItem) => HARDNESS.indexOf(it.difficulty);
+
+const STRENGTH: Record<Standing, number> = { weak: 0, growing: 1, unknown: 1, strong: 2 };
 
 /** A test holds this many multi-part questions; a single question counts as half. */
 const MAX_LOAD = 3;
 const load = (p: AuthoredPick) => (p.source === 'exam_corpus' ? 1 : 0.5);
 
 /** One question per topic in turn, so no topic takes over the test. */
-function takeInTurn(pools: AuthoredPick[][], count: number): AuthoredPick[] {
+function takeInTurn(pools: AuthoredPick[][], count: number, maxLoad: number): AuthoredPick[] {
   const picked: AuthoredPick[] = [];
   let total = 0;
   const depth = Math.max(0, ...pools.map((p) => p.length));
   for (let i = 0; i < depth; i += 1) {
     for (const pool of pools) {
       const next = pool[i];
-      if (!next || picked.length >= count || total + load(next) > MAX_LOAD) continue;
+      if (!next || picked.length >= count || total + load(next) > maxLoad) continue;
       picked.push(next);
       total += load(next);
     }

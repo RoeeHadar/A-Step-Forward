@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import kg from './kg-data.json';
 import type { LearnerProfileRow } from './neon-db';
 import { getCategoryById } from './curriculum-categories';
 import { isHeldOut } from './school-scope';
@@ -251,6 +252,7 @@ describe('which topics belong to the student', () => {
     expect(school.concepts.map((c) => c.conceptId)).not.toContain('integrals_techniques');
     expect(school.recentMistakes).toEqual([]);
     expect(school.thisWeek).toEqual(['integrals_trigonometric']);
+    expect(build({ answers: answers('uni_integration_techniques', 'n', 1) }).recentMistakes).toEqual([]);
     // The lesson a 5-unit student opens for arithmetic sequences, cut from the 2027 exams.
     expect(build({ activeWeekConceptIds: ['sequences_arithmetic__4pt'] }).thisWeek).toEqual([]);
 
@@ -262,17 +264,17 @@ describe('which topics belong to the student', () => {
     expect(prep.thisWeek).toContain('sequences_arithmetic');
   });
 
-  it('sees work on every examined topic of the 4-unit page', () => {
-    const units4 = profile({
-      points_group: '4pt',
-      personality_profile: { goal_key: 'bagrut_math_4' },
+  it.each(['3pt', '4pt', '5pt'])('sees work on every examined topic of the %s page', (track) => {
+    const school = profile({
+      points_group: track,
+      personality_profile: { goal_key: `bagrut_math_${track[0]}` },
     });
-    const ids = getCategoryById('high_school_math_4pt')!.concept_ids.filter(
-      (id) => !isHeldOut(id, '4pt'),
+    const ids = getCategoryById(`high_school_math_${track}`)!.concept_ids.filter(
+      (id) => !isHeldOut(id, track),
     );
-    expect(ids).toContain('derivatives_rules');
+    expect(ids.length).toBeGreaterThan(15);
     for (const id of ids) {
-      const p = build({ profile: units4, answers: answers(id, 'n', 1) });
+      const p = build({ profile: school, answers: answers(id, 'n', 1) });
       expect(p.recentMistakes.length, id).toBe(1);
     }
   });
@@ -416,6 +418,7 @@ describe('reading stored answers', () => {
         questionId: null,
         hintsUsed: null,
         gaveUp: false,
+        question: null,
       },
     ]);
   });
@@ -442,3 +445,20 @@ describe('reading stored answers', () => {
     expect(got[0]).toMatchObject({ questionId: 'a', correct: true, source: 'test' });
   });
 });
+
+it.each(['bagrut_math_3', 'bagrut_math_4', 'bagrut_math_5', 'calculus1'])(
+  'puts foundations first for %s, also when a base is not on the list',
+  (goal_key) => {
+    const { scope } = build({ profile: profile({ personality_profile: { goal_key } }) });
+    const needs = new Map(kg.concepts.map((c) => [c.id, c.prerequisites]));
+    const allNeeds = (id: string): string[] =>
+      (needs.get(id) ?? []).flatMap((p) => [p, ...allNeeds(p)]);
+    const early = scope.flatMap((id, i) =>
+      allNeeds(id)
+        .filter((p) => scope.indexOf(p) > i)
+        .map((p) => `${id} before ${p}`),
+    );
+    expect(early).toEqual([]);
+    expect(scope.length).toBeGreaterThan(10);
+  },
+);

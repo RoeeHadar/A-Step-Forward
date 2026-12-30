@@ -2,11 +2,14 @@
 const TEX_CHAR = String.raw`(?:\\[^()[\]]|[^\\])`;
 const NOT_BLANK_LINE = String.raw`(?!\n[ \t]*\n)`;
 
+/** Code block, closed or still being written. */
+export const CODE_BLOCK =
+  '(?<=^|\\n)[ \\t>]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?(?<fence>`{3,}|~{3,})[^\\n`]*(?=\\n|$)[\\s\\S]*?(?:\\n[ \\t>]*\\k<fence>[`~]*[ \\t]*(?=\\n|$)|$)';
+
 /** What must stay as it is, then \( \) and \[ \], then a lone dollar. The first match wins. */
 const BRACKET_MATH = new RegExp(
   [
-    // Code block, closed or still being written.
-    '(?<=^|\\n)[ \\t>]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)?(?<fence>`{3,}|~{3,})[^\\n`]*(?=\\n|$)[\\s\\S]*?(?:\\n[ \\t>]*\\k<fence>[`~]*[ \\t]*(?=\\n|$)|$)',
+    CODE_BLOCK,
     `(?<tick>\`+)(?!\`)(?:${NOT_BLANK_LINE}[^\`])*\\k<tick>(?!\`)`,
     '\\\\[\\\\$`]',
     '\\$\\$[\\s\\S]*?(?:\\$\\$|$)',

@@ -11,7 +11,7 @@ Keep the learner's shared **persona** durable, compact, and free of clutter.
 Every chat turn injects:
 
 - `learner_profiles.learner_persona` — shared across all agents
-- `learner_agent_notes` (top 8 per agent) — private scratchpad per agent
+- `learner_agent_notes` (five per reply, the topic of the question first) — private scratchpad per agent
 
 Agents append notes liberally. Without a consolidation pass:
 

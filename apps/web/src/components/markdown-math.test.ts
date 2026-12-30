@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import bundle from '@/lib/lessons-bundle.generated.json';
 import { convertBracketMath } from '@/lib/bracket-math';
 import { normalizeLatexInMarkdown } from '@/lib/normalize-latex';
+import { protectMath } from '@/lib/protect-math';
 import { MarkdownMath } from './markdown-math';
 
 const withRehypeKatex = (text: string) =>
@@ -23,7 +24,8 @@ const withRehypeKatex = (text: string) =>
         remarkPlugins: [remarkGfm, remarkMath],
         rehypePlugins: [[rehypeKatex, { strict: false, throwOnError: false }]],
       },
-      normalizeLatexInMarkdown(text),
+      // Both sides get it: rehype-katex has the same trouble with | in tables and with \$.
+      protectMath(normalizeLatexInMarkdown(text)),
     ),
   );
 const now = (text: string) =>

@@ -22,7 +22,14 @@ import {
   type GateQuestionKind,
 } from './gate-bank-format';
 import { listExamStyleItems } from './exam-style-corpus';
-import { learnerTrack, pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
+import { catalogDedupeKey } from './concept-aliases';
+import { loadStudentPicture } from './student-picture-load';
+import {
+  learnerTrack,
+  pickAuthoredQuestions,
+  testHabits,
+  type AuthoredPick,
+} from './weekly-question-bank';
 import { logger } from './logger';
 import { loggableError } from './loggable-error';
 import { answersMatch, getAcceptedAnswers, numericClose } from './answer-normalize';
@@ -39,7 +46,8 @@ import type {
   QuizQuestion,
   QuizSubmitResponse,
 } from '@asf/schemas/learning_path';
-import { sanitizeConceptIds } from '@/lib/plan-catalog';
+import { canonicalConceptId, sanitizeConceptIds } from '@/lib/plan-catalog';
+import { getFrontier } from '@/lib/plan-pacing';
 import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
@@ -312,6 +320,32 @@ async function fetchPlanWeekConceptIds(
     return sanitizeConceptIds(concepts.filter((c): c is string => typeof c === 'string'));
   } catch {
     return [];
+  }
+}
+
+/** Bank questions in this week's earlier tests, in either language, and when last asked. */
+async function fetchAskedQuestionIds(
+  userId: string,
+  planId: string,
+  weekNum: number,
+  rotation: number,
+): Promise<Map<string, number>> {
+  if (!sql) return new Map();
+  try {
+    const rows = (await sql`
+      SELECT q->>'source_question_id' AS id, MAX(rotation)::int AS last
+      FROM weekly_quizzes_ai, jsonb_array_elements(questions) AS q
+      WHERE user_id = ${userId}
+        AND plan_id = ${planId}
+        AND week_num = ${weekNum}
+        AND rotation < ${rotation}
+        AND q->>'source_question_id' IS NOT NULL
+      GROUP BY 1
+    `) as Array<{ id: string; last: number }>;
+    return new Map(rows.map((r) => [r.id, r.last]));
+  } catch (err) {
+    logger.warn('weekly test: earlier questions could not be read', { err: loggableError(err) });
+    return new Map();
   }
 }
 
@@ -597,8 +631,25 @@ export async function generateWeeklyQuizForUser(
 
   const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
 
-  const weekValid = weekConceptIds.filter((id) => Boolean(kgById[id]));
-  const byProfile = filterConceptIdsForProfile(weekValid, profile);
+  const track = learnerTrack(profile);
+  // Plans saved earlier hold the university topic instead of the two school ones
+  // it stood for, and put it in a new 4-unit learner's first weeks. Don't test a
+  // beginner on it.
+  const weekTopics = weekConceptIds.flatMap((id) => {
+    if (id !== 'integrals_applications' || !/^[45]pt$/.test(track.pointsGroup ?? '')) return [id];
+    if (track.pointsGroup === '4pt' && weekNum <= 2 && weekConceptIds.length > 1) return [];
+    return ['areas_between_curves', 'integrals_polynomial_rational'];
+  });
+  const weekValid = [...new Set(weekTopics)].filter((id) => Boolean(kgById[id]));
+  // The levels in kg-data.json miss topics that 4-unit plans teach, such as the
+  // rules of differentiation. What the goal's own topic list has also belongs.
+  const goalTopics = new Set(
+    track.goalKeys.flatMap((key) =>
+      (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
+    ),
+  );
+  const atLevel = new Set(filterConceptIdsForProfile(weekValid, profile));
+  const byProfile = weekValid.filter((id) => atLevel.has(id) || goalTopics.has(id));
   const profileSubjects = new Set(profile?.subjects ?? []);
   const bySubject = weekValid.filter((id) => {
     if (profileSubjects.size === 0) return true;
@@ -607,21 +658,38 @@ export async function generateWeeklyQuizForUser(
   const selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
   if (selectedConcepts.length === 0) return openSaved();
 
-  const lessonQuestions = await fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
-    logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
-    return [];
-  });
+  const [lessonQuestions, picture, asked] = await Promise.all([
+    fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
+      logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
+      return [];
+    }),
+    // The plan is not needed here: the week's topics are already known.
+    loadStudentPicture(userId, { profile, plan: null }).catch((err) => {
+      logger.warn('weekly test: student picture could not be read', { err: loggableError(err) });
+      return null;
+    }),
+    rotation > 0 ? fetchAskedQuestionIds(userId, planId, weekNum, rotation) : new Map<string, number>(),
+  ]);
+  const standings = new Map(
+    (picture?.concepts ?? []).map((c) => [
+      catalogDedupeKey(c.conceptId),
+      // One right answer is not enough to put a topic last.
+      c.standing === 'strong' && c.evidence !== 'solid' ? 'unknown' : c.standing,
+    ]),
+  );
   const quizKey = [userId, planId, weekNum, weekStartStr, locale, rotation].join('|');
   const generated: StoredWeeklyQuestion[] = pickAuthoredQuestions({
     conceptIds: selectedConcepts,
     prerequisitesOf: (id) => kgById[id]?.prerequisites ?? [],
     isUniversityTopic: (id) =>
       !(kgById[id]?.points_levels ?? []).some((l) => SCHOOL_TOPIC_LEVELS.has(l)),
-    ...learnerTrack(profile),
+    ...track,
     examItems: listExamStyleItems(),
     lessonQuestions,
     count: QUESTION_COUNT,
-    rotation,
+    asked,
+    standingOf: (id) => standings.get(catalogDedupeKey(id)) ?? 'unknown',
+    habits: testHabits(picture?.howTheyLearn),
   }).map((pick) => fromAuthored(pick, locale, quizKey));
 
   if (saved && generated.length <= saved.questions.length) return openSaved();

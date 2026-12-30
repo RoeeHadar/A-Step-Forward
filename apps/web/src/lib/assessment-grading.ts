@@ -756,7 +756,13 @@ async function finalizeAttempt(
 
   const questions = Array.isArray(row.questions) ? row.questions : [];
   const allIds = questions.map((q) => q.id);
-  const score = aggregateProcessScores(allIds, scores);
+  const score = aggregateProcessScores(
+    allIds,
+    scores,
+    row.kind === 'mock_exam_seed'
+      ? Object.fromEntries(questions.map((q) => [q.id, q.total_points ?? 20]))
+      : undefined,
+  );
   const perTopic = perTopicFromItemScores(
     questions.map((q) => ({ id: q.id, topic: q.topic })),
     scores,

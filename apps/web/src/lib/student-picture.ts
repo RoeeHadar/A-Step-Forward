@@ -15,11 +15,12 @@ import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import { conceptMatchesSubjects } from '@/lib/concept-scope';
 import { getCategoryById } from '@/lib/curriculum-categories';
-import { isClearlyNonBagrutGoalText, toIsoDateOnly } from '@/lib/goal-track';
-import { inferGoalKeyFromGoalText } from '@/lib/plan-catalog';
+import { toIsoDateOnly } from '@/lib/goal-track';
+import { canonicalConceptId } from '@/lib/plan-catalog';
 import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
 import { isHeldOut } from '@/lib/school-scope';
 import type { LearnerProfileRow } from '@/lib/neon-db';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 
 /**
  * What stands behind `standing`. none: nothing. thin: 1 or 2 recorded answers,
@@ -41,6 +42,8 @@ export interface AnswerRecord {
   /** Null when it was not recorded. */
   hintsUsed: number | null;
   gaveUp: boolean;
+  /** The start of the question, when it was kept. */
+  question?: string | null;
 }
 
 export interface MasteryRecord {
@@ -72,6 +75,8 @@ export interface RecentMistake {
   questionId: string | null;
   hintsUsed: number | null;
   gaveUp: boolean;
+  /** The start of the question, in English, or null when it was not kept. */
+  question: string | null;
   at: string;
 }
 
@@ -130,15 +135,15 @@ const LEVELS_BY_GROUP: Record<string, string[]> = {
 /** Lesson tracks named differently from the points group. */
 const LESSON_TRACKS: Record<string, string[]> = { calc1: ['calc1', 'calculus1'] };
 
-const GOAL_BY_GROUP: Record<string, string> = {
-  '3pt': 'bagrut_math_3',
-  '4pt': 'bagrut_math_4',
-  '5pt': 'bagrut_math_5',
-  hs_physics: 'bagrut_physics',
-};
-
 const kgConcepts = (
-  kg as { concepts: Array<{ id: string; subject: string; points_levels?: string[] }> }
+  kg as {
+    concepts: Array<{
+      id: string;
+      subject: string;
+      points_levels?: string[];
+      prerequisites?: string[];
+    }>;
+  }
 ).concepts;
 const levelsById = new Map(kgConcepts.map((c) => [c.id, c.points_levels ?? []]));
 const tracksById = new Map<string, string[]>();
@@ -147,24 +152,6 @@ for (const l of lessonsIndex as Array<{ id: string; math_track?: string[] | stri
   for (const id of new Set([l.id, l.id.replace(/__\w+$/, '')])) {
     tracksById.set(id, [...(tracksById.get(id) ?? []), ...[l.math_track ?? []].flat()]);
   }
-}
-
-function resolveGoalKey(profile: LearnerProfileRow | null): string | null {
-  if (!profile) return null;
-  // Goal text beats a stored key that a later plan change left behind.
-  if (isClearlyNonBagrutGoalText(profile.goal)) {
-    const fromText = inferGoalKeyFromGoalText(profile.goal);
-    if (fromText) return fromText;
-  }
-  const stored = (profile.personality_profile as { goal_key?: unknown } | null)?.goal_key;
-  if (typeof stored === 'string' && hasFrontier(stored)) return stored;
-  if (hasFrontier(profile.goal)) return profile.goal;
-  // Adults choose "bagrut_math" and give the units separately.
-  const fromGroup = GOAL_BY_GROUP[profile.points_group ?? ''];
-  if (!fromGroup) return null;
-  const subjects = profile.subjects ?? [];
-  const needed = fromGroup === 'bagrut_physics' ? 'physics' : 'math';
-  return subjects.length === 0 || subjects.includes(needed) ? fromGroup : null;
 }
 
 function uniqueByTopic(ids: string[]): string[] {
@@ -177,17 +164,35 @@ function uniqueByTopic(ids: string[]): string[] {
   });
 }
 
+/** Steps from the first topic. The goal lists put a topic first when its base is not on the list. */
+const depthOf = (() => {
+  const needs = new Map(kgConcepts.map((c) => [c.id, c.prerequisites ?? []]));
+  const known = new Map<string, number>();
+  const depth = (id: string): number => {
+    const found = known.get(id);
+    if (found !== undefined) return found;
+    known.set(id, 0); // Stops a circle.
+    const d = Math.max(-1, ...(needs.get(id) ?? []).map(depth)) + 1;
+    known.set(id, d);
+    return d;
+  };
+  return depth;
+})();
+const foundationsFirst = (ids: string[]) => [...ids].sort((a, b) => depthOf(a) - depthOf(b));
+
 function resolveScope(profile: LearnerProfileRow | null, goalKey: string | null): string[] {
   const frontier = getFrontier(goalKey);
-  if (frontier) return uniqueByTopic(frontier.core.map((c) => c.id));
+  if (frontier) return foundationsFirst(uniqueByTopic(frontier.core.map((c) => c.id)));
   const levels = LEVELS_BY_GROUP[profile?.points_group ?? ''];
   if (!levels) return [];
   const subjects = profile?.subjects ?? [];
-  return uniqueByTopic(
-    kgConcepts
-      .filter((c) => (c.points_levels ?? []).some((l) => levels.includes(l)))
-      .map((c) => c.id)
-      .filter((id) => conceptMatchesSubjects(id, subjects)),
+  return foundationsFirst(
+    uniqueByTopic(
+      kgConcepts
+        .filter((c) => (c.points_levels ?? []).some((l) => levels.includes(l)))
+        .map((c) => c.id)
+        .filter((id) => conceptMatchesSubjects(id, subjects)),
+    ),
   );
 }
 
@@ -266,6 +271,12 @@ function judge(
  * Topic names come from lesson titles, which name the lesson's own level
  * ("— יסודות 3 יח׳"). A 5-unit student must not read that as their level.
  */
+/** For screens: the Hebrew name, or the English one when there is none. */
+export function topicNames(conceptId: string): { en: string; he: string } {
+  const { nameEn, nameHe } = namesOf(conceptId);
+  return { en: nameEn, he: nameHe ?? nameEn };
+}
+
 function namesOf(conceptId: string): { nameEn: string; nameHe: string | null } {
   const titles = resolveConceptTitles(conceptId);
   const clean = (title: string) =>
@@ -300,7 +311,7 @@ function nextExam(profile: LearnerProfileRow | null, now: number): string | null
 export function buildStudentPicture(input: StudentPictureInput): StudentPicture {
   const { profile } = input;
   const now = (input.now ?? new Date()).getTime();
-  const goalKey = resolveGoalKey(profile);
+  const goalKey = learnerTrack(profile).goalKeys.find(hasFrontier) ?? null;
   const scope = resolveScope(profile, goalKey);
   const scopeKeys = new Set(scope.map(catalogDedupeKey));
   // The goal decides the topics, so it also decides the track.
@@ -312,6 +323,8 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
   const belongs = (id: string) =>
     profile != null &&
     !isHeldOut(id, examTrack) &&
+    // A university id for such a topic, like `uni_integration_techniques`.
+    !isHeldOut(canonicalConceptId(id) ?? id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
   const thisWeek = uniqueByTopic(input.activeWeekConceptIds).filter(belongs);
 
@@ -373,6 +386,7 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
         questionId: a.questionId,
         hintsUsed: a.hintsUsed,
         gaveUp: a.gaveUp,
+        question: a.question ?? null,
         at: isoOrNull(a.at) ?? a.at,
       }),
     );

@@ -32,6 +32,8 @@ export type PaceStatus = 'ahead' | 'on_track' | 'at_risk';
 interface FrontierCoreEntry {
   id: string;
   depth: number;
+  /** How far a learner who has met this concept has come; never above `depth`. */
+  anchor_depth: number;
   downstream: number;
   critical: boolean;
 }
@@ -296,7 +298,7 @@ export function selectNextConcepts(input: SelectNextConceptsInput): string[] {
   for (const id of mastered) engaged.add(id);
   let anchorDepth = 0;
   for (const entry of frontier.core) {
-    if (engaged.has(entry.id) && entry.depth > anchorDepth) anchorDepth = entry.depth;
+    if (engaged.has(entry.id)) anchorDepth = Math.max(anchorDepth, entry.anchor_depth);
   }
   const lookback = input.anchorLookback ?? 0;
   const minDepth = Math.max(0, anchorDepth - lookback);

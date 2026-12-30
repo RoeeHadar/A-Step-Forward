@@ -1,332 +1,317 @@
 /**
- * Server-side queue + item sourcing for the practice arena (ADR-0013 v2).
+ * Finds the next practice question for a student (ADR-0013 v3). What to ask is
+ * decided in `practice-plan.ts`; this file reads the lessons and seals the item.
  */
 import 'server-only';
-import {
-  buildHintLadder,
-  isPracticeArenaKind,
-  isPracticeExamWorthyItem,
-  isPracticeOpenKind,
-  nextDifficulty,
-  practiceExamWorthinessScore,
-  practiceItemFingerprint,
-  PRACTICE_MAX_GENERATED_PER_SESSION,
-  stemLooksVagueOrMeta,
-  type PracticeDifficulty,
-  type PracticeItemSealed,
-  type PracticeQueueMode,
-  pickExploreFocusConceptId,
-} from '@/lib/practice-arena';
-import { conceptIdsForTopics } from '@/lib/practice-topics';
-import { fitsSchoolExams, heldOutForLearner } from '@/lib/quiz-concept-filter';
+import { getAcceptedAnswers, resolveCorrectBool } from '@/lib/answer-normalize';
+import { resolveVariantLessonId } from '@/lib/lesson-concept-resolve';
 import {
   fetchLessonByConceptId,
-  getConceptMastery,
-  getCurrentPlan,
-  getDueReviews,
-  getLearnerProfile,
-  type LessonQuestionRow,
+  type LessonSection,
+  type LessonWithQuestions,
 } from '@/lib/neon-db';
-import { buildPracticeDrillItem } from '@/lib/practice-drill-builder';
 import {
-  isPracticeFingerprintSeen,
+  normalizeStemForFingerprint,
+  PRACTICE_MAX_GENERATED_PER_SESSION,
+  type PracticeDifficulty,
+  type PracticeItemSealed,
+  type WorkedExample,
+} from '@/lib/practice-arena';
+import { buildPracticeDrillItem } from '@/lib/practice-drill-builder';
+import { hintsForQuestion } from '@/lib/practice-hints';
+import {
+  checkTopic,
+  fitsLevel,
+  levelFor,
+  levelsToTry,
+  nextStep,
+  pickQuestion,
+  practiceOffers,
+  reviewTopic,
+  showsExample,
+  stemKey,
+  usableForPractice,
+  type BankQuestion,
+  type PracticeOffer,
+  type PracticeStep,
+} from '@/lib/practice-plan';
+import {
   listPracticeFingerprintsSeen,
+  listPracticeSessionsForLearner,
+  markPracticeFingerprintSeen,
+  updatePracticeSession,
+  type PracticeSessionRow,
 } from '@/lib/practice-session';
 import { listRecentTestSourceQuestionIds } from '@/lib/practice-test-overlap';
-import kg from '@/lib/kg-data.json';
+import { topicNames, type StudentPicture } from '@/lib/student-picture';
+import { loadStudentPicture } from '@/lib/student-picture-load';
 
-type KgConcept = {
-  id: string;
-  name: string;
-  name_he: string | null;
-  subject: string;
-};
+const LEVELS = ['easy', 'medium', 'hard'];
 
-const kgById = Object.fromEntries(
-  (kg.concepts as KgConcept[]).map((c) => [c.id, c]),
-);
+interface Bank {
+  lessons: LessonWithQuestions[];
+  questions: BankQuestion[];
+}
 
-function conceptLabel(id: string): { en: string; he: string } {
-  const c = kgById[id];
+/** The lesson for the student's units first, then the general one. */
+async function loadBank(conceptId: string, pointsGroup: string | null): Promise<Bank> {
+  const ids = [...new Set([resolveVariantLessonId(conceptId, pointsGroup), conceptId])];
+  const lessons = (
+    await Promise.all(ids.map((id) => fetchLessonByConceptId(id).catch(() => null)))
+  ).filter((l): l is LessonWithQuestions => l != null);
+  // The two lessons share some questions under different ids.
+  const byStem = new Map<string, BankQuestion>();
+  for (const q of lessons.flatMap((l) => l.questions as unknown as BankQuestion[])) {
+    const stem = normalizeStemForFingerprint(`${q.stem_en} ${q.stem_he}`);
+    if (!byStem.has(stem)) byStem.set(stem, q);
+  }
+  return { lessons, questions: [...byStem.values()] };
+}
+
+const enoughFor = (bank: Bank, pointsGroup: string | null, items: number) =>
+  levelsToTry(pointsGroup).some(
+    (level) => bank.questions.filter((q) => usableForPractice(q, level)).length >= items,
+  );
+
+/** What the practice page shows. Topics without enough questions are left out. */
+export async function loadPracticeHome(learnerId: string): Promise<{
+  picture: StudentPicture;
+  /** A new student who has not had the four first questions yet. */
+  needsCheck: boolean;
+  offers: { main: PracticeOffer; others: PracticeOffer[] } | null;
+}> {
+  const picture = await loadStudentPicture(learnerId);
+  if (picture.isNew && picture.scope.length > 0) {
+    // "Not learned yet" four times leaves them new, but asking again would teach nothing.
+    const past = await listPracticeSessionsForLearner(learnerId, 10);
+    if (!past.some((s) => s.queue_mode === 'check' && s.attempted > 0)) {
+      return { picture, needsCheck: true, offers: null };
+    }
+  }
+  let concepts = picture.concepts;
+  for (let i = 0; i < 4; i++) {
+    const offers = practiceOffers({ ...picture, concepts });
+    if (!offers) return { picture, needsCheck: false, offers };
+    const wanted = [offers.main, ...offers.others];
+    const ids = [...new Set(wanted.map((o) => o.conceptId))];
+    const banks = await Promise.all(ids.map((id) => loadBank(id, picture.pointsGroup)));
+    const thin = new Set(ids.filter((_, k) => !enoughFor(banks[k]!, picture.pointsGroup, 6)));
+    if (thin.size === 0) return { picture, needsCheck: false, offers };
+    concepts = concepts.filter((c) => !thin.has(c.conceptId));
+  }
   return {
-    en: c?.name || id,
-    he: c?.name_he || c?.name || id,
+    picture,
+    needsCheck: false,
+    offers: practiceOffers({ ...picture, concepts }),
   };
 }
 
-function newItemId(): string {
-  return (
-    globalThis.crypto?.randomUUID() ||
-    `pr_${Date.now()}_${Math.random().toString(36).slice(2)}`
-  );
+function exampleFrom(
+  bank: Bank,
+  pointsGroup: string | null,
+  difficulty: PracticeDifficulty,
+  turn: number,
+): WorkedExample | null {
+  const all = bank.lessons
+    .flatMap((l) => (Array.isArray(l.lesson.sections) ? l.lesson.sections : []))
+    .filter(
+      (s: LessonSection) =>
+        s.kind === 'worked_example' &&
+        s.body_he_md &&
+        s.body_en_md &&
+        fitsLevel(s.level_min, pointsGroup),
+    );
+  if (all.length === 0) return null;
+  const distance = (s: LessonSection) =>
+    Math.abs(LEVELS.indexOf(s.difficulty ?? 'medium') - LEVELS.indexOf(difficulty));
+  const nearest = Math.min(...all.map(distance));
+  const fitting = all.filter((s) => distance(s) === nearest);
+  const s = fitting[turn % fitting.length]!;
+  return { en: s.body_en_md, he: s.body_he_md };
 }
 
-function authoredToSealed(
-  q: LessonQuestionRow,
+function seal(
+  q: BankQuestion,
   conceptId: string,
-  lessonId: string,
-): PracticeItemSealed | null {
-  if (!isPracticeArenaKind(q.kind)) return null;
-  // Prefer open / constructed; skip MCQ/TF for v2 default bank use.
-  if (q.kind === 'mcq' || q.kind === 'true_false') return null;
-  const labels = conceptLabel(conceptId);
-  const payload = q.answer_payload as PracticeItemSealed['answer_payload'];
-  const fingerprint = practiceItemFingerprint({
-    conceptId,
-    stemEn: q.stem_en,
-    stemHe: q.stem_he,
-    questionId: q.id,
-  });
+  step: PracticeStep,
+  example: WorkedExample | null,
+  exampleOpen: boolean,
+): PracticeItemSealed {
+  const payload = (q.answer_payload ?? {}) as Record<string, unknown>;
+  const accepted = getAcceptedAnswers(
+    payload.acceptable_answers as string[] | undefined,
+    q.correct_answer,
+  );
+  const value = payload.value as number | string | undefined;
+  const right = q.correct_index;
+  const answers =
+    q.kind === 'mcq'
+      ? [q.options_en?.[right!], q.options_he?.[right!]]
+      : q.kind === 'numeric'
+        ? [q.correct_answer, value == null ? null : String(value)]
+        : accepted;
+  const rubric = (lang: 'en' | 'he') =>
+    ((q as { rubric_en?: string; rubric_he?: string })[`rubric_${lang}`] ??
+      (payload[`rubric_${lang}`] as string | undefined)) ||
+    q[`explanation_${lang}`];
   return {
-    id: newItemId(),
+    id: crypto.randomUUID(),
     source: 'authored',
-    lesson_id: lessonId,
+    lesson_id: q.lesson_id,
     question_id: q.id,
-    fingerprint,
-    kind: q.kind === 'fill_blank' ? 'short_answer' : (q.kind as PracticeItemSealed['kind']),
+    fingerprint: stemKey(q),
+    kind: q.kind as PracticeItemSealed['kind'],
     difficulty: q.difficulty,
     concept_id: conceptId,
+    concept_name: topicNames(conceptId),
+    step,
     skill_atoms: Array.isArray(q.skill_atoms) ? q.skill_atoms : [],
     stem_en: q.stem_en,
     stem_he: q.stem_he,
-    options_en: null,
-    options_he: null,
-    correct_index: null,
+    options_en: q.kind === 'mcq' ? q.options_en : null,
+    options_he: q.kind === 'mcq' ? q.options_he : null,
+    correct_index: right,
     correct_answer: q.correct_answer,
-    answer_payload: payload
-      ? {
-          correct_bool: (payload as { correct_bool?: boolean }).correct_bool,
-          acceptable_answers: (payload as { acceptable_answers?: string[] })
-            .acceptable_answers,
-          case_sensitive: (payload as { case_sensitive?: boolean }).case_sensitive,
-          value: (payload as { value?: number | string }).value,
-        }
-      : null,
-    explanation_en: q.explanation_en || '',
-    explanation_he: q.explanation_he || '',
-    rubric_en: q.explanation_en || '',
-    rubric_he: q.explanation_he || '',
-    model_answer_en: q.explanation_en || q.correct_answer || '',
-    model_answer_he: q.explanation_he || q.correct_answer || '',
-    points_available: isPracticeOpenKind(q.kind) ? 20 : 5,
-    hints: buildHintLadder({
-      conceptLabelEn: labels.en,
-      conceptLabelHe: labels.he,
-      skillAtoms: q.skill_atoms ?? [],
+    answer_payload: {
+      correct_bool: resolveCorrectBool(payload, q) ?? undefined,
+      acceptable_answers: accepted,
+      case_sensitive: payload.case_sensitive === true,
+      value,
+    },
+    explanation_en: q.explanation_en,
+    explanation_he: q.explanation_he,
+    rubric_en: rubric('en'),
+    rubric_he: rubric('he'),
+    model_answer_en: q.explanation_en,
+    model_answer_he: q.explanation_he,
+    points_available: q.kind === 'open' ? 20 : 5,
+    hints: hintsForQuestion({
+      explanationEn: q.explanation_en,
+      explanationHe: q.explanation_he,
+      answers: answers.filter((a): a is string => !!a),
+      kind: q.kind,
     }),
+    example,
+    example_open: exampleOpen && example != null,
   };
 }
 
-export async function pickPracticeFocusConcept(opts: {
-  learnerId: string;
-  conceptFilter?: string | null;
-  topicIds?: string[];
-  queueMode?: PracticeQueueMode;
-}): Promise<string | null> {
-  if (opts.conceptFilter && kgById[opts.conceptFilter]) {
-    return opts.conceptFilter;
-  }
-  const profile = await getLearnerProfile(opts.learnerId).catch(() => null);
-  const examined = (id: string) => Boolean(kgById[id]) && !heldOutForLearner(id, profile);
-  const fits = (id: string) => fitsSchoolExams(id, profile);
+/** The next question of a session, or null when nothing is left to ask. */
+export async function nextPracticeItem(
+  learnerId: string,
+  session: PracticeSessionRow,
+): Promise<PracticeItemSealed | null> {
+  const [picture, seen, inTests] = await Promise.all([
+    loadStudentPicture(learnerId),
+    listPracticeFingerprintsSeen(learnerId),
+    listRecentTestSourceQuestionIds(learnerId),
+  ]);
+  const group = picture.pointsGroup;
+  const log = session.attempt_log;
+  const askedNow = new Set(session.seen_ids);
+  const askedBefore = new Set([
+    ...inTests,
+    // Older rows hold the question's id, newer ones its text.
+    ...[...seen].map((f) => f.replace(/^q:/, '')),
+  ]);
+  const standingOf = (id: string) =>
+    picture.concepts.find((c) => c.conceptId === id)?.standing ?? 'unknown';
 
-  if (opts.queueMode === 'due') {
-    const due = await getDueReviews(opts.learnerId).catch(() => []);
-    const dueConcept = due.map((d) => d.concept_id).find(examined);
-    if (dueConcept) return dueConcept;
-  }
-
-  if (opts.queueMode === 'explore') {
-    const [mastery, plan] = await Promise.all([
-      getConceptMastery(opts.learnerId).catch(() => ({}) as Record<string, number>),
-      getCurrentPlan(opts.learnerId).catch(() => null),
-    ]);
-    const activeIds = (plan?.weeks ?? [])
-      .filter((w) => w.status === 'active')
-      .flatMap((w) => w.concepts.map((c) => c.concept_id));
-    const subjects = profile?.subjects ?? [];
-    const candidates = (kg.concepts as KgConcept[])
-      .filter((c) => subjects.length === 0 || subjects.includes(c.subject))
-      .map((c) => c.id)
-      .filter(fits);
-    const exploreId = pickExploreFocusConceptId({
-      masteryMap: mastery as Record<string, number>,
-      activeConceptIds: activeIds,
-      candidateConceptIds: candidates,
-    });
-    if (exploreId) return exploreId;
-  }
-
-  const topicConcepts = conceptIdsForTopics(opts.topicIds ?? []).filter(fits);
-  if (topicConcepts.length) {
-    const mastery = (await getConceptMastery(opts.learnerId).catch(
-      () => ({}),
-    )) as Record<string, number>;
-    const ranked = [...topicConcepts].sort((a, b) => {
-      const ma = typeof mastery[a] === 'number' ? mastery[a]! : 0.5;
-      const mb = typeof mastery[b] === 'number' ? mastery[b]! : 0.5;
-      return ma - mb;
-    });
-    return ranked[Math.floor(Math.random() * Math.min(3, ranked.length))] ?? ranked[0]!;
-  }
-  // The chosen topics hold nothing for this learner: say so, don't switch subject.
-  if (opts.topicIds?.length) return null;
-
-  const mastery = await getConceptMastery(opts.learnerId).catch(
-    () => ({}) as Record<string, number>,
-  );
-  const masteryMap = mastery as Record<string, number>;
-  const weak = Object.entries(masteryMap)
-    .filter(([id, s]) => typeof s === 'number' && examined(id))
-    .sort((a, b) => a[1] - b[1])[0];
-  if (weak) return weak[0];
-
-  const subjects = profile?.subjects ?? [];
-  const roots = (kg.concepts as KgConcept[]).filter(
-    (c) => (subjects.length === 0 || subjects.includes(c.subject)) && fits(c.id),
-  );
-  return roots[0]?.id ?? (kg.concepts as KgConcept[])[0]?.id ?? null;
-}
-
-async function pickAuthoredItem(opts: {
-  learnerId: string;
-  conceptId: string;
-  seenIds: string[];
-  seenFingerprints: Set<string>;
-  difficulty: PracticeDifficulty;
-  recentTestQuestionIds: Set<string>;
-}): Promise<PracticeItemSealed | null> {
-  const lesson = await fetchLessonByConceptId(opts.conceptId).catch(() => null);
-  if (!lesson?.questions?.length) return null;
-
-  const candidates = lesson.questions.filter((q) => {
-    if (!isPracticeArenaKind(q.kind)) return false;
-    if (q.kind === 'mcq' || q.kind === 'true_false') return false;
-    if (opts.seenIds.includes(q.id)) return false;
-    if (opts.recentTestQuestionIds.has(q.id)) return false;
-    if (!q.stem_en || !q.stem_he) return false;
-    if (
-      !isPracticeExamWorthyItem({
-        stemEn: q.stem_en,
-        stemHe: q.stem_he,
-        explanationEn: q.explanation_en,
-        explanationHe: q.explanation_he,
-        questionId: q.id,
-      })
-    ) {
-      return false;
+  const ask = async (step: PracticeStep, conceptId: string, skills?: string[]) => {
+    const bank = await loadBank(conceptId, group);
+    const { anxiety, style } = picture.howTheyLearn;
+    const difficulty = levelFor(step, standingOf(conceptId), session.recent_correct, anxiety);
+    for (const pointsGroup of levelsToTry(group)) {
+      const want = {
+        step,
+        difficulty,
+        pointsGroup,
+        skills,
+        askedNow,
+        askedBefore,
+      };
+      const q = pickQuestion(bank.questions, want);
+      if (!q) continue;
+      const example = step === 'check' ? null : exampleFrom(bank, group, q.difficulty, log.length);
+      return seal(q, conceptId, step, example, showsExample(step, style, session.recent_correct));
     }
-    if (stemLooksVagueOrMeta(q.stem_en) || stemLooksVagueOrMeta(q.stem_he)) return false;
-    const fp = practiceItemFingerprint({
-      conceptId: opts.conceptId,
-      stemEn: q.stem_en,
-      stemHe: q.stem_he,
-      questionId: q.id,
-    });
-    if (opts.seenFingerprints.has(fp)) return false;
-    return true;
-  });
-  if (!candidates.length) return null;
+    return null;
+  };
 
-  const scored = candidates
-    .map((q) => ({
-      q,
-      score:
-        practiceExamWorthinessScore(q.stem_he || q.stem_en, q.kind) +
-        (q.difficulty === opts.difficulty ? 2 : 0),
-    }))
-    .sort((a, b) => b.score - a.score);
-
-  const topScore = scored[0]!.score;
-  const elite = scored.filter((s) => s.score >= topScore - 2);
-  const preferOpen = elite.filter((s) => s.q.kind === 'open' || s.q.kind === 'derivation');
-  const pool = preferOpen.length ? preferOpen : elite;
-  const pick = pool[Math.floor(Math.random() * pool.length)]!.q;
-  return authoredToSealed(pick, opts.conceptId, lesson.lesson.id);
-}
-
-async function pickGeneratedItem(opts: {
-  learnerId: string;
-  conceptId: string;
-  generatedCount: number;
-  difficulty: PracticeDifficulty;
-  seenFingerprints: Set<string>;
-}): Promise<PracticeItemSealed | null> {
-  if (opts.generatedCount >= PRACTICE_MAX_GENERATED_PER_SESSION) return null;
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const item = await buildPracticeDrillItem({
-      conceptId: opts.conceptId,
-      difficulty: opts.difficulty,
-      learnerId: opts.learnerId,
-      count: 1,
-    });
-    if (!item) continue;
-    if (opts.seenFingerprints.has(item.fingerprint)) continue;
-    const already = await isPracticeFingerprintSeen(opts.learnerId, item.fingerprint);
-    if (already) continue;
-    return item;
-  }
-  return null;
-}
-
-export async function advancePracticeItem(opts: {
-  learnerId: string;
-  conceptFilter?: string | null;
-  topicIds?: string[];
-  queueMode?: PracticeQueueMode;
-  seenIds: string[];
-  recentCorrect: boolean[];
-  generatedCount: number;
-  previousDifficulty?: PracticeDifficulty;
-}): Promise<
-  | { item: PracticeItemSealed; focusConceptId: string }
-  | { thin_topic: true; focusConceptId: string | null }
-  | null
-> {
-  const seenFingerprints = await listPracticeFingerprintsSeen(opts.learnerId);
-  const recentTestQuestionIds = await listRecentTestSourceQuestionIds(opts.learnerId);
-  const focusConceptId = await pickPracticeFocusConcept({
-    learnerId: opts.learnerId,
-    conceptFilter: opts.conceptFilter,
-    topicIds: opts.topicIds,
-    queueMode: opts.queueMode,
-  });
-  if (!focusConceptId) return { thin_topic: true, focusConceptId: null };
-
-  const difficulty = nextDifficulty(
-    opts.recentCorrect,
-    opts.previousDifficulty ?? 'medium',
-  );
-
-  const profile = await getLearnerProfile(opts.learnerId).catch(() => null);
-  const topicPool = conceptIdsForTopics(opts.topicIds ?? []).filter((id) =>
-    fitsSchoolExams(id, profile),
-  );
-  const tryConcepts = [
-    focusConceptId,
-    ...topicPool.filter((id) => id !== focusConceptId).slice(0, 4),
-  ];
-
-  for (const conceptId of tryConcepts) {
-    const authored = await pickAuthoredItem({
-      learnerId: opts.learnerId,
-      conceptId,
-      seenIds: opts.seenIds,
-      seenFingerprints,
-      difficulty,
-      recentTestQuestionIds,
-    });
-    if (authored) return { item: authored, focusConceptId: conceptId };
-
-    const generated = await pickGeneratedItem({
-      learnerId: opts.learnerId,
-      conceptId,
-      generatedCount: opts.generatedCount,
-      difficulty,
-      seenFingerprints,
-    });
-    if (generated) return { item: generated, focusConceptId: conceptId };
+  if (session.queue_mode === 'check') {
+    let scope = picture.scope;
+    for (let i = 0; i < 6; i++) {
+      const conceptId = checkTopic(scope, log);
+      if (!conceptId) return null;
+      const item = await ask('check', conceptId);
+      if (item) return item;
+      scope = scope.filter((id) => id !== conceptId);
+    }
+    return null;
   }
 
-  return { thin_topic: true, focusConceptId };
+  const main = session.concept_filter ?? session.focus_concept_id;
+  if (!main) return null;
+  let step = nextStep(session.goal_items, log);
+  if (step === 'repair') {
+    const missed = session.current_item;
+    const item = await ask(step, missed?.concept_id ?? main, missed?.skill_atoms);
+    if (item) return item;
+    step = 'focus';
+  }
+  if (step === 'review') {
+    const older = reviewTopic(picture, main);
+    const item = older && (await ask(step, older.conceptId));
+    if (item) return item;
+    step = 'alone';
+  }
+  const item = await ask(step, main);
+  if (item) return item;
+
+  // Nothing written is left for this topic: ask the AI for one, within its limit.
+  if (session.generated_count >= PRACTICE_MAX_GENERATED_PER_SESSION) return null;
+  const generated = await buildPracticeDrillItem({
+    conceptId: main,
+    difficulty: levelFor(
+      step,
+      standingOf(main),
+      session.recent_correct,
+      picture.howTheyLearn.anxiety,
+    ),
+    learnerId,
+    count: 1,
+  });
+  return generated && !seen.has(generated.fingerprint)
+    ? { ...generated, step, concept_name: topicNames(main) }
+    : null;
+}
+
+/** Finds the next question and puts it in the session. */
+export async function servePracticeItem(
+  learnerId: string,
+  session: PracticeSessionRow,
+): Promise<PracticeSessionRow | 'nothing_left' | 'conflict'> {
+  const item = await nextPracticeItem(learnerId, session);
+  if (!item) return 'nothing_left';
+  const updated = await updatePracticeSession(
+    learnerId,
+    session.id,
+    {
+      current_item: item,
+      hint_step: 0,
+      current_graded: false,
+      focus_concept_id: item.concept_id,
+      seen_ids: [...session.seen_ids, item.fingerprint],
+      generated_count: session.generated_count + (item.source === 'generated' ? 1 : 0),
+    },
+    session.version,
+  );
+  if (!updated) return 'conflict';
+  // Only after the student really got it.
+  await markPracticeFingerprintSeen({
+    learnerId,
+    fingerprint: item.fingerprint,
+    conceptId: item.concept_id,
+  });
+  return updated;
 }

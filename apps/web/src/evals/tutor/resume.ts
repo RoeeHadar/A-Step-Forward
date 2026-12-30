@@ -2,7 +2,12 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { EvalReport, EvalRun } from './run';
+
+/** What both evals save: the replies so far, and whether more are needed. */
+interface Resumable<R> {
+  summary: { status: string };
+  runs: R[];
+}
 
 /**
  * Prompts depend on most of src/lib and the lesson data, so any new commit
@@ -20,17 +25,17 @@ export function fingerprint(setup: {
     .digest('hex');
 }
 
-export function saveReport(file: string, print: string | null, report: EvalReport): void {
+export function saveReport(file: string, print: string | null, report: Resumable<unknown>): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const partial = `${file}.partial`;
   fs.writeFileSync(partial, JSON.stringify({ fingerprint: print, ...report }, null, 2));
   fs.renameSync(partial, file);
 }
 
-export function earlierRuns(file: string, print: string | null): EvalRun[] {
+export function earlierRuns<R>(file: string, print: string | null): R[] {
   if (!print || !fs.existsSync(file)) return [];
   try {
-    const saved = JSON.parse(fs.readFileSync(file, 'utf8')) as EvalReport & {
+    const saved = JSON.parse(fs.readFileSync(file, 'utf8')) as Resumable<R> & {
       fingerprint?: string | null;
     };
     return saved.fingerprint === print && saved.summary.status === 'not_finished' ? saved.runs : [];

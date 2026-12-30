@@ -1,47 +1,66 @@
 /**
- * /app/practice — intensive practice arena (ADR-0013 v2).
+ * /app/practice — one session chosen for the student, and why (ADR-0013 v3).
+ * `?concept=` or `?topics=` opens it on the topic of the page they came from.
  */
 import { redirect } from 'next/navigation';
+import { PracticeClient } from '@/components/practice-client';
 import { getAuthContext } from '@/lib/auth';
-import { PracticeArenaClient } from '@/components/practice-arena-client';
-import { getLearnerProfile } from '@/lib/neon-db';
-import { parsePracticeQueueMode } from '@/lib/practice-arena';
-import { PRACTICE_TOPICS, parsePracticeTopicIds } from '@/lib/practice-topics';
-import { fitsSchoolExams } from '@/lib/quiz-concept-filter';
+import { resolveLessonConceptId } from '@/lib/lesson-concept-resolve';
+import { isConceptInLessonIndex } from '@/lib/lesson-index';
+import { offerFor, topicStatus } from '@/lib/practice-plan';
+import { loadPracticeHome } from '@/lib/practice-queue';
+import { topicNames } from '@/lib/student-picture';
 
 export const dynamic = 'force-dynamic';
 
 export default async function PracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ concept?: string; mode?: string; topics?: string }>;
+  searchParams: Promise<{ concept?: string | string[]; mode?: string; topics?: string | string[] }>;
 }) {
   const ctx = await getAuthContext();
   if (!ctx) redirect('/sign-in');
   const sp = await searchParams;
-  const concept =
-    typeof sp.concept === 'string' && sp.concept.trim() ? sp.concept.trim() : null;
+  // Reviews that are due are already first in line, so `mode=due` needs no topic.
+  const from = sp.concept ?? (sp.mode === 'due' ? '' : sp.topics) ?? '';
+  const wanted = String(from).split(',')[0]!.trim();
+  const arrived = wanted && isConceptInLessonIndex(resolveLessonConceptId(wanted)) ? wanted : null;
 
-  const profile = await getLearnerProfile(ctx.userId).catch(() => null);
-  const offeredTopicIds = PRACTICE_TOPICS.filter((t) =>
-    t.concept_ids.some((id) => fitsSchoolExams(id, profile)),
-  ).map((t) => t.id);
-
-  let initialTopicIds: string[] = [];
-  if (typeof sp.topics === 'string' && sp.topics.trim()) {
-    initialTopicIds = parsePracticeTopicIds(sp.topics.split(','));
-  } else {
-    const remembered = (profile?.personality_profile as { last_practice_topic_ids?: unknown } | null)
-      ?.last_practice_topic_ids;
-    initialTopicIds = parsePracticeTopicIds(remembered);
-  }
+  const { picture, needsCheck, offers } = await loadPracticeHome(ctx.userId);
+  const main = arrived ? offerFor(picture, arrived, topicNames(arrived)) : (offers?.main ?? null);
+  // What would have been chosen is still one tap away.
+  const others = !offers
+    ? []
+    : arrived && offers.main.conceptId !== arrived
+      ? [
+          { ...offers.main, kind: 'other' as const },
+          ...offers.others.filter((o) => o.kind === 'review' && o.conceptId !== arrived),
+        ]
+      : offers.others;
 
   return (
-    <PracticeArenaClient
-      initialConceptId={concept}
-      initialTopicIds={initialTopicIds.filter((id) => offeredTopicIds.includes(id))}
-      offeredTopicIds={offeredTopicIds}
-      initialQueueMode={parsePracticeQueueMode(sp.mode)}
+    <PracticeClient
+      home={{
+        hasGoal: picture.scope.length > 0 || arrived != null,
+        isNew: needsCheck,
+        main,
+        others,
+        topics: picture.concepts
+          .filter((c) => c.answers > 0)
+          .sort((a, b) => Date.parse(b.lastAnswerAt ?? '') - Date.parse(a.lastAnswerAt ?? '') || 0)
+          .slice(0, 6)
+          .map((c) => ({
+            id: c.conceptId,
+            name: topicNames(c.conceptId),
+            recent: c.recent,
+            status: topicStatus(c),
+          })),
+        learns: {
+          style: picture.howTheyLearn.style,
+          attentionMinutes: picture.howTheyLearn.attentionMinutes,
+          afterHint: picture.howTheyLearn.afterHint,
+        },
+      }}
     />
   );
 }
