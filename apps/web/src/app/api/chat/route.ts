@@ -1332,8 +1332,7 @@ async function buildContextPrompt(
     context = `${learnerPref}\n\n${context}`;
   }
 
-  context += `\n\n${languageInstructionBlock(responseLocale)}`;
-  context += `\n- Trust hierarchy: current learner message > verified profile/plan/mastery > recent turns > inferred persona/notes. Do not let stale notes redirect the topic.`;
+  context += `\n\n## Trust hierarchy\n- Current learner message > verified profile/plan/mastery > recent turns > inferred persona/notes. Do not let stale notes redirect the topic.`;
 
   if (!minimal && liveAgents) {
     const tutorModeHow =
@@ -1504,6 +1503,16 @@ async function buildContextPrompt(
   const masteryInScope = (conceptId: string) =>
     masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds });
 
+  /** Name in the reply's language, so English names don't slip into Hebrew replies. */
+  const conceptLabel = (id: string): string => {
+    const titles = resolveConceptTitles(id);
+    return (
+      (responseLocale === 'he' ? titles.title_he : titles.title_en) ||
+      kgByName[id]?.name ||
+      id.replace(/_/g, ' ')
+    );
+  };
+
   const weakConcepts = Object.entries(mastery)
     .filter(([id, score]) => score < 0.4 && masteryInScope(id))
     .sort((a, b) => a[1] - b[1])
@@ -1516,8 +1525,8 @@ async function buildContextPrompt(
     .map(([id]) => id);
   if (contextNeeds.mastery && (weakConcepts.length || strongConcepts.length)) {
     context += `\n\n## Mastery so far`;
-    if (weakConcepts.length) context += `\n- Weak areas: ${weakConcepts.join(', ')}`;
-    if (strongConcepts.length) context += `\n- Strong areas: ${strongConcepts.join(', ')}`;
+    if (weakConcepts.length) context += `\n- Weak areas: ${weakConcepts.map(conceptLabel).join(', ')}`;
+    if (strongConcepts.length) context += `\n- Strong areas: ${strongConcepts.map(conceptLabel).join(', ')}`;
   }
 
   // A1: Universal "Active week" block — injected for all four live agents when a plan exists.
@@ -1600,7 +1609,7 @@ async function buildContextPrompt(
     addConceptGrounding(topic);
     const topicConcept = kgByName[topic];
     if (topicConcept) {
-      context += `\n- ${topicConcept.name} (${topicConcept.id})`;
+      context += `\n- ${conceptLabel(topicConcept.id)} (${topicConcept.id})`;
       if (topicConcept.prerequisites?.length) {
         context += ` — prerequisites: ${topicConcept.prerequisites.join(', ')}`;
       }
@@ -1610,7 +1619,7 @@ async function buildContextPrompt(
     const topicConcept = kgByName[topic];
     if (topicConcept) {
       context += `\n\n## Practice concept grounding`;
-      context += `\n- ${topicConcept.name} (${topicConcept.id})`;
+      context += `\n- ${conceptLabel(topicConcept.id)} (${topicConcept.id})`;
       if (topicConcept.prerequisites?.length) {
         context += ` — prerequisites: ${topicConcept.prerequisites.join(', ')}`;
       }
@@ -1641,7 +1650,7 @@ async function buildContextPrompt(
   if (related.length) {
     context += `\n\n## Relevant curriculum context`;
     for (const c of related) {
-      context += `\n- ${c.name} (${c.id})`;
+      context += `\n- ${conceptLabel(c.id)} (${c.id})`;
       if (c.prerequisites?.length) context += ` — prerequisites: ${c.prerequisites.join(', ')}`;
     }
 
@@ -2259,7 +2268,7 @@ async function buildContextPrompt(
   if (tutorIntent === 'hint_only' || (minimal && liveAgents && wantsHintOnly(message))) {
     promptTail += `\n\n${HINT_ONLY_TURN_INSTRUCTION}`;
   }
-  promptTail += `\n\n${CHAT_BREVITY_RULE}`;
+  promptTail += `\n\n${CHAT_BREVITY_RULE}\n\n${languageInstructionBlock(responseLocale)}`;
   const { core, packs } = partitionInjectedContext(context);
   const fitted = assembleChatSystemPrompt(core, packs, promptTail);
   const system = fitted.system;
@@ -2300,6 +2309,7 @@ async function* streamFromLLM(
   opts: {
     quickMode?: boolean;
     quickDuration?: string;
+    locale?: 'he' | 'en';
     topic?: string;
     sessionId?: string;
     practiceContext?: PracticeChatContext | null;
@@ -2329,11 +2339,15 @@ async function* streamFromLLM(
     });
   } catch (err) {
     logger.warn('buildContextPrompt failed, using bare persona', { err: String(err) });
+    const bareLocale = resolveResponseLanguage({ message, uiLocale: opts.locale ?? 'he' });
     const bareContext = {
-      system: fitSystemPrompt(`${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`),
+      system: fitSystemPrompt(
+        `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`,
+        `\n\n${languageInstructionBlock(bareLocale)}`,
+      ),
       memory: [] as Array<{ role: 'user' | 'assistant'; content: string }>,
       groundingIds: new Set<string>(),
-      responseLocale: 'he' as ChatResponseLocale,
+      responseLocale: bareLocale,
       planChangeFlow: false,
       statusTurn: false,
       statusReply: null,
@@ -2429,6 +2443,7 @@ async function* streamFromLLM(
 
     const quality = scoreResponseQuality(draft, responseLocale, {
       statusTurn: context.statusTurn,
+      learnerMessage: message,
     });
     // Guided plan-change turns are short slot questions — a quality "repair"
     // rewrite burns another full LLM pass and can blow the Vercel budget so the
@@ -2449,6 +2464,7 @@ async function* streamFromLLM(
       if (repaired) {
         const q2 = scoreResponseQuality(repaired, responseLocale, {
           statusTurn: context.statusTurn,
+          learnerMessage: message,
         });
         if (q2.ok || q2.failures.length <= quality.failures.length) {
           draft = repaired;
@@ -2466,6 +2482,7 @@ async function* streamFromLLM(
     // Codes and model name only — never message text or the learner's id.
     const shown = scoreResponseQuality(draft, responseLocale, {
       statusTurn: context.statusTurn,
+      learnerMessage: message,
     });
     logger.info('chat: reply outcome', {
       agent,
