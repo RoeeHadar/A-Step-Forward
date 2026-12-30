@@ -103,7 +103,7 @@ const topicOf = (c: ConceptPicture): TestTopic => ({
   recent: c.recent,
 });
 const practiceOn = (id: string) => `/app/practice?concept=${encodeURIComponent(id)}`;
-const MAX_TOPICS = 3;
+const MAX_TOPICS = 2;
 
 function listOf(names: Bilingual[]): Bilingual {
   // "And 1 more" is longer than the name itself.
@@ -126,11 +126,15 @@ const minutesLine = (questions: number, minutes: number): Bilingual => ({
 });
 
 function topicsTest(
-  topics: TestTopic[],
+  all: TestTopic[],
   minutesPerQuestion: number,
+  attentionMinutes: number | null,
   why: Bilingual,
 ): TestsPlan['main'] {
-  const questions = Math.min(2, topics.length);
+  // One question on each topic it names, and one only when two are too long for them.
+  const fits = attentionMinutes == null || attentionMinutes >= MAX_TOPICS * minutesPerQuestion;
+  const topics = all.slice(0, fits ? MAX_TOPICS : 1);
+  const questions = topics.length;
   return {
     kind: 'topics',
     title: { he: 'מבחן קצר שמתאים לך עכשיו', en: 'A short test that fits you now' },
@@ -228,16 +232,14 @@ export function planTests(input: {
     .sort(
       (a, b) =>
         Number(b.standing === 'growing') - Number(a.standing === 'growing') || last(b) - last(a),
-    )
-    .slice(0, MAX_TOPICS);
+    );
 
   let main: TestsPlan['main'];
   if (arrivedWith.length > 0) {
     main = topicsTest(
-      arrivedWith
-        .slice(0, MAX_TOPICS)
-        .map((id) => ({ id, name: topicNames(id), recent: byId.get(id)?.recent ?? [] })),
+      arrivedWith.map((id) => ({ id, name: topicNames(id), recent: byId.get(id)?.recent ?? [] })),
       minutesPerQuestion,
+      picture.howTheyLearn.attentionMinutes,
       { he: 'על הנושאים שמהם הגעת.', en: 'On the topics you came from.' },
     );
   } else if (week && inWeek.length > 0 && !weekDone) {
@@ -269,7 +271,7 @@ export function planTests(input: {
       practise: cold[0] ? practiceOn(cold[0].conceptId) : null,
     };
   } else if (well.length > 0) {
-    main = topicsTest(well.map(topicOf), minutesPerQuestion, {
+    main = topicsTest(well.map(topicOf), minutesPerQuestion, picture.howTheyLearn.attentionMinutes, {
       he: 'רק נושאים שכבר הולכים לא רע בתרגול.',
       en: 'Only topics that are already going fairly well in practice.',
     });

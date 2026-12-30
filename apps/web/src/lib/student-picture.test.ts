@@ -418,6 +418,7 @@ describe('reading stored answers', () => {
         questionId: null,
         hintsUsed: null,
         gaveUp: false,
+        question: null,
       },
     ]);
   });

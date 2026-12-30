@@ -12,7 +12,6 @@ import {
 } from '@/lib/neon-db';
 import {
   normalizeStemForFingerprint,
-  practiceItemFingerprint,
   PRACTICE_MAX_GENERATED_PER_SESSION,
   type PracticeDifficulty,
   type PracticeItemSealed,
@@ -28,8 +27,9 @@ import {
   nextStep,
   pickQuestion,
   practiceOffers,
-  questionKey,
   reviewTopic,
+  showsExample,
+  stemKey,
   usableForPractice,
   type BankQuestion,
   type PracticeOffer,
@@ -159,12 +159,7 @@ function seal(
     source: 'authored',
     lesson_id: q.lesson_id,
     question_id: q.id,
-    fingerprint: practiceItemFingerprint({
-      conceptId,
-      stemEn: q.stem_en,
-      stemHe: q.stem_he,
-      questionId: questionKey(q),
-    }),
+    fingerprint: stemKey(q),
     kind: q.kind as PracticeItemSealed['kind'],
     difficulty: q.difficulty,
     concept_id: conceptId,
@@ -216,14 +211,16 @@ export async function nextPracticeItem(
   const askedNow = new Set(session.seen_ids);
   const askedBefore = new Set([
     ...inTests,
-    ...[...seen].filter((f) => f.startsWith('q:')).map((f) => f.slice(2)),
+    // Older rows hold the question's id, newer ones its text.
+    ...[...seen].map((f) => f.replace(/^q:/, '')),
   ]);
   const standingOf = (id: string) =>
     picture.concepts.find((c) => c.conceptId === id)?.standing ?? 'unknown';
 
   const ask = async (step: PracticeStep, conceptId: string, skills?: string[]) => {
     const bank = await loadBank(conceptId, group);
-    const difficulty = levelFor(step, standingOf(conceptId), session.recent_correct);
+    const { anxiety, style } = picture.howTheyLearn;
+    const difficulty = levelFor(step, standingOf(conceptId), session.recent_correct, anxiety);
     for (const pointsGroup of levelsToTry(group)) {
       const want = {
         step,
@@ -236,9 +233,7 @@ export async function nextPracticeItem(
       const q = pickQuestion(bank.questions, want);
       if (!q) continue;
       const example = step === 'check' ? null : exampleFrom(bank, group, q.difficulty, log.length);
-      // Someone who likes to try first finds the example behind the hint button.
-      const open = step === 'example' && picture.howTheyLearn.style !== 'practice_first';
-      return seal(q, conceptId, step, example, open);
+      return seal(q, conceptId, step, example, showsExample(step, style, session.recent_correct));
     }
     return null;
   };
@@ -277,7 +272,12 @@ export async function nextPracticeItem(
   if (session.generated_count >= PRACTICE_MAX_GENERATED_PER_SESSION) return null;
   const generated = await buildPracticeDrillItem({
     conceptId: main,
-    difficulty: levelFor(step, standingOf(main), session.recent_correct),
+    difficulty: levelFor(
+      step,
+      standingOf(main),
+      session.recent_correct,
+      picture.howTheyLearn.anxiety,
+    ),
     learnerId,
     count: 1,
   });
@@ -293,10 +293,6 @@ export async function servePracticeItem(
 ): Promise<PracticeSessionRow | 'nothing_left' | 'conflict'> {
   const item = await nextPracticeItem(learnerId, session);
   if (!item) return 'nothing_left';
-  const key =
-    item.question_id && item.lesson_id
-      ? questionKey({ id: item.question_id, lesson_id: item.lesson_id })
-      : item.id;
   const updated = await updatePracticeSession(
     learnerId,
     session.id,
@@ -305,7 +301,7 @@ export async function servePracticeItem(
       hint_step: 0,
       current_graded: false,
       focus_concept_id: item.concept_id,
-      seen_ids: [...session.seen_ids, key],
+      seen_ids: [...session.seen_ids, item.fingerprint],
       generated_count: session.generated_count + (item.source === 'generated' ? 1 : 0),
     },
     session.version,

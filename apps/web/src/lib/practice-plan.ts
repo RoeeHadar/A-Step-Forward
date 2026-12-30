@@ -4,6 +4,7 @@
  */
 import {
   isPracticeArenaKind,
+  practiceItemFingerprint,
   practiceQuestionIdLooksBoilerplate,
   stemLooksLanguageMixed,
   stemLooksVagueOrMeta,
@@ -11,7 +12,12 @@ import {
 } from '@/lib/practice-arena';
 import { getAcceptedAnswers, resolveCorrectBool } from '@/lib/answer-normalize';
 import { compareMath } from '@/lib/math-equal';
-import type { ConceptPicture, Standing, StudentPicture } from '@/lib/student-picture';
+import type {
+  ConceptPicture,
+  LearningStyle,
+  Standing,
+  StudentPicture,
+} from '@/lib/student-picture';
 
 export interface Bilingual {
   en: string;
@@ -274,7 +280,7 @@ const START: Record<Standing, Record<PracticeStep, PracticeDifficulty>> = {
     focus: 'medium',
     alone: 'medium',
     review: 'medium',
-    exam: 'hard',
+    exam: 'medium',
     repair: 'easy',
     check: 'medium',
   },
@@ -304,28 +310,52 @@ const START: Record<Standing, Record<PracticeStep, PracticeDifficulty>> = {
     focus: 'medium',
     alone: 'medium',
     review: 'medium',
-    exam: 'hard',
+    exam: 'medium',
     repair: 'easy',
     check: 'medium',
   },
 };
 
-/** The planned level, one lower after two misses in a row and one higher after three hits. */
+/** From here on, out of 10, they told us that maths makes them anxious. */
+const HIGH_ANXIETY = 7;
+
+/**
+ * The planned level, one lower after two misses in a row (after one, for a
+ * student who said they are anxious) and one higher after three hits.
+ */
 export function levelFor(
   step: PracticeStep,
   standing: Standing,
   recentCorrect: boolean[],
+  anxiety: number | null = null,
 ): PracticeDifficulty {
   const planned = LEVELS.indexOf(START[standing][step]);
-  const two = recentCorrect.slice(-2);
+  const enough = (anxiety ?? 0) >= HIGH_ANXIETY ? 1 : 2;
+  const misses = recentCorrect.slice(-enough);
   const three = recentCorrect.slice(-3);
   const shift =
-    two.length === 2 && !two.some(Boolean)
+    misses.length === enough && !misses.some(Boolean)
       ? -1
       : three.length === 3 && three.every(Boolean)
         ? 1
         : 0;
   return LEVELS[Math.min(2, Math.max(0, planned + shift))]!;
+}
+
+/**
+ * When the solved example is open on the page. Otherwise it waits behind the
+ * hint button. What they said at sign-up is only the start: after a mistake
+ * someone who likes to try first sees it too, and after two right answers
+ * someone who likes examples first gets to try alone.
+ */
+export function showsExample(
+  step: PracticeStep,
+  style: LearningStyle | null,
+  recentCorrect: boolean[],
+): boolean {
+  if (step === 'example') return style !== 'practice_first' || recentCorrect.at(-1) === false;
+  const two = recentCorrect.slice(-2);
+  return step === 'focus' && style === 'theory_first' && !(two.length === 2 && two.every(Boolean));
 }
 
 export interface LoggedAnswer {
@@ -408,6 +438,13 @@ const SCHOOL = ['3pt', '4pt', '5pt'];
 /** Some lessons number their questions q1, q2, so the id alone names many questions. */
 export const questionKey = (q: { id: string; lesson_id: string }) =>
   /^q\d+$/.test(q.id) ? `${q.lesson_id}/${q.id}` : q.id;
+
+/** By its text: every lesson refresh gives the stored questions new ids. */
+export const stemKey = (q: { stem_en: string; stem_he: string }) =>
+  practiceItemFingerprint({ conceptId: '', stemEn: q.stem_en, stemHe: q.stem_he });
+
+const askedIn = (asked: ReadonlySet<string>, q: BankQuestion) =>
+  asked.has(stemKey(q)) || asked.has(questionKey(q));
 
 export function fitsLevel(min: string | null | undefined, pointsGroup: string | null): boolean {
   if (!min || min === 'hs_physics') return true;
@@ -495,7 +532,7 @@ export function pickQuestion<Q extends BankQuestion>(
     pointsGroup: string | null;
     /** Skills of the question that was missed. */
     skills?: string[];
-    /** Asked in this session: never again today. */
+    /** Keys of what was asked in this session: never again today. */
     askedNow: ReadonlySet<string>;
     /** Asked before, or in a recent test: only when nothing new is left. */
     askedBefore: ReadonlySet<string>;
@@ -505,11 +542,11 @@ export function pickQuestion<Q extends BankQuestion>(
   const level = LEVELS.indexOf(want.difficulty);
   const skills = new Set(want.skills ?? []);
   const scored = questions
-    .filter((q) => usableForPractice(q, want.pointsGroup) && !want.askedNow.has(questionKey(q)))
+    .filter((q) => usableForPractice(q, want.pointsGroup) && !askedIn(want.askedNow, q))
     .map((q) => ({
       q,
       score:
-        (want.askedBefore.has(questionKey(q)) ? 0 : 100) +
+        (askedIn(want.askedBefore, q) ? 0 : 100) +
         (q.skill_atoms?.some((a) => skills.has(a)) ? 20 : 0) -
         6 * Math.abs(LEVELS.indexOf(q.difficulty) - level) +
         (KINDS[want.step].includes(q.kind) ? 5 : 0) -

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   maybeRefreshLearningPlanForSignals,
   syncWellbeingBiasForLearner,
@@ -76,8 +76,10 @@ describe('syncWellbeingBiasForLearner', () => {
 });
 
 describe('maybeRefreshLearningPlanForSignals', () => {
+  afterEach(() => vi.unstubAllEnvs());
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('PLAN_AUTO_REWRITE', 'on');
     mockGetProfile.mockResolvedValue(profile);
     mockGetMastery.mockResolvedValue({ limits: 0.2 });
     mockGetPlan.mockResolvedValue({ id: 'plan-1', weeks: [] });

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stemWithParts } from './assessment-grading-logic';
+import { joinSectionAnswers, stemWithParts } from './assessment-grading-logic';
 
 /** What the AI grader is really sent. The database and the model are fake. */
 const db = vi.hoisted(() => ({ quiz: {} as Record<string, unknown>, stored: [] as unknown[] }));
@@ -87,5 +87,18 @@ describe('stemWithParts', () => {
     expect(stemWithParts('given', [{ label: 'a', body: 'task a', points: 8 }], 'en')).toBe(
       'given\n\n**(a)** (8 pts)\ntask a',
     );
+  });
+});
+
+describe('joinSectionAnswers', () => {
+  const labels = ['א', 'ב', 'ג'];
+  it('keeps the question order and says which sections were left empty', () => {
+    expect(joinSectionAnswers(labels, { ג: ' x=2 ', א: 'y=1\ny=3' }, 'he')).toBe(
+      '(א)\ny=1\ny=3\n\n(ב)\nלא נענה\n\n(ג)\nx=2',
+    );
+  });
+  it('is empty when no section was answered, so the question counts as unanswered', () => {
+    expect(joinSectionAnswers(labels, { א: '  ' }, 'he')).toBe('');
+    expect(joinSectionAnswers(labels, undefined, 'en')).toBe('');
   });
 });
