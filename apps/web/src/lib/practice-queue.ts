@@ -18,7 +18,7 @@ import {
   pickExploreFocusConceptId,
 } from '@/lib/practice-arena';
 import { conceptIdsForTopics } from '@/lib/practice-topics';
-import { fitsSchoolExams } from '@/lib/quiz-concept-filter';
+import { fitsSchoolExams, heldOutForLearner } from '@/lib/quiz-concept-filter';
 import {
   fetchLessonByConceptId,
   getConceptMastery,
@@ -127,11 +127,12 @@ export async function pickPracticeFocusConcept(opts: {
     return opts.conceptFilter;
   }
   const profile = await getLearnerProfile(opts.learnerId).catch(() => null);
+  const examined = (id: string) => Boolean(kgById[id]) && !heldOutForLearner(id, profile);
   const fits = (id: string) => fitsSchoolExams(id, profile);
 
   if (opts.queueMode === 'due') {
     const due = await getDueReviews(opts.learnerId).catch(() => []);
-    const dueConcept = due.map((d) => d.concept_id).find(fits);
+    const dueConcept = due.map((d) => d.concept_id).find(examined);
     if (dueConcept) return dueConcept;
   }
 
@@ -176,7 +177,7 @@ export async function pickPracticeFocusConcept(opts: {
   );
   const masteryMap = mastery as Record<string, number>;
   const weak = Object.entries(masteryMap)
-    .filter(([id, s]) => typeof s === 'number' && fits(id))
+    .filter(([id, s]) => typeof s === 'number' && examined(id))
     .sort((a, b) => a[1] - b[1])[0];
   if (weak) return weak[0];
 

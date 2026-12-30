@@ -2,6 +2,8 @@ import 'server-only';
 
 import type { LearnerProfileRow } from '@/lib/neon-db';
 import kg from '@/lib/kg-data.json';
+import { getCategoryById } from '@/lib/curriculum-categories';
+import { getFrontier } from '@/lib/plan-pacing';
 import { isHeldOut } from '@/lib/school-scope';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 
@@ -65,21 +67,26 @@ export function heldOutForLearner(
   );
 }
 
-/** For school maths: inside the learner's exams and not above their units. */
+/**
+ * Whether a practice topic group may offer this to the learner. For school maths:
+ * it is on their level's page or in their study plan, and not outside the exams.
+ * The levels in kg-data.json are not used: they miss logarithms at 4 units.
+ */
 export function fitsSchoolExams(
   conceptId: string,
   profile: Parameters<typeof learnerTrack>[0],
 ): boolean {
   const concept = kgById[conceptId];
   if (!concept) return false;
-  const tracks = learnerTrack(profile).goalKeys.flatMap((key) => SCHOOL_GOAL_TRACKS[key] ?? []);
-  if (concept.subject !== 'math' || tracks.length === 0) return true;
-  const levels = concept.points_levels ?? [];
-  return tracks.some(
-    (track) =>
-      !isHeldOut(conceptId, track) &&
-      (levels.length === 0 || levels.some((l) => allowedLevelsForProfile(track).has(l))),
-  );
+  const goals = learnerTrack(profile).goalKeys.filter((key) => key in SCHOOL_GOAL_TRACKS);
+  if (concept.subject !== 'math' || goals.length === 0) return true;
+  return goals.some((goal) => {
+    const track = SCHOOL_GOAL_TRACKS[goal]!;
+    const taught =
+      getCategoryById(`high_school_math_${track}`)?.concept_ids.includes(conceptId) ||
+      getFrontier(goal)?.core.some((c) => c.id === conceptId);
+    return Boolean(taught) && !isHeldOut(conceptId, track);
+  });
 }
 
 export function conceptAllowedForProfile(
