@@ -36,12 +36,12 @@ import {
   type LearnerAgentNote,
 } from '@/lib/neon-db';
 import { llmCompleteJson } from '@/lib/llm-provider';
+import { askedLines, withAskedLines } from '@/lib/persona-text';
 
 neonConfig.fetchConnectionCache = true;
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
 
 // Quality knobs.
-const PERSONA_CHAR_CAP = 4000;
 const MIN_NOTES_TO_CONSOLIDATE = 6;
 const MAX_NOTES_PER_RUN = 80;
 
@@ -283,7 +283,18 @@ async function _consolidateLearnerMemoryInner(
     };
   }
 
-  const nextPersona = result.json.persona.slice(0, PERSONA_CHAR_CAP);
+  // An empty answer would erase what is known, including what the student wrote.
+  if (!result.json.persona.trim()) {
+    return {
+      ran: false,
+      reason: 'empty_persona',
+      persona_chars_before: currentPersona.length,
+      persona_chars_after: currentPersona.length,
+      notes_considered: notes.length,
+      notes_archived: 0,
+    };
+  }
+  const nextPersona = withAskedLines(result.json.persona, askedLines(currentPersona));
   const liveIds = new Set(notes.map((n) => n.id));
   const validPromoted = result.json.promoted_ids.filter((id) => liveIds.has(id));
 

@@ -101,7 +101,7 @@ async function dreamOneAgent(learnerId: string, agent: string): Promise<DreamPas
       if (supersededIds.has(notes[j]!.id)) continue;
       const sim = jaccard(tokenSets[i]!, tokenSets[j]!);
       if (sim >= DUP_JACCARD) {
-        await supersedeAgentNote(notes[j]!.id, notes[i]!.id);
+        await supersedeAgentNote(learnerId, notes[j]!.id, notes[i]!.id);
         supersededIds.add(notes[j]!.id);
         superseded += 1;
       }
@@ -116,7 +116,7 @@ async function dreamOneAgent(learnerId: string, agent: string): Promise<DreamPas
     });
     const toArchive = sorted.slice(0, remaining.length - MAX_LIVE_NOTES_PER_AGENT);
     for (const n of toArchive) {
-      await supersedeAgentNote(n.id, null);
+      await supersedeAgentNote(learnerId, n.id, null);
       archived += 1;
     }
   }

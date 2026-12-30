@@ -121,6 +121,29 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
     expect(releaseStrings.join('')).toMatch(/consolidation_started_at\s*=\s*NULL/i);
   });
 
+  it.each([
+    ['an empty rewrite is not saved', '  ', '## מה ביקשתי לזכור\n- להתחיל מדוגמה', null],
+    ['a rewrite cannot drop what the student asked for', '## How they learn\n- examples first',
+      '## מה ביקשתי לזכור\n- להתחיל מדוגמה', '## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## How they learn\n- examples first'],
+  ])('%s', async (_name, rewrite, before, saved) => {
+    const { llmCompleteJson } = await import('@/lib/llm-provider');
+    vi.mocked(llmCompleteJson).mockResolvedValueOnce({
+      json: { persona: rewrite, promoted_ids: ['note-1'], notes: '' }, model: 'test-model',
+    } as never);
+    mockGetLearnerPersona.mockResolvedValue({ text: before });
+    mockNeonSql
+      .mockResolvedValueOnce([{ learner_id: 'x' }])
+      .mockResolvedValueOnce(liveNoteRows())
+      .mockResolvedValueOnce(undefined);
+    const result = await consolidateLearnerMemory(freshLearner(), { force: true });
+    if (saved === null) {
+      expect(result).toMatchObject({ ran: false, reason: 'empty_persona', notes_archived: 0 });
+      expect(mockPersistResult).not.toHaveBeenCalled();
+    } else {
+      expect(mockPersistResult.mock.calls[0]).toContain(saved);
+    }
+  });
+
   it('releases the claim even when the inner LLM call fails', async () => {
     const { llmCompleteJson } = await import('@/lib/llm-provider');
     vi.mocked(llmCompleteJson).mockRejectedValueOnce(new Error('LLM error'));

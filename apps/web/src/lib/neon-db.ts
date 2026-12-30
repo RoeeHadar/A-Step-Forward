@@ -19,6 +19,7 @@ import {
   localizePersonaMarkdown,
   personaNeedsDiagnosticMigration,
 } from './localize-persona';
+import { addPersonaLine, fitPersona } from './persona-text';
 import { resolveConceptTitles } from './concept-display-names';
 import {
   computePacing,
@@ -163,7 +164,7 @@ export async function persistConsolidationResult(
 ): Promise<{ ok: true } | { ok: false; reason: 'consolidation_in_progress' }> {
   const s = requireSql();
   const lockKey = learnerAdvisoryLockKey('consolidate', learnerId);
-  const clamped = personaText.slice(0, 4000);
+  const clamped = fitPersona(personaText);
   const queries = [
     xactLockGuardQuery(s, lockKey),
     s`
@@ -3761,7 +3762,7 @@ export async function setLearnerPersona(
   text: string,
 ): Promise<void> {
   if (!sql) return;
-  const clamped = text.slice(0, 4000);
+  const clamped = fitPersona(text);
   await sql`
     UPDATE learner_profiles
     SET learner_persona = ${clamped},
@@ -3773,8 +3774,8 @@ export async function setLearnerPersona(
 
 /**
  * Append a single bullet line to the learner persona under the given section
- * heading (creating the section if it doesn't exist). Idempotent on exact
- * duplicate lines. Total length stays clamped to 4000 chars.
+ * heading (creating the section if it doesn't exist). See `addPersonaLine` for
+ * what happens to repeated lines and when the text is full.
  */
 export async function appendLearnerPersonaLine(
   learnerId: string,
@@ -3782,28 +3783,14 @@ export async function appendLearnerPersonaLine(
   line: string,
 ): Promise<void> {
   if (!sql) return;
-  const existing = await getLearnerPersona(learnerId);
-  const cur = existing?.text ?? '';
-  const bullet = `- ${line.trim()}`.replace(/\s+/g, ' ');
-  if (cur.includes(bullet)) return;
-  const header = `## ${section.trim()}`;
-  let next: string;
-  if (cur.includes(header)) {
-    const lines = cur.split('\n');
-    const idx = lines.findIndex((l) => l.trim() === header);
-    let insertAt = lines.length;
-    for (let i = idx + 1; i < lines.length; i += 1) {
-      if (lines[i]?.startsWith('## ')) {
-        insertAt = i;
-        break;
-      }
-    }
-    lines.splice(insertAt, 0, bullet);
-    next = lines.join('\n');
-  } else {
-    next = cur ? `${cur.trim()}\n\n${header}\n${bullet}\n` : `${header}\n${bullet}\n`;
-  }
-  await setLearnerPersona(learnerId, next.slice(0, 4000));
+  // Read here, not with getLearnerPersona: that answers null when the read fails,
+  // and the save below would then replace the whole text with this one line.
+  const rows = (await sql`
+    SELECT learner_persona AS text FROM learner_profiles WHERE learner_id = ${learnerId}
+  `) as Array<{ text: string | null }>;
+  const cur = rows[0]?.text ?? '';
+  const next = addPersonaLine(cur, section, line);
+  if (next !== cur) await setLearnerPersona(learnerId, next);
 }
 
 // ── Per-(learner, agent) cumulative additive notes ──────────────────────────
@@ -3902,14 +3889,18 @@ export async function appendAgentNote(
  * note.
  */
 export async function supersedeAgentNote(
+  learnerId: string,
   noteId: string,
   by: string | null,
 ): Promise<void> {
   if (!sql) return;
+  // The id can come from a request, so the owner is always part of the match.
   if (by) {
-    await sql`UPDATE learner_agent_notes SET superseded_by = ${by}::uuid WHERE id = ${noteId}::uuid`;
+    await sql`UPDATE learner_agent_notes SET superseded_by = ${by}::uuid
+              WHERE id = ${noteId}::uuid AND learner_id = ${learnerId}`;
   } else {
-    await sql`UPDATE learner_agent_notes SET archived_at = NOW() WHERE id = ${noteId}::uuid`;
+    await sql`UPDATE learner_agent_notes SET archived_at = NOW()
+              WHERE id = ${noteId}::uuid AND learner_id = ${learnerId}`;
   }
 }
 
@@ -4781,7 +4772,11 @@ export interface LearnerMemoryNote {
 
 export interface LearnerMemoryConceptSignal {
   concept_id: string;
+  /** Share of right answers among `recent`, or the stored average when none is recorded. */
   score: number;
+  /** Latest recorded answers, up to five. */
+  recent: number;
+  right: number;
 }
 
 export interface LearnerMemoryChatTurn {
@@ -4904,21 +4899,26 @@ export async function getLearnerMemorySnapshot(
       notesByAgent[n.agent] = bucket;
     }
 
-    const subjects = profile?.subjects ?? [];
-    const masteryInScope = (conceptId: string) =>
-      subjects.length === 0 || conceptMatchesSubjects(conceptId, subjects);
-
-    const weakConcepts = Object.entries(mastery)
-      .filter(([id, score]) => score < 0.4 && masteryInScope(id))
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, 8)
-      .map(([concept_id, score]) => ({ concept_id, score }));
-
-    const strongConcepts = Object.entries(mastery)
-      .filter(([id, score]) => score >= 0.7 && masteryInScope(id))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 8)
-      .map(([concept_id, score]) => ({ concept_id, score }));
+    // The same picture practice, tests and the chats use: only topics the student
+    // answered on, never a sign-up guess.
+    const { loadStudentPicture } = await import('./student-picture-load');
+    const picture = await loadStudentPicture(learnerId, { profile, plan });
+    const signals = (standing: 'weak' | 'strong') =>
+      picture.concepts
+        .filter((c) => c.standing === standing)
+        .sort((a, b) => Number(b.evidence === 'solid') - Number(a.evidence === 'solid') || b.answers - a.answers)
+        .slice(0, 8)
+        .map((c): LearnerMemoryConceptSignal => {
+          const right = c.recent.filter(Boolean).length;
+          return {
+            concept_id: c.conceptId,
+            score: c.recent.length > 0 ? right / c.recent.length : (mastery[c.conceptId] ?? 0),
+            recent: c.recent.length,
+            right,
+          };
+        });
+    const weakConcepts = signals('weak');
+    const strongConcepts = signals('strong');
 
     const activeWeek =
       plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];

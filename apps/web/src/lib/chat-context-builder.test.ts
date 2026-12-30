@@ -57,6 +57,22 @@ describe('chat-context-builder (ADR-0015)', () => {
     expect(result.dropped).not.toContain('core');
   });
 
+  it('a note on the topic of the question comes before more important ones', () => {
+    const general = Array.from({ length: 8 }, (_, i) => ({
+      content: `general ${i}`, kind: 'preference', importance: 5, related_concept_id: null,
+    }));
+    const onTopic = { content: 'mixes up the inner function', kind: 'observation', importance: 1, related_concept_id: 'chain_rule' };
+    const notes = [...general, onTopic];
+    expect(filterNotesByRelevance(notes, 'made-up', { topics: ['chain_rule'] })[0]).toBe(onTopic);
+    expect(filterNotesByRelevance(notes, 'made-up', { topics: ['limits'] })).not.toContain(onTopic);
+  });
+
+  it('earlier chats are an optional section, not part of the core', () => {
+    const { core, packs } = partitionInjectedContext('core\n## From earlier chats (counted)\n- made-up');
+    expect(core).not.toContain('made-up');
+    expect(packs.map((p) => p.id)).toEqual(['earlierChats']);
+  });
+
   it('filterNotesByRelevance keeps overlapping or high-importance notes', () => {
     const notes = [
       { content: 'struggles with integrals', importance: 2 },

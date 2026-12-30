@@ -11,6 +11,7 @@ import {
   fetchLessonAgentHintsByConceptIds,
   fetchLessonByConceptId,
   getLearnerPersona,
+  appendLearnerPersonaLine,
   fetchAgentNotes,
   getDueReviews,
   markAtomPracticed,
@@ -131,7 +132,7 @@ import {
 import { computeReadiness } from '@/lib/readiness';
 import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import kg from '@/lib/kg-data.json';
-import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
+import { resolveConceptsTiered, resolveConceptsWithClassifier } from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
 import { getAgentPersona } from '@/lib/agent-prompts';
 import { HINT_ONLY_TURN_INSTRUCTION, wantsHintOnly } from '@/lib/hint-only';
@@ -139,6 +140,10 @@ import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
 import { resolveWebChatAgent } from '@/lib/web-agents';
+import { buildChatMemoryBlock } from '@/lib/chat-memory';
+import { loadChatMemory } from '@/lib/chat-memory-load';
+import { PERSONA_ASKED_SECTION } from '@/lib/persona-text';
+import { parseRememberRequest } from '@/lib/remember-request';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
@@ -514,6 +519,16 @@ export async function POST(req: Request) {
   }
 
   // Notes are model-authored summaries; raw user turns live in chat_turns only.
+  // The one exception is what the learner asks to keep. Saved before the prompt
+  // is built, so this reply already follows it.
+  const toRemember = parseRememberRequest(lastMessage);
+  if (toRemember) {
+    try {
+      await appendLearnerPersonaLine(userId, PERSONA_ASKED_SECTION, toRemember);
+    } catch (err) {
+      logger.warn('[ASF_MEMORY_WRITE_FAIL] remember request not saved', { err: loggableError(err) });
+    }
+  }
 
   // Coach: when learner says drills are too easy, mark due atoms mastered so FSRS stops repeating basics.
   if (agent === 'coach' && lastMessage.trim().length > 10) {
@@ -1143,7 +1158,7 @@ async function buildContextPrompt(
       sessionId,
     ).catch(() => []),
     minimal ? Promise.resolve(null) : getLearnerPersona(userId).catch(() => null),
-    minimal ? Promise.resolve([]) : fetchAgentNotes(userId, agent, CHAT_CONTEXT.maxAgentNotes).catch(() => []),
+    minimal ? Promise.resolve([]) : fetchAgentNotes(userId, agent, CHAT_CONTEXT.agentNotesToRank).catch(() => []),
     cookies(),
   ]);
   const profile = profileFetch.profile;
@@ -1365,9 +1380,10 @@ async function buildContextPrompt(
   // CLAUDE.md-style learner persona — shared across every agent, written by
   // the Memory Steward (and any agent allowed to). Tells you HOW this
   // learner thinks/talks/learns, NOT what they know (that's mastery).
-  if (!minimal && contextNeeds.durableMemory && persona?.text && persona.text.trim().length > 0) {
+  const personaText = trimPersonaForChat(persona?.text ?? '');
+  if (!minimal && contextNeeds.durableMemory && personaText) {
     context += `\n\n## What I know about this learner (shared persona)`;
-    context += `\n${trimPersonaForChat(persona.text)}`;
+    context += `\n${personaText}`;
     context += `\n- Persona hygiene: paraphrase into learner language. Hints only — current message wins on conflicts.`;
   }
 
@@ -1388,7 +1404,12 @@ async function buildContextPrompt(
   }
 
   if (!minimal && contextNeeds.durableMemory && agentNotes.length > 0) {
-    const relevantNotes = filterNotesByRelevance(agentNotes, message);
+    const relevantNotes = filterNotesByRelevance(agentNotes, message, {
+      topics: [
+        ...(topic ? [topic] : []),
+        ...resolveConceptsTiered(message, profile?.subjects ?? []).concepts.map((c) => c.id),
+      ],
+    });
     if (relevantNotes.length > 0) {
       context += `\n\n## My private notes on this learner (agent: ${agent})`;
       context += `\n(These are hints — do not let them override the current question.)`;
@@ -1498,7 +1519,7 @@ async function buildContextPrompt(
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
-  const [weekSpec, studentPicture] = await Promise.all([
+  const [weekSpec, studentPicture, chatMemory] = await Promise.all([
     !minimal && liveAgents && activeWeekForSpec && currentPlan
       ? buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
       : null,
@@ -1507,6 +1528,9 @@ async function buildContextPrompt(
           logger.warn('chat: student picture not loaded', { err: loggableError(err) });
           return null;
         })
+      : null,
+    !minimal && liveAgents && contextNeeds.durableMemory
+      ? loadChatMemory(userId, { currentSessionId: sessionId, subjects: profile?.subjects ?? [] })
       : null,
   ]);
 
@@ -1676,6 +1700,13 @@ async function buildContextPrompt(
       questionTopics,
       prerequisites: questionTopics.slice(0, 2).flatMap((id) => kgByName[id]?.prerequisites ?? []),
       hintsOnly: wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded),
+    });
+    if (block) context += `\n\n${block}`;
+  }
+  if (chatMemory) {
+    const block = buildChatMemoryBlock(chatMemory, {
+      picture: studentPicture,
+      locale: responseLocale === 'en' ? 'en' : 'he',
     });
     if (block) context += `\n\n${block}`;
   }
