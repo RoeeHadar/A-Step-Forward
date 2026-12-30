@@ -160,6 +160,22 @@ export function isMatchAnswerCorrect(payload: unknown, picks: unknown): boolean 
   );
 }
 
+const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/**
+ * One spelling for the ways of typing the same expression: x², x^2, x**2 and x^{2};
+ * 2*x, 2·x and 2 x. Two digits are never joined, so 1 2 and 2*3 stay as typed.
+ */
+function compactMath(s: string): string {
+  return s
+    .replace(/\s*\*\*\s*/g, '^')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((c) => SUPERSCRIPTS.indexOf(c)).join('')}`)
+    .replace(/\^\{(\w|\d+)\}/g, '^$1')
+    .replace(/\\cdot(?![a-z])|[·⋅×]/g, '*')
+    .replace(/\s*([*-])\s*/g, '$1')
+    .replace(/(?<!\d)[ *](?!-)|[ *](?![\d-])/g, '');
+}
+
 export function answersMatch(
   userAnswer: string,
   accepted: string[],
@@ -167,7 +183,10 @@ export function answersMatch(
 ): boolean {
   const user = normalizeAnswerForGrading(userAnswer, caseSensitive);
   if (!user) return false;
-  return accepted.some((a) => normalizeAnswerForGrading(a, caseSensitive) === user);
+  return accepted.some((a) => {
+    const norm = normalizeAnswerForGrading(a, caseSensitive);
+    return norm === user || compactMath(norm) === compactMath(user);
+  });
 }
 
 /** Best display string for feedback after a wrong short/fill answer. */
@@ -180,6 +199,29 @@ export function displayCorrectAnswer(
   return preferred;
 }
 
+const NUM = '\\d+(?:\\.\\d+)?';
+/** A root, pi, a variable or another number: the text goes on calculating, so it is not a unit. */
+const CALCULATION = '√|π|sqrt|(?<![a-z])(?:pi|x|y)(?![a-z])|\\+|[\\s/*(]\\d|(?<!\\^\\{?)-\\d';
+/** What may follow a number: nothing, or a unit such as m/s^2, %, Ω, [m] or \text{ m}. */
+const UNIT = `(?:(?!.*(?:${CALCULATION}))\\s*\\[?(?:[°%₪$€Ωμµ]|\\\\?[a-zא-ת]|\\\\[,; ]).*)?$`;
+const PLAIN_FRACTION = new RegExp(`^\\(?([-+]?${NUM})\\s*/\\s*(-?${NUM})\\)?${UNIT}`, 'i');
+const LATEX_FRACTION = new RegExp(`^([-+]?)\\\\[dt]?frac\\{(-?${NUM})\\}\\{(-?${NUM})\\}${UNIT}`, 'i');
+const NUMBER_PER_UNIT = new RegExp(`^[-+]?${NUM}\\s*/${UNIT}`, 'i');
+
+/** A number, or a fraction such as 5/6 or \frac{5}{6}, with or without a unit. */
+function readNumber(text: string): number {
+  const s = text.replace(/[\s.,;]+$/, '');
+  const plain = PLAIN_FRACTION.exec(s);
+  if (plain) return Number(plain[1]) / Number(plain[2]);
+  const latex = LATEX_FRACTION.exec(s);
+  if (latex) return ((latex[1] === '-' ? -1 : 1) * Number(latex[2])) / Number(latex[3]);
+  // An unfinished calculation such as 10/2-1, 10/√2 or 30/x is not a number; do not read it as 10.
+  if (/^[-+(]*[\d.]+\s*\//.test(s) && !NUMBER_PER_UNIT.test(s)) return Number.NaN;
+  // 10√2 and 3π are not 10 and 3.
+  if (/^[-+(]*[\d.]+\s*[*·]?\s*(?:√|π|\\?sqrt|\\?pi(?![a-z]))/i.test(s)) return Number.NaN;
+  return Number.parseFloat(s);
+}
+
 export function numericClose(a: string, b: string): boolean {
   const strip = (s: string) =>
     s
@@ -187,8 +229,8 @@ export function numericClose(a: string, b: string): boolean {
       .replace(LATEX_INLINE, '')
       .replace(UNICODE_MINUS, '-')
       .trim();
-  const na = Number.parseFloat(strip(a));
-  const nb = Number.parseFloat(strip(b));
+  const na = readNumber(strip(a));
+  const nb = readNumber(strip(b));
   if (Number.isNaN(na) || Number.isNaN(nb)) return false;
   const scale = Math.abs(nb);
   // For tiny-magnitude answers (e.g. photon energy 6.6e-19 J, fields ~1e-5 T),

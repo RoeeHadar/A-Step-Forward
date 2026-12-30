@@ -251,5 +251,6 @@ export async function loadStudentPicture(
     activeWeekConceptIds: (week?.concepts ?? [])
       .filter((c) => c.kind !== 'rest')
       .map((c) => c.concept_id),
+    activeWeekNumber: week?.week_number ?? null,
   });
 }

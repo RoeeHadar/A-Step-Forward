@@ -34,6 +34,20 @@ const GRAPHS = {
     asymptotes: [{ y: 1, label: 'y = 1' }, { x: -2, label: 'x = −2' }],
     holes: [{ x: 2, y: 0.75, label: '(2, ¾)' }],
   },
+  'line-hole': {
+    x: [-3, 7], y: [-5, 4],
+    curves: [{ f: (x) => x - 3, from: -3, to: 7 }],
+    holes: [{ x: 2, y: -1, label: '(2, −1)', at: [3.1, -1.9] }],
+  },
+  'hole-and-asymptote': {
+    x: [-7, 6], y: [-5, 7],
+    curves: [
+      { f: (x) => (x + 2) / (x + 1), from: -7, to: -1.02 },
+      { f: (x) => (x + 2) / (x + 1), from: -0.98, to: 6 },
+    ],
+    asymptotes: [{ y: 1, label: 'y = 1', below: true }, { x: -1, label: 'x = −1' }],
+    holes: [{ x: 2, y: 4 / 3, label: '(2, 4/3)' }],
+  },
   'exp-and-ln': {
     x: [-5, 7], y: [-4, 6],
     curves: [
@@ -79,7 +93,7 @@ function draw({ x, y, curves, asymptotes = [], holes = [], points = [] }) {
     const d = vertical ? `M${px(a.x)} ${py(lo)}V${py(hi)}` : `M${px(lo)} ${py(a.y)}H${px(hi)}`;
     out.push(`<path d="${d}" stroke="${ASYMPTOTE}" stroke-width="2.5" stroke-dasharray="8 6"/>`);
     if (vertical) out.push(text(px(a.x) - 8, H - 12, a.label, ASYMPTOTE, 'end'));
-    else if (hi === x[1]) out.push(text(W - 24, py(a.y) - 9, a.label, ASYMPTOTE, 'end'));
+    else if (hi === x[1]) out.push(text(W - 24, py(a.y) + (a.below ? 26 : -9), a.label, ASYMPTOTE, 'end'));
     else out.push(text(12, py(a.y) - 9, a.label, ASYMPTOTE));
   }
   curves.forEach((c, i) => {
@@ -99,7 +113,7 @@ function draw({ x, y, curves, asymptotes = [], holes = [], points = [] }) {
   }
   for (const h of holes) {
     out.push(`<circle cx="${px(h.x)}" cy="${py(h.y)}" r="5.5" fill="#fdfbf7" stroke="${CURVES[0]}" stroke-width="2.5"/>`);
-    out.push(text(px(h.x), py(0) + 32, h.label, INK, 'middle'));
+    out.push(text(px(h.at?.[0] ?? h.x), h.at ? py(h.at[1]) : py(0) + 32, h.label, INK, 'middle'));
   }
   return `${out.join('\n')}\n</svg>\n`;
 }

@@ -117,6 +117,8 @@ function audit(contract, entries) {
       const text = flattenText(lesson);
       const tags = collectFacetTags(lesson);
       for (const facetId of required) {
+        // A reason in facet_exempt: this lesson's level does not teach the facet.
+        if (contract.facet_exempt?.[id]?.[facetId]) continue;
         const hit = evidenceFacet(facetId, evidence, lesson, text, tags);
         if (!hit.ok) {
           errors.push({

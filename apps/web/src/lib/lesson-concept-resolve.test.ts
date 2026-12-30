@@ -59,6 +59,9 @@ describe('resolveVariantLessonId', () => {
     // Paper 572 has its own lesson; Calculus 1 keeps the general one.
     expect(resolveVariantLessonId('limits_at_infinity', '5pt')).toBe('limits_at_infinity__5pt');
     expect(resolveVariantLessonId('limits_at_infinity', 'calc1')).toBe('limits_at_infinity');
+    // The 5-unit programme only has removable discontinuities; the theorems are for university.
+    expect(resolveVariantLessonId('continuity', '5pt')).toBe('continuity__5pt');
+    expect(resolveVariantLessonId('continuity', 'uni')).toBe('continuity');
     expect(resolveVariantLessonId('analytic_geometry', '4pt')).toBe('analytic_geometry_4pt');
     // Prefer __5pt when both analytic_geometry__5pt and analytic_geometry_5pt exist
     expect(resolveVariantLessonId('analytic_geometry', '5pt')).toBe('analytic_geometry__5pt');

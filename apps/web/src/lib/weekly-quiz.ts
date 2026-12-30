@@ -48,6 +48,7 @@ import type {
 } from '@asf/schemas/learning_path';
 import { canonicalConceptId, sanitizeConceptIds } from '@/lib/plan-catalog';
 import { getFrontier } from '@/lib/plan-pacing';
+import { schoolTopicsOfWeek } from '@/lib/school-scope';
 import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
@@ -632,15 +633,9 @@ export async function generateWeeklyQuizForUser(
   const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
 
   const track = learnerTrack(profile);
-  // Plans saved earlier hold the university topic instead of the two school ones
-  // it stood for, and put it in a new 4-unit learner's first weeks. Don't test a
-  // beginner on it.
-  const weekTopics = weekConceptIds.flatMap((id) => {
-    if (id !== 'integrals_applications' || !/^[45]pt$/.test(track.pointsGroup ?? '')) return [id];
-    if (track.pointsGroup === '4pt' && weekNum <= 2 && weekConceptIds.length > 1) return [];
-    return ['areas_between_curves', 'integrals_polynomial_rational'];
-  });
-  const weekValid = [...new Set(weekTopics)].filter((id) => Boolean(kgById[id]));
+  const weekValid = [
+    ...new Set(schoolTopicsOfWeek(weekConceptIds, track.pointsGroup, weekNum)),
+  ].filter((id) => Boolean(kgById[id]));
   // The levels in kg-data.json miss topics that 4-unit plans teach, such as the
   // rules of differentiation. What the goal's own topic list has also belongs.
   const goalTopics = new Set(
