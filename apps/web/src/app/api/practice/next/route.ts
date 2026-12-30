@@ -1,11 +1,12 @@
 /**
- * POST /api/practice/next — advance only after the current item was submitted/given up.
+ * POST /api/practice/next — the next question, or the end after the planned number.
+ * Before the current one was submitted or given up, it returns that one again.
  */
 import { auth } from '@clerk/nextjs/server';
-import { advancePracticeItem } from '@/lib/practice-queue';
+import { sessionDone } from '@/lib/practice-plan';
+import { servePracticeItem } from '@/lib/practice-queue';
 import {
   getPracticeSessionForLearner,
-  markPracticeFingerprintSeen,
   toPracticeSessionPublic,
   updatePracticeSession,
 } from '@/lib/practice-session';
@@ -39,81 +40,34 @@ export async function POST(req: Request) {
     });
   }
   if (session.current_item && !session.current_graded) {
-    return Response.json(
-      { error: 'submit_required', message: 'Submit or give up before loading the next item.' },
-      { status: 409 },
-    );
+    // Not a new question: the last reply may have been lost on the way.
+    return Response.json({
+      session: toPracticeSessionPublic(session),
+      ended: false,
+    });
   }
 
-  const advanced = await advancePracticeItem({
-    learnerId: userId,
-    conceptFilter: session.concept_filter,
-    topicIds: session.topic_ids,
-    queueMode: session.queue_mode,
-    seenIds: session.seen_ids,
-    recentCorrect: session.recent_correct,
-    generatedCount: session.generated_count,
-    previousDifficulty: session.current_item?.difficulty,
-  });
-
-  if (!advanced || 'thin_topic' in advanced) {
+  const served = sessionDone(session.goal_items, session.attempt_log)
+    ? 'nothing_left'
+    : await servePracticeItem(userId, session);
+  if (served === 'conflict') {
+    return Response.json({ error: 'session_conflict' }, { status: 409 });
+  }
+  if (served === 'nothing_left') {
     const ended = await updatePracticeSession(
       userId,
       sessionId,
       { status: 'ended', current_graded: true },
       session.version,
     );
-    if (!ended) {
-      return Response.json(
-        {
-          error: 'thin_topic',
-          message: 'No more unused exam-style items for these topics right now.',
-          session: toPracticeSessionPublic(session),
-          ended: false,
-        },
-        { status: 409 },
-      );
-    }
+    if (!ended) return Response.json({ error: 'session_conflict' }, { status: 409 });
     return Response.json({
-      error: 'thin_topic',
-      message: 'No more unused exam-style items for these topics right now.',
       session: toPracticeSessionPublic(ended),
       ended: true,
     });
   }
-
-  const seen = [...session.seen_ids];
-  if (advanced.item.question_id) seen.push(advanced.item.question_id);
-  seen.push(advanced.item.id);
-
-  const updated = await updatePracticeSession(
-    userId,
-    sessionId,
-    {
-      current_item: advanced.item,
-      hint_step: 0,
-      current_graded: false,
-      focus_concept_id: advanced.focusConceptId,
-      seen_ids: seen,
-      generated_count:
-        advanced.item.source === 'generated'
-          ? session.generated_count + 1
-          : session.generated_count,
-    },
-    session.version,
-  );
-  if (!updated) {
-    return Response.json({ error: 'session_conflict' }, { status: 409 });
-  }
-
-  await markPracticeFingerprintSeen({
-    learnerId: userId,
-    fingerprint: advanced.item.fingerprint,
-    conceptId: advanced.item.concept_id,
-  });
-
   return Response.json({
-    session: toPracticeSessionPublic(updated),
+    session: toPracticeSessionPublic(served),
     ended: false,
   });
 }

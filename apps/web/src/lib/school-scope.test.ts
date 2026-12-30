@@ -4,7 +4,11 @@ import frontiers from './goal-frontiers.generated.json';
 import kg from './kg-data.json';
 import { isConceptInLessonIndex } from './lesson-index';
 import { resolveVariantLessonId } from './lesson-concept-resolve';
-import { conceptAllowedForProfile, heldOutForLearner } from './quiz-concept-filter';
+import {
+  conceptAllowedForProfile,
+  fitsSchoolExams,
+  heldOutForLearner,
+} from './quiz-concept-filter';
 import scope from './school-scope.json';
 import { canonicalConceptId } from './plan-catalog';
 import {
@@ -59,6 +63,15 @@ describe.each(TRACKS)('school programme, %s', (track) => {
     const planned = [...goal.core.map((c) => c.id), ...goal.stretch];
     expect(planned.length).toBeGreaterThan(20);
     expect(planned.filter((id) => isHeldOut(id, track))).toEqual([]);
+  });
+
+  it('counts every examined topic on the level page as fitting the exams', () => {
+    const profile = learner(track, `bagrut_math_${track[0]}`);
+    const page = category(track).concept_ids.filter(inKg);
+    const fitting = page.filter((id) => fitsSchoolExams(id, profile));
+    expect(fitting).toEqual(page.filter((id) => !isHeldOut(id, track)));
+    expect(fitting.length).toBeGreaterThan(15);
+    expect(outside.filter((id) => fitsSchoolExams(id, profile))).toEqual([]);
   });
 
   it('keeps held-out topics out of quizzes', () => {
