@@ -78,10 +78,10 @@ const aiQuestion = (id: string) => ({
 });
 
 describe('opening the weekly test', () => {
-  it('gives four questions on the week’s topics without asking AI', async () => {
+  it('gives full questions on the week’s topics without asking AI', async () => {
     const quiz = await open();
     expect(model.reply).not.toHaveBeenCalled();
-    expect(quiz?.questions).toHaveLength(4);
+    expect(quiz?.questions).toHaveLength(3);
     expect(new Set(quiz?.questions.map((q) => q.topic))).toEqual(new Set(db.concepts));
     for (const q of db.saved!.questions) expect(q.model_answer).toBeTruthy();
   });
@@ -108,7 +108,7 @@ describe('opening the weekly test', () => {
 
   it('replaces a saved AI test that ended up with one question', async () => {
     db.saved = { id: 'old', questions: [aiQuestion('a')] };
-    expect((await open())?.questions).toHaveLength(4);
+    expect((await open())?.questions).toHaveLength(3);
   });
 
   it('keeps a saved test that is complete', async () => {

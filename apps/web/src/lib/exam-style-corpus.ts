@@ -20,6 +20,8 @@ export interface ExamStyleItem {
   id: string;
   goal_keys: string[];
   concept_ids: string[];
+  /** Topics whose weekly test may use this item. Without it, concept_ids decide. */
+  week_topics?: string[];
   subject: string;
   level: string;
   paper_pattern: string;
