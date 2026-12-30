@@ -81,6 +81,17 @@ describe('buildStudentBlock', () => {
     expect(line(text, '- After a hint')).toContain('1 of 5 right, so a hint alone is often not enough');
   });
 
+  it.each([
+    ['nnnyy', /, improving: the latest 2 are right\)/],
+    ['yyynn', /, slipping: the latest 2 are wrong\)/],
+  ])('says which way the latest answers go: %s', (pattern, said) => {
+    expect(block({ answers: answers('limits', pattern) })).toMatch(said);
+  });
+
+  it.each(['nnnny', 'nyyy', 'yynyy', 'yyyyy', 'nnn', 'nynyn'])('claims no change from %s', (pattern) => {
+    expect(block({ answers: answers('limits', pattern) })).not.toMatch(/improving|slipping/);
+  });
+
   it('two students asking the same question get different instructions', () => {
     const ask = { questionTopics: ['derivatives_intro'] };
     const weak = block({ answers: answers('derivatives_intro', 'nnnn') }, ask);

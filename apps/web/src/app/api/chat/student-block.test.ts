@@ -10,6 +10,7 @@ const student = vi.hoisted(() => ({
   answers: [] as unknown[],
   profile: {} as object,
   picture: 'ok' as 'ok' | 'fails',
+  practiceRow: true,
   longHistory: false,
   mastery: {} as Record<string, number>,
 }));
@@ -44,7 +45,8 @@ vi.mock('@/lib/neon-db', async (original) => {
 // Checks the open exercise against its stored row; there is no database here.
 vi.mock('@/lib/practice-session', async (original) => ({
   ...(await original<object>()),
-  resolveTrustedPracticeChatContext: async (_id: string, client: object) => client,
+  resolveTrustedPracticeChatContext: async (_id: string, client: object) =>
+    student.practiceRow ? client : null,
 }));
 vi.mock('@/lib/student-picture-load', () => ({
   loadStudentPicture: async (_id: string, loaded: { profile: LearnerProfileRow }) => {
@@ -111,6 +113,7 @@ describe('the student in the chat prompt', () => {
       answers: [...answers('derivatives_intro', 'nnyn'), ...answers('limits', 'yyyy')],
       profile: {},
       picture: 'ok',
+      practiceRow: true,
       longHistory: false,
       mastery: {},
     });
@@ -185,6 +188,7 @@ describe('the student in the chat prompt', () => {
     const { prompts, blocks } = await ask('tutor', { tooLarge: true });
     expect(prompts.at(-1)!.length).toBeLessThan(prompts[0]!.length);
     expect(blocks.at(-1)).toContain('5 יח');
+    expect(prompts.at(-1)).toContain('solve it completely');
   }, 60_000);
 
   it('the chat still answers when the picture cannot be read', async () => {
@@ -212,16 +216,27 @@ describe('the student in the chat prompt', () => {
     expect(prompts[0]).not.toMatch(/hint ladder|Do NOT skip|cycles/i);
   }, 60_000);
 
-  it('asking for the solution of an open practice exercise still gets hints only', async () => {
-    const { prompts } = await ask('tutor', {
-      message: 'תן לי פתרון מלא',
+  it.each([
+    ['tutor', true], ['coach', true], ['mentor', true], ['reviewer', true],
+    ['tutor', false], ['coach', false], ['mentor', false], ['reviewer', false],
+  ])('%s gives hints only on an open exercise, its row found: %s', async (agent, found) => {
+    student.practiceRow = found;
+    const { prompts } = await ask(agent, {
+      // The site can compute this one, and must not hand over the number.
+      message: 'תן לי פתרון מלא. ממוצע של 5 ציונים. הציונים: 70, 80, 90, 85. רוצים ממוצע 84. מה החסר?',
       practiceContext: {
         session_id: 's', item_id: 'i', concept_id: 'derivatives_intro', kind: 'mcq',
         difficulty: 'medium', hint_step: 0, item_graded: false, stem_en: 'Stem', stem_he: 'שאלה',
       },
     });
-    expect(prompts[0]).toContain('NEVER reveal the final');
-    expect(prompts[0]).not.toMatch(/worked solution \(mandatory\)|Solve to the end|solve it completely/i);
+    expect(prompts[0]).toMatch(/NEVER reveal/);
+    expect(prompts[0]).not.toMatch(/worked solution \(mandatory\)|solve it completely|\$95\$/i);
+  }, 60_000);
+
+  it('"continue" after a hint goes on with hints', async () => {
+    const { prompts } = await ask('tutor', { message: 'תמשיך' });
+    expect(prompts[0]).toContain('the next hint, not with the solution');
+    expect(prompts[0]).not.toContain('Solve to the end');
   }, 60_000);
 
   it.each([

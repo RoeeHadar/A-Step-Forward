@@ -48,6 +48,23 @@ describe('ADR-0011 learner-chat-intent', () => {
     }
     expect(classifyTutorChatIntent('אני לא רוצה את הפתרון, רק רמז')).toBe('hint_only');
     expect(classifyTutorChatIntent('אל תראה לי את הפתרון')).toBe('hint_only');
+    expect(classifyTutorChatIntent('no full solution please')).toBe('hint_only');
+  });
+
+  it.each([
+    'Is my full solution correct?',
+    'here is my full solution: x=2. is it right?',
+    'I wrote a full solution, can you check it',
+    'תראי את הפתרון שלי',
+    'תראה פתרון שכתבתי, הוא נכון?',
+    'אני רוצה פתרון משלי, תגיד לי רק אם הכיוון נכון',
+    'האם צריך פתרון מלא בבגרות או רק תשובה?',
+    'כמה נקודות מורידים בבגרות אם אין פתרון מלא?',
+    'בפתרון מלא מהספר כתוב x=2, למה?',
+    'why does this equation have no solution?',
+  ])('does not solve when nobody asked for it: %s', (message) => {
+    expect(classifyTutorChatIntent(message)).not.toBe('worked_solution');
+    expect(classifyTutorChatIntent(message)).not.toBe('hint_only');
   });
 
   it('detector helpers align with classifier', () => {

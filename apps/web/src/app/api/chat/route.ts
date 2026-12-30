@@ -102,6 +102,7 @@ import {
   PRESSURE_FAMILY_TURN_INSTRUCTION,
   RECOVERY_TURN_INSTRUCTION,
   STUDY_NEXT_TURN_INSTRUCTION,
+  CONTINUE_TURN_INSTRUCTION,
   WORKED_SOLUTION_TURN_INSTRUCTION,
   buildWeeklyPlanAbsenceBlock,
   composeLearnerStatusReply,
@@ -183,6 +184,7 @@ import {
   type WeakAtomPathNode,
 } from '@/lib/agent-hybrid-tools';
 import {
+  ARENA_REVEAL_POLICY,
   buildSolverRevealInstruction,
   countSolverHintCycles,
   learnerConfirmedReveal,
@@ -557,6 +559,7 @@ export async function POST(req: Request) {
         locale,
         sessionId,
         practiceContext,
+        practiceUnverified: clientPractice != null && !practiceContext,
         turnGrounding,
       });
     }
@@ -1033,6 +1036,8 @@ async function* streamAgentResponse(
     locale?: 'he' | 'en';
     sessionId?: string;
     practiceContext?: PracticeChatContext | null;
+    /** The page says a practice exercise is open, but its row could not be read. */
+    practiceUnverified?: boolean;
     turnGrounding?: ChatTurnGrounding;
   } = {},
 ): AsyncGenerator<string> {
@@ -1104,6 +1109,8 @@ async function buildContextPrompt(
     sessionId?: string;
     minimal?: boolean;
     practiceContext?: PracticeChatContext | null;
+    /** The page says a practice exercise is open, but its row could not be read. */
+    practiceUnverified?: boolean;
   } = {},
 ): Promise<{
   system: string;
@@ -1121,6 +1128,7 @@ async function buildContextPrompt(
     sessionId,
     minimal = false,
     practiceContext = null,
+    practiceUnverified = false,
   } = opts;
   let statusReply: string | null = null;
   const groundingIds = new Set<string>();
@@ -1314,11 +1322,13 @@ async function buildContextPrompt(
 
   /** A hint was asked for, or a practice exercise is still open. */
   const answerStaysHidden =
-    wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded);
+    wantsHintOnly(message) ||
+    practiceUnverified ||
+    (practiceContext != null && !practiceContext.item_graded);
 
   let context = `${buildCompactAgentBaseline()}\n\n${getAgentPersona(agent)}`;
 
-  if (!minimal && liveAgents) {
+  if (liveAgents) {
     const tutorModeHow =
       (profile?.personality_profile as { tutor_mode?: string } | null)?.tutor_mode ?? null;
     context += `\n\n${buildHowToTeachBlock({
@@ -1627,6 +1637,8 @@ async function buildContextPrompt(
 
   if (practiceContext) {
     context += `\n\n${formatPracticeArenaChatBlock(practiceContext)}`;
+  } else if (practiceUnverified) {
+    context += `\n\n${ARENA_REVEAL_POLICY}`;
   }
 
   const searchMessage = topic && !message.trim() ? topic.replace(/_/g, ' ') : message;
@@ -1967,7 +1979,11 @@ async function buildContextPrompt(
         for (const node of plan.path) {
           addConceptGrounding(node.concept_id);
         }
-        hybridBlockingAtoms = plan.blocking_atoms.map((a) => ({ atom: a.atom }));
+        const practisedSkills = new Set(
+          plan.path.flatMap((n) => n.weak_atoms.filter((a) => a.attempts > 0).map((a) => a.atom)),
+        );
+        const blocking = plan.blocking_atoms.filter((a) => practisedSkills.has(a.atom));
+        hybridBlockingAtoms = blocking.map((a) => ({ atom: a.atom }));
         // Nothing practised is not the same as knowing nothing, so only
         // practised topics are listed.
         const practised = plan.path
@@ -1981,8 +1997,8 @@ async function buildContextPrompt(
           const weak = atoms.slice(0, 3).map((a) => `${a.atom} (${Math.round(a.mastery * 100)}%)`);
           context += `\n- ${conceptLabel(node.concept_id)} (${node.concept_id}), weak skills: ${weak.join(', ')}`;
         }
-        if (practised.length > 0 && plan.blocking_atoms.length > 0) {
-          const tops = plan.blocking_atoms.slice(0, 3).map((a) => a.atom).join(', ');
+        if (practised.length > 0 && blocking.length > 0) {
+          const tops = blocking.slice(0, 3).map((a) => a.atom).join(', ');
           context += `\n- Blocking: ${tops}`;
         }
       }
@@ -2056,9 +2072,9 @@ async function buildContextPrompt(
     }
 
     if (contextNeeds.hybridTools || contextNeeds.methodAuthority) {
-    // On a hint-only turn the worked-out answer stays out of the prompt.
     const hintOnly = tutorIntent === 'hint_only';
-    const solveText = hintOnly ? '' : message;
+    // The worked-out answer stays out of the prompt while it must stay hidden.
+    const solveText = answerStaysHidden ? '' : message;
     const lesson = conceptId
       ? await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null)
       : null;
@@ -2107,7 +2123,7 @@ async function buildContextPrompt(
       hasAuthoritativeSolve: Boolean(authoritativeSolve),
       hintOnly,
     });
-    if (revealPolicy) context += `\n\n${revealPolicy}`;
+    if (revealPolicy && !practiceUnverified) context += `\n\n${revealPolicy}`;
     }
 
     if (contextNeeds.methodAuthority) {
@@ -2286,9 +2302,12 @@ async function buildContextPrompt(
     if (
       agent === 'tutor' &&
       !answerStaysHidden &&
-      (tutorIntent === 'worked_solution' || tutorIntent === 'conversation_advance')
+      tutorIntent === 'worked_solution'
     ) {
       promptTail += `\n\n${WORKED_SOLUTION_TURN_INSTRUCTION}`;
+    }
+    if (agent === 'tutor' && tutorIntent === 'conversation_advance') {
+      promptTail += `\n\n${CONTINUE_TURN_INSTRUCTION}`;
     }
   }
   // Also on the shorter retry prompt, where no intent is worked out.
@@ -2340,6 +2359,8 @@ async function* streamFromLLM(
     topic?: string;
     sessionId?: string;
     practiceContext?: PracticeChatContext | null;
+    /** The page says a practice exercise is open, but its row could not be read. */
+    practiceUnverified?: boolean;
     turnGrounding?: ChatTurnGrounding;
   } = {},
 ): AsyncGenerator<string, LLMFailureInfo | undefined> {

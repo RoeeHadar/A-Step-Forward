@@ -263,6 +263,12 @@ export function learnerConfirmedReveal(message: string): boolean {
   );
 }
 
+export const ARENA_REVEAL_POLICY = [
+  '## Solver reveal policy (practice arena — ADR-0013/0014)',
+  '- Hint ladder only (concept → strategy → setup). NEVER reveal the final answer or full worked solution.',
+  '- Point the learner to the arena Hint / Resign controls. Resign is the sealed escape hatch.',
+].join('\n');
+
 export function buildSolverRevealInstruction(params: {
   cycles: number;
   wantsFull: boolean;
@@ -277,11 +283,7 @@ export function buildSolverRevealInstruction(params: {
   const n = params.n ?? 2;
 
   if (params.inPracticeArena && !params.practiceGraded) {
-    return [
-      `## Solver reveal policy (practice arena — ADR-0013/0014)`,
-      `- Hint ladder only (concept → strategy → setup). NEVER reveal the final answer or full worked solution.`,
-      `- Point the learner to the arena Hint / Resign controls. Resign is the sealed escape hatch.`,
-    ].join('\n');
+    return ARENA_REVEAL_POLICY;
   }
 
   if (params.hintOnly) {

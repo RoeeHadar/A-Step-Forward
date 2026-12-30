@@ -50,6 +50,14 @@ function daysUntil(date: string, now: number): number {
   return Math.round((Date.parse(date) - Date.parse(today)) / DAY_MS);
 }
 
+/** A change in the latest answers, oldest first: two alike after at least two of the other kind. */
+function trend(recent: boolean[]): string {
+  const latest = recent.at(-1);
+  if (recent.length < 4 || recent.at(-2) !== latest) return '';
+  if (recent.slice(0, -2).filter((right) => right !== latest).length < 2) return '';
+  return latest ? ', improving: the latest 2 are right' : ', slipping: the latest 2 are wrong';
+}
+
 /** The block for the system prompt, or '' when the goal and level are unknown and nothing was answered. */
 export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOptions): string {
   const { agent, locale } = opts;
@@ -64,7 +72,7 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   ];
   const score = (c: ConceptPicture) =>
     c.recent.length > 0
-      ? ` (${c.recent.filter(Boolean).length} of the last ${c.recent.length} right)`
+      ? ` (${c.recent.filter(Boolean).length} of the last ${c.recent.length} right${trend(c.recent)})`
       : '';
   const list = (topics: ConceptPicture[]) =>
     topics
@@ -132,6 +140,8 @@ export function buildStudentBlock(picture: StudentPicture, opts: StudentBlockOpt
   const maybeWeak = others.filter((c) => c.evidence === 'thin' && c.standing === 'weak');
   const due = others.filter((c) => c.reviewDue && c.evidence === 'solid');
   if (weak.length > 0) facts.push(`- Weak: ${list(weak)}.`);
+  const moving = solid('growing').filter((c) => trend(c.recent));
+  if (moving.length > 0) facts.push(`- Partly there, and changing: ${list(moving)}.`);
   if (strong.length > 0) facts.push(`- Strong: ${list(strong)}.`);
   if (maybeWeak.length > 0) {
     facts.push(

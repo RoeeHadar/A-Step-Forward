@@ -90,7 +90,7 @@ export function compactStoredTurnContent(
 }
 
 /**
- * Minimum chars to protect at the head (compact baseline + slim persona/skills).
+ * Minimum chars to protect at the head (site description, role and always-on rules).
  * ADR-0015 reduced the always-on skills block; keep identity + core rules intact.
  */
 export const HEAD_GUARD_CHARS = 6_500;
@@ -100,7 +100,7 @@ export const HEAD_GUARD_CHARS = 6_500;
  *
  * Layers (highest → lowest priority):
  *   1. `tail`   — THIS TURN overrides + brevity rule (always at end, never trimmed).
- *   2. head     — compact baseline + agent persona (first HEAD_GUARD_CHARS of `system`).
+ *   2. head     — site description + role (first HEAD_GUARD_CHARS of `system`).
  *   3. middle   — profile, notes, concepts, learning plan (trimmed first when over budget).
  *
  * Prefer `fitSystemSections` for new callers — it drops whole sections instead of

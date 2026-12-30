@@ -335,7 +335,7 @@ export function buildLearnerFacingStatusPack(
 ): string {
   return [
     '## AUTHORITATIVE learner-facing status pack (ADR-0012)',
-    'Use this **only** for pressure/status/anxiety/pushback / "what next" turns. Paraphrase in the learner\'s language; you may quote short lines. Structured briefing above is internal.',
+    'Use this **only** for pressure/status/anxiety/pushback / "what next" turns. Paraphrase in the learner\'s language; you may quote short lines.',
     'On math teaching, practice-arena help, or learner corrections: **ignore** this pack\'s next-step closer — do not paste "הצעד הבא המומלץ" / "Recommended next step".',
     ...(locale !== 'en' ? [formatLearnerFacingStatusHe(input)] : []),
     ...(locale !== 'he' ? [formatLearnerFacingStatusEn(input)] : []),
@@ -397,13 +397,18 @@ The learner is lost, or wants it simpler.
 1. Read their message for the exact point that does not make sense to them, and answer that point first, in one or two sentences.
 2. Explain it in another form than last time, starting from something they already know. Do not repeat the earlier explanation.
 3. Simpler never means wrong. If you leave something out, say so.
-4. One short example, worked to its final result. Then one question that shows whether the point is clear now.
+4. One short example, with other numbers than their exercise, worked to its final result. Then one question that shows whether the point is clear now.
 5. Only if they ask whether they need the topic: say honestly if their exam includes it.`;
 
 export const WORKED_SOLUTION_TURN_INSTRUCTION = `## THIS TURN — worked solution (mandatory)
 - Solve to the end, step by step, with the reason for each key step.
-- More than about 8 steps: a short outline and the first part, then ask whether to go on.
-- "המשך" or "continue": go on from the first unfinished step. Do not repeat earlier steps.`;
+- More than about 8 steps: a short outline and the first part, then ask whether to go on.`;
+
+export const CONTINUE_TURN_INSTRUCTION = `## THIS TURN — continue (mandatory)
+They want you to go on, or to stop repeating yourself.
+- Go on from the first unfinished step of your last reply. Do not repeat earlier steps or questions.
+- If your last reply was a hint, go on with the next hint, not with the solution.
+- If nothing was left unfinished, move one step forward.`;
 
 /**
  * Agent-facing note when a profile exists but weekly plan weeks are missing.

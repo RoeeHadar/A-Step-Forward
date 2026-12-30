@@ -88,7 +88,15 @@ const RECOVERY_SIMPLIFY_RE =
   /(?:מסובך|לא מבין|לא הבנתי|תסביר.{0,20}(?:פשוט|פשוטה|יותר)|בצורה יותר פשוטה|צריך להכיר(?: את)? זה|האם אני צריך|too (?:hard|complicated)|simplify|explain (?:simpler|more simply)|do i need (?:to know )?this|i don'?t understand)/i;
 
 const WORKED_SOLUTION_RE =
-  /(?:פתור|תפתור|פתרון מלא|(?:תן|תני|תנו|תראה|תראי|תראו|הראה|רוצה|צריך|צריכה)(?: לי| לנו)?(?: את)? ה?פתרון|full solution|(?:give|show) me the solution|הראה לי איך|תן לי את השלבים|שלב אחר שלב|worked example|show me how|solve (?:it|the)|step[- ]by[- ]step|המשך,?\s*התגובה)/i;
+  /(?:פתור|תפתור|הראה לי איך|תן לי את השלבים|שלב אחר שלב|worked example|show me how|solve (?:it|the)|step[- ]by[- ]step|המשך,?\s*התגובה)/i;
+
+/** Asks to be given the solution: "תן לי פתרון מלא", "I want the full solution". */
+const SOLUTION_REQUEST_RE =
+  /(?<!לא )(?:(?:תן|תני|תנו|תראה|תראי|תראו|הראה|תביא|תביאי)(?: לי| לנו)?|אני (?:רוצה|צריך|צריכה))(?: בבקשה)?(?: את)? ה?פתרון|(?:give|show) (?:me |us )(?:the |a )?(?:full |complete )?solution|\bi (?:want|need) (?:the|a) (?:full |complete )?solution|^(?:פתרון מלא|full solution)(?:,? (?:בבקשה|please))?[.!]?$/i;
+
+/** Talks about a solution that is already written, mostly their own. */
+const WRITTEN_SOLUTION_RE =
+  /פתרון(?: ה?מלא)? (?:שלי|שלנו|משלי|ש(?:כתבתי|עשיתי|פתרתי|הגעתי|יצא|קיבלתי))|\bmy (?:full |own |complete )?solution|\bi wrote\b/i;
 
 const CONVERSATION_ADVANCE_RE =
   /(?:כתבת את זה כבר|אמרת את זה|חזרת על|תמשיך|המשך|די עם|stop repeating|you already (?:said|wrote|asked)|move on|continue\b|נעצרה באמצע|cut off|was cut)/i;
@@ -171,7 +179,10 @@ export function wantsRecoverySimplify(message: string): boolean {
 }
 
 export function wantsWorkedSolution(message: string): boolean {
-  return WORKED_SOLUTION_RE.test(message.trim());
+  const t = message.trim();
+  return (
+    WORKED_SOLUTION_RE.test(t) || (SOLUTION_REQUEST_RE.test(t) && !WRITTEN_SOLUTION_RE.test(t))
+  );
 }
 
 export function wantsConversationAdvance(message: string): boolean {
