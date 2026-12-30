@@ -1,6 +1,7 @@
 /**
  * Coach quick-session and FSRS context: subject scope, exam cram, difficulty signals.
  */
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import type { LearningPlan } from '@asf/schemas/learning_path';
 import type { DueReviewItem } from '@/lib/neon-db';
 import { conceptInPlanScope, conceptMatchesSubjects } from '@/lib/concept-scope';
@@ -17,10 +18,16 @@ const COACH_EXAM_PREP_RE =
 
 export function filterDueReviewsForProfile(
   items: DueReviewItem[],
-  options: { subjects: string[]; planConceptIds?: Set<string> },
+  options: {
+    subjects: string[];
+    planConceptIds?: Set<string>;
+    /** Topics outside this learner's school exams are left out. */
+    profile?: Parameters<typeof heldOutForLearner>[1];
+  },
 ): DueReviewItem[] {
-  const { subjects, planConceptIds } = options;
+  const { subjects, planConceptIds, profile = null } = options;
   return items.filter((item) => {
+    if (heldOutForLearner(item.concept_id, profile)) return false;
     if (subjects.length > 0 && !conceptMatchesSubjects(item.concept_id, subjects)) {
       return false;
     }

@@ -13,13 +13,19 @@ const student = vi.hoisted(() => ({
   longHistory: false,
   mastery: {} as Record<string, number>,
   due: [] as object[],
+  later: [] as Array<() => Promise<void>>,
+  practised: [] as string[],
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: 'user_test', sessionClaims: null }),
 }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock('next/server', () => ({ after: () => undefined }));
+vi.mock('next/server', () => ({
+  after: (task: unknown) => {
+    if (typeof task === 'function') student.later.push(task as () => Promise<void>);
+  },
+}));
 vi.mock('@/lib/neon-db', async (original) => {
   const { learnerDb } = await import('@/evals/tutor/learner');
   return {
@@ -31,6 +37,7 @@ vi.mock('@/lib/neon-db', async (original) => {
     }),
     getConceptMastery: async () => student.mastery,
     getDueReviews: async () => student.due,
+    markAtomPracticed: async (_id: string, atom: string) => void student.practised.push(atom),
     getLearnerPersona: async () =>
       student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
@@ -116,6 +123,8 @@ describe('the student in the chat prompt', () => {
       longHistory: false,
       mastery: {},
       due: [],
+      later: [],
+      practised: [],
     });
   });
   afterAll(() => {
@@ -192,6 +201,7 @@ describe('the student in the chat prompt', () => {
     student.profile = { goal: goal_key, points_group: goal_key === 'calculus1' ? 'calc1' : '5pt', personality_profile: { goal_key } };
     student.mastery = { integrals_techniques: 0.1, derivatives_intro: 0.3 };
     student.due = ['integrals_techniques', 'derivatives_intro'].map((concept_id) => ({
+      atom_id: `${concept_id}_atom`,
       concept_id,
       concept_name: concept_id,
       concept_name_he: null,
@@ -206,6 +216,32 @@ describe('the student in the chat prompt', () => {
     const queue = coach.split(/\n(?=## )/).find((s) => s.startsWith('## Spaced-repetition'))!;
     expect(queue).toContain('derivatives_intro');
     expect(queue.includes('integrals_techniques')).toBe(offered);
+  }, 60_000);
+
+  it('"too easy" marks the review the coach offered, not a hidden one', async () => {
+    student.due = ['integrals_techniques', 'derivatives_intro'].map((concept_id) => ({
+      atom_id: `${concept_id}_atom`,
+      concept_id,
+      concept_name: concept_id,
+      concept_name_he: null,
+      last_score: 0.4,
+      times_practiced: 3,
+    }));
+    await ask('coach', { message: 'זה קל מדי, תן משהו קשה יותר' });
+    await Promise.all(student.later.map((task) => task()));
+    expect(student.practised).toEqual(['derivatives_intro_atom']);
+  }, 60_000);
+
+  it('the learning path leaves out what is outside a 3-unit exam', async () => {
+    const path = async (goal_key: string, points_group: string) => {
+      student.profile = { goal: goal_key, points_group, subjects: ['math'], personality_profile: { goal_key } };
+      const { prompts } = await ask('coach', { topic: 'trigonometry_ratios' });
+      return prompts[0]!.split(/\n(?=## )/).find((s) => s.startsWith('## Learning-plan snapshot'))!;
+    };
+    expect(await path('university_prep', '')).toContain('[triangles_congruence]');
+    const three = await path('bagrut_math_3', '3pt');
+    expect(three).toMatch(/^- \[/m);
+    expect(three).not.toContain('[triangles_congruence]');
   }, 60_000);
 
   it('is also in the shorter retry prompt', async () => {

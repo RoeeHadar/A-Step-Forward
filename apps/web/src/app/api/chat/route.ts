@@ -530,6 +530,7 @@ export async function POST(req: Request) {
           const due = filterDueReviewsForProfile(await getDueReviews(userId), {
             subjects: profile?.subjects ?? [],
             planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
+            profile,
           });
           for (const item of due.slice(0, 2)) {
             await markAtomPracticed(userId, item.atom_id, 0.92);
@@ -1978,6 +1979,12 @@ async function buildContextPrompt(
         goalConceptId: goalConcept,
         maxNodes: 4,
       }).catch(() => null);
+      // What a topic builds on may be outside the exams; the topic asked about stays.
+      if (plan) {
+        plan.path = plan.path.filter(
+          (n) => n.concept_id === goalConcept || !heldOutForLearner(n.concept_id, profile),
+        );
+      }
       if (plan && plan.path.length > 0) {
         hybridPathNodes = plan.path.map((node) => ({
           concept_id: node.concept_id,
@@ -2029,7 +2036,8 @@ async function buildContextPrompt(
     const due = filterDueReviewsForProfile(dueRaw, {
       subjects: profileSubjects,
       planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
-    }).filter((item) => !heldOutForLearner(item.concept_id, profile));
+      profile,
+    });
     coachDueForPack = due;
     context += buildCoachFsrsInstruction({
       due,
