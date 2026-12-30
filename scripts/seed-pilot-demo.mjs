@@ -167,7 +167,7 @@ function selectNextConceptsFromFrontier(args) {
   for (const id of mastered) engaged.add(id);
   let anchorDepth = 0;
   for (const entry of goal.core) {
-    if (engaged.has(entry.id) && entry.depth > anchorDepth) anchorDepth = entry.depth;
+    if (engaged.has(entry.id)) anchorDepth = Math.max(anchorDepth, entry.anchor_depth);
   }
   const lookback = args.anchorLookback ?? 0;
   const minDepth = Math.max(0, anchorDepth - lookback);
