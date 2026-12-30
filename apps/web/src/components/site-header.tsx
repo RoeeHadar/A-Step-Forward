@@ -48,6 +48,9 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
 
   const isAdmin = isClerkAdmin(user);
   const isSignedIn = signedIn ?? Boolean(user);
+  // Each prefetch is a server call, and crawlers open every public page. Signed-in
+  // pages keep it: it brings their loading screen, so a click answers at once.
+  const prefetch = isSignedIn ? undefined : false;
   const isEducatorShell = pathname.startsWith('/educator');
   const isAdminShell = pathname.startsWith('/admin');
   const isStaffShell = isEducatorShell || isAdminShell;
@@ -115,7 +118,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   return (
     <header className="sticky top-0 band z-50">
       <div className="mx-auto flex h-16 max-w-[75rem] items-center gap-2 px-5 sm:gap-4 lg:gap-8">
-        <Link href={brandHref} className="shrink-0">
+        <Link href={brandHref} prefetch={prefetch} className="shrink-0">
           <Logo locale={locale} />
         </Link>
 
@@ -127,6 +130,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={prefetch}
               aria-current={link.active ? 'page' : undefined}
               className={cn(
                 'flex items-center border-y-[3px] border-transparent px-3 font-semibold transition-opacity hover:opacity-100',
@@ -170,6 +174,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             </SignInButton>
             <Link
               href="/sign-up"
+              prefetch={false}
               className="inline-flex h-10 items-center whitespace-nowrap rounded-md bg-mark px-3 sm:px-4 font-bold text-mark-foreground transition-[filter] hover:brightness-105"
             >
               {nav.signUp}
@@ -271,6 +276,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             <Link
               key={link.href}
               href={link.href}
+              prefetch={prefetch}
               aria-current={link.active ? 'page' : undefined}
               onClick={() => setMenuOpen(false)}
               className="block border-b border-band-foreground/20 py-3 font-semibold"

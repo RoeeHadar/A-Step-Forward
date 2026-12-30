@@ -297,7 +297,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
   return (
     <div className="mx-auto w-full max-w-[75rem] px-5 py-8 md:py-12">
       <nav className="text-muted-foreground" aria-label={t.learn}>
-        <Link href="/learn" className="hover:text-foreground hover:underline">
+        <Link href="/learn" prefetch={false} className="hover:text-foreground hover:underline">
           {t.learn}
         </Link>
       </nav>
@@ -315,7 +315,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
         ) : null}
         <div className="mt-4 flex flex-wrap gap-x-7 gap-y-2">
           {bagrut.length > 0 ? (
-            <Link href={`/learn/${subject}/bagrut`} className="text-link">
+            <Link href={`/learn/${subject}/bagrut`} prefetch={false} className="text-link">
               {t.bagrutExams.replace('{count}', String(bagrut.length))}
             </Link>
           ) : null}

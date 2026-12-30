@@ -61,6 +61,7 @@ export function LandingHero() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3.5">
               <Link
                 href="/sign-up"
+                prefetch={false}
                 className="inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground transition-[filter] hover:brightness-105"
               >
                 {t.planCta}
@@ -138,6 +139,7 @@ export function LandingHero() {
           </h2>
           <Link
             href="/sign-up"
+            prefetch={false}
             className="inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground"
           >
             {t.planCta}

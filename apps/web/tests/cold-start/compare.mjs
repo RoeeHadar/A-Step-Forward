@@ -31,18 +31,25 @@ const normalise = (html, webDir) => {
   const buildId = fs.readFileSync(path.join(webDir, '.next/BUILD_ID'), 'utf8').trim();
   return html.replaceAll(buildId, 'BUILD').replace(/_next\/static\/[^"'\\ )]+/g, 'ASSET').replace(/static\/chunks\/[^"'\\ )]+/g, 'ASSET');
 };
-const visible = (html) => html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, '');
+const visible = (html) => sameSpelling(html.replace(/<script\b[\s\S]*?<\/script>/g, '').replace(/<link\b[^>]*>/g, ''));
+/** React and KaTeX write the same HTML differently: escaped quotes, empty tags, spaces and a last ; in styles. */
+const sameSpelling = (html) => html
+  .replace(/&#x27;/g, "'")
+  .replace(/&quot;/g, '"')
+  .replace(/<(\w+)([^<>]*?)\s*\/>/g, '<$1$2></$1>')
+  .replace(/style="([^"]*)"/g, (_, css) => `style="${css.replace(/;$/, '').replace(/\s*([:;])\s*/g, '$1')}"`);
 /**
  * Everything the page hands to the browser code, including questions that are
  * not on screen yet. Lines are sorted and reference numbers dropped, because
  * they depend on streaming order; code references only keep their export name,
- * and the random id that Next.js gives each request is masked.
+ * and the random id that Next.js gives each request is masked. Whether a link
+ * loads ahead of a click is not content; prefetch.mjs checks that.
  */
 const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
   return flight
     .split('\n')
-    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"'))
+    .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"').replace(/"prefetch":false,?/g, ''))
     .sort();
 };
 const firstDiff = (a, b) => {
