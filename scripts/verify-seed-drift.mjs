@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { neon } from '@neondatabase/serverless';
+import { atomLinks } from './lib/lesson-rows.mjs';
 import { normalizeLesson, validateLesson } from './lib/normalize-lesson.mjs';
 
 const LESSONS_DIR = 'scripts/seed_data/lessons';
@@ -57,10 +58,7 @@ function countSourceOfTruth() {
     }
     validLessons += 1;
     questionCount += data.questions.length;
-    for (const atom of data.agent_hints?.skill_atoms_unlocked ?? []) atoms.add(atom);
-    for (const q of data.questions) {
-      for (const atom of q.skill_atoms ?? []) atoms.add(atom);
-    }
+    for (const { skill_atom } of atomLinks(data)) atoms.add(skill_atom);
   }
 
   if (validationErrors.length) {

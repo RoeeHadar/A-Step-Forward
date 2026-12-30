@@ -1,6 +1,6 @@
 /**
  * Offline ADR-0011 "tester" — scores known bad transcript replies vs good targets.
- * No network. Complements the live suite in agent-communication.llm.integration.test.ts.
+ * No network. Complements the live tutor eval in src/evals/tutor.
  */
 import { describe, expect, it } from 'vitest';
 import { scoreCommunicationReply } from './agent-communication-score';

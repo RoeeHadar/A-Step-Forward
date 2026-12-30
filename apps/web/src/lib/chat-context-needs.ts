@@ -84,6 +84,7 @@ export function buildContextNeeds(opts: {
   const mathAsk = MATH_TEACHING_RE.test(message) || intent === 'worked_solution' || intent === 'recovery_simplify';
   const teachTurn =
     intent === 'learn' ||
+    intent === 'hint_only' ||
     intent === 'worked_solution' ||
     intent === 'recovery_simplify' ||
     intent === 'agent_correction' ||

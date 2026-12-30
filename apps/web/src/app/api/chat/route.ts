@@ -57,6 +57,7 @@ import {
   llmComplete,
   llmConfigured,
   resolveChatModelChain,
+  resolveProviderForModel,
   getLLMConfig,
   classifyFetchError,
   type LLMFailureInfo,
@@ -88,6 +89,7 @@ import {
   type ChatResponseLocale,
 } from '@/lib/chat-response-language';
 import {
+  classifyReplyOutcome,
   qualityRepairInstruction,
   scoreResponseQuality,
 } from '@/lib/chat-response-quality';
@@ -132,6 +134,7 @@ import kg from '@/lib/kg-data.json';
 import { resolveConceptsWithClassifier } from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
 import { getAgentPersona } from '@/lib/agent-prompts';
+import { HINT_ONLY_TURN_INSTRUCTION, wantsHintOnly } from '@/lib/hint-only';
 import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
@@ -306,7 +309,8 @@ function applyPostStreamSolverHygiene(
   const text = stripCiteMachineTags(assistantVisible);
   if (agent !== 'tutor' && agent !== 'coach') return { text, repairNotice: null };
 
-  const solve = trySolveAuthoritative(userMessage);
+  // A correction here spells out the answer, which a hint must not do.
+  const solve = wantsHintOnly(userMessage) ? null : trySolveAuthoritative(userMessage);
   const correctionStall =
     wantsAgentCorrection(userMessage) && looksLikeSocraticStall(text);
 
@@ -912,7 +916,6 @@ async function finalizeAssistantTurn(
     if (!payload) {
       logger.warn('chat: learner confirmed plan change but no resolvable payload', {
         agent,
-        userMessage: userMessage.slice(0, 80),
       });
       const failureNotice = buildPlanApplyFailureNotice(locale, 'missing_payload');
       await saveAssistantTurn(
@@ -1052,7 +1055,6 @@ async function* streamAgentResponse(
       agent,
       userId,
       kind: failure?.kind ?? 'unknown',
-      preview: message.slice(0, 80),
     });
     yield buildChatFailureMessage({
       agent,
@@ -2032,6 +2034,9 @@ async function buildContextPrompt(
     }
 
     if (contextNeeds.hybridTools || contextNeeds.methodAuthority) {
+    // On a hint-only turn the worked-out answer stays out of the prompt.
+    const hintOnly = tutorIntent === 'hint_only';
+    const solveText = hintOnly ? '' : message;
     const lesson = conceptId
       ? await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null)
       : null;
@@ -2052,7 +2057,7 @@ async function buildContextPrompt(
         lesson,
         expandNotes,
         expand,
-        userMessage: message,
+        userMessage: solveText,
         locale: responseLocale,
         conceptId,
       });
@@ -2062,7 +2067,7 @@ async function buildContextPrompt(
         lesson,
         expandNotes,
         expand,
-        userMessage: message,
+        userMessage: solveText,
         locale: responseLocale,
         conceptId,
       });
@@ -2070,7 +2075,7 @@ async function buildContextPrompt(
     }
 
     const cycles = countSolverHintCycles(recentForIntent);
-    const authoritativeSolve = trySolveAuthoritative(message);
+    const authoritativeSolve = trySolveAuthoritative(solveText);
     context += `\n\n${buildSolverRevealInstruction({
       cycles,
       wantsFull: wantsFullSolutionNow(message) || tutorIntent === 'worked_solution',
@@ -2078,18 +2083,19 @@ async function buildContextPrompt(
       inPracticeArena: Boolean(practiceContext),
       practiceGraded: practiceContext?.item_graded === true,
       hasAuthoritativeSolve: Boolean(authoritativeSolve),
+      hintOnly,
     })}`;
     }
 
     if (contextNeeds.methodAuthority) {
-    const authoritativeSolve = trySolveAuthoritative(message);
+    const authoritativeSolve = trySolveAuthoritative(solveText);
     const methodInventory = buildMethodSourceInventory({
       conceptId,
       lesson,
       verify: authoritativeSolve,
     });
     context += `\n\n${buildMethodAuthorityBlock(methodInventory, responseLocale)}`;
-    if (isMathTeachingTurn(message) || tutorIntent === 'agent_correction') {
+    if ((isMathTeachingTurn(message) && !hintOnly) || tutorIntent === 'agent_correction') {
       context += `\n\n${METHOD_GROUNDING_TURN_INSTRUCTION}`;
     }
     }
@@ -2247,6 +2253,10 @@ async function buildContextPrompt(
       promptTail += `\n\n${WORKED_SOLUTION_TURN_INSTRUCTION}`;
     }
   }
+  // Also on the shorter retry prompt, where no intent is worked out.
+  if (tutorIntent === 'hint_only' || (minimal && liveAgents && wantsHintOnly(message))) {
+    promptTail += `\n\n${HINT_ONLY_TURN_INSTRUCTION}`;
+  }
   promptTail += `\n\n${CHAT_BREVITY_RULE}`;
   const { core, packs } = partitionInjectedContext(context);
   const fitted = assembleChatSystemPrompt(core, packs, promptTail);
@@ -2342,6 +2352,7 @@ async function* streamFromLLM(
     const { label, context } = attempts[i]!;
     const failureSink = { current: null as LLMFailureInfo | null };
     const finishSink = { current: null as string | null };
+    const modelSink = { current: null as string | null };
     const responseLocale = context.responseLocale ?? 'he';
 
     if (context.statusReply?.trim()) {
@@ -2366,6 +2377,7 @@ async function* streamFromLLM(
         models: resolveChatModelChain(),
         failureSink,
         finishSink,
+        modelSink,
       };
       // Buffer first (ADR-0015 quality gate) — do not stream a bad draft.
       let buffer = '';
@@ -2421,7 +2433,10 @@ async function* streamFromLLM(
     // Guided plan-change turns are short slot questions — a quality "repair"
     // rewrite burns another full LLM pass and can blow the Vercel budget so the
     // stream never closes (UI stuck on "thinking…" after the reply appears).
-    if (!quality.ok && !context.planChangeFlow) {
+    const repairTried = !quality.ok && !context.planChangeFlow;
+    let shownModel = modelSink.current;
+    let shownCutOff = finishSink.current === 'length';
+    if (repairTried) {
       logger.info('chat: quality retry', {
         agent,
         failures: quality.failures,
@@ -2437,6 +2452,8 @@ async function* streamFromLLM(
         });
         if (q2.ok || q2.failures.length <= quality.failures.length) {
           draft = repaired;
+          shownModel = modelSink.current;
+          shownCutOff = finishSink.current === 'length';
         }
       }
     }
@@ -2444,6 +2461,24 @@ async function* streamFromLLM(
     // Solver / stall hygiene BEFORE the learner sees tokens (no append-after-display).
     const hygiened = applyPostStreamSolverHygiene(agent, message, draft, responseLocale);
     draft = hygiened.text;
+
+    // Re-score the final text: the repair can fail, and hygiene edits it after.
+    // Codes and model name only — never message text or the learner's id.
+    const shown = scoreResponseQuality(draft, responseLocale, {
+      statusTurn: context.statusTurn,
+    });
+    logger.info('chat: reply outcome', {
+      agent,
+      outcome: classifyReplyOutcome(quality.ok, shown.ok),
+      firstFailures: quality.failures,
+      shownFailures: shown.failures,
+      repairTried,
+      responseLocale,
+      label,
+      provider: shownModel ? resolveProviderForModel(shownModel).label : cfg.providerLabel,
+      model: shownModel,
+      cutOff: shownCutOff,
+    });
 
     // Emit in small chunks so the existing data-stream client still feels streaming.
     const chunkSize = 48;

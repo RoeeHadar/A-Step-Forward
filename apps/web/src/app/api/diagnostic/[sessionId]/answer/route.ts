@@ -20,6 +20,7 @@ import {
   isDiagnosticSessionComplete,
   resolveCurrentDiagnosticItem,
 } from '@/lib/diagnostic-plan';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -111,7 +112,7 @@ export async function POST(
       userId,
     );
   } catch (err) {
-    console.error('[diagnostic/answer] record failed', err);
+    console.error('[diagnostic/answer] record failed', loggableError(err));
     return Response.json(
       {
         error:

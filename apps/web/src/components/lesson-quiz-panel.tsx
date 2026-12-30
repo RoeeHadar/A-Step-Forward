@@ -9,9 +9,12 @@ import {
   answersMatch,
   displayCorrectAnswer,
   getAcceptedAnswers,
+  isMatchAnswerCorrect,
+  isMatchPickCorrect,
   numericClose,
   coerceOptionIndex,
   resolveCorrectBool,
+  resolveMatchKey,
 } from '@/lib/answer-normalize';
 import type {
   LessonQuestionKind,
@@ -128,6 +131,11 @@ function shuffleOrderingIndices(n: number): number[] {
   return shuffled.reverse();
 }
 
+/** Letter for the nth answer of a matching question: א, ב, ג… or A, B, C… */
+export function matchAnswerLetter(lang: Lang, index: number): string {
+  return lang === 'he' ? ('אבגדהוזחטי'[index] ?? String(index + 1)) : String.fromCharCode(65 + index);
+}
+
 function MarkdownInline({ content }: { content: string }) {
   return <MarkdownMath>{content}</MarkdownMath>;
 }
@@ -204,6 +212,9 @@ function QuestionCard({
     question.kind === 'match' && payload
       ? pickPayloadStringArray(lang, payload.right_en, payload.right_he)
       : [];
+  // A native dropdown shows plain text only, so answers with formulas are listed
+  // above it with letters, and the dropdown offers the letters.
+  const matchByLetter = matchRight.some((r) => r.includes('$'));
   const orderingSteps =
     question.kind === 'ordering' && payload
       ? pickPayloadStringArray(lang, payload.steps_en, payload.steps_he)
@@ -284,7 +295,7 @@ function QuestionCard({
     if (question.kind === 'numeric') {
       correct = numericClose(openText, expected);
     } else {
-      const accepted = getAcceptedAnswers([expected], expected);
+      const accepted = getAcceptedAnswers(payload?.acceptable_answers, expected);
       correct = answersMatch(openText, accepted);
     }
     setState({ submitted: true, correct, userAnswer: openText, selfAssessed: null });
@@ -302,16 +313,8 @@ function QuestionCard({
 
   function handleMatchSubmit() {
     if (state.submitted) return;
-    const expected = payload?.correct_pairs ?? [];
-    const n = expected.length;
-    const userPairs: number[] = [];
-    let anyMissing = false;
-    for (let i = 0; i < n; i += 1) {
-      const v = matchSelections[i];
-      if (v == null) anyMissing = true;
-      userPairs.push(v ?? -1);
-    }
-    const correct = !anyMissing && arraysEqual(userPairs, expected);
+    const userPairs = matchLeft.map((_, i) => matchSelections[i] ?? -1);
+    const correct = isMatchAnswerCorrect(payload, userPairs);
     setState({ submitted: true, correct, userAnswer: userPairs, selfAssessed: null });
     void reportAnswer(correct, userPairs);
   }
@@ -565,14 +568,29 @@ function QuestionCard({
       {/* match — left list with a dropdown picking the corresponding right item */}
       {question.kind === 'match' && matchLeft.length > 0 && matchRight.length > 0 ? (
         <div className="space-y-2">
+          {matchByLetter ? (
+            <ul
+              aria-label={lang === 'he' ? 'תשובות אפשריות' : 'Possible answers'}
+              className="grid gap-x-6 gap-y-2 rounded-lg bg-muted/30 p-3 text-sm sm:grid-cols-2"
+            >
+              {matchRight.map((r, ri) => (
+                <li key={ri} className="flex items-baseline gap-2">
+                  <span className="font-semibold text-primary">{matchAnswerLetter(lang, ri)}.</span>
+                  <div className="min-w-0 flex-1 overflow-x-auto">
+                    <MarkdownInline content={r} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           {matchLeft.map((left, i) => {
             const rightOptions = matchRight;
             const userChoice = matchSelections[i] ?? null;
-            const correctIdx = (payload?.correct_pairs ?? [])[i] ?? -1;
+            const correctIdx = resolveMatchKey(payload)?.[i] ?? -1;
             const correctRight = correctIdx >= 0 ? rightOptions[correctIdx] ?? '' : '';
             let cls = 'border-border';
             if (state.submitted) {
-              cls = userChoice === correctIdx ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
+              cls = isMatchPickCorrect(payload, i, userChoice) ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
             }
             return (
               <div key={i} className={`flex flex-col gap-2 rounded-lg border bg-surface-1/50 p-3 text-sm sm:flex-row sm:items-center ${cls}`}>
@@ -581,6 +599,7 @@ function QuestionCard({
                 </span>
                 <span className="text-xs text-muted-foreground">→</span>
                 <select
+                  aria-label={lang === 'he' ? `תשובה לפריט ${i + 1}` : `Answer for item ${i + 1}`}
                   disabled={state.submitted || busy}
                   value={userChoice ?? ''}
                   onChange={(e) => {
@@ -592,14 +611,14 @@ function QuestionCard({
                   <option value="">{lang === 'he' ? 'בחרו…' : 'Choose…'}</option>
                   {rightOptions.map((r, ri) => (
                     <option key={ri} value={ri}>
-                      {r}
+                      {matchByLetter ? matchAnswerLetter(lang, ri) : r}
                     </option>
                   ))}
                 </select>
-                {state.submitted && userChoice !== correctIdx ? (
+                {state.submitted && !isMatchPickCorrect(payload, i, userChoice) ? (
                   <span className="text-xs text-emerald-400">
                     {lang === 'he' ? 'נכון: ' : 'Correct: '}
-                    {correctRight}
+                    {matchByLetter && correctIdx >= 0 ? matchAnswerLetter(lang, correctIdx) : correctRight}
                   </span>
                 ) : null}
               </div>

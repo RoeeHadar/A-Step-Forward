@@ -12,6 +12,7 @@ import {
 } from '@/lib/diagnostic-service';
 import { diagnosticAnsweredCount } from '@/lib/diagnostic-plan';
 import { normalizeLearnerSubjects } from '@/lib/diagnostic-start';
+import { loggableError } from '@/lib/loggable-error';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -79,7 +80,7 @@ export async function POST() {
 
     return await startFreshDiagnostic(userId);
   } catch (err) {
-    console.error('[diagnostic/start]', err);
+    console.error('[diagnostic/start]', loggableError(err));
     return Response.json(
       {
         error:

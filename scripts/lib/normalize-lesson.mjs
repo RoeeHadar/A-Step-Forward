@@ -59,6 +59,63 @@ function normalizeSection(section) {
   return s;
 }
 
+/**
+ * Lessons write match and ordering content under several names. Returns the
+ * payload under the names that the page and the grader read.
+ */
+function canonicalPayload(kind, p) {
+  if (kind === 'match') {
+    // pairs: [{ left_en, right_en, left_he, right_he }]
+    if (typeof p.pairs?.[0]?.left_en === 'string') {
+      const { pairs, ...rest } = p;
+      const side = (name) => pairs.map((pair) => pair[name]);
+      return {
+        ...rest,
+        left_en: side('left_en'), left_he: side('left_he'),
+        right_en: side('right_en'), right_he: side('right_he'),
+        correct_pairs: pairs.map((_, i) => [i, i]),
+      };
+    }
+    // pairs_en and pairs_he: [{ left, right }]
+    if (p.pairs_en && p.pairs_he) {
+      const { pairs_en, pairs_he, ...rest } = p;
+      const side = (pairs, name) => pairs.map((pair) => pair[name]);
+      return {
+        ...rest,
+        left_en: side(pairs_en, 'left'), left_he: side(pairs_he, 'left'),
+        right_en: side(pairs_en, 'right'), right_he: side(pairs_he, 'right'),
+        correct_pairs: pairs_en.map((_, i) => [i, i]),
+      };
+    }
+  }
+  if (kind === 'ordering') {
+    if (p.items_en && p.items_he) {
+      const { items_en, items_he, ...rest } = p;
+      return { ...rest, steps_en: items_en, steps_he: items_he };
+    }
+    // order_en and order_he list the steps in the right order.
+    if (p.order_en && p.order_he) {
+      const { order_en, order_he, ...rest } = p;
+      return { ...rest, steps_en: order_en, steps_he: order_he, correct_order: order_en.map((_, i) => i) };
+    }
+  }
+  return p;
+}
+
+/** Why a normalized match or ordering question cannot be shown and graded, or null. */
+function matchOrOrderingError(q) {
+  const p = buildAnswerPayload(q);
+  const lists = q.kind === 'match' ? [p.left_en, p.left_he, p.right_en, p.right_he] : [p.steps_en, p.steps_he];
+  if (!lists.every((l) => Array.isArray(l) && l.length && l.every((t) => typeof t === 'string' && t.trim()))) {
+    return 'needs its items in both languages';
+  }
+  const pairsOff = q.kind === 'match' && (p.left_en.length !== p.left_he.length || p.right_en.length !== p.right_he.length);
+  if (pairsOff || (q.kind === 'ordering' && p.steps_en.length !== p.steps_he.length)) return 'has a different number of items in each language';
+  const key = q.kind === 'match' ? p.correct_pairs : p.correct_order;
+  if (!Array.isArray(key) || key.length !== lists[0].length) return 'needs a full answer key';
+  return null;
+}
+
 function normalizeQuestion(q, index) {
   const out = { ...q };
   out.ord = typeof out.ord === 'number' ? out.ord : index + 1;
@@ -69,6 +126,7 @@ function normalizeQuestion(q, index) {
   // top-level fields the seed pipeline + grader read. Without this, every kind
   // except mcq seeds with a null answer key and grades correct answers as wrong.
   if (out.answer_payload && typeof out.answer_payload === 'object') {
+    out.answer_payload = canonicalPayload(out.kind, out.answer_payload);
     const p = out.answer_payload;
     if (out.kind === 'mcq' && p.options_en && p.correct_index !== undefined) {
       out.options_en = out.options_en ?? p.options_en;
@@ -97,6 +155,10 @@ function normalizeQuestion(q, index) {
       out.case_sensitive = out.case_sensitive ?? Boolean(p.case_sensitive);
     }
   }
+
+  // lesson_questions.correct_answer is TEXT, so pages expect a string. Without
+  // this, a lesson served from the generated bundle crashes on 15 or true.
+  if (out.correct_answer != null) out.correct_answer = String(out.correct_answer);
 
   out.stem_en = out.stem_en ?? '';
   out.stem_he = out.stem_he ?? out.stem_en ?? '';
@@ -134,6 +196,36 @@ export function normalizeLesson(raw, fileBase) {
     skill_atom_bank: raw.skill_atom_bank ?? null,
   };
   return normalizeLessonLatex(lesson);
+}
+
+/** The answer_payload that seed-lessons.mjs stores for a normalized question. */
+export function buildAnswerPayload(q) {
+  // Most lessons hold match and ordering content inside answer_payload.
+  const p = q.answer_payload ?? {};
+  switch (q.kind) {
+    case 'mcq_multi':
+      return { correct_indices: [...q.correct_indices].sort((a, b) => a - b) };
+    case 'true_false':
+      return { correct_bool: q.correct_bool };
+    case 'short_answer':
+      return { acceptable_answers: q.acceptable_answers, case_sensitive: Boolean(q.case_sensitive) };
+    case 'match':
+      return {
+        left_en: q.left_en ?? p.left_en, left_he: q.left_he ?? p.left_he,
+        right_en: q.right_en ?? p.right_en, right_he: q.right_he ?? p.right_he,
+        // Some lessons name the key `pairs`.
+        correct_pairs: q.correct_pairs ?? p.correct_pairs ?? p.pairs,
+      };
+    case 'ordering':
+      return {
+        steps_en: q.steps_en ?? p.steps_en, steps_he: q.steps_he ?? p.steps_he,
+        correct_order: q.correct_order ?? p.correct_order,
+      };
+    case 'derivation':
+      return q.expected_steps ? { expected_steps: q.expected_steps } : null;
+    default:
+      return q.answer_payload ?? null;
+  }
 }
 
 export function validateLesson(file, l) {
@@ -187,6 +279,10 @@ export function validateLesson(file, l) {
       if (!Q_KINDS.has(q.kind)) errors.push(`q[${i}].kind invalid: ${q.kind}`);
       if (!DIFFICULTIES.has(q.difficulty)) errors.push(`q[${i}].difficulty invalid: ${q.difficulty}`);
       if (!q.stem_en?.trim() || !q.stem_he?.trim()) errors.push(`q[${i}] stem required`);
+      if (q.kind === 'match' || q.kind === 'ordering') {
+        const error = matchOrOrderingError(q);
+        if (error) errors.push(`q[${i}] ${q.kind} ${error}`);
+      }
     }
   }
 

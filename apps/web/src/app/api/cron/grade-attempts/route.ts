@@ -34,7 +34,11 @@ async function handle(req: Request) {
     Math.min(MAX_LIMIT, Number(url.searchParams.get('limit') ?? DEFAULT_LIMIT)),
   );
   const result = await drainPendingGradeAttempts(limit);
-  return Response.json({ ok: true, ...result });
+  // A failure must not look like an empty queue: callers only see the status.
+  // One busy or ungraded attempt is normal and retried; all of them is a fault.
+  const noneGraded = result.scanned > 0 && result.advanced === 0;
+  const ok = !result.error && result.failed === 0 && !noneGraded;
+  return Response.json({ ok, ...result }, { status: ok ? 200 : 500 });
 }
 
 export async function GET(req: Request) {

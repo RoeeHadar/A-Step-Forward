@@ -129,8 +129,8 @@ const TRIVIAL_PATTERNS: RegExp[] = [
  * exam-date meta, single-word replies). On any error / timeout → returns
  * tier 'none'. Never throws.
  *
- * On classifier hits, logs an `ASF_RESOLVER_T2` line for the offline
- * alias-promotion flywheel (grep in Vercel logs).
+ * On classifier hits, logs an `ASF_RESOLVER_T2` line with the topic ids only.
+ * Never log the message: learners include children.
  */
 export async function resolveConceptsWithClassifier(
   message: string,
@@ -231,10 +231,7 @@ export async function resolveConceptsWithClassifier(
 
   const concepts = validIds.map((id) => kgByName[id]!);
 
-  // Tier-2 hit: log for offline alias-promotion flywheel (grep: ASF_RESOLVER_T2)
-  console.log(
-    JSON.stringify({ tag: 'ASF_RESOLVER_T2', message: message.slice(0, 200), ids: validIds, subjects }),
-  );
+  console.log(JSON.stringify({ tag: 'ASF_RESOLVER_T2', ids: validIds, subjects }));
 
   return { concepts, tier: 'classifier' };
 }

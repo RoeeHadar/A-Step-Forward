@@ -22,6 +22,11 @@ on:
           - diagnostic-he-backfill
           - generate-bulk-questions
 
+# Never at the same time as a lesson refresh or its undo.
+concurrency:
+  group: lesson-refresh
+  cancel-in-progress: false
+
 jobs:
   seed:
     name: Run seed scripts
