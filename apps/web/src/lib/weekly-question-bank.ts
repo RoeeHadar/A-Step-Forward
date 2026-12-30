@@ -44,8 +44,8 @@ export interface PickAuthoredInput {
   examItems: readonly ExamStyleItem[];
   lessonQuestions: LessonBankQuestion[];
   count: number;
-  /** Ids of the bank questions in this week's earlier tests. */
-  asked: ReadonlySet<string>;
+  /** Bank questions in this week's earlier tests, with the last attempt that had them. */
+  asked: ReadonlyMap<string, number>;
   /** What the learner's answers so far say about a topic. */
   standingOf: (conceptId: string) => Standing;
 }
@@ -195,14 +195,14 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     ] satisfies AuthoredPick[];
   });
 
-  // Unasked questions come first in a topic. Topics the learner has not been
-  // asked about this week come first in the test, then the ones they are weak in.
-  const isAsked = (p: AuthoredPick) => asked.has(p.item.id);
+  // In a topic, questions never asked come first, then those asked longest ago.
+  // Topics follow the same rule, and between equals the weak ones come first.
+  const lastAsked = (p: AuthoredPick) => asked.get(p.item.id) ?? -1;
   const next = pools
     .filter((pool) => pool.length > 0)
     .map((pool) => ({
-      picks: [...pool.filter((p) => !isAsked(p)), ...pool.filter(isAsked)],
-      asked: pool.some(isAsked) ? 1 : 0,
+      picks: [...pool].sort((a, b) => lastAsked(a) - lastAsked(b)),
+      asked: Math.max(...pool.map(lastAsked)),
       strength: STRENGTH[standingOf(pool[0]!.concept_id)],
     }))
     .sort((a, b) => a.asked - b.asked || a.strength - b.strength);

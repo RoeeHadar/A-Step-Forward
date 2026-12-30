@@ -40,7 +40,7 @@ function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
     examItems: listExamStyleItems(),
     lessonQuestions: questionsFor(conceptIds),
     count: 4,
-    asked: new Set(),
+    asked: new Map(),
     standingOf: () => 'unknown',
     ...over,
   });
@@ -117,7 +117,7 @@ describe('pickAuthoredQuestions on the real question bank', () => {
 
   it('gives different questions on a retake and the same ones on a second click', () => {
     const ids = (asked: string[]) =>
-      pick(['logarithms'], { asked: new Set(asked), count: 2 }).map((p) => p.item.id);
+      pick(['logarithms'], { asked: new Map(asked.map((id) => [id, 0])), count: 2 }).map((p) => p.item.id);
     const first = ids([]);
     expect(ids([])).toEqual(first);
     expect(ids(first).filter((id) => first.includes(id))).toEqual([]);
@@ -126,7 +126,7 @@ describe('pickAuthoredQuestions on the real question bank', () => {
   it('reaches every topic of a long week within two tests', () => {
     const week = ['circles', 'logarithms', 'sequences_geometric', 'functions_exponential', 'word_problems', 'limits'];
     const first = pick(week);
-    const second = pick(week, { asked: new Set(first.map((p) => p.item.id)) });
+    const second = pick(week, { asked: new Map(first.map((p) => [p.item.id, 0])) });
     expect(new Set([...first, ...second].map((p) => p.concept_id))).toEqual(new Set(week));
   });
 
@@ -197,16 +197,26 @@ describe('retakes', () => {
   it('skip questions already asked in a topic while it has unused ones', () => {
     // The first topic gives 2 of its 4 questions, the others 1 of their 2.
     const week = ['circles', 'exponents', 'word_problems'];
-    const ids = (asked: string[]) => pick(week, { asked: new Set(asked) }).map((p) => p.item.id);
+    const ids = (asked: string[]) => pick(week, { asked: new Map(asked.map((id) => [id, 0])) }).map((p) => p.item.id);
     const first = ids([]);
     expect(first).toHaveLength(4);
     expect(ids(first).filter((id) => first.includes(id))).toEqual([]);
   });
 
-  it('still give a test when every question was already asked', () => {
-    const all = pick(['logarithms'], { count: 50 }).map((p) => p.item.id);
-    expect(pick(['logarithms'], { asked: new Set(all) }).length).toBeGreaterThan(1);
-  });
+  it.each([[['definite_integrals']], [['circles', 'logarithms']], [['limits', 'derivatives_rules', 'circles', 'logarithms', 'exponents']]])(
+    'keep changing after the bank of %s runs out',
+    (week) => {
+      const asked = new Map<string, number>();
+      let before: string[] = [];
+      for (let attempt = 0; attempt < 8; attempt += 1) {
+        const ids = pick(week, { asked }).map((p) => p.item.id).sort();
+        expect(ids.length).toBeGreaterThan(1);
+        if (attempt > 0) expect(ids, `attempt ${attempt}`).not.toEqual(before);
+        ids.forEach((id) => asked.set(id, attempt));
+        before = ids;
+      }
+    },
+  );
 });
 
 describe('weak and strong topics', () => {

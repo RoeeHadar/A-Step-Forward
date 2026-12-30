@@ -32,7 +32,7 @@ vi.mock('@neondatabase/serverless', () => ({
       return db.saved ? [db.saved] : [];
     }
     if (q.startsWith('SELECT attempt_log')) return db.answers.length ? [{ attempt_log: db.answers, at: '2026-12-30T10:00:00Z' }] : [];
-    if (q.startsWith("SELECT DISTINCT q->>'source_question_id'")) return db.asked.map((id) => ({ id }));
+    if (q.startsWith("SELECT q->>'source_question_id'")) return db.asked.map((id) => ({ id, last: 0 }));
     if (q.startsWith('INSERT INTO weekly_quizzes_ai')) {
       // The statement's rule: a row is replaced only while it is still the one read.
       const [fresh, seen] = values.slice(-2) as [string, string | null];
@@ -115,13 +115,32 @@ describe('opening the weekly test', () => {
     }
   });
 
+  it('does not put a topic last after one right answer, but does after three', async () => {
+    db.concepts = ['logarithms', 'sequences_geometric', 'circles', 'analytic_geometry'];
+    const topicsAfter = async (rightAnswers: number) => {
+      db.saved = null;
+      db.answers = Array.from({ length: rightAnswers }, (_, n) => ({
+        concept_id: 'logarithms', correct: true, gave_up: false, question_id: `p${n}`, at: `2026-12-30T0${n}:00:00Z`,
+      }));
+      return (await open())!.questions.map((q) => q.topic);
+    };
+    expect((await topicsAfter(1))[0]).toBe('logarithms');
+    expect(await topicsAfter(3)).not.toContain('logarithms');
+  });
+
+  it('opens even when the practice history cannot be understood', async () => {
+    db.answers = [null as unknown as Record<string, unknown>];
+    expect((await open())?.questions).toHaveLength(3);
+  });
+
   it('does not repeat the earlier test on a retake', async () => {
-    db.concepts = ['sequences_geometric'];
+    db.concepts = ['circles', 'logarithms'];
     await open();
-    const first = db.saved!.questions.map((q) => q.source_question_id as string);
-    Object.assign(db, { saved: null, attempts: 1, asked: first.slice(0, 1) });
+    const ids = () => db.saved!.questions.map((q) => q.source_question_id as string);
+    const first = ids();
+    Object.assign(db, { saved: null, attempts: 1, asked: first });
     await open();
-    expect(db.saved!.questions[0]!.source_question_id).not.toBe(first[0]);
+    expect(ids().filter((id) => first.includes(id))).toEqual([]);
   });
 
   it('never sends the solutions to the learner', async () => {

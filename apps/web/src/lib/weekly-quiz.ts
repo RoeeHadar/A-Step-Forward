@@ -317,28 +317,29 @@ async function fetchPlanWeekConceptIds(
   }
 }
 
-/** Bank ids of the questions in this week's earlier tests, in either language. */
+/** Bank questions in this week's earlier tests, in either language, and when last asked. */
 async function fetchAskedQuestionIds(
   userId: string,
   planId: string,
   weekNum: number,
   rotation: number,
-): Promise<Set<string>> {
-  if (!sql) return new Set();
+): Promise<Map<string, number>> {
+  if (!sql) return new Map();
   try {
     const rows = (await sql`
-      SELECT DISTINCT q->>'source_question_id' AS id
+      SELECT q->>'source_question_id' AS id, MAX(rotation)::int AS last
       FROM weekly_quizzes_ai, jsonb_array_elements(questions) AS q
       WHERE user_id = ${userId}
         AND plan_id = ${planId}
         AND week_num = ${weekNum}
         AND rotation < ${rotation}
         AND q->>'source_question_id' IS NOT NULL
-    `) as Array<{ id: string }>;
-    return new Set(rows.map((r) => r.id));
+      GROUP BY 1
+    `) as Array<{ id: string; last: number }>;
+    return new Map(rows.map((r) => [r.id, r.last]));
   } catch (err) {
     logger.warn('weekly test: earlier questions could not be read', { err: loggableError(err) });
-    return new Set();
+    return new Map();
   }
 }
 
@@ -640,11 +641,18 @@ export async function generateWeeklyQuizForUser(
       return [];
     }),
     // The plan is not needed here: the week's topics are already known.
-    loadStudentPicture(userId, { profile, plan: null }),
-    rotation > 0 ? fetchAskedQuestionIds(userId, planId, weekNum, rotation) : new Set<string>(),
+    loadStudentPicture(userId, { profile, plan: null }).catch((err) => {
+      logger.warn('weekly test: student picture could not be read', { err: loggableError(err) });
+      return null;
+    }),
+    rotation > 0 ? fetchAskedQuestionIds(userId, planId, weekNum, rotation) : new Map<string, number>(),
   ]);
   const standings = new Map(
-    picture.concepts.map((c) => [catalogDedupeKey(c.conceptId), c.standing]),
+    (picture?.concepts ?? []).map((c) => [
+      catalogDedupeKey(c.conceptId),
+      // One right answer is not enough to put a topic last.
+      c.standing === 'strong' && c.evidence !== 'solid' ? 'unknown' : c.standing,
+    ]),
   );
   const quizKey = [userId, planId, weekNum, weekStartStr, locale, rotation].join('|');
   const generated: StoredWeeklyQuestion[] = pickAuthoredQuestions({
