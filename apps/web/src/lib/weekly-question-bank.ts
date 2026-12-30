@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import type { ExamStyleItem } from './exam-style-corpus';
 import { isClearlyNonBagrutGoalText } from './goal-track';
 import type { LearnerProfileRow, LessonQuestionRow } from './neon-db';
+import type { Standing } from './student-picture';
 import {
   goalKeyToPointsGroup,
   inferGoalKeyFromGoalText,
@@ -43,8 +44,10 @@ export interface PickAuthoredInput {
   examItems: readonly ExamStyleItem[];
   lessonQuestions: LessonBankQuestion[];
   count: number;
-  /** How many times this week's test was already taken. */
-  rotation: number;
+  /** Ids of the bank questions in this week's earlier tests. */
+  asked: ReadonlySet<string>;
+  /** What the learner's answers so far say about a topic. */
+  standingOf: (conceptId: string) => Standing;
 }
 
 /**
@@ -156,7 +159,7 @@ function withPrerequisites(
 const order = (id: string) => createHash('sha256').update(id).digest('hex');
 
 export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] {
-  const { conceptIds, goalKeys, pointsGroup, count, rotation } = input;
+  const { conceptIds, goalKeys, pointsGroup, count, asked, standingOf } = input;
   if (conceptIds.length === 0 || count <= 0) return [];
   // An exam item can span topics. week_topics says where it fits; without it,
   // every topic must be this week's or come before them.
@@ -192,24 +195,21 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     ] satisfies AuthoredPick[];
   });
 
-  // A retake goes on, in each topic, where the last test stopped. It also
-  // starts with the topics the last test had no room for.
-  let next = pools.filter((pool) => pool.length > 0);
-  let picked = takeInTurn(next, count);
-  for (let i = 0; i < rotation; i += 1) {
-    const last = picked;
-    const used = (pool: AuthoredPick[]) => last.filter((p) => pool.includes(p)).length;
-    const asked = next.filter((pool) => used(pool) > 0).length;
-    next = startAt(next.map((pool) => startAt(pool, used(pool))), asked);
-    picked = takeInTurn(next, count);
-  }
-  return picked;
+  // Unasked questions come first in a topic. Topics the learner has not been
+  // asked about this week come first in the test, then the ones they are weak in.
+  const isAsked = (p: AuthoredPick) => asked.has(p.item.id);
+  const next = pools
+    .filter((pool) => pool.length > 0)
+    .map((pool) => ({
+      picks: [...pool.filter((p) => !isAsked(p)), ...pool.filter(isAsked)],
+      asked: pool.some(isAsked) ? 1 : 0,
+      strength: STRENGTH[standingOf(pool[0]!.concept_id)],
+    }))
+    .sort((a, b) => a.asked - b.asked || a.strength - b.strength);
+  return takeInTurn(next.map((n) => n.picks), count);
 }
 
-function startAt<T>(list: T[], n: number): T[] {
-  const start = list.length > 0 ? n % list.length : 0;
-  return [...list.slice(start), ...list.slice(0, start)];
-}
+const STRENGTH: Record<Standing, number> = { weak: 0, growing: 1, unknown: 1, strong: 2 };
 
 /** A test holds this many multi-part questions; a single question counts as half. */
 const MAX_LOAD = 3;
