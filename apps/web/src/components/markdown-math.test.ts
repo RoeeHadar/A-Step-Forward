@@ -117,6 +117,16 @@ describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
       'A pen is \\$3. Let $$x$$ be pens, total \\$20.',
     ],
     ['after two prices', '$3 and $5, so \\(x\\)', '\\$3 and \\$5, so $$x$$'],
+    [
+      'after prices with the dollar last',
+      'עט עולה 3$ ומחברת 8$. נסמן ב-\\(x\\), ואז $y=5$ וגם $z$.',
+      'עט עולה 3\\$ ומחברת 8\\$. נסמן ב-$$x$$, ואז $y=5$ וגם $z$.',
+    ],
+    ['a number as the answer', 'So:\n\\[ 42 \\]', 'So:\n$$\n42\n$$'],
+    ['a block followed by a dash', 'נקבל \\[x=2\\] - זו התשובה', 'נקבל $x=2$ - זו התשובה'],
+    ['a sum of blocks', '\\[a\\] + \\[b\\]', '$a$ +\n$$\nb\n$$'],
+    ['right after a dollar formula', '$a$\\(b\\)', '$a$ $b$'],
+    ['a block in a quoted table', '> | a |\n> |---|\n> | \\[x\\] |', '> | a |\n> |---|\n> | $x$ |'],
     ['in a table', '| a |\n|---|\n| \\(x^2\\) |', '| a |\n|---|\n| $x^2$ |'],
     [
       'matrix rows with spacing',
@@ -137,6 +147,7 @@ describe('formulas a model writes with \\( \\) and \\[ \\]', () => {
   it.each([
     ['inline code', 'Type `\\(x\\)` here'],
     ['a code block', '```\n\\[x\\]\n```'],
+    ['an empty quoted block', '> \\[\n>\n> \\]'],
     ['a tilde code block', '~~~\n\\(x\\)\n~~~'],
     ['a longer code block', '````\n```\n\\(x\\)\n```\n````'],
     ['code still being written', '```\n\\(x\\) $5'],
