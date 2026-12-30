@@ -38,7 +38,9 @@ jobs:
       # older, and then changes made by others count as this pull request's.
       - name: Find the base
         id: base
-        run: echo "sha=$(git -C after rev-parse HEAD^1)" >> "$GITHUB_OUTPUT"
+        run: |
+          sha=$(git -C after rev-parse --verify HEAD^1)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
