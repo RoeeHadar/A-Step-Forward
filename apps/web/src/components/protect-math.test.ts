@@ -36,9 +36,29 @@ describe('a formula with | inside a table', () => {
       '| a |\n|---|\n| $\\|v\\|$ |',
       '```\n| a |\n|---|\n| $|x|$ |\n```',
       'If $|x|<1$ then it converges.',
+      // A dollar in one cell must not pair with one in the next.
+      '| a | b |\n|---|---|\n| `$PATH` | `$HOME` |',
+      '|a|b|\n|---|---|\n|$5|$x$|',
+      '|a|b|\n|---|---|\n|5$|$x$|',
+      '|a|b|\n|---|---|\n|5$|6$|',
+      '| a | b |\n|---|---|\n| $5 | US$ |',
+      '| a | b |\n|---|---|\n| $5/kg | 6$ |',
+      '| a | b |\n|---|---|\n| $5 | `$x$` |',
     ]) {
       expect(protectMath(md)).toBe(md);
     }
+  });
+});
+
+describe('a single bar inside a table', () => {
+  it.each([
+    ['conditional probability', 'P(A|B)', 'P(A\\vert B)'],
+    ['limits of an integral', 'x^2|_0^1', 'x^2\\vert _0^1'],
+    ['a sized bar', '\\left.x\\right|_0', '\\left.x\\right\\vert _0'],
+  ])('%s', (_, tex, sent) => {
+    const html = render(`| a | b |\n|---|---|\n| $${tex}$ | last |`);
+    expect(formulas(html)).toEqual([sent]);
+    expect(cells(html)[1]).toBe('last');
   });
 });
 
@@ -52,6 +72,17 @@ describe('a dollar price inside a formula', () => {
   it('keeps the formulas that follow it', () => {
     const html = render('$\\$1500$ grows at $6\\%$ for $5$ years.');
     expect(formulas(html)).toEqual(['\\$1500', '6\\%', '5']);
+  });
+
+  it('leaves code and an ordinary price before it alone', () => {
+    for (const md of [
+      '~~~\n$\\$5$\n~~~',
+      '```\n$\\$5$',
+      '- ```\n  $\\$5$\n  ```',
+      'It costs $5. With \\$2 off, solve $x+2=5$.',
+    ]) {
+      expect(protectMath(md)).toBe(md);
+    }
   });
 
   it('leaves an escaped dollar in the text alone', () => {
