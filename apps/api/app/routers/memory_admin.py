@@ -2,23 +2,28 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException, Query
 from pydantic import BaseModel
 
-from ..core.settings import get_settings
+from ..core.settings import APISettings, get_settings
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/v1/admin", tags=["memory-admin"])
 
 
-def _check_admin_key(x_admin_key: str | None, settings) -> None:
-    """Raise 403 if admin key is configured and doesn't match."""
-    configured = getattr(settings, "admin_key", "")
-    if configured and x_admin_key != configured:
+def _check_admin_key(x_admin_key: str | None, settings: APISettings) -> None:
+    """Raise 403 unless ADMIN_KEY is configured and the header matches it."""
+    configured = settings.admin_key.strip()
+    if not configured:
+        logger.warning("admin request refused: ADMIN_KEY is not set")
+    if not configured or not hmac.compare_digest(
+        (x_admin_key or "").encode(), configured.encode()
+    ):
         raise HTTPException(status_code=403, detail="Invalid admin key")
 
 
@@ -36,7 +41,7 @@ async def trigger_dream(
     window_hours: int = Query(24, ge=1, le=168),
     x_admin_key: Annotated[str | None, Header()] = None,
 ) -> DreamResponse:
-    """Trigger a dreaming pass for a learner. Requires X-Admin-Key header if admin_key is set."""
+    """Trigger a dreaming pass for a learner. Requires an X-Admin-Key header matching ADMIN_KEY."""
     settings = get_settings()
     _check_admin_key(x_admin_key, settings)
 
