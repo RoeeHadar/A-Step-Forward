@@ -88,6 +88,11 @@ jobs:
         working-directory: after/apps/web
         run: node tests/cold-start/weekly-test.mjs
 
+      - name: The way back returns to the same line of the lesson
+        if: always() && matrix.part == 'requests'
+        working-directory: after/apps/web
+        run: node tests/cold-start/way-back.mjs
+
       # Informational: shows that these tests catch the old behaviour when the
       # base still has it. Never fails the job.
       - name: Same tests on the base
