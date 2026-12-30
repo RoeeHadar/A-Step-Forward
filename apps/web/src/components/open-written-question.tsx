@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { MarkdownMath } from '@/components/markdown-math';
-import { Eye, EyeOff, Pencil } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 
 type Lang = 'en' | 'he';
 
@@ -62,28 +62,19 @@ export function OpenWrittenQuestion({
   }, [forceRevealed]);
 
   return (
-    <div
-      className={`rounded-xl border-2 border-amber-500/30 bg-amber-500/5 p-5 ${className}`}
-      dir={dir}
-    >
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300">
-          <Pencil className="h-3.5 w-3.5" aria-hidden />
-          {writtenAnswerLabel ?? (isHe ? 'תשובה בכתב' : 'Written Answer')}
+    <div className={className} dir={dir}>
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3">
+        <span className="font-display text-xl font-bold">
+          {questionLabel ?? writtenAnswerLabel ?? (isHe ? 'תשובה בכתב' : 'Written answer')}
         </span>
         {content.points != null ? (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
-            {content.points} {isHe ? 'נק׳' : 'pts'}
-          </span>
-        ) : null}
-        {questionLabel ? (
-          <span className="text-[10px] font-semibold uppercase text-muted-foreground">
-            {questionLabel}
+          <span className="text-muted-foreground">
+            {content.points} {isHe ? 'נקודות' : 'points'}
           </span>
         ) : null}
       </div>
 
-      <div className="mb-4 text-base font-medium text-foreground">
+      <div className="mb-4 text-lg">
         <MarkdownBlock content={content.body} dir={dir} />
       </div>
 
@@ -93,9 +84,9 @@ export function OpenWrittenQuestion({
         rows={6}
         placeholder={
           placeholder ??
-          (isHe ? 'כתבו את הפתרון המלא שלכם כאן — הציגו כל שלב…' : 'Write your full solution here — show all steps…')
+          (isHe ? 'כתבו את הפתרון המלא שלכם כאן, והציגו כל שלב…' : 'Write your full solution here and show all steps…')
         }
-        className="w-full rounded-lg border border-amber-500/20 bg-background/80 px-3 py-2.5 text-sm leading-relaxed focus:border-amber-500/50 focus:outline-none focus:ring-1 focus:ring-amber-500/30"
+        className="w-full rounded-md border border-border bg-card px-3 py-2.5 focus:border-primary focus:outline-none"
         dir={dir}
       />
 
@@ -104,7 +95,7 @@ export function OpenWrittenQuestion({
           <button
             type="button"
             onClick={() => setRevealed((v) => !v)}
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-semibold transition hover:border-amber-500/40"
+            className="inline-flex items-center gap-2 min-h-11 rounded-md border border-border px-3 py-2 font-semibold hover:bg-surface-2"
           >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {revealed
@@ -115,10 +106,10 @@ export function OpenWrittenQuestion({
       ) : null}
 
       {revealed && (allowReveal || forceRevealed) ? (
-        <div className="mt-4 space-y-4 rounded-lg border border-border/60 bg-background/50 p-4 text-sm">
+        <div className="mt-4 space-y-4 border-s-[3px] border-primary ps-4">
           {content.expectedSteps && content.expectedSteps.length > 0 ? (
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-2 font-semibold">
                 {expectedStepsLabel ?? (isHe ? 'שלבים צפויים' : 'Expected Steps')}
               </p>
               <ol className="list-decimal space-y-1 ps-5">
@@ -133,7 +124,7 @@ export function OpenWrittenQuestion({
 
           {content.sampleSolution ? (
             <div>
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-2 font-semibold">
                 {sampleSolutionLabel ?? (isHe ? 'פתרון לדוגמה' : 'Sample Solution')}
               </p>
               <MarkdownBlock content={content.sampleSolution} dir={dir} />
@@ -142,14 +133,14 @@ export function OpenWrittenQuestion({
 
           {content.rubric ? (
             <div className="border-t border-border/40 pt-3">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-2 font-semibold">
                 {rubricLabel ?? (isHe ? 'מחוון ניקוד' : 'Grading Rubric')}
               </p>
               <MarkdownBlock content={content.rubric} dir={dir} />
-              <p className="mt-2 text-[11px] text-muted-foreground italic">
+              <p className="mt-2 text-sm text-muted-foreground">
                 {isHe
-                  ? 'שאלה זו מדורגת עצמית — השוו את עבודתכם למחוון.'
-                  : 'Self-assessed — compare your work against the rubric.'}
+                  ? 'שאלה זו מדורגת עצמית: השוו את עבודתכם למחוון.'
+                  : 'Self-assessed: compare your work against the rubric.'}
               </p>
             </div>
           ) : null}

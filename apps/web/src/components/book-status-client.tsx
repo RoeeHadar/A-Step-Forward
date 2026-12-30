@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/site-header';
-import { AmbientBackground } from '@/components/ambient-background';
 import { useI18n } from '@/providers/i18n-provider';
 import { publicBookingStatusLabel, type LessonBookingStatus } from '@/lib/lesson-booking';
 
@@ -54,14 +53,13 @@ export function BookStatusClient({ token }: { token: string }) {
   }, [token]);
 
   return (
-    <div className="relative min-h-screen">
-      <AmbientBackground />
+    <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-xl space-y-6 px-4 py-10 md:py-14">
         <Link href="/book" className="text-sm text-primary underline-offset-4 hover:underline">
           {t.backToBook}
         </Link>
-        <h1 className="font-display text-2xl font-semibold tracking-tight">{t.statusTitle}</h1>
+        <h1 className="font-display text-2xl font-semibold">{t.statusTitle}</h1>
 
         {error ? (
           <p className="text-sm text-destructive" role="alert">

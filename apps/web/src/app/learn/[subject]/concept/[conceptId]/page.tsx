@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@clerk/nextjs/server';
@@ -11,6 +12,7 @@ import {
 } from '@/lib/neon-db';
 import kg from '@/lib/kg-data.json';
 import { LessonPageClient } from '@/components/lesson-page-client';
+import { withConceptLinks } from '@/lib/lesson-concept-refs';
 import { getServerLocale } from '@/i18n/locale-server';
 import { getMessages } from '@/i18n/messages';
 import { getLessonIndexEntry } from '@/lib/lesson-index';
@@ -86,7 +88,6 @@ export default async function ConceptPage({
   const canonicalLessonId = resolveLessonConceptId(conceptId);
   const locale = await getServerLocale();
   const t = getMessages(locale).learn;
-  const isHe = locale === 'he';
   const concept = kgById[conceptId];
 
   // Infer level from subject slug so unauthenticated users get correct section gating
@@ -195,159 +196,83 @@ export default async function ConceptPage({
 
   const prerequisites = concept?.prerequisites ?? [];
 
-  // Per-track variants of this concept, if any have been authored. Lets a learner
-  // jump to the version written for a different Bagrut track (e.g. an "advanced version").
-  const trackVariants = variantLessonIds(conceptId);
-  const trackLabel: Record<string, string> = isHe
-    ? { '3pt': '3 יח״ל', '4pt': '4 יח״ל', '5pt': '5 יח״ל', uni: 'אוניברסיטה' }
-    : { '3pt': '3-unit', '4pt': '4-unit', '5pt': '5-unit', uni: 'University' };
+
+  const tutorHref = `/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`;
+  const subjectLink = (
+    <Link href={`/learn/${subject}`} className="text-link">
+      {t.moreIn} <LocalizedSubjectLabel subject={subject} />
+    </Link>
+  );
+  const header = (
+    <header>
+      <nav className="text-muted-foreground">
+        <Link href={`/learn/${subject}`} className="hover:text-foreground hover:underline">
+          <LocalizedSubjectLabel subject={subject} />
+        </Link>
+      </nav>
+      <h1 className="mt-1.5 text-4xl font-bold leading-tight md:text-5xl">{conceptName}</h1>
+      {prerequisites.length > 0 ? (
+        <p className="mt-4">
+          {t.prerequisites}:{' '}
+          {prerequisites.map((p, i) => (
+            <Fragment key={p}>
+              {i > 0 ? ', ' : ''}
+              <Link
+                href={`/learn/${subject}/concept/${p}`}
+                prefetch={false}
+                className="text-primary underline underline-offset-4"
+              >
+                {pickConceptTitle(resolveConceptTitles(p), locale)}
+              </Link>
+            </Fragment>
+          ))}
+        </p>
+      ) : null}
+    </header>
+  );
 
   return (
-    <div className="bg-background">
-      <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
-        <nav className="mb-4 text-sm text-muted-foreground">
-          <Link href="/learn" className="hover:text-foreground">
-            {t.learn}
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href={`/learn/${subject}`} className="hover:text-foreground">
-            <LocalizedSubjectLabel subject={subject} />
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-foreground">{conceptName}</span>
-        </nav>
-
-        <header className="mb-8">
-          <h1 className="font-display text-3xl font-bold">{conceptName}</h1>
-          <div className="mt-4 flex flex-wrap gap-2">
+    <div className="mx-auto w-full max-w-[75rem] px-5 py-8 md:py-12">
+      {lessonData && hasDirectLesson ? (
+        <LessonPageClient
+          data={withConceptLinks(lessonData, subject)}
+          conceptId={conceptId}
+          learnerLevel={learnerLevel}
+          variantTracks={variantLessonIds(conceptId).map((v) => v.track)}
+          header={header}
+          subjectLink={subjectLink}
+        />
+      ) : (
+        <div className="max-w-2xl">
+          {header}
+          <h2 className="mt-10 text-2xl font-bold">
+            {hasAuthoredLesson
+              ? dbConfigured
+                ? t.noExplanationIngested
+                : t.dbNotConnected
+              : t.comingSoonPageTitle}
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            {hasAuthoredLesson
+              ? dbConfigured
+                ? t.tutorReadyHint
+                : t.dbSetupHint
+              : t.comingSoonTutorReady}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
-              href={`/app/practice?concept=${encodeURIComponent(conceptId)}`}
-              className="inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
-            >
-              {t.practiceThisTopic}
-            </Link>
-            <Link
-              href={`/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`}
-              className="inline-flex rounded-lg border border-border bg-surface-1/50 px-4 py-2 text-sm font-medium hover:border-primary/40"
-            >
-              {t.chatWithTutorAboutTopic}
-            </Link>
-          </div>
-          {prerequisites.length > 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{t.prerequisites}:</span>{' '}
-              {prerequisites.map((p, i) => {
-                const prereqTitle = pickConceptTitle(resolveConceptTitles(p), locale);
-                return (
-                <span key={p}>
-                  <Link
-                    href={`/learn/${subject}/concept/${p}`}
-                    className="text-primary hover:underline"
-                  >
-                    {prereqTitle}
-                  </Link>
-                  {i < prerequisites.length - 1 ? ', ' : ''}
-                </span>
-                );
-              })}
-            </p>
-          ) : null}
-        </header>
-
-        {trackVariants.length > 1 ? (
-          <div
-            className="mb-6 flex flex-wrap items-center gap-2 text-sm"
-            dir={isHe ? 'rtl' : 'ltr'}
-          >
-            <span className="text-muted-foreground">
-              {isHe ? 'גרסה לפי רמה:' : 'Version by track:'}
-            </span>
-            {trackVariants.map((v) => {
-              const active = learnerLevel === v.track;
-              return (
-                <Link
-                  key={v.track}
-                  href={`/learn/${subject}/concept/${conceptId}?level=${v.track}`}
-                  className={
-                    active
-                      ? 'rounded-full bg-primary px-3 py-1 font-medium text-primary-foreground'
-                      : 'rounded-full border border-border bg-surface-1/50 px-3 py-1 hover:border-primary/40'
-                  }
-                >
-                  {trackLabel[v.track] ?? v.track}
-                </Link>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {lessonData && hasDirectLesson ? (
-          <LessonPageClient data={lessonData} conceptId={conceptId} learnerLevel={learnerLevel} />
-        ) : hasAuthoredLesson ? (
-          <div
-            className="glass-surface rounded-2xl p-8 text-center"
-            dir={isHe ? 'rtl' : 'ltr'}
-          >
-            <p className="text-foreground font-medium">
-              {dbConfigured ? t.noExplanationIngested : t.dbNotConnected}
-            </p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {dbConfigured ? t.tutorReadyHint : t.dbSetupHint}
-            </p>
-            <Link
-              href={`/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`}
-              className="mt-6 inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
+              href={tutorHref}
+              prefetch={false}
+              className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
             >
               {t.chatWithTutorAboutTopic}
             </Link>
+            {subjectLink}
           </div>
-        ) : (
-          <div
-            className="glass-surface mx-auto max-w-lg rounded-2xl border border-border/60 p-10 text-center"
-            dir={isHe ? 'rtl' : 'ltr'}
-          >
-            <h2 className="font-display text-2xl font-bold text-foreground">
-              {t.comingSoonPageTitle}
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              {t.comingSoonTutorReady}
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Link
-                href={`/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`}
-                className="inline-flex justify-center rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-              >
-                {t.chatWithTutorAboutTopic}
-              </Link>
-              <Link
-                href={`/learn/${subject}`}
-                className="inline-flex justify-center rounded-lg border border-border bg-surface-1/50 px-5 py-2.5 text-sm font-medium hover:border-primary/40"
-              >
-                {t.backToTopicList}
-              </Link>
-            </div>
-          </div>
-        )}
+        </div>
+      )}
 
-        {lessonData ? (
-          <section className="mt-10 flex flex-wrap gap-3">
-            <Link
-              href={`/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`}
-              className="rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground"
-            >
-              {t.askAiTutor}
-            </Link>
-            <Link
-              href={`/learn/${subject}`}
-              className="rounded-lg border border-border bg-surface-1/50 px-4 py-2 text-sm font-medium hover:border-primary/40"
-            >
-              {t.moreIn} <LocalizedSubjectLabel subject={subject} />
-            </Link>
-          </section>
-        ) : null}
-
-        <MathGlossaryPanel locale={locale} />
-      </div>
+      <MathGlossaryPanel locale={locale} />
     </div>
   );
 }

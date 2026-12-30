@@ -78,7 +78,6 @@ export function ProgressPageContent({
       <PageHeader
         title={messages.progress.title}
         description={messages.progress.description}
-        gradientTitle
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => router.refresh()}>
             <RefreshCw className="me-2 h-4 w-4" aria-hidden />

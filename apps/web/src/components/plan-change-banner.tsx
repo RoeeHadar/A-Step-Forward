@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Card, CardContent } from '@asf/ui/card';
 import { Button } from '@asf/ui/button';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
@@ -80,7 +80,7 @@ export function PlanChangeBanner({
 
   return (
     <Card
-      className="relative mb-6 border-emerald-500/40 bg-emerald-500/5"
+      className="relative mb-6"
       dir={isHe ? 'rtl' : 'ltr'}
       role="status"
     >
@@ -94,14 +94,10 @@ export function PlanChangeBanner({
       >
         <X className="h-4 w-4" aria-hidden />
       </Button>
-      <CardContent className="flex flex-col gap-3 p-4 pe-12 sm:flex-row sm:items-start sm:justify-between sm:pe-4">
-        <div className="flex gap-3">
-          <CheckCircle2
-            className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
-            aria-hidden
-          />
+      <CardContent className="flex flex-col gap-3 pe-10 sm:flex-row sm:items-start sm:justify-between sm:pe-4">
+        <div>
           <div className="space-y-2">
-            <p className="font-semibold text-emerald-800 dark:text-emerald-300">
+            <p className="font-display text-xl font-bold">
               {t.title}
             </p>
             {change.goal ? (
@@ -129,7 +125,7 @@ export function PlanChangeBanner({
         </div>
         <Link
           href="/app/plan"
-          className="shrink-0 text-sm font-medium text-primary hover:underline"
+          className="text-link shrink-0"
         >
           {t.viewPlan}
         </Link>

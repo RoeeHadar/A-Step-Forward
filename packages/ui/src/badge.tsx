@@ -3,17 +3,18 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from './index';
 
+/** A quiet word beside a title. Not a pill: status is read, not decorated. */
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium',
+  'inline-flex items-center text-sm font-semibold',
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
-        secondary: 'border-transparent bg-surface-2 text-foreground',
-        outline: 'border-border text-foreground',
-        success: 'border-transparent bg-primary/15 text-primary',
-        warning: 'border-transparent bg-accent-amber/15 text-accent-amber',
-        destructive: 'border-transparent bg-destructive/15 text-destructive',
+        default: 'text-primary',
+        secondary: 'text-muted-foreground',
+        outline: 'text-muted-foreground',
+        success: 'text-primary',
+        warning: 'text-accent-amber',
+        destructive: 'text-destructive',
       },
     },
     defaultVariants: {

@@ -43,7 +43,7 @@ export function MockExamHistoryWidget() {
   const trend = scores.map((s) => `${s}%`).join(' \u2192 ');
 
   return (
-    <div className="card-punch rounded-2xl px-5 py-3" dir={isHe ? 'rtl' : 'ltr'}>
+    <div className="panel rounded-2xl px-5 py-3" dir={isHe ? 'rtl' : 'ltr'}>
       <p className="text-xs text-muted-foreground">{t.title}</p>
       <p className="mt-1 text-sm font-medium" aria-label={t.title}>
         {'\uD83D\uDCDD'} {trend}

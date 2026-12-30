@@ -48,14 +48,14 @@ export function SubjectSectionsClient({
           placeholder="Search sections…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="glass-surface min-w-[200px] flex-1 rounded-lg border border-border bg-surface-1/50 px-3 py-2 text-sm"
+          className="panel min-w-[200px] flex-1 rounded-lg border border-border bg-surface-1/50 px-3 py-2 text-sm"
           aria-label="Search sections"
         />
         {grades.length > 0 ? (
           <select
             value={gradeFilter}
             onChange={(e) => setGradeFilter(e.target.value)}
-            className="glass-surface rounded-lg border border-border bg-surface-1/50 px-3 py-2 text-sm"
+            className="panel rounded-lg border border-border bg-surface-1/50 px-3 py-2 text-sm"
             aria-label="Filter by grade"
           >
             <option value="">All grades</option>
@@ -73,7 +73,7 @@ export function SubjectSectionsClient({
           <li key={s.id}>
             <Link
               href={`/learn/${subject}/${s.chunk_index}`}
-              className="glass-surface flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors hover:border-primary/30"
+              className="panel flex items-center justify-between gap-3 rounded-xl px-4 py-3 transition-colors hover:border-primary/30"
             >
               <span className="font-medium text-foreground" dir="auto">
                 {s.title}

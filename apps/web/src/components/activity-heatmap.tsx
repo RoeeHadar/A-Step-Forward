@@ -1,6 +1,5 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@asf/ui/card';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
 import type { DailyActivity, WeeklyRecap } from '@/lib/neon-db';
 
@@ -19,7 +18,7 @@ const STR = {
   he: {
     title: 'הפעילות שלך',
     last_30: '30 הימים האחרונים',
-    no_data: 'עוד אין פעילות. צ׳אט או שיעור ראשון יאיר את הריבועים.',
+    no_data: 'עוד אין פעילות. השיעור הראשון יצבע כאן משבצת.',
     intensity: (n: number) =>
       n === 0 ? 'אין פעילות' : n === 1 ? 'פעולה אחת' : `${n} פעולות`,
     this_week: 'השבוע',
@@ -34,13 +33,13 @@ const STR = {
   en: {
     title: 'Your activity',
     last_30: 'Last 30 days',
-    no_data: 'No activity yet. Your first chat or lesson will light up the grid.',
+    no_data: 'No activity yet. Your first lesson will fill in a square.',
     intensity: (n: number) =>
       n === 0 ? 'no activity' : n === 1 ? '1 action' : `${n} actions`,
     this_week: 'This week',
-    chat_turns: 'chat turns',
+    chat_turns: 'chat messages',
     concepts: 'concepts touched',
-    atoms: 'atoms practiced',
+    atoms: 'skills practised',
     mastery_gain: 'mastery points',
     best_day: 'Best day',
     best_none: 'No standout day yet',
@@ -57,11 +56,11 @@ function levelOf(count: number): 0 | 1 | 2 | 3 | 4 {
 }
 
 const LEVEL_CLASSES: Record<number, string> = {
-  0: 'bg-card border border-border/30',
-  1: 'bg-primary/20 border border-primary/30',
-  2: 'bg-primary/40 border border-primary/40',
-  3: 'bg-primary/70 border border-primary/50',
-  4: 'bg-primary border border-primary',
+  0: 'bg-card',
+  1: 'bg-primary/25',
+  2: 'bg-primary/40',
+  3: 'bg-primary/70',
+  4: 'bg-primary',
 };
 
 function formatShortDate(iso: string, isHe: boolean): string {
@@ -89,27 +88,25 @@ export function ActivityHeatmap({
   const hasData = daily.some((d) => d.count > 0);
 
   return (
-    <Card className="glass-surface border-border/60" dir={isHe ? 'rtl' : 'ltr'}>
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">{t.title}</CardTitle>
-        <p className="text-xs text-muted-foreground">{t.last_30}</p>
-      </CardHeader>
-      <CardContent className="space-y-5">
+    <section className="rounded-lg bg-card p-5 md:p-7" dir={isHe ? 'rtl' : 'ltr'}>
+      <h2 className="font-display text-2xl font-bold">{t.title}</h2>
+      <p className="text-muted-foreground">{t.last_30}</p>
+      <div className="mt-4 space-y-5">
         {/* Heatmap: 30-cell grid, oldest → newest. The grid is always shown
             LTR (calendars read left → right in both languages here), and we
             render in chronological order so it's intuitive regardless of UI dir. */}
         <div
-          className="grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1 sm:grid-cols-[repeat(30,minmax(0,1fr))]"
+          className="grid max-w-md grid-cols-[repeat(10,minmax(0,1fr))]"
           dir="ltr"
           aria-label={t.title}
         >
           {daily.map((d) => {
             const lvl = levelOf(d.count);
-            const label = `${formatShortDate(d.date, isHe)} — ${t.intensity(d.count)}`;
+            const label = `${formatShortDate(d.date, isHe)}: ${t.intensity(d.count)}`;
             return (
               <div
                 key={d.date}
-                className={`h-5 w-5 rounded-sm ${LEVEL_CLASSES[lvl]}`}
+                className={`-mb-px -me-px aspect-square border border-border ${LEVEL_CLASSES[lvl]}`}
                 title={label}
                 aria-label={label}
               />
@@ -121,8 +118,8 @@ export function ActivityHeatmap({
           <p className="text-sm text-muted-foreground">{t.no_data}</p>
         )}
 
-        <div className="rounded-lg border border-border/60 bg-card/50 p-3">
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div>
+          <p className="mb-2 font-semibold">
             {t.this_week}
           </p>
           <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
@@ -133,20 +130,20 @@ export function ActivityHeatmap({
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             {weekly.best_day
-              ? `${t.best_day}: ${formatShortDate(weekly.best_day.date, isHe)} — ${t.day_count(weekly.best_day.count)}`
+              ? `${t.best_day}: ${formatShortDate(weekly.best_day.date, isHe)}: ${t.day_count(weekly.best_day.count)}`
               : t.best_none}
           </p>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <div className="text-lg font-semibold text-foreground">{value}</div>
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">
+      <div className="font-display text-2xl font-bold tabular-nums">{value}</div>
+      <div className="text-xs text-muted-foreground">
         {label}
       </div>
     </div>

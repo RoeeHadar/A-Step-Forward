@@ -2,10 +2,8 @@ import { redirect } from 'next/navigation';
 import { getAuthContext } from '@/lib/auth';
 import { ensureIdentityComplete, ensureLearnerNotTeacher } from '@/lib/identity-gate';
 import { ensureOnboarded } from '@/lib/onboarding-gate';
-import { AppSidebar } from '@/components/app-sidebar';
 import { AppMobileNav } from '@/components/app-mobile-nav';
 import { SiteHeader } from '@/components/site-header';
-import { AmbientBackground } from '@/components/ambient-background';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   let auth;
@@ -22,14 +20,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <div className="flex flex-1">
-        <AppSidebar />
-        <main className="relative isolate flex-1 overflow-x-hidden pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-          <AmbientBackground />
-          <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-10">{children}</div>
-        </main>
-      </div>
+      <SiteHeader signedIn />
+      <main className="min-w-0 flex-1 overflow-x-clip pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="mx-auto w-full max-w-[75rem] px-5 py-8 lg:py-12">{children}</div>
+      </main>
       <AppMobileNav />
     </div>
   );

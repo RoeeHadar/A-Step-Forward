@@ -426,7 +426,7 @@ export function EducatorStudentWorkspace({
           >
             {t.label}
             {t.id === 'tests' && needsReview.length > 0 ? (
-              <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-500/20 px-1.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+              <span className="ms-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-mark px-1.5 text-xs font-semibold text-mark-foreground">
                 {needsReview.length}
               </span>
             ) : null}
@@ -481,7 +481,7 @@ export function EducatorStudentWorkspace({
                 <span className="text-sm text-muted-foreground">{isHe ? 'אין' : 'None'}</span>
               ) : (
                 activeWeek!.concepts.map((c) => (
-                  <span key={c.concept_id} className="rounded-full bg-surface-2 px-2 py-1 text-xs">
+                  <span key={c.concept_id} className="rounded-md bg-surface-2 px-2 py-1 text-xs">
                     {c.name || c.concept_id}
                   </span>
                 ))
@@ -510,13 +510,13 @@ export function EducatorStudentWorkspace({
                     <button
                       type="button"
                       onClick={() => selectAttempt(a.id)}
-                      className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-start text-sm hover:border-amber-500/50"
+                      className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-3 py-2 text-start text-sm hover:border-accent-amber/50"
                     >
                       <span>
                         {a.kind} ·{' '}
                         {new Date(a.created_at).toLocaleDateString(isHe ? 'he-IL' : 'en-US')}
                       </span>
-                      <span className="text-amber-800 dark:text-amber-300">
+                      <span className="text-accent-amber">
                         {isHe ? 'דורש בדיקה' : 'Needs review'}
                       </span>
                     </button>
@@ -662,7 +662,7 @@ export function EducatorStudentWorkspace({
                   weakMastery.map((m) => (
                     <li key={m.concept_id} className="flex justify-between gap-2">
                       <span className="min-w-0 truncate">{m.title}</span>
-                      <span className="shrink-0 tabular-nums text-amber-700 dark:text-amber-400">
+                      <span className="shrink-0 tabular-nums text-accent-amber">
                         {Math.round(m.score * 100)}%
                       </span>
                     </li>
@@ -679,7 +679,7 @@ export function EducatorStudentWorkspace({
                   strongMastery.map((m) => (
                     <li key={m.concept_id} className="flex justify-between gap-2">
                       <span className="min-w-0 truncate">{m.title}</span>
-                      <span className="shrink-0 tabular-nums text-emerald-700 dark:text-emerald-400">
+                      <span className="shrink-0 tabular-nums text-primary">
                         {Math.round(m.score * 100)}%
                       </span>
                     </li>
@@ -819,7 +819,7 @@ export function EducatorStudentWorkspace({
                         </div>
                         <div className="grid gap-0 md:grid-cols-2">
                           <div className="border-b border-border/40 p-3 md:border-b-0 md:border-e">
-                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <h3 className="text-xs font-semibold text-muted-foreground">
                               {isHe ? 'שאלה + תשובת התלמיד' : 'Question + student answer'}
                             </h3>
                             {hasOptions ? (
@@ -833,15 +833,15 @@ export function EducatorStudentWorkspace({
                                       key={opt.key}
                                       className={`rounded-md border px-2.5 py-1.5 ${
                                         isCorrect
-                                          ? 'border-emerald-500/40 bg-emerald-500/10'
+                                          ? 'border-primary/40 bg-primary/10'
                                           : isChosen
-                                            ? 'border-amber-500/40 bg-amber-500/10'
+                                            ? 'border-accent-amber/40 bg-accent-amber/10'
                                             : 'border-border/50'
                                       }`}
                                     >
                                       <span className="font-mono text-xs me-2">{opt.key}.</span>
                                       <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>{opt.text}</MarkdownMath>
-                                      <span className="ms-2 text-[10px] text-muted-foreground">
+                                      <span className="ms-2 text-xs text-muted-foreground">
                                         {isChosen
                                           ? isHe
                                             ? '(נבחר)'
@@ -927,10 +927,10 @@ export function EducatorStudentWorkspace({
                             ) : null}
                           </div>
                           <div className="space-y-3 p-3">
-                            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            <h3 className="text-xs font-semibold text-muted-foreground">
                               {isHe ? 'ניתוח גרדר → עריכת מורה' : 'Grader draft → teacher edit'}
                             </h3>
-                            <p className="text-[11px] text-muted-foreground">
+                            <p className="text-xs text-muted-foreground">
                               {isHe
                                 ? 'ערכו את טיוטת הגרדר. השמירה מחליפה את הניתוח לתלמיד.'
                                 : 'Edit the Grader draft. Saving replaces the analysis shown to the student.'}
@@ -960,7 +960,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'חוזקות' : 'Strengths'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={2}
                                 value={edit.strengths}
                                 onChange={(e) =>
@@ -976,7 +976,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'לתיקון / ניתוח' : 'Next fix / analysis'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={3}
                                 value={edit.next_fix}
                                 onChange={(e) =>
@@ -992,7 +992,7 @@ export function EducatorStudentWorkspace({
                                 {isHe ? 'היגיון' : 'Logic notes'}
                               </span>
                               <textarea
-                                className="w-full rounded-lg border border-border bg-background px-2 py-1.5 text-sm"
+                                className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
                                 rows={2}
                                 value={edit.logic}
                                 onChange={(e) =>
@@ -1020,7 +1020,7 @@ export function EducatorStudentWorkspace({
                       : 'Updating score/pass releases the attempt to the student and syncs week gates.'}
                   </p>
                   <textarea
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
                     rows={3}
                     value={feedback}
                     onChange={(e) => setFeedback(e.target.value)}
@@ -1205,7 +1205,7 @@ export function EducatorStudentWorkspace({
                               key={`${n.agent}-${i}-${noteItem.created_at}`}
                               className="rounded bg-surface-1/40 px-2 py-1.5 text-xs"
                             >
-                              <div className="flex flex-wrap gap-2 text-[10px] text-muted-foreground">
+                              <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                                 <span>{noteItem.kind}</span>
                                 <span>
                                   {new Date(noteItem.created_at).toLocaleString(
@@ -1243,7 +1243,7 @@ export function EducatorStudentWorkspace({
                     key={`${c.created_at}-${i}`}
                     className="rounded-lg bg-surface-1/40 px-3 py-2 text-xs"
                   >
-                    <div className="flex flex-wrap gap-2 text-[10px] text-muted-foreground">
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span className="font-medium text-foreground">
                         {c.agent}/{c.role}
                       </span>
@@ -1272,7 +1272,7 @@ export function EducatorStudentWorkspace({
                 notes.map((n) => (
                   <li key={n.id} className="rounded-lg border border-border/60 px-3 py-2">
                     <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                      <span className={n.kind === 'concern' ? 'text-amber-700 dark:text-amber-400' : ''}>
+                      <span className={n.kind === 'concern' ? 'text-accent-amber' : ''}>
                         {n.kind}
                       </span>
                       <span>
@@ -1285,7 +1285,7 @@ export function EducatorStudentWorkspace({
               )}
             </ul>
             <textarea
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}

@@ -2,31 +2,30 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
-import { Sparkles, Target } from 'lucide-react';
 import { Button } from '@asf/ui/button';
 import { useI18n } from '@/providers/i18n-provider';
 import type { GoalCompletionStatus } from '@/lib/neon-db';
 
 const STR = {
   he: {
-    minorTitle: 'סיימת את יעד השבוע! 🎉',
+    minorTitle: 'סיימת את יעד השבוע!',
     minorBody:
       'כל המושגים בשבוע הפעיל שלך בשליטה. הגדר יעד חדש כדי שנעדכן את תכנית הלימוד שלך.',
-    majorTitle: 'השלמת את יעד הלימוד הגדול! 🏆',
+    majorTitle: 'השלמת את יעד הלימוד הגדול!',
     majorBody:
-      'עברת על כל המושגים בתכנית הנוכחית. הגיע הזמן ליעד חדש — בגרות, מבחן, או נושא שתרצה לחזק.',
+      'עברת על כל המושגים בתכנית הנוכחית. הגיע הזמן ליעד חדש: בגרות, מבחן או נושא שתרצה לחזק.',
     setGoal: 'הגדר יעד חדש',
     regenerate: 'עדכן תכנית',
     dismiss: 'אחר כך',
     regenerating: 'מעדכן…',
   },
   en: {
-    minorTitle: 'Weekly goal complete! 🎉',
+    minorTitle: 'Weekly goal complete!',
     minorBody:
       'You mastered every concept in your active week. Set a new focus so we can refresh your learning plan.',
-    majorTitle: 'Major goal complete! 🏆',
+    majorTitle: 'Major goal complete!',
     majorBody:
-      'You finished every concept in your current plan. Time for a new goal — exam prep, Bagrut, or a topic to strengthen.',
+      'You finished every concept in your current plan. Time for a new goal: a bagrut exam, a test or a topic to strengthen.',
     setGoal: 'Set a new goal',
     regenerate: 'Refresh plan',
     dismiss: 'Later',
@@ -62,20 +61,13 @@ export function GoalCompletionBanner({ status }: { status: GoalCompletionStatus 
 
   return (
     <div
-      className="iridescent-border mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+      className="panel mb-6 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
       dir={isHe ? 'rtl' : 'ltr'}
       role="status"
     >
-      <div className="flex min-w-0 gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent-magenta text-primary-foreground">
-          {isMajor ? (
-            <Target className="h-5 w-5" aria-hidden />
-          ) : (
-            <Sparkles className="h-5 w-5" aria-hidden />
-          )}
-        </div>
+      <div className="min-w-0">
         <div>
-          <p className="font-display text-lg font-bold">{title}</p>
+          <p className="font-display text-xl font-bold">{title}</p>
           <p className="mt-1 text-sm text-muted-foreground">{body}</p>
           {status.planGoal ? (
             <p className="mt-1 text-xs text-muted-foreground" dir="auto">

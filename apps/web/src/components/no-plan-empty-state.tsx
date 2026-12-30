@@ -30,7 +30,7 @@ export function NoPlanEmptyState() {
   const isHe = lang === 'he';
   return (
     <div
-      className="glass-surface rounded-2xl p-8 text-center"
+      className="panel rounded-2xl p-8 text-center"
       dir={isHe ? 'rtl' : 'ltr'}
     >
       <h1 className="font-display text-2xl font-bold">{t.title}</h1>

@@ -38,21 +38,21 @@ export function LegacySeedProgressBar({
   const topicsLabel =
     pct >= 99
       ? isHe
-        ? `${totalTopics} / ${totalTopics} נושאים ✓`
-        : `${totalTopics} / ${totalTopics} topics ✓`
+        ? `${totalTopics} / ${totalTopics} נושאים`
+        : `${totalTopics} / ${totalTopics} topics`
       : isHe
-        ? `שיעור • ${totalTopics} נושאים`
-        : `Lesson • ${totalTopics} topics`;
+        ? `שיעור, ${totalTopics} נושאים`
+        : `Lesson, ${totalTopics} topics`;
 
   return (
     <div className="mb-5" dir={isHe ? 'rtl' : 'ltr'}>
-      <div className="mb-1 flex items-center justify-between text-[11px] text-muted-foreground">
+      <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
         <span>{topicsLabel}</span>
         <span className="font-medium">{pct}%</span>
       </div>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+      <div className="h-1.5 w-full overflow-hidden bg-surface-2">
         <div
-          className="h-1.5 rounded-full bg-blue-200 dark:bg-blue-900 transition-all duration-300"
+          className="h-1.5 bg-primary"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -107,11 +107,11 @@ export function LegacySeedCompleteArea({
       : 'Saving…'
     : completed
       ? isHe
-        ? '✓ סיימת את השיעור!'
-        : '✓ Lesson complete!'
+        ? 'סיימת את השיעור!'
+        : 'Lesson complete!'
       : isHe
-        ? '✓ סיימתי את השיעור'
-        : '✓ Mark lesson complete';
+        ? 'סיימתי את השיעור'
+        : 'Mark lesson complete';
 
   return (
     <div className="flex flex-col gap-2">
@@ -122,8 +122,8 @@ export function LegacySeedCompleteArea({
         className={cn(
           'inline-flex w-fit items-center justify-center gap-2 rounded-lg border px-5 py-2.5 text-sm font-semibold transition-all disabled:opacity-80',
           completed
-            ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-            : 'border-border bg-background hover:border-primary/40',
+            ? 'border-primary/50 bg-primary/10 text-primary'
+            : 'border-border bg-card hover:border-primary/40',
         )}
       >
         {saving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
@@ -133,12 +133,12 @@ export function LegacySeedCompleteArea({
       {/* Motivational micro-message — shown once after completion. */}
       {completed ? (
         <p
-          className="mt-1 animate-in fade-in slide-in-from-bottom-2 text-sm text-emerald-700 dark:text-emerald-400 duration-500"
+          className="mt-1 text-sm text-primary"
           dir={isHe ? 'rtl' : 'ltr'}
         >
           {isHe
-            ? 'כל שיעור שמסיים מקרב אותך למטרה. המשיך כך! 🌟'
-            : 'Every lesson you finish puts you closer to your goal. Keep it up! 🌟'}
+            ? 'כל שיעור שמסיימים מקרב אותך למטרה.'
+            : 'Every lesson you finish puts you closer to your goal.'}
         </p>
       ) : null}
     </div>

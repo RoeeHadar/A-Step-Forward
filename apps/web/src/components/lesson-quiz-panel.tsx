@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MarkdownMath } from '@/components/markdown-math';
-import { Check, X, HelpCircle, ChevronUp, ChevronDown, Pencil, Eye, EyeOff } from 'lucide-react';
+import {
+  ArrowRight, Check, X, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { pickLessonText } from '@/lib/lesson-locale';
 import {
   answersMatch,
@@ -29,12 +30,6 @@ function levelIndex(l: LessonPointsLevel) {
 }
 
 type Lang = 'en' | 'he';
-
-const DIFFICULTY_TINT: Record<LessonQuestionRow['difficulty'], string> = {
-  easy: 'bg-emerald-500/10 text-emerald-400',
-  medium: 'bg-accent-amber/10 text-accent-amber',
-  hard: 'bg-destructive/10 text-destructive',
-};
 
 /** Label shown to the student, calibrated relative to their level. */
 function difficultyLabel(
@@ -114,14 +109,6 @@ function isOrderingQuestionAvailable(
 ): boolean {
   if (!payload) return false;
   return hasPayloadStrings(payload.steps_en) || hasPayloadStrings(payload.steps_he);
-}
-
-function isQuestionScorable(question: LessonQuestionRow): boolean {
-  if (question.kind === 'match') return isMatchQuestionAvailable(question.answer_payload);
-  if (question.kind === 'ordering') {
-    return isOrderingQuestionAvailable(question.answer_payload);
-  }
-  return true;
 }
 
 function shuffleOrderingIndices(n: number): number[] {
@@ -349,37 +336,23 @@ function QuestionCard({
   }
 
   return (
-    <div className="glass-surface rounded-2xl border-border/60 p-5" dir={dir}>
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase">
-        <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-          #{question.ord}
-        </span>
-        {question.kind === 'open' || question.kind === 'derivation' ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-800 dark:text-amber-300">
-            <Pencil className="h-3 w-3" aria-hidden />
-            {kindLabel}
-          </span>
-        ) : (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-muted-foreground">
-            {kindLabel}
-          </span>
-        )}
-        <span
-          className={`rounded-full px-2 py-0.5 ${DIFFICULTY_TINT[question.difficulty]}`}
-        >
-          {difficultyLabel(question.difficulty, learnerLevel ?? null, lang)}
+    <div className="border-t border-border pt-6" dir={dir}>
+      <div className="mb-3 flex flex-wrap items-baseline gap-x-3 text-muted-foreground">
+        <span className="font-display text-xl font-bold text-foreground">{question.ord}</span>
+        <span className="text-sm">
+          {kindLabel}, {difficultyLabel(question.difficulty, learnerLevel ?? null, lang)}
         </span>
       </div>
 
-      <div className="mb-4 text-base font-medium text-foreground">
+      <div className="mb-4 text-lg text-foreground">
         <MarkdownInline content={stem} />
       </div>
 
       {questionUnavailable ? (
         <p className="rounded-lg border border-border/60 bg-surface-1/40 px-3 py-2.5 text-sm text-muted-foreground">
           {lang === 'he'
-            ? 'שאלה זו אינה זמינה כרגע — חסר תוכן בשפה שלכם.'
-            : 'This question is unavailable — content is missing for your language.'}
+            ? 'שאלה זו אינה זמינה כרגע: חסר תוכן בשפה שלכם.'
+            : 'This question is unavailable: content is missing for your language.'}
         </p>
       ) : null}
 
@@ -393,7 +366,7 @@ function QuestionCard({
             const isCorrect = correctOptionIndex != null && i === correctOptionIndex;
             let cls = 'border-border bg-surface-1/50 hover:border-primary/40';
             if (state.submitted) {
-              if (isCorrect) cls = 'border-emerald-500/60 bg-emerald-500/10';
+              if (isCorrect) cls = 'border-primary/60 bg-primary/10';
               else if (isUser) cls = 'border-destructive/60 bg-destructive/10';
               else cls = 'border-border/30 bg-surface-1/30 opacity-60';
             }
@@ -412,7 +385,7 @@ function QuestionCard({
                   <MarkdownInline content={opt} />
                 </span>
                 {state.submitted && isCorrect ? (
-                  <Check className="h-4 w-4 text-emerald-500" />
+                  <Check className="h-4 w-4 text-primary" />
                 ) : null}
                 {state.submitted && isUser && !isCorrect ? (
                   <X className="h-4 w-4 text-destructive" />
@@ -431,8 +404,8 @@ function QuestionCard({
             const isCorrect = correctMultiIndices.includes(i);
             let cls = 'border-border bg-surface-1/50 hover:border-primary/40';
             if (state.submitted) {
-              if (isCorrect && isUser) cls = 'border-emerald-500/60 bg-emerald-500/10';
-              else if (isCorrect && !isUser) cls = 'border-emerald-500/40 bg-emerald-500/5';
+              if (isCorrect && isUser) cls = 'border-primary/60 bg-primary/10';
+              else if (isCorrect && !isUser) cls = 'border-primary/40 bg-primary/5';
               else if (!isCorrect && isUser) cls = 'border-destructive/60 bg-destructive/10';
               else cls = 'border-border/30 bg-surface-1/30 opacity-60';
             } else if (isUser) {
@@ -472,7 +445,7 @@ function QuestionCard({
               type="button"
               onClick={handleMcqMultiSubmit}
               disabled={multiSelected.size === 0 || busy}
-              className="mt-2 rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              className="mt-2 rounded-lg min-h-11 bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
             >
               {lang === 'he' ? 'בדקו' : 'Check'}
             </button>
@@ -493,7 +466,7 @@ function QuestionCard({
             const isCorrect = correctBool != null && opt.v === correctBool;
             let cls = 'border-border bg-surface-1/50 hover:border-primary/40';
             if (state.submitted) {
-              if (isCorrect) cls = 'border-emerald-500/60 bg-emerald-500/10';
+              if (isCorrect) cls = 'border-primary/60 bg-primary/10';
               else if (isUser) cls = 'border-destructive/60 bg-destructive/10';
               else cls = 'border-border/30 bg-surface-1/30 opacity-60';
             }
@@ -536,7 +509,7 @@ function QuestionCard({
             type="button"
             onClick={handleNumericOrFill}
             disabled={!openText.trim() || busy}
-            className="rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="rounded-lg min-h-11 bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
           >
             {lang === 'he' ? 'בדקו' : 'Check'}
           </button>
@@ -558,7 +531,7 @@ function QuestionCard({
             type="button"
             onClick={handleShortAnswer}
             disabled={!openText.trim() || busy}
-            className="rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+            className="rounded-lg min-h-11 bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
           >
             {lang === 'he' ? 'בדקו' : 'Check'}
           </button>
@@ -590,14 +563,14 @@ function QuestionCard({
             const correctRight = correctIdx >= 0 ? rightOptions[correctIdx] ?? '' : '';
             let cls = 'border-border';
             if (state.submitted) {
-              cls = isMatchPickCorrect(payload, i, userChoice) ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
+              cls = isMatchPickCorrect(payload, i, userChoice) ? 'border-primary/60 bg-primary/10' : 'border-destructive/60 bg-destructive/10';
             }
             return (
               <div key={i} className={`flex flex-col gap-2 rounded-lg border bg-surface-1/50 p-3 text-sm sm:flex-row sm:items-center ${cls}`}>
                 <span className="flex-1 font-medium">
                   <MarkdownInline content={left} />
                 </span>
-                <span className="text-xs text-muted-foreground">→</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground max-sm:hidden rtl:rotate-180" aria-hidden />
                 <select
                   aria-label={lang === 'he' ? `תשובה לפריט ${i + 1}` : `Answer for item ${i + 1}`}
                   disabled={state.submitted || busy}
@@ -616,7 +589,7 @@ function QuestionCard({
                   ))}
                 </select>
                 {state.submitted && !isMatchPickCorrect(payload, i, userChoice) ? (
-                  <span className="text-xs text-emerald-400">
+                  <span className="text-xs text-primary">
                     {lang === 'he' ? 'נכון: ' : 'Correct: '}
                     {matchByLetter && correctIdx >= 0 ? matchAnswerLetter(lang, correctIdx) : correctRight}
                   </span>
@@ -629,7 +602,7 @@ function QuestionCard({
               type="button"
               onClick={handleMatchSubmit}
               disabled={busy}
-              className="mt-2 rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              className="mt-2 rounded-lg min-h-11 bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
             >
               {lang === 'he' ? 'בדקו' : 'Check'}
             </button>
@@ -645,7 +618,7 @@ function QuestionCard({
             const correctPos = (payload?.correct_order ?? []).indexOf(stepIdx);
             let cls = 'border-border';
             if (state.submitted) {
-              cls = displayIdx === correctPos ? 'border-emerald-500/60 bg-emerald-500/10' : 'border-destructive/60 bg-destructive/10';
+              cls = displayIdx === correctPos ? 'border-primary/60 bg-primary/10' : 'border-destructive/60 bg-destructive/10';
             }
             return (
               <div key={stepIdx} className={`flex items-center gap-2 rounded-lg border bg-surface-1/50 p-3 text-sm ${cls}`}>
@@ -655,7 +628,7 @@ function QuestionCard({
                 </span>
                 {state.submitted ? (
                   displayIdx === correctPos ? (
-                    <Check className="h-4 w-4 text-emerald-500" />
+                    <Check className="h-4 w-4 text-primary" />
                   ) : (
                     <span className="text-xs text-muted-foreground">
                       {lang === 'he' ? `נכון: ${correctPos + 1}` : `should be #${correctPos + 1}`}
@@ -691,7 +664,7 @@ function QuestionCard({
               type="button"
               onClick={handleOrderingSubmit}
               disabled={busy}
-              className="mt-2 rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              className="mt-2 rounded-lg min-h-11 bg-primary px-4 py-2 font-semibold text-primary-foreground disabled:opacity-50"
             >
               {lang === 'he' ? 'בדקו' : 'Check'}
             </button>
@@ -701,7 +674,7 @@ function QuestionCard({
 
       {/* open / derivation — written answer, self-assessed via rubric */}
       {(question.kind === 'open' || question.kind === 'derivation') && !state.submitted ? (
-        <div className="space-y-3 rounded-xl border-2 border-amber-500/25 bg-amber-500/5 p-4">
+        <div className="space-y-3">
           <textarea
             value={openText}
             onChange={(e) => setOpenText(e.target.value)}
@@ -715,19 +688,19 @@ function QuestionCard({
                   ? 'Write the derivation step by step…'
                   : 'Write your full solution here — show all steps…'
             }
-            className="w-full rounded-lg border border-amber-500/20 bg-background/80 px-3 py-2.5 text-sm leading-relaxed focus:border-amber-500/50 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-card px-3 py-2.5 leading-relaxed focus:border-primary focus:outline-none"
             dir={dir}
           />
           {openText.trim() ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/40 bg-background/50 p-3">
-              <span className="text-[11px] text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-muted-foreground">
                 {lang === 'he' ? 'איך הייתם מדרגים את עצמכם?' : 'How would you grade yourself?'}
               </span>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => handleSelfAssess('correct')}
-                className="min-h-11 rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20"
+                className="min-h-11 rounded-md border border-border px-3 py-1.5 font-medium hover:bg-surface-2"
               >
                 {lang === 'he' ? 'נכון' : 'Correct'}
               </button>
@@ -735,7 +708,7 @@ function QuestionCard({
                 type="button"
                 disabled={busy}
                 onClick={() => handleSelfAssess('partial')}
-                className="min-h-11 rounded-full bg-accent-amber/10 px-3 py-1.5 text-xs font-medium text-accent-amber hover:bg-accent-amber/20"
+                className="min-h-11 rounded-md border border-border px-3 py-1.5 font-medium hover:bg-surface-2"
               >
                 {lang === 'he' ? 'חלקי' : 'Partial'}
               </button>
@@ -743,7 +716,7 @@ function QuestionCard({
                 type="button"
                 disabled={busy}
                 onClick={() => handleSelfAssess('wrong')}
-                className="min-h-11 rounded-full bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/20"
+                className="min-h-11 rounded-md border border-border px-3 py-1.5 font-medium hover:bg-surface-2"
               >
                 {lang === 'he' ? 'לא נכון' : 'Wrong'}
               </button>
@@ -752,7 +725,7 @@ function QuestionCard({
           <button
             type="button"
             onClick={() => setRevealed((v) => !v)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background/60 px-3 py-2 text-xs font-semibold hover:border-amber-500/40"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold hover:border-primary/40"
           >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {revealed
@@ -764,7 +737,7 @@ function QuestionCard({
                 : 'Reveal Solution'}
           </button>
           {revealed ? (
-            <div className="space-y-4 rounded-lg border border-border/60 bg-background/50 p-4 text-sm">
+            <div className="space-y-4 rounded-lg border border-border/60 bg-card p-4 text-sm">
               {(() => {
                 const steps = pickPayloadStringArray(
                   lang,
@@ -774,7 +747,7 @@ function QuestionCard({
                 if (steps.length > 0) {
                   return (
                     <div>
-                      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <p className="mb-2 text-xs font-semibold text-muted-foreground">
                         {lang === 'he' ? 'שלבים צפויים' : 'Expected Steps'}
                       </p>
                       <ol className="list-decimal space-y-1 ps-5">
@@ -791,7 +764,7 @@ function QuestionCard({
               })()}
               {explanation ? (
                 <div>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">
                     {lang === 'he' ? 'פתרון לדוגמה' : 'Sample Solution'}
                   </p>
                   <MarkdownInline content={explanation} />
@@ -799,7 +772,7 @@ function QuestionCard({
               ) : null}
               {rubric ? (
                 <div className="border-t border-border/40 pt-3">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="mb-2 text-xs font-semibold text-muted-foreground">
                     {lang === 'he' ? 'מחוון ניקוד' : 'Grading Rubric'}
                   </p>
                   <MarkdownInline content={rubric} />
@@ -817,15 +790,15 @@ function QuestionCard({
         <div
           className={`mt-4 rounded-lg border p-3 text-sm ${
             state.correct
-              ? 'border-emerald-500/40 bg-emerald-500/5'
+              ? 'border-primary/40 bg-primary/5'
               : 'border-destructive/40 bg-destructive/5'
           }`}
         >
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
             {state.correct ? (
               <>
-                <Check className="h-4 w-4 text-emerald-500" />
-                <span className="text-emerald-500">
+                <Check className="h-4 w-4 text-primary" />
+                <span className="text-primary">
                   {lang === 'he' ? 'נכון' : 'Correct'}
                 </span>
               </>
@@ -846,7 +819,7 @@ function QuestionCard({
               (question.kind === 'short_answer' && payload?.acceptable_answers?.length)) ? (
               <span className="ms-2 text-xs font-normal text-muted-foreground">
                 {lang === 'he' ? 'תשובה: ' : 'Answer: '}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono">
+                <code>
                   {displayCorrectAnswer(
                     question.kind === 'short_answer' ? payload?.acceptable_answers : undefined,
                     question.correct_answer,
@@ -906,44 +879,24 @@ export function LessonQuizPanel({
     });
   }, [allQuestions, learnerLevel]);
 
-  const totalEasy = useMemo(
-    () => questions.filter((q) => q.difficulty === 'easy' && isQuestionScorable(q)).length,
-    [questions],
-  );
-  const totalMedium = useMemo(
-    () => questions.filter((q) => q.difficulty === 'medium' && isQuestionScorable(q)).length,
-    [questions],
-  );
-  const totalHard = useMemo(
-    () => questions.filter((q) => q.difficulty === 'hard' && isQuestionScorable(q)).length,
-    [questions],
-  );
 
   if (questions.length === 0) return null;
 
   return (
-    <section className="mt-8 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="h-5 w-5 text-primary" />
-          <h2 className="font-display text-xl font-semibold">
-            {lang === 'he' ? 'בדקו את עצמכם' : 'Test yourself'}
-          </h2>
-        </div>
-        <div className="flex items-center gap-3 text-[11px] uppercase tracking-wide text-muted-foreground">
-          <span>
-            {lang === 'he' ? 'קל' : 'Easy'}: {totalEasy}
-          </span>
-          <span>
-            {lang === 'he' ? 'בינוני' : 'Medium'}: {totalMedium}
-          </span>
-          <span>
-            {lang === 'he' ? 'קשה' : 'Hard'}: {totalHard}
-          </span>
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">
-            {score.correct}/{score.answered}
-          </span>
-        </div>
+    <section className="mt-14 space-y-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="font-display text-2xl font-bold sm:text-3xl">
+          {lang === 'he' ? 'בדקו את עצמכם' : 'Test yourself'}
+        </h2>
+        <p className="text-muted-foreground" aria-live="polite">
+          {score.answered > 0
+            ? lang === 'he'
+              ? `${score.correct} נכונות מתוך ${score.answered}`
+              : `${score.correct} of ${score.answered} correct`
+            : lang === 'he'
+              ? `${questions.length} שאלות`
+              : `${questions.length} questions`}
+        </p>
       </div>
 
       {questions.map((q) => (
@@ -970,17 +923,17 @@ export function LessonQuizPanel({
       ) : null}
 
       {score.answered > 0 ? (
-        <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl border border-border/60 bg-surface-1/30 p-4">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-6">
           <p className="text-sm text-muted-foreground">
             {lang === 'he'
-              ? `עניתם על ${score.answered} שאלות — ${score.correct} נכונות`
-              : `You answered ${score.answered} questions — ${score.correct} correct`}
+              ? `עניתם על ${score.answered} שאלות, ${score.correct} מהן נכונות`
+              : `You answered ${score.answered} questions, ${score.correct} of them correctly`}
           </p>
           <Link
             href="/app?completed=1"
             className="inline-flex rounded-lg border border-border bg-surface-1/50 px-4 py-2 text-sm font-medium hover:border-primary/40"
           >
-            {lang === 'he' ? 'חזרה ללוח הבקרה' : 'Back to Dashboard'}
+            {lang === 'he' ? 'חזרה לשבוע שלי' : 'Back to my week'}
           </Link>
         </div>
       ) : null}
@@ -1047,12 +1000,9 @@ function SkillAtomDrillSection({
 
   return (
     <div className="mt-6 space-y-4">
-      <div className="flex items-center gap-2">
-        <span className="h-5 w-5 text-accent-amber">⚡</span>
-        <h3 className="font-display text-lg font-semibold">
-          {lang === 'he' ? 'תרגול לפי מיומנות' : 'Practice by skill'}
-        </h3>
-      </div>
+      <h3 className="font-display text-xl font-bold">
+        {lang === 'he' ? 'תרגול לפי מיומנות' : 'Practice by skill'}
+      </h3>
       <p className="text-sm text-muted-foreground">
         {lang === 'he'
           ? 'בחרו מיומנות ספציפית לתרגול ממוקד'
@@ -1068,7 +1018,7 @@ function SkillAtomDrillSection({
               setSelectedAtom((a) => (a === atom ? null : atom));
               setAnswerScores({});
             }}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+            className={`min-h-11 rounded-md border px-3 py-1 font-medium transition-colors ${
               selectedAtom === atom
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-surface-1/50 text-muted-foreground hover:border-primary/40 hover:text-foreground'
@@ -1085,7 +1035,7 @@ function SkillAtomDrillSection({
             <span className="text-sm font-medium">
               {lang === 'he' ? `מיומנות: ${atomLabel(selectedAtom)}` : `Skill: ${atomLabel(selectedAtom)}`}
             </span>
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+            <span className="text-sm text-muted-foreground">
               {score.correct}/{score.answered}
             </span>
           </div>

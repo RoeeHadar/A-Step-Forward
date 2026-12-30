@@ -1,108 +1,105 @@
 @import 'tailwindcss';
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
 
-/*
-  A Step Forward — "Warm editorial, grown not generated".
-  Natural palette: evergreen primary, warm sand/stone paper neutrals,
-  clay + ochre accents. Depth comes from paper grain + soft warm shadows
-  + layered matte surfaces (not glassmorphism or neon orbs).
+/* The theme is the `.dark` class set by the learner, not the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-  Legacy utility class names (mesh-gradient, orb-*, glass-surface,
-  card-punch, iridescent-border, bg-dot-grid) are preserved but redefined
-  to the new aesthetic so existing pages inherit the redesign automatically.
+/*
+  A Step Forward: calm harbour colours.
+
+  - Slate blue (`primary`) is for actions and for work that is right. `band` is
+    the same slate as a surface: the header and the one block that opens a page.
+  - Honey (`mark`) means "you are here" or "do this next".
+  - Clay (`destructive`) is only for corrections and errors.
+  - Pages are linen (`background`); what the learner reads or works in lies on
+    a lighter sheet (`card`).
 */
 
 @layer base {
   :root {
-    /* Warm paper canvas */
-    --background: 40 38% 96%;
-    --surface-1: 42 44% 99%;
-    --surface-2: 38 30% 93%;
-    --foreground: 165 22% 13%;
-    --muted: 39 28% 92%;
-    --muted-foreground: 155 8% 40%;
-    --border: 38 22% 84%;
-    --border-bright: 36 20% 71%;
-    /* Evergreen brand */
-    --primary: 158 40% 27%;
-    --primary-foreground: 42 44% 98%;
-    /* Repurposed accents → natural earth tones */
-    --accent-cyan: 172 30% 34%; /* sage / pine-teal */
-    --accent-magenta: 12 55% 50%; /* clay / terracotta */
-    --accent-amber: 32 68% 46%; /* ochre */
-    --ring: 158 40% 27%;
+    color-scheme: light;
+    --background: 36 28% 93%;
+    --surface-1: 40 45% 99%;
+    --surface-2: 200 20% 89%;
+    --foreground: 204 34% 16%;
+    --muted: 200 20% 89%;
+    --muted-foreground: 204 16% 33%;
+    --border: 36 14% 80%;
+    --border-bright: 202 14% 54%;
+    --primary: 201 41% 29%;
+    --primary-foreground: 38 50% 96%;
+    --primary-soft: 200 30% 76%;
+    --band: 201 36% 29%;
+    --band-foreground: 39 48% 94%;
+    --mark: 36 70% 68%;
+    --mark-foreground: 204 34% 16%;
+    /* Older accent names still used across the app. */
+    --accent-cyan: var(--primary);
+    --accent-magenta: var(--primary);
+    --accent-amber: 32 72% 29%;
+    --ring: var(--primary);
     --card: var(--surface-1);
     --card-foreground: var(--foreground);
-    --accent: var(--accent-amber);
+    --accent: var(--surface-2);
     --accent-foreground: var(--foreground);
     --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
-    --destructive: 4 62% 47%;
-    --destructive-foreground: 42 44% 98%;
-    /* Warm-tinted shadow color (brown, not black) for natural depth */
-    --shadow-color: 30 30% 22%;
+    --destructive: 12 55% 39%;
+    --destructive-foreground: 38 50% 96%;
   }
 
   .dark {
-    /* Deep warm charcoal (green-black), never pure black */
-    --background: 162 14% 8%;
-    --surface-1: 160 12% 11%;
-    --surface-2: 158 10% 15%;
-    --foreground: 40 30% 93%;
-    --muted: 160 10% 14%;
-    --muted-foreground: 150 8% 62%;
-    --border: 158 9% 21%;
-    --border-bright: 156 9% 33%;
-    --primary: 150 40% 52%; /* sage-emerald, moderate saturation */
-    --primary-foreground: 162 20% 8%;
-    --accent-cyan: 168 30% 52%;
-    --accent-magenta: 14 58% 60%;
-    --accent-amber: 36 70% 58%;
-    --ring: 150 40% 52%;
-    --card: var(--surface-1);
-    --card-foreground: var(--foreground);
-    --accent: var(--accent-amber);
-    --accent-foreground: var(--foreground);
-    --secondary: var(--surface-2);
-    --secondary-foreground: var(--foreground);
-    --destructive: 6 58% 54%;
-    --destructive-foreground: 40 30% 93%;
-    --shadow-color: 160 40% 3%;
+    color-scheme: dark;
+    --background: 204 33% 12%;
+    --surface-1: 203 30% 16%;
+    --surface-2: 202 27% 21%;
+    --foreground: 38 34% 91%;
+    --muted: 202 27% 21%;
+    --muted-foreground: 202 16% 72%;
+    --border: 202 22% 26%;
+    --border-bright: 201 16% 50%;
+    --primary: 200 46% 73%;
+    --primary-foreground: 204 40% 12%;
+    --primary-soft: 201 30% 34%;
+    --band: 202 36% 22%;
+    --accent-amber: 36 70% 70%;
+    --destructive: 14 72% 73%;
+    --destructive-foreground: 204 40% 12%;
   }
 
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
+  /* `clip`, not `hidden`: hidden would turn the page into a scroll container
+     and stop sticky headers and the lesson contents from sticking. */
   html,
   body {
     background: hsl(var(--background));
     color: hsl(var(--foreground));
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
-  html {
-    transition:
-      background-color 250ms ease,
-      color 250ms ease;
+  body {
+    font-size: 1.0625rem;
+    line-height: 1.6;
   }
 
-  html.dark {
-    color-scheme: dark;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
   }
 
-  /* Organic paper grain over the whole canvas — the core of the "natural,
-     in-depth, not flat" feel. Very low opacity so it reads as texture. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.035;
-    mix-blend-mode: multiply;
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
   }
 
-  .dark body::before {
-    opacity: 0.06;
-    mix-blend-mode: screen;
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -117,180 +114,80 @@
   }
 }
 
-/* Editorial serif for display headings — instantly less "AI", more
-   established / human. Frank Ruhl Libre covers Hebrew + Latin; Newsreader
-   is the Latin fallback; system serif keeps the look even offline. */
-.font-display {
-  font-family: var(--font-frank-ruhl), var(--font-newsreader), 'Iowan Old Style',
-    Georgia, 'Times New Roman', serif;
-  letter-spacing: -0.01em;
-}
-
-/* Standalone grain utility for sections that want extra texture. */
-.bg-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.4;
-}
-
-/* Soft, natural gradient wash (warm evergreen → ochre → clay), heavily
-   blurred and low-opacity. Replaces the old neon mesh. */
-.mesh-gradient {
-  background-image:
-    radial-gradient(at 15% 20%, hsl(158 40% 40% / 0.22), transparent 55%),
-    radial-gradient(at 85% 15%, hsl(32 68% 55% / 0.18), transparent 55%),
-    radial-gradient(at 55% 90%, hsl(12 55% 55% / 0.16), transparent 55%);
-  filter: blur(48px);
-}
-
-.dark .mesh-gradient {
-  background-image:
-    radial-gradient(at 15% 20%, hsl(150 40% 45% / 0.28), transparent 60%),
-    radial-gradient(at 85% 15%, hsl(36 70% 55% / 0.2), transparent 60%),
-    radial-gradient(at 55% 90%, hsl(14 58% 55% / 0.2), transparent 60%);
-  filter: blur(48px);
-}
-
-/* Orbs → soft, warm "light leaks". Larger, lower-saturation, gentler than
-   the old neon blobs so they read as natural ambient light. */
-.orb-violet {
-  background: radial-gradient(circle at center, hsl(158 40% 42% / 0.5), hsl(158 40% 30% / 0.18) 55%, transparent 75%);
-  filter: blur(64px);
-}
-.orb-cyan {
-  background: radial-gradient(circle at center, hsl(172 34% 45% / 0.42), hsl(172 34% 35% / 0.16) 55%, transparent 75%);
-  filter: blur(64px);
-}
-.orb-magenta {
-  background: radial-gradient(circle at center, hsl(12 55% 52% / 0.38), hsl(12 55% 42% / 0.15) 55%, transparent 75%);
-  filter: blur(64px);
-}
-.orb-amber {
-  background: radial-gradient(circle at center, hsl(32 68% 52% / 0.4), hsl(32 68% 45% / 0.16) 55%, transparent 75%);
-  filter: blur(64px);
-}
-:root:not(.dark) .orb-violet { opacity: 0.4; }
-:root:not(.dark) .orb-cyan { opacity: 0.34; }
-:root:not(.dark) .orb-magenta { opacity: 0.32; }
-:root:not(.dark) .orb-amber { opacity: 0.34; }
-
-/* Fine, warm dot grid — subtle structure rather than a glowing tech mesh. */
-.bg-dot-grid {
-  background-image: radial-gradient(hsl(var(--border-bright) / 0.5) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: center;
-  mask-image: radial-gradient(ellipse at center, black 0%, transparent 72%);
-}
-
-/* Matte "paper card" — a warm hairline gradient border instead of a rainbow
-   iridescent one. */
-.iridescent-border {
-  position: relative;
-  border-radius: 18px;
-  background: hsl(var(--surface-1));
-  box-shadow:
-    0 1px 2px hsl(var(--shadow-color) / 0.08),
-    0 12px 30px -18px hsl(var(--shadow-color) / 0.28);
-}
-
-.iridescent-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    140deg,
-    hsl(158 40% 40% / 0.5),
-    hsl(32 68% 52% / 0.3),
-    hsl(12 55% 52% / 0.35)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.55;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-
-.iridescent-border:hover::before {
-  opacity: 1;
-}
-
-/* Warm matte surface — softened, less "glass", more frosted paper. */
-.glass-surface {
-  background: hsl(var(--surface-1) / 0.78);
-  backdrop-filter: blur(12px) saturate(115%);
-  -webkit-backdrop-filter: blur(12px) saturate(115%);
-  border: 1px solid hsl(var(--border));
-  box-shadow: 0 1px 2px hsl(var(--shadow-color) / 0.06);
-}
-
-/* Layered card with soft, warm-tinted elevation (natural depth) that lifts
-   on hover — no colored neon glow. */
-.card-punch {
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--surface-1));
-  box-shadow:
-    0 1px 2px hsl(var(--shadow-color) / 0.06),
-    0 10px 24px -16px hsl(var(--shadow-color) / 0.22);
-  transition: transform 250ms ease, border-color 250ms, box-shadow 250ms;
-}
-
-.card-punch:hover {
-  border-color: hsl(var(--border-bright));
-  transform: translateY(-2px);
-  box-shadow:
-    0 2px 4px hsl(var(--shadow-color) / 0.08),
-    0 18px 40px -18px hsl(var(--shadow-color) / 0.32);
-}
-
-.dark .card-punch:hover {
-  border-color: hsl(var(--primary) / 0.4);
-  box-shadow:
-    0 2px 4px hsl(var(--shadow-color) / 0.5),
-    0 18px 42px -18px hsl(var(--shadow-color) / 0.7);
-}
-
-/* Agent identity — parent sets `--agent-accent` via agentAccentVars() */
-.agent-accent-card {
-  border-inline-start-width: 3px;
-  border-inline-start-style: solid;
-  border-inline-start-color: var(--agent-accent, hsl(var(--primary)));
-}
-
-.agent-accent-card:hover {
-  border-inline-start-color: var(--agent-accent, hsl(var(--primary)));
-}
-
-.agent-chat-panel {
-  border-inline-start-width: 3px;
-  border-inline-start-style: solid;
-  border-inline-start-color: var(--agent-accent, hsl(var(--primary)));
-}
-
-.agent-pill-active {
-  border-color: color-mix(in srgb, var(--agent-accent) 45%, hsl(var(--border)));
-  background: color-mix(in srgb, var(--agent-accent) 12%, hsl(var(--surface-1)));
-  color: var(--agent-accent);
-}
-
-@keyframes orb-float {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.2;
   }
-  33% {
-    transform: translate(24px, -36px) scale(1.06);
+
+  /* Dark block that opens a page. The focus ring has to show on it. */
+  .band {
+    background: hsl(var(--band));
+    color: hsl(var(--band-foreground));
+    --ring: var(--mark);
   }
-  66% {
-    transform: translate(-18px, 24px) scale(0.97);
+  .band .bg-card {
+    --ring: var(--primary);
+  }
+
+  /* A list of rows on one sheet. The rows bring their own rules between them. */
+  .rows {
+    overflow: hidden;
+    border-radius: 14px;
+    background: hsl(var(--card));
+    padding: 0.125rem 1.125rem;
+  }
+
+  /* Page-wide band from inside a centred column. */
+  .full-bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+
+  .text-link {
+    color: hsl(var(--primary));
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+  .text-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* One bordered surface. The other names are older aliases of the same thing. */
+  .panel,
+  .glass-surface,
+  .card-punch,
+  .iridescent-border {
+    border: 1px solid hsl(var(--border));
+    border-radius: 14px;
+    background: hsl(var(--surface-1));
+  }
+  a.card-punch:hover,
+  button.card-punch:hover {
+    border-color: hsl(var(--primary));
+  }
+
+  .agent-pill-active {
+    border-color: hsl(var(--primary));
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 }
 
-.orb-float {
-  animation: orb-float 26s ease-in-out infinite;
+/* Outside the layers, so these win over the rows' own border utilities. */
+.rows > :first-child,
+.rows > li:first-child > :is(a, button) {
+  border-top: 0;
+}
+.rows > :last-child {
+  border-bottom: 0;
+}
+/* The sheet clips its corners, so a ring outside the row would be cut off. */
+.rows :is(a, button):focus-visible {
+  outline-offset: -3px;
 }
 
 @keyframes typing-dot {
@@ -298,11 +195,9 @@
   80%,
   100% {
     opacity: 0.3;
-    transform: scale(0.8);
   }
   40% {
     opacity: 1;
-    transform: scale(1);
   }
 }
 
@@ -318,14 +213,127 @@
   animation-delay: 0.4s;
 }
 
+/* Long-form text rendered from markdown (lessons, tutor replies, solutions).
+   Sizes are in em so the same rules serve a lesson and a small chat bubble. */
+@layer components {
+  .prose {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+  .prose p,
+  .prose ul,
+  .prose ol,
+  .prose blockquote,
+  .prose table,
+  .prose pre {
+    margin-block: 0.85em;
+  }
+  .prose :is(h1, h2, h3, h4) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-block: 1.5em 0.5em;
+  }
+  .prose :is(h1, h2) {
+    font-size: 1.3em;
+  }
+  .prose h3 {
+    font-size: 1.15em;
+  }
+  .prose h4 {
+    font-size: 1em;
+  }
+  .prose :is(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li {
+    margin-block: 0.35em;
+  }
+  .prose li::marker {
+    color: hsl(var(--primary));
+    font-weight: 700;
+  }
+  .prose li > :is(ul, ol, p) {
+    margin-block: 0.35em;
+  }
+  .prose a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose strong {
+    font-weight: 700;
+  }
+  .prose blockquote {
+    border-inline-start: 3px solid hsl(var(--primary));
+    padding-inline-start: 1em;
+  }
+  .prose hr {
+    margin-block: 2em;
+    border-color: hsl(var(--border));
+  }
+  .prose code {
+    direction: ltr;
+    unicode-bidi: isolate;
+    border-radius: 3px;
+    background: hsl(var(--muted));
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  .prose pre {
+    direction: ltr;
+    text-align: left;
+    overflow-x: auto;
+    border: 1px solid hsl(var(--border));
+    border-radius: 14px;
+    background: hsl(var(--muted));
+    padding: 1em;
+  }
+  .prose pre code {
+    background: none;
+    padding: 0;
+  }
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  .prose :is(th, td) {
+    border-bottom: 1px solid hsl(var(--border));
+    padding: 0.5em 0.9em;
+    text-align: start;
+    vertical-align: top;
+  }
+  .prose th {
+    border-bottom: 2px solid hsl(var(--foreground));
+    font-weight: 700;
+  }
+  .prose img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
 /* KaTeX math must ALWAYS render left-to-right, even when the surrounding
    paragraph / lesson body is in Hebrew (dir="rtl"). Without these overrides
    the rtl context flips operands and breaks readability:
      $\frac{a}{b}$  →  a/b   (good, ltr)   vs.   b/a   (bad, rtl bleed)
    We isolate the bidi context so neighboring HE text is unaffected. The
-   `text-align: initial` reset is required because tailwind's prose ↔ rtl
-   variants force right-alignment of inline math when the parent block is
-   right-aligned. */
+   `text-align: initial` reset is required because right-aligned parents would
+   otherwise force right-alignment of inline math. */
 .katex,
 .katex-display,
 .katex-html,
@@ -337,9 +345,13 @@ span.katex *,
   text-align: initial;
 }
 
-/* Display-math blocks keep their own centering. */
+/* Display-math blocks keep their own centering, and scroll by themselves on a
+   narrow phone instead of widening the page. */
 .katex-display {
   text-align: center !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.15em;
 }
 
 /* Unparsed math nodes (before KaTeX) must stay LTR inside Hebrew prose. */
@@ -351,19 +363,47 @@ span.katex *,
   display: inline-block;
 }
 
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
+  --radius-xs: 2px;
+  --radius-sm: 10px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 14px;
+  --radius-3xl: 14px;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 4px 16px rgb(22 44 56 / 0.12);
+  --shadow-lg: 0 8px 28px rgb(22 44 56 / 0.16);
+  --shadow-xl: 0 8px 28px rgb(22 44 56 / 0.16);
+  --shadow-2xl: 0 8px 28px rgb(22 44 56 / 0.16);
+}
+
 @theme inline {
-  --font-sans: var(--font-heebo), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-frank-ruhl), var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-assistant), Arial, sans-serif;
+  --font-display: var(--font-assistant), Arial, sans-serif;
+  --font-serif: var(--font-assistant), Arial, sans-serif;
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-surface-1: hsl(var(--surface-1));
   --color-surface-2: hsl(var(--surface-2));
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--card));
+  --color-popover-foreground: hsl(var(--card-foreground));
   --color-muted: hsl(var(--muted));
   --color-muted-foreground: hsl(var(--muted-foreground));
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-soft: hsl(var(--primary-soft));
+  --color-band: hsl(var(--band));
+  --color-band-foreground: hsl(var(--band-foreground));
+  --color-mark: hsl(var(--mark));
+  --color-mark-foreground: hsl(var(--mark-foreground));
   --color-accent: hsl(var(--accent));
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-accent-cyan: hsl(var(--accent-cyan));
