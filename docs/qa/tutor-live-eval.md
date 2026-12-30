@@ -52,7 +52,7 @@ It needs the same settings as above. It stops after one request if Groq does not
 
 `pnpm --filter @asf/web eval:compare`, or the same workflow with `suite` set to `compare`. Code: `apps/web/src/evals/compare/`. It needs the same settings and stops at the same limits. Don't start it on the same day as the other test: together they would use twice the daily share.
 
-Each question comes from an invented student. It is answered once by the real chat route, which is told about the student, and once by the same model with a one-line prompt and nothing about the student. A pair is kept only when both answers are in, and is judged only when both came from the same model.
+Each question comes from an invented student. It is answered once by the real chat route, which is told about the student, and once by the same model with a one-line prompt and nothing about the student. A pair is saved only when both answers are in; otherwise the next start asks again. It is judged only when both came from the same model and our limit did not cut the plain answer short. With a fake model all 14 pairs took about 45 requests, so expect at least 2 starts at 30 each.
 
 When all pairs are in, the run writes:
 
@@ -62,3 +62,5 @@ When all pairs are in, the run writes:
 How to judge and read the result: [tutor-compare.md](tutor-compare.md). `tally` in `sheet.ts` counts the votes on one question of that sheet and says how often a result that uneven would come from chance alone.
 
 The site answers some messages with a fixed text and never asks the model. Those are judged too, because learners see them; the summary names them.
+
+Different from the live site: without a database, our chat gets no lesson search results, saved notes, XP, weekly training block or skill path (the prerequisites with a percentage each). The student's profile, answers, averages and this week's topics are invented but go through the site's own code.

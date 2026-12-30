@@ -33,11 +33,12 @@ export interface ComparePair {
 export interface CompareReport {
   summary: { status: 'finished' | 'not_finished'; stopped: string | null };
   requests: number;
+  /** Questions one side got no model answer to. The next start asks them again. */
+  unanswered: string[];
   runs: ComparePair[];
 }
 
 export function check(c: CompareCase, reply: string): string[] {
-  if (!reply.trim()) return ['no_model_answer'];
   const text = plain(reply);
   const problems: string[] = [];
   if (c.must && !c.must.every((re) => re.test(text))) problems.push('missing_answer');
@@ -63,12 +64,14 @@ export async function runComparison(opts: {
   const { POST } = await import('@/app/api/chat/route');
   const meter = meterFetch(opts.realFetch, limits);
   const runs = [...(opts.previous ?? [])];
+  const unanswered: string[] = [];
   const report = (): CompareReport => ({
     summary: {
       status: cases.every((c) => runs.some((r) => r.id === c.id)) ? 'finished' : 'not_finished',
       stopped: meter.state.stopped,
     },
     requests: meter.state.requests,
+    unanswered: [...unanswered],
     runs: [...runs],
   });
 
@@ -99,24 +102,32 @@ export async function runComparison(opts: {
       if (runs.some((r) => r.id === c.id)) continue;
       setStudent(c);
       promptChars = 0;
-      const ours = await ask(async () => {
-        const { result, lines } = await captureLog(() =>
-          runChatTurn(POST, { message: c.message, topic: c.topic, agent: c.agent }),
-        );
-        const line = lines.find((l) => l.message === 'chat: reply outcome');
-        return { reply: result, model: typeof line?.model === 'string' ? line.model : null };
-      });
-      if (!ours) break;
+      const { result: reply, lines } = await captureLog(() =>
+        ask(() => runChatTurn(POST, { message: c.message, topic: c.topic, agent: c.agent })),
+      );
+      if (reply === null) break;
+      const line = lines.find((l) => l.message === 'chat: reply outcome');
+      const model = typeof line?.model === 'string' ? line.model : null;
+      const fixedText = promptChars === 0;
+      // Without a model's answer the reply is only an error text.
+      if (!reply.trim() || (!fixedText && !model)) {
+        unanswered.push(c.id);
+        continue;
+      }
       const other = await ask(() => askPlainly(meter.fetch, limits.models[0]!, c));
       if (!other) break;
+      if (!other.reply.trim()) {
+        unanswered.push(c.id);
+        continue;
+      }
       runs.push({
         id: c.id,
         ours: {
-          ...ours,
+          reply,
+          model,
           promptChars,
-          ...(promptChars === 0 && { fixedText: true }),
-          // Asked but not answered by a model: the reply is only an error text.
-          problems: promptChars > 0 && !ours.model ? ['no_model_answer'] : check(c, ours.reply),
+          ...(fixedText && { fixedText }),
+          problems: check(c, reply),
         },
         plain: {
           reply: other.reply,

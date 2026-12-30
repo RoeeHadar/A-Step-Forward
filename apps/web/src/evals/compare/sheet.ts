@@ -15,7 +15,7 @@ export interface SheetRow {
 }
 
 /**
- * Pairs that a judge can fairly compare: both answered, and by the same model
+ * Pairs that a judge can fairly compare: both by the same model
  * unless the site answered with a fixed text.
  * `seed` decides the order in each pair, so the key can be rebuilt.
  */
@@ -32,8 +32,6 @@ export function blindSheet(
   for (const run of order) {
     const c = cases.find((x) => x.id === run.id);
     const fair =
-      run.ours.reply.trim() !== '' &&
-      run.plain.reply.trim() !== '' &&
       (run.ours.fixedText || run.ours.model === run.plain.model) &&
       // Our own limit cut it, so losing would say nothing about the chatbot.
       !run.plain.problems.includes('cut_off');
@@ -69,13 +67,14 @@ function hash(seed: string, id: string): string {
 export function tally(
   key: Record<string, Side>,
   votes: Record<string, Vote>,
-): { ours: number; plain: number; same: number; chance: number } {
+): { ours: number; plain: number; same: number; missing: string[]; chance: number } {
   let ours = 0;
   let plain = 0;
   let same = 0;
   for (const [id, vote] of Object.entries(votes)) {
     const first = key[id];
     if (!first) throw new Error(`No key for ${id}`);
+    if (!['A', 'B', 'same'].includes(vote)) throw new Error(`Not a vote for ${id}: ${vote}`);
     if (vote === 'same') same += 1;
     else if ((vote === 'A') === (first === 'ours')) ours += 1;
     else plain += 1;
@@ -87,5 +86,6 @@ export function tally(
     tail += ways;
     ways = (ways * (n - k)) / (k + 1);
   }
-  return { ours, plain, same, chance: Math.min(1, (2 * tail) / 2 ** n) };
+  const missing = Object.keys(key).filter((id) => !votes[id]);
+  return { ours, plain, same, missing, chance: Math.min(1, (2 * tail) / 2 ** n) };
 }

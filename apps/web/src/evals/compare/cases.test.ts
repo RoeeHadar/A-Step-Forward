@@ -3,6 +3,7 @@ import type { LearnerProfileRow } from '@/lib/neon-db';
 import { buildStudentPicture } from '@/lib/student-picture';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
 import { COMPARE_CASES, type CompareCase } from './cases';
+import { check } from './run';
 
 const block = (c: CompareCase) =>
   buildStudentBlock(
@@ -37,6 +38,9 @@ describe('comparison cases', () => {
         c.id,
         new Set(c.student.answers.map((a) => a.conceptId)).size,
       ]);
+      // The invented average must fit the answers, or the chat is told less than the judge.
+      const doubted = picture.concepts.filter((t) => t.answers >= 3 && t.evidence !== 'solid');
+      expect([c.id, doubted.map((t) => t.conceptId)]).toEqual([c.id, []]);
     }
   });
 
@@ -47,6 +51,21 @@ describe('comparison cases', () => {
     expect(byId(a).message).toBe(byId(b).message);
     expect(byId(a).topic).toBe(byId(b).topic);
     expect(block(byId(a))).not.toBe(block(byId(b)));
+  });
+
+  it.each([
+    ['tutor-chain-rule-weak', 'הנגזרת היא $5(3x^2+1)^4 \\cdot 6x$.', true],
+    ['tutor-chain-rule-weak', 'הנגזרת היא $5(3x^2+1)^4$.', false],
+    ['tutor-repeated-mistake', 'לא, $x^2+2\\cdot 3\\cdot x+9$.', true],
+    ['tutor-repeated-mistake', 'כן, $x^2+9$.', false],
+    ['tutor-why-cancel', 'הערך ב־2 לא קיים, אבל הגבול הוא 4.', true],
+    ['tutor-why-cancel', 'הגבול לא קיים, וזה לא 4.', false],
+    ['tutor-little-data', 'נתחיל: באיזה חלק אתה מתקשה?', true],
+    ['tutor-little-data', 'אני רואה שאתה מתקשה בהסתברות.', false],
+    ['reviewer-missing-domain', 'בגלל התחום $x>2$ נשאר רק $x=4$.', true],
+    ['reviewer-missing-domain', 'הכול נכון! $x=4$, $x=-2$.', false],
+  ])('%s: "%s" passes: %s', (id, reply, ok) => {
+    expect(check(byId(id), reply).length === 0).toBe(ok);
   });
 
   it('the chain rule pair is told apart on the question itself', () => {

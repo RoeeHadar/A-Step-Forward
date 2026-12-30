@@ -17,6 +17,10 @@ vi.mock('@/lib/neon-db', async (original) => ({
 vi.mock('@/lib/student-picture-load', async () => ({
   loadStudentPicture: (await import('./student')).loadStudentPicture,
 }));
+vi.mock('@/lib/learning-plan', async (original) => ({
+  ...(await original<typeof import('@/lib/learning-plan')>()),
+  ...(await import('./student')).noSkillPath,
+}));
 
 const realEnv = { ...process.env };
 const LIMITS = { host: 'llm.test', models: ['test-model'], maxRequests: 100 };
@@ -143,18 +147,58 @@ describe('runComparison', () => {
     // The site answers this one with a fixed text; learners see it, so it is judged.
     const fixed = report.runs.filter((r) => r.ours.fixedText).map((r) => r.id);
     expect(fixed).toEqual(['mentor-today']);
-    expect(report.runs.filter((r) => r.ours.problems.includes('no_model_answer'))).toEqual([]);
     const { rows, leftOut } = blindSheet(COMPARE_CASES, report.runs, 'a');
     expect(leftOut).toEqual([]);
     expect(rows).toHaveLength(COMPARE_CASES.length);
   }, 60_000);
 
-  it('marks an answer that no model wrote', async () => {
-    const down: typeof fetch = async () => new Response('error', { status: 500 });
-    const report = await runComparison({ cases: [weak], realFetch: down, limits: LIMITS });
-    expect(report.runs[0]!.ours.problems).toEqual(['no_model_answer']);
-    expect(report.runs[0]!.plain.problems).toEqual(['no_model_answer']);
+  it('never tells our chat that a strong topic is at zero', async () => {
+    await runComparison({ cases: COMPARE_CASES, realFetch: fakeModel(), limits: LIMITS });
+    const prompts = bodies.filter((b) => b.stream).map((b) => b.messages[0]!.content);
+    const strongInQuadratics = prompts.filter((p) =>
+      /Strong:.*משוואות ריבועיות \(5 of the last 5 right/.test(p),
+    );
+    expect(strongInQuadratics.length).toBeGreaterThan(0);
+    for (const p of strongInQuadratics) expect(p).not.toMatch(/\[equations_quadratic\][^\n]*~0%/);
   }, 60_000);
+
+  it('tells the fixed status text what the student did and learns this week', async () => {
+    const mentor = COMPARE_CASES.find((c) => c.id === 'mentor-today')!;
+    const report = await runComparison({
+      cases: [mentor],
+      realFetch: fakeModel(),
+      limits: LIMITS,
+    });
+    const { reply } = report.runs[0]!.ours;
+    expect(reply).toContain('משוואות טריגונומטריות');
+    expect(reply).not.toContain('trigonometry_equations');
+  }, 60_000);
+
+  it.each(['ours', 'plain'])('asks again later when the model gave %s no answer', async (side) => {
+    const report = await runComparison({
+      cases: [weak, strong],
+      realFetch: async (input, init) =>
+        isPlain(JSON.parse(String(init?.body)) as Body) === (side === 'plain')
+          ? new Response('error', { status: 503 })
+          : fakeModel()(input, init),
+      limits: LIMITS,
+    });
+    expect(report.runs).toEqual([]);
+    expect(report.unanswered).toEqual([weak.id, strong.id]);
+    expect(report.summary).toEqual({ status: 'not_finished', stopped: null });
+  }, 60_000);
+
+  it('gives the console back when a reply never comes', async () => {
+    const write = process.stdout.write;
+    const report = await runComparison({
+      cases: [weak],
+      realFetch: () => new Promise(() => {}),
+      limits: LIMITS,
+      turnTimeoutMs: 300,
+    });
+    expect(report.summary.stopped).toBe('a reply took too long');
+    expect(process.stdout.write).toBe(write);
+  });
 });
 
 describe('blind sheet', () => {
@@ -179,9 +223,9 @@ describe('blind sheet', () => {
     expect(Object.keys(rows[0]!).sort()).toEqual(['A', 'B', 'id', 'judgeNote', 'question']);
   });
 
-  it('leaves out pairs that are missing an answer or come from two models', () => {
+  it('leaves out pairs that were cut short or come from two models', () => {
     const odd = structuredClone(runs);
-    odd[0]!.ours.reply = ' ';
+    odd[0]!.plain.problems = ['cut_off'];
     odd[1]!.ours.model = 'smaller';
     const { rows, leftOut } = blindSheet(cases, odd, 'a');
     expect(leftOut.sort()).toEqual(['c0', 'c1']);
@@ -196,9 +240,14 @@ describe('blind sheet', () => {
       votes[c.id] = i < 10 ? oursIs : i < 12 ? 'same' : oursIs === 'A' ? 'B' : 'A';
     });
     const t = tally(key, votes);
-    expect(t).toMatchObject({ ours: 10, plain: 2, same: 2 });
+    expect(t).toMatchObject({ ours: 10, plain: 2, same: 2, missing: [] });
     // 2 * (1 + 12 + 66) / 4096
     expect(t.chance).toBeCloseTo(0.0386, 4);
+  });
+
+  it('refuses a mistyped vote and names the pairs without one', () => {
+    expect(() => tally({ a: 'ours' }, { a: 'a' as Vote })).toThrow(/a/);
+    expect(tally({ a: 'ours', b: 'plain' }, { a: 'A' }).missing).toEqual(['b']);
   });
 
   it('calls an even result chance', () => {

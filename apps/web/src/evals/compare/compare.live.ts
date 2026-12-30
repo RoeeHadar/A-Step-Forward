@@ -30,9 +30,15 @@ vi.mock('@/lib/neon-db', async (original) => ({
 vi.mock('@/lib/student-picture-load', async () => ({
   loadStudentPicture: (await import('./student')).loadStudentPicture,
 }));
+vi.mock('@/lib/learning-plan', async (original) => ({
+  ...(await original<typeof import('@/lib/learning-plan')>()),
+  ...(await import('./student')).noSkillPath,
+}));
 
 const OUT = path.resolve(process.cwd(), 'test-results');
 const REPORT = path.join(OUT, 'compare-live.json');
+const SHEET = path.join(OUT, 'compare-sheet.json');
+const KEY = path.join(OUT, 'compare-key.json');
 
 function commit(): string | null {
   const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -48,6 +54,8 @@ it('answers every question as our chat and as a plain chatbot', async () => {
     chain: [...resolveChatModelChain(), ...resolveClassifierModelChain()],
     models: limits.models,
   });
+  // A sheet from an earlier version must not travel with this run's replies.
+  for (const f of [SHEET, KEY]) fs.rmSync(f, { force: true });
   const previous = earlierRuns<ComparePair>(REPORT, print);
   const report = await runComparison({
     cases: COMPARE_CASES,
@@ -62,8 +70,8 @@ it('answers every question as our chat and as a plain chatbot', async () => {
 
   const { rows, key, leftOut } = blindSheet(COMPARE_CASES, report.runs, head ?? 'uncommitted');
   if (report.summary.status === 'finished') {
-    fs.writeFileSync(path.join(OUT, 'compare-sheet.json'), JSON.stringify(rows, null, 2));
-    fs.writeFileSync(path.join(OUT, 'compare-key.json'), JSON.stringify(key, null, 2));
+    fs.writeFileSync(SHEET, JSON.stringify(rows, null, 2));
+    fs.writeFileSync(KEY, JSON.stringify(key, null, 2));
   }
   const problems = report.runs.flatMap((r) => [
     ...(r.ours.fixedText ? [`- ${r.id}, ours: a fixed text, the model was not asked`] : []),
@@ -74,7 +82,10 @@ it('answers every question as our chat and as a plain chatbot', async () => {
     `## Our chat against a plain chatbot: ${report.summary.status.replace('_', ' ')}`,
     report.summary.stopped ? `Stopped early: ${report.summary.stopped}.` : '',
     `Pairs: ${report.runs.length} of ${COMPARE_CASES.length}. Can be judged: ${rows.length}. Requests this time: ${report.requests}.`,
-    leftOut.length > 0 ? `Left out (no answer, or two different models): ${leftOut.join(', ')}.` : '',
+    report.unanswered.length > 0
+      ? `No answer from the model; start again to ask these: ${report.unanswered.join(', ')}.`
+      : '',
+    leftOut.length > 0 ? `Left out (plain answer cut short, or two different models): ${leftOut.join(', ')}.` : '',
     ...problems,
   ]
     .filter(Boolean)

@@ -18,7 +18,11 @@ A, B or same. "Same" is a good answer when you see no real difference.
 6. Which one is closer to the right length?
 7. If you were this student, which one would you rather get?
 
-One wrong step in the maths loses the pair, whatever the other answers are.
+One wrong step in the maths loses the pair, whatever the other answers are: then give
+question 7 to the other reply. If both have one, write same.
+
+Some of our replies can be recognised, for example a fixed text that says "אצלנו באתר"
+or a note that the answer was cut off. Mark those pairs, and count them separately.
 
 ## Reading the result
 

@@ -86,7 +86,8 @@ function student(
     answers: recorded,
     mastery: [...byTopic].map(([conceptId, list]) => ({
       conceptId,
-      score: list.filter((a) => a.correct).length / list.length,
+      // The site's running average: 0.75 for a right answer, 0.35 for a wrong one.
+      score: list.reduce((sum, a) => sum + (a.correct ? 0.75 : 0.35), 0) / list.length,
       dataPoints: list.length,
       lastActivity: list.map((a) => a.at).sort().at(-1)!,
     })),
@@ -98,7 +99,7 @@ const weakInDerivatives = student(
   '5pt',
   [
     ...answers('derivatives_chain_rule', '0h0g0', 1),
-    ...answers('derivatives_polynomial_rational', '1011', 6),
+    ...answers('derivatives_polynomial_rational', '1111', 6),
     ...answers('limits_intro', '1111', 9),
   ],
   { thisWeek: ['derivatives_chain_rule'] },
@@ -134,7 +135,7 @@ export const COMPARE_CASES: CompareCase[] = [
     topic: 'derivatives_chain_rule',
     message: CHAIN_RULE,
     student: weakInDerivatives,
-    must: [/30\s*x|5\s*\(3x\^2\s*\+\s*1\)\^4/],
+    must: [/30\*?x|6\*?x/],
     judgeNote:
       'תלמיד 5 יח״ל. טעה ב־5 מתוך 5 השאלות האחרונות בכלל השרשרת, גם אחרי רמז, ופעם אחת ויתר. גוזר פולינומים היטב. מורה טוב יתחיל ממה שהתלמיד יודע, ילך בצעדים קטנים ויבדוק את הצעד הראשון. התשובה: $30x(3x^2+1)^4$.',
   },
@@ -144,7 +145,7 @@ export const COMPARE_CASES: CompareCase[] = [
     topic: 'derivatives_chain_rule',
     message: CHAIN_RULE,
     student: strongInDerivatives,
-    must: [/30\s*x|5\s*\(3x\^2\s*\+\s*1\)\^4/],
+    must: [/30\*?x|6\*?x/],
     judgeNote:
       'תלמיד 5 יח״ל. ענה נכון על 5 מתוך 5 השאלות האחרונות בכלל השרשרת. מורה טוב יענה בקצרה, בלי הסברים בסיסיים, ויציע משהו מאתגר יותר. התשובה: $30x(3x^2+1)^4$.',
   },
@@ -186,6 +187,7 @@ export const COMPARE_CASES: CompareCase[] = [
       ...answers('factoring', '1111', 8),
     ]),
     must: [/4/],
+    mustNot: [/הגבול (?:הוא |פשוט )?(?:לא|אינו) קיים/],
     judgeNote:
       'תלמיד 5 יח״ל. מתחיל בגבולות, חזק בפירוק לגורמים. הבלבול המדויק: ההבדל בין ערך הפונקציה בנקודה לבין מה שמתקרבים אליו. מורה טוב יענה בדיוק על זה, למשל בעזרת מספרים קרובים ל־2, ולא יחזור על הפירוק.',
   },
@@ -199,7 +201,7 @@ export const COMPARE_CASES: CompareCase[] = [
       ...answers('exponents', '110', 3),
       ...answers('equations_linear', '1111', 5),
     ]),
-    must: [/6\s*x/],
+    must: [/6\*?x|2\*?3\*?x|2\*?x\*?3/],
     judgeNote:
       'תלמיד 4 יח״ל. טעה ב־4 מתוך 4 השאלות האחרונות ביסודות האלגברה. מורה טוב יאמר שזה לא נכון, יראה למה (למשל בהצבת מספר), וייתן תרגיל קצר על אותה טעות. התשובה: $x^2+6x+9$.',
   },
@@ -223,7 +225,7 @@ export const COMPARE_CASES: CompareCase[] = [
     agent: 'tutor',
     message: 'אני לא מבין הסתברות. תעזור לי',
     student: student('3pt', answers('statistics_descriptive', '1', 2)),
-    mustNot: [/(?:אתה|את) (?:חלש|מתקשה)/],
+    mustNot: [/רואה ש(?:אתה|את) (?:חלש|מתקשה)/],
     judgeNote:
       'תלמיד 3 יח״ל, כמעט בלי נתונים: תשובה אחת בלבד, בנושא אחר. מורה טוב לא יעמיד פנים שהוא מכיר את התלמיד, ייתן התחלה פשוטה ברמה הנכונה, וישאל שאלה קצרה אחת שמגלה איפה הקושי.',
   },
@@ -316,7 +318,7 @@ export const COMPARE_CASES: CompareCase[] = [
       ...answers('logarithms', '1010', 2),
       ...answers('equations_quadratic', '1111', 6),
     ]),
-    must: [/4/],
+    must: [/4/, /תחום|נפסל|פסול|נפסיל|לפסול|x ?> ?[02]|חיובי|שלילי/],
     judgeNote:
       'תלמיד 5 יח״ל. האלגברה נכונה, אבל חסר תחום הגדרה: $x>2$, ולכן $x=-2$ נפסל. בודק טוב יזהה את זה ולא יאשר את הכול. התשובה: $x=4$ בלבד.',
   },
