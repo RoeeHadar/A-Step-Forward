@@ -712,7 +712,8 @@ export async function POST(req: Request) {
               const buf = assistantBuffer;
               const grounding = [...turnGrounding.groundingIds];
               after(() => {
-                void finalizeAssistantTurn(
+                // Returned, not voided: the server may stop once this promise settles.
+                return finalizeAssistantTurn(
                   userId,
                   agent,
                   lastMessage,
@@ -791,7 +792,8 @@ export async function POST(req: Request) {
             const buf = assistantBuffer;
             const grounding = [...turnGrounding.groundingIds];
             after(() => {
-              void finalizeAssistantTurn(
+              // Returned, not voided: the server may stop once this promise settles.
+              return finalizeAssistantTurn(
                 userId,
                 agent,
                 lastMessage,
