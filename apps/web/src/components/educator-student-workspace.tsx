@@ -36,8 +36,8 @@ interface MemoryView {
   preferred_style?: string | null;
   hours_per_week?: number | null;
   background_notes?: string | null;
-  weak: Array<{ concept_id: string; score: number }>;
-  strong: Array<{ concept_id: string; score: number }>;
+  weak: Array<{ concept_id: string; score: number; recent: number; right: number }>;
+  strong: Array<{ concept_id: string; score: number; recent: number; right: number }>;
   notes_by_agent: Array<{
     agent: string;
     count: number;
@@ -1156,7 +1156,7 @@ export function EducatorStudentWorkspace({
                   <ul className="mt-1 space-y-1">
                     {(memory?.weak ?? []).slice(0, 8).map((c) => (
                       <li key={c.concept_id} className="font-mono">
-                        {c.concept_id} · {Math.round(c.score * 100)}%
+                        {c.concept_id} · {c.recent > 0 ? `${c.right}/${c.recent}` : `${Math.round(c.score * 100)}%`}
                       </li>
                     ))}
                   </ul>
@@ -1166,7 +1166,7 @@ export function EducatorStudentWorkspace({
                   <ul className="mt-1 space-y-1">
                     {(memory?.strong ?? []).slice(0, 8).map((c) => (
                       <li key={c.concept_id} className="font-mono">
-                        {c.concept_id} · {Math.round(c.score * 100)}%
+                        {c.concept_id} · {c.recent > 0 ? `${c.right}/${c.recent}` : `${Math.round(c.score * 100)}%`}
                       </li>
                     ))}
                   </ul>

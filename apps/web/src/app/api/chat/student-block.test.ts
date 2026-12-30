@@ -12,6 +12,10 @@ const student = vi.hoisted(() => ({
   picture: 'ok' as 'ok' | 'fails',
   longHistory: false,
   mastery: {} as Record<string, number>,
+  saved: [] as string[],
+  persona: '',
+  past: [] as unknown[],
+  notes: [] as object[],
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -30,7 +34,13 @@ vi.mock('@/lib/neon-db', async (original) => {
     }),
     getConceptMastery: async () => student.mastery,
     getLearnerPersona: async () =>
-      student.longHistory ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) } : null,
+            student.longHistory
+        ? { text: 'לומד מומצא שמעדיף הסברים קצרים. '.repeat(100) }
+        : { text: student.persona },
+    appendLearnerPersonaLine: async (_id: string, section: string, line: string) => {
+      student.saved.push(line);
+      student.persona = `## ${section}\n- ${line}`;
+    },
     fetchAgentNotes: async (_id: string, _agent: string, limit: number) =>
       student.longHistory
         ? Array.from({ length: limit }, (_, i) => ({
@@ -38,8 +48,12 @@ vi.mock('@/lib/neon-db', async (original) => {
             kind: 'strategy',
             content: 'הערה מומצאת על דרך הלימוד. '.repeat(12),
           }))
-        : [],
+        : student.notes.slice(0, limit),
   };
+});
+vi.mock('@/lib/chat-memory-load', async () => {
+  const { buildChatMemory } = await import('@/lib/chat-memory');
+  return { loadChatMemory: async () => buildChatMemory(student.past as never) };
 });
 // Checks the open exercise against its stored row; there is no database here.
 vi.mock('@/lib/practice-session', async (original) => ({
@@ -113,6 +127,10 @@ describe('the student in the chat prompt', () => {
       picture: 'ok',
       longHistory: false,
       mastery: {},
+      saved: [],
+      persona: '',
+      past: [],
+      notes: [],
     });
   });
   afterAll(() => {
@@ -192,6 +210,46 @@ describe('the student in the chat prompt', () => {
     const { shown, blocks } = await ask('tutor');
     expect(blocks[0]).toBe('');
     expect(shown).toBe(GOOD);
+  }, 60_000);
+
+  it('saves "remember that" and already follows it in the same reply', async () => {
+    const { prompts } = await ask('tutor', { message: 'תזכור שאני מעדיף להתחיל מדוגמה' });
+    expect(student.saved).toEqual(['להתחיל מדוגמה']);
+    expect(prompts[0]).toMatch(/shared persona\)\n+### מה ביקשתי לזכור\n- להתחיל מדוגמה/);
+  }, 60_000);
+
+  it.each(['tutor', 'coach'])('%s keeps the request when the prompt is long', async (agent) => {
+    student.persona = `## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## שלי\n${'- שורה מומצאת על הלימוד שלי\n'.repeat(80)}`;
+    student.past = [{ content: 'מה זה נגזרת?', sessionId: 'a', at: new Date().toISOString() }];
+    const { prompts } = await ask(agent, { topic: 'derivatives_intro' });
+    expect(prompts[0]).toContain('### מה ביקשתי לזכור\n- להתחיל מדוגמה');
+  }, 60_000);
+
+  it('a note on the topic of the question is used before nine more important ones', async () => {
+    const note = (i: number, content: string, topic: string | null, importance: number) => ({
+      id: String(i), kind: 'preference', content, importance, related_concept_id: topic,
+    });
+    student.notes = [
+      ...Array.from({ length: 9 }, (_, i) => note(i, `הערה כללית ${i}`, null, 5)),
+      note(9, 'הערה על הנושא הזה', 'derivatives_intro', 1),
+    ];
+    const { prompts } = await ask('tutor', { topic: 'derivatives_intro' });
+    expect(prompts[0]).toContain('הערה על הנושא הזה');
+    expect(prompts[0]).not.toContain('הערה כללית 8');
+  }, 60_000);
+
+  it('saves nothing from an ordinary question', async () => {
+    await ask('tutor');
+    expect(student.saved).toEqual([]);
+  }, 60_000);
+
+  it.each(['tutor', 'coach', 'mentor', 'reviewer'])('%s hears what was unclear in earlier chats', async (agent) => {
+    const at = new Date(Date.now() - 3 * 86_400_000).toISOString();
+    student.answers = answers('limits', 'yyyy');
+    student.past = ['מה זה נגזרת?', 'לא הבנתי', 'עדיין לא הבנתי'].map((content) => ({ content, sessionId: 'a', at }));
+    const { prompts } = await ask(agent);
+    expect(prompts[0]).toMatch(/## From earlier chats[\s\S]*נגזר[^\n]*did not understand 2 times, last 3 days ago/);
+    expect(prompts[0]).not.toContain('עדיין לא הבנתי');
   }, 60_000);
 
   it.each([

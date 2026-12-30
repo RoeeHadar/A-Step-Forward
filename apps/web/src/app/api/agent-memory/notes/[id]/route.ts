@@ -22,7 +22,7 @@ export async function DELETE(
   if (!dbConfigured) return Response.json({ error: 'db_unavailable' }, { status: 503 });
   const { id } = await params;
   if (!UUID_RE.test(id)) return Response.json({ error: 'bad id' }, { status: 400 });
-  await supersedeAgentNote(id, null);
+  await supersedeAgentNote(userId, id, null);
   return Response.json({ ok: true });
 }
 
@@ -39,6 +39,6 @@ export async function PATCH(
   if (!body.by || !UUID_RE.test(body.by)) {
     return Response.json({ error: 'by required' }, { status: 400 });
   }
-  await supersedeAgentNote(id, body.by);
+  await supersedeAgentNote(userId, id, body.by);
   return Response.json({ ok: true });
 }

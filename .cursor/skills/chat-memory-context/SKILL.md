@@ -42,6 +42,14 @@ learner a fresh start with that personality. Durable cross-session context lives
 in **shared persona** + **agent private notes** (dreaming/consolidation), not in
 verbatim `chat_turns` replay.
 
+`## From earlier chats` is counted from the student's last 80 messages in other
+sessions, across agents, without AI (`lib/chat-memory.ts`): the topics of the last
+chat, and topics they said twice or more that they did not understand. A right
+answer since then removes a topic. Message text never goes into the block.
+
+Up to 30 private notes are read, and the ones on the topic of the question are
+chosen first (`filterNotesByRelevance`).
+
 ## How profile / mastery / KG context gets injected
 `buildContextPrompt(userId, agent, message)` builds the system message in this
 exact order — each layer can be absent independently:
