@@ -12,6 +12,8 @@ import {
   practiceOffers,
   questionKey,
   sessionDone,
+  showsExample,
+  stemKey,
   stepsFor,
   topicStatus,
   usableForPractice,
@@ -169,9 +171,34 @@ describe('the order and level inside a session', () => {
   it('starts by how the topic is going, and bends to the answers', () => {
     expect(levelFor('warmup', 'weak', [])).toBe('easy');
     expect(levelFor('warmup', 'strong', [])).toBe('medium');
-    expect(levelFor('exam', 'weak', [F, F])).toBe('medium');
+    expect(levelFor('exam', 'strong', [])).toBe('hard');
+    expect(levelFor('exam', 'strong', [F, F])).toBe('medium');
     expect(levelFor('focus', 'weak', [T, T, T])).toBe('hard');
     expect(levelFor('warmup', 'weak', [F, F])).toBe('easy');
+  });
+
+  it('ends a topic that is not steady with an exam question within reach', () => {
+    for (const standing of ['weak', 'unknown'] as const) {
+      expect(levelFor('exam', standing, [T, F])).toBe('medium');
+      expect(levelFor('exam', standing, [T, T, T])).toBe('hard');
+    }
+  });
+
+  it('eases off after one mistake for a student who said maths makes them anxious', () => {
+    expect(levelFor('focus', 'weak', [T, F], 8)).toBe('easy');
+    expect(levelFor('focus', 'weak', [T, F], 3)).toBe('medium');
+    expect(levelFor('focus', 'weak', [T, F], null)).toBe('medium');
+    expect(levelFor('focus', 'weak', [], 8)).toBe('medium');
+  });
+
+  it('opens the solved example by what they said, until their answers say otherwise', () => {
+    const open = (style: 'theory_first' | 'practice_first' | null, recent: boolean[]) =>
+      (['warmup', 'example', 'focus', 'alone'] as const).filter((s) => showsExample(s, style, recent));
+    expect(open(null, [T])).toEqual(['example']);
+    expect(open('theory_first', [T])).toEqual(['example', 'focus']);
+    expect(open('theory_first', [T, T])).toEqual(['example']);
+    expect(open('practice_first', [T])).toEqual([]);
+    expect(open('practice_first', [F])).toEqual(['example']);
   });
 
   it('searches along the track for a new student without asking a topic twice', () => {
@@ -229,6 +256,18 @@ describe('picking a question', () => {
       expect(fitsLevel(above, null)).toBe(true);
     }
     expect(fitsLevel('hs_physics', 'hs_physics')).toBe(true);
+  });
+
+  it('knows a question again after a lesson refresh gave it a new id', () => {
+    const again = q('new-id', { stem_he: 'חשבו  את $f(2)$. ' });
+    const asked = new Set([stemKey(q('old-id'))]);
+    expect(pick([again], { askedNow: asked })).toBeUndefined();
+    const other = q('other', {
+      stem_en: 'Compute $f(3)$.',
+      stem_he: 'חשבו את $f(3)$.',
+      difficulty: 'hard',
+    });
+    expect(pick([again, other], { askedBefore: asked })).toBe('other');
   });
 
   it('prefers the missed skill, then the level', () => {

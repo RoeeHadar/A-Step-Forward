@@ -47,7 +47,7 @@ import {
   resolveGoalConceptId,
   ROLLING_VISIBLE_WEEKS,
 } from './plan-worklist';
-import { daysUntilIso, resolveGoalDeadlineIso } from './goal-track';
+import { daysUntilIso, resolveGoalDeadlineIso, toIsoDateOnly } from './goal-track';
 import {
   conceptsPerWeekFromHours,
   isPlanExpired,
@@ -150,6 +150,17 @@ function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
   // Neon HTTP driver mishandles parameterized DO blocks — use a zero-division guard.
   return txn`
     SELECT CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 1 / 0 END AS ok
+  `;
+}
+
+/**
+ * Like xactLockGuardQuery, for saving a plan. The division has to depend on the lock:
+ * Postgres works out a constant `1 / 0` while planning, even in a CASE branch it never
+ * takes, so the older form fails every time.
+ */
+function planLockGuardQuery(txn: NeonSql, lockKey: string) {
+  return txn`
+    SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok
   `;
 }
 
@@ -1372,14 +1383,27 @@ async function hydratePlanConceptFromToken(
   return { ...base, kind: item.kind, target_count: item.target_count ?? null };
 }
 
+/**
+ * A goal date that has passed counts as no date, as in planHorizon. Otherwise every week
+ * is "after the goal": a new plan would be empty, and a running one would get no next week.
+ */
+function withoutPassedGoalDate(profile: LearnerProfileRow): LearnerProfileRow {
+  const daysLeft = daysUntilIso(
+    resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date),
+  );
+  if (daysLeft == null || daysLeft >= 0) return profile;
+  return { ...profile, next_test_date: null, final_goal_date: null };
+}
+
 export async function generateLearningPlan(
   learnerId: string,
   options: GeneratePlanOptions = {},
 ): Promise<LearningPlan> {
-  const profile = await getLearnerProfile(learnerId);
-  if (!profile) {
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) {
     throw new Error('Complete onboarding before generating a learning plan');
   }
+  const profile = withoutPassedGoalDate(storedProfile);
 
   const mastery = await getConceptMastery(learnerId);
 
@@ -1719,6 +1743,8 @@ async function persistLearningPlanTransaction(args: {
 
   for (let i = 0; i < filteredTokenWeekGroups.length; i++) {
     const concepts = filteredTokenWeekGroups[i]!;
+    // A short topic list fills only week 1. An empty week has no test, so it can't be finished.
+    if (concepts.length === 0) continue;
     const weekId = randomUUID();
     const quizDue = new Date(startDate);
     quizDue.setDate(quizDue.getDate() + 7 * (i + 1));
@@ -1734,9 +1760,13 @@ async function persistLearningPlanTransaction(args: {
     });
   }
 
+  if (persistWeeks.length === 0) {
+    throw new Error('The new plan has no topics, so the old plan was kept');
+  }
+
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
   const persistQueries = [
-    xactLockGuardQuery(s, lockKey),
+    planLockGuardQuery(s, lockKey),
     s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`
@@ -1947,8 +1977,9 @@ export async function advanceRollingPlanWindow(
     return { advanced: false, plan: stub };
   }
 
-  const profile = await getLearnerProfile(learnerId);
-  if (!profile) return { advanced: false, plan: stub };
+  const storedProfile = await getLearnerProfile(learnerId);
+  if (!storedProfile) return { advanced: false, plan: stub };
+  const profile = withoutPassedGoalDate(storedProfile);
   const mastery = await getConceptMastery(learnerId);
 
   // Carry-forward remediation (ADR-0010): when advancing via soft override (not a
@@ -2152,24 +2183,30 @@ export async function applyPlanProfileUpdates(
         ? ['math']
         : null;
 
+  // Chat stores an exam's date as the goal date too, so cancelling the exam clears both.
+  const goalIsTheExam =
+    toIsoDateOnly(profile.final_goal_date) === toIsoDateOnly(profile.next_test_date);
+  // Callers pass every key, so undefined means "not mentioned" and only null clears.
   const nextTestDate = updates.clear_next_test
     ? null
-    : 'next_test_date' in updates
-      ? (updates.next_test_date ?? null)
+    : updates.next_test_date !== undefined
+      ? updates.next_test_date
       : profile.next_test_date;
   const nextTestName = updates.clear_next_test
     ? null
-    : 'next_test_name' in updates
-      ? (updates.next_test_name ?? null)
+    : updates.next_test_name !== undefined
+      ? updates.next_test_name
       : profile.next_test_name;
   const finalGoalDate =
-    'final_goal_date' in updates
-      ? (updates.final_goal_date ?? null)
-      : profile.final_goal_date;
+    updates.final_goal_date !== undefined
+      ? updates.final_goal_date
+      : updates.clear_next_test && goalIsTheExam
+        ? null
+        : profile.final_goal_date;
 
   const examDatesTouched =
-    'next_test_date' in updates ||
-    'final_goal_date' in updates ||
+    updates.next_test_date !== undefined ||
+    updates.final_goal_date !== undefined ||
     updates.clear_next_test === true;
 
   const scheduleExamRefresh = () => {

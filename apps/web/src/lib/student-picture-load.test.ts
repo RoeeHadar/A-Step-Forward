@@ -15,6 +15,7 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 
 import { logger } from './logger';
+import { getMockExamById } from './mock-exam-catalog';
 import type { LearnerProfileRow } from './neon-db';
 import type { StudentPicture } from './student-picture';
 import { loadStudentPicture } from './student-picture-load';
@@ -37,8 +38,8 @@ beforeAll(async () => {
       last_activity timestamptz);
     CREATE TABLE practice_sessions (user_id text, attempted int, attempt_log jsonb,
       created_at timestamptz DEFAULT now(), ended_at timestamptz);
-    CREATE TABLE test_attempts (learner_id text, questions jsonb, item_scores jsonb,
-      grading_status text, created_at timestamptz DEFAULT now());
+    CREATE TABLE test_attempts (learner_id text, kind text DEFAULT 'custom_quiz', quiz_id text,
+      questions jsonb, answers jsonb DEFAULT '[]', item_scores jsonb, grading_status text, created_at timestamptz DEFAULT now());
     INSERT INTO concept_mastery VALUES
       ('noa', 'logarithms', 0.5, 1, now()), ('dan', 'derivatives_rules', 0.35, 9, now());
     INSERT INTO practice_sessions (user_id, attempted, attempt_log) VALUES
@@ -50,6 +51,30 @@ beforeAll(async () => {
       ('noa', '[{"id":"a","topic":"logarithms"}]', '{"a":1}', 'complete'),
       ('noa', '[{"id":"b","topic":"sequences_geometric"}]', '{"b":0}', 'needs_human');
   `);
+  const exam = getMockExamById('math_5pt_paper2_mock_1')!.sections.flatMap((x) => x.questions);
+  const sat = (stemOf: (q: (typeof exam)[number]) => string) => [
+    JSON.stringify(
+      exam
+        .filter((q) => ['chAq1', 'chAq2', 'chBq1'].includes(q.id))
+        .map((q) => ({ id: q.id, topic: 'chapter', stem: stemOf(q) })),
+    ),
+    JSON.stringify([
+      { item_id: 'chAq1', chosen: ' ' },
+      { item_id: 'chAq2', chosen: 'r=4' },
+      { item_id: 'chBq1', chosen: 'x' },
+    ]),
+    JSON.stringify({ chAq1: 0, chAq2: 0.9, chBq1: 0.2 }),
+  ];
+  for (const [learner, stemOf] of [
+    ['gil', (q) => q.body_he],
+    ['old-exam', (q) => `an earlier question ${q.id}`],
+  ] as Array<[string, (q: (typeof exam)[number]) => string]>) {
+    await db.pg.query(
+      `INSERT INTO test_attempts (learner_id, kind, quiz_id, questions, answers, item_scores, grading_status)
+       VALUES ($1, 'mock_exam_seed', 'math_5pt_paper2_mock_1', $2, $3, $4, 'complete')`,
+      [learner, ...sat(stemOf)],
+    );
+  }
 }, 30_000);
 
 describe('loadStudentPicture', () => {
@@ -59,6 +84,19 @@ describe('loadStudentPicture', () => {
     expect(p.howTheyLearn).toMatchObject({ gaveUp: 1, afterHint: { answers: 1, correct: 1 } });
     const at = p.concepts.find((c) => c.conceptId === 'logarithms')!.lastAnswerAt!;
     expect(at).toBe(new Date(at).toISOString());
+  });
+
+  it('ignores full-exam answers to a question that has since been replaced', async () => {
+    expect(answered(await loadStudentPicture('old-exam', loaded))).toEqual([]);
+  });
+
+  it('learns from a full exam by topic, and not from a question they chose to skip', async () => {
+    const p = await loadStudentPicture('gil', loaded);
+    expect(answered(p)).toEqual([
+      ['analytic_geometry', 1],
+      ['derivatives_exponential_logarithm', 1],
+    ]);
+    expect(p.recentMistakes.map((m) => m.conceptId)).toEqual(['derivatives_exponential_logarithm']);
   });
 
   it('keeps a result hidden until it is released', async () => {

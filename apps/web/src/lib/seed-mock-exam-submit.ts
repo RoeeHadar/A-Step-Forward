@@ -5,6 +5,7 @@
 import 'server-only';
 import { appendLearnerPersonaLine } from './neon-db';
 import { getMockExamById } from './mock-exam-catalog';
+import { countedQuestions } from './mock-exam-counted';
 import { MOCK_PASS_THRESHOLD } from './mock-exam';
 import {
   createPendingAttempt,
@@ -35,29 +36,27 @@ export async function submitSeedMockExam(
   const exam = getMockExamById(examId);
   if (!exam) return null;
 
-  const questions = exam.sections.flatMap((sec) =>
-    sec.questions.map((q) => {
-      const stem = (locale === 'he' ? q.body_he : q.body_en) || q.body_he || q.body_en;
-      const rubric =
-        (locale === 'he' ? q.rubric_he : q.rubric_en) || q.rubric_he || q.rubric_en || null;
-      const model =
-        (locale === 'he' ? q.sample_solution_he : q.sample_solution_en) ||
-        q.sample_solution_he ||
-        q.sample_solution_en ||
-        null;
-      return {
-        id: q.id,
-        topic: sec.id,
-        subject: exam.subject,
-        stem,
-        kind: 'open' as const,
-        options: [] as { key: string; text: string }[],
-        rubric,
-        model_answer: model,
-        total_points: typeof q.points === 'number' ? q.points : 20,
-      };
-    }),
-  );
+  const questions = countedQuestions(exam, answers).map(({ sectionId, question: q }) => {
+    const stem = (locale === 'he' ? q.body_he : q.body_en) || q.body_he || q.body_en;
+    const rubric =
+      (locale === 'he' ? q.rubric_he : q.rubric_en) || q.rubric_he || q.rubric_en || null;
+    const model =
+      (locale === 'he' ? q.sample_solution_he : q.sample_solution_en) ||
+      q.sample_solution_he ||
+      q.sample_solution_en ||
+      null;
+    return {
+      id: q.id,
+      topic: sectionId,
+      subject: exam.subject,
+      stem,
+      kind: 'open' as const,
+      options: [] as { key: string; text: string }[],
+      rubric,
+      model_answer: model,
+      total_points: typeof q.points === 'number' ? q.points : 20,
+    };
+  });
 
   const answerRows = questions.map((q) => ({
     item_id: q.id,

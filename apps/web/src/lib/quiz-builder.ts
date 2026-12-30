@@ -34,8 +34,12 @@ import {
 } from '@/lib/quiz-concept-filter';
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
 import { checkQuizAnswers } from '@/lib/quiz-answer-check';
+import { catalogDedupeKey } from '@/lib/concept-aliases';
+import { loggableError } from '@/lib/loggable-error';
 import { logger } from '@/lib/logger';
 import { getFrontier } from '@/lib/plan-pacing';
+import type { ConceptPicture } from '@/lib/student-picture';
+import { loadStudentPicture } from '@/lib/student-picture-load';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 import { examStyleExemplarsForPrompt } from '@/lib/exam-style-corpus';
 
@@ -223,10 +227,10 @@ D. Numerical data must be internally consistent across the whole item (e.g. a re
 E. sample_solution MUST actually solve every part with correct math. Solutions that say "cannot prove / insufficient data / חסרים נתונים" mean the question is INVALID — rewrite it instead of shipping it.
 F. Prefer "find / calculate / show that under the given conditions" over unfounded "prove that".
 
-DIFFICULTY BAR (real Bagrut / finals — NOT homework drills):
-G. difficulty MUST be "hard" for every question. Warm-up / one-step recognition items are FORBIDDEN.
+DIFFICULTY BAR (a test, NOT homework drills):
+G. Each concept has a "write_for" line that says how hard its question must be for THIS learner. Follow it, and set difficulty to the word it gives. One-step recognition items are FORBIDDEN.
 H. Each question needs multi-step reasoning: parameters, investigations (חקירה), formal proofs, or multi-concept links. Single arithmetic checks are forbidden.
-I. Match authentic paper depth: ~20–25 minutes per question; parts escalate (א easier than ג).
+I. ~20–25 minutes per question; parts escalate (א easier than ג).
 J. Invent ORIGINAL numbers and scenarios. NEVER copy or lightly paraphrase real Ministry of Education exam stems.
 
 CRITICAL RULES FOR UNIVERSITY QUESTIONS (mode: university_open or university_mixed):
@@ -299,8 +303,37 @@ interface ConceptCtx {
   bagrut_chapter: string | null;
   atoms: string[];
   level_scope_note: string | null;
-  mastery: number | null;
+  now: ConceptPicture | null;
+  /** Questions this learner got wrong lately in this topic. */
+  missed: string[];
   insights: string[];
+}
+
+/**
+ * How hard a question on a topic should be. A test on a topic that is not
+ * steady yet still has three parts, but the first is within reach, so the
+ * result says how far the student got and not only that they failed.
+ */
+export function testLevelFor(c: ConceptPicture | null): {
+  difficulty: 'medium' | 'hard';
+  line: string;
+} {
+  if (c?.standing === 'strong' && c.evidence === 'solid') {
+    return {
+      difficulty: 'hard',
+      line: 'difficulty "hard". This topic goes well: full exam depth in every part, with one step that is not routine.',
+    };
+  }
+  if (c?.standing === 'growing' && c.evidence === 'solid') {
+    return {
+      difficulty: 'hard',
+      line: 'difficulty "hard". Mostly going well: part 1 is a direct use of the main method, and the last part has full exam depth.',
+    };
+  }
+  return {
+    difficulty: 'medium',
+    line: 'difficulty "medium". Not steady yet, or not known: part 1 is a direct use of the main method, part 2 a standard exam step, and the last part no harder than a typical exam part.',
+  };
 }
 
 function buildUserPrompt(
@@ -324,17 +357,11 @@ function buildUserPrompt(
     : 'Profile: brand-new learner (no profile).';
 
   const conceptBlocks = ctx.map((c) => {
-    const masteryLabel =
-      c.mastery == null
-        ? 'unmeasured'
-        : c.mastery >= 0.7 ? 'strong'
-        : c.mastery >= 0.4 ? 'medium'
-        : 'weak';
     const atoms = c.atoms.length > 0
       ? c.atoms.slice(0, 15).join(' | ')
       : '(no atoms — generate from concept name)';
     const insights = c.insights.length > 0
-      ? `learner_insights: ${c.insights.slice(0, 3).join(' | ')}`
+      ? `lesson_key_points: ${c.insights.slice(0, 3).join(' | ')}`
       : null;
     const scopeNote = c.level_scope_note
       ? `depth_for_this_level: ${c.level_scope_note}`
@@ -343,7 +370,11 @@ function buildUserPrompt(
       `### concept: ${c.id}`,
       `name_en: ${c.name_en}`,
       c.name_he ? `name_he: ${c.name_he}` : null,
-      `subject: ${c.subject} | chapter: ${c.bagrut_chapter ?? 'general'} | mastery: ${masteryLabel}`,
+      `subject: ${c.subject} | chapter: ${c.bagrut_chapter ?? 'general'}`,
+      `write_for: ${testLevelFor(c.now).line}`,
+      c.missed.length > 0
+        ? `missed_lately: ${c.missed.join(' | ')} (test the same skill with new numbers in one part; do NOT repeat these)`
+        : null,
       `skill_atoms: ${atoms}`,
       scopeNote,
       insights,
@@ -394,10 +425,10 @@ ${examStyleExemplarsForPrompt(
   3,
 )}
 
-Generate exactly ${count} HARD exam-style question(s) now (difficulty=hard only).
+Generate exactly ${count} exam-style question(s) now, each as hard as its concept's write_for line says.
 Each question must test at least one skill_atom from the list above.
 Spread questions across the listed concepts where possible.
-${alreadyWritten.length > 0 ? `The quiz already has these questions, so write different ones: ${alreadyWritten.map((s) => s.slice(0, 200)).join(' | ')}\n` : ''}Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches real Bagrut/finals.
+${alreadyWritten.length > 0 ? `The quiz already has these questions, so write different ones: ${alreadyWritten.map((s) => s.slice(0, 200)).join(' | ')}\n` : ''}Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches the write_for line.
 Follow ALL rules in the system message. Return JSON only.`;
 }
 
@@ -425,7 +456,8 @@ function isStr(x: unknown): x is string {
 function validateQuestion(
   raw: unknown,
   mode: QuizMode,
-  allowedConcepts: Set<string>,
+  /** The difficulty each allowed concept should have for this learner. */
+  levels: ReadonlyMap<string, 'medium' | 'hard'>,
   ord: number,
 ): CustomQuizQuestion | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -443,18 +475,15 @@ function validateQuestion(
   // MCQ only allowed in university_mixed
   if (q.kind === 'mcq' && mode !== 'university_mixed') return null;
 
-  // Exam bar: reject easy/medium — custom quizzes must be hard.
-  if (q.difficulty !== 'hard' && q.difficulty !== 'very_hard') {
-    // Coerce medium→hard only when the item is clearly multipart open with ≥3 parts.
-    const partsLen = Array.isArray(q.parts) ? q.parts.length : 0;
-    if (q.difficulty === 'medium' && q.kind === 'open' && partsLen >= 3) {
-      (q as Record<string, unknown>).difficulty = 'hard';
-    } else {
-      return null;
-    }
+  const level = typeof q.concept_id === 'string' ? levels.get(q.concept_id) : undefined;
+  if (!level) return null;
+  // Not a drill: an easy item is refused, and a medium one is never a short one.
+  const parts = Array.isArray(q.parts) ? q.parts.length : 0;
+  if (q.difficulty === 'medium') {
+    if (q.kind !== 'open' || parts < (mode === 'bagrut_open' ? 3 : 2)) return null;
+  } else if (q.difficulty !== 'hard' && q.difficulty !== 'very_hard') {
+    return null;
   }
-  if (q.difficulty === 'very_hard') (q as Record<string, unknown>).difficulty = 'hard';
-  if (typeof q.concept_id !== 'string' || !allowedConcepts.has(q.concept_id)) return null;
   if (!isStr(q.stem_en) || !isStr(q.stem_he)) return null;
 
   const atoms = Array.isArray(q.skill_atoms) ? q.skill_atoms.filter(isStr) : [];
@@ -472,7 +501,7 @@ function validateQuestion(
   const base: CustomQuizQuestion = {
     ord,
     kind: q.kind as 'open' | 'mcq',
-    difficulty: q.difficulty as 'easy' | 'medium' | 'hard',
+    difficulty: level,
     concept_id: q.concept_id as string,
     skill_atoms: atoms,
     stem_en: q.stem_en as string,
@@ -535,7 +564,7 @@ const MAX_ROUNDS = 2;
 async function writeCheckedQuestions(
   userPrompt: string,
   mode: QuizMode,
-  conceptSet: Set<string>,
+  levelByConcept: ReadonlyMap<string, 'medium' | 'hard'>,
   count: number,
   have: ReadonlyMap<string, CustomQuizQuestion>,
 ): Promise<{ questions: CustomQuizQuestion[]; model: string } | null> {
@@ -544,7 +573,7 @@ async function writeCheckedQuestions(
 
   const structurallyOk: CustomQuizQuestion[] = [];
   for (const raw of llmResult.questions) {
-    const q = validateQuestion(raw, mode, conceptSet, structurallyOk.length + 1);
+    const q = validateQuestion(raw, mode, levelByConcept, structurallyOk.length + 1);
     if (q) structurallyOk.push(q);
   }
 
@@ -596,7 +625,15 @@ export async function buildCustomQuiz(
 
   const mode = getQuizMode(profile);
   const picked = await pickConcepts(learnerId, req, mastery, profile);
-  const hintsRows = await fetchLessonAgentHintsByConceptIds(picked.ids).catch(() => []);
+  const [hintsRows, picture] = await Promise.all([
+    fetchLessonAgentHintsByConceptIds(picked.ids).catch(() => []),
+    // The plan is not needed here: the topics are already chosen.
+    loadStudentPicture(learnerId, { ...(profile ? { profile } : {}), plan: null }).catch((err) => {
+      logger.warn('quiz: student picture could not be read', { err: loggableError(err) });
+      return null;
+    }),
+  ]);
+  const sameTopic = (a: string, b: string) => catalogDedupeKey(a) === catalogDedupeKey(b);
   const hintsByConcept = new Map(hintsRows.map((r) => [r.concept_id, r.agent_hints]));
 
   const levels = quizLevelKeys(profile);
@@ -619,7 +656,11 @@ export async function buildCustomQuiz(
         bagrut_chapter: c.bagrut_chapter,
         atoms: mergedAtoms,
         level_scope_note: scopeNote,
-        mastery: mastery[c.id] ?? null,
+        now: picture?.concepts.find((x) => sameTopic(x.conceptId, c.id)) ?? null,
+        missed: (picture?.recentMistakes ?? [])
+          .filter((m) => m.question && sameTopic(m.conceptId, c.id))
+          .slice(0, 2)
+          .map((m) => m.question!.replace(/\s+/g, ' ')),
         insights: hints?.key_insights ?? [],
       };
     });
@@ -627,14 +668,20 @@ export async function buildCustomQuiz(
   if (ctx.length === 0) return null;
 
   const count = questionCountFromBudget(req.time_limit_min, profile);
-  const conceptSet = new Set(ctx.map((c) => c.id));
+  const levelByConcept = new Map(ctx.map((c) => [c.id, testLevelFor(c.now).difficulty]));
 
   const confirmed = new Map<string, CustomQuizQuestion>();
   let model: string | undefined;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
     const missing = count - confirmed.size;
     const userPrompt = buildUserPrompt(ctx, mode, missing, profile, [...confirmed.keys()]);
-    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet, missing, confirmed);
+    const written = await writeCheckedQuestions(
+      userPrompt,
+      mode,
+      levelByConcept,
+      missing,
+      confirmed,
+    );
     if (!written) break; // the model is unavailable, so another round won't help
     model = written.model;
     for (const q of written.questions) confirmed.set(q.stem_en, q);

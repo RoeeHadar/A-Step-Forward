@@ -35,15 +35,16 @@ const attempt = (over: Partial<TestAttemptListItem> = {}): TestAttemptListItem =
 });
 function plan(
   concepts: ConceptPicture[],
-  over: Partial<Parameters<typeof planTests>[0]> & { thisWeek?: string[]; group?: string } = {},
+  over: Partial<Parameters<typeof planTests>[0]> & { thisWeek?: string[]; group?: string; attentionMinutes?: number | null } = {},
 ) {
-  const { thisWeek = [], group = '5pt', ...rest } = over;
+  const { thisWeek = [], group = '5pt', attentionMinutes = null, ...rest } = over;
   return planTests({
     picture: {
       pointsGroup: group,
       scope: concepts.map((c) => c.conceptId),
       thisWeek,
       concepts,
+      howTheyLearn: { attentionMinutes },
     } as unknown as StudentPicture,
     week: null,
     attempts: [],
@@ -83,6 +84,16 @@ describe('the test that comes first', () => {
       kind: 'not_yet',
       action: { href: '/app/practice' },
     });
+  });
+
+  it.each([
+    [20, 1],
+    [45, 2],
+    [null, 2],
+  ])('fits someone who can sit for %s minutes, with one question on each topic it names', (attentionMinutes, n) => {
+    const { main } = plan(['logarithms', 'limits_intro', 'derivatives_rules'].map(well), { attentionMinutes });
+    expect(main.topics).toHaveLength(n);
+    expect(main.action).toMatchObject({ minutes: n * 22 });
   });
 
   it('never offers a topic the test builder would swap for another', () => {
