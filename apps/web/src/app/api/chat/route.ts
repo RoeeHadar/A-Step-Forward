@@ -519,8 +519,8 @@ export async function POST(req: Request) {
   }
 
   // Notes are model-authored summaries; raw user turns live in chat_turns only.
-  // The one exception is what the learner asks to keep. Saved before the prompt
-  // is built, so this reply already follows it.
+  // "Remember that..." saves how they like to be taught, as a fixed line. Before
+  // the prompt is built, so this reply already follows it.
   const toRemember = parseRememberRequest(lastMessage);
   if (toRemember) {
     try {

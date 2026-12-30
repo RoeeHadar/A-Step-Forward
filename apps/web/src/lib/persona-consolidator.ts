@@ -36,7 +36,7 @@ import {
   type LearnerAgentNote,
 } from '@/lib/neon-db';
 import { llmCompleteJson } from '@/lib/llm-provider';
-import { askedLines, withAskedLines, withoutTeacherNames } from '@/lib/persona-text';
+import { askedLines, personaForChat, PERSONA_MAX_CHARS, withAskedLines, withoutTeacherNames } from '@/lib/persona-text';
 
 neonConfig.fetchConnectionCache = true;
 const sql = process.env.DATABASE_URL ? neon(process.env.DATABASE_URL) : null;
@@ -288,6 +288,18 @@ async function _consolidateLearnerMemoryInner(
     return {
       ran: false,
       reason: 'empty_persona',
+      persona_chars_before: currentPersona.length,
+      persona_chars_after: currentPersona.length,
+      notes_considered: notes.length,
+      notes_archived: 0,
+    };
+  }
+  // A rewrite may tidy the text, not throw most of it away.
+  const worthKeeping = personaForChat(currentPersona, PERSONA_MAX_CHARS).length;
+  if (result.json.persona.trim().length < worthKeeping / 2) {
+    return {
+      ran: false,
+      reason: 'rewrite_too_short',
       persona_chars_before: currentPersona.length,
       persona_chars_after: currentPersona.length,
       notes_considered: notes.length,

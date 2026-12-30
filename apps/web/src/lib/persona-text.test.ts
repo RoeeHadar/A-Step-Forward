@@ -34,6 +34,19 @@ describe('addPersonaLine', () => {
     expect(text).toBe(`## ${RECENT}\n- (2026-12-30) ב\n- (2026-12-30) א`);
   });
 
+  it('uses the English section when the text has one', () => {
+    expect(add('## What I asked to remember\n- short', ASKED, 'examples')).toBe(
+      '## What I asked to remember\n- short\n- examples',
+    );
+  });
+
+  it('a header of thousands of spaces is not slow', () => {
+    const start = performance.now();
+    fitPersona(`##${' '.repeat(3900)}\ra\rb\n${'x'.repeat(200)}`);
+    personaForChat(`##${' '.repeat(3900)}\ra\rb`, 2500);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
   it('a new sign-up test replaces the old one', () => {
     const text = add(add('', DIAGNOSTIC, 'חלש: גבולות'), DIAGNOSTIC, 'חלש: נגזרות');
     expect(text).toBe(`## ${DIAGNOSTIC}\n- חלש: נגזרות`);

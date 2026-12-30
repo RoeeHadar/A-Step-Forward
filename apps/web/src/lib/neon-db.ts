@@ -3792,14 +3792,29 @@ export async function appendLearnerPersonaLine(
   line: string,
 ): Promise<void> {
   if (!sql) return;
-  // Read here, not with getLearnerPersona: that answers null when the read fails,
-  // and the save below would then replace the whole text with this one line.
-  const rows = (await sql`
-    SELECT learner_persona AS text FROM learner_profiles WHERE learner_id = ${learnerId}
-  `) as Array<{ text: string | null }>;
-  const cur = rows[0]?.text ?? '';
-  const next = addPersonaLine(cur, section, line);
-  if (next !== cur) await setLearnerPersona(learnerId, next);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    // Read here, not with getLearnerPersona: that answers null when the read fails,
+    // and the save below would then replace the whole text with this one line.
+    const rows = (await sql`
+      SELECT learner_persona AS text FROM learner_profiles WHERE learner_id = ${learnerId}
+    `) as Array<{ text: string | null }>;
+    if (!rows[0]) return;
+    const cur = rows[0].text ?? '';
+    const next = addPersonaLine(cur, section, line);
+    if (next === cur || (await replaceLearnerPersona(learnerId, cur, next))) return;
+  }
+  throw new Error('learner persona kept changing, line not saved');
+}
+
+/** Saves only over the text that was read. False when someone else saved first. */
+async function replaceLearnerPersona(learnerId: string, read: string, next: string): Promise<boolean> {
+  const rows = (await requireSql()`
+    UPDATE learner_profiles
+    SET learner_persona = ${fitPersona(next)}, learner_persona_updated_at = NOW(), updated_at = NOW()
+    WHERE learner_id = ${learnerId} AND COALESCE(learner_persona, '') = ${read}::text
+    RETURNING learner_id
+  `) as unknown[];
+  return rows.length > 0;
 }
 
 // ── Per-(learner, agent) cumulative additive notes ──────────────────────────
@@ -4988,7 +5003,7 @@ export async function getLearnerMemorySnapshot(
       );
       if (migrated && migrated !== personaText && !/Diagnostic calibration/i.test(migrated)) {
         try {
-          await setLearnerPersona(learnerId, migrated);
+          await replaceLearnerPersona(learnerId, personaText, migrated);
           personaText = migrated;
           personaUpdatedAt = new Date().toISOString();
         } catch {

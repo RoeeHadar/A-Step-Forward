@@ -38,8 +38,8 @@ interface Section {
 function parse(text: string): Section[] {
   const out: Section[] = [{ title: null, lines: [] }];
   for (const line of text.split('\n')) {
-    const header = /^##\s+(.+?)\s*$/.exec(line);
-    if (header) out.push({ title: header[1]!, lines: [] });
+    const title = /^##\s/.test(line) ? line.slice(2).trim() : '';
+    if (title) out.push({ title, lines: [] });
     // Empty lines inside a section stay: they are the student's own layout.
     else if (line.trim() || out.at(-1)!.lines.length > 0) out.at(-1)!.lines.push(line.trimEnd());
   }
@@ -93,7 +93,8 @@ export function addPersonaLine(text: string, section: string, line: string, now 
   if (!clean || !title) return text;
 
   const sections = parse(text);
-  let target = sections.find((s) => s.title === title);
+  const sameKind = [ASKED_RE, RECENT_RE].find((re) => re.test(title));
+  let target = sections.find((s) => s.title === title || (sameKind && is(s, sameKind)));
   if (!target) {
     target = { title, lines: [] };
     // What the student asked for comes first, so it is the last to be cut.

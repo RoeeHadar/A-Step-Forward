@@ -74,6 +74,14 @@ describe('appendLearnerPersonaLine', () => {
     expect(await persona('dan')).toBe('של דן');
   });
 
+  it('keeps both lines when two are saved at the same moment', async () => {
+    await Promise.all([
+      appendLearnerPersonaLine('noa', 'מה ביקשתי לזכור', 'בקשה'),
+      appendLearnerPersonaLine('noa', 'תצפיות אחרונות', 'תצפית'),
+    ]);
+    expect(await persona('noa')).toMatch(/- בקשה[\s\S]*דוגמה קודם[\s\S]*תצפית$/);
+  });
+
   it('does not replace the text when it could not be read', async () => {
     db.failNext = 'SELECT learner_persona';
     await expect(appendLearnerPersonaLine('noa', 'x', 'שורה')).rejects.toThrow('made-up failure');

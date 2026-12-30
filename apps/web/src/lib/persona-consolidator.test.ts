@@ -125,6 +125,7 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
     ['an empty rewrite is not saved', '  ', '## מה ביקשתי לזכור\n- להתחיל מדוגמה', null],
     ['a rewrite cannot drop what the student asked for', '## How they learn\n- examples first',
       '## מה ביקשתי לזכור\n- להתחיל מדוגמה', '## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## How they learn\n- examples first'],
+    ['a rewrite cannot throw most of the text away', '## x\n- y', `## שלי\n${'- שורה מומצאת שלי\n'.repeat(10)}`, null],
   ])('%s', async (_name, rewrite, before, saved) => {
     const { llmCompleteJson } = await import('@/lib/llm-provider');
     vi.mocked(llmCompleteJson).mockResolvedValueOnce({
@@ -137,7 +138,7 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
       .mockResolvedValueOnce(undefined);
     const result = await consolidateLearnerMemory(freshLearner(), { force: true });
     if (saved === null) {
-      expect(result).toMatchObject({ ran: false, reason: 'empty_persona', notes_archived: 0 });
+      expect(result).toMatchObject({ ran: false, reason: rewrite.trim() ? 'rewrite_too_short' : 'empty_persona', notes_archived: 0 });
       expect(mockPersistResult).not.toHaveBeenCalled();
     } else {
       expect(mockPersistResult.mock.calls[0]!.slice(1)).toEqual([before, saved, ['note-1']]);
