@@ -32,6 +32,7 @@ describe('chat-response-quality (ADR-0015)', () => {
   it.each([
     'בוא נתחיל. First we factor the quadratic expression, and then we set each factor equal to zero.',
     'כדי לפתור נשתמש ב-power rule ואז נעשה simplify ל-expression ונקבל את ה-answer',
+    'The derivative is 2x. הנגזרת היא שיפוע הפונקציה בכל נקודה.',
   ])('rejects English prose inside a Hebrew reply: %s', (reply) => {
     expect(scoreResponseQuality(reply, 'he').failures).toContain('english_in_hebrew');
     expect(scoreResponseQuality(reply, 'he').failures).not.toContain('foreign_script');
@@ -50,11 +51,29 @@ describe('chat-response-quality (ADR-0015)', () => {
     expect(scoreResponseQuality(reply, 'he', { learnerMessage: 'מה זה производная' }).ok).toBe(true);
   });
 
+  it('allows English the learner pasted or asked about', () => {
+    const exercise = 'התרגיל מבקש Find the tangent line, כלומר למצוא את משוואת המשיק.';
+    expect(scoreResponseQuality(exercise, 'he').ok).toBe(false);
+    expect(
+      scoreResponseQuality(exercise, 'he', { learnerMessage: 'Find the tangent line. איך פותרים' }).ok,
+    ).toBe(true);
+    const terms = 'נגזרת היא derivative, אינטגרל הוא integral, גבול הוא limit, שיפוע הוא slope.';
+    expect(scoreResponseQuality(terms, 'he').ok).toBe(false);
+    expect(
+      scoreResponseQuality(terms, 'he', { learnerMessage: 'איך אומרים את המונחים האלה באנגלית?' }).ok,
+    ).toBe(true);
+  });
+
   it.each([
     'לפי כלל השרשרת (chain rule) גוזרים קודם את הפונקציה החיצונית, ואז כופלים בנגזרת הפנימית.',
     'הזווית היא $\\theta$ והמהירות היא $v = v_0 + at$, ולכן נציב α = 30 ונקבל את התוצאה.',
     'נחשב: $$\\lim_{x \\to \\infty} \\frac{\\sqrt{x^2+1}}{x} \\text{ equals one by the rule}$$ ולכן הגבול הוא 1.',
     'ההצבה נותנת \\(\\sin(2x) = 2 \\sin x \\cos x\\) ומכאן ממשיכים לפתור את המשוואה.',
+    'בתרגיל כתוב: “Find the equation of the tangent line at x = 2”. כלומר צריך למצוא את משוואת המשיק.',
+    'השאלה אומרת:\n\n> A ball is thrown upward with an initial velocity of 20 m/s.\n\nכלומר כדור נזרק כלפי מעלה.',
+    'פירוש השאלה "Find the equation of the tangent line to the graph of the function at the given point" הוא מציאת משוואת המשיק.',
+    'המהירויות הן Vmax ו Vmin, והמתיחויות הן Tmax ו Tmin.',
+    'כלל החזקה – Power Rule. כלל המכפלה – Product Rule. שניהם מופיעים בשאלות גזירה בבגרות.',
   ])('accepts Hebrew with formulas and a term in brackets: %s', (reply) => {
     expect(scoreResponseQuality(reply, 'he')).toEqual({ ok: true, failures: [] });
   });

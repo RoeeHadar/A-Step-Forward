@@ -69,6 +69,28 @@ describe('chat-response-language (ADR-0015)', () => {
     'די עם האנגלית',
     'בלי אנגלית בבקשה',
     'למה אתה לא עונה לי בעברית?',
+    'אתה לא עונה לי בעברית',
+    'לא ענית לי בעברית',
+    'אתה לא מדבר עברית נכונה',
+    'זה לא עברית תקינה',
+    'למה אתה כותב לי בעברית כל כך גרועה?',
+    'למה התשובות בעברית לא ברורות?',
+    'you are not answering in Hebrew',
+    "why don't you answer in Hebrew?",
+    'why is your Hebrew so bad?',
+    'תפסיק לדבר איתי באנגלית',
+    'אני רוצה שתפסיק לענות באנגלית',
+    'אני מבקש שלא תענה באנגלית',
+    'אפשר להפסיק עם התשובות באנגלית?',
+    'תסביר בלי מילים באנגלית',
+    'תסביר את זה בלי להשתמש באנגלית',
+    'תפסיק לכתוב לי מונחים באנגלית',
+    'please stop using English',
+    'why is this in english',
+    "I don't understand English",
+    'hebrew please',
+    'What does derivative mean? explain in Hebrew please',
+    'I have a word problem, please explain in Hebrew',
     "Please don't answer in English",
     'why are you answering in English?',
   ])('reads "%s" as a request for Hebrew', (message) => {
@@ -83,6 +105,14 @@ describe('chat-response-language (ADR-0015)', () => {
     'באנגלית בבקשה',
     'explain limits in English please',
     'אל תענה לי בעברית',
+    'לא הבנתי כלום בעברית, אפשר באנגלית?',
+    'מה פירוש המילה הזאת? תענה באנגלית',
+    'אפשר לענות לי באנגלית?',
+    'עדיף לי באנגלית',
+    'דבר איתי אנגלית',
+    "don't use hebrew",
+    'why is the answer in Hebrew?',
+    'how do you say derivative in Hebrew?',
   ])('still gives English for "%s"', (message) => {
     expect(resolveResponseLanguage({ message, uiLocale: 'he' })).toBe('en');
   });
@@ -91,6 +121,10 @@ describe('chat-response-language (ADR-0015)', () => {
     'איך אומרים נגזרת באנגלית?',
     'מה פירוש המילה derivative באנגלית?',
     'התרגיל בספר שלי כתוב באנגלית, איך פותרים אותו?',
+    'רק סיימתי מבחן באנגלית, מה עכשיו במתמטיקה?',
+    'אני רוצה 5 יחידות באנגלית ובמתמטיקה',
+    'אפשר עזרה בתרגיל באנגלית?',
+    'תסביר לי את התרגיל שהוא באנגלית',
   ])('a question about English is not a request for it: "%s"', (message) => {
     expect(resolveResponseLanguage({ message, uiLocale: 'he' })).toBe('he');
   });
@@ -118,6 +152,7 @@ describe('chat-response-language (ADR-0015)', () => {
     'תגזור את $\\frac{\\sin x}{\\sqrt{x^2+1}} \\cdot \\ln(\\cos(x))$',
     'תפתור: Find the derivative of the function and its extreme points',
     'מה זה chain rule בעצם',
+    'Find the derivative of the function f(x) = x^2 ln x and its extreme points. איך פותרים',
   ])('Hebrew with formulas or English terms is Hebrew: "%s"', (message) => {
     expect(resolveResponseLanguage({ message, uiLocale: 'en' })).toBe('he');
   });

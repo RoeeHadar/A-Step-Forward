@@ -12,52 +12,73 @@ import { detectProseLanguage, stripMath } from '@/lib/prose-language';
 
 export type ChatResponseLocale = 'he' | 'en';
 
-const HE_FILLER =
-  '(?:אתה|את|אתם|זה|הכ[ו]?ל|שוב|עדיין|תמיד|כל|הזמן|לי|לנו|אותי|רוצה|צריכה?|עם|התשובות|התשובה|תשובות|' +
-  '(?:ש|ל)?[תנימ]?(?:ענה|עני|ענו|ענות|עונה|עונים|כתוב|כתבי|כותב|כותבת|דבר|דברי|מדבר|מדברת|הסביר|סביר|סבירי|מסביר|מסבירה|ענית|כתבת))';
-const heNegated = (language: string) =>
+const HE_SMALL_WORDS = '(?: (?:לי|לנו|אותי|איתי|את זה|זה|הכל|הכול|בבקשה|רק|עכשיו|שוב|אולי|פשוט|מעכשיו))*';
+const HE_IMPERATIVE =
+  '(?:ענה|עני|ענו|תענה|תעני|תענו|הסבר|הסבירי|תסביר|תסבירי|תסבירו|(?<=^(?:בבקשה )?)כתוב|כתבי|תכתוב|תכתבי|תכתבו|תרשום|תרשמי|' +
+  'דבר|דברי|תדבר|תדברי|תדברו|עבור|תעבור|תעברי|תחליף|תחליפי|תמשיך|תמשיכי|תן תשובה|תני תשובה)';
+const HE_INFINITIVE = '(?:לענות|להסביר|לכתוב|לדבר|לעבור|להמשיך)';
+const HE_POLITE = '(?:אז|אולי|בבקשה|רק|גם|אבל|עכשיו|היי|שלום)';
+
+/**
+ * A Hebrew sentence asks for English only when it is an instruction. Every other
+ * mention of English ("why do you answer in English", "I had an English exam",
+ * "stop writing in English") comes from someone who is writing Hebrew.
+ */
+const HE_ASKS_ENGLISH = [
   new RegExp(
-    `(?<![א-ת])ו?(?:אל|לא|בלי|די|מספיק|תפסיקי?|תפסיקו|למה|מדוע)(?: ${HE_FILLER}){0,5} [בל]?${language}(?![א-ת])`,
-  );
-const heAsked = (language: string) =>
+    `(?<![א-ת])(?<!(?:^| )(?:אל|לא|בלי|שלא|ולא) )${HE_IMPERATIVE}${HE_SMALL_WORDS} [בל]?אנגלית(?![א-ת])`,
+  ),
   new RegExp(
-    '(?<![א-ת])(?:ענה|עני|תענה|תעני|תענו|לענות|הסבר|תסביר|תסבירי|תסבירו|להסביר|(?<=^|[,.!?] ?)כתוב|כתבי|תכתוב|תכתבי|לכתוב|' +
-      'דבר|דברי|תדבר|תדברי|לדבר|נדבר|תעבור|תעברי|עבור|לעבור|תמשיך|תמשיכי|רק|אפשר|אשמח|רוצה|מעדיפה?)' +
-      `(?: (?!מה|מהי|כתוב|שכתוב|המילה|המונח|איך|אומרים)[^\\s,.?!]+){0,4} [בל]${language}(?![א-ת])`,
-  );
-
-const EN_NEGATED = "(?:don't|dont|do not|stop|not|why(?: \\w+)?|no)(?: (?:you|are|do|keep|me|to|always|still|answer\\w*|respond\\w*|repl\\w*|writ\\w*|speak\\w*|talk\\w*|explain\\w*)){0,5}(?: in)? ";
-
-/** Refusing one language, or complaining about it, asks for the other one. */
-const NO_ENGLISH = [heNegated('אנגלית'), new RegExp(`\\b${EN_NEGATED}english\\b`, 'i')];
-const NO_HEBREW = [heNegated('עברית'), new RegExp(`\\b${EN_NEGATED}hebrew\\b`, 'i')];
-const WHY_NOT_HEBREW = /(?:למה|מדוע) (?:\S+ )?לא .{0,30}עברית|\bwhy (?:not|aren't|don't|won't|can't)\b.{0,40}\bhebrew\b/i;
-const WHY_NOT_ENGLISH = /(?:למה|מדוע) (?:\S+ )?לא .{0,30}אנגלית|\bwhy (?:not|aren't|don't|won't|can't)\b.{0,40}\benglish\b/i;
-
-const ABOUT_A_WORD = /(?:פירוש|אומרים|נקרא(?:ת)?|המילה|המונח|תרגום|קוראים ל)|\b(?:say|word|mean|means|called|translate|translation)\b/i;
-const ASKS_HEBREW = [heAsked('עברית'), /(?<![א-ת])(?:ב?עברית)(?![א-ת])/, /\b(?:in|speak|use) hebrew\b/i];
-const ASKS_ENGLISH = [
-  heAsked('אנגלית'),
-  /^\s*(?:רק )?(?:ב?אנגלית|english)(?: בבקשה| please)?[\s.!?]*$/i,
-  /\b(?:in|speak|use) english\b/i,
+    `^(?:${HE_POLITE} )*(?:אפשר|תוכל|תוכלי|אתה יכול|את יכולה)(?: בבקשה)? ${HE_INFINITIVE}${HE_SMALL_WORDS} [בל]?אנגלית(?![א-ת])`,
+  ),
+  new RegExp(
+    `^(?:${HE_POLITE} )*(?:(?:אפשר|עדיף|אני מעדיפה?|אני רוצה|הסבר|תשובה)(?: לי)? )?באנגלית(?: בבקשה)?$`,
+  ),
 ];
+const HE_REFUSES_HEBREW =
+  /(?<![א-ת])(?:אל ת[א-ת]+(?: לי| לנו| איתי)* ב?עברית|(?:בלי|די עם ה) ?עברית$|תפסיקי? ל[א-ת]+(?: לי| לנו| איתי)* ב?עברית$)/;
 
-const some = (patterns: RegExp[], text: string) => patterns.some((p) => p.test(text));
+const enRefuses = (language: string) =>
+  new RegExp(
+    `(?<!\\byou )\\b(?:don't|do not|stop|never|without|no|not in)\\b[^?!]{0,40}\\b${language}\\b|` +
+      `\\bwhy (?:is|are|do|does|did)\\b(?!.*(?:n't|\\bnot)\\b)[^?!]{0,40}\\bin ${language}\\b`,
+    'i',
+  );
+const EN_REFUSES_ENGLISH = enRefuses('english');
+const EN_REFUSES_HEBREW = enRefuses('hebrew');
+/** "Why don't you answer in Hebrew" wants Hebrew. */
+const EN_WHY_NOT = /\bwhy\b.*(?:n't|\bnot)\b/i;
+const EN_ASKS_ENGLISH = /\b(?:in|speak|use) english\b|^english(?: please)?$/i;
+const EN_ABOUT_A_WORD = /\b(?:say|word|mean|means|called|translate|translation)\b/i;
 
 export function detectMessageLanguage(text: string): ChatResponseLocale | null {
   return detectProseLanguage(text);
 }
 
+function clauseRequest(clause: string): ChatResponseLocale | null {
+  if (/עברית|אנגלית/.test(clause)) {
+    if (HE_REFUSES_HEBREW.test(clause)) return 'en';
+    if (HE_ASKS_ENGLISH.some((p) => p.test(clause))) return 'en';
+    return 'he';
+  }
+  const hebrew = /\bhebrew\b/i.test(clause);
+  const english = /\benglish\b/i.test(clause);
+  if (!hebrew && !english) return null;
+  if (EN_WHY_NOT.test(clause)) return hebrew ? 'he' : 'en';
+  if (hebrew && EN_REFUSES_HEBREW.test(clause)) return 'en';
+  if (english && EN_REFUSES_ENGLISH.test(clause)) return 'he';
+  if (EN_ABOUT_A_WORD.test(clause)) return null;
+  if (hebrew) return 'he';
+  return EN_ASKS_ENGLISH.test(clause) ? 'en' : null;
+}
+
+/** What the message says about the reply's language; the last clause that says anything wins. */
 export function detectExplicitLanguageRequest(text: string): ChatResponseLocale | null {
-  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
-  if (WHY_NOT_HEBREW.test(t)) return 'he';
-  if (WHY_NOT_ENGLISH.test(t)) return 'en';
-  if (some(NO_ENGLISH, t)) return 'he';
-  if (some(NO_HEBREW, t)) return 'en';
-  if (ABOUT_A_WORD.test(t)) return null;
-  if (some(ASKS_HEBREW, t)) return 'he';
-  if (some(ASKS_ENGLISH, t)) return 'en';
-  return null;
+  let found: ChatResponseLocale | null = null;
+  for (const part of text.replace(/[\u2018\u2019]/g, "'").split(/[,.;:?!\n]+/)) {
+    found = clauseRequest(part.trim().replace(/\s+/g, ' ')) ?? found;
+  }
+  return found;
 }
 
 /** "chain rule" names a topic; "explain the chain rule" is written in English. */

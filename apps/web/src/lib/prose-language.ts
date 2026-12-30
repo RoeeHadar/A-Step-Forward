@@ -14,11 +14,15 @@ const MATH_WORDS = new Set(
   ).split(' '),
 );
 
+/** Vmax, Fnet: a quantity written with its label. */
+const SUBSCRIPTED = /^[A-Za-z](?:max|min|net|tot|avg|[A-Zxyz])$/;
+
 export function stripMath(text: string): string {
   return text
     .replace(/\[\[ASF_[\s\S]*?\]\]/g, ' ')
     .replace(/```[\s\S]*?(?:```|$)/g, ' ')
     .replace(/`[^`\n]*`/g, ' ')
+    .replace(/\\begin\{[^}]*\}[\s\S]*?\\end\{[^}]*\}/g, ' ')
     .replace(/\$\$[\s\S]*?\$\$/g, ' ')
     .replace(/\\\[[\s\S]*?\\\]/g, ' ')
     .replace(/\\\([\s\S]*?\\\)/g, ' ')
@@ -30,7 +34,7 @@ export function stripMath(text: string): string {
 /** English-looking words that are not symbols, units or labels such as ABC. */
 export function latinProseWords(strippedText: string): string[] {
   return (strippedText.match(/(?<![\p{L}\d_^])[A-Za-z][A-Za-z'’]+(?![\p{L}\d_^(])/gu) ?? []).filter(
-    (w) => !MATH_WORDS.has(w.toLowerCase()) && w !== w.toUpperCase(),
+    (w) => !MATH_WORDS.has(w.toLowerCase()) && w !== w.toUpperCase() && !SUBSCRIPTED.test(w),
   );
 }
 
@@ -45,7 +49,8 @@ export function detectProseLanguage(text: string): 'he' | 'en' | null {
   const en = latinProseWords(prose).length;
   if (he === 0) return en === 0 ? null : 'en';
   if (he >= 3 || he >= en) return 'he';
-  // A few Hebrew words before a pasted English exercise: the learner speaks Hebrew.
-  const first = /[\u05D0-\u05EA]{2}|[A-Za-z]{2}/.exec(prose)?.[0] ?? '';
-  return /[\u05D0-\u05EA]/.test(first) ? 'he' : 'en';
+  // "תפתור: Find the…" or "Find the… איך פותרים?": a pasted exercise with a Hebrew request.
+  const words = prose.match(/[\u05D0-\u05EA]{2,}|[A-Za-z]{2,}/g) ?? [];
+  const isHebrew = (word: string | undefined) => /^[\u05D0-\u05EA]/.test(word ?? '');
+  return isHebrew(words[0]) || (he >= 2 && isHebrew(words.at(-1))) ? 'he' : 'en';
 }

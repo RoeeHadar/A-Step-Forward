@@ -12,7 +12,7 @@ vi.mock('next/server', () => ({ after: () => undefined }));
 const GOOD = 'הנגזרת מתארת את קצב השינוי של הפונקציה בכל נקודה. נתחיל מדוגמה קצרה.';
 const realEnv = { ...process.env };
 
-async function ask(message: string, agent: string, replies: string[]) {
+async function ask(message: string, agent: string, replies: string[], topic?: string) {
   const prompts: string[] = [];
   vi.stubGlobal('fetch', async (_url: unknown, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)) as {
@@ -27,7 +27,7 @@ async function ask(message: string, agent: string, replies: string[]) {
     );
   });
   const { POST } = await import('./route');
-  return { prompts, shown: await runChatTurn(POST, { message, agent }) };
+  return { prompts, shown: await runChatTurn(POST, { message, agent, topic }) };
 }
 
 describe('reply language in the chat route', () => {
@@ -67,6 +67,18 @@ describe('reply language in the chat route', () => {
     ]);
     expect(prompts[0]).toContain('Respond in **English**');
     expect(prompts[0]).not.toContain('## Response language: Hebrew');
+  }, 60_000);
+
+  it('names topics in Hebrew', async () => {
+    const { prompts } = await ask('מה זה נגזרת?', 'tutor', [GOOD], 'derivatives_intro');
+    expect(prompts[0]).toMatch(/\n- [^(\n]*נגזר[^(\n]*\(derivatives_intro\)/);
+  }, 60_000);
+
+  it('does not rewrite a reply for repeating the exercise the learner pasted', async () => {
+    const reply = 'התרגיל Find the tangent line at the point מבקש את משוואת המשיק בנקודה.';
+    const { prompts, shown } = await ask('Find the tangent line at the point. איך פותרים', 'tutor', [reply]);
+    expect(prompts).toHaveLength(1);
+    expect(shown).toBe(reply);
   }, 60_000);
 
   it('rewrites a half-English reply before the learner sees it', async () => {

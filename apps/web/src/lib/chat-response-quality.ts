@@ -55,18 +55,28 @@ const FOREIGN_SCRIPTS = [
   /[\p{Script=Devanagari}\p{Script=Thai}\p{Script=Armenian}\p{Script=Georgian}]/u,
 ];
 
-/** Four English words in a row are a phrase, not a term given beside its Hebrew name. */
-const ENGLISH_RUN_RE = /[A-Za-z][A-Za-z'’]+(?:[ ,-]+[A-Za-z'’]+){3,}/;
-const MAX_ENGLISH_SHARE = 0.25;
+const QUOTED_RE = /"[^"\n]{1,400}"|“[^”\n]{1,400}”|״[^״\n]{1,400}״|(?<![\p{L}])'[^'\n]{1,400}'(?!\p{L})|«[^»\n]{1,400}»|^\s*>.*$|\([^()\n]{1,80}\)/gmu;
+const ENGLISH_RUN_RE = /[A-Za-z][A-Za-z'’]+(?:[ ,-]+[A-Za-z'’]+){2,}/g;
+/** Words that make a run of English a sentence and not the name of a term. */
+const SENTENCE_WORD_RE = /\b(?:the|is|are|was|we|you|it|this|that|then|let's|let|our|your|will|can|how|what)\b/i;
+const ASKS_ABOUT_ENGLISH_RE = /אנגלית|\benglish\b/i;
+const MAX_ENGLISH_SHARE = 0.33;
 const MIN_ENGLISH_WORDS = 4;
 
-/** English prose inside a Hebrew reply. Terms in brackets or quotes are allowed. */
-function hasEnglishProse(reply: string): boolean {
-  const prose = stripMath(reply).replace(/\([^()\n]{1,60}\)|"[^"\n]{1,60}"|״[^״\n]{1,60}״/g, ' ');
+/**
+ * English prose inside a Hebrew reply. Quotes, terms in brackets and words the
+ * learner wrote are allowed: a rewrite costs one of the day's few free requests.
+ */
+function hasEnglishProse(reply: string, learnerMessage: string): boolean {
+  if (ASKS_ABOUT_ENGLISH_RE.test(learnerMessage)) return false;
+  const known = new Set((learnerMessage.match(/[A-Za-z'’]+/g) ?? []).map((w) => w.toLowerCase()));
+  const prose = stripMath(reply.replace(QUOTED_RE, ' ')).replace(/[A-Za-z'’]+/g, (w) =>
+    known.has(w.toLowerCase()) ? ' ' : w,
+  );
+  if ((prose.match(ENGLISH_RUN_RE) ?? []).some((run) => SENTENCE_WORD_RE.test(run))) return true;
   const english = latinProseWords(prose).length;
-  if (english < MIN_ENGLISH_WORDS) return false;
   return (
-    ENGLISH_RUN_RE.test(prose) ||
+    english >= MIN_ENGLISH_WORDS &&
     english / (english + hebrewWords(prose).length) > MAX_ENGLISH_SHARE
   );
 }
@@ -97,7 +107,7 @@ export function scoreResponseQuality(
 
   if (locale === 'he') {
     if (hebrew < 8 && latin > hebrew * 2) failures.push('script_mismatch');
-    if ((EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) || hasEnglishProse(text)) failures.push('english_in_hebrew');
+    if ((EN_FILLER_IN_HE_RE.test(text) && hebrew > 0) || hasEnglishProse(text, learner)) failures.push('english_in_hebrew');
   } else if (locale === 'en') {
     if (latin < 8 && hebrew > latin * 2) failures.push('script_mismatch');
   }
