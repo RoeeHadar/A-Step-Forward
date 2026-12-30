@@ -124,8 +124,8 @@ describe('getPlanPacing', () => {
   });
 
   it('lets the latest answers decide, not the first ones', async () => {
-    await practise(core, {}, 9);
-    await practise(core, { correct: false }, 1);
+    for (const days of [9, 8]) await practise(core, {}, days);
+    for (const days of [2, 1]) await practise(core, { correct: false }, days);
     expect((await pacing()).readiness).toBe(0);
   });
 

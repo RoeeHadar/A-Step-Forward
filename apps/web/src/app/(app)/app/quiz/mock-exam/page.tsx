@@ -17,10 +17,10 @@ export default async function MockExamPage({
   const profile = ctx ? await getLearnerProfile(ctx.learnerId).catch(() => null) : null;
   // Only exams at the student's level or their goal's, and the one a link names.
   const all = listMockExams();
-  const own = examsForLevel(all, learnerTrack(profile).pointsGroup);
-  const goalKey = (profile?.personality_profile as { goal_key?: string } | null)?.goal_key;
-  const goalGroup = getFrontier(goalKey)?.points_group ?? null;
-  const exams = all.filter((e) => own.includes(e) || isExamForGroup(e, goalGroup) || e.id === params.id);
+  const track = learnerTrack(profile);
+  const own = examsForLevel(all, track.pointsGroup);
+  const goalGroups = track.goalKeys.map((key) => getFrontier(key)?.points_group ?? null);
+  const exams = all.filter((e) => own.includes(e) || goalGroups.some((group) => isExamForGroup(e, group)) || e.id === params.id);
   // Serializable map only — never pass getMockExamById (functions cannot cross RSC → client).
   const examsById: Record<string, SeedMockExam> = {};
   for (const entry of exams) {
