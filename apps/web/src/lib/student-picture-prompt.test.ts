@@ -81,6 +81,17 @@ describe('buildStudentBlock', () => {
     expect(line(text, '- After a hint')).toContain('1 of 5 right, so a hint alone is often not enough');
   });
 
+  it.each([
+    ['nnnyy', /, improving: the latest 2 are right\)/],
+    ['yyynn', /, slipping: the latest 2 are wrong\)/],
+  ])('says which way the latest answers go: %s', (pattern, said) => {
+    expect(block({ answers: answers('limits', pattern) })).toMatch(said);
+  });
+
+  it.each(['nnnny', 'nyyy', 'yynyy', 'yyyyy', 'nnn', 'nynyn'])('claims no change from %s', (pattern) => {
+    expect(block({ answers: answers('limits', pattern) })).not.toMatch(/improving|slipping/);
+  });
+
   it('two students asking the same question get different instructions', () => {
     const ask = { questionTopics: ['derivatives_intro'] };
     const weak = block({ answers: answers('derivatives_intro', 'nnnn') }, ask);
@@ -165,12 +176,12 @@ describe('buildStudentBlock', () => {
     expect(block({ profile: profile({ mental_state: { anxiety: 4 } }) })).not.toContain('Exams stress');
   });
 
-  it('each chat is told how to use it, in English topic names for English replies', () => {
+  it('uses English topic names for English replies, in every chat', () => {
     const agents = ['tutor', 'coach', 'mentor', 'reviewer'] as const;
     const texts = agents.map((agent) =>
       block({ answers: answers('limits', 'nnnn') }, { agent, locale: 'en' }),
     );
-    expect(new Set(texts.map((t) => line(t, '- How to use this'))).size).toBe(4);
+    for (const t of texts) expect(t).toContain('Let this shape the answer');
     for (const t of texts) expect(t).not.toMatch(/[\u0590-\u05FF]/);
   });
 

@@ -1,9 +1,9 @@
 /**
- * Method-grounding contract for Tutor/Coach (ADR-0014 disease fix).
+ * Which method Tutor and Coach teach (ADR-0014).
  *
- * Disease: inventing constructions/arithmetic paths not authorized by injected
- * corpus. Cure: method-first protocol + explicit source inventory each turn —
- * not a growing catalog of shape-specific solvers.
+ * With a lesson: its method, so the chat and the site agree. Without one: the
+ * standard school method. The chat must not turn a student away because no
+ * lesson text was found.
  */
 import type { LessonAgentHints, LessonWithQuestions } from '@/lib/neon-db';
 import type { AuthoritativeSolve } from '@/lib/agent-solver-verify';
@@ -54,62 +54,33 @@ export function buildMethodSourceInventory(params: {
   };
 }
 
-/**
- * System-prompt block: inventory + protocol. Shape-agnostic.
- */
-export function buildMethodAuthorityBlock(
-  inventory: MethodSourceInventory,
-  locale: 'he' | 'en' = 'he',
-): string {
-  const cite =
-    inventory.conceptId != null
-      ? `\`concept:${inventory.conceptId}\` / \`lesson:${inventory.conceptId}\``
-      : '`concept:<id>` / `lesson:<id>` when known';
-
-  const lines = [
-    `## Method authority (ADR-0014 — mandatory for math teaching)`,
-    `This block treats **method invention** as the failure mode. Deterministic verify solvers (when present) are safety nets — not a catalog to expand case-by-case.`,
-    ``,
-    `### Sources available this turn`,
-    `- worked_example sections: ${inventory.hasWorkedExample ? `yes (${inventory.workedExampleTitles.join('; ') || 'present'})` : 'no'}`,
-    `- agent_hints.key_insights: ${inventory.hasKeyInsights ? 'yes' : 'no'}`,
-    `- solver.verify_numeric match: ${inventory.hasVerifySolve ? 'yes (AUTHORITATIVE numbers — must match)' : 'no'}`,
-    `- source richness: ${inventory.thin ? 'THIN' : 'usable'}`,
-  ];
-
-  if (inventory.insightSnippets.length) {
-    lines.push(`- insight snippets:`);
-    for (const s of inventory.insightSnippets) {
-      lines.push(`  - ${s.slice(0, 160)}`);
-    }
-  }
-
-  lines.push(
-    ``,
-    `### Protocol (do this every math turn)`,
-    `1. **Method first.** Before any invented construction or formula, name the method and cite ${cite}.`,
-    `2. **Only authorized steps.** Use constructions that appear in worked_example / key_insights / verify pack. Persona may only tie-break among those.`,
-    `3. **Thin sources → refuse to invent.** If sources are THIN: say clearly that the injected corpus does not authorize a freestyle construction; give only standard named formulas that *do* appear above, or ask which concept/lesson they are on. Do **not** invent a clever diagram or identity to fill the gap.`,
-    `4. **Challenge / "you're wrong" / "what triangle?".** Drop the failed path immediately. Re-ground from sources above. Teach 2–3 concrete correct steps. Ban empty Socratic stalls ("how do you think you can find…?").`,
-    `5. **Soft-cite** once: \`[[ASF_CITE:{"tools":["curriculum.get_worked_example"],"concept_id":"…"}]]\`.`,
-  );
-
-  if (locale === 'he') {
+/** What the lesson behind this question teaches, or how to teach without one. */
+export function buildMethodBlock(inventory: MethodSourceInventory): string {
+  const lines = ['## Method for this topic'];
+  if (inventory.thin) {
     lines.push(
-      `6. Hebrew default; math LTR in \`$...$\`. Complete sentences — never paste prompt labels.`,
+      '- No lesson of this site is shown for this question. Teach the standard method of Israeli schools at their level, as fully as if there were one. Do not mention this, and cite no lesson.',
+    );
+    return lines.join('\n');
+  }
+  if (inventory.hasWorkedExample || inventory.hasKeyInsights) {
+    lines.push(
+      `- Teach the method of the lesson \`concept:${inventory.conceptId}\`: it is what they see on the site. If they use another correct method, follow theirs.`,
     );
   }
-
+  if (inventory.hasVerifySolve) {
+    lines.push('- The checked numbers from `solver.verify_numeric` are right: your result must match them.');
+  }
+  if (inventory.insightSnippets.length) {
+    lines.push('- Points this lesson makes. Use the one that fits their question, not all of them:');
+    for (const s of inventory.insightSnippets) lines.push(`  - ${clipAtWord(s, 220)}`);
+  }
   return lines.join('\n');
 }
 
-/** Turn overlay when learner is in a math teaching / solve turn. */
-export const METHOD_GROUNDING_TURN_INSTRUCTION = `## THIS TURN — method grounding (mandatory)
-You are teaching or solving math. Follow \`## Method authority\` above.
-- Name the method + cite before numbers.
-- Do not invent constructions absent from sources.
-- If sources are THIN: refuse freestyle invention; stay with named corpus formulas or ask for the concept.
-- If the learner challenges your method: drop it and re-teach from sources — no stalling.`;
+function clipAtWord(text: string, max: number): string {
+  return text.length <= max ? text : `${text.slice(0, text.lastIndexOf(' ', max))}…`;
+}
 
 /**
  * Heuristic: math-heavy reply without any corpus citation.
@@ -147,7 +118,7 @@ export function softRepairSocraticStall(
   if (!looksLikeSocraticStall(reply)) return { text: reply, repaired: false };
   const text =
     locale === 'en'
-      ? 'You are right to push back — I will drop the previous approach and re-teach from the lesson sources in 2–3 concrete steps. Say "continue" and I will restart from the authorized method.'
-      : 'צדקתם — נזנח את הגישה הקודמת. אחזור לשיטה מהשיעור ואסביר ב־2–3 צעדים קונקרטיים. אמרו "המשך" ואמשיך מהשיטה המאושרת.';
+      ? 'Let us leave that approach. Say "continue" and I will explain it again from the start, in 2–3 clear steps.'
+      : 'נעזוב את הדרך הקודמת. כתבו "המשך" ואסביר מההתחלה, בשניים או שלושה צעדים ברורים.';
   return { text, repaired: true };
 }

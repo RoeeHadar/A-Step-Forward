@@ -17,7 +17,8 @@ export const CHAT_SECTION_PRIORITY = {
   core: 100,
   language: 95,
   student: 89,
-  howToTeach: 88,
+  /** How to teach is the point of the chat: never dropped. */
+  howToTeach: 90,
   profile: 72,
   statusPack: 80,
   bilingualBriefing: 78,
@@ -141,8 +142,8 @@ const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_P
   { match: /^## Relevant curriculum/i, id: 'curriculum' },
   { match: /^## Lesson-level guidance/i, id: 'curriculum' },
   { match: /^## Learning-plan snapshot/i, id: 'learningPlan' },
-  { match: /^## Hybrid tool/i, id: 'hybridTools' },
-  { match: /^## Method (?:authority|grounding)/i, id: 'methodAuthority' },
+  { match: /^## Lesson and checked results/i, id: 'hybridTools' },
+  { match: /^## Method for this topic/i, id: 'methodAuthority' },
   { match: /^## PRACTICE ARENA/i, id: 'practiceArena' },
   // Only where the answer must stay hidden; the other versions may be trimmed.
   { match: /^## Solver reveal policy (?:\(practice|.*HINT ONLY)/i, id: 'revealPolicy' },
@@ -201,45 +202,7 @@ export function partitionInjectedContext(full: string): {
   }
 
   return {
-    core: coreChunks.join('\n\n').trim(),
+    core: coreChunks.map((c) => c.trim()).join('\n\n'),
     packs: [...merged.values()],
   };
-}
-
-export function buildHowToTeachBlock(opts: {
-  tutorMode?: string | null;
-  preferredStyle?: string | null;
-  attentionSpanMin?: number | null;
-}): string {
-  const mode = opts.tutorMode === 'socratic' ? 'socratic' : 'direct';
-  const style = (opts.preferredStyle ?? 'mixed').trim() || 'mixed';
-  const lines = [
-    '## How to teach this learner (mandatory — tailor every reply)',
-    `- Dialogue mode: **${mode}**. ${
-      mode === 'direct'
-        ? 'Answer fully first; one check-understanding question after.'
-        : 'One targeted question before explaining, unless they asked for the answer or a THIS TURN block says Direct.'
-    }`,
-    `- Explanation style: **${style}**.`,
-  ];
-  if (style === 'theory_first') {
-    lines.push('- Start with the idea/definition, then one short example.');
-  } else if (style === 'practice_first') {
-    lines.push('- Start with a tiny worked example, then name the rule.');
-  } else if (style === 'mixed') {
-    lines.push('- One-sentence idea + one example in the same turn.');
-  } else {
-    lines.push('- Observe which of theory vs practice they respond to; mix until clear.');
-  }
-  if (opts.attentionSpanMin && opts.attentionSpanMin > 0) {
-    lines.push(
-      `- Attention: ~${opts.attentionSpanMin} min blocks — keep this reply inside that budget unless they asked for depth.`,
-    );
-  }
-  lines.push(
-    '- Use shared persona + private notes (mistakes, wins, strategies) when present. Do **not** give a generic one-size-fits-all lesson.',
-    '- If a note flags a misconception on this topic, address it explicitly.',
-    '- Register: calm teacher talking to this student — not a form, not a chatbot disclaimer.',
-  );
-  return lines.join('\n');
 }

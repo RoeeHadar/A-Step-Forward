@@ -6,7 +6,6 @@ import {
   buildTutorInteractionContract,
   classifyTutorChatIntent,
   looksLikeLearnerQuestion,
-  shouldApplyLearnerPreferenceOverride,
   wantsExamReadinessAnswer,
   wantsExpandedOutputBudget,
   wantsLearnerRecall,
@@ -43,6 +42,52 @@ describe('ADR-0011 learner-chat-intent', () => {
     ).toBe('conversation_advance');
   });
 
+  it('asking for the solution is a request to solve, refusing it is not', () => {
+    for (const m of [
+      'תן לי פתרון מלא',
+      'תראה לי את הפתרון',
+      'אני רוצה את הפתרון',
+      'אפשר לקבל פתרון מלא?',
+      'רוצה פתרון מלא',
+      'אני רוצה לראות את הפתרון',
+      'תראה לי את כל הפתרון',
+      'פתרון מלא לתרגיל 3',
+      'מה הפתרון?',
+      'תן לי פתרון מלא, הפתרון שלי לא יצא',
+      'give me the full solution',
+      'can I see the solution?',
+      'My solution is wrong, show me the solution',
+      'I have no full solution, can you give me the solution?',
+    ]) {
+      expect([m, classifyTutorChatIntent(m)]).toEqual([m, 'worked_solution']);
+    }
+    expect(classifyTutorChatIntent('אני לא רוצה את הפתרון, רק רמז')).toBe('hint_only');
+    expect(classifyTutorChatIntent('אל תראה לי את הפתרון')).toBe('hint_only');
+    for (const m of ['no full solution please', 'please no solution', 'אין צורך בפתרון מלא', 'no need for the full solution']) {
+      expect([m, classifyTutorChatIntent(m)]).toEqual([m, 'hint_only']);
+    }
+  });
+
+  it.each([
+    'Is my full solution correct?',
+    'here is my full solution: x=2. is it right?',
+    'I wrote a full solution, can you check it',
+    'תראי את הפתרון שלי',
+    'תראה פתרון שכתבתי, הוא נכון?',
+    'אני רוצה פתרון משלי, תגיד לי רק אם הכיוון נכון',
+    'האם צריך פתרון מלא בבגרות או רק תשובה?',
+    'כמה נקודות מורידים בבגרות אם אין פתרון מלא?',
+    'בפתרון מלא מהספר כתוב x=2, למה?',
+    'why does this equation have no solution?',
+    'no solution',
+    'אני צריך פתרון מלא בבגרות?',
+    'do I need the full solution in bagrut?',
+    'תראה פתרון של חבר, הוא נכון?',
+  ])('does not solve when nobody asked for it: %s', (message) => {
+    expect(classifyTutorChatIntent(message)).not.toBe('worked_solution');
+    expect(classifyTutorChatIntent(message)).not.toBe('hint_only');
+  });
+
   it('detector helpers align with classifier', () => {
     expect(wantsProgressStatus('מה הסטטוס הנוכחי שלי')).toBe(true);
     expect(wantsExamReadinessAnswer('איך אתה חושב שיהיה לי בבגרות')).toBe(true);
@@ -59,10 +104,11 @@ describe('ADR-0011 learner-chat-intent', () => {
     const recovery = buildTutorInteractionContract('recovery_simplify', 'en');
     expect(recovery.allowSocraticOpening).toBe(false);
     expect(recovery.injectLearningPlanSnapshot).toBe(true);
-    expect(recovery.turnInstruction).toContain('RECOVERY');
 
     const worked = buildTutorInteractionContract('worked_solution', 'he');
-    expect(worked.turnInstruction).toContain('WORKED SOLUTION');
+    expect(worked.allowSocraticOpening).toBe(false);
+    // Said once, in the THIS TURN block at the end of the prompt.
+    expect([recovery.turnInstruction, worked.turnInstruction]).toEqual([null, null]);
   });
 
   it('Hebrew status asks look like questions without ASCII word boundaries', () => {
@@ -97,29 +143,5 @@ describe('ADR-0011 learner-chat-intent', () => {
         'מה עשיתי עד כה, מה השיעורים שסיימתי, מה עוד יש לי לעשות ואיך אני מבחינת ההתקדמות שלי',
       ),
     ).toBe('progress_status');
-  });
-
-  it('keeps Direct status override when ReAct is killed', () => {
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'progress_status',
-        planChangeFlow: false,
-        reactEnabled: false,
-      }),
-    ).toBe(true);
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'casual_plan_change',
-        planChangeFlow: false,
-        reactEnabled: false,
-      }),
-    ).toBe(false);
-    expect(
-      shouldApplyLearnerPreferenceOverride({
-        intent: 'casual_plan_change',
-        planChangeFlow: false,
-        reactEnabled: true,
-      }),
-    ).toBe(true);
   });
 });

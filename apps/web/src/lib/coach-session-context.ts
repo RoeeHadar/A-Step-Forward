@@ -152,7 +152,7 @@ export function buildCoachFsrsInstruction(params: {
   } else if (due.length > 0 && filteredDue.length === 0) {
     block += `\nDue items exist but are in **strong/mastery areas** — skip basic repeats; focus on weak concepts from the plan snapshot.`;
   } else {
-    block += `\nNo items due for review in the learner's subjects. Focus on weakest concepts from mastery + plan snapshot.`;
+    block += `\nNothing is due for review today.`;
   }
 
   if (inQuickMode) {

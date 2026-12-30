@@ -36,6 +36,15 @@ Production failure mode was **Tutor inventing ungrounded constructions** (e.g. f
 12. **No per-shape skill sprawl.** Shared skills encode the general contract; deterministic solvers remain narrow and optional.
 13. **Evals** target invented-method + Socratic-stall regressions (offline heuristics + promptfoo stubs).
 
+## Amendment (2026-12-30) — teach, do not refuse
+
+Reading the assembled prompts showed two rules above working against the student:
+
+- **Decision 9 is replaced in chat.** The prompt said both "solve it" (interaction mode) and "a full solution does not skip the hint ladder". When a student asks for a solution outside an open practice exercise, the chat now solves it with reasons and gives a similar exercise to try. The practice arena and a "only a hint" request stay hints-only.
+- **Decision 11 is replaced.** Without a lesson text the chat was told to refuse and ask which lesson the student is on, even for "what is a derivative". It now teaches the standard school method and cites nothing. With a lesson it still teaches that lesson's method, and checked numbers still decide.
+- How to teach (explain or ask first, what to do when lost, after a mistake) is in one file, `apps/web/src/lib/teaching-moves.ts`.
+- The fixed status text is sent only for a question about status. "I have an hour, what should I do?" goes to the model.
+
 ## Consequences
 
 **Positive:** Replies can cite real pack IDs; arithmetic mistakes get a visible recheck; Coach drills stay grounded in due/weak-atom data; math teaching refuses freestyle invention when sources are thin.

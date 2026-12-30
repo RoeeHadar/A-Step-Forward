@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { CHAT_CONTEXT, fitSystemSections } from './chat-context-policy';
 import {
   assembleChatSystemPrompt,
-  buildHowToTeachBlock,
   filterNotesByRelevance,
   partitionInjectedContext,
 } from './chat-context-builder';
@@ -92,16 +91,5 @@ describe('chat-context-builder (ADR-0015)', () => {
     const kept = filterNotesByRelevance(notes, 'what is a derivative?');
     expect(kept.map((n) => n.content)).toContain('confuses chain rule with product rule');
     expect(kept.map((n) => n.content)).not.toContain('unrelated hobby pottery');
-  });
-
-  it('buildHowToTeachBlock encodes dialogue mode and explanation style', () => {
-    const block = buildHowToTeachBlock({
-      tutorMode: 'direct',
-      preferredStyle: 'practice_first',
-      attentionSpanMin: 20,
-    });
-    expect(block).toContain('direct');
-    expect(block).toContain('practice_first');
-    expect(block).toContain('20');
   });
 });
