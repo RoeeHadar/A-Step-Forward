@@ -1,5 +1,6 @@
 /**
- * Cron: notify teachers + students when an active weekly gate is overdue.
+ * Cron: notify teachers + students when an active weekly gate is overdue, and
+ * remind learners without a teacher that their weekly test is due.
  *
  * GET/POST /api/cron/weekly-gate-due?limit=100
  * Auth: x-cron-secret or Authorization Bearer matching CRON_SECRET.
@@ -8,6 +9,7 @@ import { dbConfigured, getCurrentPlan } from '@/lib/neon-db';
 import {
   listAcceptedTeacherStudentPairs,
   maybeNotifyWeeklyGateDue,
+  remindLearnersWithoutTeacher,
 } from '@/lib/social-db';
 import { currentActiveWeek } from '@/lib/learning-path-types';
 
@@ -65,10 +67,18 @@ async function handle(req: Request) {
     }
   }
 
+  let reminded = 0;
+  try {
+    reminded = await remindLearnersWithoutTeacher({ limit });
+  } catch (err) {
+    errors.push(`without-teacher:${err instanceof Error ? err.message : 'error'}`);
+  }
+
   return Response.json({
     pairs: pairs.length,
     checked,
     notified,
+    reminded,
     errors: errors.slice(0, 20),
   });
 }
