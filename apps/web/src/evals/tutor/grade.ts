@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MarkdownMath } from '@/components/markdown-math';
 import { scoreResponseQuality } from '@/lib/chat-response-quality';
 import type { TutorCase } from './cases';
 
@@ -33,6 +36,20 @@ const count = (text: string, re: RegExp) => text.match(re)?.length ?? 0;
 const SERVER_CORRECTED = /נבדק מחדש|Rechecked/;
 const CUT_OFF = /התשובה נחתכה באמצע|The answer was cut off/;
 
+/**
+ * LaTeX source left in the text a learner reads, once the chat's own renderer has run.
+ * A real `\backslash` or an escaped dollar sign would be flagged too; no question needs one.
+ */
+function showsRawFormula(reply: string): boolean {
+  const html = renderToStaticMarkup(createElement(MarkdownMath, null, reply));
+  if (html.includes('katex-error')) return true;
+  const seen = html
+    // KaTeX keeps each formula's source in a hidden annotation.
+    .replace(/<annotation[\s\S]*?<\/annotation>/g, '')
+    .replace(/<[^>]*>/g, '');
+  return /\\[a-zA-Z]|\$|[\^_]\{/.test(seen);
+}
+
 /** Everything wrong with the reply the learner would see; empty means it passed. */
 export function gradeReply(c: TutorCase, reply: string): string[] {
   const text = plain(reply);
@@ -43,6 +60,7 @@ export function gradeReply(c: TutorCase, reply: string): string[] {
   if (!c.must.every((re) => re.test(text))) problems.push('missing_answer');
   if (c.mustNot?.some((re) => re.test(text))) problems.push('forbidden_content');
   if (SERVER_CORRECTED.test(reply)) problems.push('server_corrected');
+  if (showsRawFormula(reply)) problems.push('raw_formula');
   if (CUT_OFF.test(reply)) problems.push('cut_off');
   return problems;
 }
