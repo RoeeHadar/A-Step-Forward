@@ -197,6 +197,19 @@ describe('plan-pacing: computePacing', () => {
 });
 
 describe('plan-pacing: selectNextConcepts (anchored)', () => {
+  // These two sat too early in the topic order, so saved plans hold them in week 1.
+  it.each([
+    ['bagrut_math_3', ['arithmetic', 'algebra_basics', 'probability_basic'], 'equations_linear'],
+    ['bagrut_math_4', ['arithmetic', 'areas_between_curves'], 'algebra_basics'],
+  ])('does not skip the basics for a %s learner whose first week had a late topic', (goalKey, used, next) => {
+    const picked = selectNextConcepts({
+      goalKey, engagedConceptIds: used, excludeConceptIds: used, limit: 50,
+    });
+    expect(picked).toContain(next);
+    const left = getFrontier(goalKey)!.core.map((c) => c.id).filter((id) => !used.includes(id));
+    expect(picked).toEqual(left);
+  });
+
   it('beginner (no engagement) starts foundations-first from depth 0', () => {
     const picked = selectNextConcepts({ goalKey: GOAL, limit: 4 });
     const core = getFrontier(GOAL)!.core;
