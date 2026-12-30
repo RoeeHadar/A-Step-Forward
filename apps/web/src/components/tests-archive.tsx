@@ -17,7 +17,7 @@ import type {
 const STR = {
   he: {
     title: 'המבחנים שלי',
-    subtitle: 'מבחנים קודמים, התשובות שלך והמשוב — כדי ללמוד מהם.',
+    subtitle: 'מבחנים קודמים, התשובות שלך והמשוב.',
     empty: 'עדיין אין מבחנים. השלם מבחן שבועי כדי לראות אותו כאן.',
     week: (n: number | null) => (n == null ? 'מבחן' : `שבוע ${n}`),
     kind_mock: 'סימולציה מלאה',
@@ -146,7 +146,7 @@ function OutcomeBadge({
     }
     if (processScore != null) {
       if (processScore >= 0.85) return <Badge variant="success">{t.correct}</Badge>;
-      if (processScore <= 0.15) return <Badge variant="warning">{t.incorrect}</Badge>;
+      if (processScore <= 0.15) return <Badge variant="destructive">{t.incorrect}</Badge>;
       return (
         <Badge variant="secondary">
           {t.partial} · {Math.round(processScore * 100)}%
@@ -156,7 +156,7 @@ function OutcomeBadge({
     return <Badge variant="secondary">{t.open_pending}</Badge>;
   }
   if (!chosen) return <Badge variant="secondary">{t.no_answer}</Badge>;
-  return <Badge variant={gotIt ? 'success' : 'warning'}>{gotIt ? t.correct : t.incorrect}</Badge>;
+  return <Badge variant={gotIt ? 'success' : 'destructive'}>{gotIt ? t.correct : t.incorrect}</Badge>;
 }
 
 function TeacherFeedbackBlock({
@@ -179,15 +179,15 @@ function TeacherFeedbackBlock({
   if (!hasText && !(showSample && modelAnswer)) return null;
 
   return (
-    <div className="mt-3 space-y-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+    <div className="mt-4 space-y-2 border-s-[3px] border-primary ps-4">
+      <p className="text-xs font-semibold text-muted-foreground">
         {t.teacher_feedback}
       </p>
       {graded && fb?.points_available != null ? (
         <p className="text-xs text-muted-foreground">
           {fb.points_earned ?? 0}/{fb.points_available} {t.points}
           {typeof fb.process_score === 'number'
-            ? ` · ${Math.round(fb.process_score * 100)}%`
+            ? ` (${Math.round(fb.process_score * 100)}%)`
             : ''}
         </p>
       ) : null}
@@ -204,7 +204,7 @@ function TeacherFeedbackBlock({
         </p>
       ) : null}
       {fb?.next_fix ? (
-        <p className="text-amber-800 dark:text-amber-400" dir="auto">
+        <p className="text-destructive" dir="auto">
           <span className="font-medium">{t.next_fix}: </span>
           {fb.next_fix}
         </p>
@@ -227,22 +227,24 @@ export function TestsArchiveList({ items }: { items: TestAttemptListItem[] }) {
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
       <header>
-        <h1 className="font-display text-3xl font-bold">{t.title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t.subtitle}</p>
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">{t.title}</h1>
+        <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">{t.subtitle}</p>
+        <Link href="/app/quiz" className="text-link mt-3 inline-block">
+          {isHe ? 'מבחן חדש' : 'Take a new test'}
+        </Link>
       </header>
 
       {items.length === 0 ? (
         <p className="text-muted-foreground">{t.empty}</p>
       ) : (
-        <div className="grid gap-3">
+        <div className="rows">
           {items.map((a) => (
-            <Link key={a.id} href={`/app/tests/${a.id}`} className="block">
-              <Card className="glass-surface border-border/60 transition-opacity hover:opacity-90">
-                <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
+            <Link key={a.id} href={`/app/tests/${a.id}`} className="block -mx-4.5 border-t border-border px-4.5 hover:bg-surface-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="min-w-0">
-                    <p className="font-medium">{attemptLabel(a.kind, a.week_num, t)}</p>
+                    <p className="text-lg font-semibold">{attemptLabel(a.kind, a.week_num, t)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {fmtDate(a.created_at, lang)} · {t.questions(a.question_count)}
+                      {fmtDate(a.created_at, lang)}, {t.questions(a.question_count)}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -258,7 +260,7 @@ export function TestsArchiveList({ items }: { items: TestAttemptListItem[] }) {
                         : `${Math.round(a.score * 100)}%`}
                     </span>
                     {a.passed != null ? (
-                      <Badge variant={a.passed ? 'success' : 'warning'}>
+                      <Badge variant={a.passed ? 'success' : 'destructive'}>
                         {a.passed ? t.passed : t.failed}
                       </Badge>
                     ) : (
@@ -267,8 +269,7 @@ export function TestsArchiveList({ items }: { items: TestAttemptListItem[] }) {
                       </Badge>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
             </Link>
           ))}
         </div>
@@ -290,13 +291,13 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
 
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
-      <Link href="/app/tests" className="text-sm text-primary">
+      <Link href="/app/tests" className="text-link inline-block">
         {t.back}
       </Link>
 
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold">
+          <h1 className="font-display text-3xl font-bold">
             {attemptLabel(attempt.kind, attempt.week_num, t)}
           </h1>
           <p className="text-xs text-muted-foreground">{fmtDate(attempt.created_at, lang)}</p>
@@ -311,7 +312,7 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
           </span>
           <Badge
             variant={
-              attempt.passed == null ? 'secondary' : attempt.passed ? 'success' : 'warning'
+              attempt.passed == null ? 'secondary' : attempt.passed ? 'success' : 'destructive'
             }
           >
             {attempt.passed == null
@@ -326,9 +327,9 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
       </header>
 
       {teacherOverride ? (
-        <Card className="border-primary/30 bg-primary/5">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t.teacher_feedback}</CardTitle>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.teacher_feedback}</CardTitle>
           </CardHeader>
           <CardContent className="text-sm" dir="auto">
             {teacherOverride}
@@ -337,9 +338,9 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
       ) : null}
 
       {Object.keys(attempt.per_topic).length > 0 ? (
-        <Card className="border-border/60">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">{t.per_topic}</CardTitle>
+        <Card>
+          <CardHeader>
+            <CardTitle>{t.per_topic}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {Object.entries(attempt.per_topic).map(([topic, score]) => (
@@ -348,10 +349,10 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
                   <span dir="auto">{topicName(topic, lang)}</span>
                   <span className="text-muted-foreground">{Math.round(score * 100)}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-muted">
+                <div className="h-1.5 bg-surface-2">
                   <div
-                    className={`h-full rounded-full ${
-                      score >= 0.7 ? 'bg-emerald-500' : score >= 0.4 ? 'bg-amber-500' : 'bg-rose-500'
+                    className={`h-full ${
+                      score >= 0.7 ? 'bg-primary' : 'bg-primary/50'
                     }`}
                     style={{ width: `${Math.round(score * 100)}%` }}
                   />
@@ -363,7 +364,7 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
       ) : null}
 
       <section className="space-y-4">
-        <h2 className="text-sm font-semibold text-muted-foreground">{t.review}</h2>
+        <h2 className="font-display text-2xl font-bold">{t.review}</h2>
         {attempt.questions.map((q, idx) => {
           const isOpen = isOpenQuestion(q);
           const rawChosen = answerByItem.get(q.id) ?? '';
@@ -374,10 +375,10 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
           const processScore = itemProcessScore(q, attempt.item_scores, fb);
 
           return (
-            <Card key={q.id} className="border-border/60">
-              <CardHeader className="pb-2">
+            <Card key={q.id}>
+              <CardHeader>
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">#{idx + 1}</span>
+                  <span className="font-display text-xl font-bold">{idx + 1}</span>
                   <OutcomeBadge
                     isOpen={isOpen}
                     chosen={chosen}
@@ -412,21 +413,20 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
                       key={opt.key}
                       className={`flex items-start gap-2 rounded-md border px-3 py-2 text-sm ${
                         isCorrect
-                          ? 'border-emerald-500/50 bg-emerald-500/10'
+                          ? 'border-primary/50 bg-primary/10'
                           : isChosen
-                            ? 'border-rose-500/50 bg-rose-500/10'
+                            ? 'border-destructive/50 bg-destructive/10'
                             : 'border-border/50'
                       }`}
-                      dir="auto"
                     >
                       <span className="font-semibold">{opt.key}.</span>
                       <span className="min-w-0 flex-1">
                         <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>{opt.text}</MarkdownMath>
                       </span>
                       {isCorrect ? (
-                        <span className="shrink-0 text-xs text-emerald-600">{t.correct_answer}</span>
+                        <span className="shrink-0 text-xs text-primary">{t.correct_answer}</span>
                       ) : isChosen ? (
-                        <span className="shrink-0 text-xs text-rose-600">{t.your_answer}</span>
+                        <span className="shrink-0 text-xs text-destructive">{t.your_answer}</span>
                       ) : null}
                     </div>
                   );

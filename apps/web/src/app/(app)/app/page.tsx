@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { DashboardContent } from '@/components/dashboard-content';
-import { AgentsIntroBanner } from '@/components/agents-intro-banner';
 import { MicroWinToast } from '@/components/micro-win-toast';
 import { GoalCompletionBanner } from '@/components/goal-completion-banner';
 import { getAuthContext } from '@/lib/auth';
@@ -82,12 +81,6 @@ export default async function DashboardPage() {
 
   return (
     <>
-      {goalStatus ? <GoalCompletionBanner status={goalStatus} /> : null}
-      {latestPlanChange ? (
-        <PlanChangeBanner change={latestPlanChange} learnerId={auth.learnerId} />
-      ) : null}
-      {plan ? <PlanAdjustmentNotice plan={plan} learnerId={auth.learnerId} /> : null}
-      <AgentsIntroBanner />
       <Suspense fallback={null}>
         <MicroWinToast />
       </Suspense>
@@ -110,6 +103,15 @@ export default async function DashboardPage() {
         }
         weekSpec={weekSpec}
         hasProfile={Boolean(profile)}
+        notices={
+          <>
+            {goalStatus ? <GoalCompletionBanner status={goalStatus} /> : null}
+            {latestPlanChange ? (
+              <PlanChangeBanner change={latestPlanChange} learnerId={auth.learnerId} />
+            ) : null}
+            {plan ? <PlanAdjustmentNotice plan={plan} learnerId={auth.learnerId} /> : null}
+          </>
+        }
       />
     </>
   );

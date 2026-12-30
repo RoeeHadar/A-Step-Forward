@@ -226,17 +226,17 @@ export function NotificationsBell() {
       <button
         type="button"
         className={cn(
-          'relative inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-surface-2/60 hover:text-foreground',
-          open && 'bg-surface-2/60 text-foreground',
+          'relative inline-flex h-10 w-10 items-center justify-center rounded-md opacity-85 transition-opacity hover:opacity-100',
+          open && 'opacity-100',
         )}
         aria-label={isHe ? 'התראות' : 'Notifications'}
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((v) => !v)}
       >
-        <Bell className="h-4 w-4" aria-hidden />
+        <Bell className="h-5 w-5" aria-hidden />
         {unread > 0 ? (
-          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+          <span className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-md bg-mark px-1 text-xs font-bold text-mark-foreground">
             {unread > 9 ? '9+' : unread}
           </span>
         ) : null}
@@ -248,7 +248,7 @@ export function NotificationsBell() {
           role="dialog"
           aria-label={isHe ? 'התראות' : 'Notifications'}
           className={cn(
-            'absolute top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-border bg-background shadow-lg',
+            'absolute top-full z-50 mt-2 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-border bg-card text-foreground shadow-lg',
             isHe ? 'start-0 sm:start-auto sm:end-0' : 'end-0',
           )}
         >
@@ -302,7 +302,7 @@ export function NotificationsBell() {
                         {n.body ? (
                           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{n.body}</p>
                         ) : null}
-                        <p className="mt-1 text-[10px] text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           {new Date(n.created_at).toLocaleString(isHe ? 'he-IL' : 'en-US')}
                         </p>
                       </button>

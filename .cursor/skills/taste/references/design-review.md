@@ -32,9 +32,8 @@ For each, mark OK / FIX with a one-line note and the element:
 ## 3. Token conformance
 
 - No raw hex or arbitrary px — everything resolves to `globals.css` semantic colors
-  and `design-tokens.ts` (radius / spacing / motion).
+  (meanings in the taste skill).
 - Radii consistent across sibling elements.
-- Agent-scoped UI uses the matching `agentColors` value.
 
 ## 4. Bilingual / a11y crosscheck
 

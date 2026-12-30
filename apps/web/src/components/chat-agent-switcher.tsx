@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { cn } from '@asf/ui';
-import { agentAccentVars } from '@/lib/design-tokens';
 import { useI18n } from '@/providers/i18n-provider';
 import {
   WEB_LIVE_AGENTS,
@@ -17,18 +16,17 @@ export function ChatAgentSwitcher({ activeAgent }: { activeAgent: WebLiveAgent }
   const blurb = WEB_LIVE_AGENT_BLURBS[activeAgent][isHe ? 'he' : 'en'];
 
   return (
-    <div className="space-y-2">
-      <nav className="flex flex-wrap gap-2" aria-label={isHe ? 'בחר סוכן AI' : 'Switch AI agent'}>
+    <header className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+      <nav className="-ms-2 flex" aria-label={isHe ? 'עם מי לדבר' : 'Who to talk to'}>
         {WEB_LIVE_AGENTS.map((name) => (
           <Link
             key={name}
             href={`/app/chat/${name}`}
-            style={name === activeAgent ? agentAccentVars(name) : undefined}
             className={cn(
-              'rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
+              'border-b-[3px] px-2 py-1 font-semibold sm:px-3',
               name === activeAgent
-                ? 'agent-pill-active'
-                : 'border-border bg-surface-1/40 text-muted-foreground hover:border-primary/40 hover:text-foreground',
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground',
             )}
             aria-current={name === activeAgent ? 'page' : undefined}
           >
@@ -36,9 +34,7 @@ export function ChatAgentSwitcher({ activeAgent }: { activeAgent: WebLiveAgent }
           </Link>
         ))}
       </nav>
-      <p className="text-sm text-muted-foreground" dir={isHe ? 'rtl' : 'ltr'}>
-        {blurb}
-      </p>
-    </div>
+      <p className="text-muted-foreground max-sm:hidden">{blurb}</p>
+    </header>
   );
 }

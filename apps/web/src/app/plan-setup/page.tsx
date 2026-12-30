@@ -16,7 +16,7 @@ const STR = {
     dbError: 'The study plan service is temporarily unavailable. Please try again.',
     failed: 'Plan creation failed',
     retry: 'Try again',
-    redirecting: 'Plan ready — opening your dashboard…',
+    redirecting: 'Your plan is ready, opening your week…',
     needsOnboarding: 'Your profile is not complete yet. Returning to the questionnaire…',
     goOnboarding: 'Complete questionnaire →',
   },
@@ -30,7 +30,7 @@ const STR = {
     dbError: 'שירות התוכנית אינו זמין כרגע. נסו שוב בעוד רגע.',
     failed: 'יצירת התוכנית נכשלה',
     retry: 'נסה שוב',
-    redirecting: 'התוכנית מוכנה — פותחים את לוח הבקרה…',
+    redirecting: 'התוכנית מוכנה, פותחים את השבוע שלך…',
     needsOnboarding: 'הפרופיל שלך עדיין לא הושלם. חוזרים לשאלון…',
     goOnboarding: 'לחזרה לשאלון →',
   },
@@ -179,14 +179,14 @@ export default function PlanSetupPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
-      <main className="mx-auto max-w-lg px-4 py-16 text-center" dir={dir}>
-        <h1 className="text-2xl font-bold">{t.title}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t.sub}</p>
+      <main className="mx-auto max-w-lg px-4 py-16" dir={dir}>
+        <h1 className="font-display text-3xl font-bold">{t.title}</h1>
+        <p className="mt-2 text-lg text-muted-foreground">{t.sub}</p>
         {phase === 'loading' && (
-          <p className="mt-8 text-base text-accent-cyan">{t.elapsed(Number(detail) || 0)}</p>
+          <p className="mt-8 text-base text-primary">{t.elapsed(Number(detail) || 0)}</p>
         )}
         {phase === 'redirecting' && (
-          <p className="mt-8 text-base text-accent-cyan">{t.redirecting}</p>
+          <p className="mt-8 text-base text-primary">{t.redirecting}</p>
         )}
         {phase === 'needs_onboarding' && (
           <div className="mt-8 space-y-4">
@@ -194,7 +194,7 @@ export default function PlanSetupPage() {
             <button
               type="button"
               onClick={() => router.replace('/onboarding')}
-              className="rounded-xl bg-accent-cyan px-6 py-3 text-sm font-semibold text-neutral-950"
+              className="rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground"
             >
               {t.goOnboarding}
             </button>
@@ -213,7 +213,7 @@ export default function PlanSetupPage() {
                   started.current = true;
                 });
               }}
-              className="rounded-xl bg-accent-cyan px-6 py-3 text-sm font-semibold text-neutral-950"
+              className="rounded-md bg-primary px-6 py-3 font-semibold text-primary-foreground"
             >
               {t.retry}
             </button>

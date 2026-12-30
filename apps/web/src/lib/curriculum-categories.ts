@@ -58,7 +58,6 @@ export interface CurriculumCategory {
   id: string;
   heLabel: string;
   enLabel: string;
-  emoji: string;
   points_levels: PointsLevel[];
   /** Official Bagrut questionnaire numbers (empty for non-Bagrut tracks) */
   bagrut_questionnaires?: string[];
@@ -558,7 +557,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'high_school_math_3pt',
     heLabel: 'מתמטיקה לבגרות — 3 יחידות',
     enLabel: 'Bagrut Math — 3 Units',
-    emoji: '🔢',
     points_levels: ['3pt'],
     bagrut_questionnaires: ['172', '371', '372'],
     curriculum_tracks: {
@@ -673,7 +671,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'high_school_math_4pt',
     heLabel: 'מתמטיקה לבגרות — 4 יחידות',
     enLabel: 'Bagrut Math — 4 Units',
-    emoji: '📏',
     points_levels: ['4pt'],
     bagrut_questionnaires: ['471', '472'],
     curriculum_tracks: {
@@ -804,7 +801,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'high_school_math_5pt',
     heLabel: 'מתמטיקה לבגרות — 5 יחידות',
     enLabel: 'Bagrut Math — 5 Units',
-    emoji: '🔢',
     points_levels: ['5pt'],
     bagrut_questionnaires: ['571', '572'],
     curriculum_tracks: {
@@ -960,7 +956,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'hs_physics',
     heLabel: 'פיזיקה לבגרות — 5 יחידות',
     enLabel: 'Bagrut Physics — 5 Units',
-    emoji: '⚡',
     points_levels: ['hs_physics'],
     bagrut_questionnaires: ['036-361', '036-371', '036-282', '036-382'],
     concept_ids: HS_PHYSICS_CONCEPTS,
@@ -1055,7 +1050,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'university_physics_1',
     heLabel: 'פיזיקה 1 — מכניקה',
     enLabel: 'Physics 1 — Mechanics',
-    emoji: '⚙️',
     points_levels: ['university_physics_1'],
     concept_ids: UNI_PHYSICS_1_CONCEPTS,
     sections: [
@@ -1121,7 +1115,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'university_physics_2',
     heLabel: 'פיזיקה 2 — חשמל ומגנטיות',
     enLabel: 'Physics 2 — E&M',
-    emoji: '⚡',
     points_levels: ['university_physics_2'],
     concept_ids: UNI_PHYSICS_2_CONCEPTS,
     sections: [
@@ -1160,7 +1153,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'makhina',
     heLabel: 'מכינה אקדמית',
     enLabel: 'University Prep (מכינה)',
-    emoji: '🎓',
     points_levels: ['makhina'],
     concept_ids: MAKHINA_CONCEPTS,
     sections: [
@@ -1242,7 +1234,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'makhina_physics',
     heLabel: 'מכינה — פיזיקה להנדסה',
     enLabel: 'Engineering Physics Prep (מכינה)',
-    emoji: '⚡',
     points_levels: ['makhina_physics'],
     concept_ids: MAKHINA_PHYSICS_CONCEPTS,
     sections: [
@@ -1299,7 +1290,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'calculus_1',
     heLabel: 'חדו״א 1',
     enLabel: 'Calculus 1',
-    emoji: '∂',
     points_levels: ['calc1'],
     concept_ids: CALCULUS_1_CONCEPTS,
     sections: [
@@ -1393,7 +1383,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'calculus_2',
     heLabel: 'חדו״א 2',
     enLabel: 'Calculus 2',
-    emoji: '∫',
     points_levels: ['calculus_2'],
     concept_ids: CALCULUS_2_CONCEPTS,
     sections: [
@@ -1434,7 +1423,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'linear_algebra',
     heLabel: 'אלגברה לינארית',
     enLabel: 'Linear Algebra',
-    emoji: '📐',
     points_levels: ['la'],
     concept_ids: LINEAR_ALGEBRA_CONCEPTS,
     sections: [
@@ -1489,7 +1477,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
     id: 'statistics_probability',
     heLabel: 'סטטיסטיקה והסתברות',
     enLabel: 'Statistics & Probability',
-    emoji: '📊',
     points_levels: ['stats_prob'],
     concept_ids: STATS_PROB_CONCEPTS,
     sections: [

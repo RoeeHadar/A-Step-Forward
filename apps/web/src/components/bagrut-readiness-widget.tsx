@@ -103,11 +103,11 @@ export function BagrutReadinessWidget({
   const allInsufficient = lines.length > 0 && lines.every((l) => l.grade == null);
 
   return (
-    <div className="card-punch rounded-2xl p-5" dir={isHe ? 'rtl' : 'ltr'}>
+    <div className="panel rounded-2xl p-5" dir={isHe ? 'rtl' : 'ltr'}>
       <div className="flex items-start gap-3">
         <div
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent-cyan text-primary-foreground',
+            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground',
           )}
         >
           <TrendingUp className="h-5 w-5" aria-hidden />

@@ -49,49 +49,45 @@ export default async function PublicProgressSharePage({
         className="mx-auto w-full max-w-lg flex-1 px-4 py-12"
         dir={isHe ? 'rtl' : 'ltr'}
       >
-        <h1 className="font-display text-3xl font-bold">
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">
           {isHe ? 'דו״ח התקדמות' : 'Progress Report'}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-lg text-muted-foreground">
           {isHe
-            ? 'סיכום למידה — ללא פרטים אישיים'
-            : 'Learning summary — no personal details'}
+            ? 'סיכום למידה, ללא פרטים אישיים'
+            : 'A learning summary with no personal details'}
         </p>
 
-        <div className="card-punch mt-8 space-y-4 rounded-2xl p-6">
-          <p className="text-base leading-relaxed text-foreground">
-            {isHe ? (
-              <>
-                לומד/ת כבר <strong>{studyingDays}</strong> ימים · השלים/ה{' '}
-                <strong>{stats.lessons_completed_count}</strong> שיעורים · שליטה:{' '}
-                <strong>{masteryPct}%</strong> · פעילות אחרונה:{' '}
-                <strong>{formatDate(stats.last_active_date, locale)}</strong>
-              </>
-            ) : (
-              <>
-                Studying for <strong>{studyingDays}</strong> days · Completed{' '}
-                <strong>{stats.lessons_completed_count}</strong> lessons · Mastery:{' '}
-                <strong>{masteryPct}%</strong> · Last active:{' '}
-                <strong>{formatDate(stats.last_active_date, locale)}</strong>
-              </>
-            )}
-          </p>
+        <div className="mt-8 space-y-6">
+          <dl className="divide-y divide-border border-y border-border">
+            {[
+              [isHe ? 'ימי לימוד' : 'Days studying', studyingDays],
+              [isHe ? 'שיעורים שהושלמו' : 'Lessons finished', stats.lessons_completed_count],
+              [isHe ? 'שליטה' : 'Mastery', `${masteryPct}%`],
+              [isHe ? 'פעילות אחרונה' : 'Last active', formatDate(stats.last_active_date, locale)],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-display text-xl font-bold">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {stats.estimated_grade != null ? (
-            <div className="border-t border-border pt-3">
+            <div>
               <p className="text-sm font-semibold text-foreground">
                 {isHe ? 'ציון משוער לבגרות' : 'Estimated Bagrut grade'}
                 {stats.subject ? ` (${subjectLabel(stats.subject, isHe)})` : ''}
               </p>
-              <p className="mt-1 text-2xl font-bold text-primary">
+              <p className="mt-1 font-display text-4xl font-bold">
                 ~{stats.estimated_grade}
               </p>
             </div>
           ) : null}
 
           {stats.week_activity.length === 7 ? (
-            <div className="border-t border-border pt-3">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <div>
+              <p className="mb-2 text-muted-foreground">
                 {isHe ? 'פעילות שבועית' : 'Week activity'}
               </p>
               <div className="flex gap-1.5">
@@ -107,12 +103,12 @@ export default async function PublicProgressSharePage({
           ) : null}
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-10">
           <Link
             href="/onboarding"
-            className="inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-5 py-2.5 text-sm font-semibold text-primary-foreground"
+            className="inline-flex rounded-md bg-primary px-5 py-2.5 font-semibold text-primary-foreground"
           >
-            {isHe ? 'התחילו את מסע הלמידה שלכם' : 'Start your own learning journey'}
+            {isHe ? 'התחילו ללמוד' : 'Start learning'}
           </Link>
         </div>
       </main>

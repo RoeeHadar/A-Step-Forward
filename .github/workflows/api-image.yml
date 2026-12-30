@@ -1,0 +1,65 @@
+name: API image
+
+# Builds the image Render builds, so a broken or bloated build shows up in a pull
+# request. Paths follow buildFilter in render.yaml.
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "packages/agents/**"
+      - "packages/schemas/**"
+      - "services/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/api-image.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build -f apps/api/Dockerfile -t asf-api .
+
+      - name: Sizes
+        run: |
+          docker image ls asf-api
+          docker run --rm asf-api du -sh /app/.venv
+
+      - name: No graphics card packages
+        run: |
+          docker run --rm asf-api python -c "
+          from importlib.metadata import distributions
+          names = sorted({d.name for d in distributions() if d.name.startswith(('nvidia-', 'cuda-', 'triton'))})
+          assert not names, names
+          "
+
+      - name: Lesson search packages load
+        run: |
+          docker run --rm asf-api python -c "
+          import torch
+          from sentence_transformers import SentenceTransformer
+          assert not torch.cuda.is_available()
+          assert torch.ones(2, 2).matmul(torch.ones(2, 2)).tolist() == [[2.0, 2.0], [2.0, 2.0]]
+          print(torch.__version__, SentenceTransformer.__name__)
+          "
+
+      - name: Server starts and answers its health check
+        run: |
+          docker run -d --name api -p 8000:8000 -e APP_ENV=development asf-api
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/healthz; then exit 0; fi
+            sleep 1
+          done
+          docker logs api
+          exit 1

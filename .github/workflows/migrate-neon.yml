@@ -1,11 +1,28 @@
 name: Migrate Neon
 
+# Applies new migrations to the live database when one is merged.
+# Started by hand it can also repair the update history first (once, Dec 2026; see
+# infra/repair_update_history.py):
+#   migrate          apply new migrations only
+#   preview-repair   read only: is the history the one the repair expects?
+#   repair           repair the history, then apply new migrations
+#   undo-repair      put the old history back, and stop
+# If a repair's history step passes and the migrations then fail, choose migrate next.
+# Run "Check live schema" after a repair: it should list nothing missing.
+
 on:
   push:
     branches: [main]
     paths:
       - "infra/alembic/**"
   workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        required: true
+        default: migrate
+        type: choice
+        options: [migrate, preview-repair, repair, undo-repair]
 
 concurrency:
   group: migrate-neon
@@ -13,6 +30,7 @@ concurrency:
 
 jobs:
   migrate:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,7 +41,20 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install
+        run: uv sync
+
+      - name: Update history
+        if: contains(inputs.action, 'repair')
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ACTION: ${{ inputs.action }}
+        run: |
+          case "$ACTION" in preview-repair) do=preview;; undo-repair) do=undo;; *) do=repair;; esac
+          uv run python infra/repair_update_history.py "$do"
+
       - name: Alembic upgrade head (Neon)
+        if: inputs.action != 'preview-repair' && inputs.action != 'undo-repair'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
@@ -31,5 +62,4 @@ jobs:
             echo "::error::DATABASE_URL secret is not set"
             exit 1
           fi
-          uv sync
           uv run alembic -c infra/alembic.ini upgrade head

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useLanguagePreference } from '@/hooks/use-language-preference';
 import { MarkdownMath } from '@/components/markdown-math';
 import { Clock, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { OpenWrittenQuestion } from '@/components/open-written-question';
@@ -200,7 +201,7 @@ function MockExamRunner({
         </button>
         <article className="rounded-2xl border-2 border-border bg-card p-8 shadow-sm">
           <header className="border-b border-border pb-6 text-center">
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+            <p className="text-sm font-semibold text-muted-foreground">
               {isHe ? 'מבחן מדומה' : 'Mock Exam'}
             </p>
             <h1 className="mt-2 font-display text-2xl font-bold">{title}</h1>
@@ -237,15 +238,15 @@ function MockExamRunner({
 
   return (
     <div className="mx-auto max-w-3xl pb-16" dir={dir}>
-      <div className="sticky top-0 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-16 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 rounded-b-lg bg-card px-4 py-3 shadow-md">
         <div>
-          <p className="text-xs font-semibold uppercase text-muted-foreground">{title}</p>
+          <p className="text-sm font-semibold text-muted-foreground">{title}</p>
           <p className="text-sm font-medium">
             {finished ? (isHe ? 'המבחן הסתיים' : 'Exam finished') : isHe ? 'זמן שנותר' : 'Time remaining'}
           </p>
         </div>
         <span
-          className={`font-mono text-lg font-bold tabular-nums ${
+          className={`font-display text-2xl font-bold tabular-nums ${
             secondsLeft < 600 && !finished ? 'text-destructive' : 'text-foreground'
           }`}
         >
@@ -255,14 +256,14 @@ function MockExamRunner({
           <button
             type="button"
             onClick={finishExam}
-            className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:border-primary/40"
+            className="rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:border-primary/40"
           >
             {isHe ? 'סיים מבחן' : 'Finish Exam'}
           </button>
         ) : null}
       </div>
 
-      <div className="mb-8 rounded-xl border border-border/60 bg-muted/30 px-5 py-4 text-sm">
+      <div className="mb-8">
         <ExamMarkdown content={instructions} dir={dir} />
       </div>
 
@@ -276,14 +277,14 @@ function MockExamRunner({
         return (
           <section
             key={section.id}
-            className="mb-10 rounded-2xl border-2 border-border bg-card p-6 shadow-sm"
+            className="mb-6 rounded-lg bg-card p-5 md:p-7"
           >
-            <header className="mb-4 border-b border-border pb-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {isHe ? `פרק ${si + 1}` : `Section ${si + 1}`} · {section.points}{' '}
+            <header className="mb-6">
+              <p className="text-sm font-semibold text-muted-foreground">
+                {isHe ? `פרק ${si + 1}` : `Section ${si + 1}`}, {section.points}{' '}
                 {isHe ? 'נקודות' : 'points'}
               </p>
-              <h2 className="mt-1 font-display text-xl font-bold">{secTitle}</h2>
+              <h2 className="mt-1 font-display text-2xl font-bold">{secTitle}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{secInstr}</p>
             </header>
 
@@ -345,10 +346,10 @@ function MockExamRunner({
               <button
                 type="button"
                 onClick={() => setRevealedSections((prev) => new Set(prev).add(section.id))}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-semibold hover:border-primary/40"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold hover:border-primary/40"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {isHe ? 'סיימתי פרק — חשוף פתרונות' : 'Section done — reveal solutions'}
+                {isHe ? 'סיימתי פרק, הראו לי את הפתרונות' : 'Section done, show me the solutions'}
               </button>
             ) : null}
           </section>
@@ -356,25 +357,25 @@ function MockExamRunner({
       })}
 
       {finished ? (
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-6 text-center">
+        <div className="rounded-lg bg-card p-5 md:p-7">
           {gradingView?.grading_status === 'complete' && gradingView.score != null ? (
             <>
-              <p className="font-display text-3xl font-bold">
+              <p className="font-display text-5xl font-bold">
                 {Math.round(gradingView.score * 100)}%
               </p>
-              <p className="mt-2 font-semibold text-emerald-700 dark:text-emerald-400">
+              <p className="mt-2 font-semibold text-primary">
                 {gradingView.passed
                   ? isHe
                     ? 'עברת את רף המוכנות (לאחר בדיקת תהליך).'
                     : 'You met the readiness bar (after process review).'
                   : isHe
-                    ? 'מתחת לרף — המשיכו לחזק לפי המשוב.'
-                    : 'Below the bar — strengthen using the feedback below.'}
+                    ? 'מתחת לרף. המשיכו לחזק לפי המשוב.'
+                    : 'Below the bar. Strengthen using the feedback below.'}
               </p>
             </>
           ) : (
             <>
-              <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+              <p className="font-semibold text-primary">
                 {isHe ? 'בודקים את הפתרונות שלכם…' : 'Reviewing your solutions…'}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -398,8 +399,8 @@ function MockExamRunner({
                 : 'Saving attempt…'
               : persistState === 'error'
                 ? isHe
-                  ? 'השמירה נכשלה — נסו לרענן או לפנות לתמיכה.'
-                  : 'Save failed — try refresh or contact support.'
+                  ? 'השמירה נכשלה. נסו לרענן או לפנות לתמיכה.'
+                  : 'Save failed. Try refresh or contact support.'
                 : null}
           </p>
           {gradingView?.item_feedback
@@ -408,7 +409,7 @@ function MockExamRunner({
                 .map(([id, f]) => (
                   <div
                     key={id}
-                    className="mt-3 rounded-lg border border-border bg-background/60 p-3 text-start text-xs"
+                    className="mt-3 border-t border-border pt-3"
                   >
                     <p className="font-medium">
                       {f.points_earned}/{f.points_available}
@@ -416,16 +417,16 @@ function MockExamRunner({
                     {f.strengths ? <p className="mt-1">{f.strengths}</p> : null}
                     {f.steps_skipped ? <p className="mt-1">{f.steps_skipped}</p> : null}
                     {f.next_fix ? (
-                      <p className="mt-1 text-amber-700 dark:text-amber-400">{f.next_fix}</p>
+                      <p className="mt-1 text-destructive">{f.next_fix}</p>
                     ) : null}
                   </div>
                 ))
             : null}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/app/tests" className="text-sm text-primary hover:underline">
+          <div className="mt-6 flex flex-wrap items-center gap-5">
+            <Link href="/app/tests" className="text-link">
               {isHe ? 'המבחנים שלי' : 'My Tests'}
             </Link>
-            <Link href="/app/progress" className="text-sm text-primary hover:underline">
+            <Link href="/app/progress" className="text-link">
               {isHe ? 'התקדמות' : 'Progress'}
             </Link>
             <button type="button" onClick={onBack} className="text-sm text-muted-foreground hover:underline">
@@ -447,68 +448,56 @@ export function MockExamClient({
   examsById: Record<string, SeedMockExam>;
   initialExamId?: string | null;
 }) {
-  const [lang, setLang] = useState<Lang>('he');
+  const [siteLang] = useLanguagePreference('he');
+  // Only this page's language: switching the whole site would remount the exam and lose the answers.
+  const [lang, setLang] = useState<Lang>(siteLang === 'en' ? 'en' : 'he');
   const [activeId, setActiveId] = useState<string | null>(initialExamId ?? null);
   const isHe = lang === 'he';
   const activeExam = activeId ? (examsById[activeId] ?? null) : null;
 
   return (
-    <div className="min-h-[60vh] p-4 md:p-6">
+    <div className="min-h-[60vh]" dir={isHe ? 'rtl' : 'ltr'}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-full border border-border bg-surface-1/50 p-1">
-          <button
-            type="button"
-            onClick={() => setLang('he')}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-              lang === 'he' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
-            }`}
-          >
-            עברית
-          </button>
-          <button
-            type="button"
-            onClick={() => setLang('en')}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
-              lang === 'en' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'
-            }`}
-          >
-            English
-          </button>
-        </div>
-        <Link href="/app/quiz" className="text-sm text-muted-foreground hover:text-foreground">
-          {isHe ? '← בוחן מותאם' : '← Custom Quiz'}
+        <Link href="/app/quiz" className="text-link">
+          {isHe ? 'מבחן בנושאים שלי' : 'A test on my topics'}
         </Link>
+        <button
+          type="button"
+          lang={isHe ? 'en' : 'he'}
+          onClick={() => setLang(isHe ? 'en' : 'he')}
+          className="min-h-11 font-semibold text-muted-foreground hover:text-foreground"
+        >
+          {isHe ? 'English' : 'עברית'}
+        </button>
       </div>
 
       {activeExam ? (
         <MockExamRunner exam={activeExam} lang={lang} onBack={() => setActiveId(null)} />
       ) : (
-        <div className="mx-auto max-w-2xl">
-          <header className="mb-8 text-center">
-            <h1 className="font-display text-2xl font-bold">
+        <div>
+          <header className="mb-8">
+            <h1 className="font-display text-3xl font-bold sm:text-4xl">
               {isHe ? 'מבחנים מדומים' : 'Mock Exams'}
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-lg text-muted-foreground">
               {isHe
-                ? 'מבחני בגרות ואוניברסיטה — שאלות פתוחות בלבד, מבנה אמיתי'
-                : 'Bagrut & university exams — open-ended only, real exam structure'}
+                ? 'מבחני בגרות ואוניברסיטה במבנה האמיתי, עם שאלות פתוחות בלבד'
+                : 'Bagrut and university exams in the real format, open questions only'}
             </p>
           </header>
-          <ul className="space-y-3">
+          <ul className="rows">
             {exams.map((e) => (
               <li key={e.id}>
                 <button
                   type="button"
                   onClick={() => setActiveId(e.id)}
-                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-border bg-card px-5 py-4 text-left transition hover:border-primary/40 hover:shadow-sm"
+                  className="group flex w-full items-baseline justify-between gap-4 border-t border-border py-4 text-start"
                   dir={isHe ? 'rtl' : 'ltr'}
                 >
                   <div>
-                    <p className="font-semibold">{isHe ? e.title_he : e.title_en}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{e.subject}</p>
+                    <p className="text-lg font-semibold group-hover:text-primary group-hover:underline group-hover:underline-offset-4">{isHe ? e.title_he : e.title_en}</p>
                   </div>
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
-                    <Clock className="h-3.5 w-3.5" />
+                  <span className="shrink-0 text-muted-foreground">
                     {e.duration_min} {isHe ? 'דק׳' : 'min'}
                   </span>
                 </button>

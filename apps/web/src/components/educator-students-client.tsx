@@ -115,7 +115,7 @@ export function EducatorStudentsClient({
         </p>
       </header>
 
-      <section className="space-y-3 rounded-2xl border border-amber-500/25 bg-amber-500/5 p-5">
+      <section className="space-y-3 rounded-2xl border border-accent-amber/25 bg-accent-amber/5 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-semibold">{isHe ? 'דורש תשומת לב' : 'Needs attention'}</h2>
           <span className="text-xs text-muted-foreground tabular-nums">{attention.length}</span>
@@ -132,7 +132,7 @@ export function EducatorStudentsClient({
               <li key={item.id}>
                 <Link
                   href={item.href}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-2 text-sm transition hover:border-primary/40"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-card px-3 py-2 text-sm transition hover:border-primary/40"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
@@ -157,7 +157,7 @@ export function EducatorStudentsClient({
         )}
       </section>
 
-      <section className="card-punch space-y-3 rounded-2xl p-5">
+      <section className="panel space-y-3 rounded-2xl p-5">
         <h2 className="font-semibold">{isHe ? 'הזמנת תלמיד' : 'Invite a student'}</h2>
         <div className="flex flex-wrap gap-2">
           <Input
@@ -226,7 +226,7 @@ export function EducatorStudentsClient({
                         <p className="font-mono text-xs text-muted-foreground">@{s.username}</p>
                       </div>
                       {studentAttention.length > 0 ? (
-                        <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+                        <span className="rounded-md bg-accent-amber/15 px-2 py-0.5 text-xs font-semibold text-accent-amber">
                           {studentAttention.length}
                         </span>
                       ) : null}
@@ -239,13 +239,13 @@ export function EducatorStudentsClient({
         )}
       </section>
 
-      <section className="card-punch space-y-3 rounded-2xl p-5">
+      <section className="panel space-y-3 rounded-2xl p-5">
         <h2 className="font-semibold">{isHe ? 'אודותיי (פרופיל מורה)' : 'About me (teacher profile)'}</h2>
         <textarea
           value={about}
           onChange={(e) => setAbout(e.target.value)}
           rows={4}
-          className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+          className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
         />
         <Button type="button" onClick={() => void saveAbout()} disabled={savingAbout}>
           {savingAbout ? (isHe ? 'שומר…' : 'Saving…') : isHe ? 'שמור' : 'Save'}

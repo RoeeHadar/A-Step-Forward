@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { History, MessageSquare } from 'lucide-react';
 import { cn } from '@asf/ui';
 import type { AgentName } from '@asf/schemas/agents';
 
@@ -19,13 +18,13 @@ type Lang = 'he' | 'en';
 const STR = {
   en: {
     title: 'Past conversations',
-    empty: 'No messages yet — start chatting!',
+    empty: 'Your conversations will be kept here.',
     turns: (n: number) => `${n} messages`,
     newChat: 'New conversation',
   },
   he: {
     title: 'שיחות קודמות',
-    empty: 'אין הודעות עדיין — התחילו לשוחח!',
+    empty: 'השיחות שלכם יישמרו כאן.',
     turns: (n: number) => `${n} הודעות`,
     newChat: 'שיחה חדשה',
   },
@@ -75,29 +74,26 @@ export function ChatHistoryPanel({
   return (
     <aside
       className={cn(
-        'flex flex-col rounded-xl border border-border bg-surface-1/40',
+        'flex flex-col',
         className,
       )}
       dir={locale === 'he' ? 'rtl' : 'ltr'}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <History className="h-4 w-4 text-muted-foreground" aria-hidden />
-          {t.title}
-        </div>
+      <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+        <h2 className="font-semibold">{t.title}</h2>
         <button
           type="button"
           onClick={onNewChat}
-          className="text-xs text-primary hover:underline"
+          className="text-link text-sm"
         >
           {t.newChat}
         </button>
       </div>
-      <div className="max-h-[420px] flex-1 overflow-y-auto p-2">
+      <div className="max-h-24 flex-1 overflow-y-auto pt-2 lg:max-h-none">
         {loading ? (
-          <p className="px-2 py-4 text-xs text-muted-foreground">…</p>
+          <p className="py-2 text-sm text-muted-foreground">…</p>
         ) : sessions.length === 0 && !activeHasMessages ? (
-          <p className="px-2 py-4 text-xs text-muted-foreground">{t.empty}</p>
+          <p className="py-2 text-sm text-muted-foreground">{t.empty}</p>
         ) : sessions.length === 0 ? null : (
           <ul className="space-y-1">
             {sessions.map((s) => {
@@ -109,21 +105,19 @@ export function ChatHistoryPanel({
                     type="button"
                     onClick={() => onSelectSession(sid)}
                     className={cn(
-                      'w-full rounded-lg px-2 py-2 text-start text-xs transition-colors',
+                      'w-full rounded-md px-2 py-2 text-start text-sm transition-colors',
                       active
-                        ? 'bg-primary/10 text-foreground'
+                        ? 'bg-mark text-mark-foreground'
                         : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
                     )}
                   >
                     <div className="flex items-center gap-1.5 font-medium">
-                      <MessageSquare className="h-3 w-3 shrink-0" aria-hidden />
                       <span className="truncate">
                         {s.preview?.trim() || (locale === 'he' ? 'שיחה' : 'Chat')}
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[10px] text-muted-foreground">
-                      {new Date(s.last_at).toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-IL')}{' '}
-                      · {t.turns(s.turn_count)}
+                    <div className="mt-0.5 text-xs">
+                      {new Date(s.last_at).toLocaleDateString(locale === 'he' ? 'he-IL' : 'en-IL')}, {t.turns(s.turn_count)}
                     </div>
                   </button>
                 </li>

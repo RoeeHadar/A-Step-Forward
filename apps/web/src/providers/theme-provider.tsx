@@ -18,24 +18,23 @@ function getSystemTheme(): 'light' | 'dark' {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Default to dark — the site identity is the dark premium design.
-  // Users can override via the theme toggle; preference is persisted in localStorage.
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [resolved, setResolved] = useState<'light' | 'dark'>('dark');
+  // Light by default. A saved choice wins;
+  // the script in the root layout applies it before first paint.
+  const [theme, setThemeState] = useState<Theme>('light');
+  const [resolved, setResolved] = useState<'light' | 'dark'>('light');
 
   useEffect(() => {
     const stored = localStorage.getItem('asf-theme') as Theme | null;
-    if (stored) setThemeState(stored);
+    const initial = stored ?? 'light';
+    setThemeState(initial);
+    setResolved(initial === 'system' ? getSystemTheme() : initial);
   }, []);
 
-  useEffect(() => {
-    const next = theme === 'system' ? getSystemTheme() : theme;
-    setResolved(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
-  }, [theme]);
-
   const setTheme = (next: Theme) => {
+    const nextResolved = next === 'system' ? getSystemTheme() : next;
     setThemeState(next);
+    setResolved(nextResolved);
+    document.documentElement.classList.toggle('dark', nextResolved === 'dark');
     localStorage.setItem('asf-theme', next);
   };
 

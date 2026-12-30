@@ -72,9 +72,9 @@ export function ThreePtProgressBar({
 
   return (
     <div className="mb-4" aria-label={lang === 'he' ? 'התקדמות בשיעור' : 'Lesson progress'}>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
+      <div className="h-1.5 w-full overflow-hidden bg-surface-2">
         <div
-          className="h-full rounded-full bg-blue-200 transition-all duration-300 dark:bg-blue-900"
+          className="h-full bg-primary"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -92,12 +92,12 @@ const COMPLETION_MESSAGES: Record<
   Record<Lang, string>
 > = {
   '3pt': {
-    he: 'כל שיעור שמסיים מקרב אותך למטרה. המשיך כך! 🌟',
-    en: 'Every lesson you finish puts you closer to your goal. Keep it up! 🌟',
+    he: 'כל שיעור שמסיימים מקרב אותך למטרה.',
+    en: 'Every lesson you finish puts you closer to your goal.',
   },
   makhina: {
-    he: 'כל שיעור מקרב אותך לאוניברסיטה. ממשיכים! 🎓',
-    en: 'Every lesson brings you closer to university. Keep going! 🎓',
+    he: 'כל שיעור מקרב אותך לאוניברסיטה. ממשיכים!',
+    en: 'Every lesson brings you closer to university. Keep going!',
   },
 };
 

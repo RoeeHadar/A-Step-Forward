@@ -54,6 +54,11 @@ jobs:
       - name: Alembic upgrade head
         run: uv run alembic -c infra/alembic.ini upgrade head
 
+      - name: Cron worker jobs start (empty CI Postgres)
+        run: |
+          uv run --package workers python -m workers.jobs.dreaming
+          uv run --package workers python -m workers.jobs.decay
+
       - name: API import smoke (matches Render Docker startup)
         run: |
           uv run --package asf-api python -c "

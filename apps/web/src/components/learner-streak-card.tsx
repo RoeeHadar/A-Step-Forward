@@ -1,7 +1,5 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@asf/ui/card';
-import { Badge } from '@asf/ui/badge';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
 import type { LearnerStreak, RecentActivityItem } from '@/lib/neon-db';
 
@@ -31,7 +29,7 @@ const STR = {
     active_today: 'פעיל היום',
     not_today: 'לא פעיל היום',
     recent: 'מה עשית לאחרונה',
-    no_recent: 'אין עדיין פעילות. התחל בצ׳אט עם הטיוטור או בשיעור.',
+    no_recent: 'אין עדיין פעילות. התחל בצ׳אט עם המורה או בשיעור.',
     kind: {
       chat: 'צ׳אט',
       lesson: 'שיעור',
@@ -89,24 +87,18 @@ export function LearnerStreakCard({
   const isHe = lang === 'he';
 
   return (
-    <Card className="glass-surface border-border/60" dir={isHe ? 'rtl' : 'ltr'}>
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base">{t.title}</CardTitle>
-          <Badge variant={streak.active_today ? 'success' : 'secondary'}>
-            {streak.active_today ? t.active_today : t.not_today}
-          </Badge>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-5">
-        <div className="grid grid-cols-3 gap-3 text-center">
+    <section className="rounded-lg bg-card p-5 md:p-7" dir={isHe ? 'rtl' : 'ltr'}>
+      <h2 className="font-display text-2xl font-bold">{t.title}</h2>
+      <p className="text-muted-foreground">{streak.active_today ? t.active_today : t.not_today}</p>
+      <div className="mt-4 space-y-6">
+        <div className="grid grid-cols-3 gap-4">
           <Stat label={t.current} value={t.days(streak.current_days)} accent />
           <Stat label={t.longest} value={t.days(streak.longest_days)} />
           <Stat label={t.active_30} value={`${streak.active_days_last_30}/30`} />
         </div>
 
         <div>
-          <p className="mb-2 text-xs font-medium text-muted-foreground">{t.recent}</p>
+          <p className="mb-2 font-semibold">{t.recent}</p>
           {activity.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t.no_recent}</p>
           ) : (
@@ -117,18 +109,15 @@ export function LearnerStreakCard({
                 // by getRecentActivity ("practiced X (mastery Y%)" etc.).
                 const detail =
                   isHe && 'detail_he' in t ? t.detail_he(detailRaw) : detailRaw;
-                const sub = a.agent ?? a.concept_id ?? '';
                 return (
                   <li
                     key={`${a.kind}-${a.created_at}-${i}`}
                     className="flex items-center justify-between gap-3 text-sm"
                   >
                     <span className="flex items-center gap-2 min-w-0">
-                      <Badge variant="outline" className="shrink-0">
-                        {t.kind[a.kind] ?? a.kind}
-                      </Badge>
+                      <span className="shrink-0 font-semibold">{t.kind[a.kind] ?? a.kind}</span>
                       <span className="truncate text-foreground/80">
-                        {sub ? `${sub} · ` : ''}{detail}
+                        {detail}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -140,8 +129,8 @@ export function LearnerStreakCard({
             </ul>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -155,13 +144,13 @@ function Stat({
   accent?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-border/60 bg-card/50 p-3">
+    <div>
       <div
-        className={`text-lg font-semibold ${accent ? 'text-primary' : 'text-foreground'}`}
+        className={`font-display text-2xl font-bold ${accent ? 'text-primary' : 'text-foreground'}`}
       >
         {value}
       </div>
-      <div className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+      <div className="mt-0.5 text-xs text-muted-foreground">
         {label}
       </div>
     </div>

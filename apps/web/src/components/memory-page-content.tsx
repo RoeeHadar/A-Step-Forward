@@ -29,7 +29,6 @@ export function MemoryPageContent({ snapshot }: { snapshot: LearnerMemorySnapsho
       <PageHeader
         title={messages.memory.title}
         description={messages.memory.description}
-        gradientTitle
         actions={
           <Button type="button" variant="outline" size="sm" onClick={() => router.refresh()}>
             <RefreshCw className="me-2 h-4 w-4" aria-hidden />

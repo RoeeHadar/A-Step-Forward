@@ -1,42 +1,44 @@
 name: RAG Ingest
 
-# Chunk + embed the authored bilingual corpus into kg_chunks on a target Neon DB
-# (the same DB the web app reads) and verify retrieval. Manual dispatch only.
+# Fills the table the tutor's lesson search reads (kg_chunks) from the lesson files.
+# Runs only when started by hand.
+#   preview  read only: says what is in the table and what a setup would do
+#   setup    makes the table, moving one in the old shape aside (never dropped),
+#            writes the lesson text and checks that searches find the right lesson
+#   undo     drops the new table and puts the one that was moved aside back
 #
-# Self-sufficient: applies the RAG schema (scripts/apply-rag-schema.mjs, the
-# Neon-direct equivalent of Alembic 0024) before ingest, so it does NOT depend on
-# the `Migrate Neon` workflow (whose Alembic chain is currently broken).
+# The website, "Lesson refresh" and "Seed DB" all use the DATABASE_URL secret, so
+# that is what "live" means here. PRODUCTION_DATABASE_URL belongs to deploy-prod.yml
+# and is not known to be the database the website reads.
 #
-# Requires secrets:
-#   - NVIDIA_API_KEY  (embeddings; nvidia/nv-embedqa-e5-v5)
-#   - the DB secret for the chosen target:
-#       production -> PRODUCTION_DATABASE_URL
-#       staging    -> STAGING_DATABASE_URL
-#       dev        -> DATABASE_URL
+# Embeddings are off by default: nvidia/nv-embedqa-e5-v5 answered 410 (gone) on
+# Dec 30, 2026. Without them the search matches words, not meaning.
 
 on:
   workflow_dispatch:
     inputs:
-      db_target:
-        description: "Neon DB target"
+      action:
+        description: "What to do"
+        required: true
+        default: preview
         type: choice
-        options:
-          - production
-          - staging
-          - dev
-        default: production
+        options: [preview, setup, undo]
+      db_target:
+        description: "Database (live = the one the website reads)"
+        type: choice
+        options: [live, staging, production-secret]
+        default: live
       fresh:
-        description: "TRUNCATE kg_chunks before ingest (clean slate)"
+        description: "setup only: empty the new table first, to clear text of removed lessons"
         type: boolean
         default: false
-      recreate_schema:
-        description: "DROP+recreate kg_chunks at vector(1024) (safe: table is empty)"
+      embeddings:
+        description: "setup only: also make embeddings (needs a working NVIDIA model)"
         type: boolean
-        default: true
-      run_eval:
-        description: "Run retrieval eval (recall@k) after ingest"
-        type: boolean
-        default: true
+        default: false
+
+permissions:
+  contents: read
 
 concurrency:
   group: rag-ingest-${{ inputs.db_target }}
@@ -44,11 +46,14 @@ concurrency:
 
 jobs:
   ingest:
+    name: ${{ inputs.action }}
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
-      DATABASE_URL: ${{ inputs.db_target == 'production' && secrets.PRODUCTION_DATABASE_URL || inputs.db_target == 'staging' && secrets.STAGING_DATABASE_URL || secrets.DATABASE_URL }}
-      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-      NVIDIA_BASE_URL: ${{ vars.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1' }}
+      LIVE_URL: ${{ inputs.db_target == 'live' && secrets.DATABASE_URL || '' }}
+      STAGING_URL: ${{ inputs.db_target == 'staging' && secrets.STAGING_DATABASE_URL || '' }}
+      PRODUCTION_SECRET_URL: ${{ inputs.db_target == 'production-secret' && secrets.PRODUCTION_DATABASE_URL || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -58,25 +63,41 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22" # rag-eval.mjs reads the website's TypeScript query builder
           cache: pnpm
 
       - name: Install deps
-        run: pnpm install --frozen-lockfile || pnpm install
+        run: pnpm install --frozen-lockfile
 
-      - name: Preflight (secrets present)
+      - name: Pick the database
         run: |
-          if [ -z "$DATABASE_URL" ]; then echo "::error::DB secret for target '${{ inputs.db_target }}' not set"; exit 1; fi
-          if [ -z "$NVIDIA_API_KEY" ]; then echo "::error::NVIDIA_API_KEY secret not set"; exit 1; fi
+          url="${LIVE_URL}${STAGING_URL}${PRODUCTION_SECRET_URL}"
+          if [ -z "$url" ]; then echo "::error::The database secret for '${{ inputs.db_target }}' is not set"; exit 1; fi
+          echo "::add-mask::$url"
+          echo "DATABASE_URL=$url" >> "$GITHUB_ENV"
 
-      - name: Apply RAG schema (kg_chunks @ vector(1024))
-        run: |
-          node scripts/apply-rag-schema.mjs --force ${{ inputs.recreate_schema && '--recreate' || '' }}
+      - name: Preview
+        if: inputs.action == 'preview'
+        run: node scripts/apply-rag-schema.mjs --preview
 
-      - name: Ingest corpus
-        run: |
-          node scripts/rag-ingest.mjs --force ${{ inputs.fresh && '--fresh' || '' }}
+      - name: Undo
+        if: inputs.action == 'undo'
+        run: node scripts/apply-rag-schema.mjs --force --undo
 
-      - name: Retrieval eval (recall@k)
-        if: ${{ inputs.run_eval }}
-        run: node scripts/rag-eval.mjs --min 0.75
+      - name: Set up the table
+        if: inputs.action == 'setup'
+        run: node scripts/apply-rag-schema.mjs --force
+
+      - name: Write the lesson text
+        if: inputs.action == 'setup'
+        env:
+          NVIDIA_API_KEY: ${{ inputs.embeddings && secrets.NVIDIA_API_KEY || '' }}
+          NVIDIA_BASE_URL: ${{ vars.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1' }}
+        run: node scripts/rag-ingest.mjs --force ${{ inputs.fresh && '--fresh' || '' }} ${{ !inputs.embeddings && '--no-embeddings' || '' }}
+
+      - name: Check that searches find the right lesson
+        if: inputs.action == 'setup'
+        env:
+          NVIDIA_API_KEY: ${{ inputs.embeddings && secrets.NVIDIA_API_KEY || '' }}
+          NVIDIA_BASE_URL: ${{ vars.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1' }}
+        run: node scripts/rag-eval.mjs --min 0.75 ${{ !inputs.embeddings && '--lexical' || '' }}
