@@ -374,14 +374,22 @@ const providerBuckets: Record<string, TokenBucket> = {
   nvidia: new TokenBucket(5, 30 / 60),
 };
 
-export function classifyHttpStatus(status: number, provider?: string, model?: string): LLMFailureInfo {
+/** How providers word a 400 for a prompt that is over the model's limit. */
+const TOO_LARGE_TEXT = /context.?length|maximum context|too (?:large|long)|reduce the length/i;
+
+export function classifyHttpStatus(
+  status: number,
+  provider?: string,
+  model?: string,
+  errorBody = '',
+): LLMFailureInfo {
   if (status === 401 || status === 403) {
     return { kind: 'auth_failure', status, provider, model };
   }
   if (status === 429) {
     return { kind: 'rate_limited', status, provider, model };
   }
-  if (status === 413) {
+  if (status === 413 || (status === 400 && TOO_LARGE_TEXT.test(errorBody))) {
     return { kind: 'context_too_large', status, provider, model };
   }
   if (status >= 500 || status >= 400) {
@@ -485,6 +493,8 @@ async function fetchCompletions(
           provider: provider.label,
           ...loggableProviderError(resp.status, errBody),
         });
+        // Hand the text on: the caller needs it to tell why the request failed.
+        return new Response(errBody, { status: resp.status });
       }
       return resp;
     } catch (err) {
@@ -553,7 +563,7 @@ export async function llmComplete(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Auth failure on one provider must not block a different provider's
         // models later in the chain — skip to the next model instead of aborting.
@@ -619,7 +629,7 @@ export async function* llmStream(
       if (!resp.ok || !resp.body) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         // Skip to the next model/provider on failure (incl. auth) so a bad
         // primary key still lets NVIDIA fallbacks run.
@@ -815,7 +825,7 @@ export async function llmCompleteWithTools(
       if (!resp.ok) {
         recordFailure(
           opts.failureSink,
-          classifyHttpStatus(resp.status, provider.label, model),
+          classifyHttpStatus(resp.status, provider.label, model, await resp.text()),
         );
         continue;
       }
