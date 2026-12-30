@@ -11,6 +11,8 @@
  *   node --use-system-ca scripts/rag-ingest.mjs            # ingest (dev)
  *   node --use-system-ca scripts/rag-ingest.mjs --limit 5  # smoke a few lessons
  *   node --use-system-ca scripts/rag-ingest.mjs --force    # allow non-dev host
+ *   ... --no-embeddings   # text only: word search works, no AI provider is called.
+ *                         # A later run without this flag fills in the embeddings.
  *
  * Reads DATABASE_URL + NVIDIA_API_KEY from env or apps/web/.env.local.
  */
@@ -30,6 +32,7 @@ const LESSONS_DIR = path.join(ROOT, 'scripts/seed_data/lessons');
 const KG_DATA = path.join(WEB, 'src/lib/kg-data.json');
 
 const FORCE = process.argv.includes('--force');
+const NO_EMBEDDINGS = process.argv.includes('--no-embeddings');
 const argLimit = (() => {
   const i = process.argv.indexOf('--limit');
   return i >= 0 ? parseInt(process.argv[i + 1], 10) : 0;
@@ -69,7 +72,9 @@ if (!host.includes(DEV_HOST_MARKER) && !FORCE) {
 }
 
 const sql = neon(url);
-const embedder = makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
+const embedder = NO_EMBEDDINGS
+  ? null
+  : makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
 
 const kgIds = (() => {
   try {
@@ -190,7 +195,11 @@ function lessonChunks(lesson) {
 
 async function main() {
   console.log(`target: ${host}`);
-  console.log(`embedding model: nvidia/nv-embedqa-e5-v5 (${EMBED_DIM}d, passage)`);
+  console.log(
+    NO_EMBEDDINGS
+      ? 'embedding model: none (word search only)'
+      : `embedding model: nvidia/nv-embedqa-e5-v5 (${EMBED_DIM}d, passage)`,
+  );
 
   let files = fs.readdirSync(LESSONS_DIR).filter((f) => f.endsWith('.json')).sort();
   if (argLimit > 0) files = files.slice(0, argLimit);
@@ -223,15 +232,19 @@ async function main() {
 
   // 2) idempotency: load existing id->content_hash
   const existing = new Map();
-  const existingRows = await sql`SELECT id, content_hash FROM kg_chunks`;
-  for (const r of existingRows) existing.set(r.id, r.content_hash);
+  const existingRows = await sql`
+    SELECT id, content_hash, embedding IS NOT NULL AS embedded FROM kg_chunks`;
+  for (const r of existingRows) existing.set(r.id, r);
 
-  const pending = all.filter((c) => existing.get(c.id) !== c.content_hash);
+  const pending = all.filter((c) => {
+    const row = existing.get(c.id);
+    return row?.content_hash !== c.content_hash || (!NO_EMBEDDINGS && !row.embedded);
+  });
   console.log(`to embed/upsert: ${pending.length} (unchanged: ${all.length - pending.length})`);
 
   // 3) embed in batches (passage)
   let embedded = 0;
-  for (let i = 0; i < pending.length; i += EMBED_BATCH) {
+  for (let i = 0; embedder && i < pending.length; i += EMBED_BATCH) {
     const batch = pending.slice(i, i + EMBED_BATCH);
     const vecs = await embedder.embedBatch(batch.map((c) => c.text), 'passage');
     batch.forEach((c, j) => {
@@ -248,7 +261,7 @@ async function main() {
   for (let i = 0; i < pending.length; i += UPSERT_BATCH) {
     const batch = pending.slice(i, i + UPSERT_BATCH);
     const queries = batch.map((c) => {
-      const vecStr = `[${c.embedding.join(',')}]`;
+      const vecStr = c.embedding ? `[${c.embedding.join(',')}]` : null;
       return sql`
         INSERT INTO kg_chunks
           (id, document_id, source_type, source_doc_id, concept_id, lang, ordinal,

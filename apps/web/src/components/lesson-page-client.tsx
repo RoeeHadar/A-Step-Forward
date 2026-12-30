@@ -1,68 +1,70 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { cn } from '@asf/ui';
 import type { LessonWithQuestions, LessonPointsLevel } from '@/lib/neon-db';
 import { useLanguagePreference } from '@/hooks/use-language-preference';
-import { LessonReader } from './lesson-reader';
-import { LessonQuizPanel } from './lesson-quiz-panel';
-import { LessonCompleteButton } from './lesson-complete-button';
+import { lessonTextDir } from '@/lib/lesson-locale';
 import { AgentSidePanel } from './agent-side-panel';
-import {
-  ThreePtCompletionMessage,
-  ThreePtProgressBar,
-  getLessonEngagementTrack,
-} from './three-pt-lesson-engagement';
+import { LessonCompleteButton } from './lesson-complete-button';
+import { LessonContents } from './lesson-contents';
+import { LessonQuizPanel } from './lesson-quiz-panel';
+import { LessonReader, sectionAnchor, sectionTitle, sectionsForLevel } from './lesson-reader';
+import { ThreePtCompletionMessage, getLessonEngagementTrack } from './three-pt-lesson-engagement';
 
-const MATH_TRACK_LEVELS: LessonPointsLevel[] = ['3pt', '4pt', '5pt'];
+const MATH_TRACK_LEVELS = ['3pt', '4pt', '5pt'];
 
-function levelLabel(level: LessonPointsLevel, isHe: boolean): string {
-  const n = level.replace('pt', '');
-  return isHe ? `${n} יח'` : `${n}-pt`;
-}
+const LEVEL_LABEL: Record<string, { he: string; en: string }> = {
+  '3pt': { he: '3 יח״ל', en: '3 units' },
+  '4pt': { he: '4 יח״ל', en: '4 units' },
+  '5pt': { he: '5 יח״ל', en: '5 units' },
+  uni: { he: 'אוניברסיטה', en: 'University' },
+};
 
-function LessonLevelToggle({
-  tracks,
-  activeLevel,
+/** Switches the lesson to the version for another exam track. */
+function LevelLinks({
+  levels,
+  active,
+  isHe,
 }: {
-  tracks: string[];
-  activeLevel: LessonPointsLevel | null;
+  levels: string[];
+  active: string | null;
+  isHe: boolean;
 }) {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [locale] = useLanguagePreference();
-  const isHe = locale === 'he';
-
-  const options = MATH_TRACK_LEVELS.filter((level) => tracks.includes(level));
-  if (options.length <= 1) return null;
-
-  const current = activeLevel && options.includes(activeLevel) ? activeLevel : options[0];
-
-  function selectLevel(level: LessonPointsLevel) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('level', level);
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
-  }
+  if (levels.length < 2) return null;
+  const current = active && levels.includes(active) ? active : levels[0];
 
   return (
-    <div className="inline-flex rounded-full border border-border bg-surface-1/50 p-1">
-      {options.map((level) => (
-        <button
-          key={level}
-          type="button"
-          onClick={() => selectLevel(level)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-            current === level
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:text-foreground'
-          }`}
-        >
-          {levelLabel(level, isHe)}
-        </button>
-      ))}
-    </div>
+    <nav
+      className="flex flex-wrap items-center gap-x-1"
+      aria-label={isHe ? 'רמת השיעור' : 'Lesson level'}
+    >
+      {levels.map((level) => {
+        const params = new URLSearchParams(searchParams.toString());
+        params.set('level', level);
+        return (
+          <Link
+            key={level}
+            href={`${pathname}?${params.toString()}`}
+            prefetch={false}
+            scroll={false}
+            aria-current={level === current ? 'true' : undefined}
+            className={cn(
+              'px-2 py-1',
+              level === current
+                ? 'bg-mark font-bold text-mark-foreground'
+                : 'text-muted-foreground hover:text-foreground hover:underline',
+            )}
+          >
+            {LEVEL_LABEL[level]?.[isHe ? 'he' : 'en'] ?? level}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 
@@ -70,114 +72,112 @@ export function LessonPageClient({
   data,
   conceptId,
   learnerLevel,
+  variantTracks,
+  header,
+  subjectLink,
 }: {
   data: LessonWithQuestions;
   conceptId: string;
   learnerLevel?: LessonPointsLevel | null;
+  /** Tracks that have their own version of this lesson. */
+  variantTracks: string[];
+  /** Breadcrumb, title and prerequisites. */
+  header: ReactNode;
+  subjectLink: ReactNode;
 }) {
   const pathname = usePathname();
   const [lang, setLang] = useLanguagePreference('he');
-  const [currentSection, setCurrentSection] = useState(1);
   const [showMotivation, setShowMotivation] = useState(false);
+  const isHe = lang === 'he';
+  const { lesson } = data;
+  const level = learnerLevel ?? null;
 
   const subjectFromPath =
     pathname.match(/\/learn\/([^/]+)/)?.[1] ??
     pathname.match(/\/app\/lessons\/([^/]+)/)?.[1] ??
     null;
-
   const engagementTrack = getLessonEngagementTrack({
     pathname,
     subject: subjectFromPath,
-    levelMin: data.lesson.level,
-    mathTrack: data.lesson.math_track,
-    learnerLevel: learnerLevel ?? null,
+    levelMin: lesson.level,
+    mathTrack: lesson.math_track,
+    learnerLevel: level,
   });
-  const showEngagement = engagementTrack !== null;
 
-  const totalSections = data.lesson.sections.length;
+  const sections = sectionsForLevel(lesson.sections, level);
+  const levels =
+    variantTracks.length > 1
+      ? variantTracks
+      : MATH_TRACK_LEVELS.filter((track) => lesson.math_track.includes(track));
+  const tutorHref = `/app/chat/tutor?topic=${encodeURIComponent(conceptId)}`;
 
   return (
-    <div className="space-y-2">
-      {showEngagement ? (
-        <ThreePtProgressBar
-          currentSection={currentSection}
-          totalSections={totalSections}
-          lang={lang}
-        />
-      ) : null}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-full border border-border bg-surface-1/50 p-1">
-            <button
-              type="button"
-              onClick={() => setLang('en')}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                lang === 'en'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              English
-            </button>
-            <button
-              type="button"
-              onClick={() => setLang('he')}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                lang === 'he'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              עברית
-            </button>
-          </div>
-          <LessonLevelToggle tracks={data.lesson.math_track} activeLevel={learnerLevel ?? null} />
+    <div className="grid gap-x-16 lg:grid-cols-[15rem_minmax(0,42.5rem)] xl:gap-x-24">
+      <div className="lg:col-start-2" dir={lessonTextDir(lang)}>
+        {header}
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-muted-foreground">
+          <span>{isHe ? `כ־${lesson.est_minutes} דקות` : `About ${lesson.est_minutes} minutes`}</span>
+          <button
+            type="button"
+            lang={isHe ? 'en' : 'he'}
+            onClick={() => setLang(isHe ? 'en' : 'he')}
+            className="underline underline-offset-4 hover:text-foreground"
+          >
+            {isHe ? 'Read in English' : 'לקריאה בעברית'}
+          </button>
+          <LevelLinks levels={levels} active={level} isHe={isHe} />
         </div>
-        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">
-          AI-authored · {data.lesson.author}
-        </span>
       </div>
 
-      <LessonReader
-        data={data}
-        lang={lang}
-        learnerLevel={learnerLevel}
-        onSectionFocus={showEngagement ? setCurrentSection : undefined}
-      />
-      <LessonQuizPanel data={data} lang={lang} conceptId={conceptId} learnerLevel={learnerLevel} />
-
-      <div className="mt-8 flex flex-col gap-3 border-t border-border/60 pt-8">
-        <div className="flex flex-wrap gap-3">
-          <LessonCompleteButton
-            conceptId={conceptId}
-            lessonId={data.lesson.id}
-            locale={lang}
-            navigateOnComplete={!showEngagement}
-            onComplete={
-              showEngagement
-                ? () => {
-                    setShowMotivation(true);
-                  }
-                : undefined
-            }
+      <aside
+        className="mt-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0"
+        dir={lessonTextDir(lang)}
+      >
+        <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:ps-2.5">
+          <LessonContents
+            isHe={isHe}
+            items={sections.map((section, i) => ({
+              id: sectionAnchor(i),
+              title: sectionTitle(section, lang),
+            }))}
           />
-          <Link
-            href={`/app/practice?concept=${encodeURIComponent(conceptId)}`}
-            className="inline-flex rounded-lg bg-gradient-to-r from-primary to-accent-magenta px-5 py-2.5 text-sm font-semibold text-primary-foreground"
-          >
-            {lang === 'he' ? 'תרגל את הנושא' : 'Practice this topic'}
-          </Link>
-          <Link
-            href="/app"
-            className="inline-flex rounded-lg border border-border bg-surface-1/50 px-5 py-2.5 text-sm font-medium hover:border-primary/40"
-          >
-            {lang === 'he' ? 'חזרה ללוח הבקרה' : 'Back to Dashboard'}
-          </Link>
         </div>
-        {showEngagement && showMotivation && engagementTrack ? (
-          <ThreePtCompletionMessage lang={lang} track={engagementTrack} />
-        ) : null}
-      </div>
+      </aside>
+
+      <article className="-mx-2 mt-6 rounded-lg bg-card px-5 py-7 sm:mx-0 md:px-12 md:py-11 lg:col-start-2" dir={lessonTextDir(lang)}>
+        <LessonReader lesson={lesson} sections={sections} lang={lang} learnerLevel={level} />
+
+        <LessonQuizPanel data={data} lang={lang} conceptId={conceptId} learnerLevel={level} />
+
+        <div className="mt-14 border-t border-border pt-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href={`/app/practice?concept=${encodeURIComponent(conceptId)}`}
+              prefetch={false}
+              className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
+            >
+              {isHe ? 'לתרגל את הנושא' : 'Practise this topic'}
+            </Link>
+            <LessonCompleteButton
+              conceptId={conceptId}
+              lessonId={lesson.id}
+              locale={lang}
+              variant="outline"
+              navigateOnComplete={!engagementTrack}
+              onComplete={engagementTrack ? () => setShowMotivation(true) : undefined}
+            />
+          </div>
+          {engagementTrack && showMotivation ? (
+            <ThreePtCompletionMessage lang={lang} track={engagementTrack} />
+          ) : null}
+          <p className="mt-6 flex flex-wrap gap-x-7 gap-y-2">
+            <Link href={tutorHref} prefetch={false} className="text-link">
+              {isHe ? 'לשאול את המורה על השיעור' : 'Ask the tutor about this lesson'}
+            </Link>
+            {subjectLink}
+          </p>
+        </div>
+      </article>
 
       <AgentSidePanel topic={conceptId} />
     </div>

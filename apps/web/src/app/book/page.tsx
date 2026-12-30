@@ -1,5 +1,4 @@
 import { SiteHeader } from '@/components/site-header';
-import { AmbientBackground } from '@/components/ambient-background';
 import { BookLessonClient } from '@/components/book-lesson-client';
 import { getAuthContext } from '@/lib/auth';
 
@@ -10,8 +9,7 @@ export default async function BookPage() {
   const isAdmin = auth?.role === 'admin';
 
   return (
-    <div className="relative min-h-screen">
-      <AmbientBackground />
+    <div className="min-h-screen">
       <SiteHeader />
       <main>
         <BookLessonClient isAdmin={isAdmin} />

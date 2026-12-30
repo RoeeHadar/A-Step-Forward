@@ -44,21 +44,21 @@ export default async function PublicProfilePage({
         <div className="space-y-6">
           <header className="space-y-2">
             <p className="text-sm text-muted-foreground">
-              {user.role === 'educator' ? 'Teacher' : 'Student'} · @{user.username}
+              {user.role === 'educator' ? 'Teacher' : 'Student'}, @{user.username}
             </p>
-            <h1 className="font-display text-3xl font-bold">{display}</h1>
+            <h1 className="font-display text-4xl font-bold">{display}</h1>
             {user.role === 'educator' && user.about_me?.trim() ? (
               <p className="text-muted-foreground whitespace-pre-wrap">{user.about_me}</p>
             ) : null}
           </header>
 
           {user.role === 'educator' ? (
-            <section className="rounded-2xl border border-border p-5">
+            <section className="border-t border-border pt-5">
               <p className="text-sm text-muted-foreground">Connected students</p>
               <p className="mt-1 text-3xl font-semibold tabular-nums">{studentCount}</p>
               {isSelf ? (
-                <Link href="/educator" className="mt-4 inline-block text-sm text-primary hover:underline">
-                  Back to teacher home →
+                <Link href="/educator" className="mt-4 inline-block text-link">
+                  Back to teacher home
                 </Link>
               ) : null}
             </section>
@@ -66,28 +66,28 @@ export default async function PublicProfilePage({
 
           {user.role === 'learner' ? (
             canSeeLearnerStats && stats ? (
-              <section className="space-y-4 rounded-2xl border border-border p-5">
-                <h2 className="font-semibold">High-level progress</h2>
+              <section className="space-y-4 border-t border-border pt-5">
+                <h2 className="font-display text-2xl font-bold">Progress</h2>
                 <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   <div>
-                    <dt className="text-xs text-muted-foreground">Streak</dt>
-                    <dd className="text-2xl font-semibold tabular-nums">{stats.streak_days}</dd>
+                    <dt className="text-sm text-muted-foreground">Streak</dt>
+                    <dd className="font-display text-3xl font-bold tabular-nums">{stats.streak_days}</dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Lessons done</dt>
-                    <dd className="text-2xl font-semibold tabular-nums">
+                    <dt className="text-sm text-muted-foreground">Lessons done</dt>
+                    <dd className="font-display text-3xl font-bold tabular-nums">
                       {stats.lessons_completed_count}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-muted-foreground">Avg mastery</dt>
-                    <dd className="text-2xl font-semibold tabular-nums">
+                    <dt className="text-sm text-muted-foreground">Avg mastery</dt>
+                    <dd className="font-display text-3xl font-bold tabular-nums">
                       {Math.round(stats.mastery_avg * 100)}%
                     </dd>
                   </div>
                 </dl>
                 <div>
-                  <p className="mb-2 text-xs text-muted-foreground">Activity (28 days)</p>
+                  <p className="mb-2 text-sm text-muted-foreground">Activity (28 days)</p>
                   <div className="flex flex-wrap gap-1" aria-hidden>
                     {(stats.activity_heatmap.length > 0
                       ? stats.activity_heatmap
@@ -129,8 +129,8 @@ export default async function PublicProfilePage({
           ) : null}
 
           {auth && user.role === 'learner' && !isSelf && !friends ? (
-            <Link href="/app/friends" className="text-sm text-primary hover:underline">
-              Go to Friends to send a request →
+            <Link href="/app/friends" className="text-link">
+              Go to Friends to send a request
             </Link>
           ) : null}
         </div>

@@ -30,21 +30,18 @@ export function TeacherChip({
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      <Link
-        href={`/u/${username}`}
-        className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur-sm hover:bg-white/25"
-      >
+    <p>
+      <Link href={`/u/${username}`} className="underline underline-offset-4 hover:text-primary">
         {isHe ? `מורה: ${realName}` : `Teacher: ${realName}`}
-      </Link>
+      </Link>{' '}
       <button
         type="button"
         disabled={busy}
         onClick={() => void disconnect()}
-        className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/20 disabled:opacity-50"
+        className="ms-2 text-sm text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50"
       >
-        {isHe ? 'נתק' : 'Disconnect'}
+        {isHe ? 'ניתוק' : 'Disconnect'}
       </button>
-    </span>
+    </p>
   );
 }

@@ -52,32 +52,32 @@ export function PracticeMathCheatSheet() {
 
   return (
     <aside
-      className="rounded-xl border border-border/60 bg-surface-1/40 p-4 text-sm lg:sticky lg:top-4"
+      className="text-sm max-lg:border-t max-lg:border-border max-lg:pt-6 lg:sticky lg:top-24 lg:self-start"
       aria-label={he ? 'מדריך סימון מתמטי' : 'Math notation cheat sheet'}
     >
-      <h2 className="mb-2 text-sm font-semibold text-foreground">
+      <h2 className="mb-2 font-display text-lg font-bold">
         {he ? 'איך לכתוב מתמטיקה' : 'How to type math'}
       </h2>
       <p className="mb-3 text-xs text-muted-foreground">
         {he
-          ? 'רק $...$ או $$...$$. בלי עברית בתוך המתמטיקה. משמאל: תחביר · מימין: איך זה נראה.'
-          : 'Use only $...$ or $$...$$. No Hebrew inside math. Left: syntax · right: rendered.'}
+          ? 'רק $...$ או $$...$$. בלי עברית בתוך המתמטיקה. בצד אחד מה כותבים, ובצד השני איך זה נראה.'
+          : 'Use only $...$ or $$...$$. No Hebrew inside math. What you type, and how it looks.'}
       </p>
       <ul className="space-y-3">
         {ROWS.map((row) => (
-          <li key={row.en} className="space-y-1.5 border-b border-border/40 pb-3 last:border-0">
+          <li key={row.en} className="space-y-1.5 border-b border-border pb-3 last:border-0">
             <span className="text-xs font-medium text-foreground">
               {he ? row.he : row.en}
             </span>
             <div className="grid gap-2 sm:grid-cols-2">
               <code
-                className="break-all rounded-md bg-surface-2/50 px-2 py-1.5 font-mono text-[11px] text-muted-foreground"
+                className="break-all rounded-md bg-surface-2/50 px-2 py-1.5 font-mono text-xs text-muted-foreground"
                 dir="ltr"
               >
                 {row.syntax}
               </code>
               <div
-                className="rounded-md border border-border/50 bg-background/80 px-2 py-1.5 text-sm"
+                className="px-2 py-1.5"
                 dir="ltr"
               >
                 <MarkdownMath>{row.render}</MarkdownMath>

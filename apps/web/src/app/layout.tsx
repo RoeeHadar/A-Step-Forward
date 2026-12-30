@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
-import { Heebo, Inter, Frank_Ruhl_Libre, Newsreader } from 'next/font/google';
+import { Assistant } from 'next/font/google';
 
 import { AppProviders } from '@/providers/app-providers';
 import { getServerLocale } from '@/i18n/locale-server';
@@ -8,23 +8,15 @@ import { localeDir } from '@/i18n/locale-storage';
 
 import './globals.css';
 
-const heebo = Heebo({ subsets: ['hebrew', 'latin'], variable: '--font-heebo', display: 'swap' });
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-// Editorial serif display face — covers Hebrew + Latin for the "grown, not
-// generated" headline voice.
-const frankRuhl = Frank_Ruhl_Libre({
+// Drawn for Hebrew first, includes Latin. One face for everything.
+const assistant = Assistant({
   subsets: ['hebrew', 'latin'],
-  weight: ['500', '700', '900'],
-  variable: '--font-frank-ruhl',
+  variable: '--font-assistant',
   display: 'swap',
 });
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-newsreader',
-  display: 'swap',
-});
+
+/** Runs before first paint so a saved dark choice does not flash white. */
+const themeScript = `try{var t=localStorage.getItem('asf-theme');if(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export const dynamic = 'force-dynamic';
 
@@ -56,10 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f6f1e7' },
-    { media: '(prefers-color-scheme: dark)', color: '#141a17' },
-  ],
+  themeColor: '#2f5265',
   width: 'device-width',
   initialScale: 1,
 };
@@ -73,8 +62,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${heebo.variable} ${inter.variable} ${frankRuhl.variable} ${newsreader.variable} h-full dark`}
+      className={`${assistant.variable} h-full`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <AppProviders initialLocale={locale}>{children}</AppProviders>
       </body>

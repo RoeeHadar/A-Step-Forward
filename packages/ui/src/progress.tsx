@@ -9,8 +9,8 @@ export interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Progress({ className, value = 0, ...props }: ProgressProps) {
   const pct = Math.max(0, Math.min(100, Number(value ?? 0)));
   return (
-    <div className={cn(className)} {...props}>
-      <div style={{ width: `${pct}%` }} />
+    <div className={cn('h-2 overflow-hidden bg-surface-2', className)} {...props}>
+      <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
     </div>
   );
 }

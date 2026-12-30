@@ -39,7 +39,7 @@ test.describe('public pages', () => {
     const res = await page.goto('/');
     expect(res?.status(), 'landing page should return 2xx').toBeLessThan(400);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      /Step Forward|learn with AI/i,
+      /one step\s+at a time|צעד אחר צעד/i,
     );
   });
 

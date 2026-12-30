@@ -52,8 +52,8 @@ function McqQuestion({
   const body = lang === 'he' ? question.body_he : question.body_en;
 
   return (
-    <div className="glass-surface rounded-2xl border-border/60 p-5" dir={dir}>
-      <span className="mb-3 inline-block rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
+    <div className="panel rounded-2xl border-border/60 p-5" dir={dir}>
+      <span className="mb-3 inline-block rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
         {lang === 'he' ? 'בחירה מרובה' : 'Multiple Choice'}
       </span>
       <div className="mb-4 text-base font-medium">
@@ -66,7 +66,7 @@ function McqQuestion({
           const isCorrect = opt.correct === true;
           let cls = 'border-border bg-surface-1/50 hover:border-primary/40';
           if (submitted) {
-            if (isCorrect) cls = 'border-emerald-500/60 bg-emerald-500/10';
+            if (isCorrect) cls = 'border-primary/60 bg-primary/10';
             else if (isSelected) cls = 'border-destructive/60 bg-destructive/10';
             else cls = 'border-border/30 opacity-60';
           } else if (isSelected) {
@@ -83,7 +83,7 @@ function McqQuestion({
               }}
               className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-start text-sm transition-colors ${cls}`}
             >
-              <span className="shrink-0 font-mono text-xs uppercase text-muted-foreground" dir="ltr">
+              <span className="shrink-0 font-mono text-xs text-muted-foreground" dir="ltr">
                 {opt.id}.
               </span>
               <span className="flex-1">

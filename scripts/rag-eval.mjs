@@ -2,11 +2,12 @@
 /**
  * Retrieval sanity eval for the hybrid RAG store (recall@k + MRR).
  *
- * Mirrors apps/web/src/lib/rag-retrieve.ts (dense HNSW ⊕ lexical tsv → RRF) and
+ * Mirrors apps/web/src/lib/rag-retrieve.ts (dense HNSW + word search, fused by RRF) and
  * runs a small bilingual query set against the live dev kg_chunks. A test passes
  * when a retrieved chunk's doc id or title contains the expected keyword.
  *
  *   node --use-system-ca scripts/rag-eval.mjs
+ *   node --use-system-ca scripts/rag-eval.mjs --lexical   # word search only, no AI provider
  *
  * Exit code is non-zero if recall@k falls below --min (default 0.75).
  */
@@ -14,6 +15,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { makeEmbedder } from './lib/rag-embed.mjs';
+// The website's own query builder; Node 22.18+ reads the TypeScript file directly.
+import { buildLexQuery, LEX_WEIGHT_HYBRID } from '../apps/web/src/lib/rag-lexical.ts';
 
 const ROOT = process.cwd();
 const WEB = path.join(ROOT, 'apps/web');
@@ -39,7 +42,9 @@ const MIN = (() => {
 })();
 
 const sql = neon(env('DATABASE_URL'));
-const embedder = makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
+const embedder = process.argv.includes('--lexical')
+  ? null
+  : makeEmbedder({ apiKey: env('NVIDIA_API_KEY'), baseUrl: env('NVIDIA_BASE_URL') });
 
 // Bilingual query set. `expect` is a keyword expected in a retrieved doc id/title.
 const CASES = [
@@ -48,6 +53,7 @@ const CASES = [
   { q: 'Explain the Pythagorean theorem', lang: 'en', expect: 'pythag' },
   { q: 'What is a limit of a function?', lang: 'en', expect: 'limit' },
   { q: 'How do I integrate by parts?', lang: 'en', expect: 'part' },
+  { q: 'How do I find the mean?', lang: 'en', expect: 'statistic' },
   { q: 'derivative of sine and cosine', lang: 'en', expect: 'deriv' },
   { q: 'מהם כללי הגזירה של מכפלת פונקציות?', lang: 'he', expect: 'rules' },
   { q: 'איך עובד כלל השרשרת בגזירה?', lang: 'he', expect: 'chain' },
@@ -57,28 +63,31 @@ const CASES = [
   { q: 'אינטגרל לא מסוים', lang: 'he', expect: 'integr' },
 ];
 
+/** Same ranking as rag-retrieve.ts: change both together. */
 async function retrieve(q, lang, vec) {
-  const vecStr = `[${vec.join(',')}]`;
+  const vecStr = vec ? `[${vec.join(',')}]` : null;
+  const { groups, tsquery } = buildLexQuery(q, lang);
+  const lexWeight = vec ? LEX_WEIGHT_HYBRID : 1;
   return sql`
     WITH dense AS (
       SELECT id, ROW_NUMBER() OVER (ORDER BY embedding <=> ${vecStr}::vector) AS rnk
-      FROM kg_chunks WHERE lang = ${lang} AND embedding IS NOT NULL
+      FROM kg_chunks WHERE lang = ${lang} AND embedding IS NOT NULL AND ${vecStr}::text IS NOT NULL
       ORDER BY embedding <=> ${vecStr}::vector LIMIT ${CAND_K}
     ),
     lex AS (
-      SELECT id, ROW_NUMBER() OVER (ORDER BY ts_rank(tsv, websearch_to_tsquery('simple', ${q})) DESC) AS rnk
-      FROM kg_chunks WHERE lang = ${lang} AND tsv @@ websearch_to_tsquery('simple', ${q}) LIMIT ${CAND_K}
-    ),
-    trgm AS (
-      SELECT id, ROW_NUMBER() OVER (ORDER BY word_similarity(${q}, text) DESC) AS rnk
-      FROM kg_chunks WHERE lang = ${lang} AND word_similarity(${q}, text) > 0.1
-      ORDER BY word_similarity(${q}, text) DESC LIMIT ${CAND_K}
+      SELECT id, ROW_NUMBER() OVER (
+               ORDER BY (SELECT count(*) FROM unnest(${groups}::text[]) g
+                         WHERE tsv @@ to_tsquery('simple', g)) DESC,
+                        ts_rank_cd(tsv, to_tsquery('simple', ${tsquery})) DESC
+             ) AS rnk
+      FROM kg_chunks
+      WHERE lang = ${lang} AND ${tsquery}::text <> '' AND tsv @@ to_tsquery('simple', ${tsquery})
+      ORDER BY rnk LIMIT ${CAND_K}
     ),
     fused AS (
       SELECT id, SUM(w) AS score FROM (
         SELECT id, 1.0/(${RRF_K}+rnk) AS w FROM dense
-        UNION ALL SELECT id, 1.0/(${RRF_K}+rnk) AS w FROM lex
-        UNION ALL SELECT id, 1.0/(${RRF_K}+rnk) AS w FROM trgm
+        UNION ALL SELECT id, ${lexWeight}::float8/(${RRF_K}+rnk) AS w FROM lex
       ) u GROUP BY id
     )
     SELECT k.source_doc_id, k.provenance->>'title' AS title, f.score
@@ -91,7 +100,7 @@ async function main() {
   let mrrSum = 0;
   const lines = [];
   for (const c of CASES) {
-    const [vec] = await embedder.embedBatch([c.q], 'query');
+    const [vec] = embedder ? await embedder.embedBatch([c.q], 'query') : [null];
     const rows = await retrieve(c.q, c.lang, vec);
     const kw = c.expect.toLowerCase();
     let rank = 0;

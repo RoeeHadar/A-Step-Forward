@@ -118,8 +118,8 @@ export function IdentitySetupForm({
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-lg space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
-      <header className="space-y-2 text-center">
-        <h1 className="font-display text-2xl font-bold">
+      <header className="space-y-2">
+        <h1 className="font-display text-3xl font-bold">
           {isHe ? 'הגדרת חשבון' : 'Set up your account'}
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -131,35 +131,35 @@ export function IdentitySetupForm({
 
       {!lockedRole ? (
         <fieldset className="grid gap-3 sm:grid-cols-2">
-          <legend className="mb-2 text-sm font-medium">
+          <legend className="mb-2 font-semibold">
             {isHe ? 'אני…' : 'I am a…'}
           </legend>
           <button
             type="button"
             onClick={() => setRole('learner')}
-            className={`rounded-xl border-2 px-4 py-4 text-start transition ${
+            className={`rounded-md border px-4 py-4 text-start transition ${
               role === 'learner'
                 ? 'border-primary bg-primary/10'
                 : 'border-border hover:border-primary/40'
             }`}
           >
             <p className="font-semibold">{isHe ? 'תלמיד/ה' : 'Student'}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-sm text-muted-foreground">
               {isHe ? 'תוכנית לימוד, התקדמות וזיכרון' : 'Learning plan, progress & memory'}
             </p>
           </button>
           <button
             type="button"
             onClick={() => setRole('educator')}
-            className={`rounded-xl border-2 px-4 py-4 text-start transition ${
+            className={`rounded-md border px-4 py-4 text-start transition ${
               role === 'educator'
                 ? 'border-primary bg-primary/10'
                 : 'border-border hover:border-primary/40'
             }`}
           >
             <p className="font-semibold">{isHe ? 'מורה' : 'Teacher'}</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {isHe ? 'גישה לתלמידים — בלי תוכנית אישית' : 'Access students — no personal plan'}
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isHe ? 'גישה לתלמידים, בלי תוכנית אישית' : 'Access students, no personal plan'}
             </p>
           </button>
         </fieldset>
@@ -167,7 +167,7 @@ export function IdentitySetupForm({
 
       <div className="space-y-4">
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium">
+          <span className="font-semibold">
             {isHe ? 'שם מלא באנגלית' : 'Real full name (English)'}
           </span>
           <Input
@@ -179,15 +179,15 @@ export function IdentitySetupForm({
             dir="ltr"
             className="text-start"
           />
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {isHe
-              ? 'באנגלית בלבד. כמה אנשים יכולים לחלוק אותו שם — החיפוש יציג את כולם עם שם המשתמש.'
-              : 'English only. Several people may share a name — search lists all matches with usernames.'}
+              ? 'באנגלית בלבד. כמה אנשים יכולים לחלוק אותו שם, והחיפוש יציג את כולם עם שם המשתמש.'
+              : 'English only. Several people may share a name, and search lists all matches with usernames.'}
           </span>
         </label>
 
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium">
+          <span className="font-semibold">
             {isHe ? 'שם משתמש ייחודי' : 'Unique username'}
           </span>
           <Input
@@ -198,25 +198,25 @@ export function IdentitySetupForm({
             required
             autoComplete="username"
             dir="ltr"
-            className="font-mono text-start"
+            className="text-start"
           />
-          <span className="text-xs text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {isHe
-              ? 'ייחודי במערכת · 3–24 תווים · אותיות באנגלית, מספרים ו־_ · רווחים הופכים ל־_'
-              : 'Must be unique · 3–24 chars · English letters, numbers, _ · spaces become _'}
+              ? '3 עד 24 תווים: אותיות באנגלית, מספרים ו־_. רווחים הופכים ל־_'
+              : '3 to 24 characters: English letters, numbers and _. Spaces become _'}
           </span>
         </label>
 
         {role === 'educator' ? (
           <label className="block space-y-1.5">
-            <span className="text-sm font-medium">
+            <span className="font-semibold">
               {isHe ? 'אודותיי (אופציונלי, עברית או אנגלית)' : 'About me (optional, Hebrew or English)'}
             </span>
             <textarea
               value={aboutMe}
               onChange={(e) => setAboutMe(e.target.value)}
               rows={3}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm"
               placeholder={isHe ? 'מורה למתמטיקה לבגרות…' : 'Math teacher for Bagrut…'}
             />
           </label>

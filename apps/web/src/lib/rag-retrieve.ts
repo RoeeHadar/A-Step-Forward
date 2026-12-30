@@ -2,7 +2,8 @@
  * Hybrid RAG retrieval over kg_chunks (authored bilingual corpus).
  *
  * Dense channel : pgvector HNSW cosine over nvidia/nv-embedqa-e5-v5 (1024d).
- * Lexical channel: Postgres FTS (to_tsvector('simple')) + pg_trgm similarity.
+ * Lexical channel: Postgres FTS (to_tsvector('simple')), any content word matches
+ *                  (rag-lexical.ts). pg_trgm similarity is switched off (TRGM_WEIGHT).
  * Fusion        : Reciprocal Rank Fusion (RRF, k=60).
  *
  * Language-filtered (he/en) so Hebrew queries retrieve Hebrew passages and vice
@@ -13,6 +14,7 @@ import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import { logger } from '@/lib/logger';
 import { embedQuery } from '@/lib/rag-embed';
+import { buildLexQuery, LEX_WEIGHT_HYBRID } from '@/lib/rag-lexical';
 
 const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 const sql = url ? neon(url) : null;
@@ -20,6 +22,11 @@ const sql = url ? neon(url) : null;
 const RRF_K = 60;
 const DEFAULT_TOP_K = 6;
 const DEFAULT_CANDIDATE_K = 40;
+// AS-46: RRF weights per channel (AS-38/AS-46 offline eval, /workspace/asf/evals/as38).
+// Lexical is OR-of-lexemes ranked by coverage then ts_rank_cd; at weight 1 next to dense it
+// still pulled nDCG below dense-only, so it is down-weighted in hybrid. Trigram was net
+// negative in every configuration, so it is off (0 also skips its scan via the WHERE guard).
+export const TRGM_WEIGHT = 0;
 
 export type RagLang = 'en' | 'he';
 
@@ -119,6 +126,8 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
   const topK = opts.topK ?? DEFAULT_TOP_K;
   const candK = opts.candidateK ?? DEFAULT_CANDIDATE_K;
   const subject = opts.subject ?? null;
+  // AS-46: OR-of-lexemes tsquery (sanitized, see rag-lexical.ts) instead of websearch AND.
+  const { groups: lexGroups, tsquery: lexQ } = buildLexQuery(query, lang);
 
   try {
     const vec = await embedQuery(query);
@@ -136,12 +145,16 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
         ),
         lex AS (
           SELECT id, ROW_NUMBER() OVER (
-                   ORDER BY ts_rank(tsv, websearch_to_tsquery('simple', ${query})) DESC
+                   ORDER BY (SELECT count(*) FROM unnest(${lexGroups}::text[]) g
+                             WHERE tsv @@ to_tsquery('simple', g)) DESC,
+                            ts_rank_cd(tsv, to_tsquery('simple', ${lexQ})) DESC
                  ) AS rnk
           FROM kg_chunks
           WHERE lang = ${lang}
-            AND tsv @@ websearch_to_tsquery('simple', ${query})
+            AND ${lexQ}::text <> ''
+            AND tsv @@ to_tsquery('simple', ${lexQ})
             AND (${subject}::text IS NULL OR provenance->>'subject' = ${subject})
+          ORDER BY rnk
           LIMIT ${candK}
         ),
         trgm AS (
@@ -149,6 +162,7 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
           FROM kg_chunks
           WHERE lang = ${lang}
             AND (${subject}::text IS NULL OR provenance->>'subject' = ${subject})
+            AND ${TRGM_WEIGHT}::float8 > 0
             AND word_similarity(${query}, text) > 0.1
           ORDER BY word_similarity(${query}, text) DESC
           LIMIT ${candK}
@@ -159,9 +173,9 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
           FROM (
             SELECT id, 1.0 / (${RRF_K} + rnk) AS w FROM dense
             UNION ALL
-            SELECT id, 1.0 / (${RRF_K} + rnk) AS w FROM lex
+            SELECT id, ${LEX_WEIGHT_HYBRID}::float8 / (${RRF_K} + rnk) AS w FROM lex
             UNION ALL
-            SELECT id, 1.0 / (${RRF_K} + rnk) AS w FROM trgm
+            SELECT id, ${TRGM_WEIGHT}::float8 / (${RRF_K} + rnk) AS w FROM trgm
           ) u
           GROUP BY id
         )
@@ -174,18 +188,21 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
       return rows.map((r) => toChunk(r, 'hybrid'));
     }
 
-    // Lexical-only fallback (embedding API unavailable): fuse FTS + trigram via
-    // RRF so Hebrew (morphology-heavy) still retrieves usefully without dense.
+    // Lexical-only fallback (embedding API unavailable).
     logger.warn('rag-retrieve: embedding unavailable, using lexical-only');
     const rows = (await sql`
       WITH lex AS (
         SELECT id, ROW_NUMBER() OVER (
-                 ORDER BY ts_rank(tsv, websearch_to_tsquery('simple', ${query})) DESC
+                 ORDER BY (SELECT count(*) FROM unnest(${lexGroups}::text[]) g
+                           WHERE tsv @@ to_tsquery('simple', g)) DESC,
+                          ts_rank_cd(tsv, to_tsquery('simple', ${lexQ})) DESC
                ) AS rnk
         FROM kg_chunks
         WHERE lang = ${lang}
-          AND tsv @@ websearch_to_tsquery('simple', ${query})
+          AND ${lexQ}::text <> ''
+          AND tsv @@ to_tsquery('simple', ${lexQ})
           AND (${subject}::text IS NULL OR provenance->>'subject' = ${subject})
+        ORDER BY rnk
         LIMIT ${candK}
       ),
       trgm AS (
@@ -193,6 +210,7 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
         FROM kg_chunks
         WHERE lang = ${lang}
           AND (${subject}::text IS NULL OR provenance->>'subject' = ${subject})
+          AND ${TRGM_WEIGHT}::float8 > 0
           AND word_similarity(${query}, text) > 0.1
         ORDER BY word_similarity(${query}, text) DESC
         LIMIT ${candK}
@@ -201,7 +219,7 @@ export async function retrieveChunks(opts: RetrieveOptions): Promise<RagChunk[]>
         SELECT id, SUM(w) AS score FROM (
           SELECT id, 1.0 / (${RRF_K} + rnk) AS w FROM lex
           UNION ALL
-          SELECT id, 1.0 / (${RRF_K} + rnk) AS w FROM trgm
+          SELECT id, ${TRGM_WEIGHT}::float8 / (${RRF_K} + rnk) AS w FROM trgm
         ) u
         GROUP BY id
       )

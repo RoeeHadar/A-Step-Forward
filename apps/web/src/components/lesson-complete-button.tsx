@@ -4,14 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@asf/ui/button';
-import { cn } from '@asf/ui';
 
 interface LessonCompleteButtonProps {
   conceptId: string;
   lessonId?: string;
   locale?: 'he' | 'en';
   className?: string;
-  variant?: 'default' | 'outline' | 'gradient';
+  variant?: 'default' | 'outline';
   /** When false, stay on the page after a successful save (e.g. show 3pt motivation). */
   navigateOnComplete?: boolean;
   onComplete?: () => void;
@@ -22,7 +21,7 @@ export function LessonCompleteButton({
   lessonId,
   locale = 'he',
   className,
-  variant = 'gradient',
+  variant = 'default',
   navigateOnComplete = true,
   onComplete,
 }: LessonCompleteButtonProps) {
@@ -81,11 +80,11 @@ export function LessonCompleteButton({
       : 'Saving…'
     : done
       ? isHe
-        ? '✓ השיעור הושלם'
-        : '✓ Lesson complete'
+        ? 'השיעור הושלם'
+        : 'Lesson finished'
       : isHe
-        ? '✓ סיימתי את השיעור'
-        : '✓ Mark lesson complete';
+        ? 'סיימתי את השיעור'
+        : 'I finished the lesson';
 
   const content = (
     <>
@@ -96,32 +95,16 @@ export function LessonCompleteButton({
 
   return (
     <div className="flex flex-col gap-2">
-      {variant === 'outline' ? (
-        <Button
-          type="button"
-          variant="outline"
-          disabled={saving || done}
-          onClick={() => void handleComplete()}
-          className={className}
-        >
-          {content}
-        </Button>
-      ) : (
-        <button
-          type="button"
-          disabled={saving || done}
-          onClick={() => void handleComplete()}
-          className={cn(
-            'inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-opacity disabled:opacity-70',
-            variant === 'gradient'
-              ? 'bg-gradient-to-r from-primary to-accent-magenta text-primary-foreground'
-              : '',
-            className,
-          )}
-        >
-          {content}
-        </button>
-      )}
+      <Button
+        type="button"
+        variant={variant}
+        size="lg"
+        disabled={saving || done}
+        onClick={() => void handleComplete()}
+        className={className}
+      >
+        {content}
+      </Button>
       {error ? (
         <p className="text-sm text-destructive" role="alert">
           {error}

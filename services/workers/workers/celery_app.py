@@ -1,8 +1,8 @@
 """Celery app + beat schedule.
 
-Phase 0 ships the schedule (dreamer nightly, decay every 6h, KG verify daily)
-so the operational shape is locked in. Sub-agent 09-infra connects this to
-real brokers + worker pools.
+Phase 0 ships the schedule (dreamer nightly, KG verify daily) so the
+operational shape is locked in. The decay sweep is off, see beat_schedule.
+Sub-agent 09-infra connects this to real brokers + worker pools.
 """
 
 from __future__ import annotations
@@ -24,10 +24,13 @@ app.conf.beat_schedule = {
         "task": "workers.jobs.dreaming.dream_all_active",
         "schedule": crontab(hour=3, minute=0),
     },
-    "decay-sweep-6h": {
-        "task": "workers.jobs.decay.decay_sweep_all",
-        "schedule": crontab(minute=0, hour="*/6"),
-    },
+    # The decay sweep is off until its backlog has been counted, because the first
+    # successful run archives it for every learner. See docs/infra/cron-jobs.md.
+    # To turn it back on, restore:
+    # "decay-sweep-6h": {
+    #     "task": "workers.jobs.decay.decay_sweep_all",
+    #     "schedule": crontab(minute=0, hour="*/6"),
+    # },
     "kg-verify-daily": {
         "task": "workers.jobs.kg_ingest.verify_recent",
         "schedule": crontab(hour=4, minute=30),
