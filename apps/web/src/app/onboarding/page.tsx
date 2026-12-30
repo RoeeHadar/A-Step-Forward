@@ -145,7 +145,7 @@ const STR = {
     s0_nextTestNamePh: 'e.g. school midterm, mock Bagrut, semester final',
     s0_nextTestDate: 'Date of next event',
     s0_finalGoalDate: 'Final goal date',
-    s0_timelineHint: 'Optional, leave blank if you do not have a specific deadline yet.',
+    s0_timelineHint: 'Optional. Leave blank if you do not have a specific deadline yet.',
     s0_missingPrefix: 'To continue:',
     s0_missingYearsGap: 'Time since last studied ({subject})',
     s1_title: 'Tell us about yourself',
@@ -157,7 +157,7 @@ const STR = {
     s1_hoursUnit: 'hrs/week',
     s1_pastExperience: 'How has your learning experience been in {subject}?',
     s1_pastExperienceHint:
-      'Rate classes, tutors, and self-study for this subject, skip if you prefer not to say.',
+      'Rate classes, tutors, and self-study for this subject. You can skip this if you prefer not to say.',
     s1_exp_share: 'I have prior experience',
     s1_exp_none: 'No prior experience',
     s1_exp_skip: 'Prefer not to answer',
@@ -189,7 +189,7 @@ const STR = {
     s2_anxietyHint:
       '1 = none, 10 = a lot. Affects how the AI talks to you about quizzes.',
     s2_anxietyConsent:
-      'Self-reported stress helps us adjust study pacing and topic order, not a diagnosis, and not shared with third parties.',
+      'Self-reported stress helps us adjust study pacing and topic order. It is not a diagnosis and is not shared with third parties.',
     s2_confidence:
       'How confident do you feel in your ability to reach your goal?',
     s2_when: 'When do you study best?',
@@ -204,7 +204,7 @@ const STR = {
     s2_no: 'No',
     s2_support: 'Support system',
     s2_supportHint:
-      'Family, friends, or mentors who help you stay on track with school, not technical IT support.',
+      'Family, friends, or mentors who help you stay on track with school. This is not about technical IT support.',
     s2_support_strong: 'Strong',
     s2_support_some: 'Some',
     s2_support_none: 'None',
@@ -213,7 +213,7 @@ const STR = {
       'e.g. I want to qualify for engineering, prove to myself I can, get into a specific program…',
     s3_title: 'Rate your understanding',
     s3_sub:
-      'Rate building-block topics from your path, be honest; the diagnostic will refine this.',
+      'Rate building-block topics from your path honestly; the diagnostic will refine this.',
     s3_scale_low: '1: never studied',
     s3_scale_high: '10: exam-ready',
     s4_title: 'How do you prefer to learn with the Tutor?',
@@ -248,14 +248,14 @@ const STR = {
     s0_unitsHint: 'רק לתלמידי תיכון שנבחנים בבגרות במתמטיקה.',
     s0_university: 'אוניברסיטה / מסלול יעד',
     s0_universityHint:
-      'לכל מוסד לימודים סילבוס ודרישות קדם שונים, נתאים את המסלול בהתאם.',
+      'לכל מוסד לימודים סילבוס ודרישות קדם שונים. נתאים את המסלול בהתאם.',
     s0_timeline: 'לוח זמנים',
     s0_nextTestName: 'אירוע או מבחן קרוב',
     s0_nextTestNamePh: 'למשל: מבחן בית-ספרי, בגרות מתכונת, בוחן סוף סמסטר',
     s0_nextTestDate: 'תאריך האירוע הבא',
     s0_finalGoalDate: 'תאריך היעד הסופי',
     s0_timelineHint:
-      'לא חובה, אפשר להשאיר ריק אם אין תאריך יעד ספציפי כרגע.',
+      'לא חובה. אפשר להשאיר ריק אם אין תאריך יעד ספציפי כרגע.',
     s0_missingPrefix: 'כדי להמשיך:',
     s0_missingYearsGap: 'זמן מאז למידה ({subject})',
     s1_title: 'ספר/י לנו על עצמך',
@@ -267,7 +267,7 @@ const STR = {
     s1_hoursUnit: 'שעות בשבוע',
     s1_pastExperience: 'איך הייתה חוויית הלמידה שלך ב{subject}?',
     s1_pastExperienceHint:
-      'דרג/י שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה, אפשר לדלג אם לא רוצים לענות.',
+      'דרג/י שיעורים, מורים פרטיים ולמידה עצמית במקצוע הזה. אפשר לדלג אם לא רוצים לענות.',
     s1_exp_share: 'יש לי ניסיון קודם',
     s1_exp_none: 'אין לי ניסיון קודם',
     s1_exp_skip: 'מעדיף/ה לא לענות',
@@ -298,7 +298,7 @@ const STR = {
     s2_anxietyHint:
       '1 = בכלל לא, 10 = מאוד. משפיע על איך ה-AI מדבר איתך על מבחנים.',
     s2_anxietyConsent:
-      'רמת הלחץ שתדווח/י עוזרת לנו להתאים קצב וסדר נושאים, לא אבחון, ולא משותף עם צד שלישי.',
+      'רמת הלחץ שתדווח/י עוזרת לנו להתאים קצב וסדר נושאים. זה לא אבחון, והמידע לא משותף עם צד שלישי.',
     s2_confidence: 'עד כמה את/ה מאמין/ה ביכולת שלך להגיע ליעד?',
     s2_when: 'מתי את/ה הכי טוב/ה ללמוד?',
     s2_whenHint:
@@ -312,7 +312,7 @@ const STR = {
     s2_no: 'לא',
     s2_support: 'מערכת תמיכה',
     s2_supportHint:
-      'משפחה, חברים או מנטורים שעוזרים לך להתמיד, לא תמיכה טכנית של המערכת.',
+      'משפחה, חברים או מנטורים שעוזרים לך להתמיד. הכוונה לא לתמיכה טכנית של המערכת.',
     s2_support_strong: 'חזקה',
     s2_support_some: 'בינונית',
     s2_support_none: 'אין',
@@ -321,7 +321,7 @@ const STR = {
       'למשל: אני רוצה להתקבל להנדסה, להוכיח לעצמי שאני יכול/ה, להיכנס לתוכנית מסוימת…',
     s3_title: 'דרג/י את ההבנה שלך',
     s3_sub:
-      'דרג/י נושאי יסוד מהמסלול שלך, בכנות; האבחון ידייק את זה.',
+      'דרג/י נושאי יסוד מהמסלול שלך בכנות. האבחון ידייק את זה.',
     s3_scale_low: '1: לא למדתי',
     s3_scale_high: '10: מוכן/ה לבחינה',
     s4_title: 'כיצד אתה מעדיף ללמוד עם המורה?',
@@ -351,33 +351,33 @@ function tx(s: string, params: Record<string, string | number>): string {
 const GOALS: { value: Goal; label_en: string; label_he: string }[] = [
   {
     value: 'bagrut_math_5',
-    label_en: 'Pass Bagrut: Math 5pt',
-    label_he: 'בגרות במתמטיקה: 5 יח׳',
+    label_en: 'Pass Bagrut — Math 5pt',
+    label_he: 'בגרות במתמטיקה — 5 יח׳',
   },
   {
     value: 'bagrut_math_4',
-    label_en: 'Pass Bagrut: Math 4pt',
-    label_he: 'בגרות במתמטיקה: 4 יח׳',
+    label_en: 'Pass Bagrut — Math 4pt',
+    label_he: 'בגרות במתמטיקה — 4 יח׳',
   },
   {
     value: 'bagrut_math_3',
-    label_en: 'Pass Bagrut: Math 3pt',
-    label_he: 'בגרות במתמטיקה: 3 יח׳',
+    label_en: 'Pass Bagrut — Math 3pt',
+    label_he: 'בגרות במתמטיקה — 3 יח׳',
   },
   {
     value: 'bagrut_physics',
-    label_en: 'Pass Bagrut: Physics',
+    label_en: 'Pass Bagrut — Physics',
     label_he: 'בגרות בפיזיקה',
   },
   {
     value: 'calculus1',
-    label_en: 'University: Calculus 1',
-    label_he: 'אוניברסיטה: חדו״א 1',
+    label_en: 'University — Calculus 1',
+    label_he: 'אוניברסיטה — חדו״א 1',
   },
   {
     value: 'linear_algebra',
-    label_en: 'University: Linear Algebra',
-    label_he: 'אוניברסיטה: אלגברה לינארית',
+    label_en: 'University — Linear Algebra',
+    label_he: 'אוניברסיטה — אלגברה לינארית',
   },
   {
     value: 'university_prep',
@@ -412,13 +412,13 @@ const GRADE_LEVELS: { value: string; label_en: string; label_he: string }[] = [
   },
   {
     value: 'university_1',
-    label_en: 'University: 1st year',
-    label_he: 'אוניברסיטה: שנה א׳',
+    label_en: 'University — 1st year',
+    label_he: 'אוניברסיטה — שנה א׳',
   },
   {
     value: 'university_2plus',
-    label_en: 'University: 2nd year+',
-    label_he: 'אוניברסיטה: שנה ב׳+',
+    label_en: 'University — 2nd year+',
+    label_he: 'אוניברסיטה — שנה ב׳+',
   },
 ];
 

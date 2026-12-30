@@ -238,7 +238,7 @@ function MockExamRunner({
 
   return (
     <div className="mx-auto max-w-3xl pb-16" dir={dir}>
-      <div className="sticky top-0 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
+      <div className="sticky top-16 z-10 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-muted-foreground">{title}</p>
           <p className="text-sm font-medium">
@@ -449,7 +449,8 @@ export function MockExamClient({
   initialExamId?: string | null;
 }) {
   const [siteLang] = useLanguagePreference('he');
-  const lang: Lang = siteLang === 'en' ? 'en' : 'he';
+  // Only this page's language: switching the whole site would remount the exam and lose the answers.
+  const [lang, setLang] = useState<Lang>(siteLang === 'en' ? 'en' : 'he');
   const [activeId, setActiveId] = useState<string | null>(initialExamId ?? null);
   const isHe = lang === 'he';
   const activeExam = activeId ? (examsById[activeId] ?? null) : null;
@@ -460,6 +461,14 @@ export function MockExamClient({
         <Link href="/app/quiz" className="text-link">
           {isHe ? 'מבחן בנושאים שלי' : 'A test on my topics'}
         </Link>
+        <button
+          type="button"
+          lang={isHe ? 'en' : 'he'}
+          onClick={() => setLang(isHe ? 'en' : 'he')}
+          className="min-h-11 font-semibold text-muted-foreground hover:text-foreground"
+        >
+          {isHe ? 'English' : 'עברית'}
+        </button>
       </div>
 
       {activeExam ? (

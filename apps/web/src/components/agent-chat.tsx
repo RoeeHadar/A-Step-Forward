@@ -456,7 +456,7 @@ export function AgentChat({
                 className={
                   m.role === 'user'
                     ? 'ms-auto max-w-[85%] whitespace-pre-wrap rounded-md bg-surface-2 px-4 py-2.5'
-                    : 'max-w-2xl py-1'
+                    : 'me-auto max-w-2xl py-1'
                 }
               >
                 {m.role === 'assistant' ? (

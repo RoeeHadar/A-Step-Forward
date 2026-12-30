@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { SignedIn, SignedOut, UserButton, useUser } from '@clerk/nextjs';
+import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from '@clerk/nextjs';
 import {
   Brain,
   CalendarDays,
@@ -84,6 +84,9 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
       },
       { href: '/learn', label: nav.learn, active: false },
     ];
+  } else if (isSignedIn && ['/identity', '/onboarding', '/plan-setup'].some(under)) {
+    // Setting up: a link away from here would throw away a half-filled form.
+    links = [];
   } else if (isSignedIn) {
     links = APP_NAV_ITEMS.map((item) => ({
       href: item.href,
@@ -106,7 +109,8 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
         : '/';
 
   // Learners have the bottom bar on phones; everyone else needs these links in the menu.
-  const needsPhoneMenu = !isSignedIn || isStaffShell;
+  const hasBottomBar = under('/app') || under('/learn') || under('/quiz') || under('/settings');
+  const needsPhoneMenu = !isSignedIn || isStaffShell || (!hasBottomBar && links.length > 0);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
@@ -155,12 +159,15 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
                 {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
             </div>
-            <Link
-              href="/sign-in"
-              className="hidden h-10 items-center whitespace-nowrap rounded-md px-2 font-semibold text-foreground hover:text-primary min-[380px]:inline-flex sm:px-3"
-            >
-              {nav.signIn}
-            </Link>
+            {/* In a window over the page, so a guest stays on the lesson they were reading. */}
+            <SignInButton mode="modal">
+              <button
+                type="button"
+                className="hidden h-10 items-center whitespace-nowrap rounded-md px-2 font-semibold text-foreground hover:text-primary min-[380px]:inline-flex sm:px-3"
+              >
+                {nav.signIn}
+              </button>
+            </SignInButton>
             <Link
               href="/sign-up"
               className="inline-flex h-10 items-center whitespace-nowrap rounded-md bg-primary px-3 sm:px-4 font-bold text-primary-foreground transition-[filter] hover:brightness-110"
@@ -171,7 +178,8 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
 
           <SignedIn>
             <NotificationsBell />
-            <UserButton afterSignOutUrl="/">
+            {/* Clerk keeps the first label and handler of a menu item until it remounts. */}
+            <UserButton key={resolved} afterSignOutUrl="/">
               <UserButton.MenuItems>
                 {[
                   ...(isStaffShell
@@ -271,13 +279,14 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
             </Link>
           ))}
           <SignedOut>
-            <Link
-              href="/sign-in"
-              onClick={() => setMenuOpen(false)}
-              className="block border-b border-border py-3 font-semibold min-[360px]:hidden"
-            >
-              {nav.signIn}
-            </Link>
+            <SignInButton mode="modal">
+              <button
+                type="button"
+                className="block w-full border-b border-border py-3 text-start font-semibold min-[380px]:hidden"
+              >
+                {nav.signIn}
+              </button>
+            </SignInButton>
           </SignedOut>
           <div className="flex gap-6 py-3 text-muted-foreground">
             <button type="button" onClick={toggleLocale} lang={otherLocale}>
