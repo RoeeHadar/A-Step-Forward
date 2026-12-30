@@ -3,6 +3,8 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { WeekQuizClient } from '@/components/week-quiz-client';
 import { QuizUnavailable } from '@/components/quiz-unavailable';
+import { getLearnerProfile } from '@/lib/neon-db';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 import { generateWeeklyQuizForUser } from '@/lib/weekly-quiz';
 import type { QuizStartResponse } from '@asf/schemas/learning_path';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
@@ -30,12 +32,10 @@ export default async function QuizPage({ params, searchParams }: Props) {
   const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
 
   // Primary path: generate/cache entirely within Neon + Vercel (no Render dependency).
-  let quiz: QuizStartResponse | null = null;
-  try {
-    quiz = await generateWeeklyQuizForUser(userId, plan_id, weekNum, locale);
-  } catch {
-    quiz = null;
-  }
+  const [quiz, profile] = await Promise.all([
+    generateWeeklyQuizForUser(userId, plan_id, weekNum, locale).catch((): QuizStartResponse | null => null),
+    getLearnerProfile(userId).catch(() => null),
+  ]);
 
   // Obtain a token for the submit route (still proxied to Render for scoring,
   // but the start/generate step no longer depends on Render).
@@ -50,6 +50,7 @@ export default async function QuizPage({ params, searchParams }: Props) {
             planId={plan_id}
             weekNum={weekNum}
             token={token}
+            pointsGroup={learnerTrack(profile).pointsGroup}
           />
         ) : (
           <QuizUnavailable />

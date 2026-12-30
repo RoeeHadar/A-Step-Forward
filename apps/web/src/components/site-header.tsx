@@ -21,6 +21,7 @@ import { useTheme } from '@/providers/theme-provider';
 import { useI18n } from '@/providers/i18n-provider';
 import { Logo } from '@/components/logo';
 import { NotificationsBell } from '@/components/notifications-bell';
+import { WayBackToLesson } from '@/components/way-back-to-lesson';
 import { APP_NAV_ITEMS, isAppNavItemActive } from '@/lib/app-nav-items';
 import type { Locale } from '@/i18n/config';
 
@@ -297,6 +298,7 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
           </div>
         </nav>
       ) : null}
+      <WayBackToLesson />
     </header>
   );
 }

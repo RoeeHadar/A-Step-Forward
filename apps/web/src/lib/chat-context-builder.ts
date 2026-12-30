@@ -15,6 +15,7 @@ import { fitSystemSections, type PromptSection } from '@/lib/chat-context-policy
 export const CHAT_SECTION_PRIORITY = {
   core: 100,
   language: 95,
+  student: 89,
   howToTeach: 88,
   profile: 72,
   statusPack: 80,
@@ -31,7 +32,9 @@ export const CHAT_SECTION_PRIORITY = {
   diagnostic: 45,
   handoffDigest: 35,
   xp: 30,
-  practiceArena: 70,
+  /** The open exercise and the rule not to reveal its answer: never dropped. */
+  practiceArena: 90,
+  revealPolicy: 90,
 } as const;
 
 export type ChatSectionId = keyof typeof CHAT_SECTION_PRIORITY | (string & {});
@@ -107,6 +110,7 @@ export function filterNotesByRelevance<
 
 /** Map known ## headers → section ids for whole-section budgeting. */
 const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_PRIORITY }> = [
+  { match: /^## This student/i, id: 'student' },
   { match: /^## How to teach this learner/i, id: 'howToTeach' },
   { match: /^## What I know about this learner/i, id: 'durableMemory' },
   { match: /^## My private notes/i, id: 'durableMemory' },
@@ -125,6 +129,8 @@ const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_P
   { match: /^## Hybrid tool/i, id: 'hybridTools' },
   { match: /^## Method (?:authority|grounding)/i, id: 'methodAuthority' },
   { match: /^## PRACTICE ARENA/i, id: 'practiceArena' },
+  // Only where the answer must stay hidden; the other versions may be trimmed.
+  { match: /^## Solver reveal policy (?:\(practice|.*HINT ONLY)/i, id: 'revealPolicy' },
   { match: /^## Learner progress briefing/i, id: 'bilingualBriefing' },
   { match: /^## AUTHORITATIVE learner-facing status/i, id: 'statusPack' },
   { match: /^## Cross-agent|^## Handoff/i, id: 'handoffDigest' },
@@ -190,7 +196,7 @@ export function buildHowToTeachBlock(opts: {
   preferredStyle?: string | null;
   attentionSpanMin?: number | null;
 }): string {
-  const mode = opts.tutorMode === 'direct' ? 'direct' : 'socratic';
+  const mode = opts.tutorMode === 'socratic' ? 'socratic' : 'direct';
   const style = (opts.preferredStyle ?? 'mixed').trim() || 'mixed';
   const lines = [
     '## How to teach this learner (mandatory — tailor every reply)',

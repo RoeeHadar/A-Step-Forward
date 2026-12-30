@@ -21,7 +21,7 @@ export default async function ChatPage({ params }: { params: Promise<{ agent: st
 
   return (
     // Fills the window between the menu and, on phones, the bottom bar.
-    <div className="-my-4 flex h-[calc(100dvh-10.5rem)] min-h-[26rem] flex-col gap-4 md:h-[calc(100dvh-6rem)] lg:-my-6 lg:h-[calc(100dvh-7rem)]">
+    <div className="-my-4 flex h-[calc(100dvh-10.5rem-var(--way-back))] min-h-[26rem] flex-col gap-4 md:h-[calc(100dvh-6rem-var(--way-back))] lg:-my-6 lg:h-[calc(100dvh-7rem-var(--way-back))]">
       <ChatAgentSwitcher activeAgent={activeAgent} />
       <AgentChat agent={activeAgent} />
     </div>

@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import type { ExamStyleItem } from './exam-style-corpus';
 import { isClearlyNonBagrutGoalText } from './goal-track';
 import type { LearnerProfileRow, LessonQuestionRow } from './neon-db';
+import type { Standing } from './student-picture';
 import {
   goalKeyToPointsGroup,
   inferGoalKeyFromGoalText,
@@ -43,8 +44,10 @@ export interface PickAuthoredInput {
   examItems: readonly ExamStyleItem[];
   lessonQuestions: LessonBankQuestion[];
   count: number;
-  /** How many times this week's test was already taken. */
-  rotation: number;
+  /** Bank questions in this week's earlier tests, with the last attempt that had them. */
+  asked: ReadonlyMap<string, number>;
+  /** What the learner's answers so far say about a topic. */
+  standingOf: (conceptId: string) => Standing;
 }
 
 /**
@@ -156,9 +159,10 @@ function withPrerequisites(
 const order = (id: string) => createHash('sha256').update(id).digest('hex');
 
 export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] {
-  const { conceptIds, goalKeys, pointsGroup, count, rotation } = input;
+  const { conceptIds, goalKeys, pointsGroup, count, asked, standingOf } = input;
   if (conceptIds.length === 0 || count <= 0) return [];
-  // An exam item can span topics. All must be this week's or come before them.
+  // An exam item can span topics. week_topics says where it fits; without it,
+  // every topic must be this week's or come before them.
   const known = withPrerequisites(conceptIds, input.prerequisitesOf);
 
   const placed = new Set<string>();
@@ -167,8 +171,9 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
       (it) =>
         !placed.has(it.id) &&
         (it.parts?.length ?? 0) >= 2 &&
-        it.concept_ids.includes(conceptId) &&
-        it.concept_ids.every((c) => known.has(c)) &&
+        (it.week_topics
+          ? it.week_topics.includes(conceptId)
+          : it.concept_ids.includes(conceptId) && it.concept_ids.every((c) => known.has(c))) &&
         it.goal_keys.some((key) => goalKeys.includes(key)),
     );
     const lesson = input.lessonQuestions.filter(
@@ -190,25 +195,37 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
     ] satisfies AuthoredPick[];
   });
 
-  const first = takeInTurn(pools, count);
-  if (rotation === 0) return first;
-  // A retake starts, in each topic, where the last test stopped.
-  const next = pools.map((pool) => {
-    const used = first.filter((p) => pool.includes(p)).length;
-    const start = pool.length > 0 ? (rotation * used) % pool.length : 0;
-    return [...pool.slice(start), ...pool.slice(0, start)];
-  });
-  return takeInTurn(next, count);
+  // In a topic, questions never asked come first, then those asked longest ago.
+  // Topics follow the same rule, and between equals the weak ones come first.
+  const lastAsked = (p: AuthoredPick) => asked.get(p.item.id) ?? -1;
+  const next = pools
+    .filter((pool) => pool.length > 0)
+    .map((pool) => ({
+      picks: [...pool].sort((a, b) => lastAsked(a) - lastAsked(b)),
+      asked: Math.max(...pool.map(lastAsked)),
+      strength: STRENGTH[standingOf(pool[0]!.concept_id)],
+    }))
+    .sort((a, b) => a.asked - b.asked || a.strength - b.strength);
+  return takeInTurn(next.map((n) => n.picks), count);
 }
+
+const STRENGTH: Record<Standing, number> = { weak: 0, growing: 1, unknown: 1, strong: 2 };
+
+/** A test holds this many multi-part questions; a single question counts as half. */
+const MAX_LOAD = 3;
+const load = (p: AuthoredPick) => (p.source === 'exam_corpus' ? 1 : 0.5);
 
 /** One question per topic in turn, so no topic takes over the test. */
 function takeInTurn(pools: AuthoredPick[][], count: number): AuthoredPick[] {
   const picked: AuthoredPick[] = [];
-  const depth = Math.max(...pools.map((p) => p.length));
+  let total = 0;
+  const depth = Math.max(0, ...pools.map((p) => p.length));
   for (let i = 0; i < depth; i += 1) {
     for (const pool of pools) {
       const next = pool[i];
-      if (next && picked.length < count) picked.push(next);
+      if (!next || picked.length >= count || total + load(next) > MAX_LOAD) continue;
+      picked.push(next);
+      total += load(next);
     }
   }
   return picked;

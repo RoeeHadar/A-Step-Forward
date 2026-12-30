@@ -139,6 +139,10 @@ import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
 import { resolveWebChatAgent } from '@/lib/web-agents';
+import { loadStudentPicture } from '@/lib/student-picture-load';
+import { buildStudentBlock } from '@/lib/student-picture-prompt';
+import { catalogDedupeKey } from '@/lib/concept-aliases';
+import { loggableError } from '@/lib/loggable-error';
 import { daysUntilExam, ANXIETY_THRESHOLD } from '@/lib/wellbeing-plan-bias';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import { buildPlanLiveSnapshot } from '@/lib/plan-live-snapshot';
@@ -1203,7 +1207,8 @@ async function buildContextPrompt(
       : null;
     const intentCtx: TutorIntentContext = {
       recentTurns: recentForIntent,
-      tutorModePreference: tutorMode === 'direct' ? 'direct' : 'socratic',
+      // Not chosen counts as direct, the sign-up form's own default.
+      tutorModePreference: tutorMode === 'socratic' ? 'socratic' : 'direct',
       subjects: profile?.subjects,
       goalKey:
         (profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null,
@@ -1328,7 +1333,9 @@ async function buildContextPrompt(
     const learnerPref =
       tutorMode === 'direct'
         ? 'LEARNER PREFERENCE: This learner prefers direct explanations. Explain concepts clearly and fully before asking follow-up questions. Do not withhold the answer — explain first, then check understanding.'
-        : 'LEARNER PREFERENCE: This learner prefers Socratic guidance. Guide with questions; do not give away the answer directly.';
+        : tutorMode === 'socratic'
+          ? 'LEARNER PREFERENCE: This learner prefers Socratic guidance. Guide with questions; do not give away the answer directly.'
+          : 'LEARNER PREFERENCE: None chosen. Explain clearly first, then check understanding with one question.';
     context = `${learnerPref}\n\n${context}`;
   }
 
@@ -1491,10 +1498,17 @@ async function buildContextPrompt(
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
-  const weekSpec =
+  const [weekSpec, studentPicture] = await Promise.all([
     !minimal && liveAgents && activeWeekForSpec && currentPlan
-      ? await buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
-      : null;
+      ? buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
+      : null,
+    profile && liveAgents
+      ? loadStudentPicture(userId, { profile, plan: currentPlan }).catch((err) => {
+          logger.warn('chat: student picture not loaded', { err: loggableError(err) });
+          return null;
+        })
+      : null,
+  ]);
 
   const planConceptIds = new Set(
     currentPlan?.weeks.flatMap((w) => w.concepts.map((c) => c.concept_id)) ?? [],
@@ -1513,21 +1527,28 @@ async function buildContextPrompt(
     );
   };
 
-  const weakConcepts = Object.entries(mastery)
-    .filter(([id, score]) => score < 0.4 && masteryInScope(id))
-    .sort((a, b) => a[1] - b[1])
-    .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-    .map(([id]) => id);
-  const strongConcepts = Object.entries(mastery)
-    .filter(([id, score]) => score > 0.7 && masteryInScope(id))
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, CHAT_CONTEXT.maxWeakStrongConcepts)
-    .map(([id]) => id);
-  if (contextNeeds.mastery && (weakConcepts.length || strongConcepts.length)) {
-    context += `\n\n## Mastery so far`;
-    if (weakConcepts.length) context += `\n- Weak areas: ${weakConcepts.map(conceptLabel).join(', ')}`;
-    if (strongConcepts.length) context += `\n- Strong areas: ${strongConcepts.map(conceptLabel).join(', ')}`;
-  }
+  // Graded answers come first. The stored averages fill the rest, as lesson
+  // answers are only there, unless the answers clearly say otherwise.
+  const solid = (studentPicture?.concepts ?? []).filter((c) => c.evidence === 'solid');
+  const solidKeys = new Set(solid.map((c) => catalogDedupeKey(c.conceptId)));
+  const rightShare = (c: { recent: boolean[] }) =>
+    c.recent.filter(Boolean).length / (c.recent.length || 1);
+  const pickConcepts = (standing: 'weak' | 'strong') => {
+    const sign = standing === 'weak' ? 1 : -1;
+    return [
+      ...solid
+        .filter((c) => c.standing === standing)
+        .sort((a, b) => sign * (rightShare(a) - rightShare(b)))
+        .map((c) => c.conceptId),
+      ...Object.entries(mastery)
+        .filter(([, score]) => (standing === 'weak' ? score < 0.4 : score > 0.7))
+        .filter(([id]) => masteryInScope(id) && !solidKeys.has(catalogDedupeKey(id)))
+        .sort((a, b) => sign * (a[1] - b[1]))
+        .map(([id]) => id),
+    ].slice(0, CHAT_CONTEXT.maxWeakStrongConcepts);
+  };
+  const weakConcepts = pickConcepts('weak');
+  const strongConcepts = pickConcepts('strong');
 
   // A1: Universal "Active week" block — injected for all four live agents when a plan exists.
   // Placed in the middle layer (trimmable under pressure) but early enough to survive typical trims.
@@ -1646,6 +1667,17 @@ async function buildContextPrompt(
   }
   for (const c of related) {
     addConceptGrounding(c.id);
+  }
+  if (studentPicture) {
+    const questionTopics = [...(topic ? [topic] : []), ...related.map((c) => c.id)];
+    const block = buildStudentBlock(studentPicture, {
+      agent: resolveWebChatAgent(agent),
+      locale: responseLocale === 'en' ? 'en' : 'he',
+      questionTopics,
+      prerequisites: questionTopics.slice(0, 2).flatMap((id) => kgByName[id]?.prerequisites ?? []),
+      hintsOnly: wantsHintOnly(message) || (practiceContext != null && !practiceContext.item_graded),
+    });
+    if (block) context += `\n\n${block}`;
   }
   if (related.length) {
     context += `\n\n## Relevant curriculum context`;
