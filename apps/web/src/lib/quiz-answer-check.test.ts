@@ -36,7 +36,7 @@ const solved = (n: number) => ({
 });
 const verdict = (...match: unknown[]) => ({ questions: match.map((m, i) => ({ q: i + 1, match: m })) });
 
-let build: (minutes: number) => Promise<{ questions: Array<{ ord: number; stem_en: string }> } | null>;
+let build: (minutes: number) => Promise<{ time_limit_s: number; questions: Array<{ ord: number; stem_en: string }> } | null>;
 
 beforeAll(async () => {
   const { buildCustomQuiz } = await import('./quiz-builder');
@@ -67,7 +67,33 @@ describe('checking AI-written solutions before a quiz is shown', () => {
     replies = [quiz('wrong', 'right'), solved(2), verdict(false, true)];
     const built = await build(44);
     expect(built?.questions.map((q) => [q.ord, q.stem_en])).toEqual([[1, 'right stem']]);
+    // One question fills half of the 44 minutes.
+    expect(built?.time_limit_s).toBe(22 * 60);
+  });
+
+  it('writes only the missing question when one of two was rejected', async () => {
+    replies = [quiz('wrong', 'right'), solved(2), verdict(false, true), quiz('new'), solved(1), verdict(true)];
+    const built = await build(44);
+    expect(built?.questions.map((q) => q.stem_en)).toEqual(['right stem', 'new stem']);
+    expect(built?.time_limit_s).toBe(44 * 60);
+    expect(sent).toHaveLength(6);
+    const second = JSON.stringify(sent[3]!.messages);
+    expect(second).toContain('question_count: 1');
+    expect(second).toContain('write different ones: right stem');
+    expect(JSON.stringify(sent[0]!.messages)).not.toContain('write different ones');
+  });
+
+  it('checks no more questions than were asked for', async () => {
+    replies = [quiz('a', 'b', 'c'), solved(1), verdict(true)];
+    expect((await build(22))?.questions.map((q) => q.stem_en)).toEqual(['a stem']);
+    expect(JSON.stringify(sent[1]!.messages)).not.toContain('b stem');
     expect(sent).toHaveLength(3);
+  });
+
+  it('does not write more for one missing question of four', async () => {
+    replies = [quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, false), solved(2), verdict(true, true)];
+    expect((await build(88))?.questions).toHaveLength(3);
+    expect(sent).toHaveLength(5);
   });
 
   it('never shows the solution to the request that solves the question', async () => {
@@ -98,7 +124,7 @@ describe('checking AI-written solutions before a quiz is shown', () => {
   it('writes more when fewer than half of the questions were confirmed, and keeps the good one', async () => {
     replies = [
       quiz('a', 'b', 'c', 'd'), solved(2), verdict(true, false), solved(2), verdict(false, false),
-      quiz('a', 'e', 'f', 'g'), solved(2), verdict(true, true), solved(2), verdict(false, true),
+      quiz('a', 'e', 'f', 'g'), solved(2), verdict(true, false), solved(1), verdict(true),
     ];
     expect((await build(90))?.questions.map((q) => [q.ord, q.stem_en])).toEqual([
       [1, 'a stem'], [2, 'e stem'], [3, 'g stem'],

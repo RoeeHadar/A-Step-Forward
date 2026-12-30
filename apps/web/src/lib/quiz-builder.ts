@@ -289,6 +289,7 @@ function buildUserPrompt(
   mode: QuizMode,
   count: number,
   profile: LearnerProfileRow | null,
+  alreadyWritten: string[] = [],
 ): string {
   const goal = profile?.goal ?? null;
   const grade = effectiveGradeLevel(profile?.grade_level ?? null);
@@ -381,7 +382,7 @@ ${examStyleExemplarsForPrompt(
 Generate exactly ${count} HARD exam-style question(s) now (difficulty=hard only).
 Each question must test at least one skill_atom from the list above.
 Spread questions across the listed concepts where possible.
-Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches real Bagrut/finals.
+${alreadyWritten.length > 0 ? `The quiz already has these questions, so write different ones: ${alreadyWritten.map((s) => s.slice(0, 200)).join(' | ')}\n` : ''}Before emitting each question, silently verify: every part is solvable from the stem; numbers are consistent; sample_solution solves all parts without "insufficient data"; depth matches real Bagrut/finals.
 Follow ALL rules in the system message. Return JSON only.`;
 }
 
@@ -520,6 +521,8 @@ async function writeCheckedQuestions(
   userPrompt: string,
   mode: QuizMode,
   conceptSet: Set<string>,
+  count: number,
+  have: ReadonlyMap<string, CustomQuizQuestion>,
 ): Promise<{ questions: CustomQuizQuestion[]; model: string } | null> {
   const llmResult = await callLLMForQuiz(SYSTEM_PROMPT, userPrompt);
   if (!llmResult) return null;
@@ -531,7 +534,9 @@ async function writeCheckedQuestions(
   }
 
   // Drop items that ask unsolvable proofs / use inconsistent data patterns.
-  const { kept, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  const { kept: solvable, dropped } = filterSolvableQuizQuestions(structurallyOk);
+  // The model may write more than it was asked for, and checking costs requests.
+  const kept = solvable.filter((q) => !have.has(q.stem_en)).slice(0, count);
   if (dropped.length > 0 && process.env.NODE_ENV !== 'production') {
     console.warn(
       '[quiz-builder] dropped unsolvable items:',
@@ -615,16 +620,17 @@ export async function buildCustomQuiz(
   const count = questionCountFromBudget(req.time_limit_min, profile);
   const conceptSet = new Set(ctx.map((c) => c.id));
 
-  const userPrompt = buildUserPrompt(ctx, mode, count, profile);
   const confirmed = new Map<string, CustomQuizQuestion>();
   let model: string | undefined;
   for (let round = 0; round < MAX_ROUNDS; round += 1) {
-    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet);
+    const missing = count - confirmed.size;
+    const userPrompt = buildUserPrompt(ctx, mode, missing, profile, [...confirmed.keys()]);
+    const written = await writeCheckedQuestions(userPrompt, mode, conceptSet, missing, confirmed);
     if (!written) break; // the model is unavailable, so another round won't help
     model = written.model;
     for (const q of written.questions) confirmed.set(q.stem_en, q);
-    // Each round costs 3 or more requests, so a short quiz is fine, a stub is not.
-    if (confirmed.size * 2 >= count) break;
+    // Each round costs 3 or more requests: 3 questions of 4 will do, 1 of 2 will not.
+    if (confirmed.size * 4 >= count * 3) break;
   }
   if (confirmed.size === 0) return null;
 
@@ -635,7 +641,8 @@ export async function buildCustomQuiz(
     quiz_id: randomId(),
     kind_mix: req.kind_mix ?? 'open',
     mode,
-    time_limit_s: req.time_limit_min * 60,
+    // Fewer questions than the learner made time for: give the time those need.
+    time_limit_s: Math.round((req.time_limit_min * 60 * validated.length) / count),
     concepts: ctx.map((c) => ({
       id: c.id,
       name: c.name_en,
