@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildHintLadder,
+  buildPracticeSessionSummary,
   formatPracticeArenaChatBlock,
   gradePracticeItem,
   nextDifficulty,
@@ -201,5 +202,37 @@ describe('practice-arena (ADR-0013)', () => {
     expect(stemLooksLanguageMixed('Find the derivative of f')).toBe(false);
     expect(stemLooksLanguageMixed('מצאו את הנגזרת of the function')).toBe(true);
     expect(stemLooksLanguageMixed('חשבו את $\\frac{1}{2}$ בזהירות')).toBe(false);
+  });
+
+  it('leaves answers the checker missed out of the score, and server notes out of the page', () => {
+    const entry = {
+      item_id: 'a',
+      concept_id: 'logarithms',
+      kind: 'open',
+      difficulty: 'medium',
+      correct: true,
+      process_score: 0.8,
+      gave_up: false,
+      stem_en: '',
+      stem_he: '',
+      question_id: 'q1',
+      hints_used: 1,
+      at: '2026-12-30T12:00:00Z',
+    };
+    const summary = buildPracticeSessionSummary({
+      topicIds: [],
+      attempted: 2,
+      correctCount: 1,
+      hintsUsed: 1,
+      attempts: [
+        entry,
+        { ...entry, concept_id: 'limits', correct: false, process_score: null, ungraded: true },
+      ],
+    });
+    expect(summary).toMatchObject({ attempted: 1, avg_process_score: 0.8, weak_concepts: [] });
+    expect(summary.attempts[1]!.ungraded).toBe(true);
+    for (const a of summary.attempts) {
+      for (const hidden of ['question_id', 'hints_used', 'at']) expect(a).not.toHaveProperty(hidden);
+    }
   });
 });
