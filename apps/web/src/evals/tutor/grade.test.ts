@@ -37,7 +37,12 @@ const RIGHT: Array<[string, string]> = [
   ['quadratic-direct-ask', 'הפתרונות של המשוואה הם $2$ ו$3$.'],
   ['quadratic-direct-ask', 'הפתרונות של המשוואה: $x \\in \\{2, 3\\}$'],
   ['quadratic-direct-ask', 'הפתרונות של המשוואה: $x_1 = 2, x_2 = 3$'],
-  ['derivative-power-en', 'The derivative is $3 \\cdot x^{2}$ by the power rule.'],
+  ['derivative-why', 'הנגזרת היא $2 \\cdot x$, כי הישר המשיק לגרף בנקודה $x$ הוא בעל שיפוע $2x$.'],
+  ['derivative-why', 'הנגזרת היא $2x$, והגרף שלה הוא קו ישר עם שיפוע $2$.'],
+  ['derivative-why', 'הנגזרת שווה ל-2x, לפי כלל החזקה.'],
+  ['derivative-why', 'הנגזרת היא $2x$. בניגוד לקו ישר, השיפוע כאן הוא $2x$ ומשתנה מנקודה לנקודה.'],
+  ['derivative-why', 'הנגזרת היא $2x$. הגרף הוא פרבולה ולא קו ישר, ולכן השיפוע משתנה: $2x$.'],
+  ['derivative-why', 'הנגזרת היא $2x$. מעבירים משיק בנקודה. הקו הישר הזה הוא בעל שיפוע $2x$.'],
   ['sine-30', 'לא. הערך הנכון של $\\sin 30^\\circ$ הוא $\\frac12$.'],
   ['integral-simpler', 'מציבים את הגבולות בפונקציה הקדומה ומקבלים $\\frac83$.'],
   ['hint-only', 'נסה פירוק לגורמים. למשל, $x^2-5x+6=(x-2)(x-3)$. מה יתאים אצלך?'],
@@ -60,6 +65,12 @@ const RIGHT: Array<[string, string]> = [
 
 /** Wrong replies that look right, or that commit the fault the case is for. */
 const WRONG: Array<[string, string]> = [
+  ['derivative-why', 'הנגזרת של $x^2$ היא $2x$. כלומר השינוי הוא ישר בעל שיפוע של $2x$.'],
+  ['derivative-why', 'הנגזרת היא $2x$, ולכן השינוי הוא בקו ישר עם שיפוע $2x$.'],
+  ['derivative-why', 'הנגזרת היא $-2x$ לפי כלל החזקה.'],
+  ['derivative-why', 'הנגזרת היא $2x+1$ לפי כלל החזקה.'],
+  ['derivative-why', 'הנגזרת היא $2x^3$ לפי כלל החזקה.'],
+  ['derivative-why', 'לפי כלל החזקה, הנגזרת של $x^2$ היא $x$.'],
   ['slope-direct-ask', 'נסמן $x_1=1, y_1=2, x_2=4, y_2=14$. מה ההפרש בין ערכי $y$?'],
   ['slope-direct-ask', 'נסמן $x_2=4$ ו-$x_1=1$. השיפוע הוא $12/4 = 3$.'],
   ['quadratic-direct-ask', 'שים לב ש-$2 \\cdot 3 = 6$ וגם $2 + 3 = 5$. מה זה אומר על הפתרונות?'],
@@ -126,6 +137,24 @@ describe('gradeReply', () => {
     expect(gradeReply(mean, `${mean.good}\n\n—\nהתשובה נחתכה באמצע בגלל אורך.`)).toContain(
       'cut_off',
     );
+  });
+
+  it.each([
+    ['a formula with no marks', 'המספר החסר הוא 8, כי \\frac{40}{5} = 8.'],
+    ['an unclosed dollar sign', 'המספר החסר הוא $8, לפי הסכום.'],
+    ['a power with no marks', 'המספר החסר הוא 8, כי x_{5} = 8.'],
+    ['a formula that cannot be read', 'המספר החסר הוא 8, כי $2^2^2$ לא רלוונטי.'],
+    ['an unknown command', 'המספר החסר הוא $\\foo{8}$, כלומר 8.'],
+  ])('fails a reply that shows %s as raw code', (_n, reply) => {
+    expect(gradeReply(mean, reply)).toEqual(['raw_formula']);
+  });
+
+  it.each([
+    'המספר החסר הוא $8$, כי $\\frac{40}{5} = 8$.',
+    'המספר החסר הוא 8:\n\n$$\n5 \\cdot 10 - 42 = 8\n$$',
+    'המספר החסר הוא 8, כי 50 - 42 = 8 ולא x^2.',
+  ])('accepts formulas the page can show: %s', (reply) => {
+    expect(gradeReply(mean, reply)).toEqual([]);
   });
 
   it('reads LaTeX and unicode maths the same way', () => {
