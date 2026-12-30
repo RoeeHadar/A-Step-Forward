@@ -113,6 +113,8 @@ globalThis.fetch = async (input, init) => {
   const body = init?.body ?? (typeof input === 'object' && input.text ? await input.text() : '');
   if (url.endsWith('/sql')) {
     const req = parse(String(body));
+    // Stands in for a weekly test that takes long to prepare (weekly-test.mjs).
+    if (/SELECT pw\.concepts/.test(req.query ?? '')) await new Promise((done) => setTimeout(done, 4000));
     try {
       return json(req.queries ? { results: req.queries.map(neonResult) } : neonResult(req));
     } catch (err) {

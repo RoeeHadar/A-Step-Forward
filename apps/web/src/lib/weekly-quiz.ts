@@ -2,15 +2,18 @@
  * Weekly quiz / competency gate — Neon/Vercel path (no Render dependency).
  *
  * Same methodology as `/app/quiz` custom tests: profile-attributed exam style
- * (open multi-part Bagrut / university), never recognition MCQ. Authored exam
- * corpus first; remaining slots use `buildCustomQuiz` (the custom-test builder).
+ * (open multi-part Bagrut / university), never recognition MCQ. Questions come
+ * from the authored exam corpus and lesson bank, limited to the week's topics.
+ * AI (`buildCustomQuiz`) takes 1 to 2 minutes on the free plan, so it only
+ * writes questions when fewer than two authored ones fit.
  */
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import {
   advanceRollingPlanWindow,
   appendLearnerPersonaLine,
+  fetchOpenLessonQuestions,
   getLearnerProfile,
 } from './neon-db';
 import { countGateAttempts, GATE_PASS_THRESHOLD } from './test-attempts';
@@ -18,11 +21,10 @@ import {
   GATE_BANK_FORMAT_VERSION,
   type GateQuestionKind,
 } from './gate-bank-format';
-import {
-  formatExamStyleStem,
-  pickExamStyleItems,
-  type ExamStyleItem,
-} from './exam-style-corpus';
+import { listExamStyleItems } from './exam-style-corpus';
+import { pickAuthoredQuestions, type AuthoredPick } from './weekly-question-bank';
+import { logger } from './logger';
+import { loggableError } from './loggable-error';
 import { answersMatch, getAcceptedAnswers, numericClose } from './answer-normalize';
 import { llmCompleteJson } from '@/lib/llm-provider';
 import {
@@ -46,6 +48,9 @@ const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL ?? '';
 const sql = url ? neon(url) : null;
 
 const ADAPT_WEAK_THRESHOLD = 0.4;
+const QUESTION_COUNT = 4;
+/** With fewer authored questions than this, AI is asked for the missing ones. */
+const MIN_QUESTIONS = 2;
 const MCQ_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export interface WeeklyQuizAnswer {
@@ -145,28 +150,48 @@ export function isExamAlignedGateQuiz(
   });
 }
 
-function fromExamStyle(it: ExamStyleItem, locale: 'he' | 'en'): StoredWeeklyQuestion {
-  const topic = it.concept_ids?.[0] ?? it.paper_pattern ?? 'exam';
-  const parts = (it.parts ?? []).map((p) => ({
-    label: p.label,
-    body: locale === 'he' ? p.body_he : p.body_en,
-    points: p.points,
-  }));
-  return {
-    id: randomUUID(),
-    topic,
-    subject: it.subject === 'physics' ? 'physics' : 'math',
-    difficulty: it.difficulty === 'very_hard' ? 0.95 : 0.88,
-    kind: 'open',
-    stem: formatExamStyleStem(it, locale),
+/** The same question in the same test always gets the same id (UUID-shaped). */
+function questionId(quizKey: string, sourceId: string): string {
+  const h = createHash('sha256').update(`${quizKey}|${sourceId}`).digest('hex');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+function fromAuthored(
+  pick: AuthoredPick,
+  locale: 'he' | 'en',
+  quizKey: string,
+): StoredWeeklyQuestion {
+  const he = locale === 'he';
+  const { item } = pick;
+  const base = {
+    id: questionId(quizKey, item.id),
+    topic: pick.concept_id,
+    subject: kgById[pick.concept_id]?.subject === 'physics' ? 'physics' : 'math',
+    kind: 'open' as const,
+    stem: (he ? item.stem_he : item.stem_en).trim(),
     options: [],
-    parts,
-    total_points: it.total_points,
-    rubric: locale === 'he' ? it.rubric_he : it.rubric_en,
-    model_answer: locale === 'he' ? it.sample_solution_he : it.sample_solution_en,
-    source_question_id: it.id,
-    source: 'exam_corpus',
+    rubric: he ? item.rubric_he : item.rubric_en,
+    source_question_id: item.id,
+    source: pick.source,
     format_version: GATE_BANK_FORMAT_VERSION,
+  };
+  if (pick.source === 'lesson_bank') {
+    return {
+      ...base,
+      difficulty: pick.item.difficulty === 'hard' ? 0.9 : 0.75,
+      model_answer: he ? pick.item.explanation_he : pick.item.explanation_en,
+    };
+  }
+  return {
+    ...base,
+    difficulty: pick.item.difficulty === 'very_hard' ? 0.95 : 0.88,
+    parts: pick.item.parts.map((p) => ({
+      label: p.label,
+      body: he ? p.body_he : p.body_en,
+      points: p.points,
+    })),
+    total_points: pick.item.total_points,
+    model_answer: he ? pick.item.sample_solution_he : pick.item.sample_solution_en,
   };
 }
 
@@ -459,11 +484,13 @@ function buildClientResponse(
     total_points: q.total_points,
   }));
 
-  // Same timing as /app/quiz: 22 min/item Bagrut, 35 min/item university, cap 90.
-  const time_limit_s = Math.min(
-    90 * 60,
-    Math.max(minutesPerQuestion * 60, storedQuestions.length * minutesPerQuestion * 60),
+  // Multi-part items as on /app/quiz (22 min Bagrut, 35 min university); a
+  // question without parts is about half of one. Cap 90.
+  const minutes = storedQuestions.reduce(
+    (sum, q) => sum + ((q.parts?.length ?? 0) >= 2 ? minutesPerQuestion : minutesPerQuestion / 2),
+    0,
   );
+  const time_limit_s = Math.min(90, Math.max(minutesPerQuestion, minutes)) * 60;
 
   return {
     quiz_id: quizId,
@@ -529,6 +556,7 @@ export async function generateWeeklyQuizForUser(
 
   const rotation = await countGateAttempts(userId, planId, weekNum).catch(() => 0);
 
+  let saved: { id: string; questions: StoredWeeklyQuestion[] } | null = null;
   try {
     const cached = (await sql`
       SELECT id::text, questions
@@ -547,19 +575,21 @@ export async function generateWeeklyQuizForUser(
       const normalized = rawList.map(normalizeStored).filter((q): q is StoredWeeklyQuestion => q != null);
       // Ignore pre-bank easy-MCQ caches so learners are not stuck on trivial gates.
       if (normalized.length > 0 && isExamAlignedGateQuiz(normalized)) {
-        return buildClientResponse(
-          cached[0].id,
-          planId,
-          weekNum,
-          normalized,
-          weekStartStr,
-          minutesPer,
-        );
+        saved = { id: cached[0].id, questions: normalized };
       }
     }
   } catch {
     // Cache read failed — proceed to generate.
   }
+  const openSaved = () =>
+    saved &&
+    buildClientResponse(saved.id, planId, weekNum, saved.questions, weekStartStr, minutesPer);
+  // AI used to leave tests with a single question. Those are filled below.
+  const cutShort =
+    saved != null &&
+    saved.questions.length < QUESTION_COUNT &&
+    saved.questions.every((q) => q.source === 'llm_fallback');
+  if (saved && !cutShort) return openSaved();
 
   const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
 
@@ -571,45 +601,42 @@ export async function generateWeeklyQuizForUser(
     return profileSubjects.has(kgById[id]!.subject);
   });
   const selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
-  if (selectedConcepts.length === 0) return null;
+  if (selectedConcepts.length === 0) return openSaved();
 
-  // Same depth as custom tests: 4 open multi-part items at the learner's exam mode.
-  const questionCount = 4;
-  const goalKey = profile?.goal ?? null;
-
-  const examPicks = pickExamStyleItems({
-    conceptIds: selectedConcepts,
-    goalKey,
-    count: questionCount,
-    rotation,
-    locale,
-    requireGoal: Boolean(goalKey),
+  const lessonQuestions = await fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
+    logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
+    return [];
   });
-  const weekSet = new Set(selectedConcepts);
-  const generated: StoredWeeklyQuestion[] = examPicks
-    .filter((it) => (it.concept_ids ?? []).some((id) => weekSet.has(id)))
-    .map((it) => fromExamStyle(it, locale));
+  const quizKey = [userId, planId, weekNum, weekStartStr, locale, rotation].join('|');
+  const generated: StoredWeeklyQuestion[] = pickAuthoredQuestions({
+    conceptIds: selectedConcepts,
+    prerequisitesOf: (id) => kgById[id]?.prerequisites ?? [],
+    goalKey: profile?.goal ?? null,
+    pointsGroup: profile?.points_group ?? null,
+    examItems: listExamStyleItems(),
+    lessonQuestions,
+    count: QUESTION_COUNT,
+    rotation,
+  }).map((pick) => fromAuthored(pick, locale, quizKey));
 
-  if (generated.length < questionCount) {
-    const need = questionCount - generated.length;
+  if (saved && generated.length <= saved.questions.length) return openSaved();
+
+  if (generated.length < MIN_QUESTIONS) {
     const envelope = await buildCustomQuiz(userId, {
       topics: selectedConcepts,
-      time_limit_min: Math.min(90, Math.max(3, need * minutesPer)),
+      time_limit_min: (MIN_QUESTIONS - generated.length) * minutesPer,
     });
-    if (envelope) {
-      const seen = new Set(generated.map((q) => q.stem.replace(/\s+/g, ' ').slice(0, 80)));
-      for (const q of envelope.questions) {
-        if (q.kind !== 'open') continue;
-        const mapped = customQuizQuestionToWeekly(q, locale);
-        if (!mapped.stem || mapped.stem.length < 12) continue;
-        const key = mapped.stem.replace(/\s+/g, ' ').slice(0, 80);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        generated.push(mapped);
-        if (generated.length >= questionCount) break;
-      }
+    for (const q of envelope?.questions ?? []) {
+      if (q.kind !== 'open') continue;
+      const mapped = customQuizQuestionToWeekly(q, locale);
+      if (mapped.stem.length >= 12) generated.push(mapped);
     }
   }
+  logger.info('weekly test: written', {
+    questions: generated.length,
+    byAi: generated.filter((q) => q.source === 'llm_fallback').length,
+    topics: selectedConcepts.length,
+  });
 
   if (generated.length === 0) return null;
 
