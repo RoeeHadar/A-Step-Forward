@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { MarkdownMath } from '@/components/markdown-math';
 import { protectMath } from '@/lib/protect-math';
+// @ts-expect-error plain JavaScript without types, shared with the CI script
+import { onlyRepairsFormulas } from '../../tests/cold-start/repaired.mjs';
 
 const render = (md: string) => renderToStaticMarkup(createElement(MarkdownMath, null, md));
 /** The LaTeX that KaTeX received, formula by formula. */
@@ -107,5 +109,19 @@ describe('a dollar price inside a formula', () => {
     const md = 'It costs \\$5 and $x$ more, or \\$6 and $y$.';
     expect(protectMath(md)).toBe(md);
     expect(formulas(render(md))).toEqual(['x', 'y']);
+  });
+});
+
+describe('the check that compares lesson pages before and after a change', () => {
+  const cut = '<p>Rule</p><table><tr><td>$</td><td>x</td></tr></table><p>End</p>';
+  const whole = '<p>Rule</p><table><tr><td><span class="katex">|x|</span></td></tr></table><p>End</p>';
+
+  it('accepts a repaired formula and nothing else', () => {
+    expect(onlyRepairsFormulas(cut, whole)).toBe(true);
+    expect(onlyRepairsFormulas(cut, whole.replace('<table>', '<p>new</p><table>'))).toBe(true); // one became two
+    expect(onlyRepairsFormulas(whole, cut)).toBe(false); // got worse
+    expect(onlyRepairsFormulas(cut, whole.replace('End', 'Fin'))).toBe(false); // another word changed
+    expect(onlyRepairsFormulas(cut, whole.replace('<p>End</p>', ''))).toBe(false); // a passage is gone
+    expect(onlyRepairsFormulas(cut, cut.replace('x', 'y'))).toBe(false); // still broken
   });
 });
