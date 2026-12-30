@@ -22,10 +22,10 @@ export function filterDueReviewsForProfile(
     subjects: string[];
     planConceptIds?: Set<string>;
     /** Topics outside this learner's school exams are left out. */
-    profile?: Parameters<typeof heldOutForLearner>[1];
+    profile: Parameters<typeof heldOutForLearner>[1];
   },
 ): DueReviewItem[] {
-  const { subjects, planConceptIds, profile = null } = options;
+  const { subjects, planConceptIds, profile } = options;
   return items.filter((item) => {
     if (heldOutForLearner(item.concept_id, profile)) return false;
     if (subjects.length > 0 && !conceptMatchesSubjects(item.concept_id, subjects)) {

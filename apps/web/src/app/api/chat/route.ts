@@ -1984,6 +1984,9 @@ async function buildContextPrompt(
         plan.path = plan.path.filter(
           (n) => n.concept_id === goalConcept || !heldOutForLearner(n.concept_id, profile),
         );
+        plan.blocking_atoms = plan.blocking_atoms.filter((a) =>
+          a.concepts.some((id) => id === goalConcept || !heldOutForLearner(id, profile)),
+        );
       }
       if (plan && plan.path.length > 0) {
         hybridPathNodes = plan.path.map((node) => ({
