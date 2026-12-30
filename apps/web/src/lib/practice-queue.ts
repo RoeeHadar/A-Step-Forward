@@ -30,6 +30,7 @@ import {
   practiceOffers,
   questionKey,
   reviewTopic,
+  showsExample,
   usableForPractice,
   type BankQuestion,
   type PracticeOffer,
@@ -223,7 +224,8 @@ export async function nextPracticeItem(
 
   const ask = async (step: PracticeStep, conceptId: string, skills?: string[]) => {
     const bank = await loadBank(conceptId, group);
-    const difficulty = levelFor(step, standingOf(conceptId), session.recent_correct);
+    const { anxiety, style } = picture.howTheyLearn;
+    const difficulty = levelFor(step, standingOf(conceptId), session.recent_correct, anxiety);
     for (const pointsGroup of levelsToTry(group)) {
       const want = {
         step,
@@ -236,9 +238,7 @@ export async function nextPracticeItem(
       const q = pickQuestion(bank.questions, want);
       if (!q) continue;
       const example = step === 'check' ? null : exampleFrom(bank, group, q.difficulty, log.length);
-      // Someone who likes to try first finds the example behind the hint button.
-      const open = step === 'example' && picture.howTheyLearn.style !== 'practice_first';
-      return seal(q, conceptId, step, example, open);
+      return seal(q, conceptId, step, example, showsExample(step, style, session.recent_correct));
     }
     return null;
   };
@@ -277,7 +277,12 @@ export async function nextPracticeItem(
   if (session.generated_count >= PRACTICE_MAX_GENERATED_PER_SESSION) return null;
   const generated = await buildPracticeDrillItem({
     conceptId: main,
-    difficulty: levelFor(step, standingOf(main), session.recent_correct),
+    difficulty: levelFor(
+      step,
+      standingOf(main),
+      session.recent_correct,
+      picture.howTheyLearn.anxiety,
+    ),
     learnerId,
     count: 1,
   });
