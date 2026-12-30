@@ -201,6 +201,13 @@ describe('opening the weekly test', () => {
     expect(model.reply).not.toHaveBeenCalled();
   });
 
+  it('does not reach back to the integrals an older 4-unit plan put in week 1', async () => {
+    learner(4);
+    Object.assign(db, { concepts: ['combinatorics'], earlier: [['arithmetic', 'integrals_applications']] });
+    const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 2, 'he');
+    expect(new Set(quiz!.questions.map((q) => q.topic))).toEqual(new Set(['arithmetic']));
+  });
+
   it('gives a shorter test to someone who concentrates for 20 minutes', async () => {
     db.profile.personality_profile = { goal_key: 'bagrut_math_5', attention_span_min: 20 };
     const quiz = await open();

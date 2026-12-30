@@ -652,10 +652,10 @@ export async function generateWeeklyQuizForUser(
   ].filter((id) => Boolean(kgById[id]));
   // Those plans put it in a new 4-unit learner's first weeks. Don't test a
   // beginner on it.
-  const tooEarly = track.pointsGroup === '4pt' && weekNum <= 2 && weekConceptIds.length > 1;
-  const weekValid = schoolTopics(
-    weekConceptIds.filter((id) => !(tooEarly && id === 'integrals_applications')),
-  );
+  const without = (ids: string[], early: boolean) =>
+    schoolTopics(early ? ids.filter((id) => id !== 'integrals_applications') : ids);
+  const fourUnits = track.pointsGroup === '4pt';
+  const weekValid = without(weekConceptIds, fourUnits && weekNum <= 2 && weekConceptIds.length > 1);
   // Plans store some topics under another name than the goal's list and the level's
   // page do, such as optimization_problems at 4 units.
   const goalTopics = new Set(
@@ -678,7 +678,7 @@ export async function generateWeeklyQuizForUser(
   if (selectedConcepts.length === 0 && weekConceptIds.length > 0) {
     // An older plan can have a week with nothing from the learner's exams. Ask about
     // the weeks before it, or, if there is nothing there, where their course begins.
-    const before = fitting(schoolTopics(earlier));
+    const before = fitting(without(earlier, fourUnits && weekNum <= 3));
     selectedConcepts = (before.length > 0 ? before : [...goalTopics]).slice(0, 3);
   }
   if (selectedConcepts.length === 0) return openSaved();
@@ -954,7 +954,7 @@ async function markWeekCompleted(
   if (!sql) return false;
   try {
     // Defense-in-depth: join learning_plans so a known plan UUID cannot
-    // complete another learner's active week (mirrors fetchPlanWeekConceptIds).
+    // complete another learner's active week (mirrors fetchPlanWeekTopics).
     const updated = (await sql`
       UPDATE plan_weeks pw
       SET status = 'completed'
