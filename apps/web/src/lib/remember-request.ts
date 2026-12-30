@@ -1,70 +1,148 @@
 /**
  * "Remember that…", "from now on…": how the student asks every chat to teach.
  *
- * Only the preference is kept, as one of the lines below, never the student's
- * own words. So a name, a diagnosis or an exercise in the same message cannot be
- * stored. What fits no line is not saved; the chat still answers it, and the
- * student can write anything they like on /settings/persona.
+ * A message is saved only when all of it is understood: an opening, then one or
+ * more preferences from the lists below, and nothing else. "Stop giving me
+ * examples" or "examples confuse me" has a word that is not on the lists, so it
+ * can never be stored as "give examples". What is stored is one of these fixed
+ * lines, never the student's own words. The chat still answers every message,
+ * and the student can write anything they like on /settings/persona.
  */
 const MAX_CHARS = 200;
 
-type Line = { he: string; en: string };
-const EXAMPLE: Line = { he: 'להתחיל מדוגמה', en: 'Start with an example' };
-const SHORT: Line = { he: 'הסברים קצרים', en: 'Short explanations' };
-const DETAILED: Line = { he: 'הסברים מפורטים', en: 'Detailed explanations' };
-const STEPS: Line = { he: 'להסביר צעד אחר צעד', en: 'Explain step by step' };
-const PICTURE: Line = { he: 'להסביר בעזרת ציור או גרף', en: 'Explain with a drawing or a graph' };
-const SIMPLE: Line = { he: 'להסביר במילים פשוטות', en: 'Explain in simple words' };
-const SLOW: Line = { he: 'להסביר לאט', en: 'Explain slowly' };
-const HINT: Line = { he: 'לתת רמז לפני הפתרון', en: 'Give a hint before the solution' };
+const LINES = {
+  example: { he: 'להתחיל מדוגמה', en: 'Start with an example' },
+  short: { he: 'הסברים קצרים', en: 'Short explanations' },
+  detailed: { he: 'הסברים מפורטים', en: 'Detailed explanations' },
+  steps: { he: 'להסביר צעד אחר צעד', en: 'Explain step by step' },
+  picture: { he: 'להסביר בעזרת ציור או גרף', en: 'Explain with a drawing or a graph' },
+  simple: { he: 'להסביר במילים פשוטות', en: 'Explain in simple words' },
+  slow: { he: 'להסביר לאט', en: 'Explain slowly' },
+  hint: { he: 'לתת רמז לפני הפתרון', en: 'Give a hint before the solution' },
+};
+type Kind = keyof typeof LINES;
 
-const LONG_HE = '(?:הסבר(?:ים)?|תשוב(?:ה|ות)) (?:ארוכ(?:ים|ה|ות)|ארוך)';
-const LONG_EN = 'long (?:explanations?|answers?)';
-const PREFERENCES: Array<[RegExp, Line]> = [
-  [/(?<!\p{L})[בלמעו]?ה?דוגמ(?:ה|א|ות|אות)(?!\p{L})|\bexamples?\b/iu, EXAMPLE],
-  [/(?:הסבר(?:ים)?|תשוב(?:ה|ות)) קצר|(?<!\p{L})(?:ב|יותר )קצר(?:ה)?(?!\p{L})|\b(?:short|shorter|brief)\b/iu, SHORT],
-  [/(?:הסבר(?:ים)?|תשוב(?:ה|ות)) (?:ארוכ|ארוך|מפורט)|(?<!\p{L})בפירוט(?!\p{L})|\b(?:detailed|in detail|long (?:explanations?|answers?))\b/iu, DETAILED],
-  [/(?:צעד|שלב) (?:אחר|אחרי) (?:צעד|שלב)|(?<!\p{L})[בל](?:צעדים|שלבים)(?!\p{L})|\bstep[ -]by[ -]step\b|\b(?:small|short) steps\b/iu, STEPS],
-  [/(?<!\p{L})(?:עם |בעזרת |דרך |[בלמ])(?:ה?(?:ציור|גרפ|שרטוט|תמונ)(?:ים|ות|ה)?|גרף)(?!\p{L})|ויזואלי|\b(?:with|use|using|like|prefer|from|through) (?:a |some )?(?:pictures?|drawings?|graphs?|diagrams?)\b|\bvisual(?:ly|s)?\b/iu, PICTURE],
-  [/(?:במילים|בשפה|הסבר(?:ים)?) (?:יותר )?פשוט|(?<!\p{L})(?:בפשטות|יותר פשוט)(?!\p{L})|\b(?:simple|simpler|simply)\b/iu, SIMPLE],
-  [/(?<!\p{L})(?:יותר )?לאט(?: לאט)?(?!\p{L})|\b(?:slow|slower|slowly)\b/iu, SLOW],
-  [/(?<!\p{L})(?:ב?רמז(?:ים)?)(?!\p{L})|\bhints?\b/iu, HINT],
-];
+interface Grammar {
+  /** "Remember that", "from now on". */
+  open: RegExp;
+  /** "I prefer", "explain to me". Needed once, optional after "and". */
+  intro: RegExp;
+  and: RegExp;
+  end: RegExp;
+  what: Array<[Kind, RegExp]>;
+}
+/** Matches only at the start, and only whole words. */
+const at = (s: string) => new RegExp(`^(?:${s})(?!\\p{L})`, 'iu');
 
-const he = (s: string) => `(?<!\\p{L})(?:${s})(?!\\p{L})`;
-const PLEASE = '(?:(?:בבקשה|אז|ו?היי|please|ok|hey|always)[, ]+)?';
-const OPENS_RE = new RegExp(
-  `^${PLEASE}(?:${he('(?:אני רוצה ש)?ת?(?:זכור|זכרי|זכרו)')}|(?:i want you to )?(?:remember|keep in mind)\\b|${he('מעכשיו|מהיום|מכאן והלאה|מעתה')}|from now on\\b)`,
-  'iu',
+const HE_ANSWER = '(?:הסברים|הסבר|תשובות|תשובה)';
+const HE_WITH = '(?:עם |בעזרת |דרך |על ידי )?';
+const HE_VERB =
+  '(?:להסביר|לתת|להתחיל|לענות|להשתמש|לכתוב|ש?תסביר[יו]?|תן|תני|תנו|ש?תיתן|ש?תתן|ש?תיתני|ש?תתני|ש?תתחיל[יו]?|ש?תענ[הי]|ש?תשתמש[יו]?|ש?תכתו?ב[יו]?)' +
+  '(?: לי| תמיד| קודם| הכול| הכל| את זה| דברים)*';
+const HE: Grammar = {
+  open: at(
+    '(?:(?:בבקשה|אז|היי|הי),? )?(?:(?:אני רוצה ש)?ת?(?:זכור|זכרי|זכרו)|(?:מעכשיו|מהיום|מעתה|מכאן)(?: והלאה| ואילך)?)(?: לך| לי| בבקשה| תמיד)*',
+  ),
+  intro: at(
+    [
+      `(?:ש|כי )?אני (?:תמיד |ממש |מאוד |הכי )?(?:מעדיפה|מעדיף|אוהבת?|מבינה|מבין|לומדת?|צריכה|צריך|רוצה)(?: יותר| הכי| מאוד| טוב)*(?: לקבל| לראות| ללמוד| להבין| ${HE_VERB})?`,
+      `(?:ש|כי )?(?:קל|נוח|עדיף|צריך|כדאי)(?: לי)?(?: יותר)?(?: ללמוד| להבין| ${HE_VERB})?`,
+      HE_VERB,
+    ].join('|'),
+  ),
+  and: /^(?:, ?ו?| ו(?=\p{L}))/u,
+  end: /^(?: בבקשה| תודה|, תודה)*$/u,
+  what: [
+    ['example', at(`${HE_WITH}[במל]?ה?(?:דוגמה|דוגמא|דוגמאות|דוגמות)(?: קודם| פתורה| פתורות| לפני (?:ה?הסבר|הכלל|התאוריה|התיאוריה))?`)],
+    ['short', at(`${HE_WITH}ב?${HE_ANSWER} (?:יותר )?(?:קצרים|קצרות|קצרה|קצר)|בקצרה|יותר קצר|קצר`)],
+    ['detailed', at(`${HE_WITH}ב?${HE_ANSWER} (?:יותר )?(?:ארוכים|ארוכות|ארוכה|ארוך|מפורטים|מפורטות|מפורטת|מפורט)|בפירוט|יותר מפורט`)],
+    ['steps', at('(?:צעד|שלב) (?:אחר|אחרי) (?:צעד|שלב)|ב?(?:צעדים|שלבים)(?: קטנים| קצרים)?')],
+    ['picture', at(
+      // A graph can also be the topic, so it needs the "with".
+      `${HE_WITH}[בל]?(?:ציורים|ציור|שרטוטים|שרטוט|תמונות|תמונה)|(?:עם |בעזרת |דרך |ב)(?:גרפים|גרף)|ויזואלית|בצורה ויזואלית`,
+    )],
+    ['simple', at('במילים (?:יותר )?פשוטות|בשפה (?:יותר )?פשוטה|(?:הסברים|הסבר) (?:יותר )?(?:פשוטים|פשוט)|בפשטות|יותר פשוט')],
+    ['slow', at('(?:יותר )?לאט(?: לאט)?(?: יותר)?')],
+    ['hint', at('(?:עם |ב)?(?:רמזים|רמז)(?: קודם| לפני (?:ה?פתרון|ה?תשובה))?')],
+  ],
+};
+/** The one opposite that is on the lists: long explanations are hard for them. */
+const HE_NOT_LONG = new RegExp(
+  '^(?:ש|כי )?(?:קשה לי עם |אין לי סבלנות ל|אני לא (?:אוהבת? |מבינה |מבין ))(?:הסברים ארוכים|תשובות ארוכות)$',
+  'u',
 );
-/** It has to be about how they learn, or ask the tutor to do something. */
-const ASKS_RE = new RegExp(
-  [
-    he('[שו]?אני (?:\\p{L}+ ){0,2}?(?:מעדיפ?ה?|מעדיף|אוהבת?|מבינה?|לומדת?|צריכה?|רוצה)'),
-    he('ש?(?:קשה|קל|נוח|עדיף|צריך|כדאי)(?: לי)?|ש?אין לי סבלנות'),
-    he('ל?ת?(?:הסביר|תת|התחיל|ענות|השתמש|כתוב)|תסביר[יו]?|תן|תני|תנו|תתן|תתני|תתחיל[יו]?|תענ[הי]|תשתמש[יו]?|תכתו?ב[יו]?'),
-    "\\bi(?:'m| am)? (?:\\w+ )?(?:prefer|like|love|learn|understand|need|want)\\b",
-    '\\b(?:explain|start|begin|use|give|answer|write|teach)\\b',
-  ].join('|'),
-  'iu',
-);
-/** "Not", "without", "hate": the opposite of a line cannot be told apart safely. */
-const NOT_RE = new RegExp(
-  `${he('ש?לא|ש?אל|בלי|ללא|אין|ש?אין|פחות|מספיק עם|שונאת?|ש?קשה')}|\\b(?:not|no|never|without|less|hate|stop|hard)\\b|n't\\b|\\bdont\\b`,
-  'iu',
-);
-/** The one opposite that is clear: long explanations are hard for them. */
-const NOT_LONG_RE = new RegExp(`(?:${NOT_RE.source})[^,.]*?(?:${LONG_HE}|${LONG_EN})`, 'iu');
 
-/** One line per message, or null. */
-export function parseRememberRequest(message: string): string | null {
-  const text = message.trim().replace(/\s+/g, ' ');
-  if (text.length > MAX_CHARS || /[?？]/.test(text)) return null;
-  if (!OPENS_RE.test(text) || !ASKS_RE.test(text)) return null;
-  const lines = NOT_RE.test(text)
-    ? NOT_LONG_RE.test(text) ? [SHORT] : []
-    : PREFERENCES.filter(([re]) => re.test(text)).map(([, line]) => line);
-  if (lines.length === 0) return null;
+const EN_ANSWER = '(?:explanations?|answers?|replies)';
+const EN_VERB =
+  '(?:to )?(?:explain|start|begin|use|give|answer|write|teach)(?: to me| me| it| things| everything)*';
+const EN_WITH = '(?:with |using |from |through )';
+const EN: Grammar = {
+  open: at(
+    "(?:(?:please|ok|hey|always),? )*(?:(?:i want you to )?(?:always )?(?:remember|keep in mind)(?: please)?(?: that)?|from now on(?:,? please)?(?:,? always)?)",
+  ),
+  intro: at(
+    [
+      `i (?:always |really |usually )?(?:prefer|like|love|need|want|learn|understand)(?: best| better| more)*(?: to (?:get|see|have)| when you ${EN_VERB}| you ${EN_VERB})?`,
+      `it(?:'s| is) (?:easier|better)(?: for me)?(?: when you ${EN_VERB})?`,
+      EN_VERB,
+    ].join('|'),
+  ),
+  and: /^(?:, and |,? and |, )/,
+  end: /^(?:,? (?:please|thanks|thank you))*$/,
+  what: [
+    ['example', at(`${EN_WITH}?(?:an? |some )?(?:worked )?examples?(?: first| before the (?:rule|theory|explanation))?`)],
+    ['short', at(`${EN_WITH}?(?:an? )?(?:short|shorter|brief) ${EN_ANSWER}|briefly`)],
+    ['detailed', at(`${EN_WITH}?(?:an? )?(?:long|longer|detailed|more detailed) ${EN_ANSWER}|in (?:more )?detail`)],
+    ['steps', at('step[ -]by[ -]step|(?:in )?(?:small|short) steps')],
+    ['picture', at(`${EN_WITH}(?:an? |some )?graphs?|${EN_WITH}?(?:an? |some )?(?:pictures?|drawings?|diagrams?)|visually`)],
+    ['simple', at(`(?:in |with |using )?(?:simple|simpler) words|(?:an? )?(?:simple|simpler) ${EN_ANSWER}|simply|more simply`)],
+    ['slow', at('slowly|more slowly|slower')],
+    ['hint', at(`${EN_WITH}?(?:an? |some )?hints?(?: first| before the (?:solution|answer))?`)],
+  ],
+};
+
+function read(text: string, g: Grammar): Kind[] {
+  const take = (re: RegExp, from: string) => {
+    const m = re.exec(from);
+    return m ? from.slice(m[0].length) : null;
+  };
+  const kinds: Kind[] = [];
+  let rest = take(g.open, text)?.replace(/^[,: ]+/, '') ?? null;
+  while (rest) {
+    const afterIntro = take(g.intro, rest);
+    if (afterIntro === null && kinds.length === 0) return [];
+    const said: string = (afterIntro ?? rest).trimStart();
+    const found = g.what.map(([kind, re]) => ({ kind, left: take(re, said) })).find((x) => x.left !== null);
+    if (!found) return [];
+    kinds.push(found.kind);
+    if (g.end.test(found.left!)) return kinds;
+    rest = take(g.and, found.left!);
+  }
+  return [];
+}
+
+/** The lines to keep. Empty for every message that is not fully understood. */
+export function parseRememberRequest(message: string): string[] {
+  const text = message
+    .trim()
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/\s+/g, ' ')
+    .replace(/[.!]+$/, '');
+  if (text.length > MAX_CHARS) return [];
   const locale = /[\u0590-\u05FF]/.test(text) ? 'he' : 'en';
-  return lines.map((l) => l[locale]).join('; ');
+  const grammar = locale === 'he' ? HE : EN;
+  const opened = grammar.open.exec(text);
+  if (locale === 'he' && opened && HE_NOT_LONG.test(text.slice(opened[0].length).replace(/^[,: ]+/, '')))
+    return [LINES.short.he];
+  const kinds = [...new Set(read(text, grammar))];
+  if (kinds.includes('short') && kinds.includes('detailed')) return [];
+  return kinds.map((k) => LINES[k][locale]);
+}
+
+/** Lines that a newer request replaces. */
+export function replacedBy(line: string): string[] {
+  const pair = [Object.values(LINES.short), Object.values(LINES.detailed)];
+  const i = pair.findIndex((p) => p.includes(line));
+  return i < 0 ? [] : pair[1 - i]!;
 }

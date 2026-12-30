@@ -125,6 +125,9 @@ describe('consolidateLearnerMemory — DB claim lifecycle', () => {
     ['an empty rewrite is not saved', '  ', '## מה ביקשתי לזכור\n- להתחיל מדוגמה', null],
     ['a rewrite cannot drop what the student asked for', '## How they learn\n- examples first',
       '## מה ביקשתי לזכור\n- להתחיל מדוגמה', '## מה ביקשתי לזכור\n- להתחיל מדוגמה\n\n## How they learn\n- examples first'],
+    ['requests the rewrite left out do not make it too short', '## How they learn\n- slow',
+      `## מה ביקשתי לזכור\n${'- בקשה מומצאת\n'.repeat(7)}- אחרונה`,
+      `## מה ביקשתי לזכור\n${'- בקשה מומצאת\n'.repeat(7)}- אחרונה\n\n## How they learn\n- slow`],
     ['a rewrite cannot throw most of the text away', '## x\n- y', `## שלי\n${'- שורה מומצאת שלי\n'.repeat(10)}`, null],
   ])('%s', async (_name, rewrite, before, saved) => {
     const { llmCompleteJson } = await import('@/lib/llm-provider');

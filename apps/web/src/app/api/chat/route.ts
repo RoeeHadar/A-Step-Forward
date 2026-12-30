@@ -521,10 +521,9 @@ export async function POST(req: Request) {
   // Notes are model-authored summaries; raw user turns live in chat_turns only.
   // "Remember that..." saves how they like to be taught, as a fixed line. Before
   // the prompt is built, so this reply already follows it.
-  const toRemember = parseRememberRequest(lastMessage);
-  if (toRemember) {
+  for (const line of parseRememberRequest(lastMessage)) {
     try {
-      await appendLearnerPersonaLine(userId, PERSONA_ASKED_SECTION, toRemember);
+      await appendLearnerPersonaLine(userId, PERSONA_ASKED_SECTION, line);
     } catch (err) {
       logger.warn('[ASF_MEMORY_WRITE_FAIL] remember request not saved', { err: loggableError(err) });
     }

@@ -15,6 +15,7 @@ const student = vi.hoisted(() => ({
   saved: [] as string[],
   persona: '',
   past: [] as unknown[],
+  notes: [] as object[],
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -47,7 +48,7 @@ vi.mock('@/lib/neon-db', async (original) => {
             kind: 'strategy',
             content: 'הערה מומצאת על דרך הלימוד. '.repeat(12),
           }))
-        : [],
+        : student.notes.slice(0, limit),
   };
 });
 vi.mock('@/lib/chat-memory-load', async () => {
@@ -129,6 +130,7 @@ describe('the student in the chat prompt', () => {
       saved: [],
       persona: '',
       past: [],
+      notes: [],
     });
   });
   afterAll(() => {
@@ -221,6 +223,19 @@ describe('the student in the chat prompt', () => {
     student.past = [{ content: 'מה זה נגזרת?', sessionId: 'a', at: new Date().toISOString() }];
     const { prompts } = await ask(agent, { topic: 'derivatives_intro' });
     expect(prompts[0]).toContain('### מה ביקשתי לזכור\n- להתחיל מדוגמה');
+  }, 60_000);
+
+  it('a note on the topic of the question is used before nine more important ones', async () => {
+    const note = (i: number, content: string, topic: string | null, importance: number) => ({
+      id: String(i), kind: 'preference', content, importance, related_concept_id: topic,
+    });
+    student.notes = [
+      ...Array.from({ length: 9 }, (_, i) => note(i, `הערה כללית ${i}`, null, 5)),
+      note(9, 'הערה על הנושא הזה', 'derivatives_intro', 1),
+    ];
+    const { prompts } = await ask('tutor', { topic: 'derivatives_intro' });
+    expect(prompts[0]).toContain('הערה על הנושא הזה');
+    expect(prompts[0]).not.toContain('הערה כללית 8');
   }, 60_000);
 
   it('saves nothing from an ordinary question', async () => {

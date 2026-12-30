@@ -3792,7 +3792,8 @@ export async function appendLearnerPersonaLine(
   line: string,
 ): Promise<void> {
   if (!sql) return;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, Math.random() * 30 * attempt));
     // Read here, not with getLearnerPersona: that answers null when the read fails,
     // and the save below would then replace the whole text with this one line.
     const rows = (await sql`

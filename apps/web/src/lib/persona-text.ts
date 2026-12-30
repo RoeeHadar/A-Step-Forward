@@ -6,6 +6,8 @@
  * /settings/persona, so nothing here assumes a fixed shape.
  */
 
+import { replacedBy } from './remember-request';
+
 export const PERSONA_MAX_CHARS = 4000;
 export const PERSONA_ASKED_SECTION = 'מה ביקשתי לזכור';
 
@@ -13,7 +15,7 @@ const MAX_ASKED = 8;
 /** Lines the chats read from the sections that collect events over time. */
 const CHAT_RECENT_LINES = 6;
 
-const ASKED_RE = /^(?:מה ביקשתי לזכור|What I asked to remember)$/i;
+const ASKED_RE = /^(?:מה ביקשתי לזכור|What I asked to remember):?$/i;
 const DIAGNOSTIC_RE = /^(?:Diagnostic calibration|כיול אבחון)\b|^כיול אבחון/i;
 const RECENT_RE = /^(?:תצפיות(?: יציבות)? אחרונות|Recent (?:durable )?observations)/i;
 
@@ -104,7 +106,7 @@ export function addPersonaLine(text: string, section: string, line: string, now 
   const day = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' });
   target.lines = DIAGNOSTIC_RE.test(title)
     ? []
-    : target.lines.filter((l) => content(l) !== clean);
+    : target.lines.filter((l) => ![clean, ...replacedBy(clean)].includes(content(l)));
   target.lines.push(`- ${RECENT_RE.test(title) ? `(${day}) ` : ''}${clean}`);
   if (ASKED_RE.test(title)) target.lines = target.lines.slice(-MAX_ASKED);
 

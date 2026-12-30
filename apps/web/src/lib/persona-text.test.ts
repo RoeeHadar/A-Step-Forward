@@ -34,6 +34,11 @@ describe('addPersonaLine', () => {
     expect(text).toBe(`## ${RECENT}\n- (2026-12-30) ב\n- (2026-12-30) א`);
   });
 
+  it('the newer of two opposite requests replaces the other', () => {
+    const text = ['הסברים קצרים', 'להסביר לאט', 'Detailed explanations'].reduce((x, l) => add(x, ASKED, l), '');
+    expect(askedLines(text)).toEqual(['- להסביר לאט', '- Detailed explanations']);
+  });
+
   it('uses the English section when the text has one', () => {
     expect(add('## What I asked to remember\n- short', ASKED, 'examples')).toBe(
       '## What I asked to remember\n- short\n- examples',

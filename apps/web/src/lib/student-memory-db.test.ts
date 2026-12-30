@@ -74,12 +74,11 @@ describe('appendLearnerPersonaLine', () => {
     expect(await persona('dan')).toBe('של דן');
   });
 
-  it('keeps both lines when two are saved at the same moment', async () => {
-    await Promise.all([
-      appendLearnerPersonaLine('noa', 'מה ביקשתי לזכור', 'בקשה'),
-      appendLearnerPersonaLine('noa', 'תצפיות אחרונות', 'תצפית'),
-    ]);
-    expect(await persona('noa')).toMatch(/- בקשה[\s\S]*דוגמה קודם[\s\S]*תצפית$/);
+  it('keeps every line when five are saved at the same moment', async () => {
+    const lines = ['ראשונה', 'שנייה', 'שלישית', 'רביעית', 'חמישית'];
+    await Promise.all(lines.map((l) => appendLearnerPersonaLine('noa', 'תצפיות אחרונות', l)));
+    const text = await persona('noa');
+    for (const l of [...lines, 'דוגמה קודם']) expect(text).toContain(l);
   });
 
   it('does not replace the text when it could not be read', async () => {

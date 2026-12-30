@@ -295,8 +295,9 @@ async function _consolidateLearnerMemoryInner(
     };
   }
   // A rewrite may tidy the text, not throw most of it away.
-  const worthKeeping = personaForChat(currentPersona, PERSONA_MAX_CHARS).length;
-  if (result.json.persona.trim().length < worthKeeping / 2) {
+  // Requests are left out of the comparison: they are put back below anyway.
+  const worthKeeping = personaForChat(withAskedLines(currentPersona, []), PERSONA_MAX_CHARS).length;
+  if (withAskedLines(result.json.persona, []).length < worthKeeping / 2) {
     return {
       ran: false,
       reason: 'rewrite_too_short',
