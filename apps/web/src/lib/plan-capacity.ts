@@ -15,8 +15,8 @@
 // ---------------------------------------------------------------------------
 
 export interface CapacityProfile {
-  next_test_date?: string | null;
-  final_goal_date?: string | null;
+  next_test_date?: string | Date | null;
+  final_goal_date?: string | Date | null;
   hours_per_week?: number | null;
 }
 
@@ -75,6 +75,13 @@ export function conceptsPerWeekFromHours(hours: number | null | undefined): numb
 // Range: [1, 24] weeks. A past goal still returns 1 (plan must show something).
 // ---------------------------------------------------------------------------
 
+/** The database driver returns DATE columns as Date objects, not as text. */
+function isoDay(value: string | Date | null | undefined): string | null {
+  if (!value) return null;
+  if (typeof value === 'string') return value.slice(0, 10);
+  return Number.isNaN(value.getTime()) ? null : value.toISOString().slice(0, 10);
+}
+
 /**
  * R1: Derive the plan horizon (study weeks from today to the goal deadline).
  */
@@ -82,8 +89,8 @@ export function planHorizon(
   profile: CapacityProfile,
   now: Date = new Date(),
 ): number | null {
-  const next = profile.next_test_date?.slice(0, 10) ?? null;
-  const final = profile.final_goal_date?.slice(0, 10) ?? null;
+  const next = isoDay(profile.next_test_date);
+  const final = isoDay(profile.final_goal_date);
 
   // The later date wins (same logic as resolveGoalDeadlineIso in goal-track.ts).
   let deadline: string | null = null;

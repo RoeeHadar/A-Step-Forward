@@ -153,6 +153,17 @@ function xactLockGuardQuery(txn: NeonSql, lockKey: string) {
 }
 
 /**
+ * Like xactLockGuardQuery, for saving a plan. The division has to depend on the lock:
+ * Postgres works out a constant `1 / 0` while planning, even in a CASE branch it never
+ * takes, so the older form fails every time.
+ */
+function planLockGuardQuery(txn: NeonSql, lockKey: string) {
+  return txn`
+    SELECT 1 / (CASE WHEN pg_try_advisory_xact_lock(hashtext(${lockKey})) THEN 1 ELSE 0 END) AS ok
+  `;
+}
+
+/**
  * Atomically write consolidated persona + archive promoted notes.
  * Uses a transaction-level advisory lock (safe on Neon pooled HTTP connections).
  */
@@ -1709,6 +1720,8 @@ async function persistLearningPlanTransaction(args: {
 
   for (let i = 0; i < filteredTokenWeekGroups.length; i++) {
     const concepts = filteredTokenWeekGroups[i]!;
+    // A short topic list fills only week 1. An empty week has no test, so it can't be finished.
+    if (concepts.length === 0) continue;
     const weekId = randomUUID();
     const quizDue = new Date(startDate);
     quizDue.setDate(quizDue.getDate() + 7 * (i + 1));
@@ -1726,7 +1739,7 @@ async function persistLearningPlanTransaction(args: {
 
   const lockKey = learnerAdvisoryLockKey('plan-gen', learnerId);
   const persistQueries = [
-    xactLockGuardQuery(s, lockKey),
+    planLockGuardQuery(s, lockKey),
     s`DELETE FROM plan_weeks WHERE plan_id IN (SELECT id FROM learning_plans WHERE learner_id = ${learnerId})`,
     s`DELETE FROM learning_plans WHERE learner_id = ${learnerId}`,
     s`
