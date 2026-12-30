@@ -3,7 +3,7 @@ FROM python:3.11-slim AS base
 WORKDIR /app
 
 # Install uv
-COPY --from=ghcr.io/astral-sh/uv:0.4.10 /uv /uvx /usr/local/bin/
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /usr/local/bin/
 
 # Copy workspace definition files first for layer caching
 COPY pyproject.toml uv.lock ./
@@ -48,7 +48,7 @@ RUN uv pip install --python /app/.venv/bin/python --no-cache 'email-validator>=2
     && /app/.venv/bin/python -c "import email_validator; print('email_validator OK', email_validator.__version__)"
 
 # Verify learner-model + diagnostic packages import (matches CI import smoke)
-RUN uv run --package asf-api python -c "\
+RUN cd apps/api && /app/.venv/bin/python -c "\
 from app.main import app; \
 from learner_model_service.api import get_learner_model_service; \
 from diagnostic_service.api import get_diagnostic_service; \

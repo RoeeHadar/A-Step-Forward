@@ -49,7 +49,15 @@ members = [
   "mcp-servers/progress",
 ]
 
+# The default Linux build of torch brings about 4 GB of graphics card packages.
+# Nothing here runs on a graphics card, so Linux uses the CPU build instead.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.uv.sources]
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
 memory-service = { workspace = true }
 curriculum-service = { workspace = true }
 asf-api = { workspace = true }
