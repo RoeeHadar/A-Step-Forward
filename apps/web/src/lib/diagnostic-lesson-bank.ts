@@ -7,6 +7,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { getBundledLesson } from '@/lib/lesson-bundle';
 import { resolveConceptAlias, resolveConceptAliasCanonical } from '@/lib/concept-aliases';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { resolveCorrectBool } from '@/lib/answer-normalize';
 import type { DiagnosticItem, LearnerProfileRow, LessonQuestionRow } from '@/lib/neon-db';
 import { isTemplateDiagnosticStem } from '@/lib/neon-db';
@@ -89,9 +90,11 @@ function questionToItem(
   };
 }
 
-function relatedConceptIds(conceptId: string): string[] {
+function relatedConceptIds(conceptId: string, profile: LearnerProfileRow): string[] {
   const canonical = resolveConceptAliasCanonical(conceptId);
-  return [...new Set([conceptId, canonical, resolveConceptAlias(conceptId)])];
+  return [...new Set([conceptId, canonical, resolveConceptAlias(conceptId)])].filter(
+    (id) => !heldOutForLearner(id, profile),
+  );
 }
 
 export function pickDiagnosticItemFromLessonBank(
@@ -108,7 +111,7 @@ export function pickDiagnosticItemFromLessonBank(
 
   const candidates: DiagnosticItem[] = [];
 
-  for (const cid of relatedConceptIds(conceptId)) {
+  for (const cid of relatedConceptIds(conceptId, profile)) {
     const lesson = getBundledLesson(cid);
     if (!lesson) continue;
     const subject = lesson.lesson.subject === 'physics' ? 'physics' : 'math';

@@ -13,6 +13,7 @@ import { getLessonIndexEntry } from '@/lib/lesson-index';
 import { isConceptInBundle } from '@/lib/lesson-bundle-membership';
 import kg from '@/lib/kg-data.json';
 import { getCategoryById, SUBJECT_TO_CATEGORY } from '@/lib/curriculum-categories';
+import { droppedFrom2027 } from '@/lib/school-scope';
 import { resolveConceptAlias, dedupeConceptIdsForCatalog, resolveConceptAliasCanonical } from '@/lib/concept-aliases';
 import { resolveLessonConceptId } from '@/lib/lesson-concept-resolve';
 import { getServerLocale } from '@/i18n/locale-server';
@@ -281,8 +282,12 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
   const doneCount = conceptsWithCoverage.filter((c) => c.status === 'done').length;
   const totalWithLesson = conceptsWithCoverage.filter((c) => c.hasLesson).length;
 
+  const schoolTrack = category?.id.match(/^high_school_math_(\dpt)$/)?.[1];
+
   // The one topic to send a returning learner to: the first they have started and not finished.
-  const orderedConcepts = sectionGroups.flatMap((g) => g.concepts).filter((c) => c.hasLesson);
+  const orderedConcepts = sectionGroups
+    .flatMap((g) => g.concepts)
+    .filter((c) => c.hasLesson && !droppedFrom2027(c.id, schoolTrack)?.whole);
   const nextConceptId = learnerId
     ? (orderedConcepts.find((c) => c.status && c.status !== 'done') ??
         (doneCount > 0 ? orderedConcepts.find((c) => c.status === null) : undefined))?.id
@@ -391,7 +396,11 @@ export default async function SubjectPage({ params }: { params: Promise<{ subjec
                           >
                             {title}
                           </span>
-                          {c.status ? (
+                          {droppedFrom2027(c.id, schoolTrack)?.whole ? (
+                            <span className="shrink-0 text-sm text-muted-foreground">
+                              {t.notIn2027}
+                            </span>
+                          ) : c.status ? (
                             <span className="shrink-0 text-sm text-muted-foreground">
                               {statusLabels[c.status]}
                               {c.status !== 'done' && pct !== null

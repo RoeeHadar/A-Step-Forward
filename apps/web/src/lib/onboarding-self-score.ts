@@ -33,7 +33,7 @@ const FOUNDATIONAL_BY_GOAL: Partial<Record<GoalKey, string[]>> = {
     'triangles_congruence',
     'circles',
     'trigonometry_ratios',
-    'combinatorics',
+    'probability_basic',
   ],
   bagrut_math_5: [
     'equations_quadratic',

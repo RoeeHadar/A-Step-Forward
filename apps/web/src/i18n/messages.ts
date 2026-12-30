@@ -260,6 +260,9 @@ const messages = {
       statusDone: 'Done',
       statusInProgress: 'In progress',
       statusReview: 'Review needed',
+      notIn2027: 'Not in 2027 exams',
+      notIn2027Whole: 'The 2027 matriculation exams do not include this topic.',
+      notIn2027Part: 'The 2027 matriculation exams leave out this part: {part}.',
     },
     book: {
       eyebrow: 'Private lessons',
@@ -710,6 +713,9 @@ const messages = {
       statusDone: 'הושלם',
       statusInProgress: 'בתהליך',
       statusReview: 'דרוש חזרה',
+      notIn2027: 'לא בבחינות 2027',
+      notIn2027Whole: 'הנושא הזה לא ייכלל בבחינות הבגרות של 2027.',
+      notIn2027Part: 'בבחינות הבגרות של 2027 לא ייכלל החלק הזה: {part}.',
     },
     book: {
       eyebrow: 'שיעורים פרטיים',

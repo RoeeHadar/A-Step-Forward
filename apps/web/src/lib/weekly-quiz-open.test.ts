@@ -149,7 +149,19 @@ describe('opening the weekly test', () => {
       return quiz!.questions.map((q) => q.topic);
     };
     expect(new Set(await topicsIn(1))).toEqual(new Set(['arithmetic']));
-    expect(await topicsIn(3)).toContain('integrals_applications');
+    // The old plan's topic now stands for the two that the 4-unit exam has.
+    const later = await topicsIn(3);
+    expect(later).toContain('areas_between_curves');
+    expect(later).not.toContain('integrals_applications');
+  });
+
+  it('asks a 4-unit learner about areas in the week that a new plan has them', async () => {
+    Object.assign(db.profile, {
+      goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    db.concepts = ['areas_between_curves'];
+    const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 9, 'he');
+    expect(quiz!.questions.map((q) => q.topic)).toContain('areas_between_curves');
   });
 
   it('gives a shorter test to someone who concentrates for 20 minutes', async () => {

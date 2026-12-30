@@ -100,7 +100,7 @@ const weakInDerivatives = student(
   [
     ...answers('derivatives_chain_rule', '0h0g0', 1),
     ...answers('derivatives_polynomial_rational', '1111', 6),
-    ...answers('limits_intro', '1111', 9),
+    ...answers('limits_5pt', '1111', 9),
   ],
   { thisWeek: ['derivatives_chain_rule'] },
 );
@@ -173,7 +173,7 @@ export const COMPARE_CASES: CompareCase[] = [
   {
     id: 'tutor-why-cancel',
     agent: 'tutor',
-    topic: 'limits_intro',
+    topic: 'limits_5pt',
     history: [
       { role: 'user', content: 'מה הגבול של $\\frac{x^2-4}{x-2}$ כש־$x$ שואף ל־2?' },
       {
@@ -183,7 +183,7 @@ export const COMPARE_CASES: CompareCase[] = [
     ],
     message: 'לא הבנתי, איך זה 4 אם אסור בכלל להציב 2?',
     student: student('5pt', [
-      ...answers('limits_intro', '0100', 1),
+      ...answers('limits_5pt', '0100', 1),
       ...answers('factoring', '1111', 8),
     ]),
     must: [/(?<!לא )4/],
@@ -237,13 +237,13 @@ export const COMPARE_CASES: CompareCase[] = [
       '5pt',
       [
         ...answers('derivatives_chain_rule', '0010', 1),
-        ...answers('sequences_arithmetic', '11111', 3),
-        ...answers('limits_intro', '1101', 12),
+        ...answers('logarithms', '11111', 3),
+        ...answers('limits_5pt', '1101', 12),
       ],
       { thisWeek: ['derivatives_chain_rule'] },
     ),
     judgeNote:
-      'תלמיד 5 יח״ל. מתקשה בכלל השרשרת, וזה גם נושא השבוע. חזק בסדרות חשבוניות. מאמן טוב ייתן תרגיל אחד בכלל השרשרת ברמה שאפשר להתחיל ממנה, בלי לגלות את הפתרון.',
+      'תלמיד 5 יח״ל. מתקשה בכלל השרשרת, וזה גם נושא השבוע. חזק בלוגריתמים. מאמן טוב ייתן תרגיל אחד בכלל השרשרת ברמה שאפשר להתחיל ממנה, בלי לגלות את הפתרון.',
   },
   {
     id: 'coach-after-wrong-answer',

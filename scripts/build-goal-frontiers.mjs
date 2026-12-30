@@ -20,7 +20,8 @@
  *
  * A thin, optional override file (goal-frontiers.overrides.json) may reorder,
  * add/remove core concepts, define the stretch set, or flip criticality. Overrides
- * are the ONLY hand-authored layer; everything else stays in sync with the KG.
+ * and school-scope.json (what the Ministry programme and the 2027 exams leave out)
+ * are the only hand-authored layers; everything else stays in sync with the KG.
  *
  * Output: apps/web/src/lib/goal-frontiers.generated.json
  *
@@ -40,6 +41,7 @@ const LIB_DIR = path.join(ROOT, 'apps', 'web', 'src', 'lib');
 const KG_FILE = path.join(LIB_DIR, 'kg-data.json');
 const CROSS_EDGES_FILE = path.join(LIB_DIR, 'kg-cross-edges.json');
 const OVERRIDES_FILE = path.join(LIB_DIR, 'goal-frontiers.overrides.json');
+const SCOPE_FILE = path.join(LIB_DIR, 'school-scope.json');
 const OUT_FILE = path.join(LIB_DIR, 'goal-frontiers.generated.json');
 
 const MANIFEST_VERSION = 1;
@@ -155,6 +157,17 @@ try {
   overrides = {};
 }
 
+const scope = JSON.parse(fs.readFileSync(SCOPE_FILE, 'utf-8'));
+/** Topics a school goal must not hold. Same rule as isHeldOut() in school-scope.ts. */
+function heldOut(goalKey) {
+  if (!goalKey.startsWith('bagrut_math_')) return new Set();
+  const track = GOAL_POINTS_GROUP[goalKey];
+  const dropped = Object.entries(scope.dropped_2027[track]).filter(([, d]) => d.whole);
+  return new Set([...scope.outside[track], ...dropped.map(([id]) => id)]);
+}
+/** Stretch topics come from one level up, so that level's list counts too. */
+const NEXT_SCHOOL_GOAL = { bagrut_math_3: 'bagrut_math_4', bagrut_math_4: 'bagrut_math_5' };
+
 // ---------------------------------------------------------------------------
 // Helpers.
 // ---------------------------------------------------------------------------
@@ -233,6 +246,8 @@ function buildFrontier(goalKey) {
   // Apply overrides.
   for (const id of ov.add_core ?? []) if (byId[id]) core.add(id);
   for (const id of ov.remove_core ?? []) core.delete(id);
+  const held = heldOut(goalKey);
+  for (const id of held) core.delete(id);
 
   // Depth + direct downstream degree within the core set.
   const depthMemo = new Map();
@@ -292,6 +307,10 @@ function buildFrontier(goalKey) {
       // A concept the goal work "applies to" or "generalizes into" is enrichment.
       if (core.has(e.src) && byId[e.dst] && !core.has(e.dst)) stretch.add(e.dst);
     }
+  }
+  if (held.size > 0) {
+    const above = heldOut(NEXT_SCHOOL_GOAL[goalKey] ?? '');
+    for (const id of [...held, ...above]) stretch.delete(id);
   }
 
   return {

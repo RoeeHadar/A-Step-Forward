@@ -31,6 +31,7 @@ import { currentActiveWeek } from '@/lib/exam-prep';
 import {
   bootstrapConceptIdsForProfile,
   filterConceptIdsForProfile,
+  taughtForSchoolExams,
 } from '@/lib/quiz-concept-filter';
 import { filterSolvableQuizQuestions } from '@/lib/quiz-solvability';
 import { checkQuizAnswers } from '@/lib/quiz-answer-check';
@@ -154,8 +155,9 @@ function questionCountFromBudget(
 }
 
 /**
- * The asked topics that a test may be about. The goal's own list decides first:
- * the catalog levels miss some, like limits at 4 units, and dropping one would
+ * The asked topics that a test may be about. The goal's own list and the
+ * level's page decide first: the catalog levels miss some, like limits and
+ * logarithms at 4 units, and dropping one would
  * quietly give a test on something else.
  */
 export function topicsForTest(topics: string[], profile: LearnerProfileRow | null): string[] {
@@ -163,7 +165,11 @@ export function topicsForTest(topics: string[], profile: LearnerProfileRow | nul
     learnerTrack(profile).goalKeys.flatMap((k) => getFrontier(k)?.core.map((c) => c.id) ?? []),
   );
   return topics.filter(
-    (id) => kgById[id] && (goal.has(id) || filterConceptIdsForProfile([id], profile).length > 0),
+    (id) =>
+      kgById[id] &&
+      (goal.has(id) ||
+        taughtForSchoolExams(id, profile) ||
+        filterConceptIdsForProfile([id], profile).length > 0),
   );
 }
 

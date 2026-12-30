@@ -14,8 +14,11 @@ import lessonsIndex from '@/lib/lessons-index.generated.json';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
 import { conceptMatchesSubjects } from '@/lib/concept-scope';
+import { getCategoryById } from '@/lib/curriculum-categories';
 import { toIsoDateOnly } from '@/lib/goal-track';
+import { canonicalConceptId } from '@/lib/plan-catalog';
 import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
+import { isHeldOut } from '@/lib/school-scope';
 import type { LearnerProfileRow } from '@/lib/neon-db';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 
@@ -143,12 +146,13 @@ const kgConcepts = (
   }
 ).concepts;
 const levelsById = new Map(kgConcepts.map((c) => [c.id, c.points_levels ?? []]));
-const tracksById = new Map(
-  (lessonsIndex as Array<{ id: string; math_track?: string[] | string | null }>).map((l) => [
-    l.id,
-    [l.math_track ?? []].flat(),
-  ]),
-);
+const tracksById = new Map<string, string[]>();
+for (const l of lessonsIndex as Array<{ id: string; math_track?: string[] | string | null }>) {
+  // A level's own lesson (`limits_at_infinity__5pt`) puts its topic on that level too.
+  for (const id of new Set([l.id, l.id.replace(/__\w+$/, '')])) {
+    tracksById.set(id, [...(tracksById.get(id) ?? []), ...[l.math_track ?? []].flat()]);
+  }
+}
 
 function uniqueByTopic(ids: string[]): string[] {
   const seen = new Set<string>();
@@ -204,8 +208,12 @@ function onTrack(conceptId: string, group: string | null, subjects: string[]): b
   if (!ids.some((id) => levelsById.has(id) || tracksById.has(id))) return false;
   // A track names its subject; lesson subjects ("calculus_1") do not match the profile's.
   if (!group) return conceptMatchesSubjects(conceptId, subjects);
+  // The level's page also lists topics whose tags miss the level, like derivative rules at 4 units.
+  const page = getCategoryById(`high_school_math_${group}`)?.concept_ids ?? [];
   return (
-    levels.includes(group) || (LESSON_TRACKS[group] ?? [group]).some((t) => tracks.includes(t))
+    page.includes(conceptId) ||
+    levels.includes(group) ||
+    (LESSON_TRACKS[group] ?? [group]).some((t) => tracks.includes(t))
   );
 }
 
@@ -310,8 +318,13 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
   const pointsGroup = getFrontier(goalKey)?.points_group ?? profile?.points_group ?? null;
   const subjects = profile?.subjects ?? [];
   // Without a profile we cannot tell what belongs, so no topic is claimed.
+  // Answered or planned before, but not in their school exams: left out as well.
+  const examTrack = goalKey?.startsWith('bagrut_math_') ? pointsGroup : null;
   const belongs = (id: string) =>
     profile != null &&
+    !isHeldOut(id, examTrack) &&
+    // A university id for such a topic, like `uni_integration_techniques`.
+    !isHeldOut(canonicalConceptId(id) ?? id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
   const thisWeek = uniqueByTopic(input.activeWeekConceptIds).filter(belongs);
 

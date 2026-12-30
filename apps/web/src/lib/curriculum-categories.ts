@@ -75,6 +75,7 @@ export interface CurriculumCategory {
 //   372 REMOVES calculus, ADDS linear programming + quadratic modeling + spatial reasoning
 // ─────────────────────────────────────────────────────────────────────────────
 const MATH_3PT_NEW_CONCEPTS = [
+  'similar_triangles',
   'data_representation',
   'descriptive_statistics',
   'basic_probability',
@@ -83,16 +84,13 @@ const MATH_3PT_NEW_CONCEPTS = [
   'basic_statistics_3pt',
   'probability_basics_3pt',
   'probability_conditional_3pt',
-  'linear_regression_3pt',
   'linear_programming',
   'geometry_basics',
   'circles',
-  'triangles_congruence',
   'equations_linear',
   'functions_linear',
   'functions_quadratic',
   'functions_exponential',
-  'function_transformations',
   'trigonometry_ratios',
   'percentages_and_interest',
   // New 372 track topics
@@ -100,14 +98,6 @@ const MATH_3PT_NEW_CONCEPTS = [
   'quadratic_model_fitting',
   'spatial_reasoning',
   '3d_solids_volume',
-];
-
-// Old 382 track only — calculus removed from new 372 curriculum
-const MATH_3PT_OLD_TRACK_ONLY = [
-  'limits_4pt',
-  'derivatives_intro',
-  'derivatives_rules',
-  'integrals_intro',
 ];
 
 // Keep old KG concept IDs so that conceptIdsForLevel('3pt') still covers the knowledge graph.
@@ -118,15 +108,11 @@ const MATH_3PT_KG_LEGACY = [
   'equations_quadratic',
   'inequalities',
   'exponents',
-  'factoring',
-  'fractions_algebraic',
   'word_problems',
   'functions_intro',
   'functions_linear',
   'functions_quadratic',
   'functions_exponential',
-  'sequences_arithmetic',
-  'sequences_geometric',
   'analytic_geometry_basic',
   'geometry_basics',
   'trigonometry_ratios',
@@ -134,7 +120,7 @@ const MATH_3PT_KG_LEGACY = [
   'descriptive_stats',
   'probability_basic',
 ];
-const MATH_3PT_CONCEPTS = [...new Set([...MATH_3PT_NEW_CONCEPTS, ...MATH_3PT_KG_LEGACY, ...MATH_3PT_OLD_TRACK_ONLY])];
+const MATH_3PT_CONCEPTS = [...new Set([...MATH_3PT_NEW_CONCEPTS, ...MATH_3PT_KG_LEGACY])];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MATH — 4 UNITS
@@ -144,6 +130,8 @@ const MATH_3PT_CONCEPTS = [...new Set([...MATH_3PT_NEW_CONCEPTS, ...MATH_3PT_KG_
 // ─────────────────────────────────────────────────────────────────────────────
 const MATH_4PT_NEW_CONCEPTS = [
   // Foundations (visible parent path when browsing 4pt learn)
+  'fractions_algebraic',
+  'inequalities',
   'algebra_basics',
   'equations_linear',
   'equations_quadratic',
@@ -166,7 +154,6 @@ const MATH_4PT_NEW_CONCEPTS = [
   'integrals_polynomial_rational',
   'integrals_4pt',
   'areas_between_curves',
-  'volumes_of_revolution_basic',
   'derivatives_exponential_logarithm',
   'logarithmic_equations',
   'analytic_geometry',
@@ -185,14 +172,12 @@ const MATH_4PT_NEW_CONCEPTS = [
   'vectors_plane',
   'vectors_2d',
   // Paper 2 topics (472/482)
-  'derivatives_trigonometric',
   'exponential_growth_decay_models',
 ];
 const MATH_4PT_KG_LEGACY = [
   'quadrilaterals',
   'triangles_congruence',
   'circles',
-  'combinatorics',
   'analytic_geometry',
   'logarithms',
 ];
@@ -207,6 +192,8 @@ const MATH_4PT_CONCEPTS = [...new Set([...MATH_4PT_NEW_CONCEPTS, ...MATH_4PT_KG_
 // ─────────────────────────────────────────────────────────────────────────────
 const MATH_5PT_NEW_CONCEPTS = [
   // Foundations (visible when browsing 5pt learn)
+  'fractions_algebraic',
+  'inequalities',
   'algebra_basics',
   'equations_linear',
   'equations_quadratic',
@@ -216,28 +203,23 @@ const MATH_5PT_NEW_CONCEPTS = [
   'factoring',
   'limits_5pt',
   'limits_at_infinity',
-  'limits_trigonometric_5pt',
   'derivatives_intro',
   'derivatives_chain_rule',
   'derivatives_trigonometric',
   'derivatives_trig_exp',
   // implicit_differentiation: university / explanatory only — not MoE 5pt catalog
-  'optimization_related_rates',
   'function_analysis_asymptotes',
   'function_analysis_5pt',
   'integrals_trigonometric',
   'integrals_trig_exp',
   'integrals_substitution_basic',
   'integration_substitution',
-  'volumes_of_revolution',
   'derivatives_exponential_logarithm',
   'exponential_growth_decay_models',
   'sequences_arithmetic',
   'sequences_geometric',
-  'sequences_5pt',
   'mathematical_induction',
   'combinatorics_5pt',
-  'distributions',
   'trigonometry_identities',
   'trigonometry_equations',
   'analytic_geometry',
@@ -262,13 +244,13 @@ const MATH_5PT_NEW_CONCEPTS = [
   'trigonometry_sine_cosine_laws',
 ];
 const MATH_5PT_KG_LEGACY = [
+  'volumes_of_revolution_basic',
   'logarithms',
   'function_transformations',
   'trigonometry_identities',
   'trigonometry_equations',
   'analytic_geometry',
   'vectors_2d',
-  'distributions',
   // bare `limits` removed — use limits_5pt (algebraic MoE), not squeeze/ε–δ variant
   'continuity',
   'derivatives_intro',
@@ -277,8 +259,6 @@ const MATH_5PT_KG_LEGACY = [
   'optimization_problems',
   'integrals_intro',
   'definite_integrals',
-  'integrals_techniques',
-  'integrals_applications',
   'complex_numbers',
 ];
 const MATH_5PT_CONCEPTS = [...new Set([...MATH_5PT_NEW_CONCEPTS, ...MATH_5PT_KG_LEGACY])];
@@ -450,6 +430,9 @@ const MAKHINA_PHYSICS_CONCEPTS = [
 // CALCULUS 1 — University (Ariel syllabus: numbers → integrals + areas)
 // ─────────────────────────────────────────────────────────────────────────────
 const CALCULUS_1_CONCEPTS = [
+  'optimization_related_rates',
+  'sequences_5pt',
+  'limits_trigonometric_5pt',
   'number_sets_review',
   'function_basics_uni',
   'limits_intro',
@@ -490,6 +473,8 @@ const CALCULUS_1_CONCEPTS = [
 // CALCULUS 2 — University (integrals + series + multivariable)
 // ─────────────────────────────────────────────────────────────────────────────
 const CALCULUS_2_CONCEPTS = [
+  'volumes_of_revolution_basic',
+  'volumes_of_revolution',
   'integrals_intro',
   'integration_substitution',
   'integration_by_parts',
@@ -542,6 +527,7 @@ const STATS_PROB_CONCEPTS = [
   'hypothesis_testing_z_t',
   'linear_regression_correlation',
   'linear_regression_least_squares',
+  'linear_regression_3pt',
   'correlation_coefficient',
   'chi_square_goodness_of_fit',
   'anova_one_way',
@@ -586,7 +572,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'probability_basics_3pt',
           'probability_conditional_3pt',
           'data_representation',
-          'linear_regression_3pt',
           'linear_programming',
           'descriptive_stats',
           'probability_basic',
@@ -598,8 +583,8 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         enLabel: 'Geometry & Measurement',
         concept_ids: [
           'geometry_basics',
+          'similar_triangles',
           'circles',
-          'triangles_congruence',
           'analytic_geometry_basic',
           'spatial_reasoning',
           '3d_solids_volume',
@@ -614,18 +599,13 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'functions_linear',
           'functions_quadratic',
           'functions_exponential',
-          'function_transformations',
           'algebra_basics',
           'arithmetic',
           'equations_quadratic',
           'exponents',
-          'factoring',
-          'fractions_algebraic',
           'inequalities',
           'word_problems',
           'functions_intro',
-          'sequences_arithmetic',
-          'sequences_geometric',
         ],
       },
       {
@@ -648,18 +628,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         heLabel: 'מתמטיקה יישומית',
         enLabel: 'Applied Math',
         concept_ids: [ 'percentages_and_interest' ],
-      },
-      {
-        id: 'calculus_old_track_3pt',
-        heLabel: 'חדו״א — מסלול ישן בלבד (382)',
-        enLabel: 'Calculus — Old Track Only (382)',
-        old_track_only: true,
-        concept_ids: [
-          'limits_4pt',
-          'derivatives_intro',
-          'derivatives_rules',
-          'integrals_intro',
-        ],
       },
     ],
   },
@@ -700,6 +668,8 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'functions_linear',
           'functions_quadratic',
           'factoring',
+          'fractions_algebraic',
+          'inequalities',
           'word_problems',
           'analytic_geometry_basic',
         ],
@@ -723,7 +693,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'integrals_polynomial_rational',
           'integrals_4pt',
           'areas_between_curves',
-          'volumes_of_revolution_basic',
           'logarithms',
         ],
       },
@@ -753,19 +722,17 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'descriptive_statistics',
           'normal_distribution_z_scores',
           'linear_regression_correlation',
-          'combinatorics',
           'probability_trees_tables',
         ],
       },
       {
         id: 'paper2_trig_exp_log_4pt',
-        heLabel: 'שאלון 2 — טריגונומטריה, מעריכיות ולוגריתמים (35%)',
-        enLabel: 'Paper 2 — Trig, Exp & Log Calculus (35%)',
+        heLabel: 'שאלון 2 — פונקציות מעריכיות ולוגריתמיות (35%)',
+        enLabel: 'Paper 2 — Exponential & Logarithmic Functions (35%)',
         exam_paper: 'paper_2',
         concept_ids: [
           'derivatives_exponential_logarithm',
           'logarithmic_equations',
-          'derivatives_trigonometric',
           'exponential_growth_decay_models',
         ],
       },
@@ -830,6 +797,8 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'functions_linear',
           'functions_quadratic',
           'factoring',
+          'fractions_algebraic',
+          'inequalities',
         ],
       },
       {
@@ -839,29 +808,23 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         exam_paper: 'paper_1',
         concept_ids: [
           'limits_5pt',
-          'limits_at_infinity',
-          'limits_trigonometric_5pt',
           'continuity',
           'derivatives_intro',
           'derivatives_chain_rule',
           'derivatives_trigonometric',
           'derivatives_trig_exp',
-          'optimization_related_rates',
           'function_analysis_asymptotes',
           'function_analysis_5pt',
           'functions_even_odd',
           'integrals_trigonometric',
+          'volumes_of_revolution_basic',
           'integrals_trig_exp',
           'integrals_substitution_basic',
           'integration_substitution',
-          'volumes_of_revolution',
-          'derivatives_exponential_logarithm',
           'derivatives_rules',
           'derivatives_applications',
           'integrals_intro',
           'definite_integrals',
-          'integrals_techniques',
-          'integrals_applications',
           'optimization_problems',
         ],
       },
@@ -877,9 +840,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'combinatorics_5pt',
           'combinatorics',
           'function_transformations',
-          'logarithms',
-          'sequences_5pt',
-          'exponential_growth_decay_models',
         ],
       },
       {
@@ -903,7 +863,6 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'probability_trees_tables',
           'probability_bernoulli',
           'probability_conditional_bayes',
-          'distributions',
         ],
       },
       {
@@ -931,6 +890,18 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'analytic_geometry_parabola',
           'analytic_geometry_ellipse',
           'circles',
+        ],
+      },
+      {
+        id: 'paper2_exp_log_5pt',
+        heLabel: 'שאלון 2 — גדילה ודעיכה, פונקציות מעריכיות ולוגריתמיות',
+        enLabel: 'Paper 2 — Growth & Decay, Exponential & Logarithmic Functions',
+        exam_paper: 'paper_2',
+        concept_ids: [
+          'logarithms',
+          'exponential_growth_decay_models',
+          'limits_at_infinity',
+          'derivatives_exponential_logarithm',
         ],
       },
       {
@@ -1306,6 +1277,7 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         concept_ids: [
           'limits_intro',
           'limits_at_infinity',
+          'limits_trigonometric_5pt',
           'limits_epsilon_delta',
           'continuity',
           'continuity_discontinuity',
@@ -1320,6 +1292,7 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
         enLabel: 'Sequences & Series',
         concept_ids: [
           'sequences_limits',
+          'sequences_5pt',
           'sequences_monotone_bounded',
           'series_convergence_tests',
           'series_absolute_convergence',
@@ -1347,6 +1320,7 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'function_analysis_asymptotes',
           'function_investigation_uni',
           'optimization_problems',
+          'optimization_related_rates',
           'absolute_extrema',
           'derivatives_applications',
         ],
@@ -1395,6 +1369,8 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'integration_substitution',
           'integration_by_parts',
           'definite_integrals',
+          'volumes_of_revolution_basic',
+          'volumes_of_revolution',
           'integrals_techniques',
           'integrals_applications',
         ],
@@ -1520,6 +1496,7 @@ export const CURRICULUM_CATEGORIES: CurriculumCategory[] = [
           'chi_square_tests',
           'linear_regression_correlation',
           'linear_regression_least_squares',
+          'linear_regression_3pt',
           'correlation_coefficient',
         ],
       },

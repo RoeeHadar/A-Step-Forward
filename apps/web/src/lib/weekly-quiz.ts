@@ -631,17 +631,23 @@ export async function generateWeeklyQuizForUser(
 
   const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
 
-  const weekValid = weekConceptIds.filter((id) => Boolean(kgById[id]));
+  const track = learnerTrack(profile);
+  // Plans saved earlier hold the university topic instead of the two school ones
+  // it stood for, and put it in a new 4-unit learner's first weeks. Don't test a
+  // beginner on it.
+  const weekTopics = weekConceptIds.flatMap((id) => {
+    if (id !== 'integrals_applications' || !/^[45]pt$/.test(track.pointsGroup ?? '')) return [id];
+    if (track.pointsGroup === '4pt' && weekNum <= 2 && weekConceptIds.length > 1) return [];
+    return ['areas_between_curves', 'integrals_polynomial_rational'];
+  });
+  const weekValid = [...new Set(weekTopics)].filter((id) => Boolean(kgById[id]));
   // The levels in kg-data.json miss topics that 4-unit plans teach, such as the
   // rules of differentiation. What the goal's own topic list has also belongs.
   const goalTopics = new Set(
-    learnerTrack(profile).goalKeys.flatMap((key) =>
+    track.goalKeys.flatMap((key) =>
       (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
     ),
   );
-  // Plans saved before the order of topics was fixed put areas under a graph in a
-  // new 4-unit learner's first weeks. Don't test a beginner on them.
-  if (weekNum <= 2) goalTopics.delete('integrals_applications');
   const atLevel = new Set(filterConceptIdsForProfile(weekValid, profile));
   const byProfile = weekValid.filter((id) => atLevel.has(id) || goalTopics.has(id));
   const profileSubjects = new Set(profile?.subjects ?? []);
@@ -677,7 +683,7 @@ export async function generateWeeklyQuizForUser(
     prerequisitesOf: (id) => kgById[id]?.prerequisites ?? [],
     isUniversityTopic: (id) =>
       !(kgById[id]?.points_levels ?? []).some((l) => SCHOOL_TOPIC_LEVELS.has(l)),
-    ...learnerTrack(profile),
+    ...track,
     examItems: listExamStyleItems(),
     lessonQuestions,
     count: QUESTION_COUNT,

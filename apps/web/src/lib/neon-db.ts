@@ -13,6 +13,7 @@ import { neon, neonConfig } from '@neondatabase/serverless';
 import { randomUUID } from 'node:crypto';
 import type { LearnerDashboard } from '@asf/schemas/curriculum';
 import type { MemoryRecord } from '@asf/schemas/memory';
+import { isHeldOut } from './school-scope';
 import kg from './kg-data.json';
 import { logger } from './logger';
 import {
@@ -39,7 +40,12 @@ import {
 } from './test-attempts';
 import { isExamForGroup } from './test-plan';
 import mockExams from './mock-exams/index.json';
-import { goalKeyToPointsGroup, inferGoalKeyFromGoalText, sanitizeConceptIds } from './plan-catalog';
+import {
+  canonicalConceptId,
+  goalKeyToPointsGroup,
+  inferGoalKeyFromGoalText,
+  sanitizeConceptIds,
+} from './plan-catalog';
 import {
   buildFastPlanConceptOrder,
   bootstrapConceptsForProfile,
@@ -722,7 +728,10 @@ export async function fetchDiagnosticItemForConcept(
   const { resolveConceptAliasCanonical } = await import('./concept-aliases');
   const { stemAlreadyAsked } = await import('./diagnostic-stem-dedupe');
 
-  const topicId = resolveConceptAliasCanonical(conceptId);
+  const topicId =
+    canonicalConceptId(conceptId) === conceptId
+      ? conceptId
+      : resolveConceptAliasCanonical(conceptId);
   if (!conceptAllowedForProfile(topicId, profile)) return null;
 
   const s = requireSql();
@@ -1478,8 +1487,13 @@ export async function generateLearningPlan(
         numWeeks,
       });
 
+  // A topic the learner asked for by name stays; the plan itself never adds one
+  // that is outside their school exams.
+  const { heldOutForLearner } = await import('./quiz-concept-filter');
+  const inProgramme = (id: string) => !heldOutForLearner(id, profile);
+  if (!options.focusConceptsOnly) sorted = sorted.filter(inProgramme);
   if (sorted.length === 0) {
-    sorted = bootstrapConceptsForProfile(profile, mastery);
+    sorted = bootstrapConceptsForProfile(profile, mastery).filter(inProgramme);
   }
 
   if (sorted.length === 0) {
@@ -2034,12 +2048,14 @@ export async function advanceRollingPlanWindow(
         priorityConcepts: carryForwardWeak,
       },
     });
+    const { heldOutForLearner } = await import('./quiz-concept-filter');
+    const open = (id: string) => !usedConcepts.has(id) && !heldOutForLearner(id, profile);
     nextConcepts = ordered
-      .filter((id) => !usedConcepts.has(id))
+      .filter(open)
       .slice(0, CONCEPTS_PER_ROLLING_WEEK);
     if (nextConcepts.length === 0) {
       nextConcepts = bootstrapConceptsForProfile(profile, mastery)
-        .filter((id) => !usedConcepts.has(id))
+        .filter(open)
         .slice(0, CONCEPTS_PER_ROLLING_WEEK);
     }
   }
@@ -5437,7 +5453,7 @@ function conceptIdsForSubjectParam(subject: string): string[] {
     .filter((c) => {
       if (c.subject !== base) return false;
       if (!level) return true;
-      return (c.points_levels ?? []).includes(level);
+      return (c.points_levels ?? []).includes(level) && !isHeldOut(c.id, level);
     })
     .map((c) => c.id);
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import kg from './kg-data.json';
 import type { LearnerProfileRow } from './neon-db';
+import { getCategoryById } from './curriculum-categories';
+import { isHeldOut } from './school-scope';
 import {
   buildStudentPicture,
   type AnswerRecord,
@@ -238,6 +240,43 @@ describe('which topics belong to the student', () => {
     // A mock exam stores its question ids as topics.
     expect(p.concepts.some((c) => c.conceptId === 'q17')).toBe(false);
     expect(p.recentMistakes.map((m) => m.conceptId)).toEqual(['complex_numbers']);
+  });
+
+  it('leaves out answered topics that are outside the 5-unit exams, but not at university', () => {
+    const work = {
+      answers: answers('integrals_techniques', 'nnn', 1),
+      activeWeekConceptIds: ['sequences_arithmetic', 'integrals_trigonometric'],
+    };
+    const school = build(work);
+    expect(school.pointsGroup).toBe('5pt');
+    expect(school.concepts.map((c) => c.conceptId)).not.toContain('integrals_techniques');
+    expect(school.recentMistakes).toEqual([]);
+    expect(school.thisWeek).toEqual(['integrals_trigonometric']);
+    expect(build({ answers: answers('uni_integration_techniques', 'n', 1) }).recentMistakes).toEqual([]);
+    // The lesson a 5-unit student opens for arithmetic sequences, cut from the 2027 exams.
+    expect(build({ activeWeekConceptIds: ['sequences_arithmetic__4pt'] }).thisWeek).toEqual([]);
+
+    const prep = build({
+      ...work,
+      profile: profile({ personality_profile: { goal_key: 'university_prep' } }),
+    });
+    expect(topic(prep, 'integrals_techniques').standing).toBe('weak');
+    expect(prep.thisWeek).toContain('sequences_arithmetic');
+  });
+
+  it.each(['3pt', '4pt', '5pt'])('sees work on every examined topic of the %s page', (track) => {
+    const school = profile({
+      points_group: track,
+      personality_profile: { goal_key: `bagrut_math_${track[0]}` },
+    });
+    const ids = getCategoryById(`high_school_math_${track}`)!.concept_ids.filter(
+      (id) => !isHeldOut(id, track),
+    );
+    expect(ids.length).toBeGreaterThan(15);
+    for (const id of ids) {
+      const p = build({ profile: school, answers: answers(id, 'n', 1) });
+      expect(p.recentMistakes.length, id).toBe(1);
+    }
   });
 
   it('knows Calculus 1 lessons that the topic list leaves out', () => {

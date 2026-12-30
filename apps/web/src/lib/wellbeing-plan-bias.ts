@@ -319,6 +319,7 @@ export async function selectMoraleConcepts(args: {
   const filterProfile = {
     subjects: args.profile.subjects,
     points_group: args.profile.points_group ?? null,
+    personality_profile: args.profile.personality_profile,
   } as Parameters<typeof conceptAllowedForProfile>[1];
 
   const anchors =
