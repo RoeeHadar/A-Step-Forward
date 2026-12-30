@@ -30,6 +30,10 @@ vi.mock('@/lib/neon-db', async (original) => ({
 vi.mock('@/lib/student-picture-load', async () => ({
   loadStudentPicture: (await import('./student')).loadStudentPicture,
 }));
+vi.mock('@/lib/learner-xp', async (original) => ({
+  ...(await original<typeof import('@/lib/learner-xp')>()),
+  ...(await import('./student')).noXp,
+}));
 vi.mock('@/lib/learning-plan', async (original) => ({
   ...(await original<typeof import('@/lib/learning-plan')>()),
   ...(await import('./student')).noSkillPath,

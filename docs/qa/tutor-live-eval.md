@@ -63,4 +63,4 @@ How to judge and read the result: [tutor-compare.md](tutor-compare.md). `tally` 
 
 The site answers some messages with a fixed text and never asks the model. Those are judged too, because learners see them; the summary names them.
 
-Different from the live site: without a database, our chat gets no lesson search results, saved notes, XP, weekly training block or skill path (the prerequisites with a percentage each). The student's profile, answers, averages and this week's topics are invented but go through the site's own code.
+Different from the live site: without a database, our chat gets no lesson search results, saved notes, XP, weekly training block or skill path (the prerequisites with a percentage each). The student's profile, answers, averages and this week's topics are invented but go through the site's own code. Topics due for review are worked out from those answers, with one skill for each topic.

@@ -155,6 +155,7 @@ async function askPlainly(
   c: CompareCase,
 ): Promise<{ reply: string; model: string; cutOff: boolean }> {
   const { baseUrl, apiKey } = getLLMConfig();
+  const none = { reply: '', model, cutOff: false };
   const res = await send(`${baseUrl}/chat/completions`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
@@ -167,9 +168,9 @@ async function askPlainly(
         { role: 'user', content: c.message },
       ],
     }),
-  });
-  if (!res.ok) return { reply: '', model, cutOff: false };
-  const body = (await res.json()) as {
+  }).catch(() => null);
+  if (!res?.ok) return none;
+  const body = (await res.json().catch(() => ({}))) as {
     choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
   };
   const choice = body.choices?.[0];

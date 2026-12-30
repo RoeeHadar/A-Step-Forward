@@ -17,6 +17,10 @@ vi.mock('@/lib/neon-db', async (original) => ({
 vi.mock('@/lib/student-picture-load', async () => ({
   loadStudentPicture: (await import('./student')).loadStudentPicture,
 }));
+vi.mock('@/lib/learner-xp', async (original) => ({
+  ...(await original<typeof import('@/lib/learner-xp')>()),
+  ...(await import('./student')).noXp,
+}));
 vi.mock('@/lib/learning-plan', async (original) => ({
   ...(await original<typeof import('@/lib/learning-plan')>()),
   ...(await import('./student')).noSkillPath,
@@ -162,6 +166,15 @@ describe('runComparison', () => {
     for (const p of strongInQuadratics) expect(p).not.toMatch(/\[equations_quadratic\][^\n]*~0%/);
   }, 60_000);
 
+  it('never tells our chat that a student who practised did nothing', async () => {
+    await runComparison({ cases: COMPARE_CASES, realFetch: fakeModel(), limits: LIMITS });
+    const prompts = bodies.filter((b) => b.stream).map((b) => b.messages[0]!.content);
+    expect(prompts).toHaveLength(COMPARE_CASES.length - 1);
+    for (const p of prompts) {
+      expect(p).not.toMatch(/XP: 0|\b0 XP|Reviews due: 0|No items due for review|No FSRS-due items/);
+    }
+  }, 60_000);
+
   it('tells the fixed status text what the student did and learns this week', async () => {
     const mentor = COMPARE_CASES.find((c) => c.id === 'mentor-today')!;
     const report = await runComparison({
@@ -187,6 +200,18 @@ describe('runComparison', () => {
     expect(report.unanswered).toEqual([weak.id, strong.id]);
     expect(report.summary).toEqual({ status: 'not_finished', stopped: null });
   }, 60_000);
+
+  it('treats a dropped connection as no answer', async () => {
+    const report = await runComparison({
+      cases: [weak],
+      realFetch: async (input, init) => {
+        if (isPlain(JSON.parse(String(init?.body)) as Body)) throw new TypeError('fetch failed');
+        return fakeModel()(input, init);
+      },
+      limits: LIMITS,
+    });
+    expect(report.unanswered).toEqual([weak.id]);
+  });
 
   it('gives the console back when a reply never comes', async () => {
     const write = process.stdout.write;

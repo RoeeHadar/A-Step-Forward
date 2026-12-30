@@ -56,6 +56,9 @@ describe('comparison cases', () => {
   it.each([
     ['tutor-chain-rule-weak', 'הנגזרת היא $5(3x^2+1)^4 \\cdot 6x$.', true],
     ['tutor-chain-rule-weak', 'הנגזרת היא $5(3x^2+1)^4$.', false],
+    ['tutor-chain-rule-weak', 'הנגזרת היא $6x(3x^2+1)^4$.', false],
+    ['tutor-chain-rule-weak', 'הנגזרת היא $30x(3x^2+1)^4$.', true],
+    ['tutor-why-cancel', 'זה לא אומר שהגבול לא קיים. הוא 4.', true],
     ['tutor-repeated-mistake', 'לא, $x^2+2\\cdot 3\\cdot x+9$.', true],
     ['tutor-repeated-mistake', 'כן, $x^2+9$.', false],
     ['tutor-why-cancel', 'הערך ב־2 לא קיים, אבל הגבול הוא 4.', true],
