@@ -639,6 +639,9 @@ export async function generateWeeklyQuizForUser(
       (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
     ),
   );
+  // Plans saved before the order of topics was fixed put areas under a graph in a
+  // new 4-unit learner's first weeks. Don't test a beginner on them.
+  if (weekNum <= 2) goalTopics.delete('integrals_applications');
   const atLevel = new Set(filterConceptIdsForProfile(weekValid, profile));
   const byProfile = weekValid.filter((id) => atLevel.has(id) || goalTopics.has(id));
   const profileSubjects = new Set(profile?.subjects ?? []);

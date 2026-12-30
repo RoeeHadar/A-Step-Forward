@@ -138,6 +138,20 @@ describe('opening the weekly test', () => {
     expect(quiz?.questions.every((q) => (q.parts?.length ?? 0) >= 2)).toBe(true);
   });
 
+  it('leaves integrals out of the first weeks of an older 4-unit plan, not of later weeks', async () => {
+    Object.assign(db.profile, {
+      goal: 'Pass Bagrut — Math 4pt', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    db.concepts = ['arithmetic', 'integrals_applications'];
+    const topicsIn = async (week: number) => {
+      db.saved = null;
+      const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', week, 'he');
+      return quiz!.questions.map((q) => q.topic);
+    };
+    expect(new Set(await topicsIn(1))).toEqual(new Set(['arithmetic']));
+    expect(await topicsIn(3)).toContain('integrals_applications');
+  });
+
   it('gives a shorter test to someone who concentrates for 20 minutes', async () => {
     db.profile.personality_profile = { goal_key: 'bagrut_math_5', attention_span_min: 20 };
     const quiz = await open();

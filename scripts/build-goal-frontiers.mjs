@@ -10,6 +10,9 @@
  * prerequisite depth (foundations first), and each concept is flagged with:
  *
  *   - depth      – longest prereq chain below the concept (0 = a root)
+ *   - anchor_depth – the same within the frontier only. It says how far a learner who
+ *                  has met the concept has come: having seen areas or probability in
+ *                  an older plan must not count as knowing everything before them
  *   - downstream – number of frontier concepts that depend on it directly
  *   - critical   – true when it is a transitive prereq of the goal terminal OR
  *                  its downstream degree is high (see FANOUT_CRITICAL). This is the
@@ -184,15 +187,17 @@ function ancestorsOf(start, allowed) {
  * Longest prereq chain length below `id` (0 = root). Cycle-safe. A prerequisite
  * outside the goal's set still counts: otherwise areas between curves, whose only
  * prerequisite (definite integrals) is tagged 5 units, looks like a first topic
- * at 4 units and lands in a beginner's first week.
+ * at 4 units and lands in a beginner's first week. With `within`, only
+ * prerequisites in that set count.
  */
-function depthOf(id, memo, onStack) {
+function depthOf(id, memo, onStack, within = null) {
   if (memo.has(id)) return memo.get(id);
   if (onStack.has(id)) return 0; // break cycles defensively
   onStack.add(id);
   let d = 0;
   for (const p of prereqMap[id] ?? []) {
-    d = Math.max(d, depthOf(p, memo, onStack) + 1);
+    if (within && !within.has(p)) continue;
+    d = Math.max(d, depthOf(p, memo, onStack, within) + 1);
   }
   onStack.delete(id);
   memo.set(id, d);
@@ -252,9 +257,11 @@ function buildFrontier(goalKey) {
 
   // Order: overrides.order first (in given order), then by (depth asc, downstream desc, id).
   const onStack = new Set();
+  const anchorMemo = new Map();
   const coreArr = [...core].map((id) => ({
     id,
     depth: depthOf(id, depthMemo, onStack),
+    anchor_depth: depthOf(id, anchorMemo, onStack, core),
     downstream: downstream.get(id) ?? 0,
     critical: isCritical(id),
   }));
