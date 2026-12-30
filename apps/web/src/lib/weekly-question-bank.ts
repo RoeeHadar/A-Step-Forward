@@ -65,6 +65,11 @@ export function learnerTrack(
         (k): k is string => typeof k === 'string' && isValidGoalKey(k),
       ) ?? fromLevel;
   const goalKeys = new Set<string>(key ? [key] : []);
+  // Onboarding asks for the goal and the units apart. The units decide the maths.
+  if (key?.startsWith('bagrut_') && fromLevel?.startsWith('bagrut_math_')) {
+    if (key !== 'bagrut_physics') goalKeys.delete(key);
+    goalKeys.add(fromLevel);
+  }
   if (profile?.subjects?.includes('physics')) goalKeys.add('bagrut_physics');
   return {
     goalKeys: [...goalKeys],

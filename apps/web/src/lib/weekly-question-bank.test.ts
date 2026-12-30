@@ -149,6 +149,8 @@ describe('learnerTrack', () => {
     ['no stored key: from the level', { ...base, personality_profile: null }, ['bagrut_math_5'], '5pt'],
     ['a goal changed after onboarding', { ...base, goal: 'University Calculus 1', points_group: null, personality_profile: { goal_key: 'bagrut_math_5' } }, ['calculus1'], 'calc1'],
     ['maths and physics', { ...base, points_group: '4pt', subjects: ['math', 'physics'], personality_profile: null }, ['bagrut_math_4', 'bagrut_physics'], '4pt'],
+    ['a 5-unit goal but 4 units chosen', { ...base, points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_5' } }, ['bagrut_math_4'], '4pt'],
+    ['a physics goal and 5 units of maths', { ...base, goal: 'Pass Bagrut — Physics', personality_profile: { goal_key: 'bagrut_physics' } }, ['bagrut_physics', 'bagrut_math_5'], '5pt'],
     ['nothing known', { goal: 'x', points_group: null, subjects: [], personality_profile: null }, [], null],
   ])('%s', (_name, profile, goalKeys, pointsGroup) => {
     expect(learnerTrack(profile)).toEqual({ goalKeys, pointsGroup });
