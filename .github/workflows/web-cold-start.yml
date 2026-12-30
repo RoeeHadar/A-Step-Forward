@@ -83,6 +83,11 @@ jobs:
         working-directory: after/apps/web
         run: node tests/cold-start/prefetch.mjs
 
+      - name: Weekly test shows that it is loading
+        if: matrix.part == 'requests'
+        working-directory: after/apps/web
+        run: node tests/cold-start/weekly-test.mjs
+
       # Informational: shows that these tests catch the old behaviour when the
       # base still has it. Never fails the job.
       - name: Same tests on the base
@@ -95,6 +100,7 @@ jobs:
           cd before/apps/web
           node tests/cold-start/check.mjs || true
           node tests/cold-start/prefetch.mjs || true
+          node tests/cold-start/weekly-test.mjs || true
           pnpm exec vitest run src/components/background-requests.test.ts src/lib/lesson-bundle-graph.test.ts || true
 
       - name: Compare ${{ matrix.part }}
