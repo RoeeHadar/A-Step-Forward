@@ -203,7 +203,6 @@ C. Name the shape explicitly when you rely on its properties (parallelogram / re
 D. Numerical data must be internally consistent across the whole item (e.g. a rectangle cannot have side lengths 8 and 10 while also having "height 6").
 E. sample_solution MUST actually solve every part with correct math. Solutions that say "cannot prove / insufficient data / חסרים נתונים" mean the question is INVALID — rewrite it instead of shipping it.
 F. Prefer "find / calculate / show that under the given conditions" over unfounded "prove that".
-   State every quantity the parts rely on. If work is "finished" or a target is "reached", the stem says how much that is (e.g. "an order of 500 units"). stem_he and stem_en each contain all the data, with the same numbers.
 
 DIFFICULTY BAR (real Bagrut / finals — NOT homework drills):
 G. difficulty MUST be "hard" for every question. Warm-up / one-step recognition items are FORBIDDEN.
