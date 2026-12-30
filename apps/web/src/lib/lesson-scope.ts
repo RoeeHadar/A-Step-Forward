@@ -17,7 +17,6 @@ import { isHeldOut } from './school-scope';
 /** What the student studies for, as learnerTrack() in weekly-question-bank.ts gives it. */
 export interface StudentTrack {
   goalKeys: string[];
-  pointsGroup: string | null;
 }
 
 interface Studies {
@@ -31,7 +30,7 @@ interface Studies {
   tags?: string[];
 }
 
-/** Per goal, and per points group for a student without one. */
+/** Per goal. */
 const STUDIES: Record<string, Studies> = {
   bagrut_math_3: { plan: 'bagrut_math_3', pages: ['high_school_math_3pt'], track: '3pt' },
   bagrut_math_4: { plan: 'bagrut_math_4', pages: ['high_school_math_4pt'], track: '4pt' },
@@ -44,17 +43,14 @@ const STUDIES: Record<string, Studies> = {
   university_prep: {
     plan: 'university_prep', pages: ['makhina', 'makhina_physics'], track: 'makhina',
   },
-  physics1: { plan: 'physics1', pages: ['university_physics_1'], track: 'physics1' },
 };
 
 const kgConcepts = (kg as { concepts: Array<{ id: string; points_levels?: string[] }> }).concepts;
 
-function studiesOf(student: StudentTrack | null | undefined) {
-  const keys = student?.goalKeys.filter((k) => Object.hasOwn(STUDIES, k)) ?? [];
-  if (keys.length === 0 && student?.pointsGroup && Object.hasOwn(STUDIES, student.pointsGroup)) {
-    keys.push(student.pointsGroup);
-  }
-  return keys.map((k) => STUDIES[k]!);
+function studiesOf(student: StudentTrack | null | undefined): Studies[] {
+  return (student?.goalKeys ?? [])
+    .filter((k) => Object.hasOwn(STUDIES, k))
+    .map((k) => STUDIES[k]!);
 }
 
 const known = new Map<string, Set<string>>();

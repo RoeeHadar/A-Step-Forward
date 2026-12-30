@@ -3,7 +3,7 @@ import { isConceptInLessonIndex } from './lesson-index';
 import { lessonIdForStudent, ownLessons } from './lesson-scope';
 import { getFrontier } from './plan-pacing';
 
-const goal = (...goalKeys: string[]) => ({ goalKeys, pointsGroup: null });
+const goal = (...goalKeys: string[]) => ({ goalKeys });
 
 describe('the lessons that are a student’s own', () => {
   it.each([
@@ -56,9 +56,8 @@ describe('the lessons that are a student’s own', () => {
     expect(own.has('limits_5pt') && own.has('friction')).toBe(true);
   });
 
-  it('uses the points group when no goal is known, and guesses nothing without either', () => {
-    expect(ownLessons({ goalKeys: [], pointsGroup: 'physics1' })!.has('newton_laws')).toBe(true);
-    expect(ownLessons({ goalKeys: [], pointsGroup: null })).toBeNull();
-    expect(ownLessons({ goalKeys: ['constructor'], pointsGroup: 'toString' })).toBeNull();
+  it('guesses nothing without a known goal', () => {
+    expect(ownLessons(goal())).toBeNull();
+    expect(ownLessons(goal('constructor'))).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ const withoutLevel = (id: string) => id.replace(/__?(3pt|4pt|5pt|uni)$/, '');
 const db = new PGlite({ extensions: { vector, pg_trgm } });
 let server: NeonTestServer;
 let retrieveChunks: typeof import('./rag-retrieve').retrieveChunks;
-const track = (goal: string) => ({ goalKeys: [goal], pointsGroup: null });
+const track = (goal: string) => ({ goalKeys: [goal] });
 
 const ask = (c: Case) =>
   retrieveChunks({
@@ -126,7 +126,7 @@ describe('the lesson search, on made-up questions', () => {
   });
 
   it('a student of maths and physics finds both, as their own', async () => {
-    const student = { goalKeys: ['bagrut_math_5', 'bagrut_physics'], pointsGroup: '5pt' };
+    const student = { goalKeys: ['bagrut_math_5', 'bagrut_physics'] };
     for (const [query, lesson] of [
       ['איך מחשבים כוח חיכוך?', 'friction'],
       ['How do I find the area between two curves?', 'areas_between_curves'],
