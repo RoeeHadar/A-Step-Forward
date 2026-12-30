@@ -31,6 +31,7 @@ import {
   buildPlanAllowlistBlock,
   learnerFacingGoalLabel,
   PLAN_GROUNDING_RULES,
+  canonicalConceptId,
 } from '@/lib/plan-catalog';
 import {
   extractPlanUpdate,
@@ -139,13 +140,15 @@ import { resolveAgentSampling } from '@/lib/agent-sampling';
 import { LOCALE_COOKIE, resolveLocale } from '@/i18n/locale-storage';
 import { normalizePlanChangeMessage, isPlanChangeTemplate } from '@/lib/plan-change-template';
 import { resolveWebChatAgent } from '@/lib/web-agents';
-import { buildChatMemoryBlock } from '@/lib/chat-memory';
+import { buildChatMemoryBlock, topicsOf } from '@/lib/chat-memory';
 import { loadChatMemory } from '@/lib/chat-memory-load';
 import { PERSONA_ASKED_SECTION } from '@/lib/persona-text';
 import { parseRememberRequest } from '@/lib/remember-request';
 import { loadStudentPicture } from '@/lib/student-picture-load';
+import { learnerTopics } from '@/lib/student-picture';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { loggableError } from '@/lib/loggable-error';
 import { daysUntilExam, ANXIETY_THRESHOLD } from '@/lib/wellbeing-plan-bias';
 import { resolveConceptTitles } from '@/lib/concept-display-names';
@@ -1401,12 +1404,24 @@ async function buildContextPrompt(
     }
   }
 
+  const topicsNamed = [
+    ...(topic ? [topic] : []),
+    ...resolveConceptsTiered(message, profile?.subjects ?? []).concepts.map((c) => c.id),
+  ];
+  const asked = new Set(
+    [...topicsNamed, ...topicsOf(message, profile?.subjects ?? [])].map(catalogDedupeKey),
+  );
+  // A note on a topic outside their exams does not belong in a question on another topic.
+  const noteFits = ({ related_concept_id: id }: { related_concept_id: string | null }) =>
+    !id ||
+    asked.size === 0 ||
+    asked.has(catalogDedupeKey(id)) ||
+    // A university id for such a topic, like `uni_integration_techniques`, counts too.
+    !(heldOutForLearner(id, profile) || heldOutForLearner(canonicalConceptId(id) ?? id, profile));
+
   if (!minimal && contextNeeds.durableMemory && agentNotes.length > 0) {
-    const relevantNotes = filterNotesByRelevance(agentNotes, message, {
-      topics: [
-        ...(topic ? [topic] : []),
-        ...resolveConceptsTiered(message, profile?.subjects ?? []).concepts.map((c) => c.id),
-      ],
+    const relevantNotes = filterNotesByRelevance(agentNotes.filter(noteFits), message, {
+      topics: topicsNamed,
     });
     if (relevantNotes.length > 0) {
       context += `\n\n## My private notes on this learner (agent: ${agent})`;
@@ -1704,6 +1719,7 @@ async function buildContextPrompt(
   if (chatMemory) {
     const block = buildChatMemoryBlock(chatMemory, {
       picture: studentPicture,
+      belongs: learnerTopics(profile).belongs,
       locale: responseLocale === 'en' ? 'en' : 'he',
     });
     if (block) context += `\n\n${block}`;
@@ -2099,7 +2115,7 @@ async function buildContextPrompt(
     );
     const digest = buildHandoffDigest({
       readingAgent: agent as LiveAgentId,
-      notes: digestNotes,
+      notes: digestNotes.filter(noteFits),
       conceptFilter: expand ? conceptId : null,
     });
     if (digest) context += `\n\n${digest}`;
@@ -2116,9 +2132,9 @@ async function buildContextPrompt(
       addConceptGrounding(lesson.lesson.concept_id);
       addLessonGrounding(lesson.lesson.id);
     }
-    const expandNotes = expand
-      ? await fetchAgentNotes(userId, agent, 12).catch(() => agentNotes)
-      : agentNotes;
+    const expandNotes = (
+      expand ? await fetchAgentNotes(userId, agent, 12).catch(() => agentNotes) : agentNotes
+    ).filter(noteFits);
 
     if (contextNeeds.hybridTools) {
     if (agent === 'coach') {

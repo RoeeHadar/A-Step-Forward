@@ -238,6 +238,25 @@ describe('the student in the chat prompt', () => {
     expect(prompts[0]).not.toContain('הערה כללית 8');
   }, 60_000);
 
+  // The coach also gets notes in its tool pack and in the digest from other agents.
+  it.each([
+    ['tutor', 'תסביר לי מה זה נגזרת', 'integrals_techniques', false],
+    ['coach', 'תסביר לי מה זה נגזרת', 'integrals_techniques', false],
+    ['tutor', 'מה אתה זוכר עליי בנושא נגזרת?', 'integrals_techniques', false],
+    ['tutor', 'תסביר לי מה זה נגזרת', 'uni_integration_techniques', false],
+    ['tutor', 'integration by parts, how?', 'integrals_techniques', true],
+    // Names no topic, so it may be a follow-up on that very one.
+    ['tutor', 'לא הבנתי, תסביר שוב', 'integrals_techniques', true],
+  ])('%s, asked "%s": a note on %s, outside the 5-unit exams', async (agent, message, id, shown) => {
+    student.notes = [
+      { id: '1', kind: 'misconception', content: 'הערה על אינטגרציה', importance: 5, related_concept_id: id },
+      { id: '2', kind: 'misconception', content: 'הערה על לוגריתמים', importance: 5, related_concept_id: 'logarithms' },
+    ];
+    const { prompts } = await ask(agent, { message });
+    expect(prompts[0]!.includes('הערה על אינטגרציה')).toBe(shown);
+    expect(prompts[0]).toContain('הערה על לוגריתמים');
+  }, 60_000);
+
   it('saves nothing from an ordinary question', async () => {
     await ask('tutor');
     expect(student.saved).toEqual([]);
