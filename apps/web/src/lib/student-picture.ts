@@ -9,26 +9,26 @@
  * `data_points` starts at 1 for all of them. So every claim here carries how
  * many answers stand behind it.
  */
-import kg from "@/lib/kg-data.json";
-import lessonsIndex from "@/lib/lessons-index.generated.json";
-import { catalogDedupeKey } from "@/lib/concept-aliases";
-import { resolveConceptTitles } from "@/lib/concept-display-names";
-import { conceptMatchesSubjects } from "@/lib/concept-scope";
-import { getCategoryById } from "@/lib/curriculum-categories";
-import { isClearlyNonBagrutGoalText, toIsoDateOnly } from "@/lib/goal-track";
-import { inferGoalKeyFromGoalText } from "@/lib/plan-catalog";
-import { getFrontier, hasFrontier } from "@/lib/plan-pacing";
-import { isHeldOut } from "@/lib/school-scope";
-import type { LearnerProfileRow } from "@/lib/neon-db";
+import kg from '@/lib/kg-data.json';
+import lessonsIndex from '@/lib/lessons-index.generated.json';
+import { catalogDedupeKey } from '@/lib/concept-aliases';
+import { resolveConceptTitles } from '@/lib/concept-display-names';
+import { conceptMatchesSubjects } from '@/lib/concept-scope';
+import { getCategoryById } from '@/lib/curriculum-categories';
+import { isClearlyNonBagrutGoalText, toIsoDateOnly } from '@/lib/goal-track';
+import { inferGoalKeyFromGoalText } from '@/lib/plan-catalog';
+import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
+import { isHeldOut } from '@/lib/school-scope';
+import type { LearnerProfileRow } from '@/lib/neon-db';
 
 /**
  * What stands behind `standing`. none: nothing. thin: 1 or 2 recorded answers,
  * or the stored average says otherwise or is all there is; do not state as fact.
  * solid: 3 or more recorded answers.
  */
-export type Evidence = "none" | "thin" | "solid";
-export type Standing = "unknown" | "weak" | "growing" | "strong";
-export type LearningStyle = "theory_first" | "practice_first" | "mixed";
+export type Evidence = 'none' | 'thin' | 'solid';
+export type Standing = 'unknown' | 'weak' | 'growing' | 'strong';
+export type LearningStyle = 'theory_first' | 'practice_first' | 'mixed';
 
 /** One graded answer, newest or oldest first: the builder sorts. */
 export interface AnswerRecord {
@@ -36,7 +36,7 @@ export interface AnswerRecord {
   correct: boolean;
   /** Any time `Date` can read. The picture gives it back as ISO. */
   at: string;
-  source: "practice" | "test";
+  source: 'practice' | 'test';
   questionId: string | null;
   /** Null when it was not recorded. */
   hintsUsed: number | null;
@@ -90,7 +90,7 @@ export interface StudentPicture {
     /** Null when they said they do not know, or were not asked. */
     style: LearningStyle | null;
     attentionMinutes: number | null;
-    tutorMode: "direct" | "socratic" | null;
+    tutorMode: 'direct' | 'socratic' | null;
     /** 0 to 10, as they rated it. */
     anxiety: number | null;
     /** Answers given after a hint, and how many of those were right. */
@@ -118,46 +118,34 @@ const REVIEW_AFTER_DAYS = { strong: 7, growing: 3 } as const;
 
 /** Levels a student meets on each track, when the goal has no topic list. */
 const LEVELS_BY_GROUP: Record<string, string[]> = {
-  "3pt": ["3pt"],
-  "4pt": ["3pt", "4pt"],
-  "5pt": ["3pt", "4pt", "5pt"],
-  hs_physics: ["hs_physics"],
-  calc1: ["3pt", "4pt", "5pt", "calc1"],
-  la: ["3pt", "4pt", "5pt", "la"],
-  physics1: ["hs_physics", "physics1"],
+  '3pt': ['3pt'],
+  '4pt': ['3pt', '4pt'],
+  '5pt': ['3pt', '4pt', '5pt'],
+  hs_physics: ['hs_physics'],
+  calc1: ['3pt', '4pt', '5pt', 'calc1'],
+  la: ['3pt', '4pt', '5pt', 'la'],
+  physics1: ['hs_physics', 'physics1'],
 };
 
 /** Lesson tracks named differently from the points group. */
-const LESSON_TRACKS: Record<string, string[]> = {
-  calc1: ["calc1", "calculus1"],
-};
+const LESSON_TRACKS: Record<string, string[]> = { calc1: ['calc1', 'calculus1'] };
 
 const GOAL_BY_GROUP: Record<string, string> = {
-  "3pt": "bagrut_math_3",
-  "4pt": "bagrut_math_4",
-  "5pt": "bagrut_math_5",
-  hs_physics: "bagrut_physics",
+  '3pt': 'bagrut_math_3',
+  '4pt': 'bagrut_math_4',
+  '5pt': 'bagrut_math_5',
+  hs_physics: 'bagrut_physics',
 };
 
 const kgConcepts = (
-  kg as {
-    concepts: Array<{ id: string; subject: string; points_levels?: string[] }>;
-  }
+  kg as { concepts: Array<{ id: string; subject: string; points_levels?: string[] }> }
 ).concepts;
-const levelsById = new Map(
-  kgConcepts.map((c) => [c.id, c.points_levels ?? []]),
-);
+const levelsById = new Map(kgConcepts.map((c) => [c.id, c.points_levels ?? []]));
 const tracksById = new Map<string, string[]>();
-for (const l of lessonsIndex as Array<{
-  id: string;
-  math_track?: string[] | string | null;
-}>) {
+for (const l of lessonsIndex as Array<{ id: string; math_track?: string[] | string | null }>) {
   // A level's own lesson (`limits_at_infinity__5pt`) puts its topic on that level too.
-  for (const id of new Set([l.id, l.id.replace(/__\w+$/, "")])) {
-    tracksById.set(id, [
-      ...(tracksById.get(id) ?? []),
-      ...[l.math_track ?? []].flat(),
-    ]);
+  for (const id of new Set([l.id, l.id.replace(/__\w+$/, '')])) {
+    tracksById.set(id, [...(tracksById.get(id) ?? []), ...[l.math_track ?? []].flat()]);
   }
 }
 
@@ -168,15 +156,14 @@ function resolveGoalKey(profile: LearnerProfileRow | null): string | null {
     const fromText = inferGoalKeyFromGoalText(profile.goal);
     if (fromText) return fromText;
   }
-  const stored = (profile.personality_profile as { goal_key?: unknown } | null)
-    ?.goal_key;
-  if (typeof stored === "string" && hasFrontier(stored)) return stored;
+  const stored = (profile.personality_profile as { goal_key?: unknown } | null)?.goal_key;
+  if (typeof stored === 'string' && hasFrontier(stored)) return stored;
   if (hasFrontier(profile.goal)) return profile.goal;
   // Adults choose "bagrut_math" and give the units separately.
-  const fromGroup = GOAL_BY_GROUP[profile.points_group ?? ""];
+  const fromGroup = GOAL_BY_GROUP[profile.points_group ?? ''];
   if (!fromGroup) return null;
   const subjects = profile.subjects ?? [];
-  const needed = fromGroup === "bagrut_physics" ? "physics" : "math";
+  const needed = fromGroup === 'bagrut_physics' ? 'physics' : 'math';
   return subjects.length === 0 || subjects.includes(needed) ? fromGroup : null;
 }
 
@@ -190,13 +177,10 @@ function uniqueByTopic(ids: string[]): string[] {
   });
 }
 
-function resolveScope(
-  profile: LearnerProfileRow | null,
-  goalKey: string | null,
-): string[] {
+function resolveScope(profile: LearnerProfileRow | null, goalKey: string | null): string[] {
   const frontier = getFrontier(goalKey);
   if (frontier) return uniqueByTopic(frontier.core.map((c) => c.id));
-  const levels = LEVELS_BY_GROUP[profile?.points_group ?? ""];
+  const levels = LEVELS_BY_GROUP[profile?.points_group ?? ''];
   if (!levels) return [];
   const subjects = profile?.subjects ?? [];
   return uniqueByTopic(
@@ -212,11 +196,7 @@ function resolveScope(
  * the lesson index (some lessons, like complex numbers, are only there). Ids
  * neither one knows are not topics, such as question ids of mock exams.
  */
-function onTrack(
-  conceptId: string,
-  group: string | null,
-  subjects: string[],
-): boolean {
+function onTrack(conceptId: string, group: string | null, subjects: string[]): boolean {
   const ids = [conceptId, catalogDedupeKey(conceptId)];
   const levels = ids.flatMap((id) => levelsById.get(id) ?? []);
   const tracks = ids.flatMap((id) => tracksById.get(id) ?? []);
@@ -233,11 +213,11 @@ function onTrack(
 }
 
 function standingOf(share: number): Standing {
-  if (share < 0.6) return "weak";
-  return share >= 0.8 ? "strong" : "growing";
+  if (share < 0.6) return 'weak';
+  return share >= 0.8 ? 'strong' : 'growing';
 }
 
-const ORDER: Standing[] = ["weak", "growing", "strong"];
+const ORDER: Standing[] = ['weak', 'growing', 'strong'];
 
 /**
  * Lesson answers are only kept inside an average. A right answer adds 0.7 or
@@ -246,9 +226,7 @@ const ORDER: Standing[] = ["weak", "growing", "strong"];
  * which numbers of right answers fit the average, and return the lowest and the
  * highest standing they allow. Null when no number fits, or nothing was answered.
  */
-function rangeFromAverage(
-  row: MasteryRecord | undefined,
-): [Standing, Standing] | null {
+function rangeFromAverage(row: MasteryRecord | undefined): [Standing, Standing] | null {
   const n = (row?.dataPoints ?? 0) - 1;
   if (!row || n < 1) return null;
   const sum = row.score * row.dataPoints;
@@ -270,22 +248,18 @@ function judge(
   row: MasteryRecord | undefined,
 ): { standing: Standing; evidence: Evidence } {
   const latest = own.slice(-RECENT);
-  const recorded = standingOf(
-    latest.filter((a) => a.correct).length / (latest.length || 1),
-  );
+  const recorded = standingOf(latest.filter((a) => a.correct).length / (latest.length || 1));
   const range = rangeFromAverage(row);
   if (own.length >= SOLID_ANSWERS) {
     const at = ORDER.indexOf(recorded);
-    const fits =
-      !range ||
-      (ORDER.indexOf(range[0]) <= at && at <= ORDER.indexOf(range[1]));
-    return { standing: recorded, evidence: fits ? "solid" : "thin" };
+    const fits = !range || (ORDER.indexOf(range[0]) <= at && at <= ORDER.indexOf(range[1]));
+    return { standing: recorded, evidence: fits ? 'solid' : 'thin' };
   }
-  if (range && (range[0] !== "weak" || range[1] === "weak")) {
-    return { standing: range[0], evidence: "thin" };
+  if (range && (range[0] !== 'weak' || range[1] === 'weak')) {
+    return { standing: range[0], evidence: 'thin' };
   }
-  if (own.length > 0) return { standing: recorded, evidence: "thin" };
-  return { standing: "unknown", evidence: "none" };
+  if (own.length > 0) return { standing: recorded, evidence: 'thin' };
+  return { standing: 'unknown', evidence: 'none' };
 }
 
 /**
@@ -296,17 +270,14 @@ function namesOf(conceptId: string): { nameEn: string; nameHe: string | null } {
   const titles = resolveConceptTitles(conceptId);
   const clean = (title: string) =>
     title
-      .replace(/\s*—[^—]*\d\s*(?:יח|pt\b|-?units?\b).*$/i, "")
-      .replace(/\s*\([^()]*\d\s*(?:יח|pt\b|-?units?\b)[^()]*\)/i, "")
+      .replace(/\s*—[^—]*\d\s*(?:יח|pt\b|-?units?\b).*$/i, '')
+      .replace(/\s*\([^()]*\d\s*(?:יח|pt\b|-?units?\b)[^()]*\)/i, '')
       .trim() || title;
-  return {
-    nameEn: clean(titles.title_en),
-    nameHe: titles.title_he && clean(titles.title_he),
-  };
+  return { nameEn: clean(titles.title_en), nameHe: titles.title_he && clean(titles.title_he) };
 }
 
 function numberOrNull(v: unknown): number | null {
-  return typeof v === "number" && Number.isFinite(v) ? v : null;
+  return typeof v === 'number' && Number.isFinite(v) ? v : null;
 }
 
 function time(iso: string | null | undefined): number {
@@ -320,35 +291,24 @@ function isoOrNull(value: string | null | undefined): string | null {
 }
 
 /** The nearest exam still ahead. A date that has passed says nothing. */
-function nextExam(
-  profile: LearnerProfileRow | null,
-  now: number,
-): string | null {
+function nextExam(profile: LearnerProfileRow | null, now: number): string | null {
   const today = new Date(now).toISOString().slice(0, 10);
-  const dates = [
-    toIsoDateOnly(profile?.next_test_date),
-    toIsoDateOnly(profile?.final_goal_date),
-  ];
-  return (
-    dates.filter((d): d is string => d != null && d >= today).sort()[0] ?? null
-  );
+  const dates = [toIsoDateOnly(profile?.next_test_date), toIsoDateOnly(profile?.final_goal_date)];
+  return dates.filter((d): d is string => d != null && d >= today).sort()[0] ?? null;
 }
 
-export function buildStudentPicture(
-  input: StudentPictureInput,
-): StudentPicture {
+export function buildStudentPicture(input: StudentPictureInput): StudentPicture {
   const { profile } = input;
   const now = (input.now ?? new Date()).getTime();
   const goalKey = resolveGoalKey(profile);
   const scope = resolveScope(profile, goalKey);
   const scopeKeys = new Set(scope.map(catalogDedupeKey));
   // The goal decides the topics, so it also decides the track.
-  const pointsGroup =
-    getFrontier(goalKey)?.points_group ?? profile?.points_group ?? null;
+  const pointsGroup = getFrontier(goalKey)?.points_group ?? profile?.points_group ?? null;
   const subjects = profile?.subjects ?? [];
   // Without a profile we cannot tell what belongs, so no topic is claimed.
   // Answered or planned before, but not in their school exams: left out as well.
-  const examTrack = goalKey?.startsWith("bagrut_math_") ? pointsGroup : null;
+  const examTrack = goalKey?.startsWith('bagrut_math_') ? pointsGroup : null;
   const belongs = (id: string) =>
     profile != null &&
     !isHeldOut(id, examTrack) &&
@@ -383,15 +343,11 @@ export function buildStudentPicture(
       const count = Math.max(own.length, (row?.dataPoints ?? 0) - 1, 0);
       const { standing, evidence } = judge(own, row);
       const lastAnswerAt =
-        isoOrNull(own.at(-1)?.at) ??
-        (count > 0 ? isoOrNull(row?.lastActivity) : null);
+        isoOrNull(own.at(-1)?.at) ?? (count > 0 ? isoOrNull(row?.lastActivity) : null);
       // Lesson work since then counts too, even when the answers are not recorded.
-      const lastSeen =
-        count > 0 ? Math.max(time(lastAnswerAt), time(row?.lastActivity)) : 0;
+      const lastSeen = count > 0 ? Math.max(time(lastAnswerAt), time(row?.lastActivity)) : 0;
       const wait =
-        standing === "strong" || standing === "growing"
-          ? REVIEW_AFTER_DAYS[standing]
-          : null;
+        standing === 'strong' || standing === 'growing' ? REVIEW_AFTER_DAYS[standing] : null;
       return {
         conceptId,
         ...namesOf(conceptId),
@@ -400,14 +356,11 @@ export function buildStudentPicture(
         answers: count,
         recent: own.slice(-RECENT).map((a) => a.correct),
         lastAnswerAt,
-        reviewDue:
-          wait != null && lastSeen > 0 && now - lastSeen >= wait * DAY_MS,
+        reviewDue: wait != null && lastSeen > 0 && now - lastSeen >= wait * DAY_MS,
       };
     },
   );
-  const idByTopic = new Map(
-    concepts.map((c) => [catalogDedupeKey(c.conceptId), c.conceptId]),
-  );
+  const idByTopic = new Map(concepts.map((c) => [catalogDedupeKey(c.conceptId), c.conceptId]));
 
   const recentMistakes = answers
     .filter((a) => !a.correct && belongs(a.conceptId))
@@ -424,10 +377,7 @@ export function buildStudentPicture(
       }),
     );
 
-  const personality = (profile?.personality_profile ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const personality = (profile?.personality_profile ?? {}) as Record<string, unknown>;
   const style = profile?.preferred_style;
   const mode = personality.tutor_mode;
   const hinted = answers.filter((a) => (a.hintsUsed ?? 0) > 0 && !a.gaveUp);
@@ -442,27 +392,15 @@ export function buildStudentPicture(
     recentMistakes,
     howTheyLearn: {
       style:
-        style === "theory_first" ||
-        style === "practice_first" ||
-        style === "mixed"
-          ? style
-          : null,
+        style === 'theory_first' || style === 'practice_first' || style === 'mixed' ? style : null,
       attentionMinutes:
-        numberOrNull(personality.attention_span_min) ??
-        numberOrNull(profile?.attention_span),
-      tutorMode: mode === "direct" || mode === "socratic" ? mode : null,
-      anxiety: numberOrNull(
-        (profile?.mental_state as { anxiety?: unknown } | null)?.anxiety,
-      ),
-      afterHint: {
-        answers: hinted.length,
-        correct: hinted.filter((a) => a.correct).length,
-      },
+        numberOrNull(personality.attention_span_min) ?? numberOrNull(profile?.attention_span),
+      tutorMode: mode === 'direct' || mode === 'socratic' ? mode : null,
+      anxiety: numberOrNull((profile?.mental_state as { anxiety?: unknown } | null)?.anxiety),
+      afterHint: { answers: hinted.length, correct: hinted.filter((a) => a.correct).length },
       gaveUp: answers.filter((a) => a.gaveUp).length,
     },
     // A profile that could not be read does not make someone new.
-    isNew:
-      concepts.every((c) => c.answers === 0) &&
-      (profile != null || answers.length === 0),
+    isNew: concepts.every((c) => c.answers === 0) && (profile != null || answers.length === 0),
   };
 }
