@@ -5,6 +5,8 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { currentActiveWeek } from '@/lib/exam-prep';
+import { getMockExamById } from '@/lib/mock-exam-catalog';
+import examTopics from '@/lib/mock-exam-topics.json';
 import { logger } from '@/lib/logger';
 import { loggableError } from '@/lib/loggable-error';
 import {
@@ -36,7 +38,10 @@ export interface PracticeRow {
 }
 
 export interface TestRow {
+  kind?: string;
+  quiz_id?: string | null;
   questions: Array<{ id: string; topic: string }> | null;
+  answers?: Array<{ item_id: string; chosen: string }> | null;
   item_scores: Record<string, number> | null;
   at: string;
 }
@@ -60,21 +65,42 @@ export function answersFromPractice(rows: PracticeRow[]): AnswerRecord[] {
               questionId: a.question_id ?? null,
               hintsUsed: a.hints_used ?? null,
               gaveUp: a.gave_up,
+              question: a.stem_en || null,
             },
           ],
     );
   });
 }
 
-/** Items without a score are skipped: we do not know if they were right. */
+const EXAM_TOPICS: Record<string, Record<string, string>> = examTopics;
+
+/** An id can hold a new question after an exam is corrected, so the text has to match too. */
+function examTopic(examId: string | null | undefined, q: { id: string; stem?: string }) {
+  const now = getMockExamById(examId ?? '')
+    ?.sections.flatMap((s) => s.questions)
+    .find((x) => x.id === q.id);
+  if (!now || (q.stem !== now.body_he && q.stem !== now.body_en)) return undefined;
+  return EXAM_TOPICS[examId ?? '']?.[q.id];
+}
+
+/**
+ * Items without a score are skipped: we do not know if they were right. A full
+ * exam files its questions under chapters, so their topics come from a list, and
+ * it lets the student choose questions, so an empty answer there says nothing.
+ */
 export function answersFromTests(rows: TestRow[]): AnswerRecord[] {
-  return rows.flatMap((row) =>
-    (row.questions ?? []).flatMap((q) => {
+  return rows.flatMap((row) => {
+    const isExam = row.kind === 'mock_exam_seed';
+    const written = new Set(
+      (row.answers ?? []).filter((a) => a.chosen?.trim()).map((a) => a.item_id),
+    );
+    return (row.questions ?? []).flatMap((q) => {
       const score = row.item_scores?.[q.id];
-      if (typeof score !== 'number' || !q.topic) return [];
+      const topic = isExam ? examTopic(row.quiz_id, q) : q.topic;
+      if (typeof score !== 'number' || !topic || (isExam && !written.has(q.id))) return [];
       return [
         {
-          conceptId: q.topic,
+          conceptId: topic,
           correct: score >= RIGHT_FROM,
           at: row.at,
           source: 'test' as const,
@@ -83,8 +109,8 @@ export function answersFromTests(rows: TestRow[]): AnswerRecord[] {
           gaveUp: false,
         },
       ];
-    }),
-  );
+    });
+  });
 }
 
 async function read<T>(what: string, fallback: T, query: () => Promise<T>): Promise<T> {
@@ -134,7 +160,7 @@ export async function loadStudentPicture(
       // Only released results: a student must not learn a sealed score here.
       async () =>
         (await sql!`
-          SELECT questions, item_scores, created_at::text AS at
+          SELECT kind, quiz_id, questions, answers, item_scores, created_at::text AS at
           FROM test_attempts
           WHERE learner_id = ${learnerId} AND grading_status = 'complete'
           ORDER BY created_at DESC LIMIT ${TESTS}

@@ -95,7 +95,14 @@ function extractParts(text, candidates) {
   return validStarts.map((c, i) => {
     const start = c.index + c.len;
     const end = i + 1 < validStarts.length ? validStarts[i + 1].index : text.length;
-    return { letter: c.letter, text: text.slice(start, end).trim() };
+    // "**Part (a) — 12 points**" leaves its points and stars around the part's text.
+    const raw = text.slice(start, end).replace(/\n\s*\*{0,2}\s*(?:part|חלק)?\s*$/i, '');
+    const heading = raw.match(/^\s*[—\-:]?\s*(\d+(?:\.\d+)?)\s*(?:points|נקודות)\s*\*\*/);
+    return {
+      letter: c.letter,
+      points: heading ? Number(heading[1]) : null,
+      text: (heading ? raw.slice(heading[0].length) : raw).trim(),
+    };
   });
 }
 
@@ -124,7 +131,7 @@ function extractHeParts(he) {
   return extractParts(he, candidates);
 }
 
-function parsePartsFromBody(bodyEn, bodyHe, totalPoints) {
+function parsePartsFromBody(bodyEn, bodyHe, totalPoints, rubricEn = '') {
   const en = String(bodyEn ?? '');
   const he = String(bodyHe ?? '');
   const enParts = extractEnParts(en);
@@ -136,11 +143,17 @@ function parsePartsFromBody(bodyEn, bodyHe, totalPoints) {
     // parts can't be segmented at all, so a segmentation miss never leaks
     // English into a body_he field.
     const heFallback = he.trim();
+    // The part's own points: from its heading, or from a rubric like "(a) 8 pts; (b) 6 pts".
+    const rubric = new Map(
+      [...String(rubricEn).matchAll(/\(([a-d])\) ([\d.]+) pts/g)].map((m) => [m[1], Number(m[2])]),
+    );
+    const own = enParts.map((p) => p.points ?? rubric.get(p.letter) ?? null);
+    const known = own.every((p) => p != null);
     return enParts.map((m, i) => ({
       label: labels[i] ?? String.fromCharCode(97 + i),
       body_en: m.text,
       body_he: (heParts[i]?.text || heFallback || m.text).trim(),
-      points: i === enParts.length - 1 ? totalPoints - pts * (enParts.length - 1) : pts,
+      points: known ? own[i] : i === enParts.length - 1 ? totalPoints - pts * (enParts.length - 1) : pts,
     }));
   }
   return [
@@ -271,7 +284,7 @@ function loadFromMocks() {
       for (const q of sec.questions ?? []) {
         if (q.type && q.type !== 'open') continue;
         const total = typeof q.points === 'number' ? q.points : 20;
-        const parts = parsePartsFromBody(q.body_en, q.body_he, total);
+        const parts = parsePartsFromBody(q.body_en, q.body_he, total, q.rubric_en);
         if (parts.length < 2 && total < 15) continue; // skip thin items
         const id = `mockextract_${paper.id}_${q.id}`;
         items.push({
