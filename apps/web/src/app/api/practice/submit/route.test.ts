@@ -131,4 +131,10 @@ describe('POST /api/practice/submit', () => {
     expect(m.grade).toHaveBeenCalledOnce();
     expect(patch().attempt_log[0]).toMatchObject({ correct: true });
   });
+
+  it('records that a solved example was on screen', async () => {
+    Object.assign(item(), { example_open: true });
+    await send();
+    expect(patch().attempt_log[0]).toMatchObject({ example_shown: true });
+  });
 });

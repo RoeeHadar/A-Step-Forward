@@ -129,6 +129,8 @@ export interface PracticeAttemptLogEntry {
   /** Absent on answers logged before the student picture existed. */
   question_id?: string | null;
   hints_used?: number;
+  /** The solved example was on screen from the start. */
+  example_shown?: boolean;
   at?: string;
   /** Nobody checked it, so `correct: false` says nothing about the student. */
   ungraded?: boolean;
@@ -140,7 +142,7 @@ export interface PracticeAttemptLogEntry {
 /** What a summary shows. The rest of the log stays on the server. */
 export type PracticeAttemptPublic = Omit<
   PracticeAttemptLogEntry,
-  'question_id' | 'hints_used' | 'at'
+  'question_id' | 'hints_used' | 'example_shown' | 'at'
 >;
 
 export interface PracticeSessionSummary {
@@ -325,6 +327,7 @@ export function buildPracticeSessionSummary(opts: {
       const shown = { ...a };
       delete shown.question_id;
       delete shown.hints_used;
+      delete shown.example_shown;
       delete shown.at;
       return shown;
     }),

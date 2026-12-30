@@ -30,12 +30,15 @@ import {
   type PaceStatus,
   type PacingResult,
 } from './plan-pacing';
+import { provenTopics, type ProvenTopics } from './proven-topics';
 import { computeReadiness } from './readiness';
 import {
   countGateAttempts,
   ensureTestAttemptsTable,
   getLatestGateWeakConcepts,
 } from './test-attempts';
+import { isExamForGroup } from './test-plan';
+import mockExams from './mock-exams/index.json';
 import { goalKeyToPointsGroup, inferGoalKeyFromGoalText, sanitizeConceptIds } from './plan-catalog';
 import {
   buildFastPlanConceptOrder,
@@ -57,6 +60,7 @@ import {
   computePlanMode,
   fractionTimeUsed,
   phaseFromFraction,
+  TRAIN_DOMINANT_DAYS,
   trainTargetCount,
   type PlanStudyMode,
   type PlanTimePhase,
@@ -1612,7 +1616,6 @@ export async function generateLearningPlan(
 async function materializeWeekGroupsAsTokens(args: {
   learnerId: string;
   profile: LearnerProfileRow;
-  mastery: Record<string, number>;
   weekGroups: string[][];
   planStartIso: string;
 }): Promise<{
@@ -1621,7 +1624,7 @@ async function materializeWeekGroupsAsTokens(args: {
   phase: PlanTimePhase;
   goalDeadlineIso: string | null;
 }> {
-  const { learnerId, profile, mastery, weekGroups, planStartIso } = args;
+  const { learnerId, profile, weekGroups, planStartIso } = args;
   const goalDeadlineIso = resolveGoalDeadlineIso(profile.next_test_date, profile.final_goal_date);
   const daysToGoal = daysUntilIso(goalDeadlineIso);
   const fraction = goalDeadlineIso
@@ -1630,22 +1633,14 @@ async function materializeWeekGroupsAsTokens(args: {
   const phase = phaseFromFraction(fraction, daysToGoal);
 
   const goalKey = goalKeyFromProfileRow(profile);
-  const [practiceByConcept, skillsPracticedCount] = await Promise.all([
+  const [practiceByConcept, readiness] = await Promise.all([
     getPracticeStatsByConcept(learnerId),
-    getSkillsPracticedCount(learnerId),
+    readinessForMode(learnerId, goalKey, daysToGoal).catch(() => null),
   ]);
   const strongPracticeSignals = countStrongPracticeSignals(weekGroups.flat(), practiceByConcept);
-  const readiness = goalKey
-    ? computeReadiness({
-        goalKey,
-        masteryScores: mastery,
-        daysToExam: daysToGoal,
-        skillsPracticedCount,
-      })
-    : null;
   const mode = computePlanMode({
     daysToGoal,
-    readiness: readiness?.readiness ?? null,
+    readiness,
     strongPracticeSignals,
     phase,
   });
@@ -1708,7 +1703,6 @@ async function persistLearningPlanTransaction(args: {
   const { tokenWeekGroups, mode, goalDeadlineIso } = await materializeWeekGroupsAsTokens({
     learnerId,
     profile,
-    mastery,
     weekGroups,
     planStartIso: startStr,
   });
@@ -2089,7 +2083,6 @@ export async function advanceRollingPlanWindow(
     const materialized = await materializeWeekGroupsAsTokens({
       learnerId,
       profile,
-      mastery,
       weekGroups: [nextConcepts],
       planStartIso: stub.start_date,
     });
@@ -2496,30 +2489,21 @@ export async function repairPlanHorizon(learnerId: string): Promise<void> {
   const activeWeek = kept.find((w) => w.status === 'active') ?? kept[0];
   if (!activeWeek) return;
 
-  const mastery = await getConceptMastery(learnerId);
   const daysToGoal = daysUntilIso(goalDeadlineIso);
   const fraction = fractionTimeUsed({ planStartIso: plan.start_date, goalDeadlineIso });
   const phase = phaseFromFraction(fraction, daysToGoal);
   const goalKey = goalKeyFromProfileRow(profile);
-  const [practiceByConcept, skillsPracticedCount] = await Promise.all([
+  const [practiceByConcept, readiness] = await Promise.all([
     getPracticeStatsByConcept(learnerId),
-    getSkillsPracticedCount(learnerId),
+    readinessForMode(learnerId, goalKey, daysToGoal),
   ]);
   const activeConceptIds = activeWeek.concepts
     .map((t) => parseWorkItemToken(t).concept_id)
     .filter((id): id is string => Boolean(id));
   const strongPracticeSignals = countStrongPracticeSignals(activeConceptIds, practiceByConcept);
-  const readiness = goalKey
-    ? computeReadiness({
-        goalKey,
-        masteryScores: mastery,
-        daysToExam: daysToGoal,
-        skillsPracticedCount,
-      })
-    : null;
   const mode = computePlanMode({
     daysToGoal,
-    readiness: readiness?.readiness ?? null,
+    readiness,
     strongPracticeSignals,
     phase,
   });
@@ -2614,18 +2598,14 @@ export async function getCurrentPlan(learnerId: string): Promise<LearningPlan | 
     });
   }
 
-  const [activityDays, mockPassed, skillsPracticedCount] = await Promise.all([
-    getConceptActivityDays(learnerId),
-    getMockPassed(learnerId),
-    getSkillsPracticedCount(learnerId),
-  ]);
+  const pacing = await getPlanPacing(learnerId, profile);
 
   return {
     ...plan,
     plan_adjustment_kind: plan.plan_adjustment_kind as LearningPlan['plan_adjustment_kind'],
     plan_last_adjusted_at: plan.plan_last_adjusted_at,
     weeks,
-    pacing: computePlanPacing(profile, mastery, { activityDays, mockPassed, skillsPracticedCount }),
+    pacing,
   };
 }
 
@@ -2687,35 +2667,80 @@ export function computeFullPacing(
   });
 }
 
-/** concept_id → whole days since last activity (for readiness decay). Graceful → {}. */
-export async function getConceptActivityDays(learnerId: string): Promise<Record<string, number>> {
-  if (!sql) return {};
+/** Topics of the goal the learner has shown they can do alone. Throws when a read fails. */
+async function getProvenTopics(learnerId: string, goalKey: string | null): Promise<ProvenTopics> {
+  if (!hasFrontier(goalKey)) return { scores: {}, days: {} };
+  // Imported here because that file imports this one.
+  const { loadProofAnswers } = await import('./student-picture-load');
+  return provenTopics(goalKey, await loadProofAnswers(learnerId));
+}
+
+/** Readiness as `computePlanMode` uses it: only near the exam, so not read before that. */
+async function readinessForMode(
+  learnerId: string,
+  goalKey: string | null,
+  daysToGoal: number | null,
+): Promise<number | null> {
+  if (daysToGoal == null || daysToGoal > TRAIN_DOMINANT_DAYS) return null;
+  const [proven, skillsPracticedCount] = await Promise.all([
+    getProvenTopics(learnerId, goalKey),
+    getSkillsPracticedCount(learnerId),
+  ]);
+  const result = computeReadiness({
+    goalKey,
+    masteryScores: proven.scores,
+    activityDays: proven.days,
+    skillsPracticedCount,
+  });
+  return result?.readiness ?? null;
+}
+
+/**
+ * The one readiness number: the plan page, the home page and the chats all read it
+ * from here, so they cannot disagree. Null when the goal has no topic list, or when
+ * the answers could not be read: better no number than a wrong 0%.
+ */
+export async function getPlanPacing(
+  learnerId: string,
+  profile: LearnerProfileRow | null,
+): Promise<PlanPacing | null> {
+  const goalKey = goalKeyFromProfileRow(profile);
+  if (!hasFrontier(goalKey)) return null;
   try {
-    const rows = (await sql`
-      SELECT concept_id,
-             GREATEST(0, EXTRACT(EPOCH FROM (NOW() - last_activity)) / 86400.0)::float AS days
-      FROM concept_mastery
-      WHERE learner_id = ${learnerId} AND last_activity IS NOT NULL
-    `) as Array<{ concept_id: string; days: number }>;
-    const out: Record<string, number> = {};
-    for (const r of rows) out[r.concept_id] = Number(r.days ?? 0);
-    return out;
-  } catch {
-    return {};
+    const [proven, mockPassed, skillsPracticedCount] = await Promise.all([
+      getProvenTopics(learnerId, goalKey),
+      getMockPassed(learnerId, goalKey),
+      getSkillsPracticedCount(learnerId),
+    ]);
+    return computePlanPacing(profile, proven.scores, {
+      activityDays: proven.days,
+      mockPassed,
+      skillsPracticedCount,
+    });
+  } catch (err) {
+    logger.warn('[plan-pacing] answers not read', { err: loggableError(err) });
+    return null;
   }
 }
 
 /**
  * Whether the learner has passed ≥ 1 full-length mock at target (ADR-0010 Stream E).
- * Checks the Tests archive (`test_attempts` kind='mock_exam' passed) first, then the
+ * Checks the Tests archive (`test_attempts`) first: a generated mock, or one of the
+ * full exams at the level of the goal. Then the
  * legacy `mock_exam_results` (MCQ auto-grade ≥ 60%). Graceful → false.
  */
-export async function getMockPassed(learnerId: string): Promise<boolean> {
+async function getMockPassed(
+  learnerId: string,
+  goalKey: string | null,
+): Promise<boolean> {
   if (!sql) return false;
+  const group = getFrontier(goalKey)?.points_group ?? null;
+  const exams = mockExams.filter((e) => isExamForGroup(e, group)).map((e) => e.id);
   try {
     const rows = (await sql`
       SELECT 1 FROM test_attempts
-      WHERE learner_id = ${learnerId} AND kind = 'mock_exam' AND passed = TRUE
+      WHERE learner_id = ${learnerId} AND passed = TRUE
+        AND (kind = 'mock_exam' OR (kind = 'mock_exam_seed' AND quiz_id = ANY(${exams}::text[])))
       LIMIT 1
     `) as Array<unknown>;
     if (rows.length > 0) return true;
