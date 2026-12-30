@@ -8,6 +8,7 @@ import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { logger } from '@/lib/logger';
 import type { AppRole } from '@/lib/auth';
+import { ensureTestAttemptsTable } from '@/lib/test-attempts';
 import {
   normalizeUsername,
   validateRealName,
@@ -1235,8 +1236,80 @@ export async function listEducatorNeedsAttention(
 }
 
 /**
+ * Remind learners WITHOUT an accepted teacher that their weekly test is due.
+ * In-app notification only. One statement, so the daily sweep stays cheap.
+ *
+ * At most one reminder per learner in any 7 days, and none while the last
+ * reminder for the same week is still unread, so an absent learner does not
+ * come back to a pile of them. Skipped when the test was passed or is waiting
+ * for a grade, and when the plan's end date has passed.
+ *
+ * Returns how many reminders were created. Throws when the database fails.
+ */
+export async function remindLearnersWithoutTeacher(
+  opts: { learnerId?: string; limit?: number } = {},
+): Promise<number> {
+  if (!sql) return 0;
+  if (!(await ensureSocialTables()) || !(await ensureTestAttemptsTable())) {
+    throw new Error('reminder tables unavailable');
+  }
+  const learnerId = opts.learnerId ?? null;
+  const rows = (await sql`
+    INSERT INTO notifications (user_id, kind, title, body, payload, href)
+    SELECT lp.learner_id,
+           'weekly_gate_due',
+           'הגיע הזמן למבחן השבועי / Time for your weekly test',
+           'המבחן של שבוע ' || pw.week_number || ' מחכה לך. / Your week '
+             || pw.week_number || ' test is waiting.',
+           jsonb_build_object('week_id', pw.id::text, 'week_number', pw.week_number),
+           '/quiz/' || pw.id || '?plan_id=' || lp.id || '&week_num=' || pw.week_number
+    FROM learning_plans lp
+    JOIN LATERAL (
+      SELECT id, week_number, quiz_due_at
+      FROM plan_weeks
+      WHERE plan_id = lp.id AND status = 'active'
+      ORDER BY week_number
+      LIMIT 1
+    ) pw ON pw.quiz_due_at <= NOW()
+    WHERE lp.status = 'active'
+      AND (${learnerId}::text IS NULL OR lp.learner_id = ${learnerId}::text)
+      AND (lp.end_date IS NULL OR lp.end_date >= CURRENT_DATE)
+      AND NOT EXISTS (
+        SELECT 1 FROM teacher_student_links l
+        WHERE l.student_id = lp.learner_id AND l.status = 'accepted'
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM app_users u
+        WHERE u.clerk_user_id = lp.learner_id AND u.role = 'educator'
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM test_attempts ta
+        WHERE ta.learner_id = lp.learner_id
+          AND ta.plan_id = lp.id::text
+          AND ta.week_num = pw.week_number
+          AND ta.kind = 'weekly_gate'
+          AND (ta.passed OR ta.grading_status <> 'complete')
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM notifications n
+        WHERE n.user_id = lp.learner_id
+          AND n.kind = 'weekly_gate_due'
+          AND (
+            n.created_at > NOW() - INTERVAL '7 days'
+            OR (n.read_at IS NULL AND n.payload->>'week_id' = pw.id::text)
+          )
+      )
+    ORDER BY pw.quiz_due_at
+    LIMIT ${opts.limit ?? 1}
+    RETURNING 1 AS ok
+  `) as unknown[];
+  return rows.length;
+}
+
+/**
  * Notify linked teacher (and student) when the active weekly gate is overdue.
- * Dedupes per (learner, week) for 7 days.
+ * Dedupes per (learner, week) for 7 days. A learner without a teacher gets
+ * their own reminder instead.
  */
 export async function maybeNotifyWeeklyGateDue(input: {
   learnerId: string;
@@ -1250,7 +1323,10 @@ export async function maybeNotifyWeeklyGateDue(input: {
 
   await ensureSocialTables();
   const teacher = await getAcceptedTeacherForStudent(input.learnerId);
-  if (!teacher) return;
+  if (!teacher) {
+    await remindLearnersWithoutTeacher({ learnerId: input.learnerId });
+    return;
+  }
 
   const existing = (await sql`
     SELECT 1 FROM notifications
