@@ -17,6 +17,7 @@ const db = vi.hoisted(() => ({
   lessonsDown: false,
   answers: [] as Array<Record<string, unknown>>,
   asked: [] as string[],
+  askedInEarlierWeeks: false,
 }));
 const model = vi.hoisted(() => ({ reply: vi.fn() }));
 
@@ -36,7 +37,10 @@ vi.mock('@neondatabase/serverless', () => ({
       return db.saved ? [db.saved] : [];
     }
     if (q.startsWith('SELECT attempt_log')) return db.answers.length ? [{ attempt_log: db.answers, at: '2026-12-30T10:00:00Z' }] : [];
-    if (q.startsWith("SELECT q->>'source_question_id'")) return db.asked.map((id) => ({ id, last: 0 }));
+    if (q.startsWith("SELECT q->>'source_question_id'")) {
+      db.askedInEarlierWeeks = values.includes(true);
+      return db.asked.map((id) => ({ id, last: 0 }));
+    }
     if (q.startsWith('INSERT INTO weekly_quizzes_ai')) {
       // The statement's rule: a row is replaced only while it is still the one read.
       const [fresh, seen] = values.slice(-2) as [string, string | null];
@@ -80,6 +84,7 @@ beforeEach(() => {
   db.lessonsDown = false;
   db.answers = [];
   db.asked = [];
+  db.askedInEarlierWeeks = false;
   model.reply.mockReset().mockResolvedValue(null);
 });
 
@@ -206,6 +211,30 @@ describe('opening the weekly test', () => {
     Object.assign(db, { concepts: ['combinatorics'], earlier: [['arithmetic', 'integrals_applications']] });
     const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 2, 'he');
     expect(new Set(quiz!.questions.map((q) => q.topic))).toEqual(new Set(['arithmetic']));
+  });
+
+  it('counts the practice entries of a week, and does not go back when one fits', async () => {
+    Object.assign(db, {
+      concepts: ['integrals_techniques', 'train:logarithms:12', 'rest'],
+      earlier: [['derivatives_rules']],
+    });
+    expect(new Set((await open())!.questions.map((q) => q.topic))).toEqual(new Set(['logarithms']));
+    Object.assign(db, { saved: null, concepts: ['train:logarithms:12'] });
+    expect(new Set((await open())!.questions.map((q) => q.topic))).toEqual(new Set(['logarithms']));
+  });
+
+  it('does not repeat an earlier week’s questions when it goes back to that week', async () => {
+    const goBack = async () => {
+      Object.assign(db, {
+        saved: null, concepts: ['integrals_techniques'], earlier: [['logarithms', 'derivatives_rules']],
+      });
+      await generateWeeklyQuizForUser('u1', 'plan-1', 2, 'he');
+      return db.saved!.questions.map((q) => q.source_question_id as string);
+    };
+    const first = (await goBack())[0]!;
+    expect(db.askedInEarlierWeeks).toBe(true);
+    db.asked = [first];
+    expect(await goBack()).not.toContain(first);
   });
 
   it('gives a shorter test to someone who concentrates for 20 minutes', async () => {
