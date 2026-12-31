@@ -97,8 +97,13 @@ it('teacher tests with the real model', async () => {
   };
 
   if (part === 'write') {
-    const only = process.env.TEACHER_EVAL_ONLY?.split(',').filter(Boolean);
-    for (const c of WRITE_CASES.filter((x) => !only?.length || only.includes(x.id))) {
+    const only = (process.env.TEACHER_EVAL_ONLY ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean);
+    const unknown = only.filter((x) => !WRITE_CASES.some((c) => c.id === x));
+    if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
+    for (const c of WRITE_CASES.filter((x) => only.length === 0 || only.includes(x.id))) {
       raw = [];
       const topics = [...new Set(c.asks.flatMap((a) => a.topic ?? []))];
       const got = await writeQuestions({

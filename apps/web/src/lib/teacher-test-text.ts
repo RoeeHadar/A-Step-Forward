@@ -38,7 +38,7 @@ export function tidy(text: string): string {
 
 /** Command names that lost their backslash: "30^circ", "2,mathrm{kg}". */
 const BARE_COMMAND =
-  /(?<![\\a-zA-Z{])(?:mathrm|text|frac|dfrac|sqrt|circ|cdot|times|ln|log|sin|cos|tan|lim|infty|Omega|displaystyle)(?![a-zA-Z])/;
+  /(?<![\\a-zA-Z{])(?:mathrm|text|frac|dfrac|tfrac|sqrt|circ|cdot|times|ln|log|sin|cos|tan|lim|int|sum|infty|vec|approx|pm|leq?|geq?|neq|left|right|Rightarrow|alpha|beta|gamma|delta|Delta|theta|lambda|mu|pi|rho|sigma|tau|phi|varphi|Phi|omega|Omega|varepsilon|displaystyle)(?![a-zA-Z])/;
 
 /** Whether every formula shows as a formula, and nothing outside one looks like code. */
 export function formulasShow(text: string): boolean {
@@ -46,7 +46,8 @@ export function formulasShow(text: string): boolean {
   let fine = !/[\t\f\v\u0008\r]/.test(text);
   const rest = text.replace(FORMULA, (_, block?: string, inline?: string) => {
     const tex = block ?? inline ?? '';
-    if (BARE_COMMAND.test(tex.replace(/\\text\{[^}]*\}/g, ''))) fine = false;
+    const maths = tex.replace(/\\(?:text|mathrm|operatorname)\{[^}]*\}/g, '');
+    if (BARE_COMMAND.test(maths) || /[\u0590-\u05FF]/.test(maths)) fine = false;
     try {
       katex.renderToString(tex, { displayMode: Boolean(block), strict: false, throwOnError: true });
     } catch {

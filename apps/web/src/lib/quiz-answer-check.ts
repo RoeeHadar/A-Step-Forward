@@ -20,6 +20,9 @@ If a part cannot be solved from the data given, or has more than one reasonable 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "parts": [{"label": "...", "answer": "<final result, exact; for a proof, its key step>"}]}]}`;
 
+/** For teacher tests: the smaller model gets signs and directions wrong when it hurries. */
+export const SIGNS_FIRST = `Before you calculate, write down for yourself which way every velocity, acceleration, force, field and current points, and choose a positive direction. Something that slows down accelerates against its velocity, whichever way it moves. Fields and forces that point the same way add up; opposite ones are subtracted. When you have a result, check that its sign and size make sense, and work it out once more another way.`;
+
 const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key_he" and "key_en" are the official solution that students are graded by, in Hebrew and English.
 
 For each part, compare the final results only. Equivalent forms are equal (0.5 and 1/2, x>2 and (2,∞), a rounded value and its exact form). Different wording or method does not matter, nor whether an interval of increase or decrease includes a turning point at its end. Including a point where the function is undefined is still a difference. Results differ when an interval, endpoint, excluded value, sign, factor or unit differs.
@@ -41,13 +44,14 @@ function entries(json: { questions?: unknown } | undefined): Map<number, Entry> 
 
 async function checkBatch(
   questions: CustomQuizQuestion[],
+  careful = false,
 ): Promise<Array<boolean | null> | null> {
   // Writing the quiz has just used up most of the main model's minute, and the
   // smaller model has its own limits.
   const models = [...new Set(resolveModelChain('cheap'))];
 
   const solved = await llmCompleteJson<{ questions?: unknown }>({
-    system: SOLVE_PROMPT,
+    system: careful ? `${SOLVE_PROMPT}\n\n${SIGNS_FIRST}` : SOLVE_PROMPT,
     messages: [
       {
         role: 'user',
@@ -62,7 +66,7 @@ async function checkBatch(
       },
     ],
     maxTokens: 6000,
-    reasoningEffort: 'medium',
+    reasoningEffort: careful ? 'high' : 'medium',
     temperature: 0.1,
     timeoutMs: 45_000,
     models,
@@ -114,7 +118,7 @@ export async function checkEachAnswer(
   const out: Array<boolean | null> = [];
   for (let i = 0; i < questions.length; i += BATCH) {
     const batch = questions.slice(i, i + BATCH);
-    out.push(...((await checkBatch(batch)) ?? batch.map(() => null)));
+    out.push(...((await checkBatch(batch, true)) ?? batch.map(() => null)));
   }
   return out;
 }

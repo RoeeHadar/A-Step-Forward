@@ -17,6 +17,7 @@ const h = vi.hoisted(() => {
     /** What the model answers next, and what it was asked. */
     model: [] as unknown[],
     asked: [] as string[],
+    sizes: [] as number[],
   };
 });
 vi.mock('@neondatabase/serverless', () => ({
@@ -39,7 +40,12 @@ vi.mock('@/lib/llm-provider', () => ({
     const json = h.model.shift();
     return json ? { json, model: 'made-up' } : null;
   },
-  llmComplete: async (opts: { messages: Array<{ content: string }> }) => {
+  llmComplete: async (opts: {
+    system: string;
+    maxTokens: number;
+    messages: Array<{ content: string }>;
+  }) => {
+    h.sizes.push(roughTokens(opts.system + opts.messages[0]!.content) + opts.maxTokens);
     h.asked.push(opts.messages[0]!.content);
     const content = h.model.shift();
     return content ? { content, model: 'made-up' } : null;
@@ -56,6 +62,7 @@ import { POST as correct } from '@/app/api/educator/test-grade/route';
 import { POST as solve } from '@/app/api/learner/tests/[testId]/route';
 import { listExamStyleItems } from './exam-style-corpus';
 import { storable } from './storable';
+import { roughTokens } from './teacher-test-writer';
 import { suggestPoints } from './teacher-test-suggest';
 import { ensureSocialTables } from './social-db';
 import { loadStudentPicture } from './student-picture-load';
@@ -468,6 +475,8 @@ describe('writing a test', () => {
     });
     const moment = 'שני גופים יוצאים יחד. באותו רגע, מה המרחק $x$ ביניהם?';
     expect(await write(inside({ ...good, stem: moment }))).not.toBeNull();
+    const values = 'פונקציה לינארית מקיימת $f(1)=3$ ו-$f(2)=7$. מהו שיפועה?';
+    expect(await write(inside({ ...good, stem: values }))).not.toBeNull();
     // Small slips are put right: a bare % would hide the rest of the formula.
     const slips = { ...good, stem: 'כמה הם \\(35%\\) מתוך $20\\,\\mathrm{kg}$?\u200b' };
     expect((await write(inside(slips)))?.stem).toBe('כמה הם $35\\%$ מתוך $20\\,\\mathrm{kg}$?');
@@ -486,6 +495,8 @@ describe('writing a test', () => {
       { ...good, stem: 'זווית של $30^circ$. כמה זה $1+1$?' },
       { ...good, stem: 'כמה זה $\\frac{1}{2$?' },
       { ...good, solution: 'לכן \\frac{4}{2}, כלומר $2$' },
+      { ...good, stem: 'נתון ש-$Delta x=3$. כמה זה $1+1$?' },
+      { ...good, stem: 'נתון $x=מסה$. כמה זה $1+1$?' },
       { ...good, stem: 'גוף נע. חשבו (א) את $v$, (ב) את $a$.' },
     ]) {
       expect(await write(inside(bad)), JSON.stringify(bad)).toBeNull();
@@ -500,9 +511,34 @@ describe('writing a test', () => {
     expect(await write(choice('$3$', '$4$'), 'choice')).toBeNull();
     // The real model told students why an option was wrong.
     expect(await write(choice('$3$ (המתח חושב בלי המסה)', '$4$', '$5$'), 'choice')).toBeNull();
+    const sided = ['$3$ (ימינה)', '$2$ (שמאלה)', '$3$ (שמאלה)'];
+    const right = choice(...sided).replace('$2$', '$2$ (ימינה)');
+    expect(await write(right, 'choice')).not.toBeNull();
+    const halves = (task: string) =>
+      t('stem', 'נתון $x') +
+      `<part points="1">${t('task', task)}${t('solution', 's')}${STEP}</part>`.repeat(2);
+    expect(await write(halves('חשבו $y'), 'full')).toBeNull();
     const fact = (is: string) => t('stem', 'גוף נע.') + t('solution', 's') + t('true', is);
     expect(await write(fact('no'), 'truefalse')).toMatchObject({ correct: 1 });
     expect(await write(fact('maybe'), 'truefalse')).toBeNull();
+  });
+
+  it('fits a long text of the teacher’s into one free request', async () => {
+    const material = 'האנרגיה הקינטית של גוף היא $E_k=\\tfrac12mv^2$ והיא נמדדת בג׳ול. '.repeat(
+      150,
+    );
+    expect(await draft({ topics: [], material, group: 'hs_physics' })).toBe(200);
+    const known = Array.from({ length: 12 }, (_, i) => ({ id: `${i}`, stem: 'שאלה '.repeat(60) }));
+    const kinds: QuestionKind[][] = [['full'], ['choice', 'truefalse', 'short', 'explain']];
+    for (const some of kinds) {
+      h.asked = [];
+      h.sizes = [];
+      const asks = some.map((kind) => ({ ...ASK, kind, focus: 'א'.repeat(200) }));
+      expect((await step({ action: 'questions', student_id: null, asks, known })).status).toBe(503);
+      const sent = JSON.parse(h.asked[0]!) as { teacher_material: string };
+      expect(sent.teacher_material.length).toBeGreaterThan(1000);
+      expect(h.sizes[0]).toBeLessThanOrEqual(7600);
+    }
   });
 
   it('follows the teacher’s plan: types, topics, points and order', async () => {

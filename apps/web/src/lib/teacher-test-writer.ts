@@ -9,7 +9,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { llmComplete, llmCompleteJson, resolveModelChain } from '@/lib/llm-provider';
-import { checkEachAnswer } from '@/lib/quiz-answer-check';
+import { checkEachAnswer, SIGNS_FIRST } from '@/lib/quiz-answer-check';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
 import { topicNames } from '@/lib/student-picture';
@@ -120,7 +120,7 @@ Every question:
 - Is answered by typing. Never ask for a drawing or a table to fill in, and never mention a figure, graph or table that students cannot see: say everything in words.
 - Gives every number and condition that is needed and no others, and nothing that contradicts them. A real situation has realistic values.
 - Can be solved by hand with a simple calculator, by exact methods taught at school. Never needs a numerical search for a root. Choose the numbers so that results come out simple.
-- Is about its topic, or exactly what "exactly" says when that is given, and uses only what students at "students" have learned.
+- Is about its topic, or exactly what "exactly" says when that is given, never about "leave_out", and uses only what students at "students" have learned.
 - Does not repeat, or just change the numbers of, a question in "already_in_test" or "site_examples". The examples show the subject matter and wording; "difficulty" decides how hard yours is.
 ${
   physics
@@ -205,21 +205,31 @@ const UNSEEN =
 
 /** "(א)" and "(ב)" inside one small question: that is a full question in disguise. */
 const LISTS_PARTS = /\((?:א|a|1)\)[\s\S]*\((?:ב|b|2)\)/;
-/** A remark in brackets beside an option, which tells students why it is wrong. */
-const REMARK = /\([^()]*(?:[\u0590-\u05FF]{2,}|[a-z]{3,} [a-z]{2,})[^()]*\)/;
+const withoutFormulas = (text: string) => text.replace(/\$[^$]*\$/g, ' ');
+
+/** A remark in brackets beside some options, which tells students why they are wrong. */
+function hasRemarks(options: string[]): boolean {
+  const remarks = options.map((o) => /\(([^()]*\p{L}{2}[^()]*)\)/u.exec(withoutFormulas(o))?.[1]);
+  const some = remarks.filter((r) => r !== undefined);
+  return (
+    (some.length > 0 && some.length < options.length) ||
+    some.some((r) => r.trim().split(/\s+/).length > 3)
+  );
+}
 
 /** What a question must be before anyone reads it. */
 function wellFormed(q: TestQuestion, lang: Lang): boolean {
-  const asked = [q.stem, ...q.parts.map((p) => p.body), ...(q.options ?? [])].join('\n');
+  const texts = [q.stem, ...q.parts.map((p) => p.body), ...(q.options ?? [])];
+  const asked = texts.join('\n');
   if (ASKS_TO_DRAW.test(asked) || UNSEEN.test(asked) || UNFINISHED.test(asked + q.solution)) {
     return false;
   }
-  const plain = q.stem.replace(/\$[^$]*\$/g, ' ');
+  const plain = withoutFormulas(q.stem);
   if (/[\u0590-\u05FF]/.test(plain) !== (lang === 'he')) return false;
-  if (![asked, q.solution, q.rubric].every(formulasShow)) return false;
-  if (q.parts.length === 1 && LISTS_PARTS.test(q.stem)) return false;
+  if (![...texts, q.solution, q.rubric].every(formulasShow)) return false;
+  if (q.parts.length === 1 && LISTS_PARTS.test(plain)) return false;
   if (q.options) {
-    if (q.options.some((o) => REMARK.test(o))) return false;
+    if (hasRemarks(q.options)) return false;
     const seen = q.options.map((o) =>
       words(o)
         .replace(/[$\s.]/g, '')
@@ -234,17 +244,23 @@ function wellFormed(q: TestQuestion, lang: Lang): boolean {
   }).ok;
 }
 
-/** The free models take about 8,000 tokens a minute, and Hebrew uses many. */
+/** The free models take 8,000 tokens a minute, the room kept for the answer included. */
+const REQUEST_TOKENS = 7600;
+/** Written by the real model: four small questions took about 2,500, a full one 2,900. */
+const ANSWER_TOKENS = 4000;
+/** On the high side: Hebrew takes about half a token a letter, the rest a third. */
+export const roughTokens = (text: string) => {
+  const hebrew = text.match(/[\u0590-\u05FF]/g)?.length ?? 0;
+  return Math.ceil(hebrew * 0.46 + (text.length - hebrew) * 0.33);
+};
 const MATERIAL_CHARS = 4500;
 
 /** Each question reads the next stretch of a long text, so a test covers all of it. */
-export function materialFor(source: string, turn: number): string {
-  if (source.length <= MATERIAL_CHARS) return source;
-  const stretches = Math.ceil(source.length / MATERIAL_CHARS);
-  const last = source.length - MATERIAL_CHARS;
-  return source
-    .slice(Math.round((last * (turn % stretches)) / (stretches - 1)))
-    .slice(0, MATERIAL_CHARS);
+export function materialFor(source: string, turn: number, size = MATERIAL_CHARS): string {
+  if (source.length <= size) return source;
+  const stretches = Math.ceil(source.length / size);
+  const last = source.length - size;
+  return source.slice(Math.round((last * (turn % stretches)) / (stretches - 1))).slice(0, size);
 }
 
 export interface WriteInput {
@@ -267,34 +283,44 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const kinds = [...new Set(asks.map((a) => a.kind))];
   const physics = asks.some((a) => isPhysics(a.topic, group));
   const topics = [...new Set(asks.flatMap((a) => a.topic ?? []))];
+  const maxTokens = kinds.includes('full')
+    ? ANSWER_TOKENS
+    : Math.min(ANSWER_TOKENS, 1500 + 750 * asks.length);
+  const system = writePrompt(kinds, lang, physics, Boolean(material));
+  const request = {
+    students: physics ? PHYSICS : (LEVEL_OF_GROUP[group ?? ''] ?? 'Not known'),
+    write: asks.map((a, i) => ({
+      n: i + 1,
+      kind: a.kind,
+      topic: a.topic ? topicNames(a.topic).en : undefined,
+      exactly: a.focus.trim() || undefined,
+      // The 2027 exams leave part of some topics out.
+      leave_out: a.topic ? (droppedFrom2027(a.topic, group)?.en ?? undefined) : undefined,
+      difficulty: LEVEL_TEXT[a.level],
+      points: a.points,
+      make: a.kind === 'truefalse' ? wantsTrue(input.seeds[i]!) : undefined,
+    })),
+    site_examples: material
+      ? undefined
+      : topics.flatMap((t) => examplesOf(t, input).slice(0, topics.length > 1 ? 1 : 3)),
+    topic_ids: material ? input.topicIds.slice(0, 80) : undefined,
+    already_in_test: input.known.slice(-10).map((k) => k.stem.slice(0, 80)),
+  };
+  // Whatever room is left goes to the teacher's text.
+  const room = REQUEST_TOKENS - maxTokens - roughTokens(system + JSON.stringify(request));
+  const size = Math.max(800, Math.min(MATERIAL_CHARS, Math.floor(room / 0.5)));
   const answer = await llmComplete({
-    system: writePrompt(kinds, lang, physics, Boolean(material)),
+    system,
     messages: [
       {
         role: 'user',
         content: JSON.stringify({
-          students: physics ? PHYSICS : (LEVEL_OF_GROUP[group ?? ''] ?? 'Not known'),
-          write: asks.map((a, i) => ({
-            n: i + 1,
-            kind: a.kind,
-            topic: a.topic ? topicNames(a.topic).en : undefined,
-            exactly: a.focus.trim() || undefined,
-            // The 2027 exams leave part of some topics out.
-            leave_out: a.topic ? (droppedFrom2027(a.topic, group)?.en ?? undefined) : undefined,
-            difficulty: LEVEL_TEXT[a.level],
-            points: a.points,
-            make: a.kind === 'truefalse' ? wantsTrue(input.seeds[i]!) : undefined,
-          })),
-          site_examples: material
-            ? undefined
-            : topics.flatMap((t) => examplesOf(t, input).slice(0, topics.length > 1 ? 1 : 3)),
-          topic_ids: material ? input.topicIds.slice(0, 80) : undefined,
-          teacher_material: material ? materialFor(material, input.known.length) : undefined,
-          already_in_test: input.known.slice(-10).map((k) => k.stem.slice(0, 140)),
+          ...request,
+          teacher_material: material ? materialFor(material, input.known.length, size) : undefined,
         }),
       },
     ],
-    maxTokens: kinds.includes('full') ? 4500 : Math.min(4500, 1500 + 750 * asks.length),
+    maxTokens,
     reasoningEffort: 'medium',
     temperature: 0.4,
     timeoutMs: 50_000,
@@ -391,6 +417,7 @@ function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | 
 
 const CHOOSE_PROMPT = `You are a careful mathematician and physicist checking test questions before students get them.
 Solve each question yourself from its data before you look at its options. Then compare your result with every option.
+${SIGNS_FIRST}
 "answer" is the number of the one option that is right. It is 0 if no option is right, if more than one is, if data is missing, or if the question can reasonably be read in two ways that change the answer.
 A statement is "right" only if it is always true under the usual conventions of high-school teaching; do not reject it for exotic exceptions.
 
@@ -413,8 +440,8 @@ async function verifyChoices(questions: TestQuestion[]): Promise<Array<boolean |
         ),
       },
     ],
-    maxTokens: 1500 + 700 * questions.length,
-    reasoningEffort: 'medium',
+    maxTokens: 2000 + 1000 * questions.length,
+    reasoningEffort: 'high',
     temperature: 0.1,
     timeoutMs: 45_000,
     // Writing has just used up most of the main model's minute.
