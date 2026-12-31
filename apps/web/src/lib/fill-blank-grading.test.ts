@@ -11,7 +11,8 @@ const grade = (q: (typeof fillBlanks)[number]['q'], answer: string) => gradeLess
 
 describe('grading fill-in questions', () => {
   it('accepts every answer that the lesson lists, in every lesson', () => {
-    expect(fillBlanks.length).toBeGreaterThan(300);
+    // Step-by-step lessons do not use these kinds, so the count goes down as lessons are rewritten.
+    expect(fillBlanks.length).toBeGreaterThan(230);
     const rejected = fillBlanks.flatMap(({ name, q }) =>
       [q.correct_answer!, ...(q.answer_payload?.acceptable_answers ?? [])]
         .filter((a) => !grade(q, a))
@@ -24,8 +25,18 @@ describe('grading fill-in questions', () => {
     expect(fillBlanks.filter(({ q }) => grade(q, '') || grade(q, 'zzz')).map((s) => s.name)).toEqual([]);
   });
 
-  it('accepts the Hebrew wording that geometry_basics teaches for a sum of 180°, not the one for 90°', () => {
-    const { q } = fillBlanks.find((s) => s.name === 'geometry_basics #14')!;
+  it('accepts the Hebrew wording for angles with a sum of 180°, not the one for 90°', () => {
+    // geometry_basics asked this until it became a step-by-step lesson without fill-in questions.
+    const q: (typeof fillBlanks)[number]['q'] = {
+      ...fillBlanks[0]!.q,
+      stem_en: 'Fill: consecutive interior angles between parallels are $\\underline{\\hspace{1cm}}$ (relationship word).',
+      stem_he: 'השלימו: זוויות חד-צדדיות סמוכות בין מקבילים הן $\\underline{\\hspace{1cm}}$.',
+      correct_answer: 'supplementary',
+      answer_payload: {
+        acceptable_answers: ['supplementary', 'sum to 180', 'משלימות ל-180', 'משלימות ל-180°', 'משלימות ל 180', 'משלימות ל־180', 'משלימות ל־180°', 'משלימות ל-180 מעלות', 'משלימות'],
+        case_sensitive: false,
+      },
+    };
     for (const a of ['משלימות ל-180°', 'משלימות ל־180°', 'משלימות ל-$180°$', 'משלימות', 'supplementary']) expect(grade(q, a)).toBe(true);
     for (const a of ['משלימות ל-90°', '180°', 'שוות']) expect(grade(q, a)).toBe(false);
   });

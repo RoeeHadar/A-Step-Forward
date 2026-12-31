@@ -19,7 +19,7 @@
 - Every read and write needs an accepted teacher link. When the link ends, the tasks disappear for both.
 - The teacher no longer sees chats, notes the chat agents wrote, the shared persona text or the background the student wrote at sign-up. The student is told what the teacher sees.
 
-Not included: the five languages (their design is not approved), any AI call.
+Not included in part 1: how each student learns best (see below), any AI call.
 
 ## Part 2: tests
 
@@ -35,6 +35,15 @@ Not included: the five languages (their design is not approved), any AI call.
 - A test can be cancelled and its last starting time moved. When the teacher link ends, unreleased tests disappear for both.
 
 Limits: the AI runs on the free plan, so a long test is written in small groups: one full question, or up to four small ones. Photos of paper tests are not read. How good the written questions, the second solve and the suggested points are is measured with the real model: see "Teacher tests" in `docs/qa/tutor-live-eval.md`.
+
+## How each student learns best (after part 2)
+
+Roee, Dec 31: "It should be information for the autonomous teachers and to the teacher if this specific student using the website. The real teacher can access data as to why these languages has been chosen and suggest his own change based on evidence he has seen." The student should not be aware of the assumption.
+
+- The teacher's page of a student shows the way the student understands best and the way they solve best, and how sure that is: a first guess, likely, or clear from the answers. The measuring is in `student-ways.ts`.
+- "What this is based on" lists how many answers went well for each way (in practice: solved alone; in a test: at least 60% of the points), and the latest answers with topic, source and date.
+- The teacher can suggest another way and must write what they saw. The site's teachers in the chat then explain that way first (lessons are not changed), and the page says whether the answers agree. It can be taken back.
+- The student gets no notice, and no page of theirs reads any of it (`student-ways-leak.test.ts`). The line that tells a student what their teacher sees now also says "answers", which is true and names no type.
 
 ## Data
 

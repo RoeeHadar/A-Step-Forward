@@ -96,7 +96,8 @@ test('seeding keeps the content and answer key of every match and ordering quest
       }
     }
   }
-  assert.ok(checked.match > 250 && checked.ordering > 250, JSON.stringify(checked));
+  // Step-by-step lessons do not use these kinds, so the count goes down as lessons are rewritten.
+  assert.ok(checked.match > 200 && checked.ordering > 200, JSON.stringify(checked));
   assert.deepEqual(lost, []);
 });
 
