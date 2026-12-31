@@ -113,6 +113,7 @@ import {
   resolveCorrectBool,
   resolveMatchKey,
 } from './answer-normalize';
+import { shortAnswerMatches } from './math-equal';
 
 neonConfig.fetchConnectionCache = true;
 
@@ -3200,6 +3201,8 @@ export interface LessonSection {
     solution_he?: string;
     points?: number;
   }>;
+  /** Makes the section one screen of a lesson read step by step. */
+  step?: import('@/lib/lesson-steps').LessonStep;
 }
 
 export interface LessonAgentHints {
@@ -3268,6 +3271,8 @@ export interface LessonAnswerPayload {
   correct_bool?: boolean;
   acceptable_answers?: string[];
   case_sensitive?: boolean;
+  /** Any way of writing the same value is right. */
+  any_form?: boolean;
   left_en?: string[];
   left_he?: string[];
   right_en?: string[];
@@ -3610,10 +3615,9 @@ export function gradeLessonAnswer(
       if (typeof userAnswer !== 'string') {
         return { correct: false, graded_by: 'server', reason: 'invalid answer' };
       }
-      const cs = q.answer_payload?.case_sensitive ?? false;
       const accepted = getAcceptedAnswers(q.answer_payload?.acceptable_answers, q.correct_answer);
       return {
-        correct: answersMatch(userAnswer, accepted, cs),
+        correct: shortAnswerMatches(userAnswer, accepted, q.answer_payload),
         graded_by: 'server',
       };
     }

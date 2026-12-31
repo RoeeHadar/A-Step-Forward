@@ -209,7 +209,12 @@ export function buildAnswerPayload(q) {
     case 'true_false':
       return { correct_bool: q.correct_bool };
     case 'short_answer':
-      return { acceptable_answers: q.acceptable_answers, case_sensitive: Boolean(q.case_sensitive) };
+      return {
+        acceptable_answers: q.acceptable_answers,
+        case_sensitive: Boolean(q.case_sensitive),
+        // Any way of writing the same value is right.
+        ...(p.any_form === true && { any_form: true }),
+      };
     case 'match':
       return {
         left_en: q.left_en ?? p.left_en, left_he: q.left_he ?? p.left_he,

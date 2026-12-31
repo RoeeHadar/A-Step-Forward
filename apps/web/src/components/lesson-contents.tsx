@@ -35,8 +35,18 @@ function useCurrentSection(ids: string[]): number {
 }
 
 /** The lesson's sections: always open beside the text, folded above it on a phone. */
-export function LessonContents({ items, isHe }: { items: ContentsItem[]; isHe: boolean }) {
-  const current = useCurrentSection(items.map((item) => item.id));
+export function LessonContents({
+  items,
+  isHe,
+  screen,
+}: {
+  items: ContentsItem[];
+  isHe: boolean;
+  /** For a lesson read one screen at a time: the open screen, and how to open another. */
+  screen?: { current: number; go: (to: number) => void };
+}) {
+  const reading = useCurrentSection(screen ? [] : items.map((item) => item.id));
+  const current = screen?.current ?? reading;
   const [open, setOpen] = useState(false);
   const label = isHe ? 'בשיעור הזה' : 'In this lesson';
 
@@ -56,7 +66,12 @@ export function LessonContents({ items, isHe }: { items: ContentsItem[]; isHe: b
           <li key={item.id}>
             <a
               href={`#${item.id}`}
-              onClick={() => setOpen(false)}
+              onClick={(e) => {
+                setOpen(false);
+                if (!screen) return;
+                e.preventDefault();
+                screen.go(i);
+              }}
               aria-current={i === current ? 'location' : undefined}
               className={cn(
                 'block px-2.5 py-1.5 leading-snug lg:-ms-2.5',

@@ -1,3 +1,5 @@
+import { answersMatch } from './answer-normalize';
+
 /**
  * Tells whether two typed maths answers have the same value: "8x·cos(4x²+1)"
  * and "8*x*cos(4*x**2 + 1)". Both are read into a formula and compared at a few
@@ -407,4 +409,19 @@ export function compareWithAccepted(answer: string, accepted: string[]): MathVer
   const verdicts = accepted.map((a) => compareMath(answer, a));
   if (verdicts.includes('equal')) return 'equal';
   return verdicts.length === 0 || verdicts.includes('unknown') ? 'unknown' : 'different';
+}
+
+/**
+ * A short lesson answer. With `any_form` every way of writing the same value counts,
+ * so x^2+x^3/3+C is as good as x^3/3+x^2+C. Leave it off when the form is the question.
+ */
+export function shortAnswerMatches(
+  typed: string,
+  accepted: string[],
+  payload?: { case_sensitive?: boolean; any_form?: boolean } | null,
+): boolean {
+  return (
+    answersMatch(typed, accepted, payload?.case_sensitive ?? false) ||
+    (payload?.any_form === true && compareWithAccepted(typed, accepted) === 'equal')
+  );
 }

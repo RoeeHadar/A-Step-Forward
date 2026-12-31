@@ -32,7 +32,8 @@ import {
 } from './weekly-question-bank';
 import { logger } from './logger';
 import { loggableError } from './loggable-error';
-import { answersMatch, getAcceptedAnswers, numericClose } from './answer-normalize';
+import { getAcceptedAnswers, numericClose } from './answer-normalize';
+import { shortAnswerMatches } from './math-equal';
 import { llmCompleteJson } from '@/lib/llm-provider';
 import {
   buildCustomQuiz,
@@ -105,6 +106,7 @@ export interface StoredWeeklyQuestion {
   correct?: string;
   correct_answer?: string | null;
   acceptable_answers?: string[];
+  any_form?: boolean;
   rubric?: string | null;
   model_answer?: string | null;
   source_question_id?: string;
@@ -230,6 +232,7 @@ function normalizeStored(raw: unknown): StoredWeeklyQuestion | null {
     acceptable_answers: Array.isArray(q.acceptable_answers)
       ? q.acceptable_answers.filter((a): a is string => typeof a === 'string')
       : undefined,
+    ...(q.any_form === true && { any_form: true }),
     rubric: typeof q.rubric === 'string' ? q.rubric : null,
     model_answer: typeof q.model_answer === 'string' ? q.model_answer : null,
     source_question_id: typeof q.source_question_id === 'string' ? q.source_question_id : undefined,
@@ -379,7 +382,7 @@ function gradeClosedItem(q: StoredWeeklyQuestion, chosenRaw: string): boolean {
       return Boolean(q.correct_answer) && numericClose(chosen, q.correct_answer!);
     case 'short_answer': {
       const accepted = getAcceptedAnswers(q.acceptable_answers, q.correct_answer ?? undefined);
-      return answersMatch(chosen, accepted);
+      return shortAnswerMatches(chosen, accepted, q);
     }
     default:
       return false;

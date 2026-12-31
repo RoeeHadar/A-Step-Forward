@@ -2,6 +2,7 @@
  * Depth metrics for authored lessons (sections + questions + exercises).
  */
 
+import { isStepLesson, stepLessonProblems } from './lesson-steps.mjs';
 import { acceptableAnswersLookBroken, agentHintsIsStructured } from './normalize-lesson.mjs';
 
 export function wordCount(text) {
@@ -176,6 +177,8 @@ export function lessonMetrics(raw) {
     hasHard: questionDifficulties.has('hard'),
     archetypeCount: archetypes.size,
     hasGraphical: archetypes.has('graphical'),
+    // Null for a lesson on one long page.
+    stepProblems: isStepLesson(raw) ? stepLessonProblems(raw) : null,
   };
 }
 
@@ -187,6 +190,19 @@ export function lessonMetrics(raw) {
  */
 export function phase6PerLesson(metric) {
   const reasons = [];
+  if (metric.stepProblems) {
+    // A lesson read screen by screen is meant to be short. It has its own rules.
+    reasons.push(...metric.stepProblems);
+    if (metric.questionCount < 12) reasons.push(`questions ${metric.questionCount} < 12`);
+    if (metric.distinctKinds < 3) reasons.push(`question kinds ${metric.distinctKinds} < 3`);
+    if (!(metric.hasEasy && metric.hasMedium && metric.hasHard))
+      reasons.push('missing easy/medium/hard difficulty spread');
+    if (metric.pastedParagraphs > 0)
+      reasons.push(`${metric.pastedParagraphs} explanation sentence(s) pasted under 4+ questions`);
+    if (metric.brokenPayloads > 0) reasons.push(`${metric.brokenPayloads} broken answer payloads`);
+    if (!metric.agentHintsStructured) reasons.push('agent_hints not structured');
+    return { pass: reasons.length === 0, reasons };
+  }
   if (metric.totalSectionWords < 1800)
     reasons.push(`section words ${metric.totalSectionWords} < 1800`);
   if (metric.theoryCount < 2) reasons.push(`theory sections ${metric.theoryCount} < 2`);
@@ -233,7 +249,11 @@ export function phase1Gates(metricsList) {
   };
 }
 
-export function phase2Gates(metricsList) {
+/** Lessons on one long page. Length says nothing good about a lesson read in steps. */
+const onePage = (metricsList) => metricsList.filter((m) => !m.stepProblems);
+
+export function phase2Gates(all) {
+  const metricsList = onePage(all);
   const n = metricsList.length || 1;
   const avgWords = metricsList.reduce((s, m) => s + m.totalSectionWords, 0) / n;
   const avgShallow = metricsList.reduce((s, m) => s + m.shallowSections, 0) / n;
@@ -256,9 +276,10 @@ export function phase3Gates(metricsList) {
   };
 }
 
-export function phase4Gates(metricsList) {
+export function phase4Gates(all) {
+  const metricsList = onePage(all);
   const withWhy = metricsList.filter((m) => m.hasWhyMatters).length;
-  const pct = (withWhy / metricsList.length) * 100;
+  const pct = (withWhy / (metricsList.length || 1)) * 100;
 
   return {
     pass: pct >= 85,

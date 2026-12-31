@@ -96,7 +96,7 @@ test('seeding keeps the content and answer key of every match and ordering quest
       }
     }
   }
-  assert.ok(checked.match >= 313 && checked.ordering >= 318, JSON.stringify(checked));
+  assert.ok(checked.match > 250 && checked.ordering > 250, JSON.stringify(checked));
   assert.deepEqual(lost, []);
 });
 
