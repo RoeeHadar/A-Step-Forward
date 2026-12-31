@@ -143,6 +143,7 @@ import { buildChatMemoryBlock } from '@/lib/chat-memory';
 import { loadChatMemory } from '@/lib/chat-memory-load';
 import { PERSONA_ASKED_SECTION } from '@/lib/persona-text';
 import { parseRememberRequest } from '@/lib/remember-request';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
@@ -542,6 +543,7 @@ export async function POST(req: Request) {
           const due = filterDueReviewsForProfile(await getDueReviews(userId), {
             subjects: profile?.subjects ?? [],
             planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
+            profile,
           });
           for (const item of due.slice(0, 2)) {
             await markAtomPracticed(userId, item.atom_id, 0.92);
@@ -1537,7 +1539,8 @@ async function buildContextPrompt(
   );
   const profileSubjects = profile?.subjects ?? [];
   const masteryInScope = (conceptId: string) =>
-    masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds });
+    masterySignalInScope(conceptId, { subjects: profileSubjects, planConceptIds }) &&
+    !heldOutForLearner(conceptId, profile);
 
   /** Name in the reply's language, so English names don't slip into Hebrew replies. */
   const conceptLabel = (id: string): string => {
@@ -2005,6 +2008,15 @@ async function buildContextPrompt(
         goalConceptId: goalConcept,
         maxNodes: 4,
       }).catch(() => null);
+      // What a topic builds on may be outside the exams; the topic asked about stays.
+      if (plan) {
+        plan.path = plan.path.filter(
+          (n) => n.concept_id === goalConcept || !heldOutForLearner(n.concept_id, profile),
+        );
+        plan.blocking_atoms = plan.blocking_atoms.filter((a) =>
+          a.concepts.some((id) => id === goalConcept || !heldOutForLearner(id, profile)),
+        );
+      }
       if (plan && plan.path.length > 0) {
         hybridPathNodes = plan.path.map((node) => ({
           concept_id: node.concept_id,
@@ -2056,6 +2068,7 @@ async function buildContextPrompt(
     const due = filterDueReviewsForProfile(dueRaw, {
       subjects: profileSubjects,
       planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
+      profile,
     });
     coachDueForPack = due;
     context += buildCoachFsrsInstruction({

@@ -397,7 +397,9 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
   const personality = (profile?.personality_profile ?? {}) as Record<string, unknown>;
   const style = profile?.preferred_style;
   const mode = personality.tutor_mode;
-  const hinted = answers.filter((a) => (a.hintsUsed ?? 0) > 0 && !a.gaveUp);
+  // Same topics as above, so this never speaks of answers the rest leaves out.
+  const theirs = answers.filter((a) => belongs(a.conceptId));
+  const hinted = theirs.filter((a) => (a.hintsUsed ?? 0) > 0 && !a.gaveUp);
 
   return {
     goalKey,
@@ -415,7 +417,7 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
       tutorMode: mode === 'direct' || mode === 'socratic' ? mode : null,
       anxiety: numberOrNull((profile?.mental_state as { anxiety?: unknown } | null)?.anxiety),
       afterHint: { answers: hinted.length, correct: hinted.filter((a) => a.correct).length },
-      gaveUp: answers.filter((a) => a.gaveUp).length,
+      gaveUp: theirs.filter((a) => a.gaveUp).length,
     },
     // A profile that could not be read does not make someone new.
     isNew: concepts.every((c) => c.answers === 0) && (profile != null || answers.length === 0),
