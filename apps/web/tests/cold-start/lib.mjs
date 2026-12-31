@@ -82,7 +82,8 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const signedIn = () => ({ authorization: `Bearer ${sessionToken()}` });
 const post = (body) => ({ method: 'POST', body: JSON.stringify(body), headers: { ...signedIn(), 'content-type': 'application/json' } });
-const CONCEPT = 'derivatives_rules';
+// A university lesson: school lessons get rewritten, and then their text is meant to differ.
+const CONCEPT = 'partial_derivatives';
 
 /**
  * Real requests, each sent to a freshly started server.

@@ -8,7 +8,9 @@ import { sessionToken, sleep, startServer, writeRows } from './lib.mjs';
 
 const webDir = path.resolve(process.argv[2] ?? '.');
 const shots = process.argv[3];
-const LESSON = '/learn/calculus_1/concept/derivatives_rules';
+// A university lesson, so that it keeps links inside its text: the school lessons
+// that are read one screen at a time have none.
+const LESSON = '/learn/calculus_1/concept/continuity_uniform';
 const server = await startServer(webDir, writeRows(webDir).dir);
 await server.probe('?db=learner');
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
