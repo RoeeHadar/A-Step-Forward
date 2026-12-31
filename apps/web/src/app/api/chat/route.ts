@@ -31,7 +31,6 @@ import {
   buildPlanAllowlistBlock,
   learnerFacingGoalLabel,
   PLAN_GROUNDING_RULES,
-  canonicalConceptId,
 } from '@/lib/plan-catalog';
 import {
   extractPlanUpdate,
@@ -1424,7 +1423,7 @@ async function buildContextPrompt(
     asked.size === 0 ||
     asked.has(catalogDedupeKey(id)) ||
     // A university id for such a topic, like `uni_integration_techniques`, counts too.
-    !(heldOutForLearner(id, profile) || heldOutForLearner(canonicalConceptId(id) ?? id, profile));
+    !heldOutForLearner(id, profile);
 
   if (!minimal && contextNeeds.durableMemory && agentNotes.length > 0) {
     const relevantNotes = filterNotesByRelevance(agentNotes.filter(noteFits), message, {

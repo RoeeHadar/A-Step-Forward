@@ -96,6 +96,22 @@ describe('who the school programme applies to', () => {
     expect(heldOutForLearner('integrals_techniques', null)).toBe(false);
   });
 
+  it('finds a topic outside the exams under its second id too', () => {
+    const five = learner('5pt', 'bagrut_math_5');
+    const three = learner('3pt', 'bagrut_math_3');
+    expect(heldOutForLearner('uni_integration_techniques', five)).toBe(true);
+    expect(heldOutForLearner('uni_derivatives', three)).toBe(true);
+    expect(heldOutForLearner('uni_derivatives', five)).toBe(false);
+    expect(heldOutForLearner('uni_integration_techniques', learner('calc1', 'calculus1'))).toBe(false);
+  });
+
+  it.each(TRACKS)('%s: the second id never hides a topic the student is taught', (track) => {
+    const profile = learner(track, `bagrut_math_${track[0]}`);
+    const taught = [...listed(category(track))].filter((id) => inKg(id) && !isHeldOut(id, track));
+    expect(taught.length).toBeGreaterThan(10);
+    expect(taught.filter((id) => heldOutForLearner(id, profile))).toEqual([]);
+  });
+
   it('does not take topics away from calculus and university plans', () => {
     const calc = goals.calculus1!.core.map((c) => c.id);
     expect(calc).toContain('integrals_techniques');

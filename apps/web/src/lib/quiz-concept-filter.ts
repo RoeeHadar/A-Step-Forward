@@ -4,6 +4,7 @@ import type { LearnerProfileRow } from '@/lib/neon-db';
 import kg from '@/lib/kg-data.json';
 import { getCategoryById } from '@/lib/curriculum-categories';
 import { getFrontier } from '@/lib/plan-pacing';
+import { canonicalConceptId } from '@/lib/plan-catalog';
 import { isHeldOut } from '@/lib/school-scope';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 
@@ -62,8 +63,10 @@ export function heldOutForLearner(
   conceptId: string,
   profile: Parameters<typeof learnerTrack>[0],
 ): boolean {
+  // The same topic can carry a second id, like `uni_integration_techniques`.
+  const ids = [conceptId, canonicalConceptId(conceptId) ?? conceptId];
   return learnerTrack(profile).goalKeys.some((key) =>
-    isHeldOut(conceptId, SCHOOL_GOAL_TRACKS[key]),
+    ids.some((id) => isHeldOut(id, SCHOOL_GOAL_TRACKS[key])),
   );
 }
 
