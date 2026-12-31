@@ -108,7 +108,7 @@ if (only.includes('content')) {
   await servers.after.probe('?db=edited');
   let caught = 0;
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
-  if (noise || caught !== sample.length) failed = true;
+  if (!sample.length || noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; shown as before or in the new version`);
   if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
