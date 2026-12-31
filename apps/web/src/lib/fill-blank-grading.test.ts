@@ -11,7 +11,8 @@ const grade = (q: (typeof fillBlanks)[number]['q'], answer: string) => gradeLess
 
 describe('grading fill-in questions', () => {
   it('accepts every answer that the lesson lists, in every lesson', () => {
-    expect(fillBlanks.length).toBeGreaterThan(300);
+    // Step-by-step lessons do not use these kinds, so the count goes down as lessons are rewritten.
+    expect(fillBlanks.length).toBeGreaterThan(230);
     const rejected = fillBlanks.flatMap(({ name, q }) =>
       [q.correct_answer!, ...(q.answer_payload?.acceptable_answers ?? [])]
         .filter((a) => !grade(q, a))

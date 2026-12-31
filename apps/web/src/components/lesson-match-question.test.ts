@@ -24,7 +24,8 @@ describe('matching and ordering questions', () => {
     const missing = asked.filter(({ id, data }) =>
       render(id, data, 'he').includes('אינה זמינה') || render(id, data, 'en').includes('question is unavailable'),
     );
-    expect(asked.reduce((n, { data }) => n + data.questions.length, 0)).toBeGreaterThan(500);
+    // Step-by-step lessons do not use these kinds, so the count goes down as lessons are rewritten.
+    expect(asked.reduce((n, { data }) => n + data.questions.length, 0)).toBeGreaterThan(400);
     expect(missing.map((m) => m.id)).toEqual([]);
   }, 60_000);
 });

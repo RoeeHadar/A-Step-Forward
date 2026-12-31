@@ -15,7 +15,7 @@ const question = (name: string) => shown.find((s) => s.name === name)!.q;
 describe('grading matching questions', () => {
   // Step-by-step lessons have no matching questions, so this count goes down as lessons are rewritten.
   it('has the authored lessons to check', () => {
-    expect(shown.length).toBeGreaterThan(150);
+    expect(shown.length).toBeGreaterThan(200);
   });
 
   // Most lessons write the answers in the order of the items. In these the answers are mixed.
