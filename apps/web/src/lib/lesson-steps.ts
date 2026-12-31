@@ -150,14 +150,17 @@ export function fillValues(text: string, t = 0): string {
   return text.replace(/\{([^{}]+)\}/g, (_all, f: string) => showNumber(valueOf(f, t)));
 }
 
-/** What the learner meant: without a unit, a currency or "x =" around the value. "21 litres" is 21. */
+/** English words after a number, but no maths: not pi, sin, ln, dx or xy. */
+const UNIT_WORDS =
+  /(\d)\s*(?:(?!(?:sin|cos|tan|cot|log|exp|sqrt|abs|root|over|times|plus|minus)\b)(?:[a-z]{3,}|cm|mm|km|kg|ml|of)\b\s*)+\.?$/i;
+
+/** What the learner meant: without a unit, a currency or "x =" around the value. */
 function bare(typed: string): string {
   return typed
     .trim()
     .replace(/^[a-zA-Z]\s*=\s*/, '')
     .replace(/^[₪$€]\s*/, '')
     .replace(/[\s.]*(?:[א-ת"״׳']+[\s.]*|[%₪°$€])+$/, '')
-    .replace(/(\d)\s*[a-zA-Z]{2,}(?:\s+[a-zA-Z]{2,})*\.?$/, '$1')
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
     .replace(/^(-?\d+),(\d+)$/, '$1.$2');
 }
@@ -165,7 +168,9 @@ function bare(typed: string): string {
 function same(typed: string, key: string): boolean {
   typed = typed.replace(/\s*(?:אחוז(?:ים)?|percent)[\s.]*$/i, '%');
   if (answersMatch(typed, [key])) return true;
-  const [a, b] = [bare(typed), bare(key)];
+  const b = bare(key);
+  // "21 cubic metres" is 21, but only when a number is asked for: "2 pi" is not 2.
+  const a = Number.isFinite(valueOf(b)) ? bare(typed).replace(UNIT_WORDS, '$1') : bare(typed);
   if (a === '' || b === '') return false;
   const percent = (s: string) => /%\s*$/.test(s);
   // 70% is 0.7. It is 70 only when the answer itself is asked for in percent.
