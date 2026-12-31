@@ -125,7 +125,7 @@ async function read<T>(what: string, fallback: T, query: () => Promise<T>): Prom
 }
 
 /** The table is made the first time someone practises or takes a test. */
-const emptyWithoutTable = (err: unknown): [] => {
+export const emptyWithoutTable = (err: unknown): [] => {
   if ((err as { code?: string }).code === '42P01') return [];
   throw err;
 };
