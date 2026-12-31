@@ -212,13 +212,14 @@ describe('the student in the chat prompt', () => {
 
   // Integration techniques are outside the 5-unit exams, but part of university Calculus 1.
   it.each([
-    ['bagrut_math_5', false],
-    ['calculus1', true],
-  ])('goal %s: topics outside the exams are offered: %s', async (goal_key, offered) => {
+    ['bagrut_math_5', 'integrals_techniques', false],
+    ['bagrut_math_5', 'uni_integration_techniques', false],
+    ['calculus1', 'integrals_techniques', true],
+  ])('goal %s: %s is offered: %s', async (goal_key, topic, offered) => {
     student.answers = [];
     student.profile = { goal: goal_key, points_group: goal_key === 'calculus1' ? 'calc1' : '5pt', personality_profile: { goal_key } };
-    student.mastery = { integrals_techniques: 0.1, derivatives_intro: 0.3 };
-    student.due = ['integrals_techniques', 'derivatives_intro'].map((concept_id) => ({
+    student.mastery = { [topic]: 0.1, derivatives_intro: 0.3 };
+    student.due = [topic, 'derivatives_intro'].map((concept_id) => ({
       atom_id: `${concept_id}_atom`,
       concept_id,
       concept_name: concept_id,
@@ -233,7 +234,7 @@ describe('the student in the chat prompt', () => {
     const coach = (await ask('coach')).prompts[0]!;
     const queue = coach.split(/\n(?=## )/).find((s) => s.startsWith('## Spaced-repetition'))!;
     expect(queue).toContain('derivatives_intro');
-    expect(queue.includes('integrals_techniques')).toBe(offered);
+    expect(queue.includes(topic)).toBe(offered);
   }, 60_000);
 
   it('"too easy" marks the review the coach offered, not a hidden one', async () => {
