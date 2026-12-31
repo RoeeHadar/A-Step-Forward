@@ -89,15 +89,13 @@ describe('pickAuthoredQuestions on the real question bank', () => {
   });
 
   it('leaves out questions about a graph that is not shown', () => {
-    const picks = pick(['functions_quadratic'], { count: 50, examItems: [] });
-    expect(picks.length).toBeGreaterThan(1);
-    const all = lessons.functions_quadratic__5pt!.questions.filter((q) => /מגרף נתון|מהגרף של/.test(q.stem_he));
-    expect(all.length).toBeGreaterThan(0);
-    for (const q of all) {
-      // Everything else was asked before, so this one would come first if it were allowed.
-      const next = pick(['functions_quadratic'], { count: 1, examItems: [], asked: allBut(q.id) });
-      expect(next[0]?.item.id).not.toBe(q.id);
-    }
+    const rows = questionsFor(['functions_quadratic'], '5pt');
+    const from = (stem_he: string) =>
+      pick(['functions_quadratic'], { count: 50, examItems: [], lessonQuestions: rows.map((q, i) => (i ? q : { ...q, stem_he })) });
+    const asked = (picks: ReturnType<typeof pick>) => picks.some((p) => p.item.id === rows[0]!.id);
+    expect(asked(from(rows[0]!.stem_he))).toBe(true);
+    expect(asked(from('מגרף נתון של $f$, שרטטו איכותית את הנגזרת.'))).toBe(false);
+    expect(asked(from('מהגרף של $y=f(x)$, הסבירו כמה פתרונות יש.'))).toBe(false);
   });
 
   it('never asks the same question twice when two topics share a lesson text', () => {
