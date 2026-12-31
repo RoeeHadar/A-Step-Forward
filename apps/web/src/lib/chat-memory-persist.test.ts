@@ -45,6 +45,70 @@ describe('applyMemoryTagsFromAssistant', () => {
     });
   });
 
+  it.each([
+    'Understands best through graphs.',
+    'Prefers visual explanations',
+    'A verbal learner',
+    'Drawings helped a lot here',
+    'Learns visually.',
+    'Best explained with a graph.',
+    'Start from a graph next time.',
+    'Number examples suit them',
+    'מבין הכי טוב דרך גרפים',
+    'מעדיפה הסברים במילים',
+    'הגרף עזר לו מאוד',
+    'הציור עזר לה להבין',
+    'קל לו יותר עם גרפים',
+    'טיפוס חזותי',
+    'תלמיד גרפי',
+    'כדאי להתחיל מגרף',
+    'מסתדר טוב עם גרפים',
+    'מבין דרך דוגמאות מספריות',
+  ])('does not save how they learn, which they could read: %s', async (note) => {
+    const save = (userMessage: string) =>
+      applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }), { userMessage });
+    expect(await save('איך משרטטים גרף של פרבולה?')).toBe(0);
+    expect(await save('How do I find the number of solutions?')).toBe(0);
+    expect(await save('איזה גרף מתאים לפונקציה?')).toBe(0);
+    expect(await save('Which graph best matches y=x^2?')).toBe(0);
+    expect(await save('קל לי יותר עם גרפים')).toBe(1);
+  });
+
+  it.each([
+    'Does not understand graphs of parabolas yet.',
+    'Thinks when a number is squared it always grows.',
+    'Understood how to read the slope from the graph.',
+    'Needs more work with negative numbers.',
+    'Needs to get better at graphs.',
+    'Wants more help with complex numbers.',
+    'Solved the graph question with no help.',
+    'חושב שהגרף של פרבולה הוא ישר',
+    'חושבת שמספר שלילי בריבוע הוא שלילי',
+    'לא מבין למה הגרף יורד',
+    'מבינה עכשיו איך לקרוא גרף',
+    'הבינה איך מוצאים מספר פתרונות',
+    'לומדת למבחן על גרפים ביום ראשון',
+    'לא מבחינה בין שיפוע לגובה של גרף',
+    'צריך עזרה בגרפים',
+    'מתקשה בקריאת גרפים וצריכה עזרה',
+    'טועה בסימן השיפוע בגרף, צריך עזרה',
+    'פתרה גרף של פרבולה בלי עזרה',
+    'זקוקה לעזרה בשאלות מילוליות',
+    'ביקש עזרה בשרטוט גרף',
+    'קשה לה להסביר במילים מהו גבול',
+    'לא הצליח להסביר בעזרת גרף מהי נגזרת',
+    'Cannot explain with words what a derivative is.',
+    'Does best on algebra, struggles with graphs.',
+    'לא יודע איך להתחיל בשאלות גרפים',
+  ])('still saves a mistake, a win or a plan: %s', async (note) => {
+    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }))).toBe(1);
+  });
+
+  it('keeps a plan that names a form', async () => {
+    const plan = tag({ kind: 'plan', content: 'רוצה להתחיל בגרפים לקראת המבחן' });
+    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, plan)).toBe(1);
+  });
+
   it('drops a tag with malformed JSON — no throw', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const content = '[[ASF_MEMORY_NOTE:{bad json}]]';

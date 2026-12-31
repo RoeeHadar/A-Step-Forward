@@ -5,11 +5,33 @@ import {
   createNotification,
   writeTeacherAudit,
 } from '@/lib/social-db';
-import { getTestAttempt, teacherUpdateTestAttempt } from '@/lib/test-attempts';
+import { perTopicFromItemScores } from '@/lib/process-grader';
+import {
+  getTestAttempt,
+  teacherUpdateTestAttempt,
+  type TestAttemptItemFeedback,
+} from '@/lib/test-attempts';
 import { syncGateAfterTeacherOverride } from '@/lib/teacher-gate-sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+/** The question's points. A new share is turned into points, to the half point. */
+function pointsFor(
+  item: TestAttemptItemFeedback | undefined,
+  old: number | undefined,
+  share: number | undefined,
+) {
+  if (typeof item?.points_available !== 'number') return {};
+  const { points_available, points_earned } = item;
+  return {
+    points_available,
+    points_earned:
+      typeof share === 'number' && share !== old
+        ? Math.round(share * points_available * 2) / 2
+        : points_earned,
+  };
+}
 
 export async function POST(req: Request) {
   const { userId } = await auth();
@@ -32,6 +54,7 @@ export async function POST(req: Request) {
         logic?: string;
         process_score?: number;
         status?: string;
+        teacher_note?: string;
       }
     >;
     item_scores?: Record<string, number>;
@@ -77,9 +100,25 @@ export async function POST(req: Request) {
                   ? fb.process_score
                   : typeof body.item_scores?.[id] === 'number'
                     ? body.item_scores[id]
-                    : undefined,
+                    : before?.item_feedback[id]?.process_score,
+              // The rest of the old check goes: this one replaces it.
+              teacher_note: fb.teacher_note ?? before?.item_feedback[id]?.teacher_note,
+              ...pointsFor(
+                before?.item_feedback[id],
+                before?.item_scores[id],
+                body.item_scores?.[id],
+              ),
             },
           ]),
+        )
+      : null;
+
+  // The student picture reads topics from here, for a test the teacher wrote.
+  const perTopic =
+    before?.kind === 'teacher_test' && body.item_scores
+      ? perTopicFromItemScores(
+          before.questions.filter((q) => q.topic),
+          { ...before.item_scores, ...body.item_scores },
         )
       : null;
 
@@ -92,6 +131,7 @@ export async function POST(req: Request) {
     reopen,
     itemFeedback: itemFeedbackPatch,
     itemScores: body.item_scores ?? null,
+    perTopic,
   });
   if (!ok) return Response.json({ error: 'Update failed' }, { status: 500 });
 

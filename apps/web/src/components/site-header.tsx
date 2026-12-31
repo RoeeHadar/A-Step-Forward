@@ -81,6 +81,11 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
         active: under('/educator/tasks'),
       },
       {
+        href: '/educator/tests',
+        label: nav.teacherTests,
+        active: under('/educator/tests'),
+      },
+      {
         href: '/educator/notifications',
         label: nav.notifications,
         active: under('/educator/notifications'),

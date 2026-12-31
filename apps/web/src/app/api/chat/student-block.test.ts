@@ -19,6 +19,7 @@ const student = vi.hoisted(() => ({
   due: [] as object[],
   later: [] as Array<() => Promise<void>>,
   practised: [] as string[],
+  ways: null as object | null,
 }));
 
 vi.mock('@clerk/nextjs/server', () => ({
@@ -78,6 +79,13 @@ vi.mock('@/lib/student-picture-load', () => ({
       answers: student.answers as AnswerRecord[],
       activeWeekConceptIds: [],
     });
+  },
+}));
+
+vi.mock('@/lib/student-ways-load', () => ({
+  loadStudentWays: async (ids: string[]) => {
+    if (student.ways === null) throw new Error('made-up failure');
+    return new Map(ids.map((id) => [id, student.ways]));
   },
 }));
 
@@ -143,6 +151,7 @@ describe('the student in the chat prompt', () => {
       due: [],
       later: [],
       practised: [],
+      ways: null,
     });
   });
   afterAll(() => {
@@ -161,6 +170,16 @@ describe('the student in the chat prompt', () => {
     },
     60_000,
   );
+
+  it('is told which form of explanation to try, and nothing when that is unknown', async () => {
+    const HEADER = '## Form of explanation to try first';
+    expect((await ask('tutor')).prompts[0]).not.toContain(HEADER);
+    const known = { sure: 'guess', main: 'graph', second: null, byWay: {} };
+    student.ways = { understand: known, solve: known, teacher: null, evidence: [] };
+    const { prompts, shown } = await ask('tutor');
+    expect(prompts[0]).toContain(`${HEADER}\n- Start from a graph`);
+    expect(JSON.stringify(shown)).not.toContain('Form of explanation');
+  }, 60_000);
 
   it('the lesson topic is the topic of the question', async () => {
     const { blocks } = await ask('tutor', { topic: 'derivatives_intro' });

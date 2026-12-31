@@ -184,6 +184,16 @@ async function releaseSlot(): Promise<void> {
   }
 }
 
+/** Runs one check within the site-wide limit. Null when every place is taken. */
+export async function withGradingSlot<T>(check: () => Promise<T>): Promise<T | null> {
+  if (!(await ensureGradingSchema()) || !(await tryAcquireSlot())) return null;
+  try {
+    return await check();
+  } finally {
+    await releaseSlot();
+  }
+}
+
 /**
  * Create a pending (or immediately complete if no open items) attempt.
  */

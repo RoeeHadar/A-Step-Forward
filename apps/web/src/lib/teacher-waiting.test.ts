@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { tellApart } from './class-overview';
+import type { EducatorAttentionItem } from './social-db';
 import type { StudentTask } from './teacher-tools';
 import { waitingFor } from './teacher-waiting';
 
@@ -17,9 +18,17 @@ const task = (studentId: string, progress: object) =>
 it('lists answers to read first, then late tasks and students who are away, in this class only', () => {
   const list = waitingFor({
     now,
-    attention: [],
+    attention: [
+      { id: 'a1', type: 'concern', student_id: 'noa', href: '/x' },
+    ] as unknown as EducatorAttentionItem[],
+    tests: [
+      { id: 'x1', title: 'Logs', toCheck: ['noa', 'dan', 'elsewhere'] },
+      { id: 'x2', title: 'Elsewhere', toCheck: ['elsewhere'] },
+      { id: 'x3', title: 'Checked', toCheck: [] },
+    ],
     students: [
-      { id: 'noa', name: 'noa', lastActive: '2027-01-09T10:00:00Z' },
+      // Another Noa is in the class, so this page's name carries the username.
+      { id: 'noa', name: 'Noa (@u-1)', lastActive: '2027-01-09T10:00:00Z' },
       { id: 'dan', name: 'dan', lastActive: '2027-01-01T10:00:00Z' },
       { id: 'new', name: 'new', lastActive: null },
     ],
@@ -30,8 +39,15 @@ it('lists answers to read first, then late tasks and students who are away, in t
       task('elsewhere', { state: 'sent', late: false }),
     ],
   });
-  expect(list.map((w) => w.key)).toEqual(['task:t:noa', 'task:t:dan', 'away:dan']);
-  expect(list[0]!.title.en).toBe('noa');
+  expect(list.map((w) => w.key)).toEqual([
+    'test:x1',
+    'task:t:noa',
+    'a1',
+    'task:t:dan',
+    'away:dan',
+  ]);
+  expect(list[0]!.detail.en).toBe('2 tests to check');
+  expect(list.slice(1, 3).map((w) => w.title.en)).toEqual(['Noa (@u-1)', 'Noa (@u-1)']);
   expect(list.at(-1)!.detail.en).toBe('No new answers for 9 days');
 });
 

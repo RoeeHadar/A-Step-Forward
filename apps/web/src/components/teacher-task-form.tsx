@@ -5,15 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@asf/ui';
 import type { TaskKind } from '@/lib/teacher-task-state';
+import type { TopicChoice } from '@/lib/teacher-test-students';
 import type { TeacherClass } from '@/lib/teacher-tools';
 import { useI18n } from '@/providers/i18n-provider';
-
-export interface TopicChoice {
-  id: string;
-  name: { en: string; he: string };
-  /** Students whose exam or course has this topic. */
-  students: string[];
-}
 
 const field = 'mt-2 block min-h-12 w-full rounded-md border border-border-bright bg-card px-4 py-2';
 const AMOUNTS = [3, 6, 8] as const;
@@ -106,13 +100,15 @@ export function TeacherTaskForm({
     } | null;
     if (res?.ok && data?.id) return router.push(`/educator/tasks/${data.id}`);
     setBusy(false);
-    unsure.current = !res;
+    // Without a clear refusal from the site, the task may have been given.
+    const unclear = !data?.error;
+    unsure.current ||= unclear;
     setError(
       data?.error === 'no_questions'
         ? he
           ? 'אין באתר מספיק שאלות בנושא הזה לרמה של כל מי שנבחר. אפשר לבחור פחות שאלות או נושא אחר.'
           : 'The site does not have enough questions on this topic for everyone’s level. Try fewer questions or another topic.'
-        : !res
+        : unclear
           ? he
             ? 'לא הגיעה תשובה מהאתר, ולא ברור אם המשימה נשלחה. אפשר לשלוח שוב בלי לשנות כלום, והיא תינתן פעם אחת. אם משנים משהו, כדאי לבדוק קודם ברשימת המשימות.'
             : 'The site did not answer, so we cannot tell if this was sent. Send it again unchanged and it is given only once. Before changing anything, check your list of tasks.'
@@ -138,12 +134,13 @@ export function TeacherTaskForm({
 
   return (
     <form
-      className="mx-auto max-w-3xl space-y-8"
+      className="mx-auto max-w-3xl"
       onSubmit={(e) => {
         e.preventDefault();
         void send();
       }}
     >
+      <fieldset disabled={busy} className="space-y-8">
       <h1 className="text-4xl font-bold">{he ? 'משימה חדשה' : 'New task'}</h1>
 
       <fieldset>
@@ -320,6 +317,7 @@ export function TeacherTaskForm({
             : `לשלוח ל-${who.size} תלמידים`
           : `Send to ${who.size} ${who.size === 1 ? 'student' : 'students'}`}
       </button>
+      </fieldset>
     </form>
   );
 }

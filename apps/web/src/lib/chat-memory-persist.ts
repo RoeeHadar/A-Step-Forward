@@ -7,6 +7,7 @@
 import 'server-only';
 import { appendAgentNote } from '@/lib/neon-db';
 import { ruleClassify } from '@/lib/chat-safety';
+import { saysHowTheyLearn, tellsHowTheyLearn } from '@/lib/student-ways-prompt';
 
 const MEMORY_NOTE_RE = /\[\[ASF_MEMORY_NOTE:(\{[\s\S]*?\})\]\]/g;
 
@@ -25,6 +26,8 @@ const VALID_KINDS = new Set([
   'plan',
 ]);
 
+const ABOUT_THE_MATHS = new Set(['misconception', 'win', 'plan', 'open_question']);
+
 export function stripMemoryMachineTags(content: string): string {
   return content.replace(MEMORY_NOTE_RE, '').trim();
 }
@@ -40,7 +43,7 @@ export async function applyMemoryTagsFromAssistant(
   learnerId: string,
   agent: string,
   assistantContent: string,
-  opts?: { childMode?: boolean },
+  opts?: { childMode?: boolean; userMessage?: string },
 ): Promise<number> {
   const childMode = opts?.childMode ?? false;
   let applied = 0;
@@ -78,6 +81,14 @@ export async function applyMemoryTagsFromAssistant(
 
       // Safety classification on note content.
       if (ruleClassify(content, { childMode })) continue;
+      // The student can read notes, and must not be told how the site thinks they learn.
+      if (
+        !ABOUT_THE_MATHS.has(kind) &&
+        tellsHowTheyLearn(content) &&
+        !saysHowTheyLearn(opts?.userMessage ?? '')
+      ) {
+        continue;
+      }
 
       await appendAgentNote(learnerId, agent, {
         kind,
