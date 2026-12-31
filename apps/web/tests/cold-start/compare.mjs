@@ -70,7 +70,7 @@ const sameSpelling = (html) => html
   .replace(/<(\w+)([^<>]*?)\s*\/>/g, '<$1$2></$1>')
   .replace(/style="([^"]*)"/g, (_, css) => `style="${css.replace(/;$/, '').replace(/\s*([:;])\s*/g, '$1')}"`);
 /**
- * React sends a text of 1,024 bytes or more in a row of its own (`1f:T4b0,…`) and points to it with
+ * React sends a text of 1,024 characters or more in a row of its own (`1f:T4b0,…`) and points to it with
  * "$1f"; a shorter one stays where it is used. A new title inside a text can move it across that
  * line, so every text is put back where it is used.
  */
@@ -86,8 +86,11 @@ const textsInPlace = (flight) => {
     if (own) texts.set(own[1], bytes.toString('utf8', from, to));
     else rows.push(bytes.toString('utf8', at, to));
     at = own ? to : to + 1;
+    if (own && at < bytes.length && !/^[0-9a-f]*:/.test(bytes.toString('latin1', at, at + 20))) throw new Error(`text row ${own[1]} does not end where a row starts`);
   }
-  return rows.join('\n').replace(/"\$([0-9a-f]+)"/g, (ref, id) => (texts.has(id) ? JSON.stringify(texts.get(id)) : ref));
+  const used = new Set();
+  const page = rows.join('\n').replace(/"\$([0-9a-f]+)"/g, (ref, id) => (texts.has(id) ? (used.add(id), JSON.stringify(texts.get(id))) : ref));
+  return [page, ...[...texts].filter(([id]) => !used.has(id)).map(([, text]) => text)].join('\n');
 };
 /**
  * Everything the page hands to the browser code, including questions that are
