@@ -9,6 +9,7 @@
 import 'server-only';
 import { llmCompleteJson, resolveModelChain } from '@/lib/llm-provider';
 import type { CustomQuizQuestion } from '@/lib/quiz-builder';
+import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
 
 /** Four hard questions in one request run into Groq's tokens-per-minute limit. */
 const BATCH = 2;
@@ -20,7 +21,7 @@ If a part cannot be solved from the data given, or has more than one reasonable 
 Return ONLY JSON:
 {"questions": [{"q": <number>, "parts": [{"label": "...", "answer": "<final result, exact; for a proof, its key step>"}]}]}`;
 
-/** For teacher tests: the smaller model gets signs and directions wrong when it hurries. */
+/** For teacher tests: a model that hurries gets signs and directions wrong. */
 export const SIGNS_FIRST = `Before you calculate, write down for yourself which way every velocity, acceleration, force, field and current points, and choose a positive direction. Something that slows down accelerates against its velocity, whichever way it moves. Fields and forces that point the same way add up; opposite ones are subtracted. When you have a result, check that its sign and size make sense, and work it out once more another way.`;
 
 const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key_he" and "key_en" are the official solution that students are graded by, in Hebrew and English.
@@ -50,26 +51,25 @@ async function checkBatch(
   // smaller model has its own limits.
   const models = [...new Set(resolveModelChain('cheap'))];
 
+  const system = careful ? `${SOLVE_PROMPT}\n\n${SIGNS_FIRST}` : SOLVE_PROMPT;
+  const content = JSON.stringify(
+    questions.map((q, i) => ({
+      q: i + 1,
+      stem: q.stem_en,
+      parts: q.parts?.map((p) => ({ label: p.label, task: p.body_en })),
+      options: q.options_en,
+    })),
+  );
   const solved = await llmCompleteJson<{ questions?: unknown }>({
-    system: careful ? `${SOLVE_PROMPT}\n\n${SIGNS_FIRST}` : SOLVE_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: JSON.stringify(
-          questions.map((q, i) => ({
-            q: i + 1,
-            stem: q.stem_en,
-            parts: q.parts?.map((p) => ({ label: p.label, task: p.body_en })),
-            options: q.options_en,
-          })),
-        ),
-      },
-    ],
-    maxTokens: 6000,
+    system,
+    messages: [{ role: 'user', content }],
+    maxTokens: careful
+      ? Math.max(1500, Math.min(6000, REQUEST_TOKENS - roughTokens(system + content)))
+      : 6000,
     reasoningEffort: careful ? 'high' : 'medium',
     temperature: 0.1,
     timeoutMs: 45_000,
-    models,
+    models: careful ? bestModel() : models,
   });
   const independent = entries(solved?.json);
   if (!independent) return null;

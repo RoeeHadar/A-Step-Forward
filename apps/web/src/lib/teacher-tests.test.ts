@@ -18,6 +18,8 @@ const h = vi.hoisted(() => {
     model: [] as unknown[],
     asked: [] as string[],
     sizes: [] as number[],
+    models: [] as string[],
+    atLimit: false,
   };
 });
 vi.mock('@neondatabase/serverless', () => ({
@@ -34,8 +36,15 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: h.user }) }));
 vi.mock('@/lib/llm-provider', () => ({
-  resolveModelChain: () => ['made-up'],
-  llmCompleteJson: async (opts: { messages: Array<{ content: string }> }) => {
+  resolveModelChain: (tier: string) => (tier === 'cheap' ? ['small', 'main'] : ['main', 'small']),
+  llmCompleteJson: async (opts: {
+    system: string;
+    maxTokens: number;
+    models: string[];
+    messages: Array<{ content: string }>;
+  }) => {
+    h.models.push(opts.models.join());
+    h.sizes.push(roughTokens(opts.system + opts.messages[0]!.content) + opts.maxTokens);
     h.asked.push(opts.messages[0]!.content);
     const json = h.model.shift();
     return json ? { json, model: 'made-up' } : null;
@@ -43,8 +52,12 @@ vi.mock('@/lib/llm-provider', () => ({
   llmComplete: async (opts: {
     system: string;
     maxTokens: number;
+    models: string[];
+    failureSink?: { current: { kind: string } | null };
     messages: Array<{ content: string }>;
   }) => {
+    h.models.push(opts.models.join());
+    if (h.atLimit && opts.failureSink) opts.failureSink.current = { kind: 'rate_limited' };
     h.sizes.push(roughTokens(opts.system + opts.messages[0]!.content) + opts.maxTokens);
     h.asked.push(opts.messages[0]!.content);
     const content = h.model.shift();
@@ -62,7 +75,7 @@ import { POST as correct } from '@/app/api/educator/test-grade/route';
 import { POST as solve } from '@/app/api/learner/tests/[testId]/route';
 import { listExamStyleItems } from './exam-style-corpus';
 import { storable } from './storable';
-import { roughTokens } from './teacher-test-writer';
+import { roughTokens } from './teacher-test-model';
 import { suggestPoints } from './teacher-test-suggest';
 import { ensureSocialTables } from './social-db';
 import { loadStudentPicture } from './student-picture-load';
@@ -452,6 +465,49 @@ describe('writing a test', () => {
     expect(
       checkGroups([four[0]!, choice, four[1]!, four[2]!]).map((g) => g.map((q) => q.id)),
     ).toEqual([['x'], ['a', 'b'], ['c']]);
+    const five = [1, 2, 3, 4, 5].map((n) => ({ ...choice, id: `${n}` }));
+    expect(checkGroups(five).map((g) => g.length)).toEqual([4, 1]);
+  });
+
+  it('leaves the thinking to the main model, in requests the free plan takes', async () => {
+    await draft({ topics: [], material: 'x'.repeat(60) });
+    const long = { ...Q[1]!, stem: 'גוף נע במישור חלק. '.repeat(60) };
+    const verify = async (questions: object[], ...model: unknown[]) => {
+      h.models = [];
+      h.sizes = [];
+      h.model = model;
+      await step({ action: 'verify', questions });
+      expect(Math.max(...h.sizes)).toBeLessThanOrEqual(7600);
+      return h.models;
+    };
+    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
+    // The smaller one only compares two results that are already there.
+    expect(await verify([long, { ...long, id: 'b' }], solved, { questions: [] })).toEqual([
+      'main',
+      'small,main',
+    ]);
+    const choice = { ...long, options: ['1', '2', '3'], correct: 0 };
+    expect(await verify([choice], { questions: [] })).toEqual(['main']);
+
+    h.models = [];
+    h.sizes = [];
+    const wordy = {
+      ...Q[1]!,
+      stem: 'א'.repeat(4000),
+      solution: 'ב'.repeat(6000),
+      rubric: 'ג'.repeat(3000),
+    };
+    const answers = {
+      [wordy.id]: Object.fromEntries(wordy.parts.map((x) => [x.label, 'ד'.repeat(3000)])),
+    };
+    expect(await suggestPoints(wordy, answers as never, 'he')).toMatchObject({ failed: true });
+    expect(h.sizes[0]).toBeLessThanOrEqual(7600);
+    expect(h.asked.at(-1)).toContain('ד'.repeat(3000));
+    // At the limit nothing is saved as failed: the page asks again.
+    h.atLimit = true;
+    expect(await suggestPoints(wordy, answers as never, 'he')).toBeNull();
+    h.atLimit = false;
+    expect(h.models).toEqual(['main', 'main']);
   });
 
   it('refuses what the model wrote when students could not answer it', async () => {
@@ -757,7 +813,7 @@ describe('checking a test', () => {
         graded('', 0).replace(/<section label="\(א.*?<\/section>/, ''),
     ];
     const got = await suggestPoints(Q[0]!, { q1: { א: typed, ב: 'b' } }, 'he');
-    expect(got.points).toBe(0);
+    expect(got!.points).toBe(0);
     const { student_answer } = JSON.parse(h.asked[0]!) as { student_answer: string };
     expect(student_answer).toMatch(/x<3 +1 +1 +y>2/);
   });

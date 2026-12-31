@@ -121,11 +121,11 @@ it('teacher tests with the real model', async () => {
       });
       if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
-      // Two solved questions fill a minute of the smaller model, so the rest wait. The page does not wait, and may confirm fewer.
+      // One request fills the free minute. The page waits and asks again too.
       const groups = checkGroups(made);
       const verdicts = new Map<string, boolean | null>();
-      for (const [i, group] of groups.entries()) {
-        if (i > 0) await pause();
+      for (const group of groups) {
+        await pause();
         const got = await verifyQuestions(group);
         group.forEach((q, n) => verdicts.set(q.id, got[n] ?? null));
       }
@@ -164,6 +164,11 @@ it('teacher tests with the real model', async () => {
     if (some.includes(undefined)) throw new Error(`No such case among: ${only.join(', ')}`);
     for (const c of some as typeof MARK_CASES) {
       const s = await suggestPoints(c.question, answersOf(c), 'he');
+      if (!s) {
+        note(false, `${c.id}: at the limit`);
+        await pause();
+        continue;
+      }
       const points = c.fair.length > 1 ? s.parts?.map((p) => p.points) : [s.points];
       const fair =
         !s.failed &&

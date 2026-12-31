@@ -5,7 +5,8 @@
  * away after one early mistake, and counted by the marking notes' old totals.
  */
 import 'server-only';
-import { llmComplete } from '@/lib/llm-provider';
+import { llmComplete, type LLMFailureInfo } from '@/lib/llm-provider';
+import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
 import {
   answerText,
   questionPoints,
@@ -60,39 +61,57 @@ const OUR_TAGS = /<\/?(?:section|own|student|carried|share|good|missing|why|next
 
 const half = (n: number) => Math.round(n * 2) / 2;
 const NOTHING: Suggestion = { points: 0, good: '', missing: '', why: '', next: '' };
+const ANSWER_TOKENS = 3000;
 const FAILED: Suggestion = { ...NOTHING, failed: true };
 
+/** Null when the free limit is used up for now, so that the page asks again later. */
 export async function suggestPoints(
   q: TestQuestion,
   answers: TestAnswers,
   lang: Lang,
-): Promise<Suggestion> {
+): Promise<Suggestion | null> {
   const he = lang === 'he';
   const answer = answerText(q, answers, lang);
   if (!answer.trim()) {
     return { ...NOTHING, missing: he ? 'לא נכתבה תשובה.' : 'Nothing was written.' };
   }
+  const system = markPrompt(lang);
+  const sheet = {
+    sections: q.parts.map((p) => ({ label: p.label, task: p.body, points: p.points })),
+    student_answer: answer.replace(OUR_TAGS, ' ').slice(0, 4000),
+  };
+  const official = {
+    question: q.stem.slice(0, 4000),
+    official_solution: q.solution.slice(0, 5000),
+    marking_notes: q.rubric.slice(0, 2000),
+  };
+  // A request that is too long is refused whole. The student's answer is never cut for it.
+  const room = REQUEST_TOKENS - ANSWER_TOKENS - 50 - roughTokens(system + JSON.stringify(sheet));
+  const fit = Math.min(1, Math.max(0.1, room / roughTokens(JSON.stringify(official))));
+  const cut = (text: string) => text.slice(0, Math.floor(text.length * fit));
+  const failureSink: { current: LLMFailureInfo | null } = { current: null };
   const reply = await llmComplete({
-    system: markPrompt(lang),
+    system,
     messages: [
       {
         role: 'user',
         content: JSON.stringify({
-          question: q.stem.slice(0, 4000),
-          sections: q.parts.map((p) => ({ label: p.label, task: p.body, points: p.points })),
-          official_solution: q.solution.slice(0, 5000),
-          marking_notes: q.rubric.slice(0, 2000),
-          student_answer: answer.replace(OUR_TAGS, ' ').slice(0, 4000),
+          question: cut(official.question),
+          official_solution: cut(official.official_solution),
+          marking_notes: cut(official.marking_notes),
+          ...sheet,
         }),
       },
     ],
-    maxTokens: 3000,
+    maxTokens: ANSWER_TOKENS,
     reasoningEffort: 'medium',
     temperature: 0.1,
     // The site gives a request 60 seconds, a second try included.
     timeoutMs: 28_000,
-    modelTier: 'primary',
+    models: bestModel(),
+    failureSink,
   });
+  if (!reply && failureSink.current?.kind === 'rate_limited') return null;
   const text = reply?.content ?? '';
   const clean = (label: string | null) => (label ?? '').replace(/[^\p{L}\d]/gu, '');
   const sections = tags(text, 'section');

@@ -128,6 +128,15 @@ export function TeacherTestDraft({
   }, []);
   const listOf = (of: string | null) => (of ? (now.current.own[of] ?? []) : now.current.shared);
 
+  /** The free AI has a limit a minute, so what it could not do now is asked for again. */
+  const patiently = async <T,>(ask: () => Promise<T | null>): Promise<T | null> => {
+    for (let tries = 1; alive.current; tries += 1) {
+      const got = await ask();
+      if (got || tries === 3) return got;
+      await new Promise((done) => setTimeout(done, RETRY_MS));
+    }
+    return null;
+  };
   /** Solves them again without the solution. Gives back those that came out differently. */
   const verify = async (of: string | null, made: TestQuestion[]) => {
     const written = made.filter((q) => q.source === 'ai');
@@ -135,8 +144,12 @@ export function TeacherTestDraft({
     setChecking((ids) => [...ids, ...written.map((q) => q.id)]);
     const wrong: TestQuestion[] = [];
     for (const group of checkGroups(written)) {
-      const r = alive.current ? await post({ action: 'verify', questions: group }) : null;
-      const checked = (r?.checked ?? []) as Array<boolean | null>;
+      const checked =
+        (await patiently(async () => {
+          const r = await post({ action: 'verify', questions: group });
+          const got = (r?.checked ?? []) as Array<boolean | null>;
+          return got.some((x) => x !== null) ? got : null;
+        })) ?? [];
       const result = new Map(group.map((q, i) => [q, checked[i] ?? null]));
       change(of, (qs) =>
         // An edited question is not the one that was checked.
@@ -182,9 +195,12 @@ export function TeacherTestDraft({
       ...away.current,
       ...listOf(of).map((q) => ({ id: q.id, stem: q.stem.slice(0, 300) })),
     ].slice(-80);
-    const r = await post({ action: 'questions', student_id: of, asks, known });
-    const made = (r?.questions ?? []) as TestQuestion[];
-    if (made.length === 0) return false;
+    const made = await patiently(async () => {
+      const r = await post({ action: 'questions', student_id: of, asks, known });
+      const got = (r?.questions ?? []) as TestQuestion[];
+      return got.length > 0 ? got : null;
+    });
+    if (!made) return false;
     change(of, (qs) =>
       instead ? qs.map((x) => (x.id === instead.id ? made[0]! : x)) : placeQuestions(qs, made),
     );
@@ -209,25 +225,19 @@ export function TeacherTestDraft({
   const complete = async (of: string | null) => {
     setFailed(false);
     setWriting('new');
-    let tries = 0;
     for (;;) {
       const [next] = askGroups(missingSlots(setup, listOf(of)));
       const full = listOf(of).length + (next?.length ?? 0) > MAX_QUESTIONS;
       if (!next || full || !alive.current) break;
       const before = listOf(of).length;
-      if (await bring(of, next)) {
-        // The new questions reach `listOf` with the next drawing of the page.
-        for (let i = 0; i < 20 && listOf(of).length === before; i += 1) {
-          await new Promise((done) => setTimeout(done, 50));
-        }
-        tries = 0;
-        continue;
-      }
-      if (++tries > 1) {
+      if (!(await bring(of, next))) {
         setFailed(true);
         break;
       }
-      await new Promise((done) => setTimeout(done, RETRY_MS));
+      // The new questions reach `listOf` with the next drawing of the page.
+      for (let i = 0; i < 20 && listOf(of).length === before; i += 1) {
+        await new Promise((done) => setTimeout(done, 50));
+      }
     }
     setWriting(null);
   };
@@ -367,8 +377,8 @@ export function TeacherTestDraft({
           : `${questions.length} ${questions.length === 1 ? 'question' : 'questions'}, ${testPoints(questions)} points.`}{' '}
         {writing === 'new'
           ? he
-            ? 'כותב עוד שאלה, זה יכול לקחת עד דקה…'
-            : 'Writing another question, this can take up to a minute…'
+            ? 'כותב ובודק שאלות, זה יכול לקחת כמה דקות. כדאי להשאיר את הדף פתוח…'
+            : 'Writing and checking questions. This can take a few minutes, so keep this page open…'
           : ''}
       </p>
 
@@ -437,8 +447,8 @@ export function TeacherTestDraft({
                   >
                     {writing === q.id
                       ? he
-                        ? 'מחליף, עד דקה…'
-                        : 'Swapping, up to a minute…'
+                        ? 'מחליף ובודק, זה יכול לקחת כמה דקות…'
+                        : 'Swapping and checking, this can take a few minutes…'
                       : he
                         ? 'להחליף שאלה'
                         : 'Swap'}

@@ -8,7 +8,8 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { llmComplete, llmCompleteJson, resolveModelChain } from '@/lib/llm-provider';
+import { llmComplete, llmCompleteJson } from '@/lib/llm-provider';
+import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
 import { checkEachAnswer, SIGNS_FIRST } from '@/lib/quiz-answer-check';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
@@ -246,15 +247,8 @@ function wellFormed(q: TestQuestion, lang: Lang): boolean {
   return reasons.every((r) => r === 'ambiguous_quadrilateral_area' && /בסיס|bases/i.test(q.stem));
 }
 
-/** The free models take 8,000 tokens a minute, the room kept for the answer included. */
-const REQUEST_TOKENS = 7600;
 /** Written by the real model: four small questions took about 2,500, a full one 2,900. */
 const ANSWER_TOKENS = 4000;
-/** On the high side: Hebrew takes about half a token a letter, the rest a third. */
-export const roughTokens = (text: string) => {
-  const hebrew = text.match(/[\u0590-\u05FF]/g)?.length ?? 0;
-  return Math.ceil(hebrew * 0.46 + (text.length - hebrew) * 0.33);
-};
 const MATERIAL_CHARS = 4500;
 
 /** Each question reads the next stretch of a long text, so a test covers all of it. */
@@ -326,6 +320,7 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
     reasoningEffort: 'medium',
     temperature: 0.4,
     timeoutMs: 50_000,
+    models: bestModel(),
     modelTier: 'primary',
   });
   const got = tags(answer?.content ?? '', 'question');
@@ -446,8 +441,7 @@ async function verifyChoices(questions: TestQuestion[]): Promise<Array<boolean |
     reasoningEffort: 'high',
     temperature: 0.1,
     timeoutMs: 45_000,
-    // Writing has just used up most of the main model's minute.
-    models: [...new Set(resolveModelChain('cheap'))],
+    models: bestModel(),
   });
   const got = solved?.json.questions;
   if (!Array.isArray(got)) return questions.map(() => null);
