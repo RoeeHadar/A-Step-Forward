@@ -3,7 +3,8 @@
  *   node tests/cold-start/compare.mjs <before webDir> <after webDir> [cold starts per case]
  *
  * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical;
- *    only a passage that showed a broken formula before may differ, and must show none now
+ *    only a passage that showed a broken formula before may differ, and must show none now,
+ *    and the list of versions of a lesson that gained or lost one
  * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
  * 3. CPU: per cold request (alternating builds) and per repeat visit
  */
@@ -23,6 +24,10 @@ const builds = { before, after };
 const lessonsOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'src/lib/lessons-bundle.generated.json'), 'utf8'));
 const [authoredBefore, authoredAfter] = [lessonsOf(before), lessonsOf(after)];
 const rewritten = new Set(rows.ids.filter((id) => JSON.stringify(authoredBefore[id]) !== JSON.stringify(authoredAfter[id])));
+// Lessons that gained or lost a version for one level. The page names its versions, so that
+// one list is meant to differ. Everything else on the page must still be the same.
+const versionsOf = (lessons, id) => Object.keys(lessons).filter((k) => k.startsWith(`${id}__`)).sort().join();
+const versioned = new Set(rows.ids.filter((id) => versionsOf(authoredBefore, id) !== versionsOf(authoredAfter, id)));
 const out = [];
 const say = (line = '') => { console.log(line); out.push(line); };
 const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
@@ -65,7 +70,9 @@ const firstDiff = (a, b) => {
 const lessonPage = async (server, webDir, id) => {
   const res = await fetch(`${server.base}/learn/calculus_1/concept/${id}`);
   const html = normalise(await res.text(), webDir);
-  return { status: res.status, visible: visible(html), payload: payload(html), size: html.length };
+  const lines = payload(html);
+  if (versioned.has(id)) lines.forEach((l, i) => { lines[i] = l.replace(/"variantTracks":\[[^\]]*\]/, '"variantTracks":"CHANGED"'); });
+  return { status: res.status, visible: visible(html), payload: lines, size: html.length };
 };
 const same = (a, b) => a.status === b.status && a.visible === b.visible && a.payload.join('\n') === b.payload.join('\n');
 
@@ -87,6 +94,7 @@ if (only.includes('content')) {
   if (noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; compared only with the database as source`);
+  if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
   for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
     const ids = db === 'same' ? sampled : sampled.filter((id) => !rewritten.has(id));
     const bad = [];
