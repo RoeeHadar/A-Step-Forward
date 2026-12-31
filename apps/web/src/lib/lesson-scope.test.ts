@@ -32,7 +32,7 @@ describe('the lessons that are a student’s own', () => {
   });
 
   it.each([
-    ['bagrut_math_4', 'probability_basic'],
+    ['bagrut_math_4', 'probability_basic__3pt'],
     ['bagrut_math_5', 'areas_between_curves'],
     ['calculus1', 'derivatives_trigonometric'],
     ['calculus1', 'volumes_of_revolution'],

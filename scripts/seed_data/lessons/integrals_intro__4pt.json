@@ -1,0 +1,790 @@
+{
+  "concept_id": "integrals_intro__4pt",
+  "subject": "calculus_1",
+  "level": "high_school",
+  "math_track": [
+    "4pt"
+  ],
+  "title_en": "Antiderivatives: going back from the derivative",
+  "title_he": "פונקציה קדומה: ללכת אחורה מהנגזרת",
+  "summary_en": "How to find a function from its derivative, and what the C is for.",
+  "summary_he": "איך מוצאים פונקציה מתוך הנגזרת שלה, ומה עושה ה-C.",
+  "sections": [
+    {
+      "kind": "intro",
+      "title_en": "How much money is in the box?",
+      "title_he": "כמה כסף יש בקופה?",
+      "body_en_md": "Noa puts 50 shekels in a box every month. How much will be in the box after 4 months?\n\nYou cannot tell. You know how much was **added**: $50\\cdot 4=200$. But nobody said how much was already there at the start.\n\nIf there were 100 shekels at the start, after 4 months there will be $100+200=300$.",
+      "body_he_md": "נועה שמה בקופה 50 שקלים בכל חודש. כמה יהיה בקופה אחרי 4 חודשים?\n\nאי אפשר לדעת. יודעים כמה **נוסף**: $50\\cdot 4=200$. אבל לא סיפרו לנו כמה כבר היה בקופה בהתחלה.\n\nאם בהתחלה היו בה 100 שקלים, אחרי 4 חודשים יהיו בה $100+200=300$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              5
+            ],
+            "y": [
+              0,
+              460
+            ],
+            "curves": [
+              {
+                "f": "50x"
+              },
+              {
+                "f": "50x+100",
+                "tone": "accent"
+              },
+              {
+                "f": "50x+200",
+                "tone": "none"
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "yticks": [
+              100,
+              200,
+              300,
+              400
+            ],
+            "caption_he": "אותו קצב, שלוש התחלות שונות: 0, 100 ו-200.",
+            "caption_en": "The same rate, three different starts: 0, 100 and 200.",
+            "xlabel_he": "חודשים",
+            "xlabel_en": "Months",
+            "ylabel_he": "שקלים בקופה",
+            "ylabel_en": "Shekels in the box"
+          }
+        ],
+        "key_he": "מהקצב יודעים כמה משתנה. כדי לדעת כמה יש, צריך גם נקודת התחלה.",
+        "key_en": "The rate tells you how much changes. To know how much there is, you also need a starting point.",
+        "tries": [
+          {
+            "prompt_he": "בקופה היו בהתחלה 120 שקלים, ובכל חודש נוספים 50. כמה יהיה בה אחרי 6 חודשים?",
+            "prompt_en": "The box had 120 shekels at the start, and 50 are added every month. How much will it hold after 6 months?",
+            "accept": [
+              "420"
+            ],
+            "hint_he": "כמה נוסף ב-6 חודשים? ולזה מוסיפים את מה שהיה.",
+            "hint_en": "How much is added in 6 months? Then add what was there.",
+            "right_he": "$50\\cdot 6+120=420$.",
+            "right_en": "$50\\cdot 6+120=420$.",
+            "slips": [
+              {
+                "answer": "300",
+                "say_he": "זה רק מה שנוסף. מה היה שם קודם?",
+                "say_en": "That is only what was added. What was there before?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The same slope, a different height",
+      "title_he": "אותו שיפוע, גובה אחר",
+      "body_en_md": "Now with functions. You know that the derivative is $2x$. What was the function?\n\n$x^2$ fits. But so does $x^2+3$, and so does $x^2-1$. Move $C$ and watch: the whole graph moves up and down, and how steep it is at each $x$ does not change.",
+      "body_he_md": "עכשיו בפונקציות. ידוע שהנגזרת היא $2x$. מה הייתה הפונקציה?\n\n$x^2$ מתאימה. אבל גם $x^2+3$ מתאימה, וגם $x^2-1$. הזיזו את $C$ וראו: הגרף עולה ויורד כולו, והתלילות שלו בכל $x$ לא משתנה.",
+      "step": {
+        "slider": {
+          "min": -3,
+          "max": 3,
+          "step": 1,
+          "start": 0,
+          "label_he": "הגובה C",
+          "label_en": "Height C"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.6,
+              2.6
+            ],
+            "y": [
+              -4,
+              8
+            ],
+            "curves": [
+              {
+                "f": "x^2",
+                "dashed": true,
+                "tone": "none"
+              },
+              {
+                "f": "x^2+t"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.4,
+                  "t-0.2"
+                ],
+                "to": [
+                  1.6,
+                  "t+2.2"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  "1+t"
+                ]
+              }
+            ],
+            "xticks": [
+              -2,
+              -1,
+              1,
+              2
+            ],
+            "yticks": [
+              -3,
+              3,
+              6
+            ],
+            "caption_he": "הגרף של $x^2+C$ כאשר $C={t}$. ב-$x=1$ השיפוע תמיד 2.",
+            "caption_en": "The graph of $x^2+C$ with $C={t}$. At $x=1$ the slope is always 2."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לאיזה ערך של $C$ הגרף של $x^2+C$ עובר בנקודה $(0,3)$?",
+            "prompt_en": "For which $C$ does the graph of $x^2+C$ pass through $(0,3)$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "הזיזו את C עד שהגרף חותך את הציר האנכי בגובה 3.",
+            "hint_en": "Move C until the graph crosses the vertical axis at height 3.",
+            "right_he": "$C=3$, כי $0^2+C=3$.",
+            "right_en": "$C=3$, because $0^2+C=3$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Going back from the derivative",
+      "title_he": "ללכת אחורה מהנגזרת",
+      "body_en_md": "Finding the function from its derivative is called **integrating**, and the function you find is called an **antiderivative**. You write:\n\n$$\\int 2x\\,dx=x^2+C$$\n\nRead it like this: \"what was differentiated to get $2x$? $x^2$, plus some number\".",
+      "body_he_md": "למציאת הפונקציה מתוך הנגזרת קוראים **אינטגרל**, ולפונקציה שמוצאים קוראים **פונקציה קדומה**. כותבים:\n\n$$\\int 2x\\,dx=x^2+C$$\n\nקוראים את זה כך: \"מה גזרו כדי לקבל $2x$? את $x^2$, ועוד מספר כלשהו\".",
+      "step": {
+        "key_he": "אינטגרל הוא גזירה אחורה. תמיד אפשר לבדוק: גוזרים את התשובה, וצריך לחזור להתחלה.",
+        "key_en": "Integrating is differentiating backwards. You can always check: differentiate your answer, and you should be back at the start.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "קוראים את הטבלה הלוך וחזור:\n\n| הפונקציה | $x^2$ | $x^3$ | $x^4$ | $5x$ |\n|---|---|---|---|---|\n| הנגזרת | $2x$ | $3x^2$ | $4x^3$ | $5$ |\n\nלמטה זו נגזרת. למעלה זה אינטגרל. לכן $\\int 3x^2\\,dx=x^3+C$ ו-$\\int 5\\,dx=5x+C$.",
+            "body_en": "Read the table both ways:\n\n| Function | $x^2$ | $x^3$ | $x^4$ | $5x$ |\n|---|---|---|---|---|\n| Derivative | $2x$ | $3x^2$ | $4x^3$ | $5$ |\n\nGoing down is differentiating. Going up is integrating. So $\\int 3x^2\\,dx=x^3+C$ and $\\int 5\\,dx=5x+C$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "לכל הגרפים האלה אותה נגזרת. האינטגרל נותן את כל המשפחה, ונקודה אחת אומרת מי מהם שלנו.",
+            "body_en": "All these graphs have the same derivative. The integral gives the whole family, and one point tells you which of them is ours.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -2.4,
+                2.4
+              ],
+              "y": [
+                -3,
+                7
+              ],
+              "curves": [
+                {
+                  "f": "x^2-2",
+                  "tone": "none"
+                },
+                {
+                  "f": "x^2"
+                },
+                {
+                  "f": "x^2+2",
+                  "tone": "none"
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "xticks": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "yticks": [
+                -2,
+                2,
+                4,
+                6
+              ]
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "נגזרת שואלת: איך זה משתנה? אינטגרל שואל: מה היה כאן שמשתנה ככה? ובגלל שמספר קבוע לא משתנה, הנגזרת שוכחת אותו. ה-C שומר לו מקום.\n\nנסו להגיד את זה במילים שלכם.",
+            "body_en": "A derivative asks: how does it change? An integral asks: what was here that changes like this? And because a plain number does not change, the derivative forgets it. The C keeps its place.\n\nTry saying it in your own words."
+          },
+          {
+            "kind": "life",
+            "body_he": "ראיתם סרטון של מד המהירות לאורך כל הנסיעה. מזה אפשר לחשב כמה נסעתם, אבל לא איפה אתם. כדי לדעת איפה אתם, צריך לדעת מאיפה יצאתם. זה ה-C.",
+            "body_en": "You watched a video of the speedometer for the whole trip. From it you can work out how far you drove, but not where you are. For that you need to know where you set out from. That is the C."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה מתאים: $\\int 4x^3\\,dx$ הוא",
+            "prompt_en": "Which one fits: $\\int 4x^3\\,dx$ is",
+            "options_he": [
+              "$12x^2+C$",
+              "$x^4+C$",
+              "$4x^4+C$"
+            ],
+            "options_en": [
+              "$12x^2+C$",
+              "$x^4+C$",
+              "$4x^4+C$"
+            ],
+            "correct": 1,
+            "hint_he": "גזרו כל אחת מהתשובות. איזו מהן חוזרת אל $4x^3$?",
+            "hint_en": "Differentiate each answer. Which one takes you back to $4x^3$?",
+            "right_he": "הנגזרת של $x^4$ היא $4x^3$.",
+            "right_en": "The derivative of $x^4$ is $4x^3$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "What if the number does not fit?",
+      "title_he": "ומה אם המספר לא מסתדר?",
+      "body_en_md": "To differentiate, you multiply by the power and then take 1 away. Backwards you do the opposite: **add 1 to the power, then divide by the new power**.\n\n**Example.** Find $\\int 6x^2\\,dx$.\n\nAdd 1 to the power: $x^3$. Divide by 3:\n\n$$\\int 6x^2\\,dx=\\frac{6x^3}{3}+C=2x^3+C$$\n\n**Check.** Differentiate $2x^3$ and you get $6x^2$. Back to the start.",
+      "body_he_md": "בגזירה כופלים בחזקה ואז מורידים 1. אחורה עושים הפוך: **מוסיפים 1 לחזקה, ואז מחלקים בחזקה החדשה**.\n\n**דוגמה.** מצאו את $\\int 6x^2\\,dx$.\n\nמוסיפים 1 לחזקה: $x^3$. מחלקים ב-3:\n\n$$\\int 6x^2\\,dx=\\frac{6x^3}{3}+C=2x^3+C$$\n\n**בדיקה.** גוזרים את $2x^3$ ומקבלים $6x^2$. חזרנו להתחלה.",
+      "difficulty": "easy",
+      "example_number": 1,
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מצאו: $\\int 10x^4\\,dx$",
+            "prompt_en": "Find $\\int 10x^4\\,dx$",
+            "accept": [
+              "2x^5+C",
+              "2x^5"
+            ],
+            "hint_he": "החזקה עולה ל-5. במה מחלקים?",
+            "hint_en": "The power goes up to 5. What do you divide by?",
+            "right_he": "$\\frac{10x^5}{5}+C=2x^5+C$. בדיקה: הנגזרת של $2x^5$ היא $10x^4$.",
+            "right_en": "$\\frac{10x^5}{5}+C=2x^5+C$. Check: the derivative of $2x^5$ is $10x^4$.",
+            "slips": [
+              {
+                "answer": "40x^3",
+                "say_he": "גזרתם. כאן הולכים בכיוון ההפוך, והחזקה עולה.",
+                "say_en": "You differentiated. Here you go the other way, and the power goes up."
+              },
+              {
+                "answer": "10x^5",
+                "say_he": "החזקה נכונה. עכשיו צריך לחלק ב-5.",
+                "say_en": "The power is right. Now divide by 5."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Several terms together",
+      "title_he": "כמה איברים ביחד",
+      "body_en_md": "Do each term on its own, and write one $C$ at the end.\n\n**Example.** Find $\\int(3x^2-4x+5)\\,dx$.\n\n| Term | $3x^2$ | $-4x$ | $5$ |\n|---|---|---|---|\n| Backwards | $x^3$ | $-2x^2$ | $5x$ |\n\nPut together:\n\n$$x^3-2x^2+5x+C$$\n\n**Check.** Differentiate: $3x^2-4x+5$. It fits.\n\nWatch the plain number: 5 turns into $5x$, because the derivative of $5x$ is 5.",
+      "body_he_md": "עושים כל איבר לבד, ורושמים $C$ אחד בסוף.\n\n**דוגמה.** מצאו את $\\int(3x^2-4x+5)\\,dx$.\n\n| האיבר | $3x^2$ | $-4x$ | $5$ |\n|---|---|---|---|\n| אחורה | $x^3$ | $-2x^2$ | $5x$ |\n\nמחברים:\n\n$$x^3-2x^2+5x+C$$\n\n**בדיקה.** גוזרים: $3x^2-4x+5$. מצוין.\n\nשימו לב למספר לבד: 5 הופך ל-$5x$, כי הנגזרת של $5x$ היא 5.",
+      "difficulty": "medium",
+      "example_number": 2,
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מצאו: $\\int(2x+3)\\,dx$",
+            "prompt_en": "Find $\\int(2x+3)\\,dx$",
+            "accept": [
+              "x^2+3x+C",
+              "x^2+3x"
+            ],
+            "hint_he": "מי נותן $2x$ כשגוזרים? ומי נותן 3?",
+            "hint_en": "What gives $2x$ when you differentiate? And what gives 3?",
+            "right_he": "$x^2+3x+C$. בדיקה: הנגזרת היא $2x+3$.",
+            "right_en": "$x^2+3x+C$. Check: the derivative is $2x+3$.",
+            "slips": [
+              {
+                "answer": "x^2+3",
+                "say_he": "הנגזרת של 3 היא 0. מה גוזרים כדי לקבל 3?",
+                "say_en": "The derivative of 3 is 0. What do you differentiate to get 3?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "One point finds C",
+      "title_he": "נקודה אחת מוצאת את C",
+      "body_en_md": "The derivative of $f$ is $f'(x)=2x-3$, and the graph of $f$ passes through $(1,4)$. Which function is $f$?\n\nFirst go back: $f(x)=x^2-3x+C$. That is a whole family. Now use the point: when $x=1$ the height is 4.",
+      "body_he_md": "הנגזרת של $f$ היא $f'(x)=2x-3$, והגרף של $f$ עובר בנקודה $(1,4)$. מי זאת $f$?\n\nקודם הולכים אחורה: $f(x)=x^2-3x+C$. זו משפחה שלמה. עכשיו משתמשים בנקודה: כש-$x=1$ הגובה הוא 4.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1.4,
+              4.4
+            ],
+            "y": [
+              -3,
+              9
+            ],
+            "curves": [
+              {
+                "f": "x^2-3x",
+                "tone": "none"
+              },
+              {
+                "f": "x^2-3x+3",
+                "tone": "none"
+              },
+              {
+                "f": "x^2-3x+6"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  4
+                ],
+                "text": "(1, 4)"
+              }
+            ],
+            "xticks": [
+              -1,
+              1,
+              2,
+              3,
+              4
+            ],
+            "yticks": [
+              6
+            ]
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "הציבו $x=1$ ו-$f=4$ במשוואה. מהו $C$?",
+            "prompt_en": "Put $x=1$ and $f=4$ into the equation. What is $C$?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "$4=1^2-3\\cdot 1+C$",
+            "hint_en": "$4=1^2-3\\cdot 1+C$",
+            "right_he": "$4=1-3+C$, ולכן $C=6$ והפונקציה היא $f(x)=x^2-3x+6$.",
+            "right_en": "$4=1-3+C$, so $C=6$ and the function is $f(x)=x^2-3x+6$.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "בדקו את הסימנים: 1 פחות 3 הוא מינוס 2.",
+                "say_en": "Check the signs: 1 minus 3 is minus 2."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "An exam-style question, step by step",
+      "title_he": "שאלה בסגנון בגרות, צעד אחרי צעד",
+      "body_en_md": "Here is the derivative $f'(x)=2x-6$. The function $f$ has a minimum point at height 1. Find $f(x)$.\n\nThis time they did not give you the whole point, only its height. You have to find the $x$ yourself.",
+      "body_he_md": "נתונה הנגזרת $f'(x)=2x-6$. לפונקציה $f$ יש נקודת מינימום בגובה 1. מצאו את $f(x)$.\n\nכאן לא נתנו את הנקודה במלואה, רק את הגובה שלה. צריך למצוא לבד את ה-$x$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "צעד 1: באיזה $x$ נמצא המינימום?",
+            "prompt_en": "Step 1: at which $x$ is the minimum?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "במינימום הגרף שטוח, כלומר הנגזרת שווה אפס.",
+            "hint_en": "At a minimum the graph is flat, so the derivative is zero.",
+            "right_he": "$2x-6=0$, ולכן $x=3$. הנקודה היא $(3,1)$.",
+            "right_en": "$2x-6=0$, so $x=3$. The point is $(3,1)$."
+          },
+          {
+            "prompt_he": "צעד 2: $\\int(2x-6)\\,dx$",
+            "prompt_en": "Step 2: $\\int(2x-6)\\,dx$",
+            "accept": [
+              "x^2-6x+C",
+              "x^2-6x"
+            ],
+            "hint_he": "איבר איבר, ובסוף C.",
+            "hint_en": "Term by term, and a C at the end.",
+            "right_he": "$f(x)=x^2-6x+C$.",
+            "right_en": "$f(x)=x^2-6x+C$."
+          },
+          {
+            "prompt_he": "צעד 3: הציבו את הנקודה $(3,1)$. מהו $C$?",
+            "prompt_en": "Step 3: put in the point $(3,1)$. What is $C$?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$1=9-18+C$",
+            "hint_en": "$1=9-18+C$",
+            "right_he": "$C=10$, ולכן $f(x)=x^2-6x+10$.",
+            "right_en": "$C=10$, so $f(x)=x^2-6x+10$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "Now on your own",
+      "title_he": "עכשיו לבד",
+      "body_en_md": "Take three things from here:\n\n1. Integrating is differentiating backwards: add 1 to the power and divide by the new power.\n2. $C$ is what the derivative forgot. One point finds it.\n3. Always check: differentiate your answer.\n\nTry explaining to someone, with the money box, what $C$ is.",
+      "body_he_md": "לוקחים מכאן שלושה דברים:\n\n1. אינטגרל הוא גזירה אחורה: מוסיפים 1 לחזקה ומחלקים בחזקה החדשה.\n2. $C$ הוא מה שהנגזרת שכחה. נקודה אחת מוצאת אותו.\n3. תמיד בודקים: גוזרים את התשובה.\n\nנסו להסביר למישהו, עם הדוגמה של הקופה, מה זה $C$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "$f'(x)=6x^2$ והגרף של $f$ עובר בנקודה $(1,5)$. מהי $f(x)$?",
+            "prompt_en": "$f'(x)=6x^2$ and the graph of $f$ passes through $(1,5)$. What is $f(x)$?",
+            "accept": [
+              "2x^3+3"
+            ],
+            "hint_he": "קודם אחורה, עם $C$. אחר כך הציבו $x=1$ ו-$f=5$.",
+            "hint_en": "First go back, with $C$. Then put in $x=1$ and $f=5$.",
+            "right_he": "$f(x)=2x^3+C$. מהנקודה: $5=2+C$, ולכן $C=3$ ו-$f(x)=2x^3+3$.",
+            "right_en": "$f(x)=2x^3+C$. From the point: $5=2+C$, so $C=3$ and $f(x)=2x^3+3$.",
+            "slips": [
+              {
+                "answer": "2x^3+C",
+                "say_he": "עד כאן נכון. עכשיו השתמשו בנקודה כדי למצוא את C.",
+                "say_en": "Right so far. Now use the point to find C."
+              },
+              {
+                "answer": "2x^3+5",
+                "say_he": "5 הוא הגובה ב-x=1. כמה כבר תורם שם החלק הראשון?",
+                "say_en": "5 is the height at x=1. How much does the first part already give there?"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "key_insights": [
+      "Integrating is differentiating backwards, and differentiating the answer is the check.",
+      "C is the height the derivative forgot; one point finds it."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "The antiderivative of 3 is 3",
+        "correction": "It is 3x, because the derivative of 3x is 3.",
+        "detect_phrase_en": "x^2+3",
+        "detect_phrase_he": "x^2+3"
+      }
+    ],
+    "skill_atoms_unlocked": [
+      "power_rule_integral"
+    ],
+    "tutor_pacing_hint": "Start from the money box (rate known, start unknown). Areas come in the next lesson. No sums of rectangles.",
+    "next_recommended": [
+      "integrals_techniques",
+      "definite_integrals"
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_intro"
+    ],
+    "coach_drill_skills": [
+      "power_rule_integral",
+      "find_constant"
+    ]
+  },
+  "questions": [
+    {
+      "ord": 1,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is $\\displaystyle\\int x\\,dx$?",
+      "stem_he": "מהו $\\displaystyle\\int x\\,dx$?",
+      "explanation_en": "**Power rule:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$, so $\\int x\\,dx=\\dfrac{x^2}{2}+C$.\n\n**Answer:** $\\frac{x^2}{2}+C$",
+      "explanation_he": "**כלל החזקה:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$.\n\n**תשובה:** $\\frac{x^2}{2}+C$",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{x^2}{2}+C$",
+          "$x^2+C$",
+          "$1$",
+          "$2x$"
+        ],
+        "options_he": [
+          "$\\frac{x^2}{2}+C$",
+          "$x^2+C$",
+          "$1$",
+          "$2x$"
+        ],
+        "correct_index": 0
+      },
+      "source_item_id": "6b2c5e48-3db3-551c-9629-f35b4f19e2a9",
+      "points_level_min": "4pt",
+      "options_en": [
+        "$\\frac{x^2}{2}+C$",
+        "$x^2+C$",
+        "$1$",
+        "$2x$"
+      ],
+      "options_he": [
+        "$\\frac{x^2}{2}+C$",
+        "$x^2+C$",
+        "$1$",
+        "$2x$"
+      ],
+      "correct_index": 0
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "$\\int 5\\,dx$ equals:",
+      "stem_he": "$\\int 5\\,dx$ שווה ל:",
+      "answer_payload": {
+        "options_en": [
+          "$0$",
+          "$5+C$",
+          "$5x+C$",
+          "$\\frac{5x^2}{2}+C$"
+        ],
+        "options_he": [
+          "$0$",
+          "$5+C$",
+          "$5x+C$",
+          "$\\frac{5x^2}{2}+C$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The derivative of $5x$ is 5, so $\\int 5\\,dx=5x+C$.",
+      "explanation_he": "הנגזרת של $5x$ היא 5, ולכן $\\int 5\\,dx=5x+C$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "short_answer",
+      "difficulty": "easy",
+      "stem_en": "Find $\\int 6x\\,dx$",
+      "stem_he": "מצאו: $\\int 6x\\,dx$",
+      "correct_answer": "3x^2+C,3x^2",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3x^2+C",
+          "3x^2"
+        ]
+      },
+      "explanation_en": "Add 1 to the power and divide by 2: $\\frac{6x^2}{2}+C=3x^2+C$.",
+      "explanation_he": "מוסיפים 1 לחזקה ומחלקים ב-2: $\\frac{6x^2}{2}+C=3x^2+C$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $x^2+1$ and $x^2+8$ have the same derivative.",
+      "stem_he": "נכון או לא נכון: ל-$x^2+1$ ול-$x^2+8$ יש אותה נגזרת.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "Both have the derivative $2x$. The plain number does not change the slope.",
+      "explanation_he": "הנגזרת של שתיהן היא $2x$. המספר לבד לא משנה את השיפוע.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\int 3\\,dx=3+C$",
+      "stem_he": "נכון או לא נכון: $\\int 3\\,dx=3+C$",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "The derivative of 3 is 0, not 3. The right answer is $3x+C$.",
+      "explanation_he": "הנגזרת של 3 היא 0, לא 3. התשובה הנכונה היא $3x+C$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "short_answer",
+      "difficulty": "medium",
+      "stem_en": "Find $\\int(x^2+2x)\\,dx$",
+      "stem_he": "מצאו: $\\int(x^2+2x)\\,dx$",
+      "correct_answer": "x^3/3+x^2+C,x^3/3+x^2",
+      "answer_payload": {
+        "acceptable_answers": [
+          "x^3/3+x^2+C",
+          "x^3/3+x^2"
+        ]
+      },
+      "explanation_en": "$x^2$ becomes $\\frac{x^3}{3}$ and $2x$ becomes $x^2$. Together $\\frac{x^3}{3}+x^2+C$.",
+      "explanation_he": "$x^2$ הופך ל-$\\frac{x^3}{3}$ ו-$2x$ הופך ל-$x^2$. ביחד $\\frac{x^3}{3}+x^2+C$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "How do you check that $\\int(4x-1)\\,dx=2x^2-x+C$?",
+      "stem_he": "איך בודקים אם $\\int(4x-1)\\,dx=2x^2-x+C$?",
+      "answer_payload": {
+        "options_en": [
+          "Put a number into both sides",
+          "Differentiate $2x^2-x+C$",
+          "Differentiate $4x-1$",
+          "It cannot be checked"
+        ],
+        "options_he": [
+          "מציבים מספר בשני הצדדים",
+          "גוזרים את $2x^2-x+C$",
+          "גוזרים את $4x-1$",
+          "אי אפשר לבדוק"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The derivative of $2x^2-x+C$ is $4x-1$, which is what was inside the integral.",
+      "explanation_he": "הנגזרת של $2x^2-x+C$ היא $4x-1$, וזה מה שהיה מתחת לאינטגרל.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f'(x)=2x$ and $f(3)=10$. What is $f(0)$?",
+      "stem_he": "$f'(x)=2x$ ו-$f(3)=10$. מהו $f(0)$?",
+      "correct_answer": "1",
+      "answer_payload": {
+        "value": 1
+      },
+      "explanation_en": "$f(x)=x^2+C$. From $10=9+C$ you get $C=1$, so $f(0)=1$.",
+      "explanation_he": "$f(x)=x^2+C$. מ-$10=9+C$ מקבלים $C=1$, ולכן $f(0)=1$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f'(x)=4x+1$ and the graph of $f$ passes through $(0,7)$. What is $f(1)$?",
+      "stem_he": "$f'(x)=4x+1$ והגרף של $f$ עובר בנקודה $(0,7)$. מהו $f(1)$?",
+      "correct_answer": "10",
+      "answer_payload": {
+        "value": 10
+      },
+      "explanation_en": "$f(x)=2x^2+x+C$, and the point gives $C=7$. So $f(1)=2+1+7=10$.",
+      "explanation_he": "$f(x)=2x^2+x+C$, ומהנקודה $C=7$. לכן $f(1)=2+1+7=10$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f'(x)=3x^2-4$ and the graph of $f$ passes through $(2,3)$. What is $C$ in $f(x)=x^3-4x+C$?",
+      "stem_he": "$f'(x)=3x^2-4$ והגרף של $f$ עובר בנקודה $(2,3)$. מהו $C$ בפונקציה $f(x)=x^3-4x+C$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "Put the point in: $3=8-8+C$, so $C=3$.",
+      "explanation_he": "מציבים: $3=8-8+C$, ולכן $C=3$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f'(x)=2x-4$, and the function $f$ has a minimum at height 3. What is $f(0)$?",
+      "stem_he": "$f'(x)=2x-4$, ולפונקציה $f$ יש מינימום בגובה 3. מהו $f(0)$?",
+      "correct_answer": "7",
+      "answer_payload": {
+        "value": 7
+      },
+      "explanation_en": "The minimum is at $x=2$, where the derivative is 0. $f(x)=x^2-4x+C$, and from $(2,3)$: $3=4-8+C$, so $C=7$, and that is also $f(0)$.",
+      "explanation_he": "המינימום ב-$x=2$, כי שם הנגזרת 0. $f(x)=x^2-4x+C$, ומהנקודה $(2,3)$: $3=4-8+C$, ולכן $C=7$ וזה גם $f(0)$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "The slope of $f$ at every point is $6x^2$, and $f(0)=-2$. Which function is $f$?",
+      "stem_he": "השיפוע של $f$ בכל נקודה הוא $6x^2$, ו-$f(0)=-2$. מהי $f$?",
+      "answer_payload": {
+        "options_en": [
+          "$2x^3-2$",
+          "$12x-2$",
+          "$6x^3-2$",
+          "$2x^3$"
+        ],
+        "options_he": [
+          "$2x^3-2$",
+          "$12x-2$",
+          "$6x^3-2$",
+          "$2x^3$"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "Go back: $2x^3+C$. From $f(0)=-2$ you get $C=-2$.",
+      "explanation_he": "הולכים אחורה: $2x^3+C$. מ-$f(0)=-2$ מקבלים $C=-2$.",
+      "skill_atoms": [
+        "power_rule_integral"
+      ],
+      "ord": 12
+    }
+  ],
+  "est_minutes": 20,
+  "author": "cursor-claude-2026",
+  "version": 2,
+  "level_focus": null,
+  "skill_atom_bank": null
+}

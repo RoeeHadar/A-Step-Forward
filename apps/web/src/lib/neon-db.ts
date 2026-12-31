@@ -3200,6 +3200,8 @@ export interface LessonSection {
     solution_he?: string;
     points?: number;
   }>;
+  /** Makes the section one screen of a lesson read step by step. */
+  step?: import('@/lib/lesson-steps').LessonStep;
 }
 
 export interface LessonAgentHints {

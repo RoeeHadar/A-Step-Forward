@@ -847,11 +847,14 @@ export function LessonQuizPanel({
   lang,
   conceptId,
   learnerLevel,
+  batch,
 }: {
   data: LessonWithQuestions;
   lang: Lang;
   conceptId: string;
   learnerLevel?: LessonPointsLevel | null;
+  /** Show this many questions at first, and as many more on each press. */
+  batch?: number;
 }) {
   const { lesson, questions: allQuestions } = data;
   const [answerScores, setAnswerScores] = useState<Record<string, boolean>>({});
@@ -870,6 +873,9 @@ export function LessonQuizPanel({
 
   // Filter questions to those appropriate for the learner's level
   const questions = useMemo(() => questionsForLevel(allQuestions, learnerLevel), [allQuestions, learnerLevel]);
+
+  const [shown, setShown] = useState(batch ?? Infinity);
+  const left = questions.length - shown;
 
   if (questions.length === 0) return null;
 
@@ -890,7 +896,7 @@ export function LessonQuizPanel({
         </p>
       </div>
 
-      {questions.map((q) => (
+      {questions.slice(0, shown).map((q) => (
         <QuestionCard
           key={q.id}
           question={q}
@@ -901,6 +907,16 @@ export function LessonQuizPanel({
           onAnswered={recordAnswer}
         />
       ))}
+
+      {batch && left > 0 ? (
+        <button
+          type="button"
+          onClick={() => setShown(shown + batch)}
+          className="min-h-11 rounded-md border-2 border-primary px-4 font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+        >
+          {lang === 'he' ? `עוד שאלות (נשארו ${left})` : `More questions (${left} left)`}
+        </button>
+      ) : null}
 
       {/* Skill-atom targeted drill section */}
       {lesson.skill_atom_bank && learnerLevel && Object.keys(lesson.skill_atom_bank).length > 0 ? (

@@ -21,6 +21,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { normalizeLesson, validateLesson } from './lib/normalize-lesson.mjs';
+import { sectionText } from './lib/lesson-steps.mjs';
 import { makeEmbedder, EMBED_DIM } from './lib/rag-embed.mjs';
 
 const ROOT = process.cwd();
@@ -155,7 +156,7 @@ function lessonChunks(lesson) {
     for (const s of lesson.sections ?? []) {
       if (!THEORY_KINDS.has(s.kind)) continue;
       const title = lang === 'en' ? s.title_en : s.title_he;
-      const body = lang === 'en' ? s.body_en_md : s.body_he_md;
+      const body = sectionText(s, lang);
       if (body?.trim()) {
         for (const part of splitText(body)) pieces.push({ heading: title, text: part });
       }
