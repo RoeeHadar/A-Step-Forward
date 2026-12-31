@@ -1,50 +1,67 @@
 import { describe, expect, it } from 'vitest';
-import { buildLexQuery, LEX_MAX_GROUPS } from './rag-lexical';
+import { buildLexQuery, groupMatches, LEX_MAX_GROUPS } from './rag-lexical';
 
-describe('buildLexQuery (AS-46 OR lexical channel)', () => {
-  it('ORs content words and drops English stopwords', () => {
-    const q = buildLexQuery('How do I find the absolute max and min of a function on a closed interval?', 'en');
-    expect(q.groups).toEqual(["'absolute'", "'max'", "'min'", "'function'", "'closed'", "'interval'"]);
-    expect(q.tsquery).toBe("'absolute' | 'max' | 'min' | 'function' | 'closed' | 'interval'");
-    expect(q.tsquery).not.toMatch(/&/);
-  });
+const finds = (query: string, lang: 'he' | 'en', word: string) =>
+  buildLexQuery(query, lang).groups.some((g) => groupMatches(g, word));
 
-  it('drops Hebrew stopwords and adds the clitic-stripped form in the same group', () => {
-    const q = buildLexQuery('מתי משתמשים בכלל השרשרת ומתי בכלל המכפלה?', 'he');
-    expect(q.groups).toEqual([
-      "'משתמשים' | 'שתמשים'",
-      "'בכלל' | 'כלל'",
-      "'השרשרת' | 'שרשרת'",
-      "'המכפלה' | 'מכפלה'",
+describe('search words from a question', () => {
+  it('drops filler words and keeps one group per content word', () => {
+    const q = buildLexQuery('How do I find the absolute max of a function on an interval?', 'en');
+    expect(q.groups.map((g) => g.split(' | ')[0])).toEqual([
+      "'absolute'", "'max'", "'function'", "'interval'",
     ]);
-    expect(q.tsquery).toBe("('משתמשים' | 'שתמשים') | ('בכלל' | 'כלל') | ('השרשרת' | 'שרשרת') | ('המכפלה' | 'מכפלה')");
+    expect(q.tsquery).toBe(q.groups.map((g) => `(${g})`).join(' | '));
   });
 
-  it('strips tsquery operators, quotes and backslashes (injection-safe lexemes)', () => {
+  it.each([
+    ['גבול', 'הגבול'],
+    ['גבול', 'בגבולות'],
+    ['הגבולות', 'גבול'],
+    ['בכלל', 'כלל'],
+    ['השרשרת', 'שרשרת'],
+    ['פונקציה', 'לפונקציות'],
+    ['נִגְזֶרֶת', 'הנגזרת'],
+    ['גוזרים', 'נגזרת'],
+    ['סיכוי', 'הסתברות'],
+  ])('Hebrew: %s finds %s', (asked, written) => {
+    expect(finds(asked, 'he', written)).toBe(true);
+  });
+
+  it.each([
+    ['integrate', 'integral'],
+    ['limits', 'limit'],
+    ['differentiating', 'derivatives'],
+  ])('English: %s finds %s', (asked, written) => {
+    expect(finds(asked, 'en', written)).toBe(true);
+  });
+
+  it('a short Hebrew word does not match every word that starts like it', () => {
+    expect(finds('ישר', 'he', 'ישרים')).toBe(true);
+    expect(finds('ישר', 'he', 'ישראל')).toBe(false);
+  });
+
+  it('carries none of the student’s operators, quotes or backslashes', () => {
     const q = buildLexQuery("x' & !y | (z) <-> w:* \\ ' OR 1=1; DROP TABLE kg_chunks --", 'en');
-    for (const g of q.groups) expect(g).toMatch(/^'[\p{L}\p{N}]+'( \| '[\p{L}\p{N}]+')*$/u);
-    expect(q.tsquery).not.toMatch(/[&!<>:\\;-]/);
-    expect(q.groups).toContain("'drop'");
+    for (const g of q.groups) {
+      expect(g).toMatch(/^'[\p{L}\p{N}]+'(:\*)?( \| '[\p{L}\p{N}]+'(:\*)?)*$/u);
+    }
+    expect(q.groups.some((g) => g.startsWith("'drop'"))).toBe(true);
   });
 
-  it('returns an empty query when only stopwords / punctuation remain', () => {
-    expect(buildLexQuery('what is the?', 'en')).toEqual({ groups: [], tsquery: '' });
-    expect(buildLexQuery('מה זה?', 'he')).toEqual({ groups: [], tsquery: '' });
-    expect(buildLexQuery('', 'he')).toEqual({ groups: [], tsquery: '' });
+  it('is empty when only filler or punctuation remains', () => {
+    for (const [text, lang] of [['what is the?', 'en'], ['מה זה?', 'he'], ['', 'he']] as const) {
+      expect(buildLexQuery(text, lang)).toEqual({ groups: [], tsquery: '' });
+    }
   });
 
   it('keeps "mean", which is a topic in statistics', () => {
-    expect(buildLexQuery('What is the mean?', 'en').groups).toEqual(["'mean'"]);
+    expect(finds('What is the mean?', 'en', 'mean')).toBe(true);
   });
 
-  it('ignores Hebrew vowel points and splits on a maqaf', () => {
-    expect(buildLexQuery('נִגְזֶרֶת', 'he').groups).toEqual(["'נגזרת'"]);
-    expect(buildLexQuery('דו־ממדי', 'he').groups).toEqual(["'דו'", "'ממדי' | 'מדי'"]);
-  });
-
-  it('dedupes and caps the number of groups', () => {
+  it('splits on a maqaf, and caps and dedupes the words', () => {
+    expect(buildLexQuery('דו־ממדי', 'he').groups).toHaveLength(2);
     const words = Array.from({ length: 30 }, (_, i) => `word${i}`).join(' ');
-    expect(buildLexQuery(`${words} word0 word1`, 'en').groups).toHaveLength(LEX_MAX_GROUPS);
-    expect(buildLexQuery('limit limit Limit', 'en').groups).toEqual(["'limit'"]);
+    expect(buildLexQuery(words, 'en').groups).toHaveLength(LEX_MAX_GROUPS);
+    expect(buildLexQuery('limit limit Limit', 'en').groups).toHaveLength(1);
   });
 });

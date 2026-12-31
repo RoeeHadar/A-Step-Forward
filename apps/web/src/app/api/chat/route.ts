@@ -131,7 +131,11 @@ import {
 } from '@/lib/learner-chat-intent';
 import { dreamLearnerMemory } from '@/lib/agent-memory-dream';
 import kg from '@/lib/kg-data.json';
-import { resolveConceptsTiered, resolveConceptsWithClassifier } from '@/lib/concept-resolver';
+import {
+  lastTopicAskedAbout,
+  resolveConceptsTiered,
+  resolveConceptsWithClassifier,
+} from '@/lib/concept-resolver';
 import { buildCompactAgentBaseline } from '@/lib/agent-baseline';
 import { getAgentPersona } from '@/lib/agent-prompts';
 import { HINT_ONLY_TURN_INSTRUCTION, wantsHintOnly } from '@/lib/hint-only';
@@ -213,7 +217,9 @@ import {
 } from '@/lib/chat-safety';
 import { buildWeekTrainingSpec } from '@/lib/week-training-spec';
 import { buildActiveWeekBlock } from '@/lib/active-week-block';
-import { retrieveChunks } from '@/lib/rag-retrieve';
+import { chunkLabel, excerptOf, retrieveChunks } from '@/lib/rag-retrieve';
+import { lessonIdForStudent } from '@/lib/lesson-scope';
+import { learnerTrack } from '@/lib/weekly-question-bank';
 import { toolCallingAvailable } from '@/lib/llm-provider';
 import { getToolsForAgent } from '@/lib/agent-tools';
 import { runReactLoop } from '@/lib/react-loop';
@@ -1684,6 +1690,17 @@ async function buildContextPrompt(
   // ADR-0015: attach curriculum only when needs say so and resolver found something.
   // Classifier miss (tier none / empty) → ordinary general-knowledge answer, no fabricated ASF map.
   const related = resolved.concepts;
+  // The chats read and quote the lesson this student would open, not one for another level.
+  const student = learnerTrack(profile);
+  const searchTopics = {
+    question: related.map((c) => c.id),
+    // "I still don't get it": the open lesson, or else what they last asked about.
+    open:
+      topic ??
+      (related.length === 0
+        ? lastTopicAskedAbout(recentForIntent, profile?.subjects ?? [])
+        : null),
+  };
   if (resolved.tier !== 'none' || related.length > 0) {
     logger.info('chat: concept resolver', {
       tier: resolved.tier,
@@ -1722,7 +1739,9 @@ async function buildContextPrompt(
     // can ground its reply in the canonical key insights, pacing hints, and
     // common-misconception triggers we authored per concept.
     if ((agent === 'tutor' || agent === 'coach') && contextNeeds.curriculumHints) {
-      const hintsRows = await fetchLessonAgentHintsByConceptIds(related.map((c) => c.id)).catch(
+      const hintsRows = await fetchLessonAgentHintsByConceptIds(
+        related.map((c) => lessonIdForStudent(c.id, student)),
+      ).catch(
         () => [] as Awaited<ReturnType<typeof fetchLessonAgentHintsByConceptIds>>,
       );
       if (hintsRows.length) {
@@ -1794,7 +1813,13 @@ async function buildContextPrompt(
         })),
         userMessage: searchMessage,
         tools: reactTools,
-        ctx: { userId, agent, locale: responseLocale === 'en' ? 'en' : 'he' },
+        ctx: {
+          userId,
+          agent,
+          locale: responseLocale === 'en' ? 'en' : 'he',
+          student,
+          topics: searchTopics,
+        },
         maxToolCalls: REACT_MAX_TOOL_CALLS,
         maxIterations: REACT_MAX_ITERATIONS,
         budgetMs: REACT_BUDGET_MS,
@@ -1845,6 +1870,8 @@ async function buildContextPrompt(
       const chunks = await retrieveChunks({
         query: searchMessage,
         topK: RAG_TOP_K,
+        student,
+        topics: searchTopics,
       });
       if (chunks.length > 0) {
         for (const ch of chunks) addConceptGrounding(ch.conceptId);
@@ -1856,15 +1883,13 @@ async function buildContextPrompt(
         context += `\n\n## Source passages (authored corpus — ground your answer in these when relevant)`;
         context += `\nIf you materially use one, soft-cite once at the very end (stripped from the learner's view): [[ASF_CITE:{"concept_id":"<id>"}]]. Never invent citations or print these ids/headings in your reply.`;
         chunks.forEach((c, i) => {
-          const label = c.heading || c.title || c.sourceDocId;
-          const cid = c.conceptId ? ` · concept:${c.conceptId}` : '';
           // Strip markdown ATX headings so a chunk body can't create a spurious
           // "## " section split in partitionInjectedContext.
-          const bodyText = truncateChatText(c.text, RAG_CHUNK_CHARS).replace(
+          const bodyText = excerptOf(c, RAG_CHUNK_CHARS).replace(
             /(^|\n)#{1,6}[ \t]+/g,
             '$1',
           );
-          context += `\n\n[${i + 1}] (${label}${cid}) ${bodyText}`;
+          context += `\n\n[${i + 1}] (${chunkLabel(c)}) ${bodyText}`;
         });
         logger.info('chat: rag grounding injected', {
           agent,
@@ -2123,7 +2148,9 @@ async function buildContextPrompt(
     const hintOnly = tutorIntent === 'hint_only';
     const solveText = hintOnly ? '' : message;
     const lesson = conceptId
-      ? await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null)
+      ? await fetchLessonByConceptId(lessonIdForStudent(conceptId, student), {
+          forPrompt: true,
+        }).catch(() => null)
       : null;
     if (lesson?.lesson) {
       addConceptGrounding(lesson.lesson.concept_id);

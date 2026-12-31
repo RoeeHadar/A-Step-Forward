@@ -11,7 +11,9 @@
  */
 import 'server-only';
 import type { LLMTool } from '@/lib/llm-provider';
-import { retrieveChunks, detectLang } from '@/lib/rag-retrieve';
+import { chunkLabel, detectLang, excerptOf, retrieveChunks } from '@/lib/rag-retrieve';
+import type { SearchTopics } from '@/lib/rag-lesson-weights';
+import { lessonIdForStudent, type StudentTrack } from '@/lib/lesson-scope';
 import {
   fetchLessonByConceptId,
   getCurrentPlan,
@@ -36,12 +38,17 @@ import {
 } from '@/lib/plan-change-slots';
 import type { LearnerPlanContext } from '@/lib/plan-scope-enrichment';
 import { logger } from '@/lib/logger';
+import { cutText } from '@/lib/cut-text';
 
 export interface ToolContext {
   userId: string;
   agent: string;
   /** Response locale for shaping observation prose ('he' | 'en'). */
   locale: 'he' | 'en';
+  /** What the student studies for, so tools open and quote their own lessons. */
+  student?: StudentTrack | null;
+  /** What this turn is about, for a search such as "I still don't get it". */
+  topics?: SearchTopics;
 }
 
 export interface ToolResult {
@@ -57,13 +64,14 @@ export interface AgentTool {
 }
 
 const MAX_OBSERVATION_CHARS = 1600;
+/** Three passages with their labels (up to about 150 characters) fit in one observation. */
+const PASSAGES = 3;
+const PASSAGE_CHARS = 380;
 
 /** Strip ATX headings + clamp length so a tool body can't hijack prompt sections. */
 function sanitizeObservation(text: string): string {
   const cleaned = text.replace(/(^|\n)#{1,6}[ \t]+/g, '$1').trim();
-  return cleaned.length > MAX_OBSERVATION_CHARS
-    ? `${cleaned.slice(0, MAX_OBSERVATION_CHARS)}…`
-    : cleaned;
+  return cutText(cleaned, MAX_OBSERVATION_CHARS);
 }
 
 function asString(v: unknown): string {
@@ -105,13 +113,19 @@ const retrieveTool: AgentTool = {
       },
     },
   },
-  handler: async (args) => {
+  handler: async (args, ctx) => {
     const query = asString(args.query);
     if (!query) return { observation: 'No query provided.' };
     const langArg = asString(args.lang);
     const lang = langArg === 'he' || langArg === 'en' ? langArg : detectLang(query);
     try {
-      const chunks = await retrieveChunks({ query, lang, topK: 4 });
+      const chunks = await retrieveChunks({
+        query,
+        lang,
+        topK: PASSAGES,
+        student: ctx.student,
+        topics: ctx.topics,
+      });
       if (chunks.length === 0) {
         return { observation: CORPUS_MISS_OBSERVATION };
       }
@@ -119,11 +133,7 @@ const retrieveTool: AgentTool = {
         .map((c) => c.conceptId)
         .filter((id): id is string => Boolean(id));
       const body = chunks
-        .map((c, i) => {
-          const label = c.heading || c.title || c.sourceDocId;
-          const cid = c.conceptId ? ` (concept:${c.conceptId})` : '';
-          return `[${i + 1}] ${label}${cid}: ${c.text}`;
-        })
+        .map((c, i) => `[${i + 1}] (${chunkLabel(c)}) ${excerptOf(c, PASSAGE_CHARS)}`)
         .join('\n\n');
       return { observation: sanitizeObservation(body), groundingIds };
     } catch (err) {
@@ -161,7 +171,9 @@ const getLessonTool: AgentTool = {
     const conceptId = asString(args.concept_id);
     if (!conceptId) return { observation: 'No concept_id provided.' };
     try {
-      const lesson = await fetchLessonByConceptId(conceptId, { forPrompt: true }).catch(() => null);
+      const lesson = await fetchLessonByConceptId(lessonIdForStudent(conceptId, ctx.student), {
+        forPrompt: true,
+      }).catch(() => null);
       if (!lesson) {
         return {
           observation: `No authored lesson found for concept "${conceptId}". Answer from general knowledge if you can help; do not invent a lesson citation.`,

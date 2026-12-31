@@ -4,19 +4,12 @@
  * 0006, with rows and no lang column. The real scripts set it up and the real
  * retrieveChunks() searches it. Only the network is replaced.
  */
-import { execFile } from 'node:child_process';
-import http from 'node:http';
-import type { AddressInfo } from 'node:net';
-import path from 'node:path';
-import { promisify } from 'node:util';
-import { PGlite, type Results } from '@electric-sql/pglite';
+import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { vector } from '@electric-sql/pglite-pgvector';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { runRepoScript, serveAsNeon, TEST_URL, type NeonTestServer } from '@/test-utils/neon-server';
 
-const ROOT = path.resolve(__dirname, '../../../..');
-const REDIRECT = path.join(ROOT, 'apps/web/src/test-utils/redirect-neon.mjs');
-const TEST_URL = 'postgresql://user:pass@ep.test-db.invalid/db';
 const OLD_TABLE = `
   CREATE TABLE kg_chunks (
     id VARCHAR(128) PRIMARY KEY, document_id VARCHAR(128) NOT NULL, ordinal INTEGER NOT NULL,
@@ -30,43 +23,10 @@ const OLD_TABLE = `
   FROM generate_series(1, 3) g;`;
 
 const db = new PGlite({ extensions: { vector, pg_trgm } });
-let server: http.Server;
-let endpoint = '';
+let server: NeonTestServer;
 const logged: string[] = [];
 
-type Query = { query: string; params?: unknown[] };
-const asText = (v: string) => v;
-const parsers = new Proxy({}, { get: () => asText, has: () => true }) as Record<number, typeof asText>;
-const answer = (r: Results<unknown>) => ({
-  command: '',
-  rowCount: r.affectedRows ?? r.rows.length,
-  rows: r.rows,
-  fields: r.fields,
-});
-/** Speaks the Neon HTTP protocol: one query, or a list that runs as one transaction. */
-async function serve(body: Query & { queries?: Query[] }) {
-  const options = { rowMode: 'array', parsers } as const;
-  if (!body.queries) return answer(await db.query(body.query, body.params, options));
-  return db.transaction(async (tx) => {
-    const results = [];
-    for (const q of body.queries!) results.push(answer(await tx.query(q.query, q.params, options)));
-    return { results };
-  });
-}
-
-async function script(name: string, ...args: string[]) {
-  try {
-    const { stdout } = await promisify(execFile)(
-      process.execPath,
-      ['--import', REDIRECT, `scripts/${name}`, ...args],
-      { cwd: ROOT, env: { ...process.env, DATABASE_URL: TEST_URL, TEST_DB_ENDPOINT: endpoint } },
-    );
-    return { ok: true, out: stdout };
-  } catch (err) {
-    const e = err as { stdout?: string; stderr?: string };
-    return { ok: false, out: `${e.stdout}${e.stderr}` };
-  }
-}
+const script = (name: string, ...args: string[]) => runRepoScript(server.endpoint, name, ...args);
 
 /** A fresh server instance, as after a deploy: its readiness check starts over. */
 async function search(query: string) {
@@ -80,26 +40,10 @@ const count = async (table: string) =>
 beforeAll(async () => {
   await db.exec('CREATE EXTENSION vector; CREATE EXTENSION pg_trgm;');
   await db.exec(OLD_TABLE);
-  server = http.createServer((req, res) => {
-    let body = '';
-    req.on('data', (part) => (body += part));
-    req.on('end', () =>
-      serve(JSON.parse(body)).then(
-        (out) => res.end(JSON.stringify(out)),
-        (err) => {
-          res.statusCode = 400;
-          res.end(JSON.stringify({ message: err.message, code: err.code }));
-        },
-      ),
-    );
-  });
-  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-  endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-
+  server = await serveAsNeon(db);
   vi.stubEnv('DATABASE_URL', TEST_URL);
   vi.stubEnv('NVIDIA_API_KEY', '');
-  const realFetch = globalThis.fetch;
-  vi.stubGlobal('fetch', (_url: string, init: RequestInit) => realFetch(endpoint, init));
+  vi.stubGlobal('fetch', server.fetch);
   vi.doMock('@/lib/logger', () => {
     const log = (msg: string, extra?: object) => logged.push(`${msg} ${JSON.stringify(extra ?? {})}`);
     return { logger: { info: log, warn: log, error: log } };
@@ -120,7 +64,7 @@ afterAll(async () => {
 describe('lesson search set-up', () => {
   it('starts out failing the way the live site did', async () => {
     expect(await search('How do I integrate by parts?')).toEqual([]);
-    expect(logged.join('\n')).toMatch(/column \\?"lang\\?" does not exist/);
+    expect(logged.join('\n')).toMatch(/column [a-z."\\]*lang/);
   });
 
   it('preview says what is wrong and changes nothing', async () => {

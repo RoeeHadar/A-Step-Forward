@@ -23,3 +23,7 @@ export function getLessonIndexEntry(conceptId: string): LessonIndexEntry | undef
 export function isConceptInLessonIndex(conceptId: string): boolean {
   return byConceptId.has(conceptId);
 }
+
+export function lessonIndexEntries(): LessonIndexEntry[] {
+  return [...byConceptId.values()];
+}
