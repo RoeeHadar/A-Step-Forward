@@ -5,1035 +5,1422 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "De Moivre's Theorem — Proving Trigonometric Identities",
-  "title_he": "משפט דה-מואבר — הוכחת זהויות טריגונומטריות",
-  "summary_en": "De Moivre's theorem $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$ is a powerful engine for proving trigonometric identities. By equating real and imaginary parts, we derive multi-angle formulas. Euler's formula $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ provides the deepest connection.",
-  "summary_he": "משפט דה-מואבר $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$ הוא מנוע עצמתי להוכחת זהויות טריגונומטריות. על ידי השוואת חלקים ממשיים ומדומים, נגזרים נוסחאות לזוויות מרובות. נוסחת אויילר $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ מספקת את הקשר העמוק ביותר.",
+  "title_en": "Complex numbers: powers and roots (De Moivre)",
+  "title_he": "מספרים מרוכבים: חזקות ושורשים (דה-מואבר)",
+  "summary_en": "Multiplying complex numbers is a turn and a stretch. That gives high powers and roots in a few short steps.",
+  "summary_he": "כפל של מספרים מרוכבים הוא סיבוב ומתיחה. מכאן חזקות גבוהות ושורשים בכמה צעדים קצרים.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Why De Moivre Proves Trig Identities",
-      "title_he": "מדוע דה-מואבר מוכיח זהויות טריגונומטריות",
-      "body_en_md": "Proving $\\cos(3\\theta) = 4\\cos^3\\theta - 3\\cos\\theta$ by pure trigonometry requires clever angle-sum manipulation and memorized formulas. De Moivre makes the process **mechanical**: expand $(\\cos\\theta+i\\sin\\theta)^n$ using the binomial theorem, then equate real and imaginary parts. The complex number $(\\cos\\theta+i\\sin\\theta)$ lies on the unit circle, so raising it to the $n$th power rotates the angle by $n\\theta$ — that geometric fact becomes algebra on paper.\n\nOn Bagrut **5 units**, this technique appears in proof questions worth **10–15 points**, often as the hardest item on the exam. Examiners expect you to write the binomial expansion explicitly, label real vs. imaginary parts, and finish with a Pythagorean substitution ($\\sin^2\\theta=1-\\cos^2\\theta$ or the reverse).\n\nEuler's formula $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ provides the deepest connection — you do not need to prove it on Bagrut, but you **must** apply it to rewrite $\\cos\\theta$ and $\\sin\\theta$ as exponentials when reducing powers like $\\cos^3\\theta$ or $\\sin^5\\theta$. This lesson builds the full toolkit: double-angle ($n=2$), triple-angle ($n=3$), higher powers, and power-reduction in both directions.",
-      "body_he_md": "הוכחת $\\cos(3\\theta) = 4\\cos^3\\theta - 3\\cos\\theta$ בטריגונומטריה טהורה דורשת מניפולציה מתוחכמת בנוסחאות סכום זוויות וזכירת נוסחאות. משפט דה-מואבר הופך את התהליך ל**מכאני**: מפתחים $(\\cos\\theta+i\\sin\\theta)^n$ בפסקל, ואז משווים חלקים ממשיים ומדומים. המספר $(\\cos\\theta+i\\sin\\theta)$ שוכן על מעגל היחידה, ולכן העלאתו בחזקה $n$ מסובבת את הזווית ב-$n\\theta$ — העובדה הגיאומטרית הופכת לאלגברה על הדף.\n\nבבגרות **5 יחידות** הטכניקה מופיעה בשאלות הוכחה בשווי **10–15 נקודות**, לעיתים כפריט הקשה ביותר. בוחנים מצפים לפיתוח בינומי מפורש, סימון חלק ממשי מול מדומה, וסיום בהחלפת פיתגורס ($\\sin^2\\theta=1-\\cos^2\\theta$ או להיפך).\n\nנוסחת אויילר $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ מספקת את הקשר העמוק — אין צורך להוכיחה בבגרות, אך **חייבים** ליישם אותה לכתיבת $\\cos\\theta$ ו-$\\sin\\theta$ כמעריכים כשמצמצמים חזקות כמו $\\cos^3\\theta$ או $\\sin^5\\theta$. בשיעור זה נבנה את ערכת הכלים: זווית כפולה ($n=2$), משולש ($n=3$), חזקות גבוהות, והורדת חזקה בשני הכיוונים."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Definitions",
-      "title_he": "הגדרות",
-      "body_en_md": "**De Moivre's theorem (unit-circle form):** For every integer $n$:\n$$(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta).$$\nThis holds for all real $\\theta$ and extends to negative $n$ via $z^{-n}=1/z^n$. For non-integer $n$, the root formula applies — do **not** use De Moivre directly with fractional exponents.\n\n**Euler's formula:** $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$, connecting exponentials to trig on the complex plane.\n\n**Consequences of Euler** (used constantly in 5-unit proofs):\n- $e^{-i\\theta} = \\cos\\theta - i\\sin\\theta$\n- $\\cos\\theta = \\dfrac{e^{i\\theta}+e^{-i\\theta}}{2}$\n- $\\sin\\theta = \\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$\n\n**Binomial theorem** (needed for multi-angle formulas):\n$$(a+b)^n = \\sum_{k=0}^{n}\\binom{n}{k}a^{n-k}b^k.$$\nWhen $b=i\\sin\\theta$, powers of $i$ cycle: $1, i, -1, -i$ — even powers contribute to the **real** part, odd powers to the **imaginary** part.\n\n**Notation:** Write $c = \\cos\\theta$, $s = \\sin\\theta$ to save space. Keep this reference visible during practice — recognizing which part to extract saves minutes on multi-step Bagrut proofs. The integer constraint on $n$ is essential for the direct binomial method taught here.",
-      "body_he_md": "**משפט דה-מואבר (צורת מעגל היחידה):** לכל $n$ שלם:\n$$(\\cos\\theta + i\\sin\\theta)^n = \\cos(n\\theta) + i\\sin(n\\theta).$$\nהמשפט תקף לכל $\\theta$ ממשי ומתרחב ל-$n$ שלילי דרך $z^{-n}=1/z^n$. עבור $n$ לא שלם — משתמשים בנוסחת שורשים; **אין** להפעיל דה-מואבר ישירות עם מעריך שברי.\n\n**נוסחת אויילר:** $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$, המקשרת מעריכים לטריגונומטריה במישור המרוכב.\n\n**תוצאות מאויילר** (בשימוש קבוע בהוכחות 5 יחידות):\n- $e^{-i\\theta} = \\cos\\theta - i\\sin\\theta$\n- $\\cos\\theta = \\dfrac{e^{i\\theta}+e^{-i\\theta}}{2}$\n- $\\sin\\theta = \\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$\n\n**משפט הבינום** (נדרש לנוסחאות זוויות מרובות):\n$$(a+b)^n = \\sum_{k=0}^{n}\\binom{n}{k}a^{n-k}b^k.$$\nכאשר $b=i\\sin\\theta$, חזקות $i$ מחזוריות: $1, i, -1, -i$ — חזקות זוגיות תורמות ל**חלק הממשי**, אי-זוגיות ל**חלק המדומה**.\n\n**סימון:** נכתוב $c = \\cos\\theta$, $s = \\sin\\theta$ לקיצור. שמרו את הגיליון לידכם — זיהוי מהיר של איזה חלק לחלץ חוסך דקות בשאלות הוכחה רב-שלביות בבגרות."
+      "title_en": "Multiplying by i is a turn",
+      "title_he": "כפל ב-i הוא סיבוב",
+      "body_en_md": "You have seen that a complex number is a point in the plane: $3+2i$ is 3 to the right and 2 up.\n\nMultiply it by $i$:\n\n$$i(3+2i)=3i+2i^2=-2+3i$$\n\nLook at the drawing. The arrow keeps its length and just **turns a quarter turn** to the left.\n\nThat is the idea of the whole lesson: multiplying complex numbers is a turn, and sometimes a stretch too.",
+      "body_he_md": "כבר ראיתם שמספר מרוכב הוא נקודה במישור: $3+2i$ הוא 3 ימינה ו-2 למעלה.\n\nבואו נכפול אותו ב-$i$:\n\n$$i(3+2i)=3i+2i^2=-2+3i$$\n\nהסתכלו בציור. החץ נשאר באותו אורך, ורק **הסתובב ברבע סיבוב** שמאלה.\n\nזה הרעיון של כל השיעור: כפל של מספרים מרוכבים הוא סיבוב, ולפעמים גם מתיחה.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -4,
+              4
+            ],
+            "y": [
+              -4,
+              4
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  3,
+                  2
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  -2,
+                  3
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  2
+                ],
+                "text": "3+2i"
+              },
+              {
+                "at": [
+                  -2,
+                  3
+                ],
+                "text": "−2+3i"
+              }
+            ],
+            "caption_he": "כפל ב-i: רבע סיבוב, אותו אורך.",
+            "caption_en": "Multiplying by i: a quarter turn, same length.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לאן מגיע המספר $4$ אחרי כפל ב-$i$?",
+            "prompt_en": "Where does the number $4$ go when you multiply it by $i$?",
+            "options_he": [
+              "$-4$",
+              "$4i$",
+              "$-4i$"
+            ],
+            "options_en": [
+              "$-4$",
+              "$4i$",
+              "$-4i$"
+            ],
+            "correct": 1,
+            "hint_he": "הנקודה 4 נמצאת מימין. סובבו אותה רבע סיבוב שמאלה.",
+            "hint_en": "The point 4 is on the right. Turn it a quarter turn to the left.",
+            "right_he": "$i\\cdot4=4i$, ישר למעלה.",
+            "right_en": "$i\\cdot4=4i$, straight up."
+          },
+          {
+            "prompt_he": "כופלים ב-$i$ פעמיים. לאן מגיע $4$?",
+            "prompt_en": "Multiply by $i$ twice. Where does $4$ go?",
+            "options_he": [
+              "$4$",
+              "$8i$",
+              "$-4$"
+            ],
+            "options_en": [
+              "$4$",
+              "$8i$",
+              "$-4$"
+            ],
+            "correct": 2,
+            "hint_he": "שני רבעי סיבוב הם חצי סיבוב.",
+            "hint_en": "Two quarter turns make half a turn.",
+            "right_he": "חצי סיבוב מביא ל-$-4$. וזה מתאים: $i^2=-1$.",
+            "right_en": "Half a turn brings you to $-4$. And it fits: $i^2=-1$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "The De Moivre Strategy for Proving Trig Identities",
-      "title_he": "אסטרטגיית דה-מואבר להוכחת זהויות טריגונומטריות",
-      "body_en_md": "**Recipe for proving multi-angle formulas:**\n1. Start with $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$.\n2. Expand the left side using the binomial theorem with $a=\\cos\\theta$, $b=i\\sin\\theta$.\n3. Collect real terms (even powers of $i$) and imaginary terms (odd powers of $i$).\n4. Equate: $\\cos(n\\theta) = \\text{real part}$, $\\sin(n\\theta) = \\text{imaginary part}$.\n5. Replace $\\sin^2\\theta$ with $1-\\cos^2\\theta$ (for cosine formulas) or the reverse (for sine formulas).\n\n**Key: powers of $i$ in binomial expansion:**\n- $i^0 = 1$, $i^1 = i$, $i^2 = -1$, $i^3 = -i$, $i^4 = 1$, cycling every four terms.\n- Even powers of $i\\sin\\theta$ contribute to the **real part** (because $i^{2k}=(-1)^k$).\n- Odd powers of $i\\sin\\theta$ contribute to the **imaginary part**.\n\n**Double-angle via $n=2$:**\n$(c+is)^2 = c^2 - s^2 + 2csi$, so\n$$\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta, \\quad \\sin(2\\theta) = 2\\sin\\theta\\cos\\theta.$$\n\n**Power-reduction (inverse direction):** Once you have $\\cos(3\\theta)=4c^3-3c$, solve for $c^3$ to express $\\cos^3\\theta$ as a linear combination of $\\cos\\theta$ and $\\cos(3\\theta)$. The same pattern works with $\\sin^n\\theta$ via $z=e^{i\\theta}$ and $(z-z^{-1})^n$. **Exam tip:** label each binomial term before simplifying — Bagrut partial credit rewards explicit expansion even if the final algebra has a minor slip.",
-      "body_he_md": "**מתכון להוכחת נוסחאות זוויות מרובות:**\n1. מתחילים עם $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$.\n2. מפתחים צד שמאל בפסקל עם $a=\\cos\\theta$, $b=i\\sin\\theta$.\n3. מאספים גורמים ממשיים (חזקות זוגיות של $i$) ומדומים (חזקות אי-זוגיות).\n4. משווים: $\\cos(n\\theta) = $ חלק ממשי, $\\sin(n\\theta) = $ חלק מדומה.\n5. מחליפים $\\sin^2\\theta$ ב-$1-\\cos^2\\theta$ (לנוסחאות קוסינוס) או להיפך (לסינוס).\n\n**מפתח: חזקות $i$ בפיתוח בינומי:**\n- $i^0 = 1$, $i^1 = i$, $i^2 = -1$, $i^3 = -i$, $i^4 = 1$ — מחזוריות כל ארבעה איברים.\n- חזקות זוגיות של $i\\sin\\theta$ תורמות ל**חלק הממשי** (כי $i^{2k}=(-1)^k$).\n- חזקות אי-זוגיות תורמות ל**חלק המדומה**.\n\n**כפל-זווית דרך $n=2$:**\n$(c+is)^2 = c^2-s^2+2csi$, לכן\n$$\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta, \\quad \\sin(2\\theta) = 2\\sin\\theta\\cos\\theta.$$\n\n**הורדת חזקה (כיוון הפוך):** מ- $\\cos(3\\theta)=4c^3-3c$ פותרים ל-$c^3$ ומבטאים $\\cos^3\\theta$ כצירוף לינארי של $\\cos\\theta$ ו-$\\cos(3\\theta)$. אותו דפוס עובד עם $\\sin^n\\theta$ דרך $z=e^{i\\theta}$ ו-$(z-z^{-1})^n$. **טיפ בחינה:** סמנו כל איבר בינומי לפני פישוט — בבגרות נותנים נקודות חלקיות על פיתוח מפורש גם אם האלגברה הסופית טועה מעט."
+      "title_en": "Length and angle instead of right and up",
+      "title_he": "אורך וזווית במקום ימינה ולמעלה",
+      "body_en_md": "You can tell a friend where a point is in two ways: \"2 to the right and 2 up\", or \"turn $45°$ and walk 2.83 straight ahead\".\n\nThe second way is called **polar form** (or trigonometric form):\n\n- **The length** $r$, the distance from the origin. Also written $|z|$.\n- **The angle** $\\theta$, from the right side of the axis, anticlockwise.\n\n$$z=r(\\cos\\theta+i\\sin\\theta)$$\n\nThe short form is $r\\operatorname{cis}\\theta$. $\\cos$ gives how far right, and $\\sin$ how far up.",
+      "body_he_md": "אפשר להסביר לחבר איפה נקודה בשתי דרכים: \"2 ימינה ו-2 למעלה\", או \"תסתובב $45°$ ולך ישר 2.83\".\n\nהדרך השנייה נקראת **הצגה קוטבית** (או טריגונומטרית):\n\n- **האורך** $r$, המרחק מהראשית. כותבים גם $|z|$.\n- **הזווית** $\\theta$, מהצד הימני של הציר, נגד כיוון השעון.\n\n$$z=r(\\cos\\theta+i\\sin\\theta)$$\n\nכותבים בקיצור $r\\operatorname{cis}\\theta$. $\\cos$ נותן כמה ימינה, ו-$\\sin$ כמה למעלה.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 350,
+          "step": 10,
+          "start": 40,
+          "label_he": "הזווית במעלות",
+          "label_en": "Angle in degrees"
+        },
+        "readouts": [
+          {
+            "value": "3cos(t*pi/180)",
+            "label_he": "ימינה",
+            "label_en": "Right"
+          },
+          {
+            "value": "3sin(t*pi/180)",
+            "label_he": "למעלה",
+            "label_en": "Up"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -4,
+              4
+            ],
+            "y": [
+              -4,
+              4
+            ],
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 3,
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  "3cos(t*pi/180)",
+                  "3sin(t*pi/180)"
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "3cos(t*pi/180)",
+                  "3sin(t*pi/180)"
+                ],
+                "text": "z"
+              }
+            ],
+            "caption_he": "האורך נשאר 3. רק הזווית משתנה.",
+            "caption_en": "The length stays 3. Only the angle changes.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "key_he": "r אומר כמה רחוק. הזווית אומרת לאיזה כיוון.",
+        "key_en": "r says how far. The angle says which way.",
+        "tries": [
+          {
+            "prompt_he": "איזה מספר הוא $5\\operatorname{cis}90°$?",
+            "prompt_en": "Which number is $5\\operatorname{cis}90°$?",
+            "options_he": [
+              "$5i$",
+              "$5$",
+              "$-5$"
+            ],
+            "options_en": [
+              "$5i$",
+              "$5$",
+              "$-5$"
+            ],
+            "correct": 0,
+            "hint_he": "אורך 5, והכיוון רבע סיבוב.",
+            "hint_en": "Length 5, and the direction is a quarter turn.",
+            "right_he": "$90°$ זה ישר למעלה, ולכן $5i$.",
+            "right_en": "$90°$ is straight up, so $5i$."
+          },
+          {
+            "prompt_he": "מה החלק הממשי של $4\\operatorname{cis}60°$?",
+            "prompt_en": "What is the real part of $4\\operatorname{cis}60°$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "כמה ימינה? $4\\cos60°$.",
+            "hint_en": "How far right? $4\\cos60°$.",
+            "right_he": "$4\\cdot\\frac12=2$.",
+            "right_en": "$4\\cdot\\frac12=2$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Prove $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta$",
-      "title_he": "דוגמה פתורה 1 — הוכחה ש-$\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta$",
-      "body_en_md": "**Prove the double angle formula for cosine using De Moivre.**\n\nThis is the entry-level De Moivre proof — only four binomial terms, but it establishes the real/imaginary split you will reuse for $n=3,4,5$ on every multi-angle Bagrut question.\n\n### Move 1: Apply De Moivre with $n=2$\n$$\\cos(2\\theta) + i\\sin(2\\theta) = (\\cos\\theta + i\\sin\\theta)^2.$$\n\n### Move 2: Expand the right-hand side\n$$(\\cos\\theta + i\\sin\\theta)^2 = \\cos^2\\theta + 2i\\cos\\theta\\sin\\theta + i^2\\sin^2\\theta$$\n$$= \\cos^2\\theta - \\sin^2\\theta + 2i\\cos\\theta\\sin\\theta.$$\n\n### Move 3: Equate parts\n- **Real:** $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta$. $\\blacksquare$\n- **Imaginary (bonus):** $\\sin(2\\theta) = 2\\cos\\theta\\sin\\theta$. $\\blacksquare$\n\n### Move 4: Verify at $\\theta=30°$\nLHS: $\\cos60°=1/2$. RHS: $\\cos^2 30°-\\sin^2 30°=(\\sqrt3/2)^2-(1/2)^2=1/2$ ✓. This quick numeric check catches binomial sign errors before you submit a proof worth 10 points.\n\n**Exam tip:** You can also replace $\\sin^2\\theta=1-\\cos^2\\theta$ to get $\\cos(2\\theta)=2\\cos^2\\theta-1$ — choose the form the question asks for. Memorize all three equivalent forms of $\\cos(2\\theta)$; examiners often request the sine-only or cosine-only version. A quick check at $\\theta=0$ or $\\theta=\\pi/4$ catches sign errors before you submit.",
-      "body_he_md": "**הוכיחו נוסחת כפל הזווית לקוסינוס באמצעות דה-מואבר.**\n\nזו הוכחת דה-מואבר בסיסית — רק ארבעה איברים בינומיים, אך היא מקימה את פיצול ממשי/מדומה שתשתמשו בו ל-$n=3,4,5$.\n\n### צעד 1: דה-מואבר עם $n=2$\n$$\\cos(2\\theta) + i\\sin(2\\theta) = (\\cos\\theta + i\\sin\\theta)^2.$$\n\n### צעד 2: פיתוח צד ימין\n$$= \\cos^2\\theta + 2i\\cos\\theta\\sin\\theta + i^2\\sin^2\\theta = \\cos^2\\theta - \\sin^2\\theta + 2i\\cos\\theta\\sin\\theta.$$\n\n### צעד 3: השוואת חלקים\n- **ממשי:** $\\cos(2\\theta) = \\cos^2\\theta - \\sin^2\\theta$. $\\blacksquare$\n- **מדומה (בונוס):** $\\sin(2\\theta) = 2\\cos\\theta\\sin\\theta$. $\\blacksquare$\n\n### צעד 4: אימות ב-$\\theta=30°$\nצ״ש: $\\cos60°=1/2$. צ״י: $(\\sqrt3/2)^2-(1/2)^2=1/2$ ✓.\n\n**טיפ בחינה:** אפשר גם להחליף $\\sin^2\\theta=1-\\cos^2\\theta$ ולקבל $\\cos(2\\theta)=2\\cos^2\\theta-1$ — בחרו את הצורה שהשאלה דורשת. שמרו את שלוש הצורות השקולות ל-$\\cos(2\\theta)$ — בוחנים מבקשים לעיתים גרסה ב-$\\sin$ בלבד ולעיתים ב-$\\cos$ בלבד. בדיקה מהירה ב-$\\theta=0$ או $\\theta=\\pi/4$ תופסת טעויות סימן לפני הגשה."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Use De Moivre ($n=2$) to express $\\sin(2\\theta)$ in terms of $\\sin\\theta$ and $\\cos\\theta$.",
-      "body_he_md": "השתמשו בדה-מואבר ($n=2$) לביטוי $\\sin(2\\theta)$ ב-$\\sin\\theta$ ו-$\\cos\\theta$.",
-      "checkpoint_solution_en": "Apply De Moivre with $n=2$: $\\cos(2\\theta)+i\\sin(2\\theta)=(\\cos\\theta+i\\sin\\theta)^2$. **Step 1:** Expand RHS: $\\cos^2\\theta-\\sin^2\\theta+2i\\cos\\theta\\sin\\theta$. **Step 2:** The imaginary part must equal $\\sin(2\\theta)$, so $\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$. **Check:** at $\\theta=45°$, LHS$=\\sin90°=1$, RHS$=2\\cdot\\frac{\\sqrt2}{2}\\cdot\\frac{\\sqrt2}{2}=1$ ✓. **Common slip:** taking the real part instead — real gives cosine, imaginary gives sine.",
-      "checkpoint_solution_he": "מיישמים דה-מואבר עם $n=2$: $\\cos(2\\theta)+i\\sin(2\\theta)=(\\cos\\theta+i\\sin\\theta)^2$. **צעד 1:** פיתוח: $\\cos^2\\theta-\\sin^2\\theta+2i\\cos\\theta\\sin\\theta$. **צעד 2:** החלק המדומה שווה $\\sin(2\\theta)$, ולכן $\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$. **בדיקה:** ב-$\\theta=45°$, צ״ש$=1$, צ״י$=1$ ✓. **טעות נפוצה:** לקחת את החלק הממשי במקום — ממשי נותן קוסינוס, מדומה נותן סינוס."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Express $\\cos(3\\theta)$ in Terms of $\\cos\\theta$",
-      "title_he": "דוגמה פתורה 2 — ביטוי $\\cos(3\\theta)$ ב-$\\cos\\theta$",
-      "body_en_md": "**Prove that $\\cos(3\\theta) = 4\\cos^3\\theta - 3\\cos\\theta$.**\n\nThis is the flagship Bagrut De Moivre proof — the pattern repeats for $n=4,5$ with longer binomial expansions, but the core steps never change.\n\n### Move 1: De Moivre with $n=3$\n$$\\cos(3\\theta) + i\\sin(3\\theta) = (\\cos\\theta+i\\sin\\theta)^3.$$\n\n### Move 2 (write $c=\\cos\\theta$, $s=\\sin\\theta$): Binomial expansion\n$$(c+is)^3 = c^3 + 3c^2(is) + 3c(is)^2 + (is)^3$$\n$$= c^3 + 3ic^2 s + 3c(i^2)s^2 + i^3 s^3$$\n$$= c^3 - 3cs^2 + i(3c^2 s - s^3).$$\n\n### Move 3: Take the real part\n$$\\cos(3\\theta) = \\cos^3\\theta - 3\\cos\\theta\\sin^2\\theta.$$\n\n### Move 4: Replace $\\sin^2\\theta = 1-\\cos^2\\theta$\n$$= \\cos^3\\theta - 3\\cos\\theta(1-\\cos^2\\theta) = 4\\cos^3\\theta - 3\\cos\\theta. \\quad \\blacksquare$$\n\n**Bonus — imaginary part:** $\\sin(3\\theta) = 3\\cos^2\\theta\\sin\\theta - \\sin^3\\theta = 3\\sin\\theta - 4\\sin^3\\theta$. Inverting this immediately gives a power-reduction formula for $\\sin^3\\theta$ — a technique tested in 6-point Bagrut items.\n\n**Exam tip:** Write all four binomial terms before collecting — graders award partial credit for correct expansion even if the Pythagorean step has an algebra slip. Verify at $\\theta=\\pi/3$: $\\cos\\pi=-1$ and $4(\\frac12)^3-3(\\frac12)=-1$ ✓. The $s^2=1-c^2$ substitution is the step that separates partial from full marks on Bagrut proofs.",
-      "body_he_md": "**הוכיחו ש-$\\cos(3\\theta) = 4\\cos^3\\theta - 3\\cos\\theta$.**\n\nזו הוכחת דה-מואבר הדגל בבגרות — הדפוס חוזר ל-$n=4,5$ עם פיתוחים בינומיים ארוכים יותר, אך העקרון זהה: פיתוח, חלק ממשי, החלפת פיתגורס.\n\n### צעד 1: דה-מואבר $n=3$\n$$\\cos(3\\theta) + i\\sin(3\\theta) = (c+is)^3.$$\n\n### צעד 2: פיתוח בינומי\n$$(c+is)^3 = c^3 + 3ic^2 s + 3c(i^2)s^2 + i^3 s^3 = c^3 - 3cs^2 + i(3c^2 s - s^3).$$\n\n### צעד 3: חלק ממשי\n$$\\cos(3\\theta) = c^3 - 3cs^2.$$\n\n### צעד 4: מחליפים $s^2 = 1-c^2$\n$$= c^3 - 3c(1-c^2) = 4c^3 - 3c. \\quad \\blacksquare$$\n\n**בונוס — חלק מדומה:** $\\sin(3\\theta) = 3c^2 s - s^3 = 3s - 4s^3$. ניתן להשתמש בו מיד לביטוי $\\sin^3\\theta$ כצירוף לינארי — טכניקה שמופיעה בשאלות הורדת חזקה בבגרות.\n\n**טיפ בחינה:** כתבו את ארבעת איברי הפסקל לפני איסוף — בודקים נותנים נקודות חלקיות על פיתוח נכון גם אם שלב פיתגורס טועה מעט. השוו עם $\\theta=\\pi/3$: $\\cos\\pi=-1$ ו-$4(\\frac12)^3-3(\\frac12)=4\\cdot\\frac18-\\frac32=-1$ ✓. שלב החלפת $s^2=1-c^2$ הוא השלב שמפריד בין נקודות חלקיות לנקודות מלאות בבגרות."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Using the $n=3$ expansion, express $\\sin(3\\theta)$ in terms of $\\sin\\theta$ only.",
-      "body_he_md": "באמצעות פיתוח $n=3$, בטאו $\\sin(3\\theta)$ ב-$\\sin\\theta$ בלבד.",
-      "checkpoint_solution_en": "From the $n=3$ expansion, the imaginary part is $\\sin(3\\theta)=3\\cos^2\\theta\\sin\\theta-\\sin^3\\theta$. **Step 1:** Factor $\\sin\\theta$: $=\\sin\\theta(3\\cos^2\\theta-\\sin^2\\theta)$. **Step 2:** Replace $\\cos^2\\theta=1-\\sin^2\\theta$: $=\\sin\\theta(3(1-\\sin^2\\theta)-\\sin^2\\theta)=\\sin\\theta(3-4\\sin^2\\theta)$. **Step 3:** Expand: $\\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta$. **Check:** at $\\theta=30°$, both sides equal $3/2$ ✓.",
-      "checkpoint_solution_he": "מפיתוח $n=3$, החלק המדומה: $\\sin(3\\theta)=3c^2 s - s^3$. **צעד 1:** מוציאים $s$ גורם: $=s(3c^2-s^2)$. **צעד 2:** מחליפים $c^2=1-s^2$: $=s(3(1-s^2)-s^2)=s(3-4s^2)$. **צעד 3:** פיתוח: $\\sin(3\\theta)=3s-4s^3$. **בדיקה:** ב-$\\theta=30°$, שני האגפים שווים ל-$3/2$ ✓."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Prove $\\tan x + \\cot x = \\dfrac{2}{\\sin(2x)}$ Using Identities",
-      "title_he": "דוגמה פתורה 3 — הוכחת $\\tan x + \\cot x = \\dfrac{2}{\\sin(2x)}$",
-      "body_en_md": "**Prove that $\\tan x + \\cot x = \\dfrac{2}{\\sin(2x)}$** (valid where $\\sin x, \\cos x \\neq 0$).\n\nThis multi-step proof combines conversion to $\\sin/\\cos$, Pythagorean identity, and the double-angle formula derived from De Moivre — a common Bagrut 8-point pattern.\n\n### Move 1: Convert to $\\sin$ and $\\cos$\n$$\\tan x + \\cot x = \\frac{\\sin x}{\\cos x} + \\frac{\\cos x}{\\sin x}.$$\n\n### Move 2: Common denominator\n$$= \\frac{\\sin^2 x + \\cos^2 x}{\\sin x \\cos x} = \\frac{1}{\\sin x\\cos x}.$$\nPythagorean identity collapses the numerator to 1.\n\n### Move 3: Apply double-angle from De Moivre\nSince $\\sin(2x)=2\\sin x\\cos x$ (proved via $n=2$):\n$$= \\frac{2}{2\\sin x\\cos x} = \\frac{2}{\\sin(2x)}. \\quad \\blacksquare$$\n\n**Domain:** $\\sin x\\ne0$ and $\\cos x\\ne0$. **Wrong path:** cross-multiplying — invalid in a proof.\n\n### Move 4: Verify at $x=45°$\nLHS$=1+1=2$; RHS$=2/\\sin90°=2$ ✓.\n\n**Why this appears on exams:** De Moivre proves $\\sin(2x)=2\\sin x\\cos x$; Pythagoras gives the numerator = 1. Together they unlock rational-form identities involving $\\tan$ and $\\cot$. This exact proof template — convert, common denominator, Pythagorean collapse, double-angle — appears on nearly every 5-unit Bagrut exam as an 8-point item.",
-      "body_he_md": "**הוכיחו ש-$\\tan x + \\cot x = \\dfrac{2}{\\sin(2x)}$** (בתחום שבו $\\sin x, \\cos x \\neq 0$).\n\nהוכחה רב-שלבית שמשלבת המרה ל-$\\sin/\\cos$, זהות פיתגורס ונוסחת כפל זווית מדה-מואבר — דפוס נפוץ בבגרות ב-8 נקודות.\n\n### צעד 1: המרה ל-$\\sin$ ו-$\\cos$\n$$\\tan x + \\cot x = \\frac{\\sin x}{\\cos x} + \\frac{\\cos x}{\\sin x}.$$\n\n### צעד 2: מכנה משותף\n$$= \\frac{\\sin^2 x + \\cos^2 x}{\\sin x \\cos x} = \\frac{1}{\\sin x\\cos x}.$$\nזהות פיתגורס מצמצמת את המונה ל-1.\n\n### צעד 3: נוסחת כפל מדה-מואבר\nמכיוון ש-$\\sin(2x)=2\\sin x\\cos x$ (מ-$n=2$):\n$$= \\frac{2}{2\\sin x\\cos x} = \\frac{2}{\\sin(2x)}. \\quad \\blacksquare$$\n\n**תחום:** $\\sin x\\ne0$ ו-$\\cos x\\ne0$. **דרך שגויה:** הכפלה צולבת — לא תקף בהוכחה.\n\n### צעד 4: אימות ב-$x=45°$\nצ״ש$=2$; צ״י$=2/\\sin90°=2$ ✓.\n\n**למה זה מופיע בבחינות:** דה-מואבר מוכיח $\\sin(2x)=2\\sin x\\cos x$; פיתגורס נותן מונה = 1. יחד הם פותחים זהויות ב-$\\tan$ ו-$\\cot$. הזהות $\\tan x+\\cot x=2/\\sin(2x)$ חוזרת בבגרות 5 יחידות כי היא בוחנת שלוש מיומנויות בפריט אחד: המרה ל-$\\sin/\\cos$, צמצום פיתגורס וזיהוי זווית כפולה. אחרי שתשלטו בתבנית, הוכחות דומות עם $\\sec x+\\csc x$ הופכות לישירות."
+      "title_en": "From an ordinary number to length and angle",
+      "title_he": "ממספר רגיל לאורך ולזווית",
+      "body_en_md": "**Write $z=-1+\\sqrt3\\,i$ in polar form.**\n\n**A small drawing first.** 1 to the left and 1.73 up: the second quadrant.\n\n**The length**, by Pythagoras: $r=\\sqrt{1+3}=2$.\n\n**The angle in the small triangle:** $\\tan\\alpha=\\frac{\\sqrt3}{1}$, so $\\alpha=60°$. This is the angle from the left side of the axis.\n\n**The angle from the right side:** $180°-60°=120°$.\n\n$$z=2(\\cos120°+i\\sin120°)$$\n\nCheck: $2\\cos120°=-1$. It fits.",
+      "body_he_md": "**כתבו את $z=-1+\\sqrt3\\,i$ בהצגה קוטבית.**\n\n**ציור קטן קודם.** 1 שמאלה ו-1.73 למעלה: ברביע השני.\n\n**האורך**, לפי פיתגורס: $r=\\sqrt{1+3}=2$.\n\n**הזווית במשולש הקטן:** $\\tan\\alpha=\\frac{\\sqrt3}{1}$, ולכן $\\alpha=60°$. זו הזווית מהצד השמאלי של הציר.\n\n**הזווית מהצד הימני:** $180°-60°=120°$.\n\n$$z=2(\\cos120°+i\\sin120°)$$\n\nבדיקה: $2\\cos120°=-1$. מתאים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -2.5,
+              2.5
+            ],
+            "y": [
+              -2.5,
+              2.5
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  -1,
+                  1.732
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  -1,
+                  0
+                ],
+                "to": [
+                  -1,
+                  1.732
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  -1,
+                  1.732
+                ],
+                "text": "z"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -0.55,
+                  0.3
+                ],
+                "text": "60°"
+              },
+              {
+                "at": [
+                  0.55,
+                  0.35
+                ],
+                "text": "120°"
+              }
+            ],
+            "caption_he": "המשולש הקטן נותן 60°. הזווית של z היא 120°.",
+            "caption_en": "The small triangle gives 60°. The angle of z is 120°.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "key_he": "קודם מציירים. המחשבון לא יודע באיזה רביע אתם.",
+        "key_en": "Draw first. The calculator does not know which quadrant you are in.",
+        "tries": [
+          {
+            "prompt_he": "מה האורך של $z=1+i$ בריבוע? כלומר $|z|^2$.",
+            "prompt_en": "What is the length of $z=1+i$, squared? That is, $|z|^2$.",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "פיתגורס: 1 ימינה ו-1 למעלה.",
+            "hint_en": "Pythagoras: 1 right and 1 up.",
+            "right_he": "$1^2+1^2=2$, ולכן $|z|=\\sqrt2$.",
+            "right_en": "$1^2+1^2=2$, so $|z|=\\sqrt2$."
+          },
+          {
+            "prompt_he": "ומה הזווית של $z=-1-i$, במעלות בין 0 ל-360?",
+            "prompt_en": "And what is the angle of $z=-1-i$, in degrees from 0 to 360?",
+            "accept": [
+              "225"
+            ],
+            "hint_he": "באיזה רביע הנקודה? חצי סיבוב ועוד קצת.",
+            "hint_en": "Which quadrant is the point in? Half a turn and a bit more.",
+            "right_he": "$180°+45°=225°$.",
+            "right_en": "$180°+45°=225°$.",
+            "slips": [
+              {
+                "answer": "45",
+                "say_he": "45° הוא הכיוון של 1+i, בדיוק בצד ההפוך.",
+                "say_en": "45° is the direction of 1+i, exactly the opposite side."
+              },
+              {
+                "answer": "135",
+                "say_he": "135° נמצא למעלה משמאל. הנקודה שלנו למטה משמאל.",
+                "say_en": "135° is up and to the left. Our point is down and to the left."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "The n-th Roots of a Complex Number Sit Evenly on a Circle",
-      "title_he": "השורשים ה-n-יים של מספר מרוכב יושבים באופן שווה על מעגל",
-      "body_en_md": "De Moivre's theorem is famous for *powers*, but its most beautiful consequence is about **roots**. Over the reals, $x^3=1$ has just one solution; over the complex numbers it has exactly **three**, and they arrange themselves with perfect symmetry. Understanding why turns root-finding from guesswork into geometry.\n\n### From powers to roots\nDe Moivre says raising to a power multiplies the angle: $[r(\\cos\\theta+i\\sin\\theta)]^n = r^n(\\cos n\\theta + i\\sin n\\theta)$. Taking an $n$-th root runs this backward — take the $n$-th root of the modulus and **divide** the angle by $n$. But there is a subtlety that creates all the richness.\n\n### Why there are exactly n roots\nAn angle is only defined up to full turns: $\\theta$ and $\\theta+2\\pi$ point the same way. So a complex number $z=r(\\cos\\theta+i\\sin\\theta)$ is *also* $r(\\cos(\\theta+2\\pi k)+i\\sin(\\theta+2\\pi k))$ for every integer $k$. When you divide the angle by $n$, those hidden $2\\pi k$ terms become $\\dfrac{2\\pi k}{n}$ — genuinely **different** angles for $k=0,1,\\dots,n-1$, and then they repeat. That is exactly $n$ distinct roots:\n$$z_k = r^{1/n}\\left(\\cos\\frac{\\theta+2\\pi k}{n} + i\\sin\\frac{\\theta+2\\pi k}{n}\\right), \\quad k=0,1,\\dots,n-1.$$\n\n### The geometric picture\nEvery root has the **same modulus** $r^{1/n}$, so they all lie on a circle of that radius. Their angles differ by a constant step $\\dfrac{2\\pi}{n}$, so they are spaced **evenly** — the $n$ roots are the vertices of a regular $n$-gon inscribed in that circle. For the $n$-th roots of unity ($z^n=1$) the circle has radius $1$ and one vertex sits at $z=1$; the rest are its rotations by multiples of $\\dfrac{2\\pi}{n}$.\n\n### Why this matters\nThis symmetry is the engine behind the roots of unity used in signal processing (the Fast Fourier Transform), the factorization of $z^n-1$, and solving cyclic equations. Once you see 'a regular polygon on a circle', every $n$-th-root problem becomes: find one root, then rotate.",
-      "body_he_md": "משפט דה-מואבר מפורסם בזכות *חזקות*, אך תוצאתו היפה ביותר עוסקת ב**שורשים**. מעל הממשיים, ל-$x^3=1$ יש רק פתרון אחד; מעל המרוכבים יש בדיוק **שלושה**, והם מסתדרים בסימטריה מושלמת. הבנת הסיבה הופכת מציאת שורשים מניחוש לגיאומטריה.\n\n### מחזקות לשורשים\nדה-מואבר אומר שהעלאה בחזקה כופלת את הזווית: $[r(\\cos\\theta+i\\sin\\theta)]^n = r^n(\\cos n\\theta + i\\sin n\\theta)$. הוצאת שורש $n$-י מריצה זאת לאחור — הוציאו שורש $n$-י של המודול ו**חלקו** את הזווית ב-$n$. אך יש דקות שיוצרת את כל העושר.\n\n### למה יש בדיוק n שורשים\nזווית מוגדרת רק עד כדי סיבובים שלמים: $\\theta$ ו-$\\theta+2\\pi$ מצביעות לאותו כיוון. ולכן מספר מרוכב $z=r(\\cos\\theta+i\\sin\\theta)$ הוא *גם* $r(\\cos(\\theta+2\\pi k)+i\\sin(\\theta+2\\pi k))$ לכל שלם $k$. כשמחלקים את הזווית ב-$n$, אותם איברי $2\\pi k$ נסתרים הופכים ל-$\\dfrac{2\\pi k}{n}$ — זוויות **שונות** באמת עבור $k=0,1,\\dots,n-1$, ואז הן חוזרות. אלה בדיוק $n$ שורשים נבדלים:\n$$z_k = r^{1/n}\\left(\\cos\\frac{\\theta+2\\pi k}{n} + i\\sin\\frac{\\theta+2\\pi k}{n}\\right), \\quad k=0,1,\\dots,n-1.$$\n\n### התמונה הגיאומטרית\nלכל שורש יש **אותו מודול** $r^{1/n}$, ולכן כולם על מעגל ברדיוס זה. זוויותיהם נבדלות בצעד קבוע $\\dfrac{2\\pi}{n}$, ולכן הם מפוזרים **באופן שווה** — $n$ השורשים הם קדקודי מצולע משוכלל בעל $n$ צלעות החסום במעגל. עבור השורשים ה-$n$-יים של היחידה ($z^n=1$) רדיוס המעגל $1$ וקדקוד אחד יושב ב-$z=1$; השאר הם סיבוביו בכפולות של $\\dfrac{2\\pi}{n}$.\n\n### למה זה חשוב\nהסימטריה הזו היא המנוע שמאחורי שורשי היחידה בעיבוד אותות (התמרת פורייה המהירה), פירוק $z^n-1$, ופתרון משוואות מחזוריות. ברגע שרואים 'מצולע משוכלל על מעגל', כל בעיית שורש $n$-י הופכת ל: מצאו שורש אחד, ואז סובבו."
+      "title_en": "Multiply: lengths multiply, angles add",
+      "title_he": "כופלים: האורכים נכפלים, הזוויות מתחברות",
+      "body_en_md": "Take $z=2\\operatorname{cis}20°$ and $w=3\\operatorname{cis}50°$.\n\nMultiplying by $w$ means: **stretch 3 times and turn $50°$ more**. So\n\n$$z\\cdot w=6\\operatorname{cis}70°$$\n\nDividing does the opposite: divide the lengths and subtract the angles.\n\n$$\\frac{w}{z}=1.5\\operatorname{cis}30°$$",
+      "body_he_md": "קחו $z=2\\operatorname{cis}20°$ ו-$w=3\\operatorname{cis}50°$.\n\nכפל ב-$w$ אומר: **מתח פי 3 וסובב ב-$50°$ נוספות**. לכן\n\n$$z\\cdot w=6\\operatorname{cis}70°$$\n\nבחילוק עושים את ההפך: מחלקים אורכים ומחסרים זוויות.\n\n$$\\frac{w}{z}=1.5\\operatorname{cis}30°$$",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -6.5,
+              6.5
+            ],
+            "y": [
+              -6.5,
+              6.5
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  1.879,
+                  0.684
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  1.928,
+                  2.298
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  2.052,
+                  5.638
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1.879,
+                  0.684
+                ],
+                "text": "z"
+              },
+              {
+                "at": [
+                  1.928,
+                  2.298
+                ],
+                "text": "w"
+              },
+              {
+                "at": [
+                  2.052,
+                  5.638
+                ],
+                "text": "z·w"
+              }
+            ],
+            "caption_he": "2 כפול 3 הם 6, ו-20° ועוד 50° הם 70°.",
+            "caption_en": "2 times 3 is 6, and 20° plus 50° is 70°.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "key_he": "אורכים כופלים, זוויות מחברים.",
+        "key_en": "Multiply the lengths, add the angles.",
+        "tries": [
+          {
+            "prompt_he": "$4\\operatorname{cis}30°\\cdot2\\operatorname{cis}100°$. מה הזווית של התוצאה?",
+            "prompt_en": "$4\\operatorname{cis}30°\\cdot2\\operatorname{cis}100°$. What is the angle of the result?",
+            "accept": [
+              "130"
+            ],
+            "hint_he": "את הזוויות מחברים.",
+            "hint_en": "You add the angles.",
+            "right_he": "$30°+100°=130°$, והאורך $4\\cdot2=8$.",
+            "right_en": "$30°+100°=130°$, and the length is $4\\cdot2=8$.",
+            "slips": [
+              {
+                "answer": "3000",
+                "say_he": "את הזוויות מחברים, לא כופלים.",
+                "say_en": "You add the angles, you do not multiply them."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה האורך של $\\frac{12\\operatorname{cis}80°}{3\\operatorname{cis}20°}$?",
+            "prompt_en": "And what is the length of $\\frac{12\\operatorname{cis}80°}{3\\operatorname{cis}20°}$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "בחילוק מחלקים את האורכים.",
+            "hint_en": "When you divide, divide the lengths.",
+            "right_he": "$12:3=4$, והזווית $80°-20°=60°$.",
+            "right_en": "$12:3=4$, and the angle is $80°-20°=60°$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "A power: the same turn again and again",
+      "title_he": "חזקה: אותו סיבוב שוב ושוב",
+      "body_en_md": "A power is repeated multiplication. If $z=r\\operatorname{cis}\\theta$, every multiplication by $z$ stretches $r$ times again and turns by $\\theta$ again.\n\nMove $n$ and watch $z^n$ walk along a spiral. Here $r=1.2$ and $\\theta=30°$.\n\nAfter $n$ times:\n\n$$z^n=r^n(\\cos n\\theta+i\\sin n\\theta)$$\n\nThis formula is called **De Moivre's theorem**.",
+      "body_he_md": "חזקה היא כפל חוזר. אם $z=r\\operatorname{cis}\\theta$, בכל כפל ב-$z$ מותחים שוב פי $r$ ומסובבים שוב ב-$\\theta$.\n\nהזיזו את $n$ וראו את $z^n$ הולך על ספירלה. כאן $r=1.2$ ו-$\\theta=30°$.\n\nאחרי $n$ פעמים:\n\n$$z^n=r^n(\\cos n\\theta+i\\sin n\\theta)$$\n\nלנוסחה הזאת קוראים **משפט דה-מואבר**.",
+      "step": {
+        "slider": {
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "start": 2,
+          "label_he": "החזקה n",
+          "label_en": "The power n"
+        },
+        "readouts": [
+          {
+            "value": "30t",
+            "label_he": "הזווית במעלות",
+            "label_en": "Angle in degrees"
+          },
+          {
+            "value": "1.2^t",
+            "label_he": "האורך",
+            "label_en": "Length"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -4.6,
+              4.6
+            ],
+            "y": [
+              -4.6,
+              4.6
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  "1.2^t*cos(t*pi/6)",
+                  "1.2^t*sin(t*pi/6)"
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1.039,
+                  0.6
+                ]
+              },
+              {
+                "at": [
+                  0.72,
+                  1.247
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  1.728
+                ]
+              },
+              {
+                "at": [
+                  -1.037,
+                  1.796
+                ]
+              },
+              {
+                "at": [
+                  -2.155,
+                  1.244
+                ]
+              },
+              {
+                "at": [
+                  -2.986,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  -3.103,
+                  -1.792
+                ]
+              },
+              {
+                "at": [
+                  -2.15,
+                  -3.724
+                ]
+              }
+            ],
+            "caption_he": "כל נקודה היא חזקה נוספת: עוד 30° ועוד קצת אורך.",
+            "caption_en": "Each point is one more power: 30° more and a little longer.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "key_he": "את האורך מעלים בחזקה. את הזווית כופלים ב-n.",
+        "key_en": "Raise the length to the power. Multiply the angle by n.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$z=2\\operatorname{cis}10°$:\n\n- $z^2=4\\operatorname{cis}20°$\n- $z^3=8\\operatorname{cis}30°$\n- $z^4=16\\operatorname{cis}40°$\n\nומה יהיה $z^{5}$? $32\\operatorname{cis}50°$.",
+            "body_en": "$z=2\\operatorname{cis}10°$:\n\n- $z^2=4\\operatorname{cis}20°$\n- $z^3=8\\operatorname{cis}30°$\n- $z^4=16\\operatorname{cis}40°$\n\nAnd $z^{5}$? $32\\operatorname{cis}50°$."
+          },
+          {
+            "kind": "drawing",
+            "body_he": "כשהאורך הוא 1 אין מתיחה בכלל, רק סיבוב. החזקות הולכות על מעגל. כאן הזווית 45°, ואחרי 8 צעדים חוזרים להתחלה.",
+            "body_en": "When the length is 1 there is no stretch at all, only turning. The powers walk around a circle. Here the angle is 45°, and after 8 steps you are back at the start.",
+            "figure": {
+              "type": "plot",
+              "square": true,
+              "x": [
+                -1.5,
+                1.5
+              ],
+              "y": [
+                -1.5,
+                1.5
+              ],
+              "circles": [
+                {
+                  "at": [
+                    0,
+                    0
+                  ],
+                  "r": 1,
+                  "tone": "none"
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    0.707,
+                    0.707
+                  ],
+                  "text": "1"
+                },
+                {
+                  "at": [
+                    0,
+                    1
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    -0.707,
+                    0.707
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    -1,
+                    0
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    -0.707,
+                    -0.707
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    0,
+                    -1
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    0.707,
+                    -0.707
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    1,
+                    0
+                  ],
+                  "text": "8"
+                }
+              ],
+              "alt_he": "שמונה נקודות על מעגל, כל אחת 45 מעלות אחרי הקודמת.",
+              "alt_en": "Eight points on a circle, each 45 degrees after the last.",
+              "xlabel_he": "ממשי",
+              "xlabel_en": "real",
+              "ylabel_he": "מדומה",
+              "ylabel_en": "imaginary"
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "לכפול ב-z זו הוראה: \"תסתובב ככה, ותגדל ככה\". החזקה אומרת כמה פעמים לבצע את ההוראה.",
+            "body_en": "Multiplying by z is an instruction: \"turn this much, and grow this much\". The power says how many times to do it."
+          },
+          {
+            "kind": "life",
+            "body_he": "מדרגות לולייניות: בכל מדרגה מסתובבים באותה זווית. אחרי 5 מדרגות הסתובבתם פי 5.",
+            "body_en": "A spiral staircase: every step turns you by the same angle. After 5 steps you have turned 5 times as much."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה הוא $(2\\operatorname{cis}15°)^4$?",
+            "prompt_en": "What is $(2\\operatorname{cis}15°)^4$?",
+            "options_he": [
+              "$8\\operatorname{cis}60°$",
+              "$16\\operatorname{cis}19°$",
+              "$16\\operatorname{cis}60°$"
+            ],
+            "options_en": [
+              "$8\\operatorname{cis}60°$",
+              "$16\\operatorname{cis}19°$",
+              "$16\\operatorname{cis}60°$"
+            ],
+            "correct": 2,
+            "hint_he": "$2^4$ לאורך, ו-$4\\cdot15°$ לזווית.",
+            "hint_en": "$2^4$ for the length, and $4\\cdot15°$ for the angle.",
+            "right_he": "$2^4=16$ ו-$4\\cdot15°=60°$.",
+            "right_en": "$2^4=16$ and $4\\cdot15°=60°$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — The Three Cube Roots of a Complex Number",
-      "title_he": "דוגמה פתורה 4 — שלושת השורשים השלישיים של מספר מרוכב",
-      "body_en_md": "**Problem.** Find all three cube roots of $z = 8i$.\n\n### Step 1: Write z in polar form\n$8i$ has modulus $r=|8i|=8$ and argument $\\theta=\\dfrac{\\pi}{2}$ (it points straight up the imaginary axis). So\n$$z = 8\\left(\\cos\\tfrac{\\pi}{2}+i\\sin\\tfrac{\\pi}{2}\\right).$$\n\n### Step 2: Fix the modulus of the roots\nEach cube root has modulus $r^{1/3}=8^{1/3}=2$. All three will lie on a circle of radius $2$.\n\n### Step 3: Generate the three angles\nUse $\\dfrac{\\theta+2\\pi k}{3}$ for $k=0,1,2$, with $\\theta=\\dfrac{\\pi}{2}$:\n- $k=0$: $\\dfrac{\\pi/2}{3}=\\dfrac{\\pi}{6}$ (30°),\n- $k=1$: $\\dfrac{\\pi/2+2\\pi}{3}=\\dfrac{5\\pi}{6}$ (150°),\n- $k=2$: $\\dfrac{\\pi/2+4\\pi}{3}=\\dfrac{3\\pi}{2}$ (270°).\n\nNote the angles step by $\\dfrac{2\\pi}{3}=120°$ — evenly spaced, as promised.\n\n### Step 4: Convert each back to a+bi\n- $z_0 = 2(\\cos 30° + i\\sin 30°) = 2\\left(\\tfrac{\\sqrt3}{2}+i\\tfrac12\\right) = \\sqrt3 + i.$\n- $z_1 = 2(\\cos 150° + i\\sin 150°) = 2\\left(-\\tfrac{\\sqrt3}{2}+i\\tfrac12\\right) = -\\sqrt3 + i.$\n- $z_2 = 2(\\cos 270° + i\\sin 270°) = 2(0 - i) = -2i.$\n\n**Answer:** the cube roots of $8i$ are $\\sqrt3+i,\\; -\\sqrt3+i,\\; -2i$.\n\n**Meta-comment.** The three roots form an equilateral triangle on the circle of radius $2$: one root at $30°$, the next $120°$ around, the last another $120°$ on. This is the theory made concrete — find one root, then just rotate by $120°$ twice. A quick check: cubing $-2i$ gives $(-2i)^3 = -8i^3 = -8(-i)=8i$. ✓",
-      "body_he_md": "**בעיה.** מצאו את כל שלושת השורשים השלישיים של $z = 8i$.\n\n### שלב 1: כתבו את z בצורה קוטבית\nל-$8i$ מודול $r=|8i|=8$ וארגומנט $\\theta=\\dfrac{\\pi}{2}$ (הוא מצביע ישר במעלה הציר המדומה). ולכן\n$$z = 8\\left(\\cos\\tfrac{\\pi}{2}+i\\sin\\tfrac{\\pi}{2}\\right).$$\n\n### שלב 2: קבעו את מודול השורשים\nלכל שורש שלישי מודול $r^{1/3}=8^{1/3}=2$. כל השלושה יהיו על מעגל ברדיוס $2$.\n\n### שלב 3: יצרו את שלוש הזוויות\nהשתמשו ב-$\\dfrac{\\theta+2\\pi k}{3}$ עבור $k=0,1,2$, עם $\\theta=\\dfrac{\\pi}{2}$:\n- $k=0$: $\\dfrac{\\pi/2}{3}=\\dfrac{\\pi}{6}$ (30°),\n- $k=1$: $\\dfrac{\\pi/2+2\\pi}{3}=\\dfrac{5\\pi}{6}$ (150°),\n- $k=2$: $\\dfrac{\\pi/2+4\\pi}{3}=\\dfrac{3\\pi}{2}$ (270°).\n\nשימו לב שהזוויות צועדות ב-$\\dfrac{2\\pi}{3}=120°$ — מפוזרות באופן שווה, כמובטח.\n\n### שלב 4: המירו כל אחת חזרה ל-a+bi\n- $z_0 = 2(\\cos 30° + i\\sin 30°) = 2\\left(\\tfrac{\\sqrt3}{2}+i\\tfrac12\\right) = \\sqrt3 + i.$\n- $z_1 = 2(\\cos 150° + i\\sin 150°) = 2\\left(-\\tfrac{\\sqrt3}{2}+i\\tfrac12\\right) = -\\sqrt3 + i.$\n- $z_2 = 2(\\cos 270° + i\\sin 270°) = 2(0 - i) = -2i.$\n\n**תשובה:** השורשים השלישיים של $8i$ הם $\\sqrt3+i,\\; -\\sqrt3+i,\\; -2i$.\n\n**הערת סיכום.** שלושת השורשים יוצרים משולש שווה-צלעות על המעגל ברדיוס $2$: שורש אחד ב-$30°$, הבא $120°$ הלאה, האחרון עוד $120°$. זו התאוריה בפועל — מצאו שורש אחד, ואז פשוט סובבו ב-$120°$ פעמיים. בדיקה מהירה: העלאת $-2i$ בשלישית נותנת $(-2i)^3 = -8i^3 = -8(-i)=8i$. ✓"
+      "title_en": "A high power without expanding brackets",
+      "title_he": "חזקה גבוהה בלי לפתוח סוגריים",
+      "body_en_md": "**Calculate $(1+i)^{10}$.**\n\nExpand 10 brackets? No. Switch to length and angle.\n\n**1.** $1+i$: length $\\sqrt2$, angle $45°$.\n\n**2.** The length to the power: $(\\sqrt2)^{10}=2^5=32$.\n\n**3.** The angle times 10: $450°$. Take off a full turn: $450°-360°=90°$.\n\n**4.** Go back: $32\\operatorname{cis}90°=32i$.\n\n$$(1+i)^{10}=32i$$",
+      "body_he_md": "**חשבו את $(1+i)^{10}$.**\n\nלפתוח 10 סוגריים? לא. עוברים לאורך וזווית.\n\n**1.** $1+i$: אורך $\\sqrt2$, זווית $45°$.\n\n**2.** האורך בחזקה: $(\\sqrt2)^{10}=2^5=32$.\n\n**3.** הזווית כפול 10: $450°$. מורידים סיבוב שלם: $450°-360°=90°$.\n\n**4.** חוזרים: $32\\operatorname{cis}90°=32i$.\n\n$$(1+i)^{10}=32i$$",
+      "step": {
+        "key_he": "גדולה מ-360°? מורידים סיבובים שלמים.",
+        "key_en": "More than 360°? Take off full turns.",
+        "tries": [
+          {
+            "prompt_he": "לאיזו זווית בין $0°$ ל-$360°$ שווה $800°$?",
+            "prompt_en": "Which angle from $0°$ to $360°$ is the same as $800°$?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "הורידו 360, ועוד פעם 360.",
+            "hint_en": "Take off 360, and then 360 again.",
+            "right_he": "$800-720=80$ מעלות.",
+            "right_en": "$800-720=80$ degrees.",
+            "slips": [
+              {
+                "answer": "440",
+                "say_he": "יש שם עוד סיבוב שלם.",
+                "say_en": "There is another full turn in there."
+              }
+            ]
+          },
+          {
+            "prompt_he": "חשבו את $(1+i)^8$.",
+            "prompt_en": "Calculate $(1+i)^8$.",
+            "accept": [
+              "16"
+            ],
+            "hint_he": "$(\\sqrt2)^8$, והזווית $8\\cdot45°$.",
+            "hint_en": "$(\\sqrt2)^8$, and the angle $8\\cdot45°$.",
+            "right_he": "האורך $2^4=16$, והזווית $360°$, כלומר ימינה. התוצאה $16$.",
+            "right_en": "The length is $2^4=16$, and the angle is $360°$, which points right. The result is $16$."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Decision Table — Trig Identities via De Moivre",
-      "title_he": "טבלת החלטה — זהויות טריגונומטריות דרך דה-מואבר",
-      "body_en_md": "| Goal | Approach |\n|---|---|\n| Prove $\\cos(n\\theta)$ in powers of $\\cos\\theta$ | De Moivre $n$, take **real part**, replace $\\sin^2$ with $1-\\cos^2$ |\n| Prove $\\sin(n\\theta)$ in powers of $\\sin\\theta$ | De Moivre $n$, take **imaginary part**, replace $\\cos^2$ with $1-\\sin^2$ |\n| Express $\\cos^n\\theta$ as sum of cosines | Use $\\cos\\theta = \\frac{z+z^{-1}}{2}$, $z=e^{i\\theta}$; expand and collect |\n| Express $\\sin^n\\theta$ as sum of sines | Use $\\sin\\theta = \\frac{z-z^{-1}}{2i}$; expand by binomial |\n| Prove a rational-form identity | Combine $\\tan+\\cot$ or similar; use Pythagoras + double-angle |\n| Invert multi-angle formula | Solve for $\\cos^3\\theta$ or $\\sin^3\\theta$ from $\\cos(3\\theta)$ or $\\sin(3\\theta)$ |\n\n**Key formulas derived from De Moivre:**\n- $\\cos(2\\theta) = 2\\cos^2\\theta-1 = 1-2\\sin^2\\theta$\n- $\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$\n- $\\cos(3\\theta) = 4\\cos^3\\theta-3\\cos\\theta$\n- $\\sin(3\\theta) = 3\\sin\\theta-4\\sin^3\\theta$\n\n**Proof template:** Write $(c+is)^n$, expand, label real/imag, substitute Pythagoras. **Bagrut tip:** partial credit rewards each labeled step even if the final simplification has a minor slip.",
-      "body_he_md": "| מטרה | גישה |\n|---|---|\n| הוכחת $\\cos(n\\theta)$ בחזקות $\\cos\\theta$ | דה-מואבר $n$, **חלק ממשי**, החלפת $\\sin^2 = 1-\\cos^2$ |\n| הוכחת $\\sin(n\\theta)$ בחזקות $\\sin\\theta$ | דה-מואבר $n$, **חלק מדומה**, החלפת $\\cos^2 = 1-\\sin^2$ |\n| ביטוי $\\cos^n\\theta$ כסכום קוסינוסים | $\\cos\\theta = \\frac{z+z^{-1}}{2}$; פיתוח ואיסוף |\n| ביטוי $\\sin^n\\theta$ כסכום סינוסים | $\\sin\\theta = \\frac{z-z^{-1}}{2i}$; פיתוח בינומי |\n| הוכחת זהות ב-$\\tan$/$\\cot$ | איחוד שברים; פיתגורס + זווית כפולה |\n| היפוך נוסחת זווית מרובה | פתרון ל-$\\cos^3\\theta$ או $\\sin^3\\theta$ מ-$\\cos(3\\theta)$ או $\\sin(3\\theta)$ |\n\n**נוסחאות מפתח:**\n- $\\cos(2\\theta) = 2\\cos^2\\theta-1 = 1-2\\sin^2\\theta$\n- $\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$\n- $\\cos(3\\theta) = 4\\cos^3\\theta-3\\cos\\theta$\n- $\\sin(3\\theta) = 3\\sin\\theta-4\\sin^3\\theta$\n\n**תבנית הוכחה:** כתבו $(c+is)^n$, פיתוח, סימון ממשי/מדומה, החלפת פיתגורס. **טיפ בגרות:** נקודות חלקיות על כל שלב מסומן גם אם הפישוט הסופי טועה מעט."
+      "kind": "theory",
+      "title_en": "Roots: the circle in equal parts",
+      "title_he": "שורשים: מחלקים את המעגל שווה בשווה",
+      "body_en_md": "Which numbers satisfy $z^3=8$? The number $2$, of course. But among complex numbers there are **three**.\n\nWhy? You need an angle that, times 3, points to the right. $0°$ fits. So does $120°$, because $3\\cdot120°=360°$. And $240°$, because $3\\cdot240°=720°$.\n\nThey all have length $\\sqrt[3]{8}=2$. In the drawing they sit on a circle, **equally spaced**.\n\nIt is always like this: $z^n=w$ has $n$ solutions, $\\frac{360°}{n}$ apart.",
+      "body_he_md": "איזה מספרים מקיימים $z^3=8$? המספר $2$, כמובן. אבל במרוכבים יש **שלושה**.\n\nלמה? צריך זווית שכפול 3 מביאה אותנו לכיוון ימין. $0°$ מתאימה. גם $120°$, כי $3\\cdot120°=360°$. וגם $240°$, כי $3\\cdot240°=720°$.\n\nהאורך של כולם $\\sqrt[3]{8}=2$. בציור הם יושבים על מעגל **במרחקים שווים**.\n\nכך תמיד: ל-$z^n=w$ יש $n$ פתרונות, וביניהם $\\frac{360°}{n}$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -2.8,
+              2.8
+            ],
+            "y": [
+              -2.8,
+              2.8
+            ],
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 2,
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  0
+                ],
+                "to": [
+                  -1,
+                  1.732
+                ]
+              },
+              {
+                "from": [
+                  -1,
+                  1.732
+                ],
+                "to": [
+                  -1,
+                  -1.732
+                ]
+              },
+              {
+                "from": [
+                  -1,
+                  -1.732
+                ],
+                "to": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  -1,
+                  1.732
+                ]
+              },
+              {
+                "at": [
+                  -1,
+                  -1.732
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.45,
+                  0.3
+                ],
+                "text": "0°"
+              },
+              {
+                "at": [
+                  -1.25,
+                  2.165
+                ],
+                "text": "120°"
+              },
+              {
+                "at": [
+                  -1.25,
+                  -2.165
+                ],
+                "text": "240°"
+              }
+            ],
+            "caption_he": "שלושת הפתרונות של z³ = 8 יוצרים משולש שווה צלעות.",
+            "caption_en": "The three solutions of z³ = 8 form an equilateral triangle.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "key_he": "n שורשים, אותו אורך, מרווחים שווים.",
+        "key_en": "n roots, the same length, equal gaps.",
+        "tries": [
+          {
+            "prompt_he": "כמה פתרונות מרוכבים יש למשוואה $z^6=5$?",
+            "prompt_en": "How many complex solutions does $z^6=5$ have?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "המספר הוא לפי החזקה.",
+            "hint_en": "The number comes from the power.",
+            "right_he": "6 פתרונות על מעגל אחד.",
+            "right_en": "6 solutions on one circle."
+          },
+          {
+            "prompt_he": "ומה המרווח ביניהם, במעלות?",
+            "prompt_en": "And what is the gap between them, in degrees?",
+            "accept": [
+              "60"
+            ],
+            "hint_he": "$360°$ מתחלקות ל-6 חלקים שווים.",
+            "hint_en": "$360°$ are split into 6 equal parts.",
+            "right_he": "$360°:6=60°$.",
+            "right_en": "$360°:6=60°$."
+          }
+        ]
+      }
     },
     {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Use De Moivre ($n=2$) to prove $\\cos(2\\theta) = 1 - 2\\sin^2\\theta$.",
-          "body_he": "השתמשו בדה-מואבר ($n=2$) להוכחת $\\cos(2\\theta) = 1 - 2\\sin^2\\theta$.",
-          "solution_en": "From $\\cos(2\\theta)=\\cos^2\\theta-\\sin^2\\theta$, replace $\\cos^2\\theta=1-\\sin^2\\theta$: $\\cos(2\\theta)=1-2\\sin^2\\theta$.",
-          "solution_he": "מ-$\\cos(2\\theta)=\\cos^2\\theta-\\sin^2\\theta$, מחליפים $\\cos^2\\theta=1-\\sin^2\\theta$: $\\cos(2\\theta)=1-2\\sin^2\\theta$."
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Prove $\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$ using De Moivre.",
-          "body_he": "הוכיחו $\\sin(2\\theta) = 2\\sin\\theta\\cos\\theta$ בדה-מואבר.",
-          "solution_en": "$(\\cos\\theta+i\\sin\\theta)^2 = \\cos^2\\theta-\\sin^2\\theta+2i\\sin\\theta\\cos\\theta$. Imaginary part: $\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$.",
-          "solution_he": "חלק מדומה של $(c+is)^2$: $\\sin(2\\theta) = 2sc$."
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Verify that $e^{i\\pi} + 1 = 0$ (Euler's identity).",
-          "body_he": "אמתו ש-$e^{i\\pi} + 1 = 0$ (זהות אויילר).",
-          "solution_en": "**Solution:**\n\n$e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1 + 0 = -1$. So $e^{i\\pi}+1=0$.",
-          "solution_he": "$e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1$. לכן $e^{i\\pi}+1=0$."
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Use $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$ to write $\\cos^2\\theta$ as a sum of cosines.",
-          "body_he": "השתמשו ב-$\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$ לכתיבת $\\cos^2\\theta$ כסכום קוסינוסים.",
-          "solution_en": "**Solution:**\n\n$\\cos^2\\theta = \\frac{(e^{i\\theta}+e^{-i\\theta})^2}{4} = \\frac{e^{2i\\theta}+2+e^{-2i\\theta}}{4} = \\frac{\\cos(2\\theta)+1}{2} = \\frac{1+\\cos(2\\theta)}{2}$.",
-          "solution_he": "**פתרון:**\n\n$\\cos^2\\theta = \\frac{e^{2i\\theta}+2+e^{-2i\\theta}}{4} = \\frac{1+\\cos(2\\theta)}{2}$."
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Prove $\\sin(3\\theta) = 3\\sin\\theta - 4\\sin^3\\theta$.",
-          "body_he": "הוכיחו $\\sin(3\\theta) = 3\\sin\\theta - 4\\sin^3\\theta$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nImaginary part of $(c+is)^3$: $\\sin(3\\theta)=3c^2 s-s^3=3s(1-s^2)-s^3=3s-3s^3-s^3=3s-4s^3$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nחלק מדומה של $(c+is)^3$: $3c^2 s - s^3 = 3s - 3s^3 - s^3 = 3s - 4s^3$."
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Express $\\sin^3\\theta$ as a linear combination of $\\sin\\theta$ and $\\sin(3\\theta)$.",
-          "body_he": "בטאו $\\sin^3\\theta$ כצירוף לינארי של $\\sin\\theta$ ו-$\\sin(3\\theta)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nFrom $\\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta$: $\\sin^3\\theta = \\frac{3\\sin\\theta-\\sin(3\\theta)}{4}$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nמ-$\\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta$: $\\sin^3\\theta = \\frac{3\\sin\\theta-\\sin(3\\theta)}{4}$."
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Prove $\\tan(2\\theta) = \\dfrac{2\\tan\\theta}{1-\\tan^2\\theta}$.",
-          "body_he": "הוכיחו $\\tan(2\\theta) = \\dfrac{2\\tan\\theta}{1-\\tan^2\\theta}$.",
-          "solution_en": "$\\tan(2\\theta)=\\frac{\\sin(2\\theta)}{\\cos(2\\theta)}=\\frac{2sc}{c^2-s^2}$. Divide numerator and denominator by $c^2$: $\\frac{2t}{1-t^2}$ where $t=\\tan\\theta$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\frac{2sc}{c^2-s^2}$. מחלקים ב-$c^2$: $\\frac{2t}{1-t^2}$."
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Prove $\\cos(4\\theta) = 8\\cos^4\\theta - 8\\cos^2\\theta + 1$ using De Moivre $n=4$.",
-          "body_he": "הוכיחו $\\cos(4\\theta) = 8\\cos^4\\theta - 8\\cos^2\\theta + 1$ בדה-מואבר $n=4$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(c+is)^4 = c^4+4c^3(is)+6c^2(is)^2+4c(is)^3+(is)^4 = c^4-6c^2s^2+s^4 + i(...)$. Real: $c^4-6c^2s^2+s^4$. Replace $s^2=1-c^2$: $(c^4-6c^2(1-c^2)+(1-c^2)^2) = c^4-6c^2+6c^4+1-2c^2+c^4 = 8c^4-8c^2+1$.",
-          "solution_he": "חלק ממשי של $(c+is)^4$: $c^4-6c^2s^2+s^4$. מחליפים $s^2=1-c^2$: $8c^4-8c^2+1$."
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Prove $\\cos^3\\theta = \\dfrac{3\\cos\\theta + \\cos(3\\theta)}{4}$.",
-          "body_he": "הוכיחו $\\cos^3\\theta = \\dfrac{3\\cos\\theta + \\cos(3\\theta)}{4}$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nFrom $\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta$: $4\\cos^3\\theta=\\cos(3\\theta)+3\\cos\\theta$, so $\\cos^3\\theta=\\frac{\\cos(3\\theta)+3\\cos\\theta}{4}$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nמ-$4\\cos^3\\theta=\\cos(3\\theta)+3\\cos\\theta$: $\\cos^3\\theta=\\frac{\\cos(3\\theta)+3\\cos\\theta}{4}$."
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Prove $\\sin^5\\theta = \\frac{1}{16}(10\\sin\\theta - 5\\sin(3\\theta) + \\sin(5\\theta))$.",
-          "body_he": "הוכיחו $\\sin^5\\theta = \\frac{1}{16}(10\\sin\\theta - 5\\sin(3\\theta) + \\sin(5\\theta))$.",
-          "solution_en": "Let $z=e^{i\\theta}$. Then $2i\\sin\\theta = z-z^{-1}$, so $(2i\\sin\\theta)^5 = (z-z^{-1})^5$. Expand by binomial: $z^5-5z^3+10z-10z^{-1}+5z^{-3}-z^{-5}$. Group: $(z^5-z^{-5})-5(z^3-z^{-3})+10(z-z^{-1}) = 2i\\sin(5\\theta)-10i\\sin(3\\theta)+20i\\sin\\theta$. Divide by $32i$: $\\sin^5\\theta=\\frac{10\\sin\\theta-5\\sin(3\\theta)+\\sin(5\\theta)}{16}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$(2i\\sin\\theta)^5=(z-z^{-1})^5$. פיתוח בינומי ואיסוף: $32i\\sin^5\\theta = 2i\\sin(5\\theta)-10i\\sin(3\\theta)+20i\\sin\\theta$. לכן $\\sin^5\\theta=\\frac{10\\sin\\theta-5\\sin(3\\theta)+\\sin(5\\theta)}{16}$."
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Use De Moivre to prove $\\sum_{k=1}^{n}\\sin(k\\theta) = \\dfrac{\\sin(\\frac{n+1}{2}\\theta)\\sin(\\frac{n}{2}\\theta)}{\\sin(\\frac{\\theta}{2})}$.",
-          "body_he": "השתמשו בדה-מואבר להוכחת $\\sum_{k=1}^{n}\\sin(k\\theta) = \\frac{\\sin(\\frac{n+1}{2}\\theta)\\sin(\\frac{n}{2}\\theta)}{\\sin(\\frac{\\theta}{2})}$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nLet $z=e^{i\\theta}$. $\\sum_{k=1}^n \\text{Im}(z^k)=\\text{Im}(z\\cdot\\frac{z^n-1}{z-1})$. Factor: $z-1=2i\\sin(\\theta/2)e^{i\\theta/2}$, $z^n-1=2i\\sin(n\\theta/2)e^{in\\theta/2}$. After simplification: $\\text{Im}=\\frac{\\sin(n\\theta/2)\\sin((n+1)\\theta/2)}{\\sin(\\theta/2)}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\sum\\sin(k\\theta) = \\text{Im}\\sum z^k = \\text{Im}\\frac{z(z^n-1)}{z-1}$. לאחר פישוט: $\\frac{\\sin(n\\theta/2)\\sin((n+1)\\theta/2)}{\\sin(\\theta/2)}$."
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Prove that $\\cos(5\\theta) = 16\\cos^5\\theta - 20\\cos^3\\theta + 5\\cos\\theta$.",
-          "body_he": "הוכיחו $\\cos(5\\theta) = 16\\cos^5\\theta - 20\\cos^3\\theta + 5\\cos\\theta$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$(c+is)^5$: real part is $c^5-10c^3s^2+5cs^4$. Replace $s^2=1-c^2$: $c^5-10c^3(1-c^2)+5c(1-c^2)^2=c^5-10c^3+10c^5+5c-10c^3+5c^5=16c^5-20c^3+5c$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nחלק ממשי של $(c+is)^5$: $c^5-10c^3s^2+5cs^4$. מחליפים $s^2=1-c^2$: $16c^5-20c^3+5c$."
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Using Euler's formula, prove $\\cos^2\\theta + \\sin^2\\theta = 1$.",
-          "body_he": "באמצעות נוסחת אויילר, הוכיחו $\\cos^2\\theta + \\sin^2\\theta = 1$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$e^{i\\theta}\\cdot e^{-i\\theta} = e^0 = 1$. But $(\\cos\\theta+i\\sin\\theta)(\\cos\\theta-i\\sin\\theta)=\\cos^2\\theta+\\sin^2\\theta$. So $\\cos^2\\theta+\\sin^2\\theta=1$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$e^{i\\theta}\\cdot e^{-i\\theta}=1$. אך $(\\cos\\theta+i\\sin\\theta)(\\cos\\theta-i\\sin\\theta)=\\cos^2\\theta+\\sin^2\\theta$. לכן $\\cos^2\\theta+\\sin^2\\theta=1$."
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top Mistakes",
-      "title_he": "הטעויות הנפוצות ביותר",
-      "body_en_md": "1. **Confusing which part is $\\cos(n\\theta)$ and which is $\\sin(n\\theta)$:** The **real** part always equals $\\cos(n\\theta)$; the **imaginary** part always equals $\\sin(n\\theta)$. Write \"Re\" and \"Im\" labels on your paper before simplifying.\n\n2. **Forgetting to replace $\\sin^2\\theta = 1-\\cos^2\\theta$** after extracting the real part — the identity must be in **one variable only**. Leaving both $\\cos^2$ and $\\sin^2$ loses full marks on Bagrut proofs.\n\n3. **Sign errors in binomial expansion with $i^2=-1$:** Write each term explicitly ($i^0, i^1, i^2, i^3$) before collecting. A single sign flip in the $n=3$ expansion changes $-3cs^2$ to $+3cs^2$.\n\n4. **Applying De Moivre to fractional $n$ directly** — for $n=1/2$ you need the root formula $(\\cos\\theta+i\\sin\\theta)^{1/2}$, not $\\cos(\\theta/2)+i\\sin(\\theta/2)$ without checking the branch.\n\n5. **Writing $e^{i\\theta} = \\cos\\theta - i\\sin\\theta$** — that is $e^{-i\\theta}$. Euler's formula has **$+i\\sin\\theta$**. Mixing signs invalidates every subsequent exponential rewrite.",
-      "body_he_md": "1. **בלבול בין חלקים:** החלק **הממשי** תמיד שווה $\\cos(n\\theta)$; החלק **המדומה** תמיד שווה $\\sin(n\\theta)$. כתבו \"ממשי\" ו-\"מדומה\" על הדף לפני פישוט.\n\n2. **שכחת החלפת $\\sin^2\\theta=1-\\cos^2\\theta$** לאחר חילוץ החלק הממשי — הזהות חייבת להיות **במשתנה אחד בלבד**. השארת $\\cos^2$ ו-$\\sin^2$ יחד מאבדת נקודות מלאות.\n\n3. **טעויות סימן בפיתוח בינומי עם $i^2=-1$:** כתבו כל גורם במפורש ($i^0, i^1, i^2, i^3$) לפני איסוף. טעות סימן אחת ב-$n=3$ משנה $-3cs^2$ ל-$+3cs^2$.\n\n4. **שימוש בדה-מואבר עם $n$ שברי ישירות** — עבור $n=1/2$ צריך נוסחת שורש, לא $\\cos(\\theta/2)+i\\sin(\\theta/2)$ בלי בדיקת ענף.\n\n5. **כתיבת $e^{i\\theta} = \\cos\\theta - i\\sin\\theta$** — זהו $e^{-i\\theta}$. נוסחת אויילר כוללת **$+i\\sin\\theta$**. בלבול סימנים מבטל כל כתיבה מעריכית שאחריו."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "De Moivre's theorem is not an isolated trick — it is the bridge between **complex numbers** and **trigonometric identities** on the 5-unit Bagrut track.\n\n**Recommended next topics:**\n- `concept:trigonometric_identities` — pure trig proofs complement the complex-algebra approach.\n- `concept:sequences_5pt` — geometric sequences in the complex plane use $e^{in\\theta}$ patterns.\n\n**Why it matters for exams:** Bagrut rewards *transfer* — applying De Moivre in a new context (power reduction, sum formulas, locus problems). When you study, ask: \"Can I rewrite this trig expression as $(\\cos\\theta+i\\sin\\theta)^n$?\" That question unlocks the hardest proof items worth 10–15 points.",
-      "body_he_md": "משפט דה-מואבר אינו טריק מבודד — הוא הגשר בין **מספרים מרוכבים** ל**זהויות טריגונומטריות** במסלול בגרות 5 יחידות.\n\n**נושאים מומלצים להמשך:**\n- `concept:trigonometric_identities` — הוכחות טריגונומטריות טהורות משלימות את הגישה האלגברית-מרוכבת.\n- `concept:sequences_5pt` — סדרות הנדסיות במישור המרוכב משתמשות בדפוסי $e^{in\\theta}$.\n\n**למה זה חשוב לבחינות:** בבגרות מעריכים *העברה* — יישום דה-מואבר בהקשר חדש (הורדת חזקה, נוסחאות סכום, בעיות מקום גיאומטרי). בלימוד, שאלו: \"האם אפשר לכתוב את הביטוי הטריגונומטרי כ-$(\\cos\\theta+i\\sin\\theta)^n$?\" השאלה הזו פותחת את שאלות ההוכחה הקשות בשווי 10–15 נקודות."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — 5pt Focus",
-      "title_he": "לפני הבחינה — מיקוד 5 יח׳",
-      "body_en_md": "**Key formulas to memorize:**\n- De Moivre: $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$\n- Euler: $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$, $e^{-i\\theta}=\\cos\\theta-i\\sin\\theta$\n- $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$, $\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}$\n- $\\cos(2\\theta)=\\cos^2\\theta-\\sin^2\\theta=2\\cos^2\\theta-1=1-2\\sin^2\\theta$\n- $\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$\n- $\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta$, $\\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta$\n\n**Exam question types for this topic:**\n1. Prove a multi-angle formula by De Moivre (real/imag part extraction) — **8–10 pts**.\n2. Express $\\sin^n\\theta$ or $\\cos^n\\theta$ as sum of multi-angle terms — **6 pts**.\n3. Prove a rational-form identity using double-angle formulas — **5 pts**.\n\n**Time strategy:** Write the binomial expansion first (2 min), then equate parts (1 min), then Pythagorean substitution (2 min). Label every step for partial credit.",
-      "body_he_md": "**נוסחאות לזכור:**\n- דה-מואבר: $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$\n- אויילר: $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$, $e^{-i\\theta}=\\cos\\theta-i\\sin\\theta$\n- $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$, $\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}$\n- $\\cos(2\\theta)=2\\cos^2\\theta-1=1-2\\sin^2\\theta$, $\\sin(2\\theta)=2\\sin\\theta\\cos\\theta$\n- $\\cos(3\\theta)=4\\cos^3\\theta-3\\cos\\theta$, $\\sin(3\\theta)=3\\sin\\theta-4\\sin^3\\theta$\n\n**סוגי שאלות בחינה:**\n1. הוכחת נוסחת זווית מרובה בדה-מואבר — **8–10 נק׳**.\n2. ביטוי $\\sin^n\\theta$ או $\\cos^n\\theta$ כסכום — **6 נק׳**.\n3. הוכחת זהות ב-$\\tan$/$\\cot$ עם זווית כפולה — **5 נק׳**.\n\n**אסטרטגיית זמן:** כתבו פיתוח בינומי (2 דק׳), השוו חלקים (1 דק׳), החלפת פיתגורס (2 דק׳). סמנו כל שלב לנקודות חלקיות."
+      "kind": "worked_example",
+      "title_en": "Solving z³ = 8i",
+      "title_he": "פותרים z³ = 8i",
+      "body_en_md": "**Find all solutions of $z^3=8i$.**\n\n**1. Length and angle of $8i$:** length $8$, straight up: $90°$.\n\n**2. The length of the solutions:** $\\sqrt[3]{8}=2$.\n\n**3. The first angle:** $90°:3=30°$.\n\n**4. The gap:** $360°:3=120°$. So the angles are $30°,150°,270°$.\n\n**5. Back to the ordinary form:**\n\n- $2\\operatorname{cis}30°=\\sqrt3+i$\n- $2\\operatorname{cis}150°=-\\sqrt3+i$\n- $2\\operatorname{cis}270°=-2i$\n\nCheck the last one: $(-2i)^3=-8i^3=8i$. It fits.",
+      "body_he_md": "**מצאו את כל הפתרונות של $z^3=8i$.**\n\n**1. אורך וזווית של $8i$:** אורך $8$, ישר למעלה: $90°$.\n\n**2. האורך של הפתרונות:** $\\sqrt[3]{8}=2$.\n\n**3. הזווית הראשונה:** $90°:3=30°$.\n\n**4. המרווח:** $360°:3=120°$. לכן הזוויות הן $30°,150°,270°$.\n\n**5. חוזרים להצגה הרגילה:**\n\n- $2\\operatorname{cis}30°=\\sqrt3+i$\n- $2\\operatorname{cis}150°=-\\sqrt3+i$\n- $2\\operatorname{cis}270°=-2i$\n\nבדיקה לאחרון: $(-2i)^3=-8i^3=8i$. מתאים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -2.8,
+              2.8
+            ],
+            "y": [
+              -2.8,
+              2.8
+            ],
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 2,
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  1.732,
+                  1
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  -1.732,
+                  1
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  0,
+                  -2
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1.732,
+                  1
+                ]
+              },
+              {
+                "at": [
+                  -1.732,
+                  1
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  -2
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.165,
+                  1.25
+                ],
+                "text": "30°"
+              },
+              {
+                "at": [
+                  -2.165,
+                  1.25
+                ],
+                "text": "150°"
+              },
+              {
+                "at": [
+                  0.5,
+                  -2.35
+                ],
+                "text": "270°"
+              }
+            ],
+            "caption_he": "שלושה פתרונות, 120° בין אחד לשני.",
+            "caption_en": "Three solutions, 120° from one to the next.",
+            "xlabel_he": "ממשי",
+            "xlabel_en": "real",
+            "ylabel_he": "מדומה",
+            "ylabel_en": "imaginary"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$z^4=16\\operatorname{cis}80°$. מה הזווית הראשונה?",
+            "prompt_en": "$z^4=16\\operatorname{cis}80°$. What is the first angle?",
+            "accept": [
+              "20"
+            ],
+            "hint_he": "מחלקים את הזווית בחזקה.",
+            "hint_en": "Divide the angle by the power.",
+            "right_he": "$80°:4=20°$, והאורך $\\sqrt[4]{16}=2$.",
+            "right_en": "$80°:4=20°$, and the length is $\\sqrt[4]{16}=2$.",
+            "slips": [
+              {
+                "answer": "320",
+                "say_he": "כפלתם. כאן הולכים אחורה, ולכן מחלקים.",
+                "say_en": "You multiplied. Here you go backwards, so divide."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה הזווית של הפתרון הבא?",
+            "prompt_en": "And what is the angle of the next solution?",
+            "accept": [
+              "110"
+            ],
+            "hint_he": "המרווח הוא $360°:4$.",
+            "hint_en": "The gap is $360°:4$.",
+            "right_he": "$20°+90°=110°$. אחריה $200°$ ו-$290°$.",
+            "right_en": "$20°+90°=110°$. After it come $200°$ and $290°$."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **De Moivre:** $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$. Expand by binomial, equate real and imaginary parts.\n- **Multi-angle cosine:** Real part of expansion; then replace $\\sin^2=1-\\cos^2$ to express in $\\cos\\theta$ only.\n- **Multi-angle sine:** Imaginary part; then replace $\\cos^2=1-\\sin^2$ to express in $\\sin\\theta$ only.\n- **Power-reduction:** Invert multi-angle formulas — e.g. from $\\cos(3\\theta)=4c^3-3c$ get $c^3=\\frac{3c+\\cos(3\\theta)}{4}$.\n- **Euler's bridge:** $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$, $\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}$ for $\\cos^n\\theta$ and $\\sin^n\\theta$ expansions.\n\n**Takeaway:** You should now recognize which method applies from the problem wording alone — real part for cosine, imaginary for sine, Euler for powers.",
-      "body_he_md": "- **דה-מואבר:** $(\\cos\\theta+i\\sin\\theta)^n = \\cos(n\\theta)+i\\sin(n\\theta)$. פיתוח בינומי + השוואת חלקים ממשיים ומדומים.\n- **קוסינוס זווית מרובה:** חלק ממשי + החלפת $\\sin^2=1-\\cos^2$ לביטוי ב-$\\cos\\theta$ בלבד.\n- **סינוס זווית מרובה:** חלק מדומה + החלפת $\\cos^2=1-\\sin^2$ לביטוי ב-$\\sin\\theta$ בלבד.\n- **הורדת חזקה:** היפוך נוסחאות — מ-$\\cos(3\\theta)=4c^3-3c$ מקבלים $c^3=\\frac{3c+\\cos(3\\theta)}{4}$.\n- **גשר אויילר:** $\\cos\\theta = \\frac{e^{i\\theta}+e^{-i\\theta}}{2}$, $\\sin\\theta = \\frac{e^{i\\theta}-e^{-i\\theta}}{2i}$ לפיתוח $\\cos^n\\theta$ ו-$\\sin^n\\theta$.\n\n**מסקנה:** כעת תזהו איזו שיטה מתאימה מהניסוח — ממשי לקוסינוס, מדומה לסינוס, אויילר לחזקות."
+      "title_en": "What to take from here",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. A complex number is a length and an angle: $z=r\\operatorname{cis}\\theta$.\n2. Multiplying: lengths multiply, angles add.\n3. A power: $z^n=r^n\\operatorname{cis}(n\\theta)$. Take off full turns.\n4. Roots: $n$ solutions, length $\\sqrt[n]{r}$, gap $\\frac{360°}{n}$.\n5. Always start with a small drawing.\n\nNow on your own: **solve $z^4=-16$.**",
+      "body_he_md": "1. מספר מרוכב הוא אורך וזווית: $z=r\\operatorname{cis}\\theta$.\n2. כפל: אורכים נכפלים, זוויות מתחברות.\n3. חזקה: $z^n=r^n\\operatorname{cis}(n\\theta)$. מורידים סיבובים שלמים.\n4. שורשים: $n$ פתרונות, אורך $\\sqrt[n]{r}$, מרווח $\\frac{360°}{n}$.\n5. תמיד מתחילים בציור קטן.\n\nעכשיו לבד: **פתרו את $z^4=-16$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה הזווית של $-16$?",
+            "prompt_en": "What is the angle of $-16$?",
+            "accept": [
+              "180"
+            ],
+            "hint_he": "לאיזה צד מצביע מספר שלילי?",
+            "hint_en": "Which way does a negative number point?",
+            "right_he": "שמאלה: חצי סיבוב.",
+            "right_en": "To the left: half a turn.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "0° הוא הכיוון של 16 החיובי.",
+                "say_en": "0° is the direction of positive 16."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה ארבע הזוויות של הפתרונות?",
+            "prompt_en": "What are the four angles of the solutions?",
+            "options_he": [
+              "$45°,135°,225°,315°$",
+              "$0°,90°,180°,270°$",
+              "$45°,90°,135°,180°$"
+            ],
+            "options_en": [
+              "$45°,135°,225°,315°$",
+              "$0°,90°,180°,270°$",
+              "$45°,90°,135°,180°$"
+            ],
+            "correct": 0,
+            "hint_he": "הראשונה $180°:4$, והמרווח $360°:4$.",
+            "hint_en": "The first is $180°:4$, and the gap is $360°:4$.",
+            "right_he": "האורך $2$, והפתרונות הם $\\pm\\sqrt2\\pm\\sqrt2\\,i$: ארבע פינות של ריבוע.",
+            "right_en": "The length is $2$, and the solutions are $\\pm\\sqrt2\\pm\\sqrt2\\,i$: the four corners of a square."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
+    "skill_atoms_unlocked": [
+      "polar_form",
+      "de_moivre",
+      "complex_roots"
+    ],
     "key_insights": [
-      "De Moivre turns multi-angle trig formulas into algebra: expand the binomial, equate parts.",
-      "Real part → $\\cos(n\\theta)$ formula; imaginary part → $\\sin(n\\theta)$ formula.",
-      "After extracting real part, always use $\\sin^2\\theta = 1-\\cos^2\\theta$ to express in $\\cos$ only.",
-      "Euler's formula $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$ is the algebraic foundation (not just a curiosity).",
-      "Power-reduction: the De Moivre multi-angle formulas can be inverted to reduce $\\sin^n$, $\\cos^n$."
+      "Multiplying by a complex number turns and stretches.",
+      "The n roots sit on one circle with equal gaps."
     ],
     "common_misconceptions": [
       {
-        "wrong": "Imaginary part gives the cosine formula",
-        "correction": "Real part = cos, imaginary part = sin. Always.",
-        "detect_phrase_en": "imaginary cosine",
-        "detect_phrase_he": "מדומה קוסינוס"
+        "wrong": "Multiplying the angles instead of adding them",
+        "correction": "Lengths multiply, angles add.",
+        "detect_phrase_en": "multiplied the angles",
+        "detect_phrase_he": "כפלתי את הזוויות"
       },
       {
-        "wrong": "Forgetting to replace $\\sin^2=1-\\cos^2$",
-        "correction": "The identity needs to be in one variable. Always substitute after extracting the part.",
-        "detect_phrase_en": "sin squared cos squared",
-        "detect_phrase_he": "סינוס בריבוע קוסינוס בריבוע"
+        "wrong": "Taking the calculator angle without checking the quadrant",
+        "correction": "Draw the point first and measure the angle from the right side of the axis.",
+        "detect_phrase_en": "the calculator says minus 60",
+        "detect_phrase_he": "המחשבון נתן מינוס 60"
+      },
+      {
+        "wrong": "Giving one root only",
+        "correction": "There are n roots, 360/n degrees apart.",
+        "detect_phrase_en": "the root is 2",
+        "detect_phrase_he": "השורש הוא 2"
       }
-    ],
-    "tutor_pacing_hint": "Start with $n=2$ (easiest) to show the method, then do $n=3$ together. Then give $n=4$ as an exercise — students should see the pattern.",
-    "skill_atoms_unlocked": [
-      "complex_power",
-      "de_moivre",
-      "modulus"
     ],
     "prerequisites_to_check_before_teaching": [
       "complex_numbers",
-      "complex_numbers_5pt",
       "trigonometry_ratios"
     ],
-    "next_recommended": [
-      "trigonometric_identities",
-      "sequences_5pt"
-    ]
+    "coach_drill_skills": [
+      "to_polar",
+      "powers",
+      "roots"
+    ],
+    "tutor_pacing_hint": "Ask for a small drawing before any calculation. Use degrees first."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "mcq",
       "difficulty": "easy",
-      "stem_en": "De Moivre's theorem states $(\\cos\\theta+i\\sin\\theta)^n=$",
-      "stem_he": "משפט דה-מואבר קובע $(\\cos\\theta+i\\sin\\theta)^n=$",
-      "explanation_en": "**Raising to the $n$-th power multiplies the angle by $n$.**\n\n**Answer:** $\\cos(n\\theta)+i\\sin(n\\theta)$.",
-      "explanation_he": "**העלאה בחזקת $n$ מכפילה את הזווית ב-$n$.**\n\n**תשובה:** $\\cos(n\\theta)+i\\sin(n\\theta)$.",
-      "skill_atoms": [
-        "de_moivre"
-      ],
+      "stem_en": "What is $i\\cdot(2+5i)$?",
+      "stem_he": "מה הוא $i\\cdot(2+5i)$?",
       "answer_payload": {
         "options_en": [
-          "$\\cos(n\\theta)+i\\sin(n\\theta)$",
-          "$\\cos\\theta+i\\sin\\theta$",
-          "$n\\cos\\theta+in\\sin\\theta$",
-          "$\\cos(\\theta^n)+i\\sin(\\theta^n)$"
+          "$5+2i$",
+          "$-5+2i$",
+          "$2-5i$",
+          "$-2-5i$"
         ],
         "options_he": [
-          "$\\cos(n\\theta)+i\\sin(n\\theta)$",
-          "$\\cos\\theta+i\\sin\\theta$",
-          "$n\\cos\\theta+in\\sin\\theta$",
-          "$\\cos(\\theta^n)+i\\sin(\\theta^n)$"
+          "$5+2i$",
+          "$-5+2i$",
+          "$2-5i$",
+          "$-2-5i$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$2i+5i^2=-5+2i$. It is a quarter turn.",
+      "explanation_he": "$2i+5i^2=-5+2i$. זה רבע סיבוב.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is the length $|3+4i|$?",
+      "stem_he": "מה האורך $|3+4i|$?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$\\sqrt{9+16}=5$.",
+      "explanation_he": "$\\sqrt{9+16}=5$.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is the angle of $-7$ in polar form, in degrees from 0 to 360?",
+      "stem_he": "מה הזווית של $-7$ בהצגה קוטבית, במעלות בין 0 ל-360?",
+      "correct_answer": "180",
+      "answer_payload": {
+        "value": 180
+      },
+      "explanation_en": "A negative number points left: half a turn.",
+      "explanation_he": "מספר שלילי מצביע שמאלה: חצי סיבוב.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$z=3\\operatorname{cis}20°$, $w=2\\operatorname{cis}40°$. What is the length of $z\\cdot w$?",
+      "stem_he": "$z=3\\operatorname{cis}20°$, $w=2\\operatorname{cis}40°$. מה האורך של $z\\cdot w$?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "Lengths multiply: $3\\cdot2=6$.",
+      "explanation_he": "אורכים כופלים: $3\\cdot2=6$.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: when you multiply two complex numbers, you multiply their angles.",
+      "stem_he": "נכון או לא נכון: כשכופלים שני מספרים מרוכבים, כופלים את הזוויות שלהם.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "You multiply the lengths. You add the angles.",
+      "explanation_he": "את האורכים כופלים. את הזוויות מחברים.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is the polar form of $\\sqrt3-i$?",
+      "stem_he": "מה ההצגה הקוטבית של $\\sqrt3-i$?",
+      "answer_payload": {
+        "options_en": [
+          "$2\\operatorname{cis}30°$",
+          "$2\\operatorname{cis}150°$",
+          "$4\\operatorname{cis}330°$",
+          "$2\\operatorname{cis}330°$"
+        ],
+        "options_he": [
+          "$2\\operatorname{cis}30°$",
+          "$2\\operatorname{cis}150°$",
+          "$4\\operatorname{cis}330°$",
+          "$2\\operatorname{cis}330°$"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "$r=\\sqrt{3+1}=2$. The point is down and to the right, $30°$ below the axis: $360°-30°=330°$.",
+      "explanation_he": "$r=\\sqrt{3+1}=2$. הנקודה למטה מימין, $30°$ מתחת לציר: $360°-30°=330°$.",
+      "skill_atoms": [
+        "polar_form"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is $(3\\operatorname{cis}40°)^3$?",
+      "stem_he": "מה הוא $(3\\operatorname{cis}40°)^3$?",
+      "answer_payload": {
+        "options_en": [
+          "$27\\operatorname{cis}120°$",
+          "$9\\operatorname{cis}120°$",
+          "$27\\operatorname{cis}43°$",
+          "$27\\operatorname{cis}64000°$"
+        ],
+        "options_he": [
+          "$27\\operatorname{cis}120°$",
+          "$9\\operatorname{cis}120°$",
+          "$27\\operatorname{cis}43°$",
+          "$27\\operatorname{cis}64000°$"
         ],
         "correct_index": 0
       },
-      "source_item_id": "8d429cbc-4634-5a74-939a-ada7c7deffb9",
-      "points_level_min": "5pt",
-      "options_en": [
-        "$\\cos(n\\theta)+i\\sin(n\\theta)$",
-        "$\\cos\\theta+i\\sin\\theta$",
-        "$n\\cos\\theta+in\\sin\\theta$",
-        "$\\cos(\\theta^n)+i\\sin(\\theta^n)$"
-      ],
-      "options_he": [
-        "$\\cos(n\\theta)+i\\sin(n\\theta)$",
-        "$\\cos\\theta+i\\sin\\theta$",
-        "$n\\cos\\theta+in\\sin\\theta$",
-        "$\\cos(\\theta^n)+i\\sin(\\theta^n)$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "application",
-        "conceptual",
-        "error_analysis"
-      ]
-    },
-    {
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find the modulus $|3+4i|$.",
-      "stem_he": "מצאו את הערך המוחלט $|3+4i|$.",
-      "explanation_en": "**$|3+4i|=\\sqrt{9+16}=5$.**\n\n**Answer:** $5$.",
-      "explanation_he": "**$|3+4i|=\\sqrt{9+16}=5$.**\n\n**תשובה:** $5$.",
-      "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 5
-      },
-      "source_item_id": "73f53abd-962b-5ce0-b128-ea87e79cdde9",
-      "points_level_min": "5pt",
-      "correct_answer": "5",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "Use De Moivre to find $|(1+i)^6|$.",
-      "stem_he": "השתמשו בדה-מואבר למציאת $|(1+i)^6|$.",
-      "explanation_en": "The modulus of $1+i$ is $\\sqrt{1^2+1^2}=\\sqrt2$. By De Moivre, raising to the power $6$ raises the modulus to the power $6$: $(\\sqrt2)^6=2^3=8$. The angle is not needed, because only the modulus is asked.",
-      "explanation_he": "הערך המוחלט של $1+i$ הוא $\\sqrt{1^2+1^2}=\\sqrt2$. לפי דה מואבר, כשמעלים בחזקה $6$ גם הערך המוחלט עולה בחזקה $6$: $(\\sqrt2)^6=2^3=8$. את הזווית לא צריך כאן, כי שאלו רק על הערך המוחלט.",
+      "explanation_en": "$3^3=27$ and $3\\cdot40°=120°$.",
+      "explanation_he": "$3^3=27$ ו-$3\\cdot40°=120°$.",
       "skill_atoms": [
         "de_moivre"
       ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Modulus of the base.** $|1+i|=\\sqrt2$.",
-          "**Step 2 — Power rule.** $|(1+i)^6|=(\\sqrt2)^6$.",
-          "**Step 3 — Evaluate.** $(\\sqrt2)^6=2^3=8$.",
-          "**Answer:** $8$."
-        ],
-        "steps_he": [
-          "**שלב 1 — ערך מוחלט של הבסיס.** $\\sqrt2$.",
-          "**שלב 2 — כלל החזקה.** $(\\sqrt2)^6$.",
-          "**שלב 3 — חישוב.** $8$.",
-          "**תשובה:** $8$."
-        ]
-      },
-      "source_item_id": "8528681a-052c-5b46-9270-6038b9db38fa",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "5pt",
-      "archetypes": [
-        "application",
-        "conceptual",
-        "proof"
-      ],
-      "needs_review": true
+      "ord": 7
     },
     {
-      "ord": 4,
-      "kind": "true_false",
+      "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "True or False: $|\\cos\\theta+i\\sin\\theta|=1$ for every angle $\\theta$.",
-      "stem_he": "נכון או לא נכון: $|\\cos\\theta+i\\sin\\theta|=1$ עבור כל זווית $\\theta$.",
-      "explanation_en": "**$\\sqrt{\\cos^2\\theta+\\sin^2\\theta}=1$ (unit circle)** — **true**.",
-      "explanation_he": "**$\\sqrt{\\cos^2+\\sin^2}=1$ (מעגל היחידה)** — **נכון**.",
-      "skill_atoms": [
-        "modulus"
-      ],
+      "stem_en": "Calculate $(1+i)^4$.",
+      "stem_he": "חשבו את $(1+i)^4$.",
+      "correct_answer": "-4",
       "answer_payload": {
-        "value": true
+        "value": -4
       },
-      "source_item_id": "dee6786d-b099-521b-b266-755748a9b915",
-      "points_level_min": "5pt",
-      "correct_bool": true,
-      "archetypes": [
-        "application",
-        "conceptual",
-        "error_analysis"
-      ]
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find the modulus $|1+i|$ (round to 4).",
-      "stem_he": "מצאו את הערך המוחלט $|1+i|$ (עגלו ל-4).",
-      "explanation_en": "**$|1+i|=\\sqrt{2}\\approx 1.4142$.**\n\n**Answer:** $\\approx 1.4142$.",
-      "explanation_he": "**$|1+i|=\\sqrt{2}\\approx 1.4142$.**\n\n**תשובה:** $\\approx 1.4142$.",
+      "explanation_en": "$(\\sqrt2)^4=4$, and the angle is $4\\cdot45°=180°$: to the left. The result is $-4$.",
+      "explanation_he": "$(\\sqrt2)^4=4$, והזווית $4\\cdot45°=180°$: שמאלה. התוצאה $-4$.",
       "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 1.414214
-      },
-      "source_item_id": "1fdc767d-2df3-58dd-886f-a5235b612494",
-      "points_level_min": "5pt",
-      "correct_answer": "1.414214",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find $|(1+i)^2|$ using $|z^n|=|z|^n$.",
-      "stem_he": "מצאו $|(1+i)^2|$ בעזרת $|z^n|=|z|^n$.",
-      "explanation_en": "**$|1+i|^2=(\\sqrt2)^2=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**$|1+i|^2=(\\sqrt2)^2=2$.**\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "modulus",
         "de_moivre"
       ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$z=\\operatorname{cis}36°$. What is the smallest natural power $n$ for which $z^n=1$?",
+      "stem_he": "$z=\\operatorname{cis}36°$. מה החזקה הטבעית הקטנה ביותר $n$ שעבורה $z^n=1$?",
+      "correct_answer": "10",
+      "answer_payload": {
+        "value": 10
+      },
+      "explanation_en": "You need a full turn: $36°\\cdot n=360°$, so $n=10$.",
+      "explanation_he": "צריך סיבוב שלם: $36°\\cdot n=360°$, ולכן $n=10$.",
+      "skill_atoms": [
+        "de_moivre"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The solutions of $z^5=32$ all have the same length. What is it?",
+      "stem_he": "לפתרונות של $z^5=32$ יש אותו אורך. מה הוא?",
+      "correct_answer": "2",
       "answer_payload": {
         "value": 2
       },
-      "source_item_id": "e62ef757-c46d-522d-aaec-e57a76d44124",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find the modulus $|5i|$.",
-      "stem_he": "מצאו את הערך המוחלט $|5i|$.",
-      "explanation_en": "**$|0+5i|=5$.**\n\n**Answer:** $5$.",
-      "explanation_he": "**$|0+5i|=5$.**\n\n**תשובה:** $5$.",
+      "explanation_en": "$\\sqrt[5]{32}=2$.",
+      "explanation_he": "$\\sqrt[5]{32}=2$.",
       "skill_atoms": [
-        "modulus"
+        "complex_roots"
       ],
-      "answer_payload": {
-        "value": 5
-      },
-      "source_item_id": "6b046901-7345-54f0-81ec-917795133763",
-      "points_level_min": "5pt",
-      "correct_answer": "5",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
+      "ord": 10
     },
     {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find $|(1+i)^4|$.",
-      "stem_he": "מצאו $|(1+i)^4|$.",
-      "explanation_en": "**$|1+i|^4=(\\sqrt2)^4=4$.**\n\n**Answer:** $4$.",
-      "explanation_he": "**$|1+i|^4=(\\sqrt2)^4=4$.**\n\n**תשובה:** $4$.",
-      "skill_atoms": [
-        "de_moivre"
-      ],
-      "answer_payload": {
-        "value": 4
-      },
-      "source_item_id": "c6dd85ab-c135-5adc-ad6c-5e0b323a3c04",
-      "points_level_min": "5pt",
-      "correct_answer": "4",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find $|3+4i|^2$.",
-      "stem_he": "מצאו $|3+4i|^2$.",
-      "explanation_en": "**$|3+4i|^2=5^2=25$.**\n\n**Answer:** $25$.",
-      "explanation_he": "**$|3+4i|^2=5^2=25$.**\n\n**תשובה:** $25$.",
-      "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 25
-      },
-      "source_item_id": "76136b3f-ef17-5bd2-9dc9-b0df7ccf79a6",
-      "points_level_min": "5pt",
-      "correct_answer": "25",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the modulus $|2+2i|$ (round to 4).",
-      "stem_he": "מצאו את הערך המוחלט $|2+2i|$ (עגלו ל-4).",
-      "explanation_en": "$|a+bi|=\\sqrt{a^2+b^2}$, the distance from the origin: $\\sqrt{2^2+2^2}=\\sqrt8=2\\sqrt2\\approx2.8284$. Do not add $2+2$.",
-      "explanation_he": "$|a+bi|=\\sqrt{a^2+b^2}$, המרחק מהראשית: $\\sqrt{2^2+2^2}=\\sqrt8=2\\sqrt2\\approx2.8284$. לא מחברים $2+2$.",
-      "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 2.828427
-      },
-      "source_item_id": "cc499cae-243f-5c91-823d-4baa3eb63e5e",
-      "points_level_min": "5pt",
-      "correct_answer": "2.828427",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find $|(1+i)^8|$.",
-      "stem_he": "מצאו $|(1+i)^8|$.",
-      "explanation_en": "**$(\\sqrt2)^8=2^4=16$.**\n\n**Answer:** $16$.",
-      "explanation_he": "**$(\\sqrt2)^8=2^4=16$.**\n\n**תשובה:** $16$.",
-      "skill_atoms": [
-        "de_moivre"
-      ],
-      "answer_payload": {
-        "value": 16
-      },
-      "source_item_id": "525160c5-945f-5231-a722-1c1bdb24a93c",
-      "points_level_min": "5pt",
-      "correct_answer": "16",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Evaluate $\\cos^2 30^\\circ+\\sin^2 30^\\circ$ (the modulus-squared of $\\cos 30^\\circ+i\\sin 30^\\circ$).",
-      "stem_he": "חשבו $\\cos^2 30^\\circ+\\sin^2 30^\\circ$.",
-      "explanation_en": "**By the Pythagorean identity this is $1$.**\n\n**Answer:** $1$.",
-      "explanation_he": "**לפי זהות פיתגורס $=1$.**\n\n**תשובה:** $1$.",
-      "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "4df65680-2dcc-5709-8453-7dbc61026157",
-      "points_level_min": "5pt",
-      "correct_answer": "1",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "For $(1+i)^2=a+bi$, find the real part $a$ (use $a^2-b^2$).",
-      "stem_he": "עבור $(1+i)^2=a+bi$, מצאו את החלק הממשי $a$ (בעזרת $a^2-b^2$).",
-      "explanation_en": "**$(1+i)^2=1-1+2i=2i$, so the real part is $0$.**\n\n**Answer:** $0$.",
-      "explanation_he": "**$(1+i)^2=2i$, חלק ממשי $0$.**\n\n**תשובה:** $0$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "value": 0
-      },
-      "source_item_id": "08fdc0e9-1c71-50fd-ab1f-6903746e9535",
-      "points_level_min": "5pt",
-      "correct_answer": "0",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "For $(1+i)^2=a+bi$, find the imaginary part $b$ (use $2ab$).",
-      "stem_he": "עבור $(1+i)^2=a+bi$, מצאו את החלק המדומה $b$ (בעזרת $2ab$).",
-      "explanation_en": "**$(1+i)^2=2i$, so $b=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**$b=2$.**\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "ea88251a-a72d-5131-b128-0b07a59edaa9",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Find the modulus $|\\sqrt{3}+i|$.",
-      "stem_he": "מצאו את הערך המוחלט $|\\sqrt{3}+i|$.",
-      "explanation_en": "**$\\sqrt{3+1}=\\sqrt4=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**$\\sqrt{3+1}=\\sqrt4=2$.**\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "modulus"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "70d245d1-9981-5d9e-a262-3f618a6cc750",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "application",
-        "procedural",
-        "graphical"
-      ]
-    },
-    {
-      "ord": 16,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "stem_en": "In words: De Moivre relates powers of complex numbers on the unit circle to what of the angle?",
-      "stem_he": "במילים: דה מואבר מקשר חזקות של מרוכבים על מעגל היחידה למה של הזווית?",
-      "explanation_en": "**Step 1.** On the unit circle $r=1$.\n\n**Step 2.** De Moivre multiplies the angle by $n$.\n\n**Step 3.** Answer focus: multiple / multiplication of the angle.",
-      "explanation_he": "**שלב 1.** על מעגל היחידה $r=1$.\n\n**שלב 2.** דה מואבר מכפיל את הזווית ב-$n$.\n\n**שלב 3.** המיקוד: כפל הזווית.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "multiple",
-          "its multiple",
-          "n times the angle",
-          "multiplication",
-          "nθ",
-          "כפולה",
-          "לכפולה",
-          "כפל",
-          "לכפל",
-          "לכפולה של הזווית",
-          "כפולה של הזווית",
-          "n פעמים הזווית",
-          "פי n",
-          "כפול n"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "5107e21e-f777-4d00-8583-0140518da24c",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "conceptual",
-        "procedural"
-      ],
-      "correct_answer": "multiple"
-    },
-    {
-      "ord": 17,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "stem_en": "Fill: modulus of $1+i$ equals $\\sqrt{N}$ where $N=$ ___.",
-      "stem_he": "השלימו: מודול של $1+i$ שווה $\\sqrt{N}$ כאשר $N=$ ___.",
-      "explanation_en": "The modulus is the distance from the origin: $|1+i|=\\sqrt{1^2+1^2}=\\sqrt2$, so $N=2$.",
-      "explanation_he": "המודול הוא המרחק מהראשית: $|1+i|=\\sqrt{1^2+1^2}=\\sqrt2$, לכן $N=2$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "2",
-          "two",
-          "שתיים",
-          "שניים"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "4983a242-c13b-4925-803e-81ecf36db870",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "procedural"
-      ],
-      "correct_answer": "2"
-    },
-    {
-      "ord": 18,
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "stem_en": "Which are true for nonzero $z=r(\\cos\\theta+i\\sin\\theta)$? (Select all.)",
-      "stem_he": "מה נכון עבור $z=r(\\cos\\theta+i\\sin\\theta)$ שונה מאפס? (בחרו הכול.)",
-      "explanation_en": "**Step 1.** De Moivre raises $r$ to $n$ and multiplies $\\theta$ by $n$.\n\n**Step 2.** Argument is defined up to $2\\pi k$.\n\n**Step 3.** $r$ must be nonnegative; saying $r$ may be negative is false in standard polar form.",
-      "explanation_he": "**שלב 1.** דה מואבר מעלה את $r$ בחזקת $n$ ומכפיל את $\\theta$ ב-$n$.\n\n**שלב 2.** הארגומנט מוגדר עד $2\\pi k$.\n\n**שלב 3.** $r$ אי-שלילי בצורה הסטנדרטית.",
-      "skill_atoms": [
-        "complex_power",
-        "complex_power"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$",
-          "Argument is unique modulo $2\\pi$",
-          "Modulus $r$ may be negative in standard polar form",
-          "$|z_1 z_2| = |z_1||z_2|$"
-        ],
-        "options_he": [
-          "$z^n = r^n(\\cos n\\theta + i\\sin n\\theta)$",
-          "הארגומנט יחיד מודולו $2\\pi$",
-          "המודול $r$ יכול להיות שלילי בצורה הסטנדרטית",
-          "$|z_1 z_2| = |z_1||z_2|$"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          3
-        ]
-      },
-      "source_item_id": "06d640b9-ea5f-424d-b392-e3b564bcc087",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "correct_indices": [
-        0,
-        1,
-        3
-      ]
-    },
-    {
-      "ord": 19,
-      "kind": "match",
-      "difficulty": "medium",
-      "stem_en": "Match each polar task to the operation.",
-      "stem_he": "התאימו כל משימה קוטבית לפעולה.",
-      "explanation_en": "**Step 1.** Powers use De Moivre.\n\n**Step 2.** Products multiply $r$ and add $\\theta$.\n\n**Step 3.** Conjugate flips the sign of $\\theta$.",
-      "explanation_he": "**שלב 1.** חזקות — דה מואבר.\n\n**שלב 2.** מכפלות — מכפלת $r$ וסכום $\\theta$.\n\n**שלב 3.** צמוד הופך סימן של $\\theta$.",
-      "skill_atoms": [
-        "complex_power",
-        "complex_power"
-      ],
-      "answer_payload": {
-        "left_en": [
-          "Compute $z^5$",
-          "Multiply two polars",
-          "Write $\\bar z$ in polar"
-        ],
-        "left_he": [
-          "חשבו $z^5$",
-          "הכפילו שני קוטביים",
-          "כתבו $\\bar z$ בקוטבי"
-        ],
-        "right_en": [
-          "De Moivre",
-          "Multiply $r$, add $\\theta$",
-          "Keep $r$, use $-\\theta$"
-        ],
-        "right_he": [
-          "דה מואבר",
-          "הכפילו $r$, חברו $\\theta$",
-          "שמרו $r$, קחו $-\\theta$"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "source_item_id": "7cc511c2-8b4b-4d53-b211-89efe101f58f",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "application",
-        "graphical",
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 20,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "stem_en": "Order steps to compute $(1+i)^4$ via polar form.",
-      "stem_he": "סדרו צעדים לחישוב $(1+i)^4$ דרך צורה קוטבית.",
-      "explanation_en": "**Step 1.** Convert to polar first.\n\n**Step 2.** Apply De Moivre with $n=4$.\n\n**Step 3.** Convert back if a rectangular answer is required.",
-      "explanation_he": "**שלב 1.** המרה לקוטבי קודם.\n\n**שלב 2.** דה מואבר עם $n=4$.\n\n**שלב 3.** חזרה לקרטזי אם נדרש.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "Find $r=\\sqrt{2}$ and $\\theta=\\pi/4$",
-          "Apply De Moivre with $n=4$",
-          "Simplify angle to $\\pi$",
-          "Return $-4$ (rectangular)"
-        ],
-        "steps_he": [
-          "מצאו $r=\\sqrt{2}$ ו-$\\theta=\\pi/4$",
-          "יישמו דה מואבר עם $n=4$",
-          "פשטו זווית ל-$\\pi$",
-          "החזירו $-4$ (קרטזי)"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "source_item_id": "e02deeee-d4e7-4bbf-a552-26b1415de104",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "procedural",
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 21,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "stem_en": "Outline why De Moivre follows from multiplying moduli and adding arguments.",
-      "stem_he": "ציינו מדוע דה מואבר נובע ממכפלת מודולים וסכום ארגומנטים.",
-      "explanation_en": "**Step 1.** $z=r(\\cos\\theta+i\\sin\\theta)$ multiplies by adding angles.\n\n**Step 2.** By induction, $n$ factors give $r^n$ and $n\\theta$.\n\n**Step 3.** That is De Moivre for positive integers $n$.",
-      "explanation_he": "**שלב 1.** כפל קוטבי מחבר זוויות.\n\n**שלב 2.** באינדוקציה $n$ גורמים נותנים $r^n$ ו-$n\\theta$.\n\n**שלב 3.** זהו דה מואבר ל-$n$ טבעי.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "Product rule in polar",
-          "Iterate $n$ times",
-          "State De Moivre"
-        ],
-        "steps_he": [
-          "כלל מכפלה בקוטבי",
-          "חזרו $n$ פעמים",
-          "נסחו דה מואבר"
-        ]
-      },
-      "source_item_id": "e0c800a0-1120-45f8-9615-4701f7e10b50",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה שלב-אחר-שלב ותשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון."
-    },
-    {
-      "ord": 22,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "If $z=2(\\cos\\frac{\\pi}{6}+i\\sin\\frac{\\pi}{6})$, what is $|z^3|$?",
-      "stem_he": "אם $z=2(\\cos\\frac{\\pi}{6}+i\\sin\\frac{\\pi}{6})$, מהו $|z^3|$?",
-      "explanation_en": "**Step 1.** $|z^n|=|z|^n$.\n\n**Step 2.** $|z|=2$ so $|z^3|=8$.\n\n**Step 3.** Angle changes do not affect modulus.",
-      "explanation_he": "**שלב 1.** $|z^n|=|z|^n$.\n\n**שלב 2.** $|z|=2$ ולכן $|z^3|=8$.\n\n**שלב 3.** שינוי זווית אינו משנה מודול.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "376db33a-4180-4bf7-a124-f20d95f9dece",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "verify": {
-        "expr": "2^3",
-        "expected": 8
-      },
-      "correct_answer": "8"
-    },
-    {
-      "ord": 23,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find $|5(\\cos\\theta+i\\sin\\theta)|$ for any real $\\theta$.",
-      "stem_he": "מצאו $|5(\\cos\\theta+i\\sin\\theta)|$ לכל $\\theta$ ממשי.",
-      "explanation_en": "**Step 1.** Modulus of polar form is the leading $r$.\n\n**Step 2.** Here $r=5$.\n\n**Step 3.** Independent of $\\theta$.",
-      "explanation_he": "**שלב 1.** המודול בצורה קוטבית הוא $r$.\n\n**שלב 2.** כאן $r=5$.\n\n**שלב 3.** לא תלוי ב-$\\theta$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "value": 5
-      },
-      "source_item_id": "0731af9f-f03d-47c5-9ceb-a090e6d97ebe",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "verify": {
-        "expr": "5",
-        "expected": 5
-      },
-      "correct_answer": "5"
-    },
-    {
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "Convert $1+i$ to polar form and explain each step (modulus then argument).",
-      "stem_he": "המירו $1+i$ לצורה קוטבית והסבירו כל שלב (מודול ואז ארגומנט).",
-      "explanation_en": "**Step 1.** $r=\\sqrt{2}$.\n\n**Step 2.** $\\theta=\\pi/4$ in the first quadrant.\n\n**Step 3.** $z=\\sqrt{2}(\\cos\\frac{\\pi}{4}+i\\sin\\frac{\\pi}{4})$.",
-      "explanation_he": "**שלב 1.** $r=\\sqrt{2}$.\n\n**שלב 2.** $\\theta=\\pi/4$ ברביע הראשון.\n\n**שלב 3.** הצורה הקוטבית כנ\"ל.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "Compute modulus",
-          "Find argument",
-          "Write polar form"
-        ],
-        "steps_he": [
-          "חשבו מודול",
-          "מצאו ארגומנט",
-          "כתבו צורה קוטבית"
-        ]
-      },
-      "source_item_id": "cae1f281-562b-4aee-aad2-53be72d26050",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "application",
-        "proof",
-        "conceptual"
-      ],
-      "needs_review": true,
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה שלב-אחר-שלב ותשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון."
-    },
-    {
-      "ord": 25,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "stem_en": "True or False: $\\overline{r(\\cos\\theta+i\\sin\\theta)}=r(\\cos\\theta-i\\sin\\theta)$.",
-      "stem_he": "נכון או לא נכון: $\\overline{r(\\cos\\theta+i\\sin\\theta)}=r(\\cos\\theta-i\\sin\\theta)$.",
-      "explanation_en": "**Step 1.** Conjugate flips the sign of the imaginary part.\n\n**Step 2.** Equivalently replace $\\theta$ by $-\\theta$.",
-      "explanation_he": "**שלב 1.** הצמדה הופכת סימן מדומה.\n\n**שלב 2.** שקול להחלפת $\\theta$ ב-$-\\theta$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "77dad6b3-e655-41ef-8dbb-988ceb67a4a1",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "conceptual"
-      ],
-      "correct_bool": true
-    },
-    {
-      "ord": 26,
       "kind": "mcq",
       "difficulty": "medium",
-      "stem_en": "Using De Moivre, $(\\cos\\theta+i\\sin\\theta)^2$ equals?",
-      "stem_he": "לפי דה מואבר, $(\\cos\\theta+i\\sin\\theta)^2$ שווה ל?",
-      "explanation_en": "**Step 1.** Raise angle by factor $2$.\n\n**Step 2.** Not $\\cos^2+i\\sin^2$.",
-      "explanation_he": "**שלב 1.** הכפלת הזווית ב-$2$.\n\n**שלב 2.** $\\cos 2\\theta+i\\sin 2\\theta$.\n\n**שלב 3.** לא $\\cos^2+i\\sin^2$.",
-      "skill_atoms": [
-        "complex_power"
-      ],
+      "stem_en": "One solution of $z^3=w$ is $4\\operatorname{cis}10°$. Which number is another solution?",
+      "stem_he": "אחד הפתרונות של $z^3=w$ הוא $4\\operatorname{cis}10°$. איזה מספר הוא פתרון נוסף?",
       "answer_payload": {
         "options_en": [
-          "$\\cos 2\\theta + i\\sin 2\\theta$",
-          "$\\cos^2\\theta + i\\sin^2\\theta$",
-          "$2\\cos\\theta + 2i\\sin\\theta$",
-          "$\\cos\\theta + 2i\\sin\\theta$"
+          "$4\\operatorname{cis}100°$",
+          "$4\\operatorname{cis}30°$",
+          "$4\\operatorname{cis}130°$",
+          "$8\\operatorname{cis}130°$"
         ],
         "options_he": [
-          "$\\cos 2\\theta + i\\sin 2\\theta$",
-          "$\\cos^2\\theta + i\\sin^2\\theta$",
-          "$2\\cos\\theta + 2i\\sin\\theta$",
-          "$\\cos\\theta + 2i\\sin\\theta$"
+          "$4\\operatorname{cis}100°$",
+          "$4\\operatorname{cis}30°$",
+          "$4\\operatorname{cis}130°$",
+          "$8\\operatorname{cis}130°$"
         ],
-        "correct_index": 0
+        "correct_index": 2
       },
-      "source_item_id": "2ffe9838-52d0-4c36-b338-d1f4735717cc",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "conceptual",
-        "graphical"
+      "explanation_en": "The same length, and a gap of $360°:3=120°$: $10°+120°=130°$.",
+      "explanation_he": "אותו אורך, ומרווח של $360°:3=120°$: $10°+120°=130°$.",
+      "skill_atoms": [
+        "complex_roots"
       ],
-      "correct_index": 0
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Calculate $(\\sqrt3+i)^6$.",
+      "stem_he": "חשבו את $(\\sqrt3+i)^6$.",
+      "correct_answer": "-64",
+      "answer_payload": {
+        "value": -64
+      },
+      "explanation_en": "Length $2$, angle $30°$. $2^6=64$ and $6\\cdot30°=180°$. The result is $-64$.",
+      "explanation_he": "אורך $2$, זווית $30°$. $2^6=64$ ו-$6\\cdot30°=180°$. התוצאה $-64$.",
+      "skill_atoms": [
+        "de_moivre"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "(a) Write $w=-8+8\\sqrt3\\,i$ in polar form.\n(b) Solve the equation $z^4=w$.\n(c) The solutions are the corners of a square. What is its area?",
+      "stem_he": "(א) כתבו את $w=-8+8\\sqrt3\\,i$ בהצגה קוטבית.\n(ב) פתרו את המשוואה $z^4=w$.\n(ג) הפתרונות הם קודקודים של ריבוע. מה שטחו?",
+      "correct_answer": "$8$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$8$"
+        ]
+      },
+      "explanation_en": "(a) $r=\\sqrt{64+192}=16$. The point is in the second quadrant, and the angle in the small triangle is $60°$. So $w=16\\operatorname{cis}120°$.\n\n(b) Length $\\sqrt[4]{16}=2$, first angle $120°:4=30°$, gap $90°$. The solutions: $2\\operatorname{cis}30°$, $2\\operatorname{cis}120°$, $2\\operatorname{cis}210°$, $2\\operatorname{cis}300°$.\n\n(c) The diagonal of the square is $4$, so the area is $\\frac{4\\cdot4}{2}=8$.",
+      "explanation_he": "(א) $r=\\sqrt{64+192}=16$. הנקודה ברביע השני, והזווית במשולש הקטן $60°$. לכן $w=16\\operatorname{cis}120°$.\n\n(ב) אורך $\\sqrt[4]{16}=2$, זווית ראשונה $120°:4=30°$, מרווח $90°$. הפתרונות: $2\\operatorname{cis}30°$, $2\\operatorname{cis}120°$, $2\\operatorname{cis}210°$, $2\\operatorname{cis}300°$.\n\n(ג) האלכסון של הריבוע הוא $4$, ולכן השטח $\\frac{4\\cdot4}{2}=8$.",
+      "skill_atoms": [
+        "polar_form",
+        "complex_roots"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "$z=1+\\sqrt3\\,i$.\n(a) Calculate $z^5$ and write the result as $a+bi$.\n(b) Find the smallest natural number $n$ for which $z^n$ is a positive real number.",
+      "stem_he": "$z=1+\\sqrt3\\,i$.\n(א) חשבו את $z^5$ וכתבו את התוצאה בצורה $a+bi$.\n(ב) מצאו את המספר הטבעי הקטן ביותר $n$ שעבורו $z^n$ הוא מספר ממשי חיובי.",
+      "correct_answer": "$16-16\\sqrt3\\,i$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$16-16\\sqrt3\\,i$"
+        ]
+      },
+      "explanation_en": "(a) Length $2$, angle $60°$. $z^5=32\\operatorname{cis}300°=32\\left(\\frac12-\\frac{\\sqrt3}{2}i\\right)=16-16\\sqrt3\\,i$.\n\n(b) A positive real number points right, so $60°\\cdot n$ must be a whole number of turns. The first time is $n=6$, and then $z^6=64$.",
+      "explanation_he": "(א) אורך $2$, זווית $60°$. $z^5=32\\operatorname{cis}300°=32\\left(\\frac12-\\frac{\\sqrt3}{2}i\\right)=16-16\\sqrt3\\,i$.\n\n(ב) מספר ממשי חיובי נמצא בכיוון ימין, ולכן $60°\\cdot n$ חייב להיות מספר שלם של סיבובים. בפעם הראשונה $n=6$, ואז $z^6=64$.",
+      "skill_atoms": [
+        "de_moivre"
+      ],
+      "needs_review": true,
+      "ord": 14
     }
   ],
-  "est_minutes": 45,
+  "est_minutes": 40,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 2,
   "level_focus": null,
   "skill_atom_bank": null
 }

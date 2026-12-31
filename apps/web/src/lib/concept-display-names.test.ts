@@ -38,10 +38,9 @@ describe('concept-display-names', () => {
   });
 
   it('uses the learner points_group variant title when available', () => {
-    const base = resolveConceptTitles('quadrilaterals');
-    const fivePt = resolveConceptTitles('quadrilaterals', null, '5pt');
+    const base = resolveConceptTitles('functions_quadratic');
+    const fivePt = resolveConceptTitles('functions_quadratic', null, '5pt');
     expect(base.title_he).toContain('3');
-    expect(fivePt.title_he).toContain('5');
-    expect(fivePt.title_he).not.toBe(base.title_he);
+    expect(fivePt.title_he).toContain('פרמטרים'); // only the 5-unit lesson teaches parameters
   });
 });
