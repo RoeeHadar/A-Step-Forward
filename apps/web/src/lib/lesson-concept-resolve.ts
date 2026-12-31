@@ -26,6 +26,8 @@ export const TRACK_NAMED_LESSONS: Record<string, Partial<Record<VariantTrack, st
   // One school version for every level that learns the topic. The plain id is the university lesson.
   derivatives_intro: { '5pt': 'derivatives_intro__4pt' },
   integrals_intro: { '5pt': 'integrals_intro__4pt' },
+  // The plain id is the school lesson here, because the plans hold it.
+  probability_conditional_bayes: { uni: 'probability_trees_tables' },
   probability_trees_tables: { '4pt': 'probability_trees_tables__5pt' },
   probability_basic: { '4pt': 'probability_basic__3pt', '5pt': 'probability_basic__3pt' },
   logarithms: { '5pt': 'logarithms__5pt' },
@@ -183,4 +185,21 @@ export function catalogDedupeKey(conceptId: string): string {
   const stripped = stripVariantSuffix(conceptId);
   if (isTrackVariantLessonId(conceptId)) return stripped;
   return aliasCatalogDedupeKey(stripped);
+}
+
+/**
+ * Gives each topic the questions of the first of its lessons that has any, under
+ * the topic's own id. Two topics can share a lesson; the first one gets it.
+ */
+export function questionsByTopic<T extends { concept_id: string }>(
+  rows: T[],
+  lessonsOf: ReadonlyMap<string, string[]>,
+): T[] {
+  const taken = new Set<string>();
+  return [...lessonsOf].flatMap(([topic, lessons]) => {
+    const lesson = lessons.find((id) => rows.some((r) => r.concept_id === id));
+    if (!lesson || taken.has(lesson)) return [];
+    taken.add(lesson);
+    return rows.filter((r) => r.concept_id === lesson).map((r) => ({ ...r, concept_id: topic }));
+  });
 }

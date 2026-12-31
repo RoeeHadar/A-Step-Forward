@@ -152,7 +152,7 @@ export function fillValues(text: string, t = 0): string {
 
 /** English words after a number, but no maths: not pi, sin, ln, dx or xy. */
 const UNIT_WORDS =
-  /(\d)\s*(?:(?!(?:sin|cos|tan|cot|log|ln|exp|sqrt|root|pi|theta|alpha|beta|xy|and|over|times|plus|minus|squared|cubed|hundred|thousand|million|hal[fv]|third|quarter|fifth|tenth))(?:[a-z]{3,}|cm|mm|km|kg|ml|of)\b\s*)+\.?$/i;
+  /(\d)\s*(?:(?!(?:sin|cos|tan|cot|log|ln|exp|sqrt|root|pi\b|theta|point|billion|dozen|double|factorial|sixth|seventh|eighth|ninth|alpha|beta|xy|and|over|times|plus|minus|squared|cubed|hundred|thousand|million|hal[fv]|third|quarter|fifth|tenth))(?:[a-z]{3,}|cm|mm|km|kg|ml|of)\b\s*)+\.?$/i;
 
 /** What the learner meant: without a unit, a currency or "x =" around the value. */
 function bare(typed: string): string {

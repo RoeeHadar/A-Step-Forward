@@ -690,7 +690,7 @@ export async function generateWeeklyQuizForUser(
   if (selectedConcepts.length === 0) return openSaved();
 
   const [lessonQuestions, picture, asked] = await Promise.all([
-    fetchOpenLessonQuestions(selectedConcepts).catch((err) => {
+    fetchOpenLessonQuestions(selectedConcepts, track.pointsGroup).catch((err) => {
       logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
       return [];
     }),

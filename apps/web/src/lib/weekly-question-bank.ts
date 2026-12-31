@@ -198,9 +198,11 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
       (q) =>
         q.concept_id === conceptId &&
         !placed.has(q.id) &&
+        // Topics the plans hold twice have the same lesson, with other question ids.
+        !placed.has(q.stem_he) &&
         usableLessonQuestion(q, pointsGroup, input.isUniversityTopic(conceptId)),
     );
-    for (const x of [...exam, ...lesson]) placed.add(x.id);
+    for (const x of [...exam, ...lesson]) placed.add(x.id).add(x.stem_he);
     const byOrder = (a: { id: string }, b: { id: string }) =>
       order(a.id).localeCompare(order(b.id));
     // Their own level first. Then the easier question while a topic is weak or
