@@ -1,12 +1,12 @@
 /** Give a task. `?class=`, `?students=` and `?concept=` fill in the form. */
 import { TeacherShell } from '@/components/teacher-shell';
-import { TeacherTaskForm, type TopicChoice } from '@/components/teacher-task-form';
+import { TeacherTaskForm } from '@/components/teacher-task-form';
 import { tellApart } from '@/lib/class-overview';
 import { catalogDedupeKey } from '@/lib/lesson-concept-resolve';
 import { requireTeacher } from '@/lib/require-teacher';
 import { listTeacherStudents } from '@/lib/social-db';
-import { topicNames } from '@/lib/student-picture';
 import { loadClassPictures } from '@/lib/student-picture-load';
+import { topicChoices } from '@/lib/teacher-test-students';
 import { listClasses } from '@/lib/teacher-tools';
 
 export const dynamic = 'force-dynamic';
@@ -27,24 +27,7 @@ export default async function NewTaskPage({
     listClasses(teacherId),
   ]);
   const pictures = await loadClassPictures(students.map((s) => s.clerk_user_id));
-  // Only topics from the students' own exams or courses.
-  const topics = new Map<string, TopicChoice>();
-  for (const [student, { picture }] of pictures) {
-    const own = [
-      ...picture.scope,
-      ...picture.concepts.filter((c) => c.answers > 0).map((c) => c.conceptId),
-    ];
-    // School and university can name one topic differently.
-    for (const [key, id] of new Map(own.map((c) => [catalogDedupeKey(c), c]))) {
-      const topic = topics.get(key) ?? {
-        id,
-        name: topicNames(id),
-        students: [],
-      };
-      topic.students.push(student);
-      topics.set(key, topic);
-    }
-  }
+  const topics = topicChoices(pictures);
   const names = tellApart(
     students.map((s) => ({ id: s.clerk_user_id, name: s.real_name, username: s.username })),
   );
@@ -53,6 +36,7 @@ export default async function NewTaskPage({
   const asked = String(sp.students ?? '')
     .split(',')
     .filter((id) => ids.has(id));
+  const wanted = catalogDedupeKey(String(sp.concept ?? ''));
   return (
     <TeacherShell>
       <TeacherTaskForm
@@ -61,10 +45,10 @@ export default async function NewTaskPage({
           name: names.get(s.clerk_user_id)!,
         }))}
         classes={classes}
-        topics={[...topics.values()]}
+        topics={topics}
         start={{
           students: asked.length > 0 ? asked : (group?.studentIds ?? []),
-          concept: topics.get(catalogDedupeKey(String(sp.concept ?? '')))?.id ?? '',
+          concept: topics.find((t) => catalogDedupeKey(t.id) === wanted)?.id ?? '',
         }}
       />
     </TeacherShell>

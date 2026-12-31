@@ -4,7 +4,7 @@ One row for each first answer, for what the student said about themselves, and
 for the way their teacher chose. The practice and test answers stay where they are.
 
 Revision ID: 0027_way_events
-Revises: 0026_teacher_tools
+Revises: 0028_teacher_tests
 Create Date: 2026-12-31
 """
 
@@ -13,7 +13,8 @@ from __future__ import annotations
 from alembic import op
 
 revision = "0027_way_events"
-down_revision = "0026_teacher_tools"
+# 0028 went live first. The number is only a name: this one runs after it.
+down_revision = "0028_teacher_tests"
 branch_labels = None
 depends_on = None
 
