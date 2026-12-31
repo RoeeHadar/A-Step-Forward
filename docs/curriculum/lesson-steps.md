@@ -32,7 +32,7 @@ sentence to remember), `views`, `tries`, `more`.
   question's own expression as a slip, or copying it back counts as right. The page says "Correct." and "Not yet."
 - Use the kind `worked_example` for at least two screens. Practice shows that text alone to
   a student, so it must hold the whole question and the whole solution.
-- At least two quiz questions have the kind `open`, with a full worked solution. The weekly
+- At least two quiz questions, and better four, have the kind `open`, with a full worked solution. The weekly
   test takes its questions from those.
 
 ## Checks
