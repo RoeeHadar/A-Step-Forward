@@ -5,7 +5,8 @@
  * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical;
  *    only a passage that showed a broken formula before may differ, and must show none now,
  *    the list of versions of a lesson that gained or lost one, and the text of a link to a
- *    lesson that got a new title, or that title in the text. A rewritten lesson must open without an error
+ *    lesson that got a new title, or that title in the text. A rewritten lesson must open
+ *    without an error
  * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
  * 3. CPU: per cold request (alternating builds) and per repeat visit
  */
@@ -38,7 +39,8 @@ const linkTo = `concept/(${renamed.join('|')})`;
 const RENAMED_MD = new RegExp(`\\[[^\\[\\]\\n]*\\]\\((/learn/\\w+/${linkTo})\\)`, 'g');
 const RENAMED_HTML = new RegExp(`(<a\\b[^>]*/learn/\\w+/${linkTo}"[^>]*>)[\\s\\S]*?</a>`, 'g');
 const RENAMED_REF = new RegExp(`("href":"/learn/\\w+/${linkTo}"[^{}]*"children":)"(?:[^"\\\\]|\\\\.)*"`, 'g');
-// A mention of a lesson outside the page's subject is its title as plain text, without a link.
+// A mention of a topic without a lesson of its own shows, without a link, the title of the
+// lesson that stands in for it (linkConceptRefs in lib/lesson-concept-refs.ts).
 // The title fields stay: they show below whether a page has the old lesson or the new one.
 const plain = (t) => [JSON.stringify(t).slice(1, -1), t.replaceAll('&', '&amp;')];
 const oldAndNew = [...new Set(renamed.flatMap((id) => [authoredBefore, authoredAfter].flatMap((l) => ['title_he', 'title_en'].map((k) => l[id]?.lesson?.[k]))).filter(Boolean).flatMap(plain))]
