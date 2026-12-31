@@ -322,6 +322,7 @@ export function DashboardContent({
   goal,
   goalKey,
   teacher,
+  teacherTasks,
   weekSpec,
   hasProfile = false,
   notices,
@@ -336,6 +337,8 @@ export function DashboardContent({
   goal?: string | null;
   goalKey?: string | null;
   teacher?: { real_name: string; username: string } | null;
+  /** Tasks from the student's teacher. They come before the week. */
+  teacherTasks?: ReactNode;
   weekSpec?: ClientWeekTrainingSpec | null;
   hasProfile?: boolean;
   /** One-off messages about the plan, shown under the next step. */
@@ -470,6 +473,7 @@ export function DashboardContent({
 
       <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
         <div className="space-y-12">
+          {teacherTasks}
           {steps.length > 0 ? (
             <section>
               <h2 className="mb-3 text-2xl font-bold">

@@ -6,6 +6,8 @@
  */
 import { auth } from '@clerk/nextjs/server';
 import { markLessonCompleteThin } from '@/lib/lesson-complete';
+import { loggableError } from '@/lib/loggable-error';
+import { finishLessonTasks } from '@/lib/teacher-lesson-done';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,6 +33,9 @@ export async function POST(req: Request) {
 
   try {
     const result = await markLessonCompleteThin(userId, conceptId);
+    await finishLessonTasks(userId, conceptId).catch((err) =>
+      console.warn('[lessons/complete] teacher task not updated', loggableError(err)),
+    );
     return Response.json({
       success: true,
       new_mastery: result.new_mastery,

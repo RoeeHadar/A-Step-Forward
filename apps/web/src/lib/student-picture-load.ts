@@ -201,7 +201,10 @@ export async function loadProofAnswers(learnerId: string): Promise<ProofAnswer[]
 /** Pass `profile` and `plan` when they are already loaded, to skip those reads. */
 export async function loadStudentPicture(
   learnerId: string,
-  loaded: { profile?: LearnerProfileRow | null; plan?: LearningPlan | null } = {},
+  loaded: {
+    profile?: LearnerProfileRow | null;
+    plan?: LearningPlan | null;
+  } = {},
 ): Promise<StudentPicture> {
   const [profile, plan, mastery, practice, tests] = await Promise.all([
     loaded.profile !== undefined
@@ -253,4 +256,83 @@ export async function loadStudentPicture(
       .map((c) => c.concept_id),
     activeWeekNumber: week?.week_number ?? null,
   });
+}
+
+export interface ClassPicture {
+  picture: StudentPicture;
+  /** The last answer, lesson or practice we know of. */
+  lastActive: string | null;
+}
+
+/**
+ * The pictures of a whole class in four queries instead of five for each student.
+ * Same rows as `loadStudentPicture`, but without the week of the plan. It throws
+ * when a read fails: an empty class table would say that nobody answered anything.
+ */
+export async function loadClassPictures(learnerIds: string[]): Promise<Map<string, ClassPicture>> {
+  if (!sql || learnerIds.length === 0) return new Map();
+  type Of<T> = T & { learner: string };
+  type Time = { learner: string; at: string };
+  const [profiles, mastery, practice, tests, submitted, sent] = await Promise.all([
+    sql`
+      SELECT * FROM learner_profiles WHERE learner_id = ANY(${learnerIds}::text[])
+    `.catch(emptyWithoutTable) as Promise<LearnerProfileRow[]>,
+    sql`
+      SELECT learner_id AS learner, concept_id AS "conceptId", score::float AS score,
+             data_points::int AS "dataPoints", last_activity::text AS "lastActivity"
+      FROM concept_mastery WHERE learner_id = ANY(${learnerIds}::text[])
+    `.catch(emptyWithoutTable) as Promise<Of<MasteryRecord>[]>,
+    sql`
+      SELECT learner, attempt_log, at::text AS at FROM (
+        SELECT user_id AS learner, attempt_log, COALESCE(ended_at, created_at) AS at, created_at,
+               row_number() OVER (PARTITION BY user_id ORDER BY created_at DESC) AS latest
+        FROM practice_sessions
+        WHERE user_id = ANY(${learnerIds}::text[]) AND attempted > 0
+      ) p WHERE latest <= ${PRACTICE_SESSIONS} ORDER BY created_at DESC
+    `.catch(emptyWithoutTable) as Promise<Of<PracticeRow>[]>,
+    sql`
+      SELECT learner, kind, quiz_id, questions, answers, item_scores, created_at::text AS at FROM (
+        SELECT learner_id AS learner, kind, quiz_id, questions, answers, item_scores, created_at,
+               row_number() OVER (PARTITION BY learner_id ORDER BY created_at DESC) AS latest
+        FROM test_attempts
+        WHERE learner_id = ANY(${learnerIds}::text[]) AND grading_status = 'complete'
+      ) t WHERE latest <= ${TESTS} ORDER BY created_at DESC
+    `.catch(emptyWithoutTable) as Promise<Of<TestRow>[]>,
+    // Only when: a test that still waits for its check, and tasks from the teacher.
+    sql`
+      SELECT learner_id AS learner, max(created_at)::text AS at FROM test_attempts
+      WHERE learner_id = ANY(${learnerIds}::text[]) GROUP BY learner_id
+    `.catch(emptyWithoutTable) as Promise<Time[]>,
+    sql`
+      SELECT student_id AS learner, max(done_at)::text AS at FROM teacher_task_students
+      WHERE student_id = ANY(${learnerIds}::text[]) AND done_at IS NOT NULL GROUP BY student_id
+    `.catch(emptyWithoutTable) as Promise<Time[]>,
+  ]);
+  const mine = <T extends { learner: string }>(rows: T[], id: string) =>
+    rows.filter((r) => r.learner === id);
+  return new Map(
+    learnerIds.map((id) => {
+      const own = {
+        mastery: mine(mastery, id),
+        practice: mine(practice, id),
+        tests: mine(tests, id),
+      };
+      const times = [
+        ...own.mastery.map((m) => m.lastActivity),
+        ...[...own.practice, ...mine(submitted, id), ...mine(sent, id)].map((r) => r.at),
+      ].flatMap((t) => (t ? [Date.parse(t)] : []));
+      return [
+        id,
+        {
+          picture: buildStudentPicture({
+            profile: profiles.find((p) => p.learner_id === id) ?? null,
+            mastery: own.mastery,
+            answers: [...answersFromPractice(own.practice), ...answersFromTests(own.tests)],
+            activeWeekConceptIds: [],
+          }),
+          lastActive: times.length > 0 ? new Date(Math.max(...times)).toISOString() : null,
+        },
+      ];
+    }),
+  );
 }

@@ -56,6 +56,8 @@ export interface PracticeOffer {
   items: number;
   minutes: number;
   reason: Bilingual;
+  /** The practice counts for this task of the teacher. */
+  taskId?: string;
 }
 
 const DAY_MS = 86_400_000;

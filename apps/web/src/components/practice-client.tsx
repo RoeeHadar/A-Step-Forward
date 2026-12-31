@@ -91,6 +91,10 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
         ? he
           ? 'אין כרגע שאלות מתאימות לנושא הזה. אפשר לבחור משהו אחר.'
           : 'There are no fitting questions on this topic right now. Try something else.'
+        : code === 'unknown_task'
+          ? he
+            ? 'המשימה הזו כבר לא פתוחה. אפשר לחזור לשבוע שלי ולראות מה יש עכשיו.'
+            : 'This task is no longer open. Go back to your week to see what is there now.'
         : code === 'session_conflict' || code === 'item_mismatch' || code === 'session_not_found'
           ? he
             ? 'התרגול הזה פתוח כנראה גם בחלון אחר. אפשר לרענן את הדף ולהתחיל מחדש.'
@@ -107,7 +111,13 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
     try {
       const { ok, data } = await post<PracticeSessionPublic & { error?: string }>(
         'start',
-        offer ? { concept_id: offer.conceptId, items: offer.items } : {},
+        offer
+          ? {
+              concept_id: offer.conceptId,
+              items: offer.items,
+              task_id: offer.taskId,
+            }
+          : {},
       );
       if (!ok || !data.item) return failed(data.error);
       setSession(data);
