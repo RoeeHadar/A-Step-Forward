@@ -30,14 +30,15 @@ const rewritten = new Set(rows.ids.filter((id) => JSON.stringify(authoredBefore[
 const versionsOf = (lessons, id) => Object.keys(lessons).filter((k) => k.startsWith(`${id}__`)).sort().join();
 const versioned = new Set(rows.ids.filter((id) => versionsOf(authoredBefore, id) !== versionsOf(authoredAfter, id)));
 // Lessons with a new title. Links to them show the title, so the text of those links is left out.
-const renamed = rows.ids.filter((id) => ['title_he', 'title_en'].some((k) => authoredBefore[id]?.[k] !== authoredAfter[id]?.[k]));
+const renamed = rows.ids.filter((id) => ['title_he', 'title_en'].some((k) => authoredBefore[id]?.lesson?.[k] !== authoredAfter[id]?.lesson?.[k]));
 const linkTo = `concept/(${renamed.join('|')})`;
 const RENAMED_MD = new RegExp(`\\[[^\\]\\n]*\\]\\((/learn/\\w+/${linkTo})\\)`, 'g');
 const RENAMED_HTML = new RegExp(`(<a\\b[^>]*/learn/\\w+/${linkTo}"[^>]*>)[\\s\\S]*?</a>`, 'g');
+const RENAMED_REF = new RegExp(`("href":"/learn/\\w+/${linkTo}"[^{}]*"children":)"(?:[^"\\\\]|\\\\.)*"`, 'g');
 /** Longer link text also changes the length that the page writes in front of a passage. */
 const withoutNewTitles = (text) => {
   if (!renamed.length) return text;
-  const masked = text.replace(RENAMED_MD, '[TITLE]($1)').replace(RENAMED_HTML, '$1TITLE</a>');
+  const masked = text.replace(RENAMED_MD, '[TITLE]($1)').replace(RENAMED_HTML, '$1TITLE</a>').replace(RENAMED_REF, '$1"TITLE"');
   return masked === text ? text : masked.replace(/:T[0-9a-f]+,/g, ':T,');
 };
 const out = [];
@@ -109,7 +110,9 @@ if (only.includes('content')) {
   if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
   if (renamed.length) say(`- new title on purpose: ${renamed.join(', ')}; the text of links to them is left out of the comparison`);
   for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
-    const ids = sampled.filter((id) => !rewritten.has(id));
+    // Without the database, a level's page can fall back to the general lesson of its topic.
+    const onPurpose = (id) => rewritten.has(id) || (db !== 'same' && rewritten.has(id.replace(/__\dpt$/, '')));
+    const ids = sampled.filter((id) => !onPurpose(id));
     const bad = [];
     const broken = []; // error page on the after-build: fails the check
     const fixed = []; // error page on the before-build only
@@ -124,12 +127,12 @@ if (only.includes('content')) {
     }
     const loaded = (await servers.after.probe()).big.length > 0;
     // After the question above: a rewritten lesson that is newer than the database loads the bundle.
-    for (const id of sampled.filter((x) => rewritten.has(x))) {
+    for (const id of sampled.filter(onPurpose)) {
       const b = await lessonPage(servers.after, after, id);
       if (b.status !== 200 || b.size < 5000) broken.push(id);
     }
     if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length - broken.filter((id) => !rewritten.has(id)).length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
+    say(`- database ${db}: ${ids.length - bad.length - broken.filter((id) => !onPurpose(id)).length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
     if (broken.length) say(`  - error on the after-build: ${broken.join(', ')}`);
     if (fixed.length) say(`  - fixed: ${fixed.join(', ')}`);
     if (repaired.length) say(`  - only broken formulas repaired (${repaired.length}): ${repaired.join(', ')}`);
