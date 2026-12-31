@@ -6,11 +6,15 @@ import { getAuthContext, requireRole } from '@/lib/auth';
 import { ensureIdentityComplete } from '@/lib/identity-gate';
 import { assertTeacherOfStudent, getAppUser, listTeacherNotes } from '@/lib/social-db';
 import { getCurrentPlan, getLearnerProfile, getProgressFromNeon } from '@/lib/neon-db';
+import { loggableError } from '@/lib/loggable-error';
+import { logger } from '@/lib/logger';
 import { listTestAttempts } from '@/lib/test-attempts';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
 import { checkedCount } from '@/lib/practice-arena';
 import { topicNames } from '@/lib/student-picture';
 import { loadStudentPicture } from '@/lib/student-picture-load';
+import { loadStudentWays } from '@/lib/student-ways-load';
+import { waysView } from '@/lib/teacher-ways-view';
 import { taskRow } from '@/lib/teacher-task-row';
 import { tasksOfTeacher } from '@/lib/teacher-tools';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
@@ -40,7 +44,7 @@ export default async function EducatorStudentPage({
   const student = await getAppUser(studentId);
   if (!student) notFound();
 
-  const [profile, plan, progress, picture, attempts, notes, practiceRows, tasks] =
+  const [profile, plan, progress, picture, attempts, notes, practiceRows, tasks, ways] =
     await Promise.all([
       getLearnerProfile(studentId).catch(() => null),
       getCurrentPlan(studentId).catch(() => null),
@@ -50,6 +54,12 @@ export default async function EducatorStudentPage({
       listTeacherNotes(studentId).catch(() => []),
       listPracticeSessionsForLearner(studentId, 40).catch(() => []),
       tasksOfTeacher(auth.userId).catch(() => null),
+      loadStudentWays([studentId])
+        .then((all) => waysView(all.get(studentId)!))
+        .catch((err) => {
+          logger.error('[educator] how a student learns was not read', { err: loggableError(err) });
+          return null;
+        }),
     ]);
 
   const activeWeek = plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
@@ -120,6 +130,7 @@ export default async function EducatorStudentPage({
                 .slice(0, 8)
                 .map(taskRow) ?? null
             }
+            ways={ways}
             attempts={attempts.map((a) => ({
               id: a.id,
               kind: a.kind,
