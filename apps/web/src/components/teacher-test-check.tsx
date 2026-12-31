@@ -72,11 +72,17 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
     alive.current = true;
     return () => void (alive.current = false);
   }, []);
+  const queue = useRef<typeof missing>([]);
   const suggest = async (list: typeof missing) => {
+    const left = queue.current;
+    for (const one of list) {
+      if (!left.some((x) => x.s.studentId === one.s.studentId && x.q.id === one.q.id)) {
+        left.push(one);
+      }
+    }
     if (running.current) return;
     running.current = true;
     setStopped(false);
-    const left = [...list];
     let refused = 0;
     while (left.length > 0 && alive.current) {
       const at = Math.max(
@@ -98,6 +104,7 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
         left.splice(at, 1);
       } else if (++refused >= 3) {
         setStopped(true);
+        queue.current = [];
         break;
       } else {
         await new Promise((done) => setTimeout(done, RETRY_MS));
@@ -113,7 +120,7 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
 
   const [edits, setEdits] = useState<Record<string, { points?: string; note?: string }>>({});
   const mark = (s: StudentSheet, q: TestQuestion) => {
-    const edit = edits[`${s.studentId} ${q.id}`];
+    const edit = s.state === 'released' ? undefined : edits[`${s.studentId} ${q.id}`];
     const own = s.marks?.[q.id];
     const hint = suggestion(s, q);
     const offered = hint && !hint.failed ? hint : null;
@@ -124,6 +131,21 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
   };
   const valid = (points: string, q: TestQuestion) =>
     points.trim() !== '' && Number(points) >= 0 && Number(points) <= questionPoints(q);
+
+  /** Checked, and then changed on this page. A release would send what was saved. */
+  const unsaved = test.students.filter(
+    (s) =>
+      s.state === 'checked' &&
+      s.questions.some((q) => {
+        const now = mark(s, q);
+        const own = s.marks?.[q.id];
+        return (
+          now.points.trim() === '' ||
+          Number(now.points) !== own?.points ||
+          now.note.trim() !== own.note
+        );
+      }),
+  );
 
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'released'>('idle');
   const top = useRef<HTMLDivElement>(null);
@@ -329,7 +351,7 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
       <div className="mt-8 border-t border-border pt-6">
         <button
           type="button"
-          disabled={checked === 0 || state === 'busy'}
+          disabled={checked === 0 || unsaved.length > 0 || state === 'busy'}
           onClick={() => void release()}
           className="min-h-12 rounded-md bg-mark px-6 text-lg font-bold text-mark-foreground disabled:opacity-60"
         >
@@ -343,6 +365,13 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
               ? 'לשחרר ציונים'
               : 'Release results'}
         </button>
+        {unsaved.length > 0 ? (
+          <p className="mt-2 font-semibold" role="status">
+            {he ? 'יש שינוי שלא נשמר אצל ' : 'There is an unsaved change for '}
+            <bdi>{unsaved.map((s) => s.name).join(', ')}</bdi>
+            {he ? '. שומרים אותו, ואז משחררים.' : '. Save it first, then release.'}
+          </p>
+        ) : null}
         <p className="mt-2" role="status">
           {state === 'failed'
             ? he

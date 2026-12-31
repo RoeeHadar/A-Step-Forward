@@ -1,5 +1,6 @@
 /** A test a teacher writes: its questions, points and states. Pure. */
 import { joinSectionAnswers, stemWithParts } from '@/lib/assessment-grading-logic';
+import { storable } from '@/lib/storable';
 
 export type Lang = 'he' | 'en';
 export type TestLevel = 'easy' | 'exam' | 'hard';
@@ -100,7 +101,7 @@ export function cleanAnswers(
       return [
         q.id,
         Object.fromEntries(
-          q.parts.map((p) => [p.label, (answers[q.id]?.[p.label] ?? '').slice(0, max)]),
+          q.parts.map((p) => [p.label, storable((answers[q.id]?.[p.label] ?? '').slice(0, max))]),
         ),
       ];
     }),

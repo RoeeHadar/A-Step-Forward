@@ -3,6 +3,8 @@
  * uploaded. Word files are zip archives with the text in one XML file.
  */
 
+import { storable } from '@/lib/storable';
+
 /** One file out of a zip archive. */
 async function unzip(data: ArrayBuffer, name: string): Promise<string | null> {
   const view = new DataView(data);
@@ -52,9 +54,9 @@ export async function readFileText(file: File): Promise<string | null> {
   } else if (/\.(txt|md)$/.test(name)) {
     text = await file.text();
   }
-  const clean = text
-    ?.replace(/[ \t]+/g, ' ')
+  const clean = storable(text ?? '')
+    .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
-  return clean ? clean : null;
+  return clean || null;
 }

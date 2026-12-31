@@ -12,7 +12,8 @@ import { neon, neonConfig } from '@neondatabase/serverless';
 import { tellApart } from '@/lib/class-overview';
 import { perTopicFromItemScores } from '@/lib/process-grader';
 import { createNotification } from '@/lib/social-db';
-import { ensureTestAttemptsTable } from '@/lib/test-attempts';
+import { storableJson } from '@/lib/storable';
+import { ensureTestAttemptsTable, type TestAttemptItemFeedback } from '@/lib/test-attempts';
 import { topicNames } from '@/lib/student-picture';
 import {
   answerText,
@@ -220,6 +221,26 @@ export interface TeacherTest extends TestHead {
   students: StudentSheet[];
 }
 
+/** What students see now: a released result can be corrected on the student's page. */
+async function releasedMarks(attemptIds: string[]): Promise<Map<string, Record<string, Mark>>> {
+  if (!sql || attemptIds.length === 0) return new Map();
+  const rows = (await sql`
+    SELECT id::text AS id, item_feedback AS items FROM test_attempts
+    WHERE id = ANY(${attemptIds}::uuid[])
+  `) as Array<{ id: string; items: Record<string, TestAttemptItemFeedback> }>;
+  return new Map(
+    rows.map((r) => [
+      r.id,
+      Object.fromEntries(
+        Object.entries(r.items).map(([q, f]) => [
+          q,
+          { points: f.points_earned ?? 0, note: f.teacher_note ?? '' },
+        ]),
+      ),
+    ]),
+  );
+}
+
 export async function testOfTeacher(
   teacherId: string,
   testId: string,
@@ -231,6 +252,7 @@ export async function testOfTeacher(
     rows.map((r) => ({ id: r.studentId, name: r.studentName, username: r.username })),
   );
   const { id, title, note, minutes, dueAt, sentAt, setup, shared } = first;
+  const corrected = await releasedMarks(rows.flatMap((r) => r.attemptId ?? []));
   return {
     ...{ id, title, note, minutes, dueAt, sentAt, setup, shared },
     students: rows.map((r) => ({
@@ -240,7 +262,7 @@ export async function testOfTeacher(
       questions: questionsOf(r),
       answers: r.submittedAt ? r.answers : {},
       suggestions: r.suggestions,
-      marks: r.marks,
+      marks: corrected.get(r.attemptId ?? '') ?? r.marks,
       attemptId: r.attemptId,
     })),
   };
@@ -328,11 +350,21 @@ export async function saveDraft(
 /** Gives the test to its students. Sending twice gives it once. */
 export async function sendTest(teacherId: string, testId: string): Promise<boolean> {
   if (!isUuid(testId)) return false;
+  // Someone who disconnected meanwhile is left out for good: the teacher no longer
+  // saw their questions, so a later reconnect must not bring this test.
   const rows = await requireSql()`
-    UPDATE teacher_tests SET sent_at = NOW()
-    WHERE id = ${testId}::uuid AND teacher_id = ${teacherId}
-      AND sent_at IS NULL AND cancelled_at IS NULL
-    RETURNING id
+    WITH sent AS (
+      UPDATE teacher_tests SET sent_at = NOW()
+      WHERE id = ${testId}::uuid AND teacher_id = ${teacherId}
+        AND sent_at IS NULL AND cancelled_at IS NULL
+      RETURNING id
+    ), gone AS (
+      DELETE FROM teacher_test_students ts USING sent
+      WHERE ts.test_id = sent.id AND NOT EXISTS (
+        SELECT 1 FROM teacher_student_links l
+        WHERE l.teacher_id = ${teacherId} AND l.student_id = ts.student_id AND l.status = 'accepted')
+    )
+    SELECT id FROM sent
   `;
   const given = await readRows({ teacherId, testId });
   if (rows.length === 0) return given.some((r) => r.sentAt);
@@ -440,7 +472,7 @@ export async function saveSuggestion(
 ): Promise<void> {
   await requireSql()`
     UPDATE teacher_test_students ts
-    SET suggestions = ts.suggestions || ${JSON.stringify({ [questionId]: suggestion })}::jsonb
+    SET suggestions = ts.suggestions || ${JSON.stringify({ [questionId]: storableJson(suggestion) })}::jsonb
     FROM teacher_tests t
     WHERE ts.test_id = ${testId}::uuid AND ts.student_id = ${studentId}
       AND t.id = ts.test_id AND t.teacher_id = ${teacherId}

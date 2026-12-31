@@ -47,8 +47,10 @@ import {
   POST as act,
   PUT as putDraft,
 } from '@/app/api/educator/tests/[testId]/route';
+import { POST as correct } from '@/app/api/educator/test-grade/route';
 import { POST as solve } from '@/app/api/learner/tests/[testId]/route';
 import { listExamStyleItems } from './exam-style-corpus';
+import { storable } from './storable';
 import { ensureSocialTables } from './social-db';
 import { loadStudentPicture } from './student-picture-load';
 import { forStudent, questionPoints, type TestQuestion } from './teacher-test';
@@ -247,6 +249,38 @@ describe('writing a test', () => {
     expect(first.map((q) => q.id)).not.toContain(next.id);
   });
 
+  it('does not repeat questions from a test they were sent and still have no result for', async () => {
+    const topics = ['logarithms'];
+    await draft({ topics, minutes: 20 });
+    const first = (await teacherView()).shared.map((q) => q.id);
+    expect(first.length).toBeGreaterThan(0);
+    await step({ action: 'send' });
+    await draft({ topics, minutes: 20, student_ids: ['noa'] });
+    const second = (await teacherView()).shared.map((q) => q.id);
+    expect(second.length).toBeGreaterThan(0);
+    expect(second.filter((q) => first.includes(q))).toEqual([]);
+  });
+
+  it('keeps material with characters the database refuses, without them', async () => {
+    const half = '\ud835';
+    const text = `Rule: ${'a+b=180. '.repeat(8)}`;
+    expect(await draft({ topics: [], material: `${text}\u0000 end𝑥${half}` })).toBe(200);
+    expect((await teacherView()).setup.material).toBe(`${text} end𝑥`);
+    expect(storable('a\n\tb\u0007 שלום 𝑥 \udc65')).toBe('a\n\tb שלום 𝑥 ');
+  });
+
+  it('leaves out for good a student who disconnected before it was sent', async () => {
+    await draft();
+    await save(Q);
+    const link = (status: string) =>
+      h.pg.query(`UPDATE teacher_student_links SET status = $1 WHERE student_id = 'noa'`, [status]);
+    await link('revoked');
+    await step({ action: 'send' });
+    await link('accepted');
+    expect(await testsOfStudent('noa')).toEqual([]);
+    expect(await testsOfStudent('dan')).toHaveLength(1);
+  });
+
   it('gives each student their own questions, easier where they struggle', async () => {
     const wrong = Array.from({ length: 4 }, (_, i) => ({
       id: `w${i}`,
@@ -376,6 +410,22 @@ describe('taking a test', () => {
     expect((await testsOfTeacher('teacher'))[0]).toMatchObject({ submitted: 1, toCheck: ['noa'] });
   });
 
+  it('keeps an answer with characters the database refuses, also when the cut splits one', async () => {
+    await given();
+    await student('noa', { action: 'start' });
+    const long = `${'a'.repeat(3799)}𝑥`;
+    expect(
+      await student('noa', {
+        action: 'save',
+        answers: { q1: { א: 'x\u0000=1' }, q2: { א: long } },
+      }),
+    ).toBe(200);
+    expect((await testOfStudent('noa', id))!.open!.answers).toEqual({
+      q1: { א: 'x=1', ב: '' },
+      q2: { א: 'a'.repeat(3799) },
+    });
+  });
+
   it('hands in what was saved when the time ends, also with the page closed', async () => {
     await given();
     await student('noa', { action: 'start' });
@@ -483,6 +533,41 @@ describe('checking a test', () => {
       recent: [true],
     });
     expect((await testsOfStudent('dan'))[0]!.attemptId).toBe(null);
+  });
+
+  it('keeps the teacher’s notes when a released result is corrected', async () => {
+    await handedIn();
+    await step({ action: 'marks', student_id: 'noa', marks });
+    await step({ action: 'release' });
+    const attemptId = (await testsOfStudent('noa'))[0]!.attemptId!;
+    as('teacher');
+    // What the student's page sends: every question, here with only the first one changed.
+    const res = await correct(
+      request({
+        student_id: 'noa',
+        attempt_id: attemptId,
+        feedback: 'Checked again',
+        score: 0.38,
+        passed: false,
+        item_feedback: {
+          q1: { status: 'graded', process_score: 0.5 },
+          q2: { status: 'graded', process_score: 0, teacher_note: 'New note' },
+        },
+        item_scores: { q1: 0.5, q2: 0 },
+      }),
+    );
+    expect(res.status).toBe(200);
+    const attempt = (await getTestAttempt('noa', attemptId))!;
+    expect(attempt).toMatchObject({ score: 0.38, passed: false, per_topic: { logarithms: 0.5 } });
+    expect(attempt.item_feedback).toMatchObject({
+      q1: { teacher_note: 'Well done', points_earned: 15, points_available: 30 },
+      q2: { teacher_note: 'New note', points_earned: 0, points_available: 10 },
+    });
+    // The teacher's own page of the test shows what the student sees.
+    expect((await sheet('noa')).marks).toEqual({
+      q1: { points: 15, note: 'Well done' },
+      q2: { points: 0, note: 'New note' },
+    });
   });
 });
 

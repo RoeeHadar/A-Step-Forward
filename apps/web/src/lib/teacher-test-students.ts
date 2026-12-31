@@ -43,20 +43,35 @@ export const standingOn =
     return c?.evidence === 'solid' ? c.standing : 'unknown';
   };
 
-/** Questions these students already met in a test, by student. */
+interface Taken {
+  student: string;
+  id: string | null;
+  stem: string | null;
+}
+
+/** Questions these students already met in a test, or have in one they were sent. */
 export async function questionsTaken(studentIds: string[]): Promise<Map<string, Known[]>> {
   const taken = new Map<string, Known[]>();
   if (!sql || studentIds.length === 0) return taken;
-  const rows = (await sql`
+  const noTable = (err: { code?: string }) => {
+    if (err.code === '42P01') return [];
+    throw err;
+  };
+  const inTests = (await sql`
+    SELECT ts.student_id AS student, q->>'id' AS id, q->>'stem' AS stem
+    FROM teacher_test_students ts
+    JOIN teacher_tests t ON t.id = ts.test_id
+    CROSS JOIN LATERAL jsonb_array_elements(COALESCE(ts.questions, t.questions)) q
+    WHERE ts.student_id = ANY(${studentIds}::text[]) AND t.sent_at IS NOT NULL
+      AND (t.cancelled_at IS NULL OR ts.started_at IS NOT NULL)
+  `.catch(noTable)) as Taken[];
+  const answered = (await sql`
     SELECT DISTINCT a.learner_id AS student, q->>'id' AS id, left(q->>'stem', 6000) AS stem
     FROM test_attempts a, jsonb_array_elements(
       CASE WHEN jsonb_typeof(a.questions) = 'array' THEN a.questions ELSE '[]'::jsonb END) q
     WHERE a.learner_id = ANY(${studentIds}::text[])
-  `.catch((err: { code?: string }) => {
-    if (err.code === '42P01') return [];
-    throw err;
-  })) as Array<{ student: string; id: string | null; stem: string | null }>;
-  for (const r of rows) {
+  `.catch(noTable)) as Taken[];
+  for (const r of [...inTests, ...answered]) {
     taken.set(r.student, [...(taken.get(r.student) ?? []), { id: r.id ?? '', stem: r.stem ?? '' }]);
   }
   return taken;

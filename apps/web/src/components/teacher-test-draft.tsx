@@ -95,6 +95,31 @@ export function TeacherTestDraft({ test, fill }: { test: TeacherTest; fill: bool
       : null;
   };
 
+  const verify = (of: string | null, q: TestQuestion) =>
+    post({ action: 'verify', question: q }).then((r) => {
+      if (typeof r?.checked !== 'boolean') return;
+      change(of, (qs) =>
+        // An edited question is not the one that was checked.
+        qs.map((x) => (x === q ? { ...x, checked: r.checked as boolean } : x)),
+      );
+    });
+  // A check that was cut short, by a reload for example, starts again once.
+  const rechecked = useRef(false);
+  useEffect(() => {
+    if (rechecked.current) return;
+    rechecked.current = true;
+    void (async () => {
+      const lists = setup.perStudent
+        ? Object.entries(sheets.own)
+        : [[null, sheets.shared] as const];
+      for (const [of, qs] of lists) {
+        for (const q of qs) if (q.source === 'ai' && q.checked === null) await verify(of, q);
+      }
+    })();
+    // Runs once, on what the draft held when it was opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const away = useRef<Array<{ id: string; stem: string }>>([]);
   /** One more question, or one in the place of `instead`. */
   const write = async (have: TestQuestion[], instead?: TestQuestion) => {
@@ -113,13 +138,7 @@ export function TeacherTestDraft({ test, fill }: { test: TeacherTest; fill: bool
     change(student, (qs) => (instead ? qs.map((x) => (x.id === instead.id ? q : x)) : [...qs, q]));
     if (q.source === 'ai') {
       // The teacher can read on while the solution is checked.
-      void post({ action: 'verify', question: q }).then((r) => {
-        if (typeof r?.checked !== 'boolean') return;
-        change(student, (qs) =>
-          // An edited question is not the one that was checked.
-          qs.map((x) => (x === q ? { ...x, checked: r.checked as boolean } : x)),
-        );
-      });
+      void verify(student, q);
     }
     return q;
   };

@@ -415,6 +415,7 @@ export async function teacherUpdateTestAttempt(input: {
   reopen?: boolean;
   itemFeedback?: Record<string, TestAttemptItemFeedback> | null;
   itemScores?: Record<string, number> | null;
+  perTopic?: Record<string, number> | null;
 }): Promise<boolean> {
   if (!sql) return false;
   await ensureTable();
@@ -429,6 +430,7 @@ export async function teacherUpdateTestAttempt(input: {
       (input.itemScores && Object.keys(input.itemScores).length > 0);
     const itemFeedbackJson = JSON.stringify(input.itemFeedback ?? {});
     const itemScoresJson = JSON.stringify(input.itemScores ?? {});
+    const perTopicJson = input.perTopic ? JSON.stringify(input.perTopic) : null;
 
     if (input.reopen) {
       if (hasItemPatch) {
@@ -458,6 +460,7 @@ export async function teacherUpdateTestAttempt(input: {
               score = ${input.score},
               passed = ${input.passed},
               grading_status = 'complete',
+              per_topic = COALESCE(${perTopicJson}::jsonb, per_topic),
               item_feedback = COALESCE(item_feedback, '{}'::jsonb) || ${itemFeedbackJson}::jsonb,
               item_scores = COALESCE(item_scores, '{}'::jsonb) || ${itemScoresJson}::jsonb
           WHERE id = ${input.attemptId}::uuid AND learner_id = ${input.learnerId}
@@ -477,6 +480,7 @@ export async function teacherUpdateTestAttempt(input: {
         UPDATE test_attempts
         SET feedback = COALESCE(feedback, '{}'::jsonb) || ${JSON.stringify(feedback)}::jsonb,
             grading_status = 'complete',
+            per_topic = COALESCE(${perTopicJson}::jsonb, per_topic),
             item_feedback = COALESCE(item_feedback, '{}'::jsonb) || ${itemFeedbackJson}::jsonb,
             item_scores = COALESCE(item_scores, '{}'::jsonb) || ${itemScoresJson}::jsonb
         WHERE id = ${input.attemptId}::uuid AND learner_id = ${input.learnerId}

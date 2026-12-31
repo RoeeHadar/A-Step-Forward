@@ -1,5 +1,6 @@
 /** Checks what a teacher's forms send. Pure. */
 import { z } from 'zod';
+import { storableJson } from '@/lib/storable';
 import { MAX_QUESTIONS } from '@/lib/teacher-test';
 
 const ids = z.array(z.string().min(1).max(200)).max(200);
@@ -126,6 +127,6 @@ export async function readBody<T extends z.ZodTypeAny>(
   req: Request,
   schema: T,
 ): Promise<z.infer<T> | null> {
-  const parsed = schema.safeParse(await req.json().catch(() => null));
+  const parsed = schema.safeParse(storableJson(await req.json().catch(() => null)));
   return parsed.success ? parsed.data : null;
 }
