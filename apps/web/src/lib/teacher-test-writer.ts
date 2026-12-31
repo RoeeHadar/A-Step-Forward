@@ -232,16 +232,18 @@ function wellFormed(q: TestQuestion, lang: Lang): boolean {
     if (hasRemarks(q.options)) return false;
     const seen = q.options.map((o) =>
       words(o)
-        .replace(/[$\s.]/g, '')
-        .toLowerCase(),
+        // Case counts: $F(5)$ against $f(5)$ is a classic mistake.
+        .replace(/[$\s.]/g, ''),
     );
     return new Set(seen).size === seen.length;
   }
-  return assessQuizQuestionSolvability({
+  const { reasons } = assessQuizQuestionSolvability({
     stem_he: q.stem,
     parts: q.parts.map((p) => ({ label: p.label, body_he: p.body || q.stem })),
     sample_solution_he: q.solution,
-  }).ok;
+  });
+  // A trapezoid with a height is only short of data when its bases are not given.
+  return reasons.every((r) => r === 'ambiguous_quadrilateral_area' && /בסיס|bases/i.test(q.stem));
 }
 
 /** The free models take 8,000 tokens a minute, the room kept for the answer included. */

@@ -477,6 +477,10 @@ describe('writing a test', () => {
     expect(await write(inside({ ...good, stem: moment }))).not.toBeNull();
     const values = 'פונקציה לינארית מקיימת $f(1)=3$ ו-$f(2)=7$. מהו שיפועה?';
     expect(await write(inside({ ...good, stem: values }))).not.toBeNull();
+    const area = 'טרפז שבסיסיו $6$ ו-$10$ וגובהו $4$. מה שטחו?';
+    expect(await write(inside({ ...good, stem: area }))).not.toBeNull();
+    const noBases = 'טרפז שגובהו $4$ ושוקיו $5$. מה שטחו?';
+    expect(await write(inside({ ...good, stem: noBases }))).toBeNull();
     // Small slips are put right: a bare % would hide the rest of the formula.
     const slips = { ...good, stem: 'כמה הם \\(35%\\) מתוך $20\\,\\mathrm{kg}$?\u200b' };
     expect((await write(inside(slips)))?.stem).toBe('כמה הם $35\\%$ מתוך $20\\,\\mathrm{kg}$?');
@@ -507,6 +511,7 @@ describe('writing a test', () => {
       t('right', '$2$') +
       wrong.map((o) => t('wrong', t('option', o) + t('mistake', 'm'))).join('');
     expect(await write(choice('$3$', '$4$', '$5$'), 'choice')).not.toBeNull();
+    expect(await write(choice('$F(5)$', '$f(5)$', '$5$'), 'choice')).not.toBeNull();
     expect(await write(choice('2', '3', '4'), 'choice')).toBeNull();
     expect(await write(choice('$3$', '$4$'), 'choice')).toBeNull();
     // The real model told students why an option was wrong.
