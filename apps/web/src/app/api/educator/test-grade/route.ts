@@ -16,10 +16,21 @@ import { syncGateAfterTeacherOverride } from '@/lib/teacher-gate-sync';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** The points a new share stands for, when the question has points. To the half point. */
-function pointsFor(before: TestAttemptItemFeedback | undefined, share: number | undefined) {
-  if (typeof share !== 'number' || typeof before?.points_available !== 'number') return {};
-  return { points_earned: Math.round(share * before.points_available * 2) / 2 };
+/** The question's points. A new share is turned into points, to the half point. */
+function pointsFor(
+  item: TestAttemptItemFeedback | undefined,
+  old: number | undefined,
+  share: number | undefined,
+) {
+  if (typeof item?.points_available !== 'number') return {};
+  const { points_available, points_earned } = item;
+  return {
+    points_available,
+    points_earned:
+      typeof share === 'number' && share !== old
+        ? Math.round(share * points_available * 2) / 2
+        : points_earned,
+  };
 }
 
 export async function POST(req: Request) {
@@ -79,8 +90,6 @@ export async function POST(req: Request) {
           Object.entries(body.item_feedback).map(([id, fb]) => [
             id,
             {
-              // Notes and points this form does not send stay as they were.
-              ...before?.item_feedback[id],
               item_id: id,
               status: (fb.status ?? 'graded') as string,
               strengths: fb.strengths,
@@ -92,8 +101,13 @@ export async function POST(req: Request) {
                   : typeof body.item_scores?.[id] === 'number'
                     ? body.item_scores[id]
                     : before?.item_feedback[id]?.process_score,
-              ...(typeof fb.teacher_note === 'string' ? { teacher_note: fb.teacher_note } : {}),
-              ...pointsFor(before?.item_feedback[id], body.item_scores?.[id]),
+              // The rest of the old check goes: this one replaces it.
+              teacher_note: fb.teacher_note ?? before?.item_feedback[id]?.teacher_note,
+              ...pointsFor(
+                before?.item_feedback[id],
+                before?.item_scores[id],
+                body.item_scores?.[id],
+              ),
             },
           ]),
         )

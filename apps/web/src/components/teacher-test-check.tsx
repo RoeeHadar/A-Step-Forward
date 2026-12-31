@@ -104,7 +104,6 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
         left.splice(at, 1);
       } else if (++refused >= 3) {
         setStopped(true);
-        queue.current = [];
         break;
       } else {
         await new Promise((done) => setTimeout(done, RETRY_MS));

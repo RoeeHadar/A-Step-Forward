@@ -461,7 +461,8 @@ describe('checking a test', () => {
     });
   }
   const marks = {
-    q1: { points: 24, note: 'Well done' },
+    // Not a half point on purpose: an untouched question keeps it.
+    q1: { points: 24.25, note: 'Well done' },
     q2: { points: 0, note: '' },
   };
 
@@ -518,11 +519,11 @@ describe('checking a test', () => {
     expect((await set(marks)).status).toBe(409);
     const [test] = await testsOfStudent('noa');
     const attempt = (await getTestAttempt('noa', test!.attemptId!))!;
-    // 24 of 30 and 0 of 10 points.
-    expect(attempt).toMatchObject({ score: 0.6, passed: true, kind: 'teacher_test' });
+    // 24.25 of 30 and 0 of 10 points.
+    expect(attempt).toMatchObject({ score: 0.6063, passed: true, kind: 'teacher_test' });
     expect(attempt.item_feedback.q1).toMatchObject({
       teacher_note: 'Well done',
-      points_earned: 24,
+      points_earned: 24.25,
       points_available: 30,
     });
     expect(attempt.questions[0]!.stem).toContain('Find $b$.');
@@ -535,13 +536,9 @@ describe('checking a test', () => {
     expect((await testsOfStudent('dan'))[0]!.attemptId).toBe(null);
   });
 
-  it('keeps the teacher’s notes when a released result is corrected', async () => {
-    await handedIn();
-    await step({ action: 'marks', student_id: 'noa', marks });
-    await step({ action: 'release' });
-    const attemptId = (await testsOfStudent('noa'))[0]!.attemptId!;
+  /** What the student's page sends for every kind of test: all its questions, changed or not. */
+  const sendCorrection = async (attemptId: string, item_feedback: object, item_scores: object) => {
     as('teacher');
-    // What the student's page sends: every question, here with only the first one changed.
     const res = await correct(
       request({
         student_id: 'noa',
@@ -549,24 +546,79 @@ describe('checking a test', () => {
         feedback: 'Checked again',
         score: 0.38,
         passed: false,
-        item_feedback: {
-          q1: { status: 'graded', process_score: 0.5 },
-          q2: { status: 'graded', process_score: 0, teacher_note: 'New note' },
-        },
-        item_scores: { q1: 0.5, q2: 0 },
+        item_feedback,
+        item_scores,
       }),
     );
     expect(res.status).toBe(200);
-    const attempt = (await getTestAttempt('noa', attemptId))!;
-    expect(attempt).toMatchObject({ score: 0.38, passed: false, per_topic: { logarithms: 0.5 } });
-    expect(attempt.item_feedback).toMatchObject({
-      q1: { teacher_note: 'Well done', points_earned: 15, points_available: 30 },
+    return (await getTestAttempt('noa', attemptId))!;
+  };
+
+  it('keeps notes and points when a released result is corrected', async () => {
+    await handedIn();
+    await step({ action: 'marks', student_id: 'noa', marks });
+    await step({ action: 'release' });
+    const attemptId = (await testsOfStudent('noa'))[0]!.attemptId!;
+    // Only the note of the second question changes.
+    const first = await sendCorrection(
+      attemptId,
+      {
+        q1: { status: 'graded', process_score: 0.8083 },
+        q2: { status: 'graded', process_score: 0, teacher_note: 'New note' },
+      },
+      { q1: 0.8083, q2: 0 },
+    );
+    expect(first.item_feedback).toMatchObject({
+      q1: { teacher_note: 'Well done', points_earned: 24.25, points_available: 30 },
       q2: { teacher_note: 'New note', points_earned: 0, points_available: 10 },
+    });
+    expect(first.weak_concepts).toEqual([]);
+    const second = await sendCorrection(
+      attemptId,
+      { q1: { status: 'graded', process_score: 0.3 }, q2: { status: 'graded' } },
+      { q1: 0.3 },
+    );
+    expect(second).toMatchObject({
+      score: 0.38,
+      passed: false,
+      per_topic: { logarithms: 0.3 },
+      weak_concepts: ['logarithms'],
     });
     // The teacher's own page of the test shows what the student sees.
     expect((await sheet('noa')).marks).toEqual({
-      q1: { points: 15, note: 'Well done' },
+      q1: { points: 9, note: 'Well done' },
       q2: { points: 0, note: 'New note' },
+    });
+  });
+
+  it('replaces what the AI wrote when the teacher corrects a weekly test', async () => {
+    const attemptId = crypto.randomUUID();
+    const ai = {
+      item_id: 'g1',
+      status: 'graded',
+      steps_skipped: 'You never found the derivative',
+      points_earned: 5,
+      points_available: 20,
+      process_score: 0.25,
+    };
+    await h.pg.query(
+      `INSERT INTO test_attempts (id, learner_id, kind, questions, per_topic, grading_status, item_feedback, item_scores)
+       VALUES ($1, 'noa', 'weekly_gate', '[{"id":"g1","topic":"logarithms","stem":"S"}]',
+         '{"logarithms":0.25}', 'complete', $2::jsonb, '{"g1":0.25}')`,
+      [attemptId, JSON.stringify({ g1: ai })],
+    );
+    const after = await sendCorrection(
+      attemptId,
+      { g1: { status: 'graded', process_score: 1, strengths: 'All there' } },
+      { g1: 1 },
+    );
+    expect(after.item_feedback.g1).toEqual({
+      item_id: 'g1',
+      status: 'graded',
+      strengths: 'All there',
+      process_score: 1,
+      points_earned: 20,
+      points_available: 20,
     });
   });
 });

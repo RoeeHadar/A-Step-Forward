@@ -13,7 +13,11 @@ import { tellApart } from '@/lib/class-overview';
 import { perTopicFromItemScores } from '@/lib/process-grader';
 import { createNotification } from '@/lib/social-db';
 import { storableJson } from '@/lib/storable';
-import { ensureTestAttemptsTable, type TestAttemptItemFeedback } from '@/lib/test-attempts';
+import {
+  ensureTestAttemptsTable,
+  weakTopics,
+  type TestAttemptItemFeedback,
+} from '@/lib/test-attempts';
 import { topicNames } from '@/lib/student-picture';
 import {
   answerText,
@@ -535,7 +539,7 @@ export async function releaseTest(teacherId: string, testId: string): Promise<nu
       )
       SELECT ${id}::uuid, ${r.studentId}, 'teacher_test', ${testId}, ${r.setup.lang}, ${score}::float,
              ${score >= PASS_MARK}::boolean, ${PASS_MARK}::float, ${JSON.stringify(perTopic)}::jsonb,
-             ${Object.keys(perTopic).filter((t) => perTopic[t]! < 0.4)}::text[],
+             ${weakTopics(perTopic)}::text[],
              ${JSON.stringify(
                questions.map((q) => ({
                  id: q.id,

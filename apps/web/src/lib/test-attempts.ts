@@ -406,6 +406,10 @@ function mapListRow(
  * Pass `reopen: true` to clear pass/fail and mark the attempt reopened for retake UX.
  * Optional `itemFeedback` / `itemScores` replace Grader draft analysis for those items.
  */
+/** What a test a teacher wrote counts as weak. */
+export const weakTopics = (perTopic: Record<string, number>) =>
+  Object.keys(perTopic).filter((t) => perTopic[t]! < 0.4);
+
 export async function teacherUpdateTestAttempt(input: {
   learnerId: string;
   attemptId: string;
@@ -430,6 +434,7 @@ export async function teacherUpdateTestAttempt(input: {
       (input.itemScores && Object.keys(input.itemScores).length > 0);
     const itemFeedbackJson = JSON.stringify(input.itemFeedback ?? {});
     const itemScoresJson = JSON.stringify(input.itemScores ?? {});
+    const weak = input.perTopic ? weakTopics(input.perTopic) : null;
     const perTopicJson = input.perTopic ? JSON.stringify(input.perTopic) : null;
 
     if (input.reopen) {
@@ -461,6 +466,7 @@ export async function teacherUpdateTestAttempt(input: {
               passed = ${input.passed},
               grading_status = 'complete',
               per_topic = COALESCE(${perTopicJson}::jsonb, per_topic),
+              weak_concepts = COALESCE(${weak}::text[], weak_concepts),
               item_feedback = COALESCE(item_feedback, '{}'::jsonb) || ${itemFeedbackJson}::jsonb,
               item_scores = COALESCE(item_scores, '{}'::jsonb) || ${itemScoresJson}::jsonb
           WHERE id = ${input.attemptId}::uuid AND learner_id = ${input.learnerId}
@@ -481,6 +487,7 @@ export async function teacherUpdateTestAttempt(input: {
         SET feedback = COALESCE(feedback, '{}'::jsonb) || ${JSON.stringify(feedback)}::jsonb,
             grading_status = 'complete',
             per_topic = COALESCE(${perTopicJson}::jsonb, per_topic),
+            weak_concepts = COALESCE(${weak}::text[], weak_concepts),
             item_feedback = COALESCE(item_feedback, '{}'::jsonb) || ${itemFeedbackJson}::jsonb,
             item_scores = COALESCE(item_scores, '{}'::jsonb) || ${itemScoresJson}::jsonb
         WHERE id = ${input.attemptId}::uuid AND learner_id = ${input.learnerId}
