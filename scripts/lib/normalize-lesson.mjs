@@ -129,8 +129,9 @@ function normalizeQuestion(q, index) {
     out.answer_payload = canonicalPayload(out.kind, out.answer_payload);
     const p = out.answer_payload;
     if (out.kind === 'mcq' && p.options_en && p.correct_index !== undefined) {
-      out.options_en = out.options_en ?? p.options_en;
-      out.options_he = out.options_he ?? p.options_he ?? p.options_en;
+      // The payload is what gets edited; an older copy at the top level must not hide it.
+      out.options_en = p.options_en;
+      out.options_he = p.options_he ?? out.options_he ?? p.options_en;
       out.correct_index = out.correct_index ?? p.correct_index;
     }
     if (out.kind === 'mcq_multi' && Array.isArray(p.correct_indices) && out.correct_indices === undefined) {

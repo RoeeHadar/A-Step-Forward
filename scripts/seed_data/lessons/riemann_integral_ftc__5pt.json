@@ -14,7 +14,7 @@
       "kind": "intro",
       "title_en": "From Area to Algebra",
       "title_he": "משטח לאלגברה",
-      "body_en_md": "How do you find the area under a curve? Ancient Greeks approximated it by filling the region with rectangles. Riemann (1826–1866) made this rigorous by taking the limit as the rectangles become infinitely thin. The shocking discovery — the **Fundamental Theorem of Calculus** — is that this area-computing process is the exact inverse of differentiation.\n\n**Why this matters:**\n- Without FTC, computing areas would require solving limits of complicated sums.\n- With FTC, you just find an antiderivative and evaluate it at the endpoints.\n- FTC Part 1 and Part 2 together explain *why* integration and differentiation are inverse operations.\n\n**Topics in this lesson:**\n- Riemann sums (left, right, midpoint endpoints).\n- The definite integral as the limit of Riemann sums.\n- FTC Part 1: the derivative of a definite integral with variable upper limit.\n- FTC Part 2: evaluation theorem — $\\int_a^b f(x)\\,dx = F(b)-F(a)$.\n- Proof connecting both parts.\n\n**5pt focus:** Short justifications, edge cases, MoE-faithful (no uni limit reasoning drills).",
+      "body_en_md": "How do you find the area under a curve? Ancient Greeks approximated it by filling the region with rectangles. Riemann (1826–1866) made this rigorous by taking the limit as the rectangles become infinitely thin. The shocking discovery — the **Fundamental Theorem of Calculus** — is that this area-computing process is the exact inverse of differentiation.\n\n**Why this matters:**\n- Without FTC, computing areas would require solving limits of complicated sums.\n- With FTC, you just find an antiderivative and evaluate it at the endpoints.\n- FTC Part 1 and Part 2 together explain *why* integration and differentiation are inverse operations.\n\n**Topics in this lesson:**\n- Riemann sums (left, right, midpoint endpoints).\n- The definite integral as the limit of Riemann sums.\n- FTC Part 1: the derivative of a definite integral with variable upper limit.\n- FTC Part 2: evaluation theorem — $\\int_a^b f(x)\\,dx = F(b)-F(a)$.\n- Proof connecting both parts.",
       "body_he_md": "כיצד מוצאים את השטח מתחת לעקומה? היוונים הקדמונים קירבו אותו על ידי מילוי האזור במלבנים. רימן (1826–1866) הפך זאת לקפדני על ידי לקיחת הגבול כאשר המלבנים הופכים לדקים אינסוף. הגילוי המדהים — **משפט היסוד של החשבון** — הוא שתהליך חישוב השטח הזה הוא ההופכי המדויק של דיפרנציאציה.\n\n**מדוע זה חשוב:**\n- ללא מ\"י, חישוב שטחים היה מצריך פתרון גבולות של סכומים מסובכים.\n- עם מ\"י, פשוט מוצאים פונקציה קדומה ומעריכים אותה בנקודות הקצה.\n- מ\"י חלק 1 וחלק 2 יחד מסבירים *מדוע* אינטגרציה ודיפרנציאציה הן פעולות הפוכות.\n\n**נושאים בשיעור זה:**\n- סכומי רימן (נקודות קצה שמאל, ימין, אמצע).\n- האינטגרל המסוים כגבול של סכומי רימן.\n- מ\"י חלק 1: הנגזרת של אינטגרל מסוים עם גבול עליון משתנה.\n- מ\"י חלק 2: משפט ההערכה — $\\int_a^b f(x)\\,dx = F(b)-F(a)$.\n- הוכחה המחברת את שני החלקים.\n\n**מיקוד 5 יחידות:** הוכחות קצרות, מקרי קצה, נאמן למשרד (בלי תרגילי limit reasoning אוניברסיטאיים)."
     },
     {
@@ -28,8 +28,8 @@
       "kind": "theory",
       "title_en": "Why FTC Works — The Connection Between the Two Parts",
       "title_he": "מדוע מ\"י עובד — הקשר בין שני החלקים",
-      "body_en_md": "The Fundamental Theorem is not a trick — it is the rigorous bridge between **limits of sums** (Riemann) and **antiderivatives** (indefinite integration). Understanding both parts together explains why differentiation and integration are inverse operations.\n\n**FTC Part 1 — proof sketch (accumulation function):**\nLet $G(x) = \\int_a^x f(t)\\,dt$ with $f$ continuous. The difference quotient is\n$$\\frac{G(x+h)-G(x)}{h} = \\frac{1}{h}\\int_x^{x+h}f(t)\\,dt.$$\nGeometrically, $\\int_x^{x+h}f(t)\\,dt$ is the signed area of a thin vertical strip of width $h$. For small $h$, continuity forces $f$ to stay near $f(x)$ on $[x,x+h]$, so the area is approximately $f(x)\\cdot h$. Dividing by $h$ and taking $h\\to 0$ gives $G'(x)=f(x)$.\n\nA rigorous version uses the **average-rate idea for Integrals**: there exists $c\\in[x,x+h]$ with $\\int_x^{x+h}f(t)\\,dt = f(c)\\cdot h$, so the quotient equals $f(c)$ and $c\\to x$ as $h\\to 0$.\n\n**FTC Part 2 — proof (evaluation theorem):**\nLet $F$ be any antiderivative of $f$, and define $G(x)=\\int_a^x f(t)\\,dt$. By Part 1, $G'(x)=f(x)=F'(x)$, hence $G(x)=F(x)+C$ on $[a,b]$. At $x=a$: $G(a)=\\int_a^a f=0$, so $0=F(a)+C$ and $C=-F(a)$. At $x=b$:\n$$\\int_a^b f(x)\\,dx = G(b) = F(b)-F(a). \\quad \\checkmark$$\n\n**The deep connection:**\n- Part 1 constructs an antiderivative *from the integral itself* — every continuous $f$ has an antiderivative $G$.\n- Part 2 says evaluating a definite integral is the same as finding *any* antiderivative and subtracting endpoint values — you never need the limit of Riemann sums in practice.\n- Special case: $\\int_a^b f'(x)\\,dx = f(b)-f(a)$. Integrating a rate of change recovers the **net change** in the original quantity.\n\n**Exam relevance:** first-year calculus and university Calc 1 regularly ask you to prove Part 1 from the integral definition, apply Part 2 to evaluate areas, or differentiate an integral with variable limits (Part 1 + chain rule).",
-      "body_he_md": "משפט היסוד אינו טריק — הוא הגשר הקפדני בין **גבולות של סכומים** (רימן) ל**פונקציות קדומות** (אינטגרציה לא מסוימת). הבנת שני החלקים יחד מסבירה מדוע דיפרנציאציה ואינטגרציה הן פעולות הפוכות.\n\n**מ\"י חלק 1 — הוכחה מקוצרת (פונקציית צבירה):**\nתהי $G(x) = \\int_a^x f(t)\\,dt$ כאשר $f$ רציפה. מנת ההפרש היא\n$$\\frac{G(x+h)-G(x)}{h} = \\frac{1}{h}\\int_x^{x+h}f(t)\\,dt.$$\nגאומטרית, $\\int_x^{x+h}f(t)\\,dt$ הוא השטח המסומן של פס דק ברוחב $h$. עבור $h$ קטן, רציפות $f$ גורמת לה להישאר קרובה ל-$f(x)$ ב-$[x,x+h]$, ולכן השטח בקירוב $f(x)\\cdot h$. חלוקה ב-$h$ וגבול $h\\to 0$ נותנים $G'(x)=f(x)$.\n\nגרסה קפדנית משתמשת ב**רעיון קצב ממוצע לאינטגרלים**: קיים $c\\in[x,x+h]$ כך ש-$\\int_x^{x+h}f(t)\\,dt = f(c)\\cdot h$, ולכן המנה שווה ל-$f(c)$ ו-$c\\to x$ כאשר $h\\to 0$.\n\n**מ\"י חלק 2 — הוכחה (משפט ההערכה):**\nתהי $F$ פונקציה קדומה של $f$, והגדר $G(x)=\\int_a^x f(t)\\,dt$. לפי חלק 1, $G'(x)=f(x)=F'(x)$, ולכן $G(x)=F(x)+C$ על $[a,b]$. ב-$x=a$: $G(a)=0$, כלומר $C=-F(a)$. ב-$x=b$:\n$$\\int_a^b f(x)\\,dx = G(b) = F(b)-F(a). \\quad \\checkmark$$\n\n**הקשר העמוק:**\n- חלק 1 בונה פונקציה קדומה *מהאינטגרל עצמו* — לכל $f$ רציפה יש פונקציה קדומה $G$.\n- חלק 2 אומר שהערכת אינטגרל מסוים שווה למציאת *כל* פונקציה קדומה וחיסור ערכי הקצה — בפועל אין צורך בגבול סכומי רימן.\n- מקרה מיוחד: $\\int_a^b f'(x)\\,dx = f(b)-f(a)$. אינטגרציה של קצב שינוי משחזרת את **השינוי הנטו** בכמות המקורית.\n\n**רלוונטיות לבחינה:** בקורס אוניברסיטאי 5 יחידות ובחדו״א 1 מבקשים לעיתים להוכיח חלק 1 מההגדרה, ליישם חלק 2 לשטחים, או לגזור אינטגרל עם גבולות משתנים (חלק 1 + כלל שרשרת)."
+      "body_en_md": "The Fundamental Theorem is not a trick — it is the rigorous bridge between **limits of sums** (Riemann) and **antiderivatives** (indefinite integration). Understanding both parts together explains why differentiation and integration are inverse operations.\n\n**FTC Part 1 — proof sketch (accumulation function):**\nLet $G(x) = \\int_a^x f(t)\\,dt$ with $f$ continuous. The difference quotient is\n$$\\frac{G(x+h)-G(x)}{h} = \\frac{1}{h}\\int_x^{x+h}f(t)\\,dt.$$\nGeometrically, $\\int_x^{x+h}f(t)\\,dt$ is the signed area of a thin vertical strip of width $h$. For small $h$, continuity forces $f$ to stay near $f(x)$ on $[x,x+h]$, so the area is approximately $f(x)\\cdot h$. Dividing by $h$ and taking $h\\to 0$ gives $G'(x)=f(x)$.\n\nMore exactly, some height of the graph in between gives a rectangle with the same area: there is $c\\in[x,x+h]$ with $\\int_x^{x+h}f(t)\\,dt = f(c)\\cdot h$, so the quotient equals $f(c)$ and $c\\to x$ as $h\\to 0$.\n\n**FTC Part 2 — proof (evaluation theorem):**\nLet $F$ be any antiderivative of $f$, and define $G(x)=\\int_a^x f(t)\\,dt$. By Part 1, $G'(x)=f(x)=F'(x)$, hence $G(x)=F(x)+C$ on $[a,b]$. At $x=a$: $G(a)=\\int_a^a f=0$, so $0=F(a)+C$ and $C=-F(a)$. At $x=b$:\n$$\\int_a^b f(x)\\,dx = G(b) = F(b)-F(a). \\quad \\checkmark$$\n\n**The deep connection:**\n- Part 1 constructs an antiderivative *from the integral itself* — every continuous $f$ has an antiderivative $G$.\n- Part 2 says evaluating a definite integral is the same as finding *any* antiderivative and subtracting endpoint values — you never need the limit of Riemann sums in practice.\n- Special case: $\\int_a^b f'(x)\\,dx = f(b)-f(a)$. Integrating a rate of change recovers the **net change** in the original quantity.\n\n**Exam relevance:** first-year calculus and university Calc 1 regularly ask you to prove Part 1 from the integral definition, apply Part 2 to evaluate areas, or differentiate an integral with variable limits (Part 1 + chain rule).",
+      "body_he_md": "משפט היסוד אינו טריק — הוא הגשר הקפדני בין **גבולות של סכומים** (רימן) ל**פונקציות קדומות** (אינטגרציה לא מסוימת). הבנת שני החלקים יחד מסבירה מדוע דיפרנציאציה ואינטגרציה הן פעולות הפוכות.\n\n**מ\"י חלק 1 — הוכחה מקוצרת (פונקציית צבירה):**\nתהי $G(x) = \\int_a^x f(t)\\,dt$ כאשר $f$ רציפה. מנת ההפרש היא\n$$\\frac{G(x+h)-G(x)}{h} = \\frac{1}{h}\\int_x^{x+h}f(t)\\,dt.$$\nגאומטרית, $\\int_x^{x+h}f(t)\\,dt$ הוא השטח המסומן של פס דק ברוחב $h$. עבור $h$ קטן, רציפות $f$ גורמת לה להישאר קרובה ל-$f(x)$ ב-$[x,x+h]$, ולכן השטח בקירוב $f(x)\\cdot h$. חלוקה ב-$h$ וגבול $h\\to 0$ נותנים $G'(x)=f(x)$.\n\nליתר דיוק, אחד הגבהים של הגרף בקטע נותן מלבן עם אותו שטח: קיים $c\\in[x,x+h]$ כך ש-$\\int_x^{x+h}f(t)\\,dt = f(c)\\cdot h$, ולכן המנה שווה ל-$f(c)$ ו-$c\\to x$ כאשר $h\\to 0$.\n\n**מ\"י חלק 2 — הוכחה (משפט ההערכה):**\nתהי $F$ פונקציה קדומה של $f$, והגדר $G(x)=\\int_a^x f(t)\\,dt$. לפי חלק 1, $G'(x)=f(x)=F'(x)$, ולכן $G(x)=F(x)+C$ על $[a,b]$. ב-$x=a$: $G(a)=0$, כלומר $C=-F(a)$. ב-$x=b$:\n$$\\int_a^b f(x)\\,dx = G(b) = F(b)-F(a). \\quad \\checkmark$$\n\n**הקשר העמוק:**\n- חלק 1 בונה פונקציה קדומה *מהאינטגרל עצמו* — לכל $f$ רציפה יש פונקציה קדומה $G$.\n- חלק 2 אומר שהערכת אינטגרל מסוים שווה למציאת *כל* פונקציה קדומה וחיסור ערכי הקצה — בפועל אין צורך בגבול סכומי רימן.\n- מקרה מיוחד: $\\int_a^b f'(x)\\,dx = f(b)-f(a)$. אינטגרציה של קצב שינוי משחזרת את **השינוי הנטו** בכמות המקורית.\n\n**רלוונטיות לבחינה:** בקורס אוניברסיטאי 5 יחידות ובחדו״א 1 מבקשים לעיתים להוכיח חלק 1 מההגדרה, ליישם חלק 2 לשטחים, או לגזור אינטגרל עם גבולות משתנים (חלק 1 + כלל שרשרת)."
     },
     {
       "kind": "theory",
@@ -120,8 +120,8 @@
           "difficulty": "easy",
           "body_en": "Evaluate $\\int_1^4 \\sqrt{x}\\,dx$ using FTC Part 2.",
           "body_he": "חשב $\\int_1^4 \\sqrt{x}\\,dx$ תוך שימוש במ\"י חלק 2.",
-          "solution_en": "**Solution:**\n\n$F(x) = \\frac{2}{3}x^{3/2}$. $\\int_1^4 = F(4)-F(1) = \\frac{2}{3}(8) - \\frac{2}{3}(1) = \\frac{16}{3}-\\frac{2}{3} = \\frac{14}{3}$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$F(x) = \\frac{2}{3}x^{3/2}$. $\\int_1^4 = F(4)-F(1) = \\frac{2}{3}(8) - \\frac{2}{3}(1) = \\frac{16}{3}-\\frac{2}{3} = \\frac{14}{3}$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$F(x) = \\frac{2}{3}x^{3/2}$. $\\int_1^4 = F(4)-F(1) = \\frac{2}{3}(8) - \\frac{2}{3}(1) = \\frac{16}{3}-\\frac{2}{3} = \\frac{14}{3}$.",
+          "solution_he": "**פתרון:**\n\n$F(x) = \\frac{2}{3}x^{3/2}$. $\\int_1^4 = F(4)-F(1) = \\frac{2}{3}(8) - \\frac{2}{3}(1) = \\frac{16}{3}-\\frac{2}{3} = \\frac{14}{3}$.",
           "points": 5
         },
         {
@@ -138,8 +138,8 @@
           "difficulty": "easy",
           "body_en": "Compute $\\int_0^{\\pi} \\sin x\\,dx$.",
           "body_he": "חשב $\\int_0^{\\pi} \\sin x\\,dx$.",
-          "solution_en": "**Solution:**\n\n$[-\\cos x]_0^{\\pi} = -\\cos\\pi+\\cos 0 = 1+1 = 2$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$[-\\cos x]_0^{\\pi} = -\\cos\\pi+\\cos 0 = 1+1 = 2$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$[-\\cos x]_0^{\\pi} = -\\cos\\pi+\\cos 0 = 1+1 = 2$.",
+          "solution_he": "**פתרון:**\n\n$[-\\cos x]_0^{\\pi} = -\\cos\\pi+\\cos 0 = 1+1 = 2$.",
           "points": 5
         },
         {
@@ -147,8 +147,8 @@
           "difficulty": "medium",
           "body_en": "Find $\\dfrac{d}{dx}\\int_x^3 \\tan(t^2)\\,dt$.",
           "body_he": "מצאו $\\dfrac{d}{dx}\\int_x^3 \\tan(t^2)\\,dt$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nReverse limits: $-\\int_3^x \\tan(t^2)\\,dt$. FTC Part 1: $-\\tan(x^2)$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nהפוך גבולות: $-\\int_3^x \\tan(t^2)\\,dt$. מ\"י חלק 1: $-\\tan(x^2)$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nReverse limits: $-\\int_3^x \\tan(t^2)\\,dt$. FTC Part 1: $-\\tan(x^2)$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nהפוך גבולות: $-\\int_3^x \\tan(t^2)\\,dt$. מ\"י חלק 1: $-\\tan(x^2)$.",
           "points": 5
         },
         {
@@ -156,8 +156,8 @@
           "difficulty": "medium",
           "body_en": "Express $\\int_0^n i^2$ as a closed-form sum, then take $n\\to\\infty$ to show $\\int_0^1 x^2\\,dx = 1/3$.",
           "body_he": "הבע $\\sum_{i=1}^n i^2$ כנוסחה סגורה, ואז קח $n\\to\\infty$ להראות ש-$\\int_0^1 x^2\\,dx = 1/3$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$R_n = \\frac{1}{n}\\sum_{i=1}^n (i/n)^2 = \\frac{1}{n^3}\\sum i^2 = \\frac{1}{n^3}\\cdot\\frac{n(n+1)(2n+1)}{6}$. As $n\\to\\infty$: $\\to \\frac{2n^3}{6n^3} = \\frac{1}{3}$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$R_n = \\frac{1}{n}\\sum_{i=1}^n (i/n)^2 = \\frac{1}{n^3}\\sum i^2 = \\frac{1}{n^3}\\cdot\\frac{n(n+1)(2n+1)}{6}$. כאשר $n\\to\\infty$: $\\to \\frac{2n^3}{6n^3} = \\frac{1}{3}$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$R_n = \\frac{1}{n}\\sum_{i=1}^n (i/n)^2 = \\frac{1}{n^3}\\sum i^2 = \\frac{1}{n^3}\\cdot\\frac{n(n+1)(2n+1)}{6}$. As $n\\to\\infty$: $\\to \\frac{2n^3}{6n^3} = \\frac{1}{3}$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$R_n = \\frac{1}{n}\\sum_{i=1}^n (i/n)^2 = \\frac{1}{n^3}\\sum i^2 = \\frac{1}{n^3}\\cdot\\frac{n(n+1)(2n+1)}{6}$. כאשר $n\\to\\infty$: $\\to \\frac{2n^3}{6n^3} = \\frac{1}{3}$.",
           "points": 5
         },
         {
@@ -165,8 +165,8 @@
           "difficulty": "medium",
           "body_en": "Compute $\\int_1^e \\frac{\\ln x}{x}\\,dx$.",
           "body_he": "חשב $\\int_1^e \\frac{\\ln x}{x}\\,dx$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nAntiderivative of $\\ln x/x$ is $(\\ln x)^2/2$. $[(\\ln x)^2/2]_1^e = (1)^2/2 - 0 = 1/2$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nפונקציה קדומה של $\\ln x/x$ היא $(\\ln x)^2/2$. $[(\\ln x)^2/2]_1^e = (1)^2/2 - 0 = 1/2$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nAntiderivative of $\\ln x/x$ is $(\\ln x)^2/2$. $[(\\ln x)^2/2]_1^e = (1)^2/2 - 0 = 1/2$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nפונקציה קדומה של $\\ln x/x$ היא $(\\ln x)^2/2$. $[(\\ln x)^2/2]_1^e = (1)^2/2 - 0 = 1/2$.",
           "points": 5
         },
         {
@@ -174,8 +174,8 @@
           "difficulty": "medium",
           "body_en": "Find $G'(x)$ for $G(x) = \\int_{x}^{x^2} \\cos t\\,dt$.",
           "body_he": "מצאו $G'(x)$ עבור $G(x) = \\int_{x}^{x^2} \\cos t\\,dt$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nSplit: $G(x) = \\int_0^{x^2}\\cos t\\,dt - \\int_0^x \\cos t\\,dt$. $G'(x) = \\cos(x^2)\\cdot 2x - \\cos x = 2x\\cos(x^2)-\\cos x$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nפצל: $G(x) = \\int_0^{x^2}\\cos t\\,dt - \\int_0^x \\cos t\\,dt$. $G'(x) = \\cos(x^2)\\cdot 2x - \\cos x = 2x\\cos(x^2)-\\cos x$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nSplit: $G(x) = \\int_0^{x^2}\\cos t\\,dt - \\int_0^x \\cos t\\,dt$. $G'(x) = \\cos(x^2)\\cdot 2x - \\cos x = 2x\\cos(x^2)-\\cos x$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nפצל: $G(x) = \\int_0^{x^2}\\cos t\\,dt - \\int_0^x \\cos t\\,dt$. $G'(x) = \\cos(x^2)\\cdot 2x - \\cos x = 2x\\cos(x^2)-\\cos x$.",
           "points": 5
         },
         {
@@ -192,7 +192,7 @@
           "difficulty": "hard",
           "body_en": "Prove FTC Part 1 rigorously: if $f$ is continuous on $[a,b]$ and $G(x) = \\int_a^x f(t)\\,dt$, then $G'(x) = f(x)$.",
           "body_he": "הוכח בקפדנות את מ\"י חלק 1: אם $f$ רציפה על $[a,b]$ ו-$G(x) = \\int_a^x f(t)\\,dt$, אז $G'(x) = f(x)$.",
-          "solution_en": "$G(x+h)-G(x) = \\int_x^{x+h}f(t)\\,dt$. By the average-rate idea for integrals: $= f(c)\\cdot h$ for some $c$ between $x$ and $x+h$. So $(G(x+h)-G(x))/h = f(c)$. As $h\\to 0$, $c\\to x$, so by continuity of $f$: $G'(x) = \\lim_{h\\to 0}f(c) = f(x)$.",
+          "solution_en": "$G(x+h)-G(x) = \\int_x^{x+h}f(t)\\,dt$. This area equals that of one rectangle: $= f(c)\\cdot h$ for some $c$ between $x$ and $x+h$. So $(G(x+h)-G(x))/h = f(c)$. As $h\\to 0$, $c\\to x$, so by continuity of $f$: $G'(x) = \\lim_{h\\to 0}f(c) = f(x)$.",
           "solution_he": "$G(x+h)-G(x) = \\int_x^{x+h}f(t)\\,dt$. לפי משפט הערך הממוצע לאינטגרלים: $= f(c)\\cdot h$ לאיזשהו $c$ בין $x$ ל-$x+h$. לכן $(G(x+h)-G(x))/h = f(c)$. כאשר $h\\to 0$, $c\\to x$, לכן לפי רציפות $f$: $G'(x) = \\lim_{h\\to 0}f(c) = f(x)$.",
           "points": 5
         },
@@ -201,8 +201,8 @@
           "difficulty": "hard",
           "body_en": "Use Riemann sums to prove $\\int_0^1 x\\,dx = 1/2$ by computing $\\lim_{n\\to\\infty}R_n$.",
           "body_he": "השתמש בסכומי רימן להוכחה ש-$\\int_0^1 x\\,dx = 1/2$ על ידי חישוב $\\lim_{n\\to\\infty}R_n$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$\\Delta x = 1/n$, $x_i = i/n$. $R_n = \\sum_{i=1}^n (i/n)(1/n) = \\frac{1}{n^2}\\sum_{i=1}^n i = \\frac{1}{n^2}\\cdot\\frac{n(n+1)}{2} = \\frac{n+1}{2n}$. As $n\\to\\infty$: $R_n\\to 1/2$. ✓\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\Delta x = 1/n$, $x_i = i/n$. $R_n = \\sum_{i=1}^n (i/n)(1/n) = \\frac{1}{n^2}\\sum_{i=1}^n i = \\frac{1}{n^2}\\cdot\\frac{n(n+1)}{2} = \\frac{n+1}{2n}$. כאשר $n\\to\\infty$: $R_n\\to 1/2$. ✓\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$\\Delta x = 1/n$, $x_i = i/n$. $R_n = \\sum_{i=1}^n (i/n)(1/n) = \\frac{1}{n^2}\\sum_{i=1}^n i = \\frac{1}{n^2}\\cdot\\frac{n(n+1)}{2} = \\frac{n+1}{2n}$. As $n\\to\\infty$: $R_n\\to 1/2$. ✓",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\Delta x = 1/n$, $x_i = i/n$. $R_n = \\sum_{i=1}^n (i/n)(1/n) = \\frac{1}{n^2}\\sum_{i=1}^n i = \\frac{1}{n^2}\\cdot\\frac{n(n+1)}{2} = \\frac{n+1}{2n}$. כאשר $n\\to\\infty$: $R_n\\to 1/2$. ✓",
           "points": 5
         },
         {
@@ -219,8 +219,8 @@
           "difficulty": "hard",
           "body_en": "Let $F(x) = \\int_0^x f(t)\\,dt$ where $f$ is continuous. Show that if $f(t) > 0$ for all $t$, then $F$ is strictly increasing.",
           "body_he": "תהי $F(x) = \\int_0^x f(t)\\,dt$ כאשר $f$ רציפה. הראה שאם $f(t) > 0$ לכל $t$, אז $F$ עולה ממש.",
-          "solution_en": "By FTC Part 1: $F'(x) = f(x) > 0$ for all $x$. A function with positive derivative is strictly increasing (by the average-rate idea: for $x_1 < x_2$, $F(x_2)-F(x_1) = F'(c)(x_2-x_1) > 0$).",
-          "solution_he": "לפי מ\"י חלק 1: $F'(x) = f(x) > 0$ לכל $x$. פונקציה עם נגזרת חיובית עולה ממש (לפי רעיון קצב ממוצע: לכל $x_1 < x_2$, $F(x_2)-F(x_1) = F'(c)(x_2-x_1) > 0$).",
+          "solution_en": "By FTC Part 1: $F'(x) = f(x) > 0$ for all $x$. A function with positive derivative is strictly increasing (a positive derivative means growth: for $x_1 < x_2$, $F(x_2)-F(x_1) = F'(c)(x_2-x_1) > 0$).",
+          "solution_he": "לפי מ\"י חלק 1: $F'(x) = f(x) > 0$ לכל $x$. פונקציה עם נגזרת חיובית עולה ממש (כי נגזרת חיובית פירושה עלייה: לכל $x_1 < x_2$, $F(x_2)-F(x_1) = F'(c)(x_2-x_1) > 0$).",
           "points": 5
         }
       ]
@@ -269,8 +269,8 @@
       "difficulty": "easy",
       "stem_en": "The Fundamental Theorem (part 2) states $\\displaystyle\\int_a^b f(x)\\,dx=$",
       "stem_he": "המשפט היסודי (חלק 2) קובע $\\displaystyle\\int_a^b f(x)\\,dx=$",
-      "explanation_en": "**$\\int_a^b f=F(b)-F(a)$ where $F'=f$.**\n\n**Answer:** $F(b)-F(a)$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$\\int_a^b f=F(b)-F(a)$.**\n\n**תשובה:** $F(b)-F(a)$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\int_a^b f=F(b)-F(a)$ where $F'=f$.**\n\n**Answer:** $F(b)-F(a)$.",
+      "explanation_he": "**$\\int_a^b f=F(b)-F(a)$.**\n\n**תשובה:** $F(b)-F(a)$.",
       "skill_atoms": [
         "ftc"
       ],
@@ -315,8 +315,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{3} 2x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{3} 2x\\,dx$.",
-      "explanation_en": "**$[x^2]_0^3=9$.**\n\n**Answer:** $9$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$[x^2]_0^3=9$.**\n\n**תשובה:** $9$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$[x^2]_0^3=9$.**\n\n**Answer:** $9$.",
+      "explanation_he": "**$[x^2]_0^3=9$.**\n\n**תשובה:** $9$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -342,8 +342,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{2} x^2\\,dx$ using the FTC.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{2} x^2\\,dx$ בעזרת המשפט היסודי.",
-      "explanation_en": "**Step 1 — Antiderivative.** $F(x)=\\dfrac{x^3}{3}$.\n\n**Step 2 — Evaluate.** $F(2)=\\dfrac{8}{3}$, $F(0)=0$.\n\n**Step 3 — Subtract.** $\\dfrac{8}{3}-0=\\dfrac{8}{3}$.\n\n**Answer:** $\\approx 2.6667$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\dfrac{x^3}{3}$.\n\n**שלב 2 — הצבה.** $\\dfrac83$ ו-$0$.\n\n**שלב 3 — חיסור.** $\\dfrac83$.\n\n**תשובה:** $\\approx 2.6667$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Step 1 — Antiderivative.** $F(x)=\\dfrac{x^3}{3}$.\n\n**Step 2 — Evaluate.** $F(2)=\\dfrac{8}{3}$, $F(0)=0$.\n\n**Step 3 — Subtract.** $\\dfrac{8}{3}-0=\\dfrac{8}{3}$.\n\n**Answer:** $\\approx 2.6667$.",
+      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\dfrac{x^3}{3}$.\n\n**שלב 2 — הצבה.** $\\dfrac83$ ו-$0$.\n\n**שלב 3 — חיסור.** $\\dfrac83$.\n\n**תשובה:** $\\approx 2.6667$.",
       "skill_atoms": [
         "ftc"
       ],
@@ -377,8 +377,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: the FTC links differentiation and integration as inverse processes.",
       "stem_he": "נכון או לא נכון: המשפט היסודי מקשר בין גזירה לאינטגרציה כתהליכים הפוכים.",
-      "explanation_en": "**Yes — that is exactly what the FTC says** — **true**.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**כן — זה בדיוק מה שהמשפט היסודי אומר** — **נכון**.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Yes — that is exactly what the FTC says** — **true**.",
+      "explanation_he": "**כן — זה בדיוק מה שהמשפט היסודי אומר** — **נכון**.",
       "skill_atoms": [
         "ftc"
       ],
@@ -399,8 +399,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{2} x^2\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{2} x^2\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$\\left[\\dfrac{x^3}{3}\\right]_0^2=\\dfrac{8}{3}\\approx 2.6667$.**\n\n**Answer:** $\\approx 2.6667$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$=\\dfrac83\\approx 2.6667$.**\n\n**תשובה:** $\\approx 2.6667$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\left[\\dfrac{x^3}{3}\\right]_0^2=\\dfrac{8}{3}\\approx 2.6667$.**\n\n**Answer:** $\\approx 2.6667$.",
+      "explanation_he": "**$\\left[\\dfrac{x^3}{3}\\right]_0^2=\\dfrac{8}{3}\\approx 2.6667$.**\n\n**תשובה:** $\\approx 2.6667$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -426,8 +426,8 @@
       "difficulty": "easy",
       "stem_en": "Find the area under $f(x)=x$ from $0$ to $4$ (a triangle).",
       "stem_he": "מצאו את השטח מתחת ל-$f(x)=x$ מ-$0$ עד $4$ (משולש).",
-      "explanation_en": "**Area $=\\tfrac12\\cdot 4\\cdot 4=8$** (matches $\\int_0^4 x\\,dx$).\n\n**Answer:** $8$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שטח $=\\tfrac12\\cdot 4\\cdot 4=8$.**\n\n**תשובה:** $8$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Area $=\\tfrac12\\cdot 4\\cdot 4=8$** (matches $\\int_0^4 x\\,dx$).\n\n**Answer:** $8$.",
+      "explanation_he": "**שטח $=\\tfrac12\\cdot 4\\cdot 4=8$.**\n\n**תשובה:** $8$.",
       "skill_atoms": [
         "riemann_sum"
       ],
@@ -453,8 +453,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{5} 3\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{5} 3\\,dx$.",
-      "explanation_en": "**$[3x]_0^5=15$.**\n\n**Answer:** $15$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$[3x]_0^5=15$.**\n\n**תשובה:** $15$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$[3x]_0^5=15$.**\n\n**Answer:** $15$.",
+      "explanation_he": "**$[3x]_0^5=15$.**\n\n**תשובה:** $15$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -480,8 +480,8 @@
       "difficulty": "medium",
       "stem_en": "By the FTC (part 1), $\\dfrac{d}{dx}\\displaystyle\\int_a^x f(t)\\,dt=$",
       "stem_he": "לפי המשפט היסודי (חלק 1), $\\dfrac{d}{dx}\\displaystyle\\int_a^x f(t)\\,dt=$",
-      "explanation_en": "**Differentiating the integral recovers the integrand: $f(x)$.**\n\n**Answer:** $f(x)$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**גזירת האינטגרל מחזירה את הפונקציה: $f(x)$.**\n\n**תשובה:** $f(x)$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Differentiating the integral recovers the integrand: $f(x)$.**\n\n**Answer:** $f(x)$.",
+      "explanation_he": "**גזירת האינטגרל מחזירה את הפונקציה: $f(x)$.**\n\n**תשובה:** $f(x)$.",
       "skill_atoms": [
         "ftc"
       ],
@@ -526,8 +526,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_1^{2} x^2\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_1^{2} x^2\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$\\left[\\dfrac{x^3}{3}\\right]_1^2=\\dfrac{7}{3}\\approx 2.3333$.**\n\n**Answer:** $\\approx 2.3333$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$=\\dfrac73\\approx 2.3333$.**\n\n**תשובה:** $\\approx 2.3333$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\left[\\dfrac{x^3}{3}\\right]_1^2=\\dfrac{7}{3}\\approx 2.3333$.**\n\n**Answer:** $\\approx 2.3333$.",
+      "explanation_he": "**$\\left[\\dfrac{x^3}{3}\\right]_1^2=\\dfrac{7}{3}\\approx 2.3333$.**\n\n**תשובה:** $\\approx 2.3333$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -553,8 +553,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{2} (2x+1)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{2} (2x+1)\\,dx$.",
-      "explanation_en": "**$[x^2+x]_0^2=4+2=6$.**\n\n**Answer:** $6$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$[x^2+x]_0^2=6$.**\n\n**תשובה:** $6$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$[x^2+x]_0^2=4+2=6$.**\n\n**Answer:** $6$.",
+      "explanation_he": "**$[x^2+x]_0^2=4+2=6$.**\n\n**תשובה:** $6$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -580,8 +580,8 @@
       "difficulty": "medium",
       "stem_en": "Find the area under $f(x)=x$ from $0$ to $6$.",
       "stem_he": "מצאו את השטח מתחת ל-$f(x)=x$ מ-$0$ עד $6$.",
-      "explanation_en": "**$\\tfrac12\\cdot 6\\cdot 6=18$.**\n\n**Answer:** $18$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$\\tfrac12\\cdot 6\\cdot 6=18$.**\n\n**תשובה:** $18$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\tfrac12\\cdot 6\\cdot 6=18$.**\n\n**Answer:** $18$.",
+      "explanation_he": "**$\\tfrac12\\cdot 6\\cdot 6=18$.**\n\n**תשובה:** $18$.",
       "skill_atoms": [
         "riemann_sum"
       ],
@@ -607,8 +607,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{1} 4x^3\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{1} 4x^3\\,dx$.",
-      "explanation_en": "**$[x^4]_0^1=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$[x^4]_0^1=1$.**\n\n**תשובה:** $1$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$[x^4]_0^1=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**$[x^4]_0^1=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -634,8 +634,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{3} (x^2+2x)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{3} (x^2+2x)\\,dx$.",
-      "explanation_en": "**$\\left[\\dfrac{x^3}{3}+x^2\\right]_0^3=9+9=18$.**\n\n**Answer:** $18$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$=9+9=18$.**\n\n**תשובה:** $18$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\left[\\dfrac{x^3}{3}+x^2\\right]_0^3=9+9=18$.**\n\n**Answer:** $18$.",
+      "explanation_he": "**$\\left[\\dfrac{x^3}{3}+x^2\\right]_0^3=9+9=18$.**\n\n**תשובה:** $18$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -661,8 +661,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_1^{2} (3x^2-1)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^{2} (3x^2-1)\\,dx$.",
-      "explanation_en": "**$[x^3-x]_1^2=(8-2)-(1-1)=6$.**\n\n**Answer:** $6$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$[x^3-x]_1^2=6$.**\n\n**תשובה:** $6$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$[x^3-x]_1^2=(8-2)-(1-1)=6$.**\n\n**Answer:** $6$.",
+      "explanation_he": "**$[x^3-x]_1^2=(8-2)-(1-1)=6$.**\n\n**תשובה:** $6$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -688,8 +688,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{2} x^3\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{2} x^3\\,dx$.",
-      "explanation_en": "**$\\left[\\dfrac{x^4}{4}\\right]_0^2=\\dfrac{16}{4}=4$.**\n\n**Answer:** $4$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$=4$.**\n\n**תשובה:** $4$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\left[\\dfrac{x^4}{4}\\right]_0^2=\\dfrac{16}{4}=4$.**\n\n**Answer:** $4$.",
+      "explanation_he": "**$\\left[\\dfrac{x^4}{4}\\right]_0^2=\\dfrac{16}{4}=4$.**\n\n**תשובה:** $4$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -722,8 +722,8 @@
       "points_level_min": "university",
       "stem_en": "FTC2: $\\int_a^b f = F(b)-F($ ____ $)$ when $F'=f$.",
       "stem_he": "FTC2: $\\int_a^b f = F(b)-F($ ____ $)$ כאשר $F'=f$.",
-      "explanation_en": "**Step 1.** Recall the definition from this lesson.\n\n**Step 2.** The missing token completes the standard formula.\n\n**Step 3.** Answer: a.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** נזכרים בהגדרה מהשיעור.\n\n**שלב 2.** המילה החסרה משלימה את הנוסחה.\n\n**שלב 3.** תשובה: a.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "answer_payload": {
         "acceptable_answers": [
           "a",
@@ -745,8 +745,8 @@
       "points_level_min": "university",
       "stem_en": "Does FTC1 say $\\frac{d}{dx}\\int_a^x f(t)\\,dt = f(x)$ for continuous $f$? (yes/no)",
       "stem_he": "האם FTC1 אומר $\\frac{d}{dx}\\int_a^x f = f(x)$ לרציפה? (yes/no)",
-      "explanation_en": "**Step 1.** Apply the core definition carefully.\n\n**Step 2.** Avoid the common misconception named in the stem.\n\n**Step 3.** Answer: yes.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** מפעילים את ההגדרה בזהירות.\n\n**שלב 2.** נמנעים מהטעות הנפוצה.\n\n**שלב 3.** תשובה: yes.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "answer_payload": {
         "acceptable_answers": [
           "yes",
@@ -768,8 +768,8 @@
       "points_level_min": "university",
       "stem_en": "Match each concept to the correct description.",
       "stem_he": "התאימו כל מושג לתיאור הנכון.",
-      "explanation_en": "Matching separates definitions that students often conflate on exams.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "ההתאמה מפרידה הגדרות שסטודנטים מערבבים לעיתים בבחינה.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "Matching separates definitions that students often conflate on exams.",
+      "explanation_he": "ההתאמה מפרידה הגדרות שסטודנטים מערבבים לעיתים בבחינה.",
       "answer_payload": {
         "pairs_en": [
           {
@@ -824,8 +824,8 @@
       "points_level_min": "university",
       "stem_en": "Order the steps of the standard solution method for this topic.",
       "stem_he": "סדרו את שלבי שיטת הפתרון הסטנדרטית לנושא זה.",
-      "explanation_en": "A stable step order prevents algebra-before-setup mistakes.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "סדר שלבים יציב מונע טעויות אלגברה-לפני-הצבה.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "A stable step order prevents algebra-before-setup mistakes.",
+      "explanation_he": "סדר שלבים יציב מונע טעויות אלגברה-לפני-הצבה.",
       "answer_payload": {
         "order_en": [
           "Set up Riemann/definite integral",
@@ -856,8 +856,8 @@
       "points_level_min": "university",
       "stem_en": "Select **all** correct statements.",
       "stem_he": "סמנו את **כל** ההיגדים הנכונים.",
-      "explanation_en": "Each false option encodes a standard exam misconception for this topic.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "כל אפשרות שגויה מקודדת טעות בחינה אופיינית לנושא.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "Each false option encodes a standard exam misconception for this topic.",
+      "explanation_he": "כל אפשרות שגויה מקודדת טעות בחינה אופיינית לנושא.",
       "options_en": [
         "Continuous functions on [a,b] are integrable",
         "FTC1 differentiates an integral with variable upper limit",
@@ -911,8 +911,8 @@
       "needs_review": true,
       "stem_en": "State FTC1 and FTC2 carefully, including hypotheses.",
       "stem_he": "נסחו FTC1 ו-FTC2 בזהירות, כולל הנחות.",
-      "explanation_en": "**Step 1.** Write hypotheses.\n\n**Step 2.** Apply the lesson’s main theorem.\n\n**Step 3.** Finish the derivation to the claimed identity.\n\n**Step 4.** Box the final statement and note any hypotheses used.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** כתבו הנחות.\n\n**שלב 2.** הפעילו את משפט השיעור.\n\n**שלב 3.** סיימו את הגזירה.\n\n**שלב 4.** סמנו את הטענה הסופית וציינו הנחות.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "answer_payload": {
         "steps_en": [
           "State hypotheses / setup.",
@@ -945,8 +945,8 @@
       "needs_review": true,
       "stem_en": "Compute $\\int_0^2 3x^2\\,dx$.",
       "stem_he": "חשבו $\\int_0^2 3x^2\\,dx$.",
-      "explanation_en": "**Step 1.** Set up from definitions.\n\n**Step 2.** Compute carefully.\n\n**Step 3.** Final answer: 8.\n\n**Step 4.** State what the number means in the model.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** הציבו מההגדרות.\n\n**שלב 2.** חשבו בזהירות.\n\n**שלב 3.** תשובה: 8.\n\n**שלב 4.** פרשו את המספר במודל.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "Final answer: 8.",
+      "explanation_he": "",
       "answer_payload": {
         "steps_en": [
           "Set up using the lesson definition.",
@@ -978,8 +978,8 @@
       "points_level_min": "university",
       "stem_en": "$\\frac{d}{dx}\\int_0^{x^2}\\sin(t^2)\\,dt$ equals:",
       "stem_he": "$\\frac{d}{dx}\\int_0^{x^2}\\sin(t^2)\\,dt$ שווה ל:",
-      "explanation_en": "**Reasoning.** The correct option matches the definition used throughout the lesson.\n\n**Answer index:** 0.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**נימוק.** האפשרות הנכונה תואמת את ההגדרה בשיעור.\n\n**אינדקס:** 0.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "options_en": [
         "$2x\\sin(x^4)$",
         "$\\sin(x^2)$",
@@ -1023,8 +1023,8 @@
       "points_level_min": "university",
       "stem_en": "$\\int_0^2 3x^2\\,dx$ equals?",
       "stem_he": "$\\int_0^2 3x^2\\,dx$ שווה?",
-      "explanation_en": "**Step 1.** Identify the formula.\n\n**Step 2.** Substitute values.\n\n**Step 3.** Result 8.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** זהו את הנוסחה.\n\n**שלב 2.** הציבו ערכים.\n\n**שלב 3.** התוצאה 8.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "correct_answer": "8",
       "answer_payload": {
         "value": 8
@@ -1049,8 +1049,8 @@
       "points_level_min": "university",
       "stem_en": "Net displacement equals ∫ v; total distance uses ∫|v|.",
       "stem_he": "תזוזה נטו היא ∫ v; מרחק כולל משתמש ב-∫|v|.",
-      "explanation_en": "**Evaluation.** The statement is true by the lesson’s definitions.\n\n**Key point.** Check hypotheses before accepting slogans.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**הערכה.** ההיגד נכון לפי הגדרות השיעור.\n\n**נקודה.** בדקו הנחות לפני שמקבלים סיסמאות.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "correct_answer": true,
       "answer_payload": {
         "correct": true
@@ -1071,8 +1071,8 @@
       "points_level_min": "university",
       "stem_en": "F(x)=x³, F(2)−F(0)=?",
       "stem_he": "F(x)=x³, F(2)−F(0)=?",
-      "explanation_en": "**Step 1.** Rearrange or evaluate the defining expression.\n\n**Step 2.** Use powers carefully (e.g. a^b in verify).\n\n**Step 3.** Result 8.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** סדרו מחדש או העריכו את הביטוי.\n\n**שלב 2.** זהירות בחזקות.\n\n**שלב 3.** התוצאה 8.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "correct_answer": "8",
       "answer_payload": {
         "value": 8
@@ -1098,8 +1098,8 @@
       "points_level_min": "university",
       "stem_en": "A Riemann sum becomes the integral when mesh →:",
       "stem_he": "סכום רימן הופך לאינטגרל כאשר הרשת →:",
-      "explanation_en": "**Picture the situation.** The best choice aligns with the geometric/statistical intuition from the worked examples.\n\n**Answer index:** 0.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university Riemann integrals and FTC, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**דמיינו את המצב.** הבחירה הטובה תואמת את האינטואיציה מהדוגמאות.\n\n**אינדקס:** 0.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** באינטגרלי רימן ו-FTC באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "options_en": [
         "0",
         "∞",

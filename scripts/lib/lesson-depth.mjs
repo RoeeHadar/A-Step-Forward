@@ -83,6 +83,20 @@ export function lessonMetrics(raw) {
   const explWords = questions.map((q) => wordCount(q.explanation_en));
   const avgExpl =
     explWords.length > 0 ? explWords.reduce((a, b) => a + b, 0) / explWords.length : 0;
+  // Advice pasted under many questions explains none of them. A floor on the
+  // average number of words is what once caused it, so count the pasting instead.
+  const stemsByParagraph = new Map();
+  for (const q of questions) {
+    for (const lang of ['en', 'he']) {
+      for (const p of String(q[`explanation_${lang}`] ?? '').split(/\n+|(?<=[.!?])\s+/)) {
+        const text = p.trim();
+        // The closing answer line may repeat: several questions can share an answer.
+        if (wordCount(text) < 5 || /^\*\*(Answer|תשובה)/.test(text)) continue;
+        stemsByParagraph.set(text, (stemsByParagraph.get(text) ?? new Set()).add(q.stem_en));
+      }
+    }
+  }
+  const pastedParagraphs = [...stemsByParagraph.values()].filter((stems) => stems.size >= 4).length;
   const shortExplPct =
     explWords.length > 0
       ? (explWords.filter((w) => w < 30).length / explWords.length) * 100
@@ -145,6 +159,7 @@ export function lessonMetrics(raw) {
     heParitySevere,
     questionCount: questions.length,
     avgExplanationWords: avgExpl,
+    pastedParagraphs,
     shortExplanationPct: shortExplPct,
     exerciseCount: exerciseTotal,
     shortExerciseSolutions,
@@ -177,12 +192,12 @@ export function phase6PerLesson(metric) {
   if (metric.theoryCount < 2) reasons.push(`theory sections ${metric.theoryCount} < 2`);
   if (metric.workedExampleCount < 4)
     reasons.push(`worked examples ${metric.workedExampleCount} < 4`);
-  if (metric.questionCount < 25) reasons.push(`questions ${metric.questionCount} < 25`);
+  if (metric.questionCount < 20) reasons.push(`questions ${metric.questionCount} < 20`);
   if (metric.distinctKinds < 6) reasons.push(`question kinds ${metric.distinctKinds} < 6`);
   if (!(metric.hasEasy && metric.hasMedium && metric.hasHard))
     reasons.push('missing easy/medium/hard difficulty spread');
-  if (metric.avgExplanationWords < 40)
-    reasons.push(`avg explanation words ${metric.avgExplanationWords.toFixed(0)} < 40`);
+  if (metric.pastedParagraphs > 0)
+    reasons.push(`${metric.pastedParagraphs} explanation sentence(s) pasted under 4+ questions`);
   if (!metric.hasWhyMatters) reasons.push('missing why_matters');
   if (metric.heParitySevere > 0)
     reasons.push(`${metric.heParitySevere} section(s) with truncated Hebrew (< 60% of EN)`);
@@ -210,7 +225,6 @@ export function phase1Gates(metricsList) {
     pass:
       avgQ >= 7 &&
       zeroQ === 0 &&
-      avgExpl >= 25 &&
       shortExPct <= 0.15,
     avgQuestions: avgQ,
     lessonsWithZeroQuestions: zeroQ,

@@ -18,7 +18,7 @@ import { getCategoryById } from '@/lib/curriculum-categories';
 import { toIsoDateOnly } from '@/lib/goal-track';
 import { canonicalConceptId } from '@/lib/plan-catalog';
 import { getFrontier, hasFrontier } from '@/lib/plan-pacing';
-import { isHeldOut } from '@/lib/school-scope';
+import { isHeldOut, schoolTopicsOfWeek } from '@/lib/school-scope';
 import type { LearnerProfileRow } from '@/lib/neon-db';
 import { learnerTrack } from '@/lib/weekly-question-bank';
 
@@ -111,6 +111,7 @@ export interface StudentPictureInput {
   mastery: MasteryRecord[];
   answers: AnswerRecord[];
   activeWeekConceptIds: string[];
+  activeWeekNumber?: number | null;
   now?: Date;
 }
 
@@ -326,7 +327,9 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
     // A university id for such a topic, like `uni_integration_techniques`.
     !isHeldOut(canonicalConceptId(id) ?? id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
-  const thisWeek = uniqueByTopic(input.activeWeekConceptIds).filter(belongs);
+  const thisWeek = uniqueByTopic(
+    schoolTopicsOfWeek(input.activeWeekConceptIds, examTrack, input.activeWeekNumber ?? null),
+  ).filter(belongs);
 
   const answers = [...input.answers].sort((a, b) => time(a.at) - time(b.at));
   const answersByTopic = new Map<string, AnswerRecord[]>();

@@ -65,7 +65,7 @@ const pgArray = (value) =>
 
 function selectRows(query, params) {
   if (state.db === 'down') throw new Error('database down');
-  if (/SELECT pw\.concepts/.test(query)) return [{ concepts: ['logarithms', 'derivatives_rules'] }];
+  if (/SELECT pw\.concepts/.test(query)) return [{ concepts: ['logarithms', 'derivatives_rules'], week_number: 1 }];
   if (/FROM lesson_questions q\s+JOIN lessons l/.test(query)) {
     return pgArray(params[0]).flatMap((id) => (lessonRow(id)?.questions ?? [])
       .filter((q) => q.kind === 'open' || q.kind === 'derivation')

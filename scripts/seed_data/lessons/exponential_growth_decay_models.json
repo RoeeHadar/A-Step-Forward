@@ -211,7 +211,7 @@
           "body_en": "A drug is eliminated from the body continuously at rate $k$. At $t=0$: 500mg. At $t=4$ hours: 300mg. (a) Find $k$. (b) Find the half-life. (c) When does only 50mg remain?",
           "body_he": "תרופה מסולקת מהגוף ברציף בקצב $k$. ב-$t=0$: 500 מ\"ג. ב-$t=4$ שעות: 300 מ\"ג. (א) מצאו $k$. (ב) מחצית חיים. (ג) מתי נשאר 50 מ\"ג?",
           "solution_en": "(a) 500e^(4k)=300 → e^(4k)=0.6 → 4k=ln(0.6)≈-0.5108 → k≈-0.1277. (b) T₁/₂=ln2/|k|=0.6931/0.1277≈5.43 hours. (c) 500e^(-0.1277t)=50 → e^(-0.1277t)=0.1 → -0.1277t=ln(0.1)≈-2.303 → t≈18.04 hours.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n(א) k≈-0.1277. (ב) T₁/₂≈5.43 שעות. (ג) t≈18.04 שעות.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n(א) k≈-0.1277. (ב) T₁/₂≈5.43 שעות. (ג) t≈18.04 שעות.",
           "points": 12
         },
         {
@@ -262,7 +262,33 @@
       "exponential_growth",
       "growth_factor",
       "half_life"
-    ]
+    ],
+    "key_insights": [
+      "Growing by 5% means multiplying by 1.05 each time, not adding the same amount.",
+      "The initial amount is multiplied by the factor once for every time unit that passed.",
+      "To find a time, first isolate the power, and only then use ln."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "5% growth means a factor of 0.05",
+        "correction": "You keep the 100% and add 5%: the factor is 1.05. A 15% loss leaves 0.85.",
+        "detect_phrase_en": "percent",
+        "detect_phrase_he": "אחוז"
+      },
+      {
+        "wrong": "Two years of 10% growth is 20%",
+        "correction": "The second 10% is taken from a larger amount: 1.1 times 1.1 is 1.21, so 21%.",
+        "detect_phrase_en": "20%",
+        "detect_phrase_he": "20%"
+      },
+      {
+        "wrong": "Half-life means everything is gone after two of them",
+        "correction": "After one half is left, after two a quarter, after three an eighth.",
+        "detect_phrase_en": "half-life",
+        "detect_phrase_he": "מחצית"
+      }
+    ],
+    "tutor_pacing_hint": "Let the learner calculate the first two or three steps by hand before writing a formula. Check that the time unit matches the factor."
   },
   "questions": [
     {
@@ -271,8 +297,8 @@
       "difficulty": "easy",
       "stem_en": "What is the growth factor for a $5\\%$ increase per period?",
       "stem_he": "מהו גורם הגידול עבור עלייה של $5\\%$ לתקופה?",
-      "explanation_en": "**Growth factor $=1+r=1.05$.**\n\n**Answer:** $1.05$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**גורם גידול $=1+r=1.05$.**\n\n**תשובה:** $1.05$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**Growth factor $=1+r=1.05$.**\n\n**Answer:** $1.05$.",
+      "explanation_he": "**גורם גידול $=1+r=1.05$.**\n\n**תשובה:** $1.05$.",
       "skill_atoms": [
         "growth_factor"
       ],
@@ -316,8 +342,8 @@
       "difficulty": "easy",
       "stem_en": "A quantity is $100\\cdot 2^t$. Find its value at $t=3$.",
       "stem_he": "גודל נתון כ-$100\\cdot 2^t$. מצאו את ערכו ב-$t=3$.",
-      "explanation_en": "**$100\\cdot 2^3=100\\cdot 8=800$.**\n\n**Answer:** $800$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$100\\cdot 8=800$.**\n\n**תשובה:** $800$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$100\\cdot 2^3=100\\cdot 8=800$.**\n\n**Answer:** $800$.",
+      "explanation_he": "**$100\\cdot 2^3=100\\cdot 8=800$.**\n\n**תשובה:** $800$.",
       "skill_atoms": [
         "exponential_growth"
       ],
@@ -341,7 +367,7 @@
       "difficulty": "hard",
       "stem_en": "A population of $5000$ grows $4\\%$ per year. Find the population after $10$ years (round to 2).",
       "stem_he": "אוכלוסייה של $5000$ גדלה $4\\%$ בשנה. מצאו את האוכלוסייה אחרי $10$ שנים (עגלו ל-2).",
-      "explanation_en": "**Step 1 — Model.** $P=5000\\cdot 1.04^{10}$.\n\n**Step 2 — Compute $1.04^{10}\\approx 1.480244$.**\n\n**Step 3 — Multiply.** $\\approx 7401.22$.\n\n**Answer:** $\\approx 7401.22$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
+      "explanation_en": "**Step 1 — Model.** $P=5000\\cdot 1.04^{10}$.\n\n**Step 2 — Compute $1.04^{10}\\approx 1.480244$.**\n\n**Step 3 — Multiply.** $\\approx 7401.22$.\n\n**Answer:** $\\approx 7401.22$.",
       "explanation_he": "**שלב 1 — מודל.** $P=5000\\cdot 1.04^{10}$.\n\n**שלב 2 — $1.04^{10}\\approx 1.480244$.**\n\n**שלב 3 — כפל.** $\\approx 7401.22$.\n\n**תשובה:** $\\approx 7401.22$.",
       "skill_atoms": [
         "compound_growth"
@@ -375,8 +401,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: for exponential growth, the doubling time is constant.",
       "stem_he": "נכון או לא נכון: בגידול מעריכי, זמן ההכפלה קבוע.",
-      "explanation_en": "**Exponential growth has a constant doubling time** — **true**. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**לגידול מעריכי זמן הכפלה קבוע** — **נכון**. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**Exponential growth has a constant doubling time** — **true**.",
+      "explanation_he": "**לגידול מעריכי זמן הכפלה קבוע** — **נכון**.",
       "skill_atoms": [
         "exponential_growth"
       ],
@@ -396,8 +422,8 @@
       "difficulty": "easy",
       "stem_en": "A quantity decays as $80\\cdot\\left(\\tfrac12\\right)^t$. Find its value at $t=2$.",
       "stem_he": "גודל דועך כ-$80\\cdot\\left(\\tfrac12\\right)^t$. מצאו את ערכו ב-$t=2$.",
-      "explanation_en": "**$80\\cdot\\tfrac14=20$.**\n\n**Answer:** $20$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$80\\cdot\\tfrac14=20$.**\n\n**תשובה:** $20$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$80\\cdot\\tfrac14=20$.**\n\n**Answer:** $20$.",
+      "explanation_he": "**$80\\cdot\\tfrac14=20$.**\n\n**תשובה:** $20$.",
       "skill_atoms": [
         "exponential_decay"
       ],
@@ -421,8 +447,8 @@
       "difficulty": "easy",
       "stem_en": "Find $1000\\cdot 1.1^2$.",
       "stem_he": "חשבו $1000\\cdot 1.1^2$.",
-      "explanation_en": "**$1000\\cdot 1.21=1210$.**\n\n**Answer:** $1210$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$1000\\cdot 1.21=1210$.**\n\n**תשובה:** $1210$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$1000\\cdot 1.21=1210$.**\n\n**Answer:** $1210$.",
+      "explanation_he": "**$1000\\cdot 1.21=1210$.**\n\n**תשובה:** $1210$.",
       "skill_atoms": [
         "compound_growth"
       ],
@@ -446,8 +472,8 @@
       "difficulty": "easy",
       "stem_en": "A sample of $200$ halves twice. Find the remaining amount.",
       "stem_he": "דגימה של $200$ מתחצה פעמיים. מצאו את הכמות שנותרה.",
-      "explanation_en": "**$200\\cdot\\tfrac14=50$.**\n\n**Answer:** $50$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$200\\cdot\\tfrac14=50$.**\n\n**תשובה:** $50$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$200\\cdot\\tfrac14=50$.**\n\n**Answer:** $50$.",
+      "explanation_he": "**$200\\cdot\\tfrac14=50$.**\n\n**תשובה:** $50$.",
       "skill_atoms": [
         "half_life"
       ],
@@ -471,8 +497,8 @@
       "difficulty": "medium",
       "stem_en": "Find $500\\cdot 2^4$.",
       "stem_he": "חשבו $500\\cdot 2^4$.",
-      "explanation_en": "**$500\\cdot 16=8000$.**\n\n**Answer:** $8000$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$500\\cdot 16=8000$.**\n\n**תשובה:** $8000$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$500\\cdot 16=8000$.**\n\n**Answer:** $8000$.",
+      "explanation_he": "**$500\\cdot 16=8000$.**\n\n**תשובה:** $8000$.",
       "skill_atoms": [
         "exponential_growth"
       ],
@@ -496,8 +522,8 @@
       "difficulty": "medium",
       "stem_en": "Bacteria double every hour, starting at $100$. Find the count after $5$ hours.",
       "stem_he": "חיידקים מכפילים את עצמם כל שעה, מ-$100$. מצאו את הכמות אחרי $5$ שעות.",
-      "explanation_en": "**$100\\cdot 2^5=100\\cdot 32=3200$.**\n\n**Answer:** $3200$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$100\\cdot 32=3200$.**\n\n**תשובה:** $3200$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$100\\cdot 2^5=100\\cdot 32=3200$.**\n\n**Answer:** $3200$.",
+      "explanation_he": "**$100\\cdot 2^5=100\\cdot 32=3200$.**\n\n**תשובה:** $3200$.",
       "skill_atoms": [
         "exponential_growth"
       ],
@@ -521,8 +547,8 @@
       "difficulty": "medium",
       "stem_en": "Find $1000\\cdot 0.9^3$.",
       "stem_he": "חשבו $1000\\cdot 0.9^3$.",
-      "explanation_en": "**$1000\\cdot 0.729=729$.**\n\n**Answer:** $729$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$1000\\cdot 0.729=729$.**\n\n**תשובה:** $729$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$1000\\cdot 0.729=729$.**\n\n**Answer:** $729$.",
+      "explanation_he": "**$1000\\cdot 0.729=729$.**\n\n**תשובה:** $729$.",
       "skill_atoms": [
         "exponential_decay"
       ],
@@ -546,8 +572,8 @@
       "difficulty": "medium",
       "stem_en": "A substance of $160\\text{ g}$ undergoes $3$ half-lives. Find the remaining mass.",
       "stem_he": "חומר של $160$ גרם עובר $3$ זמני מחצית. מצאו את המסה שנותרה.",
-      "explanation_en": "**$160\\cdot\\tfrac18=20$.**\n\n**Answer:** $20$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$160\\cdot\\tfrac18=20$.**\n\n**תשובה:** $20$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$160\\cdot\\tfrac18=20$.**\n\n**Answer:** $20$.",
+      "explanation_he": "**$160\\cdot\\tfrac18=20$.**\n\n**תשובה:** $20$.",
       "skill_atoms": [
         "half_life"
       ],
@@ -571,8 +597,8 @@
       "difficulty": "medium",
       "stem_en": "Find $2000\\cdot 1.05^3$ (round to 2).",
       "stem_he": "חשבו $2000\\cdot 1.05^3$ (עגלו ל-2).",
-      "explanation_en": "**$2000\\cdot 1.157625=2315.25$.**\n\n**Answer:** $2315.25$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$2000\\cdot 1.157625=2315.25$.**\n\n**תשובה:** $2315.25$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$2000\\cdot 1.157625=2315.25$.**\n\n**Answer:** $2315.25$.",
+      "explanation_he": "**$2000\\cdot 1.157625=2315.25$.**\n\n**תשובה:** $2315.25$.",
       "skill_atoms": [
         "compound_growth"
       ],
@@ -596,8 +622,8 @@
       "difficulty": "hard",
       "stem_en": "A substance of $240\\text{ g}$ undergoes $4$ half-lives. Find the remaining mass.",
       "stem_he": "חומר של $240$ גרם עובר $4$ זמני מחצית. מצאו את המסה שנותרה.",
-      "explanation_en": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**Answer:** $15$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**תשובה:** $15$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**Answer:** $15$.",
+      "explanation_he": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**תשובה:** $15$.",
       "skill_atoms": [
         "half_life"
       ],
@@ -621,8 +647,8 @@
       "difficulty": "hard",
       "stem_en": "$\\$1500$ is invested at $6\\%$ compounded yearly for $5$ years. Find the amount (round to 2).",
       "stem_he": "$1500$ ש״ח מושקעים בריבית $6\\%$ שנתית ל-$5$ שנים. מצאו את הסכום (עגלו ל-2).",
-      "explanation_en": "**$1500\\cdot 1.06^5=1500\\cdot 1.338226$.**\n\n**$\\approx 2007.34$.** On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$1500\\cdot 1.06^5\\approx 2007.34$.**\n\n**תשובה:** $\\approx 2007.34$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "Each year multiplies by $1.06$, so after $5$ years: $1500\\cdot1.06^5\\approx2007.34$. That is more than $1950$, which simple interest would give.",
+      "explanation_he": "כל שנה כופלים ב-$1.06$, ואחרי $5$ שנים: $1500\\cdot1.06^5\\approx2007.34$. זה יותר מ-$1950$, מה שהיה מתקבל בריבית פשוטה.",
       "skill_atoms": [
         "compound_growth"
       ],
@@ -646,8 +672,8 @@
       "difficulty": "hard",
       "stem_en": "A car worth $\\$30000$ depreciates $20\\%$ per year. Find its value after $3$ years.",
       "stem_he": "מכונית בשווי $30000$ ש״ח מאבדת $20\\%$ מערכה בשנה. מצאו את ערכה אחרי $3$ שנים.",
-      "explanation_en": "**$30000\\cdot 0.8^3=30000\\cdot 0.512=15360$.**\n\n**Answer:** $15360$. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**$30000\\cdot 0.512=15360$.**\n\n**תשובה:** $15360$. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**$30000\\cdot 0.8^3=30000\\cdot 0.512=15360$.**\n\n**Answer:** $15360$.",
+      "explanation_he": "**$30000\\cdot 0.8^3=30000\\cdot 0.512=15360$.**\n\n**תשובה:** $15360$.",
       "skill_atoms": [
         "exponential_decay"
       ],
@@ -676,10 +702,10 @@
       "archetypes": [
         "procedural"
       ],
-      "stem_en": "$N=5\\cdot 2^t$; find $N(3)$.",
-      "stem_he": "$N=5\\cdot 2^t$; מצאו $N(3)$.",
-      "explanation_en": "**Step 1 — Set up.** Use the expression $5*2^3$.\n\n**Step 2 — Compute.** Obtain $40$.\n\n**Step 3 — Check.** Re-evaluate or substitute back. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — הצבה.** הביטוי $5*2^3$.\n\n**שלב 2 — חישוב.** מתקבל $40$.\n\n**שלב 3 — בדיקה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "stem_en": "The number of bacteria after $t$ hours is $N=5\\cdot 2^t$. How many are there after $3$ hours?",
+      "stem_he": "מספר החיידקים אחרי $t$ שעות הוא $N=5\\cdot 2^t$. כמה חיידקים יש אחרי $3$ שעות?",
+      "explanation_en": "Put $t=3$. The power first: $2^3=8$, then $5\\cdot8=40$. If you got $1000$, you worked out $(5\\cdot2)^3$, but the power belongs only to the $2$.",
+      "explanation_he": "מציבים $t=3$. קודם החזקה: $2^3=8$, ואז $5\\cdot8=40$. אם קיבלתם $1000$, חישבתם $(5\\cdot2)^3$, אבל החזקה שייכת רק ל-$2$.",
       "answer_payload": {
         "value": 40
       },
@@ -700,10 +726,10 @@
       "archetypes": [
         "procedural"
       ],
-      "stem_en": "$A_0=80$ after $2$ half-lives?",
-      "stem_he": "$A_0=80$ אחרי $2$ מחציות חיים?",
-      "explanation_en": "**Step 1 — Set up.** Use the expression $80*(1/2)^2$.\n\n**Step 2 — Compute.** Obtain $20$.\n\n**Step 3 — Check.** Re-evaluate or substitute back. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — הצבה.** הביטוי $80*(1/2)^2$.\n\n**שלב 2 — חישוב.** מתקבל $20$.\n\n**שלב 3 — בדיקה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "stem_en": "A sample of $80$ grams decays. How many grams are left after two half-lives?",
+      "stem_he": "כמות של $80$ גרם מתפרקת. כמה גרם נשארים אחרי שני זמני מחצית חיים?",
+      "explanation_en": "Each half-life leaves half of the amount: $80\\to40\\to20$. As a formula: $80\\cdot(\\frac12)^2=20$. After two half-lives a quarter is left, not zero.",
+      "explanation_he": "בכל זמן מחצית חיים נשארת חצי מהכמות: $80\\to40\\to20$. בנוסחה: $80\\cdot(\\frac12)^2=20$. אחרי שני זמנים נשאר רבע, לא אפס.",
       "answer_payload": {
         "value": 20
       },
@@ -724,10 +750,10 @@
       "archetypes": [
         "procedural"
       ],
-      "stem_en": "$100$ grows $10\\%$ for $2$ periods?",
-      "stem_he": "$100$ גדל $10\\%$ בשתי תקופות?",
-      "explanation_en": "**Step 1 — Set up.** Use the expression $100*1.1^2$.\n\n**Step 2 — Compute.** Obtain $121$.\n\n**Step 3 — Check.** Re-evaluate or substitute back. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — הצבה.** הביטוי $100*1.1^2$.\n\n**שלב 2 — חישוב.** מתקבל $121$.\n\n**שלב 3 — בדיקה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "stem_en": "An amount of $100$ grows by $10$ percent each year. How much is it after two years?",
+      "stem_he": "סכום של $100$ גדל ב-$10$ אחוזים בכל שנה. כמה יהיה אחרי שנתיים?",
+      "explanation_en": "Growing by $10$ percent means multiplying by $1.1$. After two years: $100\\cdot1.1^2=121$. It is more than $120$, because in the second year the growth is on $110$, not on $100$.",
+      "explanation_he": "גידול של $10$ אחוזים הוא כפל ב-$1.1$. אחרי שנתיים: $100\\cdot1.1^2=121$. זה יותר מ-$120$, כי בשנה השנייה הגידול הוא על $110$ ולא על $100$.",
       "answer_payload": {
         "value": 121
       },
@@ -736,110 +762,6 @@
         "expr": "100*1.1^2",
         "expected": 121
       }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 19,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Which statement best matches this lesson (exponential growth decay models)?",
-      "stem_he": "איזו טענה הכי מתאימה לשיעור זה?",
-      "explanation_en": "**Step 1 — Read options.** Choose the definition/property taught here.\n\n**Step 2 — Eliminate distractors** that mix adjacent topics.\n\n**Step 3 — Confirm** with a quick example from the lesson. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — קריאת אפשרויות.**\n\n**שלב 2 — פסילת מסיחים.**\n\n**שלב 3 — אימות בדוגמה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
-      "answer_payload": {
-        "options_en": [
-          "Apply the core definition/method from this lesson carefully",
-          "Always divide by zero to finish faster",
-          "Skip checking because algebra never errs",
-          "Ignore domain restrictions always"
-        ],
-        "options_he": [
-          "ליישם בזהירות את ההגדרה/השיטה המרכזית של השיעור",
-          "תמיד לחלק באפס כדי לסיים מהר",
-          "לדלג על בדיקה כי אלגברה לא טועה",
-          "להתעלם תמיד מהגבלות תחום"
-        ],
-        "correct_index": 0
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 20,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True or false: checking a solution by substitution is good exam hygiene.",
-      "stem_he": "נכון או לא: בדיקת פתרון בהצבה היא הרגל בחינה טוב.",
-      "explanation_en": "**Step 1 — Policy.** Substitution catches arithmetic slips.\n\n**Step 2 — True.**\n\n**Step 3 — Keep the check written for method marks.** On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — מדיניות.** הצבה תופסת טעויות.\n\n**שלב 2 — נכון.**\n\n**שלב 3 — כותבים בדיקה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
-      "answer_payload": {
-        "correct": true
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 21,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "To keep an equation balanced, perform the same operation on ____ sides.",
-      "stem_he": "כדי לשמור על איזון משוואה, מבצעים אותה פעולה ב____ האגפים.",
-      "explanation_en": "**Step 1 — Equality property.** Same operation both sides.\n\n**Step 2 — Fill: both / two.**\n\n**Step 3 — Never operate on one side only.** On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — תכונת שוויון.**\n\n**שלב 2 — שני האגפים.**\n\n**שלב 3 — לא על אגף אחד.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "both",
-          "two",
-          "שני",
-          "שניים"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "both"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "exponential_decay"
-      ],
-      "ord": 22,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "reverse"
-      ],
-      "stem_en": "In one short phrase, name the main method this lesson trains (English or Hebrew).",
-      "stem_he": "במשפט קצר, ציינו את השיטה המרכזית שהשיעור מתרגל.",
-      "explanation_en": "**Step 1 — Identify the skill atom focus.**\n\n**Step 2 — Name it clearly (e.g. isolate variable / factor / compose).**\n\n**Step 3 — Connect to a worked example from the lesson.** On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — זיהוי המיומנות.**\n\n**שלב 2 — שם ברור.**\n\n**שלב 3 — קישור לדוגמה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "compound_growth",
-          "compound growth",
-          "lesson method",
-          "שיטת השיעור"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "compound_growth"
     },
     {
       "points_level_min": "4pt",
@@ -855,8 +777,8 @@
       ],
       "stem_en": "Which habits help on Bagrut algebra items? (Select all.)",
       "stem_he": "אילו הרגלים עוזרים בבגרות באלגברה? (בחרו הכל.)",
-      "explanation_en": "**Evaluate.** Checking, naming inverse ops, tracking domain, and writing steps earn marks. Dividing by zero never helps.\n\n**Correct: A, B, C, E.** On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**הערכה.** בדיקה, פעולות הפוכות, תחום וכתיבת צעדים. לא לחלק באפס.\n\n**נכונים: A, B, C, E.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**Evaluate.** Checking, naming inverse ops, tracking domain, and writing steps earn marks. Dividing by zero never helps.\n\n**Correct: A, B, C, E.**",
+      "explanation_he": "**הערכה.** בדיקה, פעולות הפוכות, תחום וכתיבת צעדים. לא לחלק באפס.\n\n**נכונים: A, B, C, E.**",
       "answer_payload": {
         "options_en": [
           "Check by substitution",
@@ -893,8 +815,8 @@
       ],
       "stem_en": "Match each action to its purpose.",
       "stem_he": "התאימו כל פעולה למטרתה.",
-      "explanation_en": "**Pairing.** Inverse ops isolate; checks catch slips; domain avoids undefined; modeling turns words into equations. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**התאמה.** פעולות הפוכות מבודדות; בדיקות תופסות טעויות; תחום מונע אי-הגדרה; מידול הופך מילים למשוואות. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**Pairing.** Inverse ops isolate; checks catch slips; domain avoids undefined; modeling turns words into equations.",
+      "explanation_he": "**התאמה.** פעולות הפוכות מבודדות; בדיקות תופסות טעויות; תחום מונע אי-הגדרה; מידול הופך מילים למשוואות.",
       "answer_payload": {
         "left_en": [
           "Inverse operation",
@@ -942,8 +864,8 @@
       ],
       "stem_en": "Order a general solve-and-check workflow.",
       "stem_he": "סדרו תהליך כללי של פתרון ובדיקה.",
-      "explanation_en": "**Order matters.** Understand → transform → solve → check. Skipping the check loses easy marks. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**הסדר חשוב.** הבנה → שינוי צורה → פתרון → בדיקה. בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
+      "explanation_en": "**Order matters.** Understand → transform → solve → check. Skipping the check loses easy marks.",
+      "explanation_he": "**הסדר חשוב.** הבנה → שינוי צורה → פתרון → בדיקה.",
       "answer_payload": {
         "steps_en": [
           "Read and identify the goal",
@@ -964,37 +886,6 @@
           3
         ]
       }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "half_life"
-      ],
-      "ord": 26,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "needs_review": true,
-      "stem_en": "Write a short original word/application item that uses a skill from exponential growth decay models, solve it, and check.",
-      "stem_he": "כתבו פריט יישומי קצר מהשיעור, פתרו ובדקו.",
-      "explanation_en": "**Step 1 — Model.** Define a variable and write an equation/expression from the story.\n\n**Step 2 — Solve** with the lesson method.\n\n**Step 3 — Check** by substitution and units/reasonableness. On the Bagrut algebra paper, name each inverse operation, check by substitution, and keep method marks even if arithmetic slips at the end.",
-      "explanation_he": "**שלב 1 — מידול.** מגדירים משתנה וכותבים משוואה.\n\n**שלב 2 — פתרון.**\n\n**שלב 3 — בדיקה.** בבגרות באלגברה ציינו כל פעולה הפוכה, בדקו בהצבה, ושמרו על נקודות שיטה גם אם יש טעות חשבון בסוף.",
-      "answer_payload": {
-        "steps_en": [
-          "Define variable + equation",
-          "Solve",
-          "Check"
-        ],
-        "steps_he": [
-          "הגדרת משתנה + משוואה",
-          "פתרון",
-          "בדיקה"
-        ]
-      },
-      "rubric_en": "Full marks: model + solve + check. Partial: model only.",
-      "rubric_he": "מלא: מידול+פתרון+בדיקה. חלקי: מידול בלבד."
     }
   ],
   "est_minutes": 65,
