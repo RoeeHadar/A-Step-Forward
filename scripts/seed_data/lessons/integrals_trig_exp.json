@@ -5,274 +5,753 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "Integrals of Trig, Exponential & Log (5 Units)",
-  "title_he": "אינטגרלים של טריג, מעריכית ולוג (5 יחידות)",
-  "summary_en": "Master the standard anti-derivatives of sin, cos, e^x and ln x, plus the chain-rule-reversal trick for linear substitutions.",
-  "summary_he": "שולטים בנגזרות ההפוכות הסטנדרטיות של sin, cos, e^x ו-ln x, ועל טריק היפוך כלל השרשרת להצבות לינאריות.",
+  "title_en": "Integrals of e, ln and trigonometry",
+  "title_he": "אינטגרלים של e, ln וטריגונומטריה",
+  "summary_en": "Read the table of derivatives backwards, divide by what is inside, and find areas.",
+  "summary_he": "קוראים את טבלת הנגזרות הפוך, מחלקים במה שבפנים, ומחשבים שטחים.",
   "sections": [
     {
-      "id": "intro",
       "kind": "intro",
-      "title_en": "Why trig and exp integrals matter",
-      "title_he": "למה אינטגרלים של טריג ומעריכית חשובים",
-      "body_en_md": "After mastering derivatives of $\\sin x$, $\\cos x$, $e^x$, and $\\ln x$, integration simply reverses every row in that derivative table. For **5-unit Bagrut** students, this block appears on nearly every calculus exam: linear inner functions like $\\sin(3x)$ or $e^{-2x}$ are quick chain-reversal points, while products such as $x e^x$ require integration by parts (IBP). Trigonometric ratios — especially $\\tan x$ and $\\sec x$ — connect to logarithmic anti-derivatives through a $u = \\cos x$ substitution you should understand, not memorize blindly.\n\nThese integrals are not abstract. Oscillating springs, alternating current, and radioactive decay all produce integrands built from sin, cos, and exponentials. In the A Step Forward path, this lesson follows `concept:derivatives_trig_exp` and feeds directly into definite integrals, area under curves, and later differential equations.\n\n**What you will master here:**\n- Four base anti-derivatives and the $+C$ convention\n- Chain-rule reversal for $f(ax+b)$\n- IBP with the LIATE priority list\n- The $u = \\cos x$ family for $\\tan x$ and related forms\n- Recognizing when to apply IBP twice and solve algebraically for $I$",
-      "body_he_md": "אחרי שליטה בנגזרות של $\\sin x$, $\\cos x$, $e^x$ ו-$\\ln x$, האינטגרציה פשוט הופכת כל שורה בטבלת הנגזרות. לתלמידי **בגרות 5 יחידות**, הנושא הזה מופיע כמעט בכל מבחן חשבון: פונקציות פנימיות לינאריות כמו $\\sin(3x)$ או $e^{-2x}$ נפתרות במהירות בהיפוך כלל השרשרת, בעוד מכפלות כמו $x e^x$ דורשות אינטגרציה בחלקים (IBP). יחסים טריגונומטריים — במיוחד $\\tan x$ ו-$\\sec x$ — מתחברים לנגזרות הפוכות לוגריתמיות דרך הצבה $u = \\cos x$ שכדאי להבין, לא רק לשנן.\n\nהאינטגרלים האלה אינם מופשטים. קפיצים, זרם חילופין ודעיכה רדיואקטיבית מייצרים אינטגרנדים מבוססי sin, cos ומעריכיות. במסלול A Step Forward, שיעור זה עוקב אחרי `concept:derivatives_trig_exp` ומזין ישירות לאינטגרלים מסוימים, שטחים תחת עקומות ומשוואות דיפרנציאליות.\n\n**מה תשלטו כאן:**\n- ארבע נוסחאות בסיס ומוסכמת $+C$\n- היפוך כלל השרשרת עבור $f(ax+b)$\n- IBP עם סדר העדיפויות LIATE\n- משפחת $u = \\cos x$ עבור $\\tan x$ וצורות קשורות\n- זיהוי מתי ליישם IBP פעמיים ולפתור אלגברית עבור $I$"
+      "title_en": "Every derivative is also an integral",
+      "title_he": "כל נגזרת היא גם אינטגרל",
+      "body_en_md": "You already know how to differentiate $e^x$, $\\ln x$, $\\sin x$ and $\\cos x$. That means you already know their integrals too. You only need to read the table **backwards**.\n\nFor example: the derivative of $\\sin x$ is $\\cos x$. So\n\n$$\\int\\cos x\\,dx=\\sin x+C$$\n\nAll the time you ask the same question: **what was differentiated to get this?**\n\nAnd there is a gift: you can always check. Differentiate your answer and see whether you are back.",
+      "body_he_md": "אתם כבר יודעים לגזור $e^x$, $\\ln x$, $\\sin x$ ו-$\\cos x$. זה אומר שאתם כבר יודעים גם את האינטגרלים שלהם. צריך רק לקרוא את הטבלה **הפוך**.\n\nלדוגמה: הנגזרת של $\\sin x$ היא $\\cos x$. לכן\n\n$$\\int\\cos x\\,dx=\\sin x+C$$\n\nכל הזמן שואלים אותה שאלה: **את מי גזרו כדי לקבל את זה?**\n\nויש מתנה: אפשר תמיד לבדוק. גוזרים את התשובה ורואים אם חזרנו.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              4.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.4,
+                    1.5
+                  ],
+                  [
+                    3.8,
+                    1.5
+                  ],
+                  [
+                    3.8,
+                    3.1
+                  ],
+                  [
+                    0.4,
+                    3.1
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6.2,
+                    1.5
+                  ],
+                  [
+                    9.6,
+                    1.5
+                  ],
+                  [
+                    9.6,
+                    3.1
+                  ],
+                  [
+                    6.2,
+                    3.1
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  4,
+                  2.7
+                ],
+                "to": [
+                  6,
+                  2.7
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  6,
+                  1.9
+                ],
+                "to": [
+                  4,
+                  1.9
+                ],
+                "arrow": true,
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.1,
+                  2.3
+                ],
+                "text": "sin x"
+              },
+              {
+                "at": [
+                  7.9,
+                  2.3
+                ],
+                "text": "cos x"
+              },
+              {
+                "at": [
+                  5,
+                  3.5
+                ],
+                "text_he": "נגזרת",
+                "text_en": "derivative"
+              },
+              {
+                "at": [
+                  5,
+                  1
+                ],
+                "text_he": "אינטגרל",
+                "text_en": "integral"
+              }
+            ],
+            "alt_he": "חץ מסינוס לקוסינוס, וחץ מקווקו בחזרה.",
+            "alt_en": "An arrow from sine to cosine, and a dashed arrow back."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$\\int e^x\\,dx$",
+            "prompt_en": "$\\int e^x\\,dx$",
+            "options_he": [
+              "$xe^{x-1}+C$",
+              "$e^x+C$",
+              "$\\frac{e^{x+1}}{x+1}+C$"
+            ],
+            "options_en": [
+              "$xe^{x-1}+C$",
+              "$e^x+C$",
+              "$\\frac{e^{x+1}}{x+1}+C$"
+            ],
+            "correct": 1,
+            "hint_he": "של מי הנגזרת היא e בחזקת x?",
+            "hint_en": "Whose derivative is e to the x?",
+            "right_he": "$e^x$ היא הנגזרת של עצמה, ולכן גם האינטגרל של עצמה.",
+            "right_en": "$e^x$ is its own derivative, so it is its own integral too."
+          }
+        ]
+      }
     },
     {
-      "id": "definition",
-      "kind": "definition",
-      "title_en": "Standard integral table",
-      "title_he": "טבלת אינטגרלים סטנדרטית",
-      "body_en_md": "Every entry below is the **reverse** of a derivative you already know. Treat the table as a lookup — but always ask whether a linear inner function $ax+b$ requires the chain-rule reversal factor $\\dfrac{1}{a}$.\n\n**Four base anti-derivatives (indefinite):**\n$$\\int \\sin x \\, dx = -\\cos x + C$$\n$$\\int \\cos x \\, dx = \\sin x + C$$\n$$\\int e^x \\, dx = e^x + C$$\n$$\\int \\frac{1}{x} \\, dx = \\ln|x| + C \\quad (x \\neq 0)$$\n\nNote the **minus sign** on $\\int \\sin x\\,dx$: differentiating $-\\cos x$ gives $+\\sin x$, not the other way around. For $\\int \\frac{1}{x}\\,dx$, the absolute value ensures the formula works for negative $x$ as well.\n\n**Chain-rule reversal** for a linear inner function $g(x)=ax+b$:\n$$\\int f(ax+b)\\,dx = \\frac{1}{a}\\,F(ax+b)+C$$\nwhere $F'=f$. Example: since $\\int \\cos u\\,du = \\sin u + C$, we get $\\int \\cos(2x)\\,dx = \\frac{1}{2}\\sin(2x)+C$.\n\n**Scaling constants** pull outside the integral: $\\int k\\,f(x)\\,dx = k\\int f(x)\\,dx$. Combine both ideas for $\\int 4\\sin(3x)\\,dx = -\\frac{4}{3}\\cos(3x)+C$.\n\n**Related forms (5-unit syllabus):** $\\int \\tan x\\,dx = -\\ln|\\cos x|+C$ and $\\int \\sec^2 x\\,dx = \\tan x + C$ follow from substitution or the derivative table — they extend the four base rules but are not separate primitives. When $a<0$ in $f(ax+b)$, the factor $\\dfrac{1}{a}$ is negative; track signs carefully on $\\int \\sin(ax)\\,dx$ and $\\int e^{ax}\\,dx$. **Domain reminder:** $\\ln|x|$ requires $x\\neq 0$; for definite integrals over an interval that crosses zero, split the integral.",
-      "body_he_md": "כל שורה להלן היא **היפוך** של נגזרת שכבר מכירים. התייחסו לטבלה כחיפוש — אך תמיד שאלו האם פונקציה פנימית לינארית $ax+b$ דורשת גורם $\\dfrac{1}{a}$ מהיפוך כלל השרשרת.\n\n**ארבע נגזרות הפוכות בסיס (לא מסוימות):**\n$$\\int \\sin x \\, dx = -\\cos x + C$$\n$$\\int \\cos x \\, dx = \\sin x + C$$\n$$\\int e^x \\, dx = e^x + C$$\n$$\\int \\frac{1}{x} \\, dx = \\ln|x| + C \\quad (x \\neq 0)$$\n\nשימו לב ל**סימן מינוס** ב-$\\int \\sin x\\,dx$: גזירת $-\\cos x$ נותנת $+\\sin x$, לא להפך. ב-$\\int \\frac{1}{x}\\,dx$, הערך המוחלט מבטיח שהנוסחה עובדת גם עבור $x$ שלילי.\n\n**היפוך כלל השרשרת** לפונקציה פנימית לינארית $g(x)=ax+b$:\n$$\\int f(ax+b)\\,dx = \\frac{1}{a}\\,F(ax+b)+C$$\nכאשר $F'=f$. דוגמה: מכיוון ש-$\\int \\cos u\\,du = \\sin u + C$, מתקבל $\\int \\cos(2x)\\,dx = \\frac{1}{2}\\sin(2x)+C$.\n\n**קבועי קנה מידה** יוצאים החוצה: $\\int k\\,f(x)\\,dx = k\\int f(x)\\,dx$. שלבו את שני הרעיונות: $\\int 4\\sin(3x)\\,dx = -\\frac{4}{3}\\cos(3x)+C$.\n\n**צורות קשורות (סילבוס 5 יחידות):** $\\int \\tan x\\,dx = -\\ln|\\cos x|+C$ ו-$\\int \\sec^2 x\\,dx = \\tan x + C$ נובעים מהצבה או מטבלת הנגזרות — מרחיבים את ארבעת כללי הבסיס. כש-$a<0$ ב-$f(ax+b)$, הגורם $\\dfrac{1}{a}$ שלילי; עקבו אחרי סימנים ב-$\\int \\sin(ax)\\,dx$ ו-$\\int e^{ax}\\,dx$. **תזכורת תחום:** $\\ln|x|$ דורש $x\\neq 0$; באינטגרל מסוים שחוצה אפס, פצלו את האינטגרל."
-    },
-    {
-      "id": "theory",
       "kind": "theory",
-      "title_en": "Integration by parts (IBP) — brief intro",
-      "title_he": "אינטגרציה בחלקים — מבוא קצר",
-      "body_en_md": "When the integrand is a **product** of two different function types — polynomial times exponential, polynomial times trig, or log times anything — the base table is not enough. **Integration by parts** reverses the product rule:\n$$\\int u \\, dv = uv - \\int v \\, du$$\nChoose $u$ to differentiate (it should simplify) and $dv$ to integrate (it should stay manageable).\n\n**LIATE priority** for picking $u$ (differentiate the type that appears earlier):\n1. **L** — Logarithm ($\\ln x$)\n2. **I** — Inverse trig ($\\arctan x$, $\\arcsin x$)\n3. **A** — Algebraic ($x$, $x^2$, polynomials)\n4. **T** — Trig ($\\sin x$, $\\cos x$)\n5. **E** — Exponential ($e^x$, $e^{ax}$)\n\nExample: $\\int x e^x\\,dx$. LIATE puts **A** before **E**, so $u=x$, $dv=e^x\\,dx$, giving $du=dx$, $v=e^x$:\n$$\\int x e^x dx = xe^x - \\int e^x dx = xe^x - e^x + C = e^x(x-1)+C.$$\n\n**Cyclic IBP:** for $\\int e^{ax}\\sin(bx)\\,dx$, apply IBP twice; the original integral $I$ reappears. Collect terms and solve $I$ algebraically — a standard 5-unit exam technique.\n\n**When chain reversal beats IBP:** if the integrand is $f(ax+b)$ alone (possibly with a constant multiplier), do not use IBP — divide by $a$ instead.",
-      "body_he_md": "כשהאינטגרנד הוא **מכפלה** של שני סוגי פונקציות שונים — פולינום כפול מעריכי, פולינום כפול טריג, או לוג כפול כל דבר — טבלת הבסיס לא מספיקה. **אינטגרציה בחלקים** הופכת את כלל המכפלה:\n$$\\int u \\, dv = uv - \\int v \\, du$$\nבוחרים $u$ לגזירה (צריך להתפשט) ו-$dv$ לאינטגרציה (צריך להישאר ניתן לטיפול).\n\n**סדר עדיפות LIATE** לבחירת $u$ (גוזרים את הסוג שמופיע מוקדם יותר):\n1. **L** — לוגריתם ($\\ln x$)\n2. **I** — טריג הפוך ($\\arctan x$, $\\arcsin x$)\n3. **A** — אלגברי ($x$, $x^2$, פולינומים)\n4. **T** — טריג ($\\sin x$, $\\cos x$)\n5. **E** — מעריכי ($e^x$, $e^{ax}$)\n\nדוגמה: $\\int x e^x\\,dx$. LIATE שם **A** לפני **E**, ולכן $u=x$, $dv=e^x\\,dx$, $du=dx$, $v=e^x$:\n$$\\int x e^x dx = xe^x - \\int e^x dx = xe^x - e^x + C = e^x(x-1)+C.$$\n\n**IBP מחזורי:** עבור $\\int e^{ax}\\sin(bx)\\,dx$, יישמו IBP פעמיים; האינטגרל המקורי $I$ חוזר. אספו איברים ופתרו $I$ אלגברית — טכניקת בחינה סטנדרטית ב-5 יחידות.\n\n**מתי היפוך שרשרת עדיף על IBP:** אם האינטגרנד הוא $f(ax+b)$ בלבד (אולי עם מכפלה בקבוע), אל תשתמשו ב-IBP — חלקו ב-$a$ במקום."
+      "title_en": "Five lines worth knowing",
+      "title_he": "חמש שורות שכדאי להכיר",
+      "body_en_md": "| The function | The integral |\n|---|---|\n| $e^x$ | $e^x+C$ |\n| $\\frac1x$ | $\\ln\\lvert x\\rvert+C$ |\n| $\\cos x$ | $\\sin x+C$ |\n| $\\sin x$ | $-\\cos x+C$ |\n| $\\frac{1}{\\cos^2x}$ | $\\tan x+C$ |\n\n**Where is the minus?** Differentiate $\\cos x$ and you get $-\\sin x$. To get $\\sin x$ without a minus, start from $-\\cos x$.\n\n$\\ln$ has an absolute value, because $\\frac1x$ exists for negative $x$ too.\n\n**One more thing:** in integrals with $\\sin$ and $\\cos$ always work in **radians**.",
+      "body_he_md": "| הפונקציה | האינטגרל |\n|---|---|\n| $e^x$ | $e^x+C$ |\n| $\\frac1x$ | $\\ln\\lvert x\\rvert+C$ |\n| $\\cos x$ | $\\sin x+C$ |\n| $\\sin x$ | $-\\cos x+C$ |\n| $\\frac{1}{\\cos^2x}$ | $\\tan x+C$ |\n\n**איפה המינוס?** גוזרים את $\\cos x$ ומקבלים $-\\sin x$. כדי לקבל $\\sin x$ בלי מינוס, צריך להתחיל מ-$-\\cos x$.\n\nב-$\\ln$ יש ערך מוחלט, כי $\\frac1x$ קיימת גם כש-$x$ שלילי.\n\n**ועוד דבר:** בשאלות עם $\\sin$ ו-$\\cos$ באינטגרלים עובדים תמיד ב**רדיאנים**.",
+      "step": {
+        "key_he": "לא בטוחים בסימן? גזרו את התשובה.",
+        "key_en": "Not sure about the sign? Differentiate your answer.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$\\int_0^{\\pi/2}\\cos x\\,dx=\\sin\\frac\\pi2-\\sin0=1$. השטח מתחת לרבע גל הוא בדיוק $1$.",
+            "body_en": "$\\int_0^{\\pi/2}\\cos x\\,dx=\\sin\\frac\\pi2-\\sin0=1$. The area under a quarter of the wave is exactly $1$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "הקו המלא הוא סינוס, והקו השני הוא מינוס קוסינוס. במקום שהסינוס חיובי, הקו השני עולה.",
+            "body_en": "One line is sine, the other is minus cosine. Where the sine is positive, the other line goes up.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -0.2,
+                6.5
+              ],
+              "y": [
+                -1.5,
+                1.5
+              ],
+              "curves": [
+                {
+                  "f": "sin(x)"
+                },
+                {
+                  "f": "-cos(x)",
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "labels": [
+                {
+                  "at": [
+                    1.3,
+                    1.25
+                  ],
+                  "text": "sin x"
+                },
+                {
+                  "at": [
+                    4.3,
+                    1.05
+                  ],
+                  "text": "−cos x"
+                }
+              ],
+              "alt_he": "הגרפים של סינוס ושל מינוס קוסינוס.",
+              "alt_en": "The graphs of sine and of minus cosine."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "ארבע תחנות על מעגל: גוזרים עם החצים, ואינטגרל הולך נגדם.",
+            "body_en": "Four stations on a circle: differentiate along the arrows, integrate against them.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                10,
+                7
+              ],
+              "segments": [
+                {
+                  "from": [
+                    4,
+                    6
+                  ],
+                  "to": [
+                    7.2,
+                    4.4
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    7.4,
+                    3
+                  ],
+                  "to": [
+                    5.8,
+                    1.3
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    4.2,
+                    1.1
+                  ],
+                  "to": [
+                    2.4,
+                    2.8
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    2.2,
+                    4.2
+                  ],
+                  "to": [
+                    3.4,
+                    5.7
+                  ],
+                  "arrow": true
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    3.4,
+                    6.3
+                  ],
+                  "text": "sin x"
+                },
+                {
+                  "at": [
+                    8.2,
+                    3.7
+                  ],
+                  "text": "cos x"
+                },
+                {
+                  "at": [
+                    5.1,
+                    0.7
+                  ],
+                  "text": "−sin x"
+                },
+                {
+                  "at": [
+                    1.6,
+                    3.5
+                  ],
+                  "text": "−cos x"
+                }
+              ],
+              "alt_he": "מעגל: סינוס, קוסינוס, מינוס סינוס, מינוס קוסינוס, וחזרה לסינוס.",
+              "alt_en": "A circle: sine, cosine, minus sine, minus cosine, and back to sine."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "אינטגרל הוא שאלה הפוכה. לא \"מה הנגזרת\", אלא \"של מי זו הנגזרת\". מי שמכיר את הנגזרות מכיר גם את התשובות.",
+            "body_en": "An integral is a backwards question. Not \"what is the derivative\" but \"whose derivative is it\". If you know the derivatives you know the answers."
+          },
+          {
+            "kind": "life",
+            "body_he": "כמו מילון: מי שיש לו מילון מעברית לאנגלית יכול גם לתרגם בחזרה. רק צריך לחפש בעמודה השנייה.",
+            "body_en": "Like a dictionary: with a Hebrew to English dictionary you can translate back too. You only have to look in the other column."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$\\int 5\\sin x\\,dx$",
+            "prompt_en": "$\\int 5\\sin x\\,dx$",
+            "options_he": [
+              "$5\\cos x+C$",
+              "$-5\\cos x+C$",
+              "$-5\\sin x+C$"
+            ],
+            "options_en": [
+              "$5\\cos x+C$",
+              "$-5\\cos x+C$",
+              "$-5\\sin x+C$"
+            ],
+            "correct": 1,
+            "hint_he": "גזרו כל אפשרות.",
+            "hint_en": "Differentiate each option.",
+            "right_he": "$(-5\\cos x)'=5\\sin x$.",
+            "right_en": "$(-5\\cos x)'=5\\sin x$."
+          },
+          {
+            "prompt_he": "$\\int_1^{e}\\frac3x\\,dx$",
+            "prompt_en": "$\\int_1^{e}\\frac3x\\,dx$",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$3\\ln e-3\\ln1$",
+            "hint_en": "$3\\ln e-3\\ln1$",
+            "right_he": "$3\\cdot1-0=3$.",
+            "right_en": "$3\\cdot1-0=3$."
+          }
+        ]
+      }
     },
     {
-      "id": "worked_example_1",
-      "kind": "worked_example",
-      "example_number": 1,
-      "difficulty": "easy",
-      "title_en": "Worked Example 1 — $\\int 3\\cos(2x)\\,dx$",
-      "title_he": "דוגמה פתורה 1 — $\\int 3\\cos(2x)\\,dx$",
-      "body_en_md": "**Evaluate** $\\displaystyle\\int 3\\cos(2x)\\,dx$.\n\nThis is a pure chain-reversal problem: the inner function is linear ($2x$), and the outer function is $\\cos$. No IBP is needed — identify $a=2$, apply the base rule for $\\cos$, then restore the factor 3.\n\n### Move 1 — Identify inner function\nLet $g(x)=2x$, so $a=2$ and $f(u)=\\cos u$. The integrand is $3\\cdot f(g(x))$.\n\n### Move 2 — Integrate without the 3\n$$\\int \\cos(2x)\\,dx = \\frac{1}{2}\\sin(2x)+C$$\nThe $\\dfrac{1}{2}$ comes from reversing the chain rule: $\\dfrac{d}{dx}[\\sin(2x)] = 2\\cos(2x)$.\n\n### Move 3 — Restore the constant factor\n$$\\int 3\\cos(2x)\\,dx = 3\\cdot\\frac{1}{2}\\sin(2x)+C = \\frac{3}{2}\\sin(2x)+C$$\n\n**Verify:** $\\dfrac{d}{dx}\\left[\\frac{3}{2}\\sin(2x)\\right] = \\frac{3}{2}\\cdot 2\\cos(2x) = 3\\cos(2x)$ ✓. **Answer:** $\\dfrac{3}{2}\\sin(2x)+C$.\n\n**Bagrut pattern:** coefficients like 3, 4, or 5 multiply the whole answer — never divide by them. **Common error:** writing $\\dfrac{3}{2}\\cos(2x)$ instead of $\\sin(2x)$ confuses sin and cos anti-derivatives. If the inner function were $2x+1$, the same $\\dfrac{1}{2}$ factor applies to $\\sin(2x+1)$. Always state $+C$ unless evaluating a definite integral with limits.",
-      "body_he_md": "**חשבו** $\\displaystyle\\int 3\\cos(2x)\\,dx$.\n\nזו בעיית היפוך שרשרת טהורה: הפונקציה הפנימית לינארית ($2x$), והחיצונית $\\cos$. אין צורך ב-IBP — זהו $a=2$, יישמו את כלל הבסיס ל-$\\cos$, והחזירו את הגורם 3.\n\n### צעד 1 — זיהוי הפונקציה הפנימית\nיהי $g(x)=2x$, כלומר $a=2$ ו-$f(u)=\\cos u$. האינטגרנד הוא $3\\cdot f(g(x))$.\n\n### צעד 2 — אינטגרציה בלי ה-3\n$$\\int \\cos(2x)\\,dx = \\frac{1}{2}\\sin(2x)+C$$\nה-$\\dfrac{1}{2}$ נובע מהיפוך כלל השרשרת: $\\dfrac{d}{dx}[\\sin(2x)] = 2\\cos(2x)$.\n\n### צעד 3 — החזרת גורם הקבוע\n$$\\int 3\\cos(2x)\\,dx = 3\\cdot\\frac{1}{2}\\sin(2x)+C = \\frac{3}{2}\\sin(2x)+C$$\n\n**אימות:** $\\dfrac{d}{dx}\\left[\\frac{3}{2}\\sin(2x)\\right] = \\frac{3}{2}\\cdot 2\\cos(2x) = 3\\cos(2x)$ ✓. **תשובה:** $\\dfrac{3}{2}\\sin(2x)+C$.\n\n**דפוס בגרות:** מקדמים כמו 3, 4 או 5 מכפילים את כל התשובה — לעולם לא מחלקים בהם. **טעות נפוצה:** $\\dfrac{3}{2}\\cos(2x)$ במקום $\\sin(2x)$ — בלבול sin/cos. אם הפנימית $2x+1$, אותו גורם $\\dfrac{1}{2}$ ל-$\\sin(2x+1)$. ציינו $+C$ אלא אם מחשבים אינטגרל מסוים עם גבולות."
-    },
-    {
-      "id": "checkpoint_1",
-      "kind": "checkpoint",
-      "title_en": "Quick check",
-      "title_he": "בדיקה מהירה",
-      "body_en_md": "Compute $\\displaystyle\\int 5e^{-2x}\\,dx$.",
-      "body_he_md": "חשבו $\\displaystyle\\int 5e^{-2x}\\,dx$.",
-      "checkpoint_solution_en": "Recognize $f(ax+b)$ with $a=-2$. First integrate $e^{-2x}$ alone: $\\int e^{-2x}\\,dx = \\frac{1}{-2}e^{-2x}+C = -\\frac{1}{2}e^{-2x}+C$. The negative $a$ is easy to mishandle — dividing by $-2$ introduces the minus sign. Multiply by the outer constant 5: $\\int 5e^{-2x}\\,dx = 5\\left(-\\frac{1}{2}e^{-2x}\\right)+C = -\\frac{5}{2}e^{-2x}+C$. **Verify:** $\\dfrac{d}{dx}\\left[-\\frac{5}{2}e^{-2x}\\right] = -\\frac{5}{2}\\cdot(-2)e^{-2x} = 5e^{-2x}$ ✓. **Answer:** $-\\dfrac{5}{2}e^{-2x}+C$.",
-      "checkpoint_solution_he": "זהו $f(ax+b)$ עם $a=-2$. קודם $\\int e^{-2x}\\,dx = \\frac{1}{-2}e^{-2x}+C = -\\frac{1}{2}e^{-2x}+C$. ה-$a$ השלילי גורם לטעויות — חילוק ב-$-2$ מוסיף מינוס. כפלו ב-5: $\\int 5e^{-2x}\\,dx = -\\frac{5}{2}e^{-2x}+C$. **אימות:** $\\dfrac{d}{dx}\\left[-\\frac{5}{2}e^{-2x}\\right] = 5e^{-2x}$ ✓. **תשובה:** $-\\dfrac{5}{2}e^{-2x}+C$."
-    },
-    {
-      "id": "worked_example_2",
-      "kind": "worked_example",
-      "example_number": 2,
-      "difficulty": "medium",
-      "title_en": "Worked Example 2 — $\\int e^{-3x}\\sin x\\,dx$ (IBP twice)",
-      "title_he": "דוגמה פתורה 2 — $\\int e^{-3x}\\sin x\\,dx$ (IBP פעמיים)",
-      "body_en_md": "Let $I=\\displaystyle\\int e^{-3x}\\sin x\\,dx$. Exponential–trig products always need **cyclic IBP**: apply the formula twice until $I$ reappears, then solve algebraically.\n\n### Move 1 — First IBP\nChoose $u=\\sin x$, $dv=e^{-3x}dx$ (LIATE: T before E is acceptable here because either choice works cyclically; this choice is standard).\n$$du=\\cos x\\,dx, \\quad v=-\\frac{1}{3}e^{-3x}$$\n$$I=-\\frac{1}{3}e^{-3x}\\sin x+\\frac{1}{3}\\int e^{-3x}\\cos x\\,dx$$\n\n### Move 2 — Second IBP on the remaining integral\nFor $\\int e^{-3x}\\cos x\\,dx$: take $u=\\cos x$, $dv=e^{-3x}dx$:\n$$\\int e^{-3x}\\cos x\\,dx=-\\frac{1}{3}e^{-3x}\\cos x-\\frac{1}{3}I$$\n\n### Move 3 — Substitute and solve for $I$\n$$I=-\\frac{1}{3}e^{-3x}\\sin x+\\frac{1}{3}\\left(-\\frac{1}{3}e^{-3x}\\cos x-\\frac{I}{3}\\right)$$\nAfter collecting $\\tfrac{10}{9}I$ on the left: **Answer** $I=\\dfrac{-e^{-3x}(3\\sin x+\\cos x)}{10}+C$.\n\n**Why cyclic IBP works:** choosing $u=\\sin x$ first is symmetric with $u=\\cos x$ on the second pass — either consistent choice yields the same final $I$ after algebra. **Exam strategy:** label $I$ clearly, box it when it reappears, and do not drop the $+C$ until the very end. **Numerical check:** pick $x=0$ and compare $\\dfrac{dI}{dx}$ to the integrand on a calculator if time permits.",
-      "body_he_md": "יהי $I=\\displaystyle\\int e^{-3x}\\sin x\\,dx$. מכפלות מעריכי–טריג דורשות **IBP מחזורי**: יישום הנוסחה פעמיים עד ש-$I$ חוזר, ואז פתרון אלגברי.\n\n### צעד 1 — IBP ראשון\nבחרו $u=\\sin x$, $dv=e^{-3x}dx$ (LIATE: T לפני E; הבחירה הסטנדרטית).\n$$du=\\cos x\\,dx, \\quad v=-\\frac{1}{3}e^{-3x}$$\n$$I=-\\frac{1}{3}e^{-3x}\\sin x+\\frac{1}{3}\\int e^{-3x}\\cos x\\,dx$$\n\n### צעד 2 — IBP שני על האינטגרל שנותר\nעבור $\\int e^{-3x}\\cos x\\,dx$: $u=\\cos x$, $dv=e^{-3x}dx$:\n$$\\int e^{-3x}\\cos x\\,dx=-\\frac{1}{3}e^{-3x}\\cos x-\\frac{1}{3}I$$\n\n### צעד 3 — הצבה ופתרון עבור $I$\n$$I=-\\frac{1}{3}e^{-3x}\\sin x+\\frac{1}{3}\\left(-\\frac{1}{3}e^{-3x}\\cos x-\\frac{I}{3}\\right)$$\nאחרי איסוף $\\tfrac{10}{9}I$ לשמאל: **תשובה** $I=\\dfrac{-e^{-3x}(3\\sin x+\\cos x)}{10}+C$.\n\n**למה IBP מחזורי עובד:** $u=\\sin x$ בהתחלה סימטרי ל-$u=\\cos x$ בשני — כל בחירה עקבית נותנת אותו $I$ אחרי אלגברה. **אסטרטגיה בחינה:** סמנו $I$ בבירור, הדגישו כשחוזר, ואל תשמיטו $+C$ עד הסוף. **בדיקה מספרית:** הציבו $x=0$ והשוו $\\dfrac{dI}{dx}$ לאינטגרנד במחשבון אם יש זמן."
-    },
-    {
-      "id": "checkpoint_2",
-      "kind": "checkpoint",
-      "title_en": "Quick check",
-      "title_he": "בדיקה מהירה",
-      "body_en_md": "Which LIATE choice works for $\\displaystyle\\int x\\ln x\\,dx$?",
-      "body_he_md": "איזו בחירת LIATE עובדת עבור $\\displaystyle\\int x\\ln x\\,dx$?",
-      "checkpoint_solution_en": "LIATE ranks **Logarithm** first and **Algebraic** third, so set $u=\\ln x$ and $dv=x\\,dx$. Then $du=\\dfrac{1}{x}\\,dx$ and $v=\\dfrac{x^2}{2}$. Wrong choice: $u=x$, $dv=\\ln x\\,dx$ — but $\\ln x$ is awkward to integrate, and the new integral becomes harder. Applying IBP correctly:\n$$\\int x\\ln x\\,dx=\\frac{x^2}{2}\\ln x-\\int\\frac{x^2}{2}\\cdot\\frac{1}{x}\\,dx=\\frac{x^2}{2}\\ln x-\\frac{x^2}{4}+C$$\n**Exam tip:** whenever $\\ln x$ appears in a product, it almost always plays the role of $u$.",
-      "checkpoint_solution_he": "LIATE מדרג **לוגריתם** ראשון ו**אלגברי** שלישי, ולכן $u=\\ln x$, $dv=x\\,dx$. אז $du=\\dfrac{1}{x}\\,dx$ ו-$v=\\dfrac{x^2}{2}$. בחירה שגויה: $u=x$, $dv=\\ln x\\,dx$ — אינטגרציה של $\\ln x$ מסורבלת. IBP נכון:\n$$\\int x\\ln x\\,dx=\\frac{x^2}{2}\\ln x-\\frac{x^2}{4}+C$$\n**טיפ לבחינה:** כשמופיע $\\ln x$ במכפלה, הוא כמעט תמיד $u$."
-    },
-    {
-      "id": "worked_example_3",
-      "kind": "worked_example",
-      "example_number": 3,
-      "difficulty": "hard",
-      "title_en": "Worked Example 3 — $\\int \\frac{\\sin x}{\\cos^2 x}\\,dx$ and $\\int \\tan x\\,dx$",
-      "title_he": "דוגמה פתורה 3 — $\\int \\frac{\\sin x}{\\cos^2 x}\\,dx$ ו-$\\int \\tan x\\,dx$",
-      "body_en_md": "When $\\sin x$ sits in the numerator and $\\cos x$ (or its powers) in the denominator, try **$u=\\cos x$** so that $du=-\\sin x\\,dx$ cancels the sine factor.\n\n**Part A:** $\\displaystyle\\int \\frac{\\sin x}{\\cos^2 x}\\,dx$\n\n### Move 1 — Set $u=\\cos x$, $du=-\\sin x\\,dx$\n$$\\int \\frac{\\sin x}{\\cos^2 x}\\,dx = -\\int u^{-2}\\,du = -\\frac{u^{-1}}{-1}+C = \\frac{1}{u}+C = \\sec x + C$$\n\n**Part B:** $\\displaystyle\\int \\tan x\\,dx = \\int \\frac{\\sin x}{\\cos x}\\,dx$\n\nSame substitution: $u=\\cos x$, $du=-\\sin x\\,dx$:\n$$\\int \\tan x\\,dx = -\\int \\frac{du}{u} = -\\ln|u|+C = -\\ln|\\cos x|+C = \\ln|\\sec x|+C$$\n\n**Verify Part B:** $\\dfrac{d}{dx}[-\\ln|\\cos x|] = -\\dfrac{-\\sin x}{\\cos x} = \\tan x$ ✓. These two forms differ by a constant, both valid where $\\cos x\\neq 0$.\n\n**Part A interpretation:** $\\dfrac{\\sin x}{\\cos^2 x} = \\sec x\\tan x$, so the answer $\\sec x + C$ matches the derivative of $\\sec x$. **Part B equivalence:** $-\\ln|\\cos x| = \\ln|\\sec x| + K$ because $\\sec x = 1/\\cos x$. **Interval caution:** results hold on intervals where $\\cos x\\neq 0$ — state this on exams when asked for general anti-derivatives.\n\n**Move 4 — Connect to derivative check:** For Part A, $\\dfrac{d}{dx}(\\sec x)=\\sec x\\tan x=\\dfrac{\\sin x}{\\cos^2 x}$ confirms the substitution. For Part B, use the log rule $\\dfrac{d}{dx}\\ln|u|=u'/u$ with $u=\\cos x$. **Study link:** this substitution pattern also handles $\\int \\dfrac{\\cos x}{\\sin^2 x}\\,dx=-\\csc x+C$ by letting $u=\\sin x$. **Drill:** practice $\\int \\sec x\\tan x\\,dx$ next — same $u=\\cos x$ idea with sign care.",
-      "body_he_md": "כש-$\\sin x$ במונה ו-$\\cos x$ (או חזקותיו) במכנה, נסו **$u=\\cos x$** כך ש-$du=-\\sin x\\,dx$ מבטל את גורם הסינוס.\n\n**חלק א:** $\\displaystyle\\int \\frac{\\sin x}{\\cos^2 x}\\,dx$\n\n### צעד 1 — $u=\\cos x$, $du=-\\sin x\\,dx$\n$$\\int \\frac{\\sin x}{\\cos^2 x}\\,dx = -\\int u^{-2}\\,du = \\frac{1}{u}+C = \\sec x + C$$\n\n**חלק ב:** $\\displaystyle\\int \\tan x\\,dx = \\int \\frac{\\sin x}{\\cos x}\\,dx$\n\nאותה הצבה: $u=\\cos x$:\n$$\\int \\tan x\\,dx = -\\ln|\\cos x|+C = \\ln|\\sec x|+C$$\n\n**אימות חלק ב:** $\\dfrac{d}{dx}[-\\ln|\\cos x|] = \\tan x$ ✓. שתי הצורות שקולות עד קבוע, תקפות כש-$\\cos x\\neq 0$.\n\n**פרשנות חלק א:** $\\dfrac{\\sin x}{\\cos^2 x} = \\sec x\\tan x$, ולכן $\\sec x + C$ תואם לנגזרת של $\\sec x$. **שקילות חלק ב:** $-\\ln|\\cos x| = \\ln|\\sec x| + K$ כי $\\sec x = 1/\\cos x$. **זהירות תחום:** התוצאות תקפות במקטעים שבהם $\\cos x\\neq 0$ — ציינו זאת בבחינה.\n\n**צעד 4 — קשר לבדיקת נגזרת:** בחלק א, $\\dfrac{d}{dx}(\\sec x)=\\dfrac{\\sin x}{\\cos^2 x}$ מאשר את ההצבה. בחלק ב, השתמשו בכלל $\\dfrac{d}{dx}\\ln|u|=u'/u$ עם $u=\\cos x$. **קישור לימוד:** אותו דפוס מטפל ב-$\\int \\dfrac{\\cos x}{\\sin^2 x}\\,dx=-\\csc x+C$ עם $u=\\sin x$. **תרגול:** תרגלו $\\int \\sec x\\tan x\\,dx$ — אותה הצבה $u=\\cos x$ עם זהירות בסימן."
-    },
-    {
-      "id": "method_guide",
       "kind": "theory",
-      "title_en": "Integration Is Pattern-Recognition — Reading a Trig/Exp Integrand",
-      "title_he": "אינטגרציה היא זיהוי-תבניות — קריאת אינטגרנד טריגונומטרי/מעריכי",
-      "body_en_md": "Unlike differentiation, which is a mechanical procedure that always works, integration is a game of **recognising which pattern you're looking at** and reaching for the matching tool. At the 5-point level, trig and exponential integrands come in a handful of recognisable shapes.\n\n### The core reversals\nEvery integration rule is a differentiation rule read backward:\n$$\\int e^{x}\\,dx=e^{x}+C,\\quad \\int \\sin x\\,dx=-\\cos x+C,\\quad \\int \\cos x\\,dx=\\sin x+C.$$\nThe minus sign on $\\int\\sin$ trips everyone up — check it by differentiating $-\\cos x$ to recover $\\sin x$. For a linear inside function, divide by its derivative: $\\int e^{ax}\\,dx=\\tfrac1a e^{ax}+C$ and $\\int\\cos(ax)\\,dx=\\tfrac1a\\sin(ax)+C$.\n\n### Pattern 1: substitution (the chain rule backward)\nIf the integrand contains a function **and its derivative** (up to a constant), substitute. The tell-tale sign: you see $g(x)$ *and* $g'(x)$ both present. Example: $\\int 2x\\,e^{x^2}\\,dx$ — the $2x$ is exactly the derivative of the inner $x^2$, so $u=x^2$ collapses it to $\\int e^u\\,du=e^{x^2}+C$.\n\n### Pattern 2: trig identities first, integrate second\nSome integrands can't be integrated as written but *become* easy after a trig identity. The classic is $\\int \\sin^2 x\\,dx$: there is no direct rule, but the power-reduction identity $\\sin^2 x=\\tfrac{1-\\cos 2x}{2}$ turns it into two elementary integrals. Always ask 'is there an identity that simplifies this?' before anything fancy.\n\n### Pattern 3: integration by parts (the product rule backward)\nWhen the integrand is a **product of two unlike functions** — e.g. $x e^{x}$ or $x\\cos x$ — use $\\int u\\,dv=uv-\\int v\\,du$. The art is choosing $u$ to be the part that *simplifies when differentiated* (the polynomial), leaving $dv$ as the part you can integrate. The mnemonic **LIATE** (Logs, Inverse trig, Algebraic, Trig, Exponential) ranks what to pick as $u$.\n\n### The strategic mindset\nBefore integrating, classify: *Is it a direct formula? A substitution (function + its derivative)? An identity-then-integrate? A by-parts product?* Naming the pattern first turns a scary integral into a routine one — the recognition **is** the hard part; the computation follows.",
-      "body_he_md": "בניגוד לגזירה, שהיא תהליך מכני שתמיד עובד, אינטגרציה היא משחק של **זיהוי איזו תבנית לפניכם** ופנייה לכלי המתאים. ברמת 5 יח\"ל, אינטגרנדים טריגונומטריים ומעריכיים מגיעים בכמה צורות ניתנות-לזיהוי.\n\n### ההיפוכים המרכזיים\nכל כלל אינטגרציה הוא כלל גזירה הנקרא לאחור:\n$$\\int e^{x}\\,dx=e^{x}+C,\\quad \\int \\sin x\\,dx=-\\cos x+C,\\quad \\int \\cos x\\,dx=\\sin x+C.$$\nסימן המינוס על $\\int\\sin$ מפיל את כולם — בדקו זאת בגזירת $-\\cos x$ לשחזור $\\sin x$. לפונקציה פנימית לינארית, חלקו בנגזרתה: $\\int e^{ax}\\,dx=\\tfrac1a e^{ax}+C$ ו-$\\int\\cos(ax)\\,dx=\\tfrac1a\\sin(ax)+C$.\n\n### תבנית 1: הצבה (כלל השרשרת לאחור)\nאם האינטגרנד מכיל פונקציה **ואת נגזרתה** (עד כדי קבוע), הציבו. הסימן המובהק: אתם רואים $g(x)$ *וגם* $g'(x)$ נוכחים. דוגמה: $\\int 2x\\,e^{x^2}\\,dx$ — ה-$2x$ הוא בדיוק נגזרת הפנים $x^2$, ולכן $u=x^2$ מכווץ זאת ל-$\\int e^u\\,du=e^{x^2}+C$.\n\n### תבנית 2: זהויות טריגונומטריות תחילה, אינטגרציה שנייה\nחלק מהאינטגרנדים אינם ניתנים לאינטגרציה כפי שנכתבו אך *הופכים* לקלים לאחר זהות טריגונומטרית. הקלאסי הוא $\\int \\sin^2 x\\,dx$: אין כלל ישיר, אך זהות הורדת-החזקה $\\sin^2 x=\\tfrac{1-\\cos 2x}{2}$ הופכת אותו לשני אינטגרלים אלמנטריים. תמיד שאלו 'האם יש זהות שמפשטת את זה?' לפני משהו מתוחכם.\n\n### תבנית 3: אינטגרציה בחלקים (כלל המכפלה לאחור)\nכשהאינטגרנד הוא **מכפלה של שתי פונקציות לא-דומות** — למשל $x e^{x}$ או $x\\cos x$ — השתמשו ב-$\\int u\\,dv=uv-\\int v\\,du$. האמנות היא בבחירת $u$ להיות החלק ש*מתפשט בגזירה* (הפולינום), ומשאיר את $dv$ כחלק שאתם יכולים לעשות לו אינטגרל. הראשי-תיבות **LIATE** (לוגריתמים, טריגו הופכית, אלגברי, טריגו, מעריכי) מדרג מה לבחור כ-$u$.\n\n### הלך-הרוח האסטרטגי\nלפני אינטגרציה, סווגו: *האם זו נוסחה ישירה? הצבה (פונקציה + נגזרתה)? זהות-ואז-אינטגרציה? מכפלה בחלקים?* מתן שם לתבנית תחילה הופך אינטגרל מפחיד לשגרתי — הזיהוי **הוא** החלק הקשה; החישוב נובע."
+      "title_en": "And inside there is 2x or 3x+1",
+      "title_he": "ובפנים יש 2x או 3x+1",
+      "body_en_md": "Differentiate $\\sin3x$ and you get $3\\cos3x$. A factor of $3$ appeared, because of the chain rule. So on the way back **divide** by $3$:\n\n$$\\int\\cos3x\\,dx=\\frac{\\sin3x}{3}+C$$\n\nThis works for the whole table when the inside is **a straight-line expression** $ax+b$. Divide by $a$:\n\n- $\\int e^{2x}\\,dx=\\frac{e^{2x}}{2}+C$\n- $\\int\\frac{1}{4x-1}\\,dx=\\frac{\\ln\\lvert4x-1\\rvert}{4}+C$\n- $\\int\\sin5x\\,dx=-\\frac{\\cos5x}{5}+C$\n\n**If $a$ is negative**, it keeps its sign: $\\int e^{-x}\\,dx=-e^{-x}+C$.",
+      "body_he_md": "גוזרים $\\sin3x$ ומקבלים $3\\cos3x$. הופיע כפול $3$, בגלל כלל השרשרת. לכן בדרך חזרה **מחלקים** ב-$3$:\n\n$$\\int\\cos3x\\,dx=\\frac{\\sin3x}{3}+C$$\n\nזה נכון לכל הטבלה, כשבפנים יש **ביטוי ישר** $ax+b$. מחלקים ב-$a$:\n\n- $\\int e^{2x}\\,dx=\\frac{e^{2x}}{2}+C$\n- $\\int\\frac{1}{4x-1}\\,dx=\\frac{\\ln\\lvert4x-1\\rvert}{4}+C$\n- $\\int\\sin5x\\,dx=-\\frac{\\cos5x}{5}+C$\n\n**אם $a$ שלילי**, הוא נשאר עם הסימן: $\\int e^{-x}\\,dx=-e^{-x}+C$.",
+      "step": {
+        "key_he": "גוזרים: כופלים ב-a. עושים אינטגרל: מחלקים ב-a.",
+        "key_en": "Differentiating multiplies by a. Integrating divides by a.",
+        "tries": [
+          {
+            "prompt_he": "$\\int e^{4x}\\,dx=k\\cdot e^{4x}+C$. מהו $k$? (שבר או מספר עשרוני)",
+            "prompt_en": "$\\int e^{4x}\\,dx=k\\cdot e^{4x}+C$. What is $k$? (a fraction or a decimal)",
+            "accept": [
+              "1/4",
+              "0.25"
+            ],
+            "hint_he": "גזרו את התשובה שלכם. מה יצא?",
+            "hint_en": "Differentiate your answer. What came out?",
+            "right_he": "$\\left(\\frac{e^{4x}}{4}\\right)'=e^{4x}$.",
+            "right_en": "$\\left(\\frac{e^{4x}}{4}\\right)'=e^{4x}$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה מה שעושה הנגזרת. כאן הולכים אחורה.",
+                "say_en": "That is what the derivative does. Here we go back."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$\\int\\sin2x\\,dx$",
+            "prompt_en": "$\\int\\sin2x\\,dx$",
+            "options_he": [
+              "$-2\\cos2x+C$",
+              "$\\frac{\\cos2x}{2}+C$",
+              "$-\\frac{\\cos2x}{2}+C$"
+            ],
+            "options_en": [
+              "$-2\\cos2x+C$",
+              "$\\frac{\\cos2x}{2}+C$",
+              "$-\\frac{\\cos2x}{2}+C$"
+            ],
+            "correct": 2,
+            "hint_he": "גם מינוס וגם חילוק.",
+            "hint_en": "Both a minus and a division.",
+            "right_he": "הנגזרת של $-\\frac{\\cos2x}{2}$ היא $\\sin2x$.",
+            "right_en": "The derivative of $-\\frac{\\cos2x}{2}$ is $\\sin2x$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Integration by Parts on x·eˣ",
-      "title_he": "דוגמה פתורה 4 — אינטגרציה בחלקים על x·eˣ",
-      "body_en_md": "**Problem.** Evaluate $\\displaystyle\\int x e^{x}\\,dx$.\n\n### Step 1: Recognise the pattern\nThe integrand is a **product of two unlike functions** — a polynomial $x$ times an exponential $e^x$. There is no substitution ($e^x$'s derivative isn't $x$), so this calls for **integration by parts**: $\\int u\\,dv=uv-\\int v\\,du$.\n\n### Step 2: Choose u and dv (LIATE)\nAlgebraic beats Exponential in LIATE, so let $u$ be the polynomial (it simplifies when differentiated):\n$$u=x \\;\\Rightarrow\\; du=dx,\\qquad dv=e^{x}\\,dx \\;\\Rightarrow\\; v=e^{x}.$$\n\n### Step 3: Apply the formula\n$$\\int x e^{x}\\,dx = uv-\\int v\\,du = x e^{x}-\\int e^{x}\\,dx.$$\nThe new integral $\\int e^x\\,dx$ is elementary — that's the payoff of choosing $u=x$, which differentiated away to $1$.\n\n### Step 4: Finish\n$$x e^{x}-\\int e^{x}\\,dx = x e^{x}-e^{x}+C = e^{x}(x-1)+C.$$\n\n### Step 5: Verify by differentiating\n$$\\frac{d}{dx}\\big[e^{x}(x-1)\\big]=e^{x}(x-1)+e^{x}(1)=e^{x}(x-1+1)=x e^{x}.\\ ✓$$\nThe derivative returns the original integrand, confirming the answer.\n\n**Answer:** $\\displaystyle\\int x e^{x}\\,dx=e^{x}(x-1)+C$. Had we chosen $u=e^x$ instead, differentiating would have *complicated* things — the LIATE choice is what made the second integral trivial.",
-      "body_he_md": "**בעיה.** חשבו את $\\displaystyle\\int x e^{x}\\,dx$.\n\n### שלב 1: זהו את התבנית\nהאינטגרנד הוא **מכפלה של שתי פונקציות לא-דומות** — פולינום $x$ כפול מעריכי $e^x$. אין הצבה (נגזרת $e^x$ אינה $x$), ולכן זה קורא ל**אינטגרציה בחלקים**: $\\int u\\,dv=uv-\\int v\\,du$.\n\n### שלב 2: בחרו u ו-dv (LIATE)\nאלגברי מנצח מעריכי ב-LIATE, ולכן יהי $u$ הפולינום (הוא מתפשט בגזירה):\n$$u=x \\;\\Rightarrow\\; du=dx,\\qquad dv=e^{x}\\,dx \\;\\Rightarrow\\; v=e^{x}.$$\n\n### שלב 3: החילו את הנוסחה\n$$\\int x e^{x}\\,dx = uv-\\int v\\,du = x e^{x}-\\int e^{x}\\,dx.$$\nהאינטגרל החדש $\\int e^x\\,dx$ אלמנטרי — זה הרווח מבחירת $u=x$, שנגזר ל-$1$.\n\n### שלב 4: סיימו\n$$x e^{x}-\\int e^{x}\\,dx = x e^{x}-e^{x}+C = e^{x}(x-1)+C.$$\n\n### שלב 5: אמתו בגזירה\n$$\\frac{d}{dx}\\big[e^{x}(x-1)\\big]=e^{x}(x-1)+e^{x}(1)=e^{x}(x-1+1)=x e^{x}.\\ ✓$$\nהנגזרת מחזירה את האינטגרנד המקורי, ומאשרת את התשובה.\n\n**תשובה:** $\\displaystyle\\int x e^{x}\\,dx=e^{x}(x-1)+C$. אילו בחרנו $u=e^x$ במקום, גזירה הייתה *מסבכת* דברים — בחירת LIATE היא מה שהפכה את האינטגרל השני לטריוויאלי."
+      "title_en": "The area under a wave",
+      "title_he": "שטח מתחת לגל",
+      "body_en_md": "**Find the area between the graph of $f(x)=\\sin2x$ and the $x$ axis, from $x=0$ to $x=\\pi$.**\n\n1. **Where does the graph meet the axis?** $\\sin2x=0$ at $0,\\ \\frac\\pi2,\\ \\pi$. It crosses in the middle, so split.\n2. **Antiderivative:** $-\\frac{\\cos2x}{2}$.\n3. **First part**, above the axis:\n\n$$\\left[-\\frac{\\cos2x}{2}\\right]_0^{\\pi/2}=\\frac12+\\frac12=1$$\n\n4. **Second part**, below the axis: $\\left[-\\frac{\\cos2x}{2}\\right]_{\\pi/2}^{\\pi}=-1$. The area is $1$.\n5. **Together:** $1+1=2$.\n\nWithout splitting you get $1-1=0$. That is the value of the integral, not the area.",
+      "body_he_md": "**מצאו את השטח שבין הגרף של $f(x)=\\sin2x$ לציר $x$, בין $x=0$ ל-$x=\\pi$.**\n\n1. **איפה הגרף חותך את הציר?** $\\sin2x=0$ ב-$0,\\ \\frac\\pi2,\\ \\pi$. הוא חוצה באמצע, ולכן מחלקים.\n2. **פונקציה קדומה:** $-\\frac{\\cos2x}{2}$.\n3. **חלק ראשון**, מעל הציר:\n\n$$\\left[-\\frac{\\cos2x}{2}\\right]_0^{\\pi/2}=\\frac12+\\frac12=1$$\n\n4. **חלק שני**, מתחת לציר: $\\left[-\\frac{\\cos2x}{2}\\right]_{\\pi/2}^{\\pi}=-1$. השטח הוא $1$.\n5. **ביחד:** $1+1=2$.\n\nמי שלא מחלק מקבל $1-1=0$. זה ערך האינטגרל, לא השטח.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.3,
+              3.5
+            ],
+            "y": [
+              -1.4,
+              1.4
+            ],
+            "curves": [
+              {
+                "f": "sin(2x)"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "sin(2x)",
+                "from": 0,
+                "to": 3.14159
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.57,
+                  -0.28
+                ],
+                "text": "π/2"
+              },
+              {
+                "at": [
+                  3,
+                  0.22
+                ],
+                "text": "π"
+              }
+            ],
+            "caption_he": "שני חלקים שווים: אחד מעל הציר ואחד מתחתיו.",
+            "caption_en": "Two equal parts: one above the axis and one below."
+          }
+        ],
+        "key_he": "לפני שטח: היכן הגרף חוצה את הציר?",
+        "key_en": "Before an area: where does the graph cross the axis?",
+        "tries": [
+          {
+            "prompt_he": "מה השטח מתחת ל-$y=\\cos\\frac x2$, מ-$x=0$ עד $x=\\pi$?",
+            "prompt_en": "What is the area under $y=\\cos\\frac x2$, from $x=0$ to $x=\\pi$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "לחלק ב-$\\frac12$ זה לכפול ב-$2$.",
+            "hint_en": "Dividing by $\\frac12$ is multiplying by $2$.",
+            "right_he": "$\\left[2\\sin\\frac x2\\right]_0^\\pi=2$.",
+            "right_en": "$\\left[2\\sin\\frac x2\\right]_0^\\pi=2$.",
+            "slips": [
+              {
+                "answer": "0.5",
+                "say_he": "כפלתם ב-$\\frac12$. צריך לחלק בו.",
+                "say_en": "You multiplied by $\\frac12$. You need to divide by it."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "theory",
-      "title_en": "An integral is not always an area",
-      "title_he": "אינטגרל הוא לא תמיד שטח",
-      "body_en_md": "Compute $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. The antiderivative is $F(x)=\\dfrac{x^3}{3}-x^2$, so\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nWe got $0$. But there is certainly some area between the graph and the axis! What happened?\n\nThe integral counts area **above** the axis as positive and area **below** it as negative. The function $x^2-2x=x(x-2)$ is negative between $0$ and $2$ and positive between $2$ and $3$:\n\n- From $0$ to $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- From $2$ to $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nThe two cancelled out. To find the **area**, split at the point where the graph crosses the axis and flip the sign of the negative part:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**The habit:** when a question asks for area, first check where the function crosses the axis. An area cannot come out zero or negative.\n\n**And a check you can always do:** differentiate $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. We are back at the function, so the antiderivative is right.",
-      "body_he_md": "חשבו את $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. הפונקציה הקדומה היא $F(x)=\\dfrac{x^3}{3}-x^2$, ולכן\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nקיבלנו $0$. אבל בין הגרף לציר בוודאי יש שטח! מה קרה?\n\nהאינטגרל סופר שטח **מעל** הציר כחיובי ושטח **מתחת** לציר כשלילי. הפונקציה $x^2-2x=x(x-2)$ שלילית בין $0$ ל-$2$ וחיובית בין $2$ ל-$3$:\n\n- מ-$0$ עד $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- מ-$2$ עד $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nהשניים ביטלו זה את זה. כדי למצוא **שטח** מפצלים בנקודת החיתוך עם הציר והופכים את הסימן של החלק השלילי:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**ההרגל:** כששואלים על שטח, קודם בודקים איפה הפונקציה חותכת את הציר. שטח לא יכול לצאת אפס או שלילי.\n\n**ובדיקה שתמיד אפשר לעשות:** גוזרים את $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. חזרנו לפונקציה, ולכן הפונקציה הקדומה נכונה."
+      "kind": "worked_example",
+      "title_en": "Sine squared: first an identity",
+      "title_he": "סינוס בריבוע: קודם זהות",
+      "body_en_md": "**Find $\\int_0^{\\pi}\\sin^2x\\,dx$.**\n\n$\\sin^2x$ is not in the table, and there is no $\\cos x$ next to it. So first **change the form** with the double angle:\n\n$$\\cos2x=1-2\\sin^2x$$\n\n$$\\sin^2x=\\frac{1-\\cos2x}{2}$$\n\nNow every term is in the table:\n\n$$\\int\\sin^2x\\,dx=\\frac x2-\\frac{\\sin2x}{4}+C$$\n\nPut in the limits: at $\\pi$ you get $\\frac\\pi2-0$, and at $0$ you get $0$. The answer is $\\frac\\pi2$.\n\nAnd for $\\cos^2x$: $\\cos^2x=\\frac{1+\\cos2x}{2}$.",
+      "body_he_md": "**חשבו: $\\int_0^{\\pi}\\sin^2x\\,dx$.**\n\n$\\sin^2x$ לא נמצא בטבלה, ואין לידו $\\cos x$. לכן קודם **משנים את הצורה** בעזרת הזווית הכפולה:\n\n$$\\cos2x=1-2\\sin^2x$$\n\n$$\\sin^2x=\\frac{1-\\cos2x}{2}$$\n\nעכשיו כל איבר בטבלה:\n\n$$\\int\\sin^2x\\,dx=\\frac x2-\\frac{\\sin2x}{4}+C$$\n\nמציבים: ב-$\\pi$ יוצא $\\frac\\pi2-0$, וב-$0$ יוצא $0$. התשובה $\\frac\\pi2$.\n\nול-$\\cos^2x$: $\\cos^2x=\\frac{1+\\cos2x}{2}$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.3,
+              3.5
+            ],
+            "y": [
+              -0.25,
+              1.3
+            ],
+            "curves": [
+              {
+                "f": "sin(x)^2"
+              },
+              {
+                "f": "0.5",
+                "tone": "accent",
+                "dashed": true
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "sin(x)^2",
+                "from": 0,
+                "to": 3.14159
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  3.3,
+                  -0.12
+                ],
+                "text": "π"
+              },
+              {
+                "at": [
+                  -0.17,
+                  0.5
+                ],
+                "text": "½"
+              }
+            ],
+            "caption_he": "הגבעה שמעל הקו המקווקו ממלאת בדיוק את החסר שמתחתיו. לכן השטח הוא חצי כפול פאי.",
+            "caption_en": "The hill above the dashed line exactly fills the gaps below it. So the area is a half times pi."
+          }
+        ],
+        "key_he": "אין שורה מתאימה בטבלה? שנו צורה: זהות, פתיחת סוגריים או פיצול שבר.",
+        "key_en": "No line in the table fits? Change the form: an identity, expanding, or splitting a fraction.",
+        "tries": [
+          {
+            "prompt_he": "$\\int2\\cos^2x\\,dx$",
+            "prompt_en": "$\\int2\\cos^2x\\,dx$",
+            "options_he": [
+              "$x+\\frac{\\sin2x}{2}+C$",
+              "$2\\sin^2x+C$",
+              "$\\frac{2\\cos^3x}{3}+C$"
+            ],
+            "options_en": [
+              "$x+\\frac{\\sin2x}{2}+C$",
+              "$2\\sin^2x+C$",
+              "$\\frac{2\\cos^3x}{3}+C$"
+            ],
+            "correct": 0,
+            "hint_he": "$2\\cos^2x=1+\\cos2x$",
+            "hint_en": "$2\\cos^2x=1+\\cos2x$",
+            "right_he": "$\\int(1+\\cos2x)\\,dx=x+\\frac{\\sin2x}{2}+C$.",
+            "right_en": "$\\int(1+\\cos2x)\\,dx=x+\\frac{\\sin2x}{2}+C$."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method guide — choosing the technique",
-      "title_he": "מדריך שיטה — בחירת הטכניקה",
-      "body_en_md": "| Integrand form | Technique | First move |\n|---|---|---|\n| $f(ax+b)$ only | Chain-rule reversal | Divide by $a$ after integrating $f(u)$ |\n| polynomial $\\times$ exp/trig | IBP (LIATE) | Pick $u$ from LIATE, $dv$ = rest |\n| $\\sin x / \\cos^n x$ | $u=\\cos x$ | $du=-\\sin x\\,dx$ cancels numerator |\n| $\\tan x$ | Rewrite $\\sin/\\cos$, then $u=\\cos x$ | Do not guess $\\sec^2$ unless present |\n| $\\ln x$ alone or in product | IBP: $u=\\ln x$ | $dv=dx$ or remaining factor |\n| $e^{ax}\\sin(bx)$ or $\\cos$ | IBP twice, solve for $I$ | Label integral $I$, stay consistent |\n\n**When to use:** Scan the integrand shape before calculating. If only $f(ax+b)$ appears, chain reversal is fastest. If two function types multiply, IBP. If sine over cosine powers, cos-substitution.\n\n**Bagrut tip:** After finding an anti-derivative, differentiate once — catches missing $\\dfrac{1}{a}$ factors and sign errors on $\\int\\sin$.",
-      "body_he_md": "| צורת האינטגרנד | טכניקה | צעד ראשון |\n|---|---|---|\n| $f(ax+b)$ בלבד | היפוך שרשרת | חלקו ב-$a$ אחרי אינטגרציה של $f(u)$ |\n| פולינום $\\times$ מעריכי/טריג | IBP (LIATE) | בחרו $u$ לפי LIATE, $dv$ = השאר |\n| $\\sin x / \\cos^n x$ | $u=\\cos x$ | $du=-\\sin x\\,dx$ מבטל מונה |\n| $\\tan x$ | כתבו $\\sin/\\cos$, אז $u=\\cos x$ | אל תנחשו $\\sec^2$ אלא אם קיים |\n| $\\ln x$ לבד או במכפלה | IBP: $u=\\ln x$ | $dv=dx$ או הגורם הנותר |\n| $e^{ax}\\sin(bx)$ או $\\cos$ | IBP פעמיים, פתרו $I$ | סמנו $I$, הישארו עקביים |\n\n**מתי להשתמש:** סרקו את צורת האינטגרנד לפני חישוב. אם רק $f(ax+b)$ — היפוך שרשרת הכי מהיר. אם שני סוגים במכפלה — IBP. אם סינוס על חזקות קוס — הצבת cos.\n\n**טיפ בגרות:** אחרי מציאת נגזרת הפוכה, גזרו פעם — תופסים גורם $\\dfrac{1}{a}$ חסר וטעויות סימן ב-$\\int\\sin$."
+      "kind": "worked_example",
+      "title_en": "An area between two graphs with e",
+      "title_he": "שטח בין שני גרפים עם e",
+      "body_en_md": "**Find the area between $f(x)=e^{2x}$, $g(x)=e^x$ and the line $x=1$.**\n\n1. **Where they meet:** $e^{2x}=e^x$, so $2x=x$ and $x=0$.\n2. **Which is on top** between $0$ and $1$? Put $x=1$: $e^2\\approx7.4$ against $e\\approx2.7$. $f$ is on top.\n3. **The top minus the bottom:**\n\n$$\\int_0^1(e^{2x}-e^x)\\,dx=\\left[\\frac{e^{2x}}{2}-e^x\\right]_0^1$$\n\n4. **Put in the limits.** At $1$: $\\frac{e^2}{2}-e$. At $0$: $\\frac12-1=-\\frac12$.\n\n$$S=\\frac{e^2}{2}-e+\\frac12\\approx1.48$$\n\n**Careful:** $e^0=1$, not $0$. The lower limit almost always adds something.",
+      "body_he_md": "**מצאו את השטח שבין $f(x)=e^{2x}$, $g(x)=e^x$ והישר $x=1$.**\n\n1. **נקודת מפגש:** $e^{2x}=e^x$, ולכן $2x=x$ ו-$x=0$.\n2. **מי למעלה** בין $0$ ל-$1$? מציבים $x=1$: $e^2\\approx7.4$ מול $e\\approx2.7$. $f$ למעלה.\n3. **העליון פחות התחתון:**\n\n$$\\int_0^1(e^{2x}-e^x)\\,dx=\\left[\\frac{e^{2x}}{2}-e^x\\right]_0^1$$\n\n4. **הצבה.** ב-$1$: $\\frac{e^2}{2}-e$. ב-$0$: $\\frac12-1=-\\frac12$.\n\n$$S=\\frac{e^2}{2}-e+\\frac12\\approx1.48$$\n\n**זהירות:** $e^0=1$, לא $0$. הגבול התחתון כמעט תמיד תורם משהו.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.6,
+              1.25
+            ],
+            "y": [
+              -0.8,
+              8
+            ],
+            "curves": [
+              {
+                "f": "e^(2x)"
+              },
+              {
+                "f": "e^x",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              1
+            ],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "e^(2x)",
+                "g": "e^x",
+                "from": 0,
+                "to": 1
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  0
+                ],
+                "to": [
+                  1,
+                  7.389
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "caption_he": "השטח נפתח מנקודת המפגש ועד הישר.",
+            "caption_en": "The area opens from the meeting point up to the line."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$\\int_0^{\\ln3}e^x\\,dx$",
+            "prompt_en": "$\\int_0^{\\ln3}e^x\\,dx$",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$e^{\\ln3}=3$",
+            "hint_en": "$e^{\\ln3}=3$",
+            "right_he": "$3-1=2$.",
+            "right_en": "$3-1=2$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "שכחתם להחסיר $e^0$.",
+                "say_en": "You forgot to subtract $e^0$."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "pitfall",
-      "kind": "pitfall",
-      "title_en": "Common pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "1. **Forgetting $+C$** on indefinite integrals — examiners deduct marks even when the main form is correct.\n2. **Chain-reversal sign error:** $\\int\\sin(ax)\\,dx = -\\dfrac{1}{a}\\cos(ax)+C$, not $+\\dfrac{1}{a}\\cos(ax)$. Differentiate your answer to verify.\n3. **Wrong LIATE order:** For $\\int x\\ln x\\,dx$, choose $u=\\ln x$, not $u=x$. Integrating $\\ln x$ as $dv$ creates a harder problem.\n4. **IBP direction:** If the new integral is more complicated than the original, swap $u$ and $dv$.\n5. **Definite integrals:** Find the anti-derivative first, **then** substitute limits — do not mix $+C$ into definite evaluation.\n6. **Misconception:** $\\int f(ax)\\,dx = F(ax)$ without $\\dfrac{1}{a}$.\n\n**Fix:** Always write $\\dfrac{1}{a}F(ax+b)+C$. **Self-check:** Differentiate; the derivative must match the integrand exactly.",
-      "body_he_md": "1. **שכחת $+C$** באינטגרל לא מסוים — מורידים ניקוד גם כשהצורה נכונה.\n2. **שגיאת סימן בהיפוך שרשרת:** $\\int\\sin(ax)\\,dx = -\\dfrac{1}{a}\\cos(ax)+C$, לא $+\\dfrac{1}{a}\\cos(ax)$. גזרו את התשובה לאימות.\n3. **סדר LIATE שגוי:** ב-$\\int x\\ln x\\,dx$ בחרו $u=\\ln x$, לא $u=x$. אינטגרציה של $\\ln x$ כ-$dv$ מסבכת.\n4. **כיוון IBP:** אם האינטגרל החדש מסובך יותר, החליפו $u$ ו-$dv$.\n5. **אינטגרל מסוים:** מצאו נגזרת הפוכה, **ואז** הציבו גבולות — אל תערבבו $+C$.\n6. **תפיסה שגויה:** $\\int f(ax)\\,dx = F(ax)$ בלי $\\dfrac{1}{a}$.\n\n**תיקון:** כתבו תמיד $\\dfrac{1}{a}F(ax+b)+C$. **בדיקה:** גזרו — הנגזרת חייבת להתאים לאינטגרנד."
+      "kind": "worked_example",
+      "title_en": "From a derivative to a function: finding C",
+      "title_he": "מנגזרת לפונקציה: מוצאים את C",
+      "body_en_md": "**Given $f'(x)=\\frac{2}{x}+6e^{3x-3}$ for $x>0$, and the graph of $f$ passes through $(1,5)$. Find $f(x)$.**\n\n1. Integrate term by term:\n\n$$f(x)=2\\ln x+2e^{3x-3}+C$$\n\nThe $6$ was divided by $3$ because of the inside. No absolute value is needed, because $x>0$.\n\n2. Put in the point. $\\ln1=0$ and $e^{0}=1$:\n\n$$0+2+C=5$$\n\n3. $C=3$, so $f(x)=2\\ln x+2e^{3x-3}+3$.\n\n**Differentiate to check:** $\\frac2x+6e^{3x-3}$. We are back.",
+      "body_he_md": "**נתון $f'(x)=\\frac{2}{x}+6e^{3x-3}$ עבור $x>0$, והגרף של $f$ עובר ב-$(1,5)$. מצאו את $f(x)$.**\n\n1. אינטגרל, איבר איבר:\n\n$$f(x)=2\\ln x+2e^{3x-3}+C$$\n\nה-$6$ חולק ב-$3$ בגלל הפנים. אין צורך בערך מוחלט, כי $x>0$.\n\n2. מציבים את הנקודה. $\\ln1=0$ ו-$e^{0}=1$:\n\n$$0+2+C=5$$\n\n3. $C=3$, ולכן $f(x)=2\\ln x+2e^{3x-3}+3$.\n\n**בדיקה בנגזרת:** $\\frac2x+6e^{3x-3}$. חזרנו.",
+      "step": {
+        "key_he": "נקודה על הגרף היא הדרך היחידה למצוא את C.",
+        "key_en": "A point on the graph is the only way to find C.",
+        "tries": [
+          {
+            "prompt_he": "$f'(x)=\\cos x$ ו-$f(0)=4$. מהו $f\\left(\\frac\\pi2\\right)$?",
+            "prompt_en": "$f'(x)=\\cos x$ and $f(0)=4$. What is $f\\left(\\frac\\pi2\\right)$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "קודם מצאו את $C$.",
+            "hint_en": "First find $C$.",
+            "right_he": "$f(x)=\\sin x+4$, ולכן $1+4=5$.",
+            "right_en": "$f(x)=\\sin x+4$, so $1+4=5$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "שכחתם את C.",
+                "say_en": "You forgot C."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Trig and exponential integrals bridge **pure calculus** and **applied modeling**. In `concept:work_energy` and simple harmonic motion, $\\int\\sin x\\,dx$ and $\\int e^{kt}\\,dx$ describe accumulation of change over time. In probability and statistics, $\\int xe^{-x^2/2}\\,dx$ uses IBP patterns you learn here.\n\nOn the **5-unit Bagrut**, this topic often appears as one quick chain-reversal item plus one IBP or substitution problem — together worth significant points. University calculus assumes you can integrate $e^{ax}\\sin(bx)$ without hesitation.\n\n**Transfer skill:** When you see an integrand, ask: \"Which row of the method guide matches?\" That habit prevents random formula guessing and builds the same recognition you need for differential equations later.",
-      "body_he_md": "אינטגרלים טריגונומטריים ומעריכיים מגשרים בין **חשבון טהור** ל**מידול יישומי**. ב-`concept:work_energy` ובתנועה הרמונית, $\\int\\sin x\\,dx$ ו-$\\int e^{kt}\\,dx$ מתארים הצטברות שינוי לאורך זמן. בהסתברות, $\\int xe^{-x^2/2}\\,dx$ משתמש בדפוסי IBP שלמים כאן.\n\nב**בגרות 5 יחידות**, הנושא מופיע לעיתים כפריט היפוך שרשרת מהיר ועוד IBP או הצבה — שווה נקודות רבות. חשבון באוניברסיטה מניח ש-$e^{ax}\\sin(bx)$ נפתר בקלות.\n\n**מיומנות העברה:** כשאתם רואים אינטגרנד, שאלו: \"איזו שורה במדריך השיטה מתאימה?\" הרגל זה מונע ניחוש נוסחאות ובונה את אותה זיהוי שצריך למשוואות דיפרנציאליות."
-    },
-    {
-      "id": "before_exam",
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Core table (say aloud):**\n- $\\int\\sin x\\,dx=-\\cos x+C$; $\\int\\cos x\\,dx=\\sin x+C$\n- $\\int e^x\\,dx=e^x+C$; $\\int\\frac{1}{x}\\,dx=\\ln|x|+C$\n\n**Chain reversal:** $\\int f(ax+b)\\,dx=\\dfrac{1}{a}F(ax+b)+C$.\n\n**IBP:** $\\int u\\,dv=uv-\\int v\\,du$. LIATE for $u$.\n\n**Special:** $\\int\\tan x\\,dx=-\\ln|\\cos x|+C$.\n\n**Last review:** Differentiate one answer from each technique (chain, IBP, cos-sub). If the derivative matches the integrand, your method is solid. Do one cyclic IBP problem the night before — it is a common \"hard\" Bagrut item.\n\n**Definite integral reminder:** evaluate $F(b)-F(a)$ after finding $F(x)$ — the $+C$ cancels. **Red-flag integrands:** $\\int \\sin^2 x\\,dx$ needs half-angle identity (next lesson); $\\int e^x\\sin x\\,dx$ is cyclic IBP like Example 2. **Night-before drill:** one chain item, one IBP product, one $u=\\cos x$ ratio — timed at 4 minutes total.",
-      "body_he_md": "**טבלת ליבה (אמרו בקול):**\n- $\\int\\sin x\\,dx=-\\cos x+C$; $\\int\\cos x\\,dx=\\sin x+C$\n- $\\int e^x\\,dx=e^x+C$; $\\int\\frac{1}{x}\\,dx=\\ln|x|+C$\n\n**היפוך שרשרת:** $\\int f(ax+b)\\,dx=\\dfrac{1}{a}F(ax+b)+C$.\n\n**IBP:** $\\int u\\,dv=uv-\\int v\\,du$. LIATE ל-$u$.\n\n**מיוחד:** $\\int\\tan x\\,dx=-\\ln|\\cos x|+C$.\n\n**חזרה אחרונה:** גזרו תשובה אחת מכל טכניקה (שרשרת, IBP, cos). אם הנגזרת תואמת — השיטה יציבה. פתרו IBP מחזורי אחד בערב לפני — פריט \"קשה\" נפוך בבגרות.\n\n**תזכורת אינטגרל מסוים:** חשבו $F(b)-F(a)$ אחרי $F(x)$ — ה-$+C$ מתבטל. **דגלים אדומים:** $\\int \\sin^2 x\\,dx$ דורש זהות חצי-זווית; $\\int e^x\\sin x\\,dx$ הוא IBP מחזורי כמו דוגמה 2. **תרגול לילה לפני:** פריט שרשרת, מכפלה IBP, יחס $u=\\cos x$ — 4 דקות סה\"כ."
-    },
-    {
-      "id": "summary",
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Four base rules:** $\\sin$, $\\cos$, $e^x$, $1/x$ — each reversed from the derivative table.\n- **Linear inner functions:** multiply by $\\dfrac{1}{a}$ after integrating $f(u)$.\n- **Products:** IBP with LIATE; differentiate $u$, integrate $dv$.\n- **Exp $\\times$ trig:** IBP twice, solve for $I$ algebraically.\n- **$\\sin$ over $\\cos$ powers:** substitute $u=\\cos x$.\n\n**Takeaway:** Read the integrand shape first — method choice should be automatic before you write steps. Always verify by differentiation and include $+C$ on indefinite integrals.",
-      "body_he_md": "- **ארבעה כללי בסיס:** $\\sin$, $\\cos$, $e^x$, $1/x$ — כל אחד היפוך מטבלת הנגזרות.\n- **פונקציה פנימית לינארית:** כפלו ב-$\\dfrac{1}{a}$ אחרי אינטגרציה של $f(u)$.\n- **מכפלות:** IBP עם LIATE; גזרו $u$, אינטגרציה ל-$dv$.\n- **מעריכי $\\times$ טריג:** IBP פעמיים, פתרו $I$ אלגברית.\n- **$\\sin$ על חזקות $\\cos$:** הצבה $u=\\cos x$.\n\n**מסקנה:** קראו קודם את צורת האינטגרנד — בחירת השיטה צריכה להיות אוטומטית. אמתו בגזירה וכללו $+C$ באינטגרלים לא מסוימים."
-    },
-    {
-      "id": "exercise_set",
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "$\\int 4\\sin(3x)\\,dx$",
-          "body_he": "$\\int 4\\sin(3x)\\,dx$",
-          "solution_en": "**Solution:**\n\n$-\\frac{4}{3}\\cos(3x)+C$",
-          "solution_he": "**פתרון:**\n\n$-\\frac{4}{3}\\cos(3x)+C$",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "$\\int 2e^{5x}\\,dx$",
-          "body_he": "$\\int 2e^{5x}\\,dx$",
-          "solution_en": "**Solution:**\n\n$\\frac{2}{5}e^{5x}+C$",
-          "solution_he": "**פתרון:**\n\n$\\frac{2}{5}e^{5x}+C$",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "$\\int \\frac{3}{x}\\,dx$ for $x>0$",
-          "body_he": "$\\int \\frac{3}{x}\\,dx$ עבור $x>0$",
-          "solution_en": "**Solution:**\n\n$3\\ln x+C$",
-          "solution_he": "**פתרון:**\n\n$3\\ln x+C$",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "$\\int \\cos(\\pi x)\\,dx$",
-          "body_he": "$\\int \\cos(\\pi x)\\,dx$",
-          "solution_en": "**Solution:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$",
-          "solution_he": "**פתרון:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "$\\int x\\sin x\\,dx$",
-          "body_he": "$\\int x\\sin x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=x$, $dv=\\sin x\\,dx$. $\\int x\\sin x\\,dx = -x\\cos x+\\sin x+C$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP: $-x\\cos x+\\sin x+C$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "$\\int x^2 e^x\\,dx$",
-          "body_he": "$\\int x^2 e^x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP twice: $e^x(x^2-2x+2)+C$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP פעמיים: $e^x(x^2-2x+2)+C$.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "$\\int \\sin^2 x\\,dx$ using half-angle identity",
-          "body_he": "$\\int \\sin^2 x\\,dx$ עם זהות חצי-זווית",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\sin^2 x=\\frac{1-\\cos 2x}{2}$. Integral $= \\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "$\\int \\ln x\\,dx$",
-          "body_he": "$\\int \\ln x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=\\ln x$, $dv=dx$. $\\int\\ln x\\,dx=x\\ln x-x+C$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$x\\ln x-x+C$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "$\\int_0^1 xe^{x}\\,dx$",
-          "body_he": "$\\int_0^1 xe^x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $e^x(x-1)\\Big|_0^1=(0)-(-1)=1$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nערך: $1$.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "$\\int \\frac{\\cos x}{\\sin^2 x}\\,dx$",
-          "body_he": "$\\int \\frac{\\cos x}{\\sin^2 x}\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nSub $u=\\sin x$: $\\int u^{-2}du=-\\frac{1}{\\sin x}+C=-\\csc x+C$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהצבה $u=\\sin x$: $-\\csc x+C$.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "$\\int e^{2x}\\cos x\\,dx$",
-          "body_he": "$\\int e^{2x}\\cos x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice, $I=e^{2x}\\cos x+2e^{2x}\\sin x-4I$ so $5I=e^{2x}(\\cos x+2\\sin x)$, $I=\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "$\\int_1^e \\ln x\\,dx$",
-          "body_he": "$\\int_1^e \\ln x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$[x\\ln x-x]_1^e=(e\\cdot1-e)-(1\\cdot0-1)=0+1=1$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nערך: $1$.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "$\\int x^2\\sin x\\,dx$",
-          "body_he": "$\\int x^2\\sin x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice: $-x^2\\cos x+2x\\sin x+2\\cos x+C$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$-x^2\\cos x+2x\\sin x+2\\cos x+C$.",
-          "points": 10
-        }
-      ]
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Read the table of derivatives backwards. $\\int\\sin x\\,dx=-\\cos x+C$.\n2. $ax+b$ inside? Divide by $a$.\n3. $\\sin^2x$ or $\\cos^2x$: first the double angle.\n4. An area: where the axis is crossed, and which graph is on top.\n5. $e^0=1$ and $\\ln1=0$. Do not forget the lower limit.\n6. Differentiate to check.\n\nNow on your own: **$f(x)=e^{-x}$, the $x$ axis, and the lines $x=0$ and $x=\\ln4$.**",
+      "body_he_md": "1. קוראים את טבלת הנגזרות הפוך. $\\int\\sin x\\,dx=-\\cos x+C$.\n2. בפנים $ax+b$? מחלקים ב-$a$.\n3. $\\sin^2x$ או $\\cos^2x$: קודם זווית כפולה.\n4. שטח: היכן חוצים את הציר, ומי למעלה.\n5. $e^0=1$ ו-$\\ln1=0$. לא לשכוח את הגבול התחתון.\n6. גוזרים כדי לבדוק.\n\nעכשיו לבד: **$f(x)=e^{-x}$, ציר $x$, והישרים $x=0$ ו-$x=\\ln4$.**",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              3
+            ],
+            "y": [
+              -0.15,
+              1.4
+            ],
+            "curves": [
+              {
+                "f": "e^(-x)"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "e^(-x)",
+                "from": 0,
+                "to": 1.3863
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.45,
+                  -0.08
+                ],
+                "text": "ln 4"
+              }
+            ],
+            "caption_he": "השטח שצריך למצוא.",
+            "caption_en": "The area to find."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה השטח? (שבר או מספר עשרוני)",
+            "prompt_en": "What is the area? (a fraction or a decimal)",
+            "accept": [
+              "3/4",
+              "0.75"
+            ],
+            "hint_he": "הפונקציה הקדומה היא $-e^{-x}$.",
+            "hint_en": "The antiderivative is $-e^{-x}$.",
+            "right_he": "$-e^{-\\ln4}+e^0=-\\frac14+1=\\frac34$.",
+            "right_en": "$-e^{-\\ln4}+e^0=-\\frac14+1=\\frac34$.",
+            "slips": [
+              {
+                "answer": "1/4",
+                "say_he": "זה $e^{-\\ln4}$. מה תורם הגבול $0$?",
+                "say_en": "That is $e^{-\\ln4}$. What does the limit $0$ add?"
+              }
+            ]
+          },
+          {
+            "prompt_he": "הישר $x=m$ מחלק את השטח הזה לשניים שווים. מהו $e^{-m}$? (שבר או מספר עשרוני)",
+            "prompt_en": "The line $x=m$ splits this area into two equal parts. What is $e^{-m}$? (a fraction or a decimal)",
+            "accept": [
+              "5/8",
+              "0.625"
+            ],
+            "hint_he": "$1-e^{-m}$ הוא חצי מהשטח.",
+            "hint_en": "$1-e^{-m}$ is half of the area.",
+            "right_he": "$1-e^{-m}=\\frac38$, ולכן $e^{-m}=\\frac58$.",
+            "right_en": "$1-e^{-m}=\\frac38$, so $e^{-m}=\\frac58$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -299,779 +778,288 @@
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "mcq",
       "difficulty": "easy",
-      "stem_en": "$\\displaystyle\\int e^x\\,dx$ equals:",
-      "stem_he": "$\\displaystyle\\int e^x\\,dx$ שווה ל:",
-      "explanation_en": "The derivative of $e^x$ is $e^x$, so its antiderivative is $e^x+C$ too. Raising the exponent by $1$ is for $x^n$, where $x$ is the base, not here, where $x$ is the exponent.",
-      "explanation_he": "הנגזרת של $e^x$ היא $e^x$, לכן גם הקדומה שלה היא $e^x+C$. הכלל של העלאת המעריך ב-$1$ מתאים ל-$x^n$, שבו $x$ בבסיס, ולא כאן, שבו $x$ במעריך.",
+      "stem_en": "$\\int\\cos x\\,dx$",
+      "stem_he": "$\\int\\cos x\\,dx$",
+      "answer_payload": {
+        "options_en": [
+          "$-\\sin x+C$",
+          "$\\sin x+C$",
+          "$-\\cos x+C$"
+        ],
+        "options_he": [
+          "$-\\sin x+C$",
+          "$\\sin x+C$",
+          "$-\\cos x+C$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The derivative of $\\sin x$ is $\\cos x$.",
+      "explanation_he": "הנגזרת של $\\sin x$ היא $\\cos x$.",
+      "skill_atoms": [
+        "trig_integral"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$\\int_0^{\\ln6}e^x\\,dx$",
+      "stem_he": "$\\int_0^{\\ln6}e^x\\,dx$",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$6-1=5$.",
+      "explanation_he": "$6-1=5$.",
       "skill_atoms": [
         "exp_integral"
       ],
+      "ord": 2
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "$\\int e^{-3x}\\,dx$",
+      "stem_he": "$\\int e^{-3x}\\,dx$",
       "answer_payload": {
         "options_en": [
-          "$e^x+C$",
-          "$xe^{x-1}+C$",
-          "$\\frac{e^x}{x}+C$",
-          "$\\ln x+C$"
+          "$-\\frac{e^{-3x}}{3}+C$",
+          "$-3e^{-3x}+C$",
+          "$\\frac{e^{-3x}}{3}+C$"
         ],
         "options_he": [
-          "$e^x+C$",
-          "$xe^{x-1}+C$",
-          "$\\frac{e^x}{x}+C$",
-          "$\\ln x+C$"
+          "$-\\frac{e^{-3x}}{3}+C$",
+          "$-3e^{-3x}+C$",
+          "$\\frac{e^{-3x}}{3}+C$"
         ],
         "correct_index": 0
       },
-      "source_item_id": "9a9d9819-01b8-5e4a-bae3-1f6ebd4c814d",
-      "points_level_min": "5pt",
-      "options_en": [
-        "$e^x+C$",
-        "$xe^{x-1}+C$",
-        "$\\frac{e^x}{x}+C$",
-        "$\\ln x+C$"
-      ],
-      "options_he": [
-        "$e^x+C$",
-        "$xe^{x-1}+C$",
-        "$\\frac{e^x}{x}+C$",
-        "$\\ln x+C$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$.",
-      "explanation_en": "**Antiderivative** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=-(-1)-(-1)=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**פונקציה קדומה** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=2$.**\n\n**תשובה:** $2$.",
+      "explanation_en": "Divide by $-3$. Differentiate to check.",
+      "explanation_he": "מחלקים ב-$-3$. גוזרים כדי לבדוק.",
       "skill_atoms": [
-        "trig_integral"
+        "exp_integral"
       ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "31c8ca6c-97b7-5134-9641-ad3ad1968280",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "2",
-        "expected": 2,
-        "tol": 2e-9
-      }
+      "ord": 3
     },
     {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$ showing each step.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$ תוך הצגת כל שלב.",
-      "explanation_en": "The antiderivative of $\\sin x$ is $-\\cos x$. Put in the limits: $-\\cos\\pi=1$ and $-\\cos0=-1$. Subtract: $1-(-1)=2$. The usual mistakes are losing the minus of $-\\cos x$ or the double minus when subtracting.",
-      "explanation_he": "הקדומה של $\\sin x$ היא $-\\cos x$. מציבים את הגבולות: $-\\cos\\pi=1$ ו-$-\\cos0=-1$. מחסרים: $1-(-1)=2$. הטעות הנפוצה היא לשכוח את המינוס של $-\\cos x$ או את המינוס הכפול בחיסור.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Antiderivative.** $F(x)=-\\cos x$.",
-          "**Step 2 — Evaluate.** $F(\\pi)=-\\cos\\pi=1$, $F(0)=-\\cos 0=-1$.",
-          "**Step 3 — Subtract.** $1-(-1)=2$.",
-          "**Answer:** $2$."
-        ],
-        "steps_he": [
-          "**שלב 1 — פונקציה קדומה.** $-\\cos x$.",
-          "**שלב 2 — הצבה.** $1$ ו-$-1$.",
-          "**שלב 3 — חיסור.** $2$.",
-          "**תשובה:** $2$."
-        ]
-      },
-      "source_item_id": "212cbf6d-abc8-5da2-b6fe-5952f4116830",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "5pt",
-      "archetypes": [
-        "application"
-      ],
-      "needs_review": true
-    },
-    {
-      "ord": 4,
       "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: $\\displaystyle\\int_{-\\pi}^{\\pi}\\sin x\\,dx = 0$.",
-      "stem_he": "נכון או לא נכון: $\\displaystyle\\int_{-\\pi}^{\\pi}\\sin x\\,dx = 0$.",
-      "explanation_en": "**$\\sin x$ is odd, so the symmetric integral is $0$** — **true**.",
-      "explanation_he": "**$\\sin x$ אי-זוגית, ולכן האינטגרל הסימטרי $0$** — **נכון**.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\int\\frac1x\\,dx=\\ln|x|+C$.",
+      "stem_he": "נכון או לא נכון: $\\int\\frac1x\\,dx=\\ln|x|+C$.",
+      "correct_answer": "true",
       "answer_payload": {
         "value": true
       },
-      "source_item_id": "c49ad376-f33c-5646-9155-c27f74b3b7ff",
-      "points_level_min": "5pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}\\cos x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}\\cos x\\,dx$.",
-      "explanation_en": "**Antiderivative** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1-0=1$.**\n\n**Answer:** $1$.",
-      "explanation_he": "**פונקציה קדומה** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1$.**\n\n**תשובה:** $1$.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "a837a038-973e-50da-84a2-b4e4f32274a6",
-      "points_level_min": "5pt",
-      "correct_answer": "1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1",
-        "expected": 1,
-        "tol": 1e-9
-      }
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Compute $\\displaystyle\\int_0^{1} e^x\\,dx$ (round to 4).",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{1} e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**Answer:** $\\approx 1.7183$.",
-      "explanation_he": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**תשובה:** $\\approx 1.7183$.",
+      "explanation_en": "This is the ln line of the table, read backwards.",
+      "explanation_he": "זו השורה של ln בטבלה, מהסוף להתחלה.",
       "skill_atoms": [
         "exp_integral"
       ],
-      "answer_payload": {
-        "value": 1.718282
-      },
-      "source_item_id": "6ea952c2-f100-5f16-b98d-35863634defb",
-      "points_level_min": "5pt",
-      "correct_answer": "1.718282",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1.718282",
-        "expected": 1.718282,
-        "tol": 1.7182820000000002e-9
-      }
+      "ord": 4
     },
     {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\cos x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\cos x\\,dx$.",
-      "explanation_en": "**$[\\sin x]_0^{\\pi}=0-0=0$.**\n\n**Answer:** $0$.",
-      "explanation_he": "**$[\\sin x]_0^{\\pi}=0-0=0$.**\n\n**תשובה:** $0$.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "answer_payload": {
-        "value": 0
-      },
-      "source_item_id": "4b42e09e-6eb8-5d4e-838e-51d896d866fd",
-      "points_level_min": "5pt",
-      "correct_answer": "0",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0",
-        "expected": 0,
-        "tol": 1e-9
-      }
-    },
-    {
-      "ord": 8,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}\\sin x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}\\sin x\\,dx$.",
-      "explanation_en": "**$[-\\cos x]_0^{\\pi/2}=0-(-1)=1$.**\n\n**Answer:** $1$.",
-      "explanation_he": "**$[-\\cos x]_0^{\\pi/2}=0-(-1)=1$.**\n\n**תשובה:** $1$.",
+      "stem_en": "$\\int_0^{\\pi/6}\\cos3x\\,dx$ (a fraction or a decimal)",
+      "stem_he": "$\\int_0^{\\pi/6}\\cos3x\\,dx$ (שבר או מספר עשרוני)",
+      "correct_answer": "0.3333",
+      "answer_payload": {
+        "value": 0.3333
+      },
+      "explanation_en": "$\\left[\\frac{\\sin3x}{3}\\right]_0^{\\pi/6}=\\frac13$.",
+      "explanation_he": "$\\left[\\frac{\\sin3x}{3}\\right]_0^{\\pi/6}=\\frac13$.",
       "skill_atoms": [
         "trig_integral"
       ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "406d4a31-450d-53c9-b6da-4c98ed4c14ad",
-      "points_level_min": "5pt",
-      "correct_answer": "1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1",
-        "expected": 1,
-        "tol": 1e-9
-      }
+      "ord": 5
     },
     {
-      "ord": 9,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "Compute $\\displaystyle\\int_0^{1} 2e^x\\,dx$ (round to 4).",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{1} 2e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "The $2$ comes out front and the antiderivative is $2e^x$. Substitute: $2e^1-2e^0=2e-2\\approx3.4366$. Note that $e^0=1$, not $0$.",
-      "explanation_he": "ה-$2$ יוצא לפני האינטגרל והקדומה היא $2e^x$. מציבים: $2e^1-2e^0=2e-2\\approx3.4366$. שימו לב ש-$e^0=1$ ולא $0$.",
-      "skill_atoms": [
-        "exp_integral"
-      ],
+      "stem_en": "What is the area between $y=4\\sin x$ and the $x$ axis, from $0$ to $\\pi$?",
+      "stem_he": "מה השטח בין $y=4\\sin x$ לציר $x$, מ-$0$ עד $\\pi$?",
+      "correct_answer": "8",
       "answer_payload": {
-        "value": 3.436564
+        "value": 8
       },
-      "source_item_id": "0ae3a737-b244-5b5c-92ae-6024687139c1",
-      "points_level_min": "5pt",
-      "correct_answer": "3.436564",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "3.436564",
-        "expected": 3.436564,
-        "tol": 3.4365640000000004e-9
-      }
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\displaystyle\\int_0^{2\\pi}\\sin x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{2\\pi}\\sin x\\,dx$.",
-      "explanation_en": "**$[-\\cos x]_0^{2\\pi}=-1-(-1)=0$** (full period).\n\n**Answer:** $0$.",
-      "explanation_he": "**$[-\\cos x]_0^{2\\pi}=0$** (מחזור שלם).\n\n**תשובה:** $0$.",
+      "explanation_en": "$[-4\\cos x]_0^\\pi=4+4=8$.",
+      "explanation_he": "$[-4\\cos x]_0^\\pi=4+4=8$.",
       "skill_atoms": [
         "trig_integral"
       ],
-      "answer_payload": {
-        "value": 0
-      },
-      "source_item_id": "12e51960-9a73-5a4e-887a-0a976bc49ab6",
-      "points_level_min": "5pt",
-      "correct_answer": "0",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0",
-        "expected": 0,
-        "tol": 1e-9
-      }
+      "ord": 6
     },
     {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\displaystyle\\int_1^{2} e^x\\,dx$ (round to 4).",
-      "stem_he": "חשבו $\\displaystyle\\int_1^{2} e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "The antiderivative of $e^x$ is $e^x$. Upper limit minus lower: $e^2-e^1\\approx7.3891-2.7183=4.6708$. It is not $e^{2-1}$: subtracting powers does not subtract exponents.",
-      "explanation_he": "הקדומה של $e^x$ היא $e^x$. מציבים את הגבול העליון פחות התחתון: $e^2-e^1\\approx7.3891-2.7183=4.6708$. זה לא $e^{2-1}$: חיסור של חזקות אינו חיסור של מעריכים.",
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "answer_payload": {
-        "value": 4.670774
-      },
-      "source_item_id": "bad08e73-31f8-5795-83bc-191751972da7",
-      "points_level_min": "5pt",
-      "correct_answer": "4.670774",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "4.670774",
-        "expected": 4.670774,
-        "tol": 4.670774e-9
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\displaystyle\\int_{-\\pi/2}^{\\pi/2}\\cos x\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_{-\\pi/2}^{\\pi/2}\\cos x\\,dx$.",
-      "explanation_en": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=1-(-1)=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=1-(-1)=2$.**\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "81611536-5c20-57fc-8744-294f8a383ea6",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "2",
-        "expected": 2,
-        "tol": 2e-9
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}(\\sin x+\\cos x)\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}(\\sin x+\\cos x)\\,dx$.",
-      "explanation_en": "**Antiderivative** $-\\cos x+\\sin x$.\n\n**$[-\\cos x+\\sin x]_0^{\\pi/2}=(0+1)-(-1+0)=2$.**\n\n**Answer:** $2$.",
-      "explanation_he": "**פונקציה קדומה** $-\\cos x+\\sin x$.\n\n**$=2$.**\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "6db0bd2c-cc46-53a5-800f-d2e3bc8350ed",
-      "points_level_min": "5pt",
-      "correct_answer": "2",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "2",
-        "expected": 2,
-        "tol": 2e-9
-      }
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Compute $\\displaystyle\\int_0^{1} e^{2x}\\,dx$ (round to 4).",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{1} e^{2x}\\,dx$ (עגלו ל-4).",
-      "explanation_en": "The antiderivative of $e^{2x}$ is $\\frac12e^{2x}$, because differentiating brings back a factor $2$. Substitute: $\\frac12e^2-\\frac12e^0=\\frac{e^2-1}{2}\\approx3.1945$. If you got $6.389$, you forgot the half.",
-      "explanation_he": "הקדומה של $e^{2x}$ היא $\\frac12e^{2x}$, כי בגזירה חוזר גורם $2$. מציבים: $\\frac12e^2-\\frac12e^0=\\frac{e^2-1}{2}\\approx3.1945$. אם קיבלתם $6.389$, שכחתם את החצי.",
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "answer_payload": {
-        "value": 3.194528
-      },
-      "source_item_id": "64636e1e-f282-5022-9fb2-98e757aefa85",
-      "points_level_min": "5pt",
-      "correct_answer": "3.194528",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "3.194528",
-        "expected": 3.194528,
-        "tol": 3.1945280000000003e-9
-      }
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Compute $\\displaystyle\\int_0^{1} x e^{x}\\,dx$ (integration by parts).",
-      "stem_he": "חשבו $\\displaystyle\\int_0^{1} x e^{x}\\,dx$ (אינטגרציה בחלקים).",
-      "explanation_en": "**By parts:** $\\int x e^x dx=(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=0-(-1)=1$.**\n\n**Answer:** $1$.",
-      "explanation_he": "**בחלקים:** $(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=1$.**\n\n**תשובה:** $1$.",
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "4e625069-1612-510b-a49a-36fcc9c488af",
-      "points_level_min": "university",
-      "correct_answer": "1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1",
-        "expected": 1,
-        "tol": 1e-9
-      }
-    },
-    {
-      "source_item_id": "ac3891a4-857b-4e61-9c2c-a2218ea6f750",
-      "points_level_min": "5pt",
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "stem_en": "$\\int e^{kx}\\,dx=\\underline{\\hspace{1.5cm}}+C$ (for $k\\neq 0$).",
-      "stem_he": "$\\int e^{kx}\\,dx=\\underline{\\hspace{1.5cm}}+C$ (עבור $k\\neq 0$).",
-      "explanation_en": "Differentiating $e^{kx}$ gives $k\\,e^{kx}$, an extra factor $k$. So divide by it: $\\frac1ke^{kx}$. Check by differentiating: $\\frac1k\\cdot k\\,e^{kx}=e^{kx}$.",
-      "explanation_he": "גזירה של $e^{kx}$ נותנת $k\\,e^{kx}$, כלומר מופיע גורם $k$ מיותר. לכן מחלקים בו: $\\frac1ke^{kx}$. בודקים בגזירה: $\\frac1k\\cdot k\\,e^{kx}=e^{kx}$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "(1/k)e^{kx}",
-          "e^{kx}/k",
-          "\\frac{1}{k}e^{kx}"
-        ],
-        "case_sensitive": false
-      },
-      "ord": 16
-    },
-    {
-      "source_item_id": "6c01fd9e-3244-43ee-a700-8de6cf79b1c9",
-      "points_level_min": "5pt",
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "reverse"
-      ],
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "stem_en": "What is $\\int \\cos(3x)\\,dx$? (omit $+C$)",
-      "stem_he": "מהו $\\int \\cos(3x)\\,dx$? (בלי $+C$)",
-      "explanation_en": "The derivative of $\\sin(3x)$ is $3\\cos(3x)$. There is an extra $3$, so divide by it: $\\frac13\\sin(3x)$. There is no minus here: it appears only when integrating $\\sin$.",
-      "explanation_he": "הנגזרת של $\\sin(3x)$ היא $3\\cos(3x)$. יש $3$ מיותר, לכן מחלקים בו: $\\frac13\\sin(3x)$. אין כאן מינוס: הוא מופיע רק באינטגרל של $\\sin$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "(1/3)sin(3x)",
-          "sin(3x)/3",
-          "\\frac{1}{3}\\sin(3x)"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "(1/3)sin(3x)",
-        "sin(3x)/3"
-      ],
-      "ord": 17
-    },
-    {
-      "source_item_id": "fdc3a552-65a4-4c1f-be5f-357204ff9f48",
-      "points_level_min": "5pt",
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "trig_integral",
-        "exp_integral"
-      ],
-      "stem_en": "Match each integrand to a correct antiderivative (up to $+C$).",
-      "stem_he": "התאימו כל אינטגרנד לקדומה נכונה (עד $+C$).",
-      "explanation_en": "To check a match, differentiate the antiderivative. $(-\\cos x)'=\\sin x$, $(\\frac12e^{2x})'=e^{2x}$, $(\\ln x)'=\\frac1x$, and $(\\tan x)'=\\frac{1}{\\cos^2x}$, also written $\\sec^2x$.",
-      "explanation_he": "כדי לבדוק התאמה גוזרים את הקדומה. $(-\\cos x)'=\\sin x$, $(\\frac12e^{2x})'=e^{2x}$, $(\\ln x)'=\\frac1x$, ו-$(\\tan x)'=\\frac{1}{\\cos^2x}$, שנכתב גם $\\sec^2x$.",
-      "answer_payload": {
-        "left_en": [
-          "$\\sin x$",
-          "$e^{2x}$",
-          "$1/x$ ($x>0$)",
-          "$\\sec^2 x$"
-        ],
-        "left_he": [
-          "$\\sin x$",
-          "$e^{2x}$",
-          "$1/x$ ($x>0$)",
-          "$\\sec^2 x$"
-        ],
-        "right_en": [
-          "$-\\cos x$",
-          "$\\tfrac12 e^{2x}$",
-          "$\\ln x$",
-          "$\\tan x$"
-        ],
-        "right_he": [
-          "$-\\cos x$",
-          "$\\tfrac12 e^{2x}$",
-          "$\\ln x$",
-          "$\\tan x$"
-        ],
-        "pairs": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "ord": 18
-    },
-    {
-      "source_item_id": "58f98fc2-1d4d-459d-bffc-88edc34d0835",
-      "points_level_min": "5pt",
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "stem_en": "Order the steps to evaluate $\\int \\sin(5x)\\,dx$.",
-      "stem_he": "סדרו שלבים לחישוב $\\int \\sin(5x)\\,dx$.",
-      "explanation_en": "**Order.** Spot inner linear factor → reverse chain rule → write antiderivative → differentiate to check.",
-      "explanation_he": "**סדר.** זיהוי מקדם פנימי → היפוך שרשרת → קדומה → בדיקה בגזירה.",
-      "answer_payload": {
-        "steps_en": [
-          "Identify inner function $u=5x$",
-          "Recall $\\int\\sin u\\,du=-\\cos u$",
-          "Divide by $5$: $-\\frac15\\cos(5x)+C$",
-          "Differentiate to verify"
-        ],
-        "steps_he": [
-          "זיהוי $u=5x$",
-          "קדומה $-\\cos u$",
-          "חלוקה ב-$5$",
-          "בדיקה בגזירה"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "ord": 19
-    },
-    {
-      "source_item_id": "7711793b-6802-4d60-80df-290484f23c4a",
-      "points_level_min": "5pt",
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "error_analysis",
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "stem_en": "Which are correct antiderivatives (up to $+C$)? (Select all.)",
-      "stem_he": "אילו קדומות נכונות (עד $+C$)? (בחרו את כל הנכונות.)",
-      "explanation_en": "Check each by differentiating. $(e^x)'=e^x$ fits. $\\left(\\tfrac12e^{2x}\\right)'=\\tfrac12\\cdot2e^{2x}=e^{2x}$ fits. $(\\ln|x|)'=\\frac1x$ fits. But $(2e^{2x})'=4e^{2x}$, so the second option is wrong: integrating divides by $2$, it does not multiply.",
-      "explanation_he": "בודקים כל אחת בגזירה. $(e^x)'=e^x$ מתאים. $\\left(\\tfrac12e^{2x}\\right)'=\\tfrac12\\cdot2e^{2x}=e^{2x}$ מתאים. $(\\ln|x|)'=\\frac1x$ מתאים. אבל $(2e^{2x})'=4e^{2x}$, ולכן האפשרות השנייה שגויה: כשעושים אינטגרל מחלקים ב-$2$, לא כופלים.",
-      "options_en": [
-        "$\\int e^x\\,dx=e^x$",
-        "$\\int e^{2x}\\,dx=2e^{2x}$",
-        "$\\int e^{2x}\\,dx=\\tfrac12 e^{2x}$",
-        "$\\int \\frac{1}{x}\\,dx=\\ln|x|$"
-      ],
-      "options_he": [
-        "$\\int e^x\\,dx=e^x$",
-        "$\\int e^{2x}\\,dx=2e^{2x}$",
-        "$\\int e^{2x}\\,dx=\\tfrac12 e^{2x}$",
-        "$\\int \\frac{1}{x}\\,dx=\\ln|x|$"
-      ],
-      "correct_indices": [
-        0,
-        2,
-        3
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$\\int e^x\\,dx=e^x$",
-          "$\\int e^{2x}\\,dx=2e^{2x}$",
-          "$\\int e^{2x}\\,dx=\\tfrac12 e^{2x}$",
-          "$\\int \\frac{1}{x}\\,dx=\\ln|x|$"
-        ],
-        "options_he": [
-          "$\\int e^x\\,dx=e^x$",
-          "$\\int e^{2x}\\,dx=2e^{2x}$",
-          "$\\int e^{2x}\\,dx=\\tfrac12 e^{2x}$",
-          "$\\int \\frac{1}{x}\\,dx=\\ln|x|$"
-        ],
-        "correct_indices": [
-          0,
-          2,
-          3
-        ]
-      },
-      "ord": 20
-    },
-    {
-      "source_item_id": "f2b6bc66-3718-42f9-a1ba-2cd9177c0ea4",
-      "points_level_min": "5pt",
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "stem_en": "Evaluate $\\int_0^{\\pi/2}\\sin x\\,dx$ (exact number).",
-      "stem_he": "חשבו $\\int_0^{\\pi/2}\\sin x\\,dx$ (מספר מדויק).",
-      "explanation_en": "The antiderivative is $-\\cos x$. Substitute: $-\\cos\\frac\\pi2=0$ and $-\\cos0=-1$. Subtract: $0-(-1)=1$. It is the area under the first half of the arch, so it is positive.",
-      "explanation_he": "הקדומה היא $-\\cos x$. מציבים: $-\\cos\\frac\\pi2=0$ ו-$-\\cos0=-1$. מחסרים: $0-(-1)=1$. זהו השטח מתחת לחצי הראשון של הגל, ולכן הוא חיובי.",
-      "correct_answer": "1",
-      "answer_payload": {
-        "value": 1
-      },
-      "verify": {
-        "expr": "1",
-        "expected": 1,
-        "tol": 1e-9
-      },
-      "ord": 21
-    },
-    {
-      "source_item_id": "d406613d-a9ad-475b-8e0a-84e689e11906",
-      "points_level_min": "5pt",
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "skill_atoms": [
-        "trig_integral"
-      ],
-      "needs_review": true,
-      "stem_en": "Using $u=\\cos x$, outline why $\\int\\sin x\\cos^n x\\,dx=-\\frac{\\cos^{n+1}x}{n+1}+C$ for $n\\neq -1$.",
-      "stem_he": "עם $u=\\cos x$, הסבירו מדוע $\\int\\sin x\\cos^n x\\,dx=-\\frac{\\cos^{n+1}x}{n+1}+C$ ל-$n\\neq -1$.",
-      "explanation_en": "**Step 1.** Let $u=\\cos x$. Then $du=-\\sin x\\,dx$, so $\\sin x\\,dx=-du$.\n\n**Step 2.** The integral becomes $-\\int u^n\\,du$.\n\n**Step 3.** Power rule (allowed since $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.\n\n**Step 4.** Back to $x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$.",
-      "explanation_he": "**שלב 1.** מציבים $u=\\cos x$. אז $du=-\\sin x\\,dx$, כלומר $\\sin x\\,dx=-du$.\n\n**שלב 2.** האינטגרל הופך ל-$-\\int u^n\\,du$.\n\n**שלב 3.** כלל החזקה (מותר כי $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.\n\n**שלב 4.** חוזרים ל-$x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$.",
-      "answer_payload": {
-        "steps_en": [
-          "Let $u=\\cos x$. Then $du=-\\sin x\\,dx$, so $\\sin x\\,dx=-du$.",
-          "The integral becomes $-\\int u^n\\,du$.",
-          "Power rule (allowed since $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.",
-          "Back to $x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$."
-        ],
-        "steps_he": [
-          "מציבים $u=\\cos x$. אז $du=-\\sin x\\,dx$, כלומר $\\sin x\\,dx=-du$.",
-          "האינטגרל הופך ל-$-\\int u^n\\,du$.",
-          "כלל החזקה (מותר כי $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.",
-          "חוזרים ל-$x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$."
-        ]
-      },
-      "ord": 22
-    },
-    {
-      "source_item_id": "c2fa3a33-330d-4545-adea-f68a37b9da46",
-      "points_level_min": "university",
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "exp_integral",
-        "trig_integral"
-      ],
-      "needs_review": true,
-      "stem_en": "Explain how to integrate $\\int e^{2x}\\sin x\\,dx$ using integration by parts twice (tabular or IBP), and what the looping method yields.",
-      "stem_he": "הסבירו איך לחשב $\\int e^{2x}\\sin x\\,dx$ באינטגרציה בחלקים פעמיים, ומה מתקבל בשיטת הלולאה.",
-      "explanation_en": "**Step 1 — IBP setup.** Let $u=\\sin x$, $dv=e^{2x}dx$ (or reverse — either works with care).\n\n**Step 2 — Repeat IBP** until the original integral returns.\n\n**Step 3 — Solve algebraically** for $I=\\int e^{2x}\\sin x\\,dx$.\n\n**Step 4 — Result** is $e^{2x}$ times a linear combination of $\\sin x$ and $\\cos x$, plus $C$. Differentiate to verify.",
-      "explanation_he": "**שלב 1 — פתרון אלגברי ל-$I$.**\n\n**שלב 2 — תוצאה: $e^{2x}$ כפול צירוף של $\\sin$ ו-$\\cos$.**",
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Setup.**",
-          "**Step 2 — Governing idea.**",
-          "**Step 3 — Solve and check.**"
-        ],
-        "steps_he": [
-          "**שלב 1 — הגדרה.**",
-          "**שלב 2 — רעיון שולט.**",
-          "**שלב 3 — פתרון ובדיקה.**"
-        ]
-      },
-      "ord": 23
-    },
-    {
-      "source_item_id": "f36e8b54-c4b0-45c5-ab91-17b55080b188",
-      "points_level_min": "5pt",
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "exp_integral"
-      ],
-      "stem_en": "Evaluate $\\int_0^{\\ln 2} e^x\\,dx$.",
-      "stem_he": "חשבו $\\int_0^{\\ln 2} e^x\\,dx$.",
-      "explanation_en": "The antiderivative is $e^x$. Substitute: $e^{\\ln2}-e^0=2-1=1$. $e^{\\ln2}=2$ because $\\ln2$ is exactly the power of $e$ that gives $2$.",
-      "explanation_he": "הקדומה היא $e^x$. מציבים: $e^{\\ln2}-e^0=2-1=1$. $e^{\\ln2}=2$ כי $\\ln2$ הוא בדיוק החזקה שבה מעלים את $e$ כדי לקבל $2$.",
-      "correct_answer": "1",
-      "answer_payload": {
-        "value": 1
-      },
-      "verify": {
-        "expr": "2-1",
-        "expected": 1,
-        "tol": 1e-9
-      },
-      "ord": 24
-    },
-    {
-      "source_item_id": "b8367862-ec59-4448-afb1-a454de31b5c3",
-      "points_level_min": "5pt",
       "kind": "mcq",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "parametric"
+      "stem_en": "$\\int\\frac{6}{2x+5}\\,dx$ for $x>0$",
+      "stem_he": "$\\int\\frac{6}{2x+5}\\,dx$ עבור $x>0$",
+      "answer_payload": {
+        "options_en": [
+          "$6\\ln(2x+5)+C$",
+          "$12\\ln(2x+5)+C$",
+          "$3\\ln(2x+5)+C$"
+        ],
+        "options_he": [
+          "$6\\ln(2x+5)+C$",
+          "$12\\ln(2x+5)+C$",
+          "$3\\ln(2x+5)+C$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "$\\frac62=3$.",
+      "explanation_he": "$\\frac62=3$.",
+      "skill_atoms": [
+        "exp_integral"
       ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$\\int_0^{2\\pi}\\sin x\\,dx$",
+      "stem_he": "$\\int_0^{2\\pi}\\sin x\\,dx$",
+      "correct_answer": "0",
+      "answer_payload": {
+        "value": 0
+      },
+      "explanation_en": "Half is above the axis and half below. The integral is zero, although the area is 4.",
+      "explanation_he": "חצי מעל הציר וחצי מתחתיו. האינטגרל מתאפס, אף שהשטח הוא 4.",
       "skill_atoms": [
         "trig_integral"
       ],
-      "stem_en": "$\\int \\tan x\\,dx$ equals (up to $+C$):",
-      "stem_he": "$\\int \\tan x\\,dx$ שווה (עד $+C$):",
-      "explanation_en": "**Rewrite** $\\tan x=\\sin x/\\cos x$, substitute $u=\\cos x$ ⇒ $-\\ln|\\cos x|=\\ln|\\sec x|$.",
-      "explanation_he": "**כתיבה מחדש** $\\tan x=\\sin x/\\cos x$ ⇒ $\\ln|\\sec x|$.",
-      "options_en": [
-        "$\\ln|\\sec x|$",
-        "$\\ln|\\sin x|$",
-        "$\\sec x$",
-        "$-\\cos x$"
-      ],
-      "options_he": [
-        "$\\ln|\\sec x|$",
-        "$\\ln|\\sin x|$",
-        "$\\sec x$",
-        "$-\\cos x$"
-      ],
-      "correct_index": 0,
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f'(x)=4e^{2x}$ and $f(0)=7$. What is $f(\\ln3)$?",
+      "stem_he": "$f'(x)=4e^{2x}$ ו-$f(0)=7$. מהו $f(\\ln3)$?",
+      "correct_answer": "23",
       "answer_payload": {
-        "options_en": [
-          "$\\ln|\\sec x|$",
-          "$\\ln|\\sin x|$",
-          "$\\sec x$",
-          "$-\\cos x$"
-        ],
-        "options_he": [
-          "$\\ln|\\sec x|$",
-          "$\\ln|\\sin x|$",
-          "$\\sec x$",
-          "$-\\cos x$"
-        ],
-        "correct_index": 0
+        "value": 23
       },
-      "ord": 25
+      "explanation_en": "$f(x)=2e^{2x}+5$. $e^{2\\ln3}=9$, so $18+5=23$.",
+      "explanation_he": "$f(x)=2e^{2x}+5$. $e^{2\\ln3}=9$, ולכן $18+5=23$.",
+      "skill_atoms": [
+        "exp_integral"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=\\sin x$ and $g(x)=\\cos x$ for $0\\le x\\le\\frac\\pi2$.\n(a) Where do the graphs meet?\n(b) Find the area between the two graphs and the $y$ axis.\n(c) Find the area that is below both graphs and above the $x$ axis.",
+      "stem_he": "נתונות הפונקציות $f(x)=\\sin x$ ו-$g(x)=\\cos x$ בתחום $0\\le x\\le\\frac\\pi2$.\n(א) היכן הגרפים נפגשים?\n(ב) מצאו את השטח שבין שני הגרפים לבין ציר $y$.\n(ג) מצאו את השטח שמתחת לשני הגרפים יחד ומעל ציר $x$.",
+      "correct_answer": "2-sqrt(2)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "2-sqrt(2)"
+        ]
+      },
+      "explanation_en": "(a) $\\sin x=\\cos x$ at $x=\\frac\\pi4$.\n\n(b) $\\int_0^{\\pi/4}(\\cos x-\\sin x)\\,dx=[\\sin x+\\cos x]_0^{\\pi/4}=\\sqrt2-1\\approx0.41$.\n\n(c) Up to $\\frac\\pi4$ the lower one is $\\sin x$, and after it $\\cos x$. Each part: $\\int_0^{\\pi/4}\\sin x\\,dx=1-\\frac{\\sqrt2}{2}$. Together $2-\\sqrt2\\approx0.59$.",
+      "explanation_he": "(א) $\\sin x=\\cos x$ ב-$x=\\frac\\pi4$.\n\n(ב) $\\int_0^{\\pi/4}(\\cos x-\\sin x)\\,dx=[\\sin x+\\cos x]_0^{\\pi/4}=\\sqrt2-1\\approx0.41$.\n\n(ג) עד $\\frac\\pi4$ הנמוך הוא $\\sin x$, ואחריו $\\cos x$. כל חלק: $\\int_0^{\\pi/4}\\sin x\\,dx=1-\\frac{\\sqrt2}{2}$. ביחד $2-\\sqrt2\\approx0.59$.",
+      "skill_atoms": [
+        "trig_integral"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=e^{x}-3$.\n(a) Where does the graph meet the axes?\n(b) Find $\\int(e^x-3)\\,dx$, and differentiate to check.\n(c) Find the area between the graph and the two axes.",
+      "stem_he": "נתונה $f(x)=e^{x}-3$.\n(א) היכן הגרף חותך את הצירים?\n(ב) מצאו את $\\int(e^x-3)\\,dx$, ובדקו בנגזרת.\n(ג) מצאו את השטח שבין הגרף לשני הצירים.",
+      "correct_answer": "3ln3-2",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3ln3-2"
+        ]
+      },
+      "explanation_en": "(a) $f(0)=-2$: $(0,-2)$. $e^x=3$: $(\\ln3,0)$.\n\n(b) $e^x-3x+C$. The derivative is $e^x-3$.\n\n(c) The graph is below the axis: $\\int_0^{\\ln3}(e^x-3)\\,dx=(3-3\\ln3)-1=2-3\\ln3\\approx-1.30$. The area is $3\\ln3-2\\approx1.30$.",
+      "explanation_he": "(א) $f(0)=-2$: $(0,-2)$. $e^x=3$: $(\\ln3,0)$.\n\n(ב) $e^x-3x+C$. הנגזרת היא $e^x-3$.\n\n(ג) הגרף מתחת לציר: $\\int_0^{\\ln3}(e^x-3)\\,dx=(3-3\\ln3)-1=2-3\\ln3\\approx-1.30$. השטח הוא $3\\ln3-2\\approx1.30$.",
+      "skill_atoms": [
+        "exp_integral"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$\\int_0^{\\pi/2}4\\cos^2x\\,dx=k\\pi$. What is $k$?",
+      "stem_he": "$\\int_0^{\\pi/2}4\\cos^2x\\,dx=k\\pi$. מהו $k$?",
+      "correct_answer": "1",
+      "answer_payload": {
+        "value": 1
+      },
+      "explanation_en": "$4\\cos^2x=2+2\\cos2x$. $[2x+\\sin2x]_0^{\\pi/2}=\\pi$.",
+      "explanation_he": "$4\\cos^2x=2+2\\cos2x$. $[2x+\\sin2x]_0^{\\pi/2}=\\pi$.",
+      "skill_atoms": [
+        "trig_integral"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The area between $y=\\frac{4}{x}$ and the $x$ axis, from $x=1$ to $x=k$ ($k>1$), is $\\ln81$. What is $k$?",
+      "stem_he": "השטח בין $y=\\frac{4}{x}$ לציר $x$, מ-$x=1$ עד $x=k$ ($k>1$), הוא $\\ln81$. מהו $k$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$4\\ln k=\\ln k^4=\\ln81$, so $k=3$.",
+      "explanation_he": "$4\\ln k=\\ln k^4=\\ln81$, ולכן $k=3$.",
+      "skill_atoms": [
+        "exp_integral"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\frac{3x+2}{x}$ for $x>0$.\n(a) Show that $f(x)=3+\\frac2x$.\n(b) Find the area between the graph, the $x$ axis and the lines $x=1$, $x=e$.\n(c) Find the area between the graph and its horizontal asymptote, over the same range.",
+      "stem_he": "נתונה $f(x)=\\frac{3x+2}{x}$ עבור $x>0$.\n(א) הראו ש-$f(x)=3+\\frac2x$.\n(ב) מצאו את השטח שבין הגרף, ציר $x$ והישרים $x=1$, $x=e$.\n(ג) מצאו את השטח שבין הגרף לאסימפטוטה האופקית שלו, באותו תחום.",
+      "correct_answer": "3e-1",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3e-1"
+        ]
+      },
+      "explanation_en": "(a) Split the fraction: $\\frac{3x}{x}+\\frac2x=3+\\frac2x$.\n\n(b) $[3x+2\\ln x]_1^e=(3e+2)-3=3e-1\\approx7.15$.\n\n(c) The asymptote is $y=3$. $\\int_1^e\\frac2x\\,dx=2$.",
+      "explanation_he": "(א) מפצלים את השבר: $\\frac{3x}{x}+\\frac2x=3+\\frac2x$.\n\n(ב) $[3x+2\\ln x]_1^e=(3e+2)-3=3e-1\\approx7.15$.\n\n(ג) האסימפטוטה היא $y=3$. $\\int_1^e\\frac2x\\,dx=2$.",
+      "skill_atoms": [
+        "exp_integral"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f'(x)=2\\cos2x-1$, and the graph of $f$ passes through the origin.\n(a) Find $f(x)$.\n(b) Find the extremum of $f$ for $0<x<\\frac\\pi2$, and say what kind it is.",
+      "stem_he": "נתון $f'(x)=2\\cos2x-1$, והגרף של $f$ עובר בראשית.\n(א) מצאו את $f(x)$.\n(ב) מצאו את נקודת הקיצון של $f$ בתחום $0<x<\\frac\\pi2$, וקבעו את סוגה.",
+      "correct_answer": "sin(2x)-x",
+      "answer_payload": {
+        "acceptable_answers": [
+          "sin(2x)-x"
+        ]
+      },
+      "explanation_en": "(a) $f(x)=\\sin2x-x+C$, and $f(0)=0$ gives $C=0$.\n\n(b) $\\cos2x=\\frac12$, so $2x=\\frac\\pi3$ and $x=\\frac\\pi6$. Before it the derivative is positive and after it negative: a maximum. $f\\left(\\frac\\pi6\\right)=\\frac{\\sqrt3}{2}-\\frac\\pi6\\approx0.34$.",
+      "explanation_he": "(א) $f(x)=\\sin2x-x+C$, ו-$f(0)=0$ נותן $C=0$.\n\n(ב) $\\cos2x=\\frac12$, ולכן $2x=\\frac\\pi3$ ו-$x=\\frac\\pi6$. לפניו הנגזרת חיובית ואחריו שלילית: מקסימום. $f\\left(\\frac\\pi6\\right)=\\frac{\\sqrt3}{2}-\\frac\\pi6\\approx0.34$.",
+      "skill_atoms": [
+        "trig_integral"
+      ],
+      "needs_review": true,
+      "ord": 15
     }
   ],
-  "est_minutes": 25,
+  "est_minutes": 45,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

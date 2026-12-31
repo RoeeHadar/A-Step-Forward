@@ -5,255 +5,986 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "Analytic Geometry — Identifying Circle, Parabola, Ellipse",
-  "title_he": "גאומטריה אנליטית — זיהוי מעגל, פרבולה, אליפסה",
-  "summary_en": "Classify a general quadratic $Ax^2+Bxy+Cy^2+\\cdots=0$ (axis-aligned: $B=0$) as circle, parabola, or ellipse; complete the square; stretch a circle into an ellipse.",
-  "summary_he": "סיווג משוואה ריבועית כמעגל / פרבולה / אליפסה; השלמת ריבוע; מתיחת מעגל לאליפסה.",
+  "title_en": "Which shape is it? Circle, ellipse, parabola, hyperbola",
+  "title_he": "איזו צורה זו? מעגל, אליפסה, פרבולה והיפרבולה",
+  "summary_en": "How to tell the shape from the squares in the equation, find a centre and foci, and turn a sentence into an equation.",
+  "summary_he": "איך מזהים צורה לפי הריבועים במשוואה, מוצאים מרכז ומוקדים, והופכים משפט למשוואה.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "When is an equation a circle, parabola, or ellipse?",
-      "title_he": "מתי משוואה היא מעגל, פרבולה או אליפסה?",
-      "body_en_md": "Given $Ax^2+Cy^2+Dx+Ey+F=0$ (no $xy$ term): if $A=C\\neq 0$ → **circle** (after completing the square); if exactly one of $A,C$ is zero → **parabola**; if $A\\cdot C>0$ and $A\\neq C$ → **ellipse**. Then complete the square to read center/axes or the MoE parabola parameter $p$ in $y^2=2px$.",
-      "body_he_md": "עבור $Ax^2+Cy^2+Dx+Ey+F=0$: אם $A=C\\neq 0$ → **מעגל**; אם בדיוק אחד מ-$A,C$ אפס → **פרבולה**; אם $A\\cdot C>0$ ו-$A\\neq C$ → **אליפסה**. אחר כך השלימו ריבוע וקראו פרמטרים — לפרבולה בתוכנית $y^2=2px$."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Standard Equations of All Four Conics",
-      "title_he": "המשוואות הסטנדרטיות של ארבעת חתכי החרוט",
-      "body_en_md": "**Circle** centered at $(h,k)$ with radius $r$:\n$$(x-h)^2 + (y-k)^2 = r^2.$$\nCompleting the square on $x^2+y^2+Dx+Ey+F=0$ yields center $(-D/2,-E/2)$ and radius from the constant term.\n\n**Parabola** (vertex at origin, axis horizontal, opening right):\n$$y^2=2px \\quad (p>0 \\text{ is distance from vertex to focus}).$$\nFocus $(p,0)$, directrix $x=-p$. Opening upward: $x^2=4py$; focus $(0,p)$, directrix $y=-p$.\n\n**Ellipse** centered at origin, semi-axes $a>b>0$ (major axis along $x$):\n$$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1.$$\nVertices $(\\pm a,0)$; foci $F_{1,2}=(\\pm c,0)$ with $c^2=a^2-b^2$. **Focal property:** $|PF_1|+|PF_2|=2a$ for every point $P$ on the ellipse.\n\n**Hyperbola** (transverse axis horizontal):\n$$\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1.$$\nVertices $(\\pm a,0)$; foci $(\\pm c,0)$ with $c^2=a^2+b^2$ (note the **plus**). Asymptotes: $y=\\pm\\frac{b}{a}x$. **Focal property:** $\\big||PF_1|-|PF_2|\\big|=2a$.\n\n**Discriminant test** for $Ax^2+Bxy+Cy^2+Dx+Ey+F=0$: $B^2-4AC<0$ ellipse/circle, $=0$ parabola, $>0$ hyperbola (when $A,C$ not both zero).\n\n**Reading tip:** The sign between the squared terms tells you ellipse (+) vs. hyperbola (−). Equal denominators under both variables indicate a circle.",
-      "body_he_md": "**מעגל** ממורכז ב-$(h,k)$, רדיוס $r$:\n$$(x-h)^2 + (y-k)^2 = r^2.$$\nהשלמה לריבוע בצורה $x^2+y^2+Dx+Ey+F=0$ נותנת מרכז $(-D/2,-E/2)$ ורדיוס מהאיבר החופשי.\n\n**פרבולה** (קדקוד בראשית, ציר אופקי, נפתחת ימינה):\n$y^2=2px$ (כאשר $p>0$, ו-$p$ הוא המרחק מהקדקוד למוקד).\nמוקד $(p/2,0)$, מדריך $x=-p$. נפתחת למעלה: $x^2=4py$; מוקד $(0,p)$, מדריך $y=-p$.\n\n**אליפסה** ממורכזת בראשית, חצי-צירים $a>b>0$ (ציר מז׳ורי לאורך $x$):\n$$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1.$$\nקדקודים $(\\pm a,0)$; מוקדים $F_{1,2}=(\\pm c,0)$ עם $c^2=a^2-b^2$. **תכונת מוקד:** $|PF_1|+|PF_2|=2a$ לכל נקודה $P$ על האליפסה.\n\n**היפרבולה** (ציר רוחב אופקי):\n$$\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1.$$\nקדקודים $(\\pm a,0)$; מוקדים $(\\pm c,0)$ עם $c^2=a^2+b^2$ (שימו לב ל**פלוס**). אסימפטוטות: $y=\\pm\\frac{b}{a}x$. **תכונת מוקד:** $\\big||PF_1|-|PF_2|\\big|=2a$.\n\n**מבחן דיסקרימיננטה** ל-$Ax^2+Bxy+Cy^2+Dx+Ey+F=0$: $B^2-4AC<0$ אליפסה/מעגל, $=0$ פרבולה, $>0$ היפרבולה.\n\n**טיפ קריאה:** הסימן בין האיברים בריבוע מזהה אליפסה (+) מול היפרבולה (−). מכנים שווים = מעגל."
+      "title_en": "Squashing a circle",
+      "title_he": "מעגל שדוחסים",
+      "body_en_md": "Take a round rubber band and press on it from above. The circle gets lower, but stays smooth and symmetric. This shape is called **an ellipse**.\n\nMove the height. When the height is $5$, like the width, you have a circle. Any other height gives an ellipse.\n\nAnd what happens in the equation?\n\n- In a circle: $\\frac{x^2}{25}+\\frac{y^2}{25}=1$.\n- In an ellipse only the number under $y^2$ changes.\n\nThe equation \"tells\" you which shape it is. In this lesson you learn to read it: a circle, an ellipse, a parabola or a hyperbola.",
+      "body_he_md": "קחו גומייה עגולה ולחצו עליה מלמעלה. העיגול נעשה נמוך, אבל נשאר חלק וסימטרי. הצורה הזו נקראת **אליפסה**.\n\nהזיזו את הגובה. כשהגובה הוא $5$, כמו הרוחב, יש מעגל. כל גובה אחר נותן אליפסה.\n\nומה קורה במשוואה?\n\n- במעגל: $\\frac{x^2}{25}+\\frac{y^2}{25}=1$.\n- באליפסה משתנה רק המספר שמתחת ל-$y^2$.\n\nהמשוואה \"מספרת\" איזו צורה זו. בשיעור הזה לומדים לקרוא אותה: מעגל, אליפסה, פרבולה או היפרבולה.",
+      "step": {
+        "slider": {
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "start": 3,
+          "label_he": "הגובה מעל הציר",
+          "label_en": "Height above the axis"
+        },
+        "readouts": [
+          {
+            "value": "t^2",
+            "label_he": "המספר מתחת ל-y²",
+            "label_en": "The number under y²"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -6,
+              6
+            ],
+            "y": [
+              -5.8,
+              5.8
+            ],
+            "curves": [
+              {
+                "f": "t*sqrt(1-x^2/25)",
+                "from": -5,
+                "to": 5
+              },
+              {
+                "f": "-t*sqrt(1-x^2/25)",
+                "from": -5,
+                "to": 5
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "צורה ברוחב 5 לכל צד ובגובה {t}.",
+            "alt_en": "A shape 5 wide on each side and {t} high."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "איזו צורה היא $\\frac{x^2}{16}+\\frac{y^2}{16}=1$?",
+            "prompt_en": "Which shape is $\\frac{x^2}{16}+\\frac{y^2}{16}=1$?",
+            "options_he": [
+              "אליפסה שאינה מעגל",
+              "מעגל ברדיוס 4",
+              "מעגל ברדיוס 16"
+            ],
+            "options_en": [
+              "An ellipse that is not a circle",
+              "A circle with radius 4",
+              "A circle with radius 16"
+            ],
+            "correct": 1,
+            "hint_he": "השוו את שני המכנים. ואז כפלו ב-16.",
+            "hint_en": "Compare the two denominators. Then multiply by 16.",
+            "right_he": "$x^2+y^2=16$, ולכן הרדיוס הוא $4$.",
+            "right_en": "$x^2+y^2=16$, so the radius is $4$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Finding Tangent Lines to Conics",
-      "title_he": "מציאת משיקים לחתכי חרוט",
-      "body_en_md": "**Method 1 — Implicit differentiation (universal):**\nDifferentiate the conic equation with respect to $x$, treating $y$ as a function of $x$. Solve for $dy/dx$ and evaluate at $(x_0,y_0)$ to get slope $m$. The tangent line is $y-y_0=m(x-x_0)$. This works for translated, rotated, or non-standard conics.\n\n**Method 2 — Tangent formula (standard position only):**\nFor ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ at $(x_0,y_0)$ on the curve:\n$$\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1.$$\nFor circle $(x-h)^2+(y-k)^2=r^2$ at $(x_0,y_0)$:\n$$(x_0-h)(x-h)+(y_0-k)(y-k)=r^2.$$\nFor parabola $y^2=2px$ at $(x_0,y_0)$: $yy_0=2p(x+x_0)$.\n\n**Method 3 — Perpendicular to radius (circles only):**\nThe tangent at $(x_0,y_0)$ on $x^2+y^2=r^2$ is perpendicular to the radius vector $(x_0,y_0)$, giving slope $-x_0/y_0$ or directly $x_0 x+y_0 y=r^2$.\n\n**Circle through three non-collinear points:**\nWrite $(x-h)^2+(y-k)^2=r^2$, expand to $x^2+y^2-2hx-2ky+(h^2+k^2-r^2)=0$, substitute each point to get three linear equations in $h$, $k$, and $r^2$ (treat $r^2$ as one unknown). Solve, then write standard form.\n\n**Always verify** $(x_0,y_0)$ satisfies the conic equation before applying the tangent formula — otherwise the formula produces a line that is not tangent to the intended curve.",
-      "body_he_md": "**שיטה 1 — גזירה מרומזת (אוניברסלית):**\nגוזרים את משוואת החתך ביחס ל-$x$, מתייחסים ל-$y$ כפונקציה של $x$. פותרים ל-$dy/dx$ ומציבים ב-$(x_0,y_0)$ לקבלת שיפוע $m$. משוואת המשיק: $y-y_0=m(x-x_0)$. עובדת לחתכים מוזזים, מסובבים או לא סטנדרטיים.\n\n**שיטה 2 — נוסחת המשיק (מיקום סטנדרטי בלבד):**\nלאליפסה $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ ב-$(x_0,y_0)$ על העקומה:\n$$\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1.$$\nלמעגל $(x-h)^2+(y-k)^2=r^2$ ב-$(x_0,y_0)$:\n$$(x_0-h)(x-h)+(y_0-k)(y-k)=r^2.$$\nלפרבולה $y^2=2px$ ב-$(x_0,y_0)$: $yy_0=2p(x+x_0)$.\n\n**שיטה 3 — ניצב לרדיוס (מעגלים בלבד):**\nהמשיק ב-$(x_0,y_0)$ על $x^2+y^2=r^2$ ניצב לוקטור הרדיוס $(x_0,y_0)$, שיפוע $-x_0/y_0$ או ישירות $x_0 x+y_0 y=r^2$.\n\n**מעגל דרך שלוש נקודות לא קולינאריות:**\nכותבים $(x-h)^2+(y-k)^2=r^2$, מפתחים ל-$x^2+y^2-2hx-2ky+(h^2+k^2-r^2)=0$, מציבים כל נקודה — שלוש משוואות לינאריות ב-$h$, $k$, $r^2$. פותרים וכותבים צורה סטנדרטית.\n\n**תמיד מאמתים** ש-$(x_0,y_0)$ מקיימת את משוואת החתך לפני נוסחת המשיק."
+      "title_en": "Look only at the squares",
+      "title_he": "מסתכלים רק על הריבועים",
+      "body_en_md": "Move $x^2$ and $y^2$ to the same side, and ask two questions: are both there, and what are the signs and the coefficients?\n\n| What you see | The shape |\n|---|---|\n| Two squares, the same coefficient | Circle |\n| Two squares, the same sign, different coefficients | Ellipse |\n| Two squares, opposite signs | Hyperbola |\n| Only one square | Parabola |\n\nFor example, $4x^2+9y^2=36$ is an ellipse, and $y^2-6x=0$ is a parabola.\n\nThe terms without a square only **move** the shape. They do not change its kind.",
+      "body_he_md": "מעבירים את $x^2$ ואת $y^2$ לאותו צד, ושואלים שתי שאלות: האם שניהם שם, ומה הסימנים והמקדמים?\n\n| מה רואים | הצורה |\n|---|---|\n| שני ריבועים, אותו מקדם | מעגל |\n| שני ריבועים, אותו סימן, מקדמים שונים | אליפסה |\n| שני ריבועים, סימנים הפוכים | היפרבולה |\n| רק ריבוע אחד | פרבולה |\n\nלדוגמה, $4x^2+9y^2=36$ היא אליפסה, ו-$y^2-6x=0$ היא פרבולה.\n\nהאיברים בלי ריבוע רק **מזיזים** את הצורה. הם לא משנים את הסוג שלה.",
+      "step": {
+        "key_he": "כמה ריבועים יש? אותו סימן? אותו מקדם?",
+        "key_en": "How many squares? The same sign? The same coefficient?",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "ב-$x^2+4y^2=16$ מציבים: $y=0$ נותן $x=\\pm4$, ו-$x=0$ נותן $y=\\pm2$. הרוחב והגובה שונים, ולכן זה לא מעגל אלא אליפסה.",
+            "body_en": "In $x^2+4y^2=16$ put in: $y=0$ gives $x=\\pm4$, and $x=0$ gives $y=\\pm2$. The width and the height differ, so it is not a circle but an ellipse."
+          },
+          {
+            "kind": "graph",
+            "body_he": "פרבולה פתוחה לצד אחד. להיפרבולה יש שני חלקים, שבורחים לשני הצדדים.",
+            "body_en": "A parabola is open on one side. A hyperbola has two parts, running away to both sides.",
+            "figure": {
+              "type": "plot",
+              "square": true,
+              "x": [
+                -5.2,
+                5.2
+              ],
+              "y": [
+                -4.8,
+                4.8
+              ],
+              "curves": [
+                {
+                  "f": "2*sqrt(x)",
+                  "from": 0,
+                  "to": 5
+                },
+                {
+                  "f": "-2*sqrt(x)",
+                  "from": 0,
+                  "to": 5
+                },
+                {
+                  "f": "sqrt(x^2-4)",
+                  "from": 2,
+                  "to": 5,
+                  "tone": "accent"
+                },
+                {
+                  "f": "-sqrt(x^2-4)",
+                  "from": 2,
+                  "to": 5,
+                  "tone": "accent"
+                },
+                {
+                  "f": "sqrt(x^2-4)",
+                  "from": -5,
+                  "to": -2,
+                  "tone": "accent"
+                },
+                {
+                  "f": "-sqrt(x^2-4)",
+                  "from": -5,
+                  "to": -2,
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "פרבולה שנפתחת ימינה, והיפרבולה עם שני ענפים.",
+              "alt_en": "A parabola that opens to the right, and a hyperbola with two branches."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "מעגל: אותו מרחק לכל כיוון. אליפסה: רחבה יותר בכיוון אחד.",
+            "body_en": "A circle: the same distance in every direction. An ellipse: wider in one direction.",
+            "figure": {
+              "type": "plot",
+              "square": true,
+              "x": [
+                -4.6,
+                4.6
+              ],
+              "y": [
+                -2.8,
+                2.8
+              ],
+              "curves": [
+                {
+                  "f": "2*sqrt(1-x^2/4)",
+                  "from": -2,
+                  "to": 2
+                },
+                {
+                  "f": "-2*sqrt(1-x^2/4)",
+                  "from": -2,
+                  "to": 2
+                },
+                {
+                  "f": "2*sqrt(1-x^2/16)",
+                  "from": -4,
+                  "to": 4,
+                  "tone": "accent"
+                },
+                {
+                  "f": "-2*sqrt(1-x^2/16)",
+                  "from": -4,
+                  "to": 4,
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "מעגל בתוך אליפסה רחבה ממנו.",
+              "alt_en": "A circle inside a wider ellipse."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "שני הריבועים עובדים יחד: הצורה סגורה. הם נלחמים זה בזה: הצורה נקרעת לשניים. יש רק אחד: היא נשארת פתוחה בצד אחד.",
+            "body_en": "The two squares work together: the shape is closed. They fight each other: the shape is torn in two. There is only one: it stays open on one side."
+          },
+          {
+            "kind": "life",
+            "body_he": "האירו פנס על קיר. ישר מולו: מעגל. קצת באלכסון: אליפסה. עוד יותר: הכתם נפתח לפרבולה, ואז להיפרבולה.",
+            "body_en": "Shine a torch at a wall. Straight on: a circle. A little tilted: an ellipse. Tilted more: the spot opens into a parabola, and then a hyperbola."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$3x^2+3y^2-12x=0$",
+            "prompt_en": "$3x^2+3y^2-12x=0$",
+            "options_he": [
+              "אליפסה שאינה מעגל",
+              "פרבולה",
+              "מעגל"
+            ],
+            "options_en": [
+              "An ellipse that is not a circle",
+              "Parabola",
+              "Circle"
+            ],
+            "correct": 2,
+            "hint_he": "מה המקדמים של שני הריבועים?",
+            "hint_en": "What are the coefficients of the two squares?",
+            "right_he": "אותו מקדם, 3, ולכן מעגל. ה-12x רק מזיז אותו.",
+            "right_en": "The same coefficient, 3, so a circle. The 12x only moves it."
+          },
+          {
+            "prompt_he": "$x^2=25+y^2$",
+            "prompt_en": "$x^2=25+y^2$",
+            "options_he": [
+              "מעגל",
+              "היפרבולה",
+              "אליפסה"
+            ],
+            "options_en": [
+              "Circle",
+              "Hyperbola",
+              "Ellipse"
+            ],
+            "correct": 1,
+            "hint_he": "קודם העבירו את שני הריבועים לאותו צד.",
+            "hint_en": "First move both squares to the same side.",
+            "right_he": "$x^2-y^2=25$. הסימנים הפוכים.",
+            "right_en": "$x^2-y^2=25$. The signs are opposite."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Find the Circle Through $(0,0)$, $(4,0)$, $(0,3)$",
-      "title_he": "דוגמה פתורה 1 — מציאת מעגל דרך $(0,0)$, $(4,0)$, $(0,3)$",
-      "body_en_md": "**Find the equation of the circle passing through $(0,0)$, $(4,0)$, and $(0,3)$.**\n\n**Setup:** Three non-collinear points determine a unique circle. Expand the standard form to get a linear system in $h$, $k$, and $r^2$.\n\n### Move 1: Write general form and expand.\n$(x-h)^2+(y-k)^2=r^2$ expands to $x^2-2hx+h^2+y^2-2ky+k^2=r^2$, i.e., $x^2+y^2-2hx-2ky+(h^2+k^2-r^2)=0$.\n\n### Move 2: Substitute $(0,0)$.\n$0+0-0-0+(h^2+k^2-r^2)=0 \\Rightarrow h^2+k^2=r^2$.\n\n### Move 3: Substitute $(4,0)$.\n$16+0-8h-0+h^2+k^2-r^2=0$. Using $h^2+k^2=r^2$: $16-8h=0 \\Rightarrow h=2$.\n\n### Move 4: Substitute $(0,3)$.\n$0+9-0-6k+h^2+k^2-r^2=0$. Using $h^2+k^2=r^2$: $9-6k=0 \\Rightarrow k=3/2$.\n\n### Move 5: Compute radius.\n$r^2=h^2+k^2=4+9/4=25/4$, so $r=5/2$.\n\n**Answer:** $(x-2)^2+(y-3/2)^2=25/4$. Center $(2,3/2)$, radius $5/2$.\n\n**Exam note:** Treat $r^2$ as a single unknown — the system stays linear. Verify all three points satisfy the final equation. **Transfer:** The same template works for any three non-collinear points on the coordinate plane.",
-      "body_he_md": "**מצאו את משוואת המעגל העובר דרך $(0,0)$, $(4,0)$, $(0,3)$.**\n\n**הגדרה:** שלוש נקודות לא קולינאריות קובעות מעגל יחיד. מפתחים את הצורה הסטנדרטית למערכת לינארית ב-$h$, $k$, $r^2$.\n\n### צעד 1: צורה כללית והרחבה.\n$(x-h)^2+(y-k)^2=r^2$ מתפתח ל-$x^2+y^2-2hx-2ky+(h^2+k^2-r^2)=0$.\n\n### צעד 2: הצבת $(0,0)$.\n$h^2+k^2=r^2$.\n\n### צעד 3: הצבת $(4,0)$.\n$16-8h=0 \\Rightarrow h=2$.\n\n### צעד 4: הצבת $(0,3)$.\n$9-6k=0 \\Rightarrow k=3/2$.\n\n### צעד 5: חישוב רדיוס.\n$r^2=4+9/4=25/4$, כלומר $r=5/2$.\n\n**תשובה:** $(x-2)^2+(y-3/2)^2=25/4$. מרכז $(2,3/2)$, רדיוס $5/2$.\n\n**הערת בחינה:** מתייחסים ל-$r^2$ כנעלם אחד — המערכת נשארת לינארית. מאמתים שכל שלוש הנקודות מקיימות את המשוואה הסופית. **העברה:** אותה תבנית לכל שלוש נקודות לא קולינאריות במישור."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the center and radius of the circle $x^2+y^2-6x+4y-3=0$.",
-      "body_he_md": "מצאו מרכז ורדיוס של המעגל $x^2+y^2-6x+4y-3=0$.",
-      "checkpoint_solution_en": "**Goal:** Identify center and radius from general circle form.\n\n**Step 1 — Group terms:**\n$(x^2-6x)+(y^2+4y)=3$.\n\n**Step 2 — Complete the square:**\n$(x-3)^2-9+(y+2)^2-4=3$.\n\n**Step 3 — Standard form:**\n$(x-3)^2+(y+2)^2=16$.\n\n**Answer:** Center $(3,-2)$, radius $r=4$. $\\blacksquare$\n\n**Check:** Substitute center: $9+36-18-8-3=16$ on left before moving constants — confirms arithmetic.",
-      "checkpoint_solution_he": "**מטרה:** זיהוי מרכז ורדיוס מצורה כללית של מעגל.\n\n**שלב 1 — קיבוץ:**\n$(x^2-6x)+(y^2+4y)=3$.\n\n**שלב 2 — השלמה לריבוע:**\n$(x-3)^2-9+(y+2)^2-4=3$.\n\n**שלב 3 — צורה סטנדרטית:**\n$(x-3)^2+(y+2)^2=16$.\n\n**תשובה:** מרכז $(3,-2)$, רדיוס $r=4$. $\\blacksquare$\n\n**בדיקה:** הצבת המרכז מאמתת את החשבון."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Tangent to Ellipse $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ at $(\\frac{3}{2},\\sqrt{3})$",
-      "title_he": "דוגמה פתורה 2 — משיק לאליפסה $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ ב-$(\\frac{3}{2},\\sqrt{3})$",
-      "body_en_md": "**Find the tangent line to the ellipse $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ at the point $(\\frac{3}{2},\\sqrt{3})$.**\n\n**Strategy:** Verify the point lies on the ellipse, then apply either implicit differentiation or the tangent formula. Both methods must agree — disagreement signals an arithmetic error.\n\n### Move 1: Verify the point is on the ellipse.\nSubstitute into the equation: the sum of the two fractions must equal $1$. Here $\\frac{1}{4}+\\frac{3}{4}=1$. ✓\n\n### Move 2: Implicit differentiation for slope.\nDifferentiate both sides: $\\frac{2x}{9}+\\frac{y}{2}y'=0$, so $y'=-\\frac{4x}{9y}$.\nAt $(3/2, \\sqrt{3})$: slope $=-\\frac{2\\sqrt{3}}{9}$.\n\n### Move 3: Write point-slope form.\n$$y-\\sqrt{3}=-\\frac{2\\sqrt{3}}{9}\\left(x-\\frac{3}{2}\\right).$$\nThis is a valid answer; simplify if the exam asks for standard form.\n\n### Move 4: Cross-check with tangent formula.\nReplace $x^2\\to x_0 x$ and $y^2\\to y_0 y$ in the ellipse equation:\n$$\\frac{x}{6}+\\frac{\\sqrt{3}\\,y}{4}=1.$$\nBoth methods agree. $\\blacksquare$\n\n**Exam note:** Always verify the point first. Tangent questions at 5-unit level typically award separate credit for verification, method, and simplified answer.",
-      "body_he_md": "**מצאו את המשיק לאליפסה $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ בנקודה $(\\frac{3}{2},\\sqrt{3})$.**\n\n**אסטרטגיה:** מאמתים שהנקודה על האליפסה, ואז גזירה מרומזת או נוסחת המשיק. שתי השיטות חייבות להסכים — אי-הסכמה מסמנת טעות חשבונית.\n\n### צעד 1: אימות שהנקודה על האליפסה.\nמציבים במשוואה: סכום שני השברים חייב להיות $1$. כאן $\\frac{1}{4}+\\frac{3}{4}=1$. ✓\n\n### צעד 2: גזירה מרומזת לשיפוע.\nגוזרים: $\\frac{2x}{9}+\\frac{y}{2}y'=0$, לכן $y'=-\\frac{4x}{9y}$.\nב-$(3/2,\\sqrt{3})$: שיפוע $=-\\frac{2\\sqrt{3}}{9}$.\n\n### צעד 3: צורת שיפוע-נקודה.\n$$y-\\sqrt{3}=-\\frac{2\\sqrt{3}}{9}(x-\\frac{3}{2}).$$\nתשובה תקפה; מפשטים אם הבחינה דורשת צורה סטנדרטית.\n\n### צעד 4: בדיקה בנוסחת המשיק.\nמחליפים $x^2\\to x_0 x$, $y^2\\to y_0 y$:\n$$\\frac{x}{6}+\\frac{\\sqrt{3}\\,y}{4}=1.$$\nשתי השיטות מסכימות. $\\blacksquare$\n\n**הערת בחינה:** תמיד מאמתים את הנקודה קודם. שאלות משיק ב-5 יחידות מעניקות נקודות נפרדות לאימות, שיטה ותשובה מפושטת."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the tangent to the circle $x^2+y^2=25$ at the point $(3,4)$.",
-      "body_he_md": "מצאו את המשיק למעגל $x^2+y^2=25$ בנקודה $(3,4)$.",
-      "checkpoint_solution_en": "**Goal:** Find the tangent to the circle $x^2+y^2=25$ at $(3,4)$.\n\n**Step 1 — Verify the point:**\n$3^2+4^2=9+16=25$ ✓. The point lies on the circle.\n\n**Step 2 — Tangent formula (direct):**\nFor $x^2+y^2=r^2$ at $(x_0,y_0)$: $x_0 x+y_0 y=r^2$.\nSubstitute: $3x+4y=25$.\n\n**Step 3 — Alternative via perpendicular radius:**\nSlope of radius to $(3,4)$ is $4/3$. Tangent slope is $-3/4$ (negative reciprocal).\n$y-4=-\\frac{3}{4}(x-3) \\Rightarrow 4y-16=-3x+9 \\Rightarrow 3x+4y=25$. ✓\n\n**Answer:** $3x+4y=25$. $\\blacksquare$",
-      "checkpoint_solution_he": "**מטרה:** מציאת המשיק למעגל $x^2+y^2=25$ ב-$(3,4)$.\n\n**שלב 1 — אימות הנקודה:**\n$3^2+4^2=25$ ✓. הנקודה על המעגל.\n\n**שלב 2 — נוסחת המשיק:**\nל-$x^2+y^2=r^2$ ב-$(x_0,y_0)$: $x_0 x+y_0 y=r^2$.\nהצבה: $3x+4y=25$.\n\n**שלב 3 — חלופה דרך רדיוס ניצב:**\nשיפוע הרדיוס $4/3$. שיפוע המשיק $-3/4$.\n$y-4=-\\frac{3}{4}(x-3) \\Rightarrow 3x+4y=25$. ✓\n\n**תשובה:** $3x+4y=25$. $\\blacksquare$"
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Prove the Focal Property of the Ellipse",
-      "title_he": "דוגמה פתורה 3 — הוכחת תכונת המוקד של האליפסה",
-      "body_en_md": "**Prove that for any point $P=(x_0,y_0)$ on the ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, we have $|PF_1|+|PF_2|=2a$, where $F_1=(-c,0)$, $F_2=(c,0)$, $c=\\sqrt{a^2-b^2}$.**\n\nThis is the defining geometric property of an ellipse — the sum of distances to the two foci is constant.\n\n### Move 1: Express $|PF_2|^2$ and substitute the ellipse constraint.\n$$|PF_2|^2=(x_0-c)^2+y_0^2=x_0^2-2cx_0+c^2+y_0^2.$$\nSince $P$ is on the ellipse: $y_0^2=b^2(1-x_0^2/a^2)=b^2-b^2x_0^2/a^2$.\n$$|PF_2|^2=x_0^2\\left(1-\\frac{b^2}{a^2}\\right)-2cx_0+c^2+b^2=\\frac{c^2x_0^2}{a^2}-2cx_0+a^2=\\left(a-\\frac{c}{a}x_0\\right)^2.$$\n\n### Move 2: Take the positive square root.\nSince $|x_0|\\leq a$, we have $a-\\frac{c}{a}x_0\\geq a-c>0$, so $|PF_2|=a-\\frac{c}{a}x_0=a-ex_0$ (where $e=c/a$ is eccentricity).\n\n### Move 3: Similarly for $|PF_1|$.\nBy symmetry: $|PF_1|=a+ex_0$.\n\n### Move 4: Sum the distances.\n$$|PF_1|+|PF_2|=(a+ex_0)+(a-ex_0)=2a. \\quad \\blacksquare$$\n\n**Exam note:** State why the square root is positive (the expression inside is non-negative on the ellipse). This proof appears as an 8-point question on many 5-unit exams. **Structure for full credit:** distance formula → substitute ellipse constraint → simplify to perfect square → take positive root → sum.",
-      "body_he_md": "**הוכיחו שלכל נקודה $P=(x_0,y_0)$ על האליפסה $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$: $|PF_1|+|PF_2|=2a$, כאשר $F_1=(-c,0)$, $F_2=(c,0)$, $c=\\sqrt{a^2-b^2}$.**\n\nזו תכונת המוקד המגדירה של האליפסה — סכום המרחקים לשני המוקדים קבוע לכל נקודה על העקומה.\n\n### צעד 1: ביטוי $|PF_2|^2$ והצבת אילוץ האליפסה.\nמתחילים מנוסחת המרחק: $|PF_2|^2=(x_0-c)^2+y_0^2$.\nמציבים $y_0^2=b^2(1-x_0^2/a^2)$ מהמשוואה של האליפסה ומפשטים אלגברית:\n$$|PF_2|^2=\\left(a-\\frac{c}{a}x_0\\right)^2.$$\n\n### צעד 2: שורש חיובי.\nכיוון ש-$|x_0|\\leq a$, הביטוי בתוך הריבוע אינו שלילי: $|PF_2|=a-\\frac{c}{a}x_0=a-ex_0$ (כאשר $e=c/a$ הוא אקסצנטריות).\n\n### צעד 3: בדומה ל-$|PF_1|$.\nבסימטריה יחסית לציר $y$: $|PF_1|=a+ex_0$.\n\n### צעד 4: סכימת המרחקים.\n$$|PF_1|+|PF_2|=(a+ex_0)+(a-ex_0)=2a. \\quad \\blacksquare$$\n\n**הערת בחינה:** ציינו למה השורש חיובי. הוכחה זו מופיעה כשאלת 8 נקודות. **מבנה לניקוד מלא:** נוסחת מרחק → הצבת אילוץ → פישוט לריבוע מלא → שורש חיובי → סכימה."
+      "title_en": "Completing the square: where is the centre?",
+      "title_he": "השלמה לריבוע: איפה המרכז?",
+      "body_en_md": "**Which shape is $x^2+y^2-6x+4y-12=0$, and what are its centre and radius?**\n\nTwo squares with the same coefficient: a circle. To see the centre, tidy each letter on its own:\n\n1. $x^2-6x$: half of $6$ is $3$, so $(x-3)^2-9$.\n2. $y^2+4y$: half of $4$ is $2$, so $(y+2)^2-4$.\n3. Back in the equation, with $12$ moved to the right:\n\n$$(x-3)^2-9+(y+2)^2-4=12$$\n\n4. Move the $9$ and the $4$ too:\n\n$$(x-3)^2+(y+2)^2=25$$\n\nThe centre is $(3,-2)$ and the radius is $5$.\n\n**An important check:** the right side must be a **positive** number. If it is negative, there are no such points at all.",
+      "body_he_md": "**איזו צורה היא $x^2+y^2-6x+4y-12=0$, ומה המרכז והרדיוס?**\n\nשני ריבועים עם אותו מקדם: מעגל. כדי לראות את המרכז, מסדרים כל אות לבד:\n\n1. $x^2-6x$: חצי מ-$6$ הוא $3$, ולכן $(x-3)^2-9$.\n2. $y^2+4y$: חצי מ-$4$ הוא $2$, ולכן $(y+2)^2-4$.\n3. מחזירים למשוואה, ומעבירים את $12$ ימינה:\n\n$$(x-3)^2-9+(y+2)^2-4=12$$\n\n4. מעבירים גם את $9$ ואת $4$:\n\n$$(x-3)^2+(y+2)^2=25$$\n\nהמרכז $(3,-2)$ והרדיוס $5$.\n\n**בדיקה חשובה:** מימין חייב לצאת מספר **חיובי**. אם יוצא שלילי, אין אף נקודה כזו.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -3.5,
+              9.5
+            ],
+            "y": [
+              -8,
+              4
+            ],
+            "curves": [],
+            "xticks": [],
+            "yticks": [],
+            "circles": [
+              {
+                "at": [
+                  3,
+                  -2
+                ],
+                "r": 5
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  3,
+                  -2
+                ],
+                "to": [
+                  8,
+                  -2
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  -2
+                ],
+                "text": "(3, −2)"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  5.6,
+                  -1.4
+                ],
+                "text": "5"
+              }
+            ],
+            "alt_he": "מעגל ברדיוס 5 שמרכזו 3 ימינה ו-2 למטה.",
+            "alt_en": "A circle with radius 5 whose centre is 3 right and 2 down."
+          }
+        ],
+        "key_he": "לוקחים חצי מהמקדם. הריבוע של החצי נוסף, ולכן מורידים אותו.",
+        "key_en": "Take half of the coefficient. The square of the half was added, so take it away.",
+        "tries": [
+          {
+            "prompt_he": "מה הרדיוס של $x^2+y^2+8x-9=0$?",
+            "prompt_en": "What is the radius of $x^2+y^2+8x-9=0$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "$(x+4)^2-16$",
+            "hint_en": "$(x+4)^2-16$",
+            "right_he": "$(x+4)^2+y^2=25$, ולכן $5$.",
+            "right_en": "$(x+4)^2+y^2=25$, so $5$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "שכחתם להעביר את 16.",
+                "say_en": "You forgot to move the 16."
+              },
+              {
+                "answer": "25",
+                "say_he": "זה הרדיוס בריבוע.",
+                "say_en": "That is the radius squared."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$x^2+y^2-2x+5=0$",
+            "prompt_en": "$x^2+y^2-2x+5=0$",
+            "options_he": [
+              "מעגל ברדיוס 2",
+              "נקודה אחת",
+              "אין אף נקודה"
+            ],
+            "options_en": [
+              "A circle with radius 2",
+              "One point",
+              "No points at all"
+            ],
+            "correct": 2,
+            "hint_he": "השלימו לריבוע והסתכלו על המספר מימין.",
+            "hint_en": "Complete the square and look at the number on the right.",
+            "right_he": "$(x-1)^2+y^2=-4$. סכום ריבועים אינו שלילי.",
+            "right_en": "$(x-1)^2+y^2=-4$. A sum of squares is not negative."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Analytic Geometry Turns Shapes Into Equations — and Back",
-      "title_he": "גיאומטריה אנליטית הופכת צורות למשוואות — ובחזרה",
-      "body_en_md": "Descartes' great idea was to glue algebra and geometry together with a coordinate grid. Once a point is a pair $(x,y)$, every geometric object — line, circle, parabola — becomes an **equation**, and every geometric question becomes algebra you can actually compute. At the 5-point level this dictionary is your main tool.\n\n### Distance and midpoint: the whole grid runs on Pythagoras\nThe distance between $(x_1,y_1)$ and $(x_2,y_2)$ is\n$$d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2},$$\nliterally Pythagoras applied to the horizontal and vertical gaps. The midpoint is just the average of the coordinates, $\\left(\\tfrac{x_1+x_2}{2},\\tfrac{y_1+y_2}{2}\\right)$. Almost every analytic-geometry problem reduces to these two plus the slope.\n\n### The line: slope encodes direction, and perpendicularity flips-and-negates\nA line's **slope** $m=\\tfrac{\\Delta y}{\\Delta x}$ measures its steepness and direction. Two lines are **parallel** when $m_1=m_2$ and **perpendicular** when $m_1 m_2=-1$ (slopes are negative reciprocals). That single product rule is the engine behind finding altitudes, perpendicular bisectors, and tangent-normal pairs — the staples of 5-point proofs.\n\n### The circle: a definition turned into an equation\nA circle is *the set of points a fixed distance $r$ from a centre $(a,b)$*. Feed that definition into the distance formula and square it:\n$$(x-a)^2+(y-b)^2=r^2.$$\nThe equation **is** the definition. Expanding it gives the general form $x^2+y^2+Dx+Ey+F=0$; going backwards (by completing the square) recovers the centre and radius. This round-trip — definition ↔ standard form ↔ general form — is the recurring move.\n\n### Conics: one family, four shapes\nCircles, ellipses, parabolas, and hyperbolas are all **quadratic curves** — slices of a cone — and all are second-degree equations in $x$ and $y$. They differ by how the squared terms combine: a parabola has only one squared variable; an ellipse/circle has both with the *same* sign; a hyperbola has both with *opposite* signs. Each has a **focus-directrix** or **two-foci** definition built on distances, so the distance formula reappears everywhere.\n\n### The strategic payoff\nThe power of analytic geometry is that you never have to 'see' the picture perfectly — you translate the words into equations, grind the algebra, and translate back. Tangent to a circle? Set the perpendicular-slope condition. Intersection of a line and parabola? Substitute and solve a quadratic; the discriminant even tells you whether they meet. Geometry becomes bookkeeping you can trust.",
-      "body_he_md": "הרעיון הגדול של דקארט היה להדביק אלגברה וגיאומטריה יחד עם רשת קואורדינטות. ברגע שנקודה היא זוג $(x,y)$, כל עצם גיאומטרי — ישר, מעגל, פרבולה — הופך ל**משוואה**, וכל שאלה גיאומטרית הופכת לאלגברה שאפשר באמת לחשב. ברמת 5 יחידות המילון הזה הוא כלי העבודה המרכזי.\n\n### מרחק ואמצע: כל הרשת רצה על פיתגורס\nהמרחק בין $(x_1,y_1)$ ו-$(x_2,y_2)$ הוא\n$$d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2},$$\nפשוטו כמשמעו פיתגורס מוחל על הפערים האופקי והאנכי. האמצע הוא פשוט הממוצע של הקואורדינטות, $\\left(\\tfrac{x_1+x_2}{2},\\tfrac{y_1+y_2}{2}\\right)$. כמעט כל בעיית גיאומטריה אנליטית מצטמצמת לשני אלה ועוד השיפוע.\n\n### הישר: שיפוע מקודד כיוון, וניצבות הופכת-ושוללת\nה**שיפוע** של ישר $m=\\tfrac{\\Delta y}{\\Delta x}$ מודד את התלילות והכיוון שלו. שני ישרים **מקבילים** כאשר $m_1=m_2$ ו**ניצבים** כאשר $m_1 m_2=-1$ (השיפועים הופכיים ונגדיים). כלל מכפלה יחיד זה הוא המנוע מאחורי מציאת גבהים, אנכים אמצעיים, וזוגות משיק-נורמל — עמודי התווך של הוכחות 5 יחידות.\n\n### המעגל: הגדרה שהפכה למשוואה\nמעגל הוא *קבוצת הנקודות במרחק קבוע $r$ ממרכז $(a,b)$*. הזינו את ההגדרה הזאת לנוסחת המרחק ורבעו:\n$$(x-a)^2+(y-b)^2=r^2.$$\nהמשוואה **היא** ההגדרה. פתיחתה נותנת את הצורה הכללית $x^2+y^2+Dx+Ey+F=0$; חזרה אחורה (בהשלמה לריבוע) משחזרת את המרכז והרדיוס. הלוך-ושוב זה — הגדרה ↔ צורה תקנית ↔ צורה כללית — הוא המהלך החוזר.\n\n### חתכי חרוט: משפחה אחת, ארבע צורות\nמעגלים, אליפסות, פרבולות, והיפרבולות כולם **חתכי חרוט** — פרוסות של חרוט — וכולם משוואות ממעלה שנייה ב-$x$ וב-$y$. הם נבדלים באיך האיברים הריבועיים משתלבים: לפרבולה יש רק משתנה ריבועי אחד; לאליפסה/מעגל יש שניהם עם *אותו* סימן; להיפרבולה יש שניהם עם סימנים *נגדיים*. לכל אחד הגדרת **מוקד-מדריך** או **שני-מוקדים** הבנויה על מרחקים, ולכן נוסחת המרחק חוזרת בכל מקום.\n\n### התמורה האסטרטגית\nהעוצמה של גיאומטריה אנליטית היא שלעולם אינכם צריכים 'לראות' את התמונה בשלמות — אתם מתרגמים את המילים למשוואות, טוחנים את האלגברה, ומתרגמים בחזרה. משיק למעגל? הציבו את תנאי השיפוע הניצב. חיתוך של ישר ופרבולה? הציבו ופתרו ריבועית; המבחין אף אומר לכם אם הם נפגשים. גיאומטריה הופכת לניהול חשבונות שאפשר לסמוך עליו."
+      "title_en": "The ellipse and its foci",
+      "title_he": "האליפסה והמוקדים שלה",
+      "body_en_md": "To read an ellipse, bring it to the form with $1$ on the right:\n\n$$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$$\n\n- It meets the $x$ axis at $\\pm a$ and the $y$ axis at $\\pm b$.\n- When $a>b$ it has two **foci** on the $x$ axis, at $(\\pm c,0)$, with $c^2=a^2-b^2$.\n\nWhat is special about the foci? Put two pins in them, tie a string and stretch it with a pencil. You get an ellipse. So for every point on it, **the sum of the distances** from the foci is the same number: $2a$.\n\n**An example.** $9x^2+25y^2=225$. Divide by $225$: $\\frac{x^2}{25}+\\frac{y^2}{9}=1$. So $a=5$, $b=3$, $c=\\sqrt{25-9}=4$.",
+      "body_he_md": "כדי לקרוא אליפסה, מביאים אותה לצורה שמימין יש בה $1$:\n\n$$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$$\n\n- חותכת את ציר $x$ ב-$\\pm a$ ואת ציר $y$ ב-$\\pm b$.\n- כאשר $a>b$ יש לה שני **מוקדים** על ציר $x$, ב-$(\\pm c,0)$, ו-$c^2=a^2-b^2$.\n\nמה מיוחד במוקדים? נועצים בהם שני נעצים, קושרים חוט ומותחים אותו בעיפרון. מתקבלת אליפסה. כלומר, לכל נקודה עליה **סכום המרחקים** מהמוקדים הוא אותו מספר: $2a$.\n\n**דוגמה.** $9x^2+25y^2=225$. מחלקים ב-$225$: $\\frac{x^2}{25}+\\frac{y^2}{9}=1$. לכן $a=5$, $b=3$, $c=\\sqrt{25-9}=4$.",
+      "step": {
+        "slider": {
+          "min": -4,
+          "max": 4,
+          "step": 1,
+          "start": 2,
+          "label_he": "x של העיפרון",
+          "label_en": "x of the pencil"
+        },
+        "readouts": [
+          {
+            "value": "5+0.8t",
+            "label_he": "מרחק ממוקד אחד",
+            "label_en": "Distance from one focus"
+          },
+          {
+            "value": "5-0.8t",
+            "label_he": "מרחק מהמוקד השני",
+            "label_en": "Distance from the other"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -6,
+              6
+            ],
+            "y": [
+              -4,
+              4
+            ],
+            "curves": [
+              {
+                "f": "3*sqrt(1-x^2/25)",
+                "from": -5,
+                "to": 5
+              },
+              {
+                "f": "-3*sqrt(1-x^2/25)",
+                "from": -5,
+                "to": 5
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  -4,
+                  0
+                ],
+                "to": [
+                  "t",
+                  "3*sqrt(1-t^2/25)"
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  "t",
+                  "3*sqrt(1-t^2/25)"
+                ],
+                "to": [
+                  4,
+                  0
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  -4,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  "t",
+                  "3*sqrt(1-t^2/25)"
+                ]
+              }
+            ],
+            "alt_he": "אליפסה עם חוט מתוח משני המוקדים אל נקודה ב-x={t}.",
+            "alt_en": "An ellipse with a string from the two foci to a point at x={t}."
+          }
+        ],
+        "key_he": "הסכום של שני המרחקים תמיד 2a.",
+        "key_en": "The two distances always add up to 2a.",
+        "tries": [
+          {
+            "prompt_he": "$\\frac{x^2}{100}+\\frac{y^2}{36}=1$. מהו $c$?",
+            "prompt_en": "$\\frac{x^2}{100}+\\frac{y^2}{36}=1$. What is $c$?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "$c^2=a^2-b^2$",
+            "hint_en": "$c^2=a^2-b^2$",
+            "right_he": "$\\sqrt{100-36}=8$.",
+            "right_en": "$\\sqrt{100-36}=8$.",
+            "slips": [
+              {
+                "answer": "64",
+                "say_he": "עוד צריך שורש.",
+                "say_en": "You still need the root."
+              }
+            ]
+          },
+          {
+            "prompt_he": "באותה אליפסה, מרחק נקודה ממוקד אחד הוא $13$. מה המרחק מהמוקד השני?",
+            "prompt_en": "On the same ellipse, a point is $13$ from one focus. How far is it from the other focus?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "מה הסכום?",
+            "hint_en": "What is the sum?",
+            "right_he": "$2a=20$, ולכן $20-13=7$.",
+            "right_en": "$2a=20$, so $20-13=7$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The parabola: equal distance from a point and a line",
+      "title_he": "הפרבולה: מרחק שווה מנקודה ומישר",
+      "body_en_md": "Imagine a point $F$ and a line. Look for all the places whose distance from $F$ is **equal** to their distance from the line. You get a parabola.\n\nThe point is called **the focus** and the line is called **the directrix**. The simplest equation:\n\n$$y^2=2px$$\n\n- The focus: $F\\left(\\frac p2,0\\right)$.\n- The directrix: $x=-\\frac p2$.\n\n**An example.** $y^2=8x$: here $2p=8$, so $p=4$. The focus is $(2,0)$ and the directrix is $x=-2$.\n\n**A check** with the point $(2,4)$: the distance from the focus is $4$, and the distance from the directrix is $2+2=4$.",
+      "body_he_md": "דמיינו נקודה $F$ וישר. מחפשים את כל המקומות שהמרחק שלהם מ-$F$ **שווה** למרחק שלהם מהישר. מתקבלת פרבולה.\n\nהנקודה נקראת **מוקד** והישר נקרא **מדריך**. המשוואה הפשוטה:\n\n$$y^2=2px$$\n\n- המוקד: $F\\left(\\frac p2,0\\right)$.\n- המדריך: $x=-\\frac p2$.\n\n**דוגמה.** $y^2=8x$: כאן $2p=8$, ולכן $p=4$. המוקד $(2,0)$ והמדריך $x=-2$.\n\n**בדיקה** עם הנקודה $(2,4)$: המרחק מהמוקד הוא $4$, והמרחק מהמדריך הוא $2+2=4$.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 6,
+          "step": 0.5,
+          "start": 4.5,
+          "label_he": "x של הנקודה",
+          "label_en": "x of the point"
+        },
+        "readouts": [
+          {
+            "value": "t+2",
+            "label_he": "המרחק מהמוקד, וגם מהמדריך",
+            "label_en": "Distance from the focus, and from the directrix"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -3.4,
+              8
+            ],
+            "y": [
+              -5,
+              7.6
+            ],
+            "curves": [
+              {
+                "f": "sqrt(8x)",
+                "from": 0,
+                "to": 7
+              },
+              {
+                "f": "-sqrt(8x)",
+                "from": 0,
+                "to": 7
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  -2,
+                  -5
+                ],
+                "to": [
+                  -2,
+                  7.6
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  2,
+                  0
+                ],
+                "to": [
+                  "t",
+                  "sqrt(8t)"
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  -2,
+                  "sqrt(8t)"
+                ],
+                "to": [
+                  "t",
+                  "sqrt(8t)"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "F"
+              },
+              {
+                "at": [
+                  "t",
+                  "sqrt(8t)"
+                ]
+              }
+            ],
+            "alt_he": "פרבולה עם שני קטעים שווים: אל המוקד ואל המדריך.",
+            "alt_en": "A parabola with two equal segments: to the focus and to the directrix."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$y^2=12x$. מה ה-$x$ של המוקד?",
+            "prompt_en": "$y^2=12x$. What is the $x$ of the focus?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$2p=12$, והמוקד ב-$\\frac p2$.",
+            "hint_en": "$2p=12$, and the focus is at $\\frac p2$.",
+            "right_he": "$p=6$, ולכן $3$.",
+            "right_en": "$p=6$, so $3$.",
+            "slips": [
+              {
+                "answer": "6",
+                "say_he": "זה p. המוקד בחצי ממנו.",
+                "say_en": "That is p. The focus is at half of it."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Tangent Line to a Circle at a Point",
-      "title_he": "דוגמה פתורה 4 — משיק למעגל בנקודה",
-      "body_en_md": "**Problem.** Find the equation of the tangent to the circle $x^2+y^2-6x+2y-15=0$ at the point $P(6,3)$.\n\n### Step 1: Find the centre by completing the square\nGroup and complete: $x^2-6x=(x-3)^2-9$ and $y^2+2y=(y+1)^2-1$. So\n$$(x-3)^2+(y+1)^2=15+9+1=25.$$\nCentre $C=(3,-1)$, radius $5$.\n\n### Step 2: Confirm P is on the circle\n$(6-3)^2+(3+1)^2=9+16=25.$ ✓ So $P$ lies on the circle and a unique tangent exists there.\n\n### Step 3: Use the key geometric fact — tangent ⟂ radius\nThe tangent at $P$ is perpendicular to the radius $CP$. Slope of $CP$:\n$$m_{CP}=\\frac{3-(-1)}{6-3}=\\frac{4}{3}.$$\n\n### Step 4: Get the tangent's slope (negative reciprocal)\nPerpendicular means $m_{CP}\\cdot m_{\\text{tan}}=-1$, so\n$$m_{\\text{tan}}=-\\frac{3}{4}.$$\n\n### Step 5: Write the line through P(6,3)\nPoint-slope: $y-3=-\\tfrac34(x-6)$. Expand:\n$$y=-\\tfrac34 x+\\tfrac{18}{4}+3=-\\tfrac34 x+\\tfrac{15}{2}.$$\nOr cleared of fractions: $3x+4y=30$.\n\n**Answer:** The tangent is $y=-\\tfrac34 x+\\tfrac{15}{2}$, i.e. $3x+4y=30$. The whole solution rode on 'tangent ⟂ radius' plus the negative-reciprocal slope rule.",
-      "body_he_md": "**בעיה.** מצאו את משוואת המשיק למעגל $x^2+y^2-6x+2y-15=0$ בנקודה $P(6,3)$.\n\n### שלב 1: מצאו את המרכז בהשלמה לריבוע\nקבצו והשלימו: $x^2-6x=(x-3)^2-9$ ו-$y^2+2y=(y+1)^2-1$. ולכן\n$$(x-3)^2+(y+1)^2=15+9+1=25.$$\nמרכז $C=(3,-1)$, רדיוס $5$.\n\n### שלב 2: אשרו ש-P על המעגל\n$(6-3)^2+(3+1)^2=9+16=25.$ ✓ ולכן $P$ על המעגל ומשיק יחיד קיים שם.\n\n### שלב 3: השתמשו בעובדה הגיאומטרית המרכזית — משיק ⟂ רדיוס\nהמשיק ב-$P$ ניצב לרדיוס $CP$. שיפוע $CP$:\n$$m_{CP}=\\frac{3-(-1)}{6-3}=\\frac{4}{3}.$$\n\n### שלב 4: קבלו את שיפוע המשיק (הופכי נגדי)\nניצבות פירושה $m_{CP}\\cdot m_{\\text{tan}}=-1$, ולכן\n$$m_{\\text{tan}}=-\\frac{3}{4}.$$\n\n### שלב 5: כתבו את הישר דרך P(6,3)\nנקודה-שיפוע: $y-3=-\\tfrac34(x-6)$. פתחו:\n$$y=-\\tfrac34 x+\\tfrac{18}{4}+3=-\\tfrac34 x+\\tfrac{15}{2}.$$\nאו נקי משברים: $3x+4y=30$.\n\n**תשובה:** המשיק הוא $y=-\\tfrac34 x+\\tfrac{15}{2}$, כלומר $3x+4y=30$. כל הפתרון רכב על 'משיק ⟂ רדיוס' ועוד כלל השיפוע ההופכי-הנגדי."
+      "title_en": "From a circle to an ellipse",
+      "title_he": "ממעגל לאליפסה",
+      "body_en_md": "**Point $A$ moves on the circle $x^2+y^2=36$. For every $A$ the height is made $3$ times smaller, which gives a point $M$ with the same $x$. On which shape does $M$ move?**\n\n1. Give names: $M(x,y)$ is the point we are looking for.\n2. Go **back** to $A$: the same $x$, and a height $3$ times larger. So $A(x,\\,3y)$.\n3. $A$ is on the circle, so we may put it in:\n\n$$x^2+(3y)^2=36$$\n\n4. Tidy up:\n\n$$\\frac{x^2}{36}+\\frac{y^2}{4}=1$$\n\nAn ellipse with $a=6$, $b=2$. The width stays, and the height is $3$ times smaller.",
+      "body_he_md": "**הנקודה $A$ נעה על המעגל $x^2+y^2=36$. לכל $A$ מקטינים את הגובה פי $3$, ומקבלים נקודה $M$ עם אותו $x$. על איזו צורה נעה $M$?**\n\n1. נותנים שמות: $M(x,y)$ היא הנקודה שמחפשים.\n2. הולכים **אחורה** אל $A$: אותו $x$, וגובה גדול פי $3$. לכן $A(x,\\,3y)$.\n3. $A$ על המעגל, ולכן מותר להציב:\n\n$$x^2+(3y)^2=36$$\n\n4. מסדרים:\n\n$$\\frac{x^2}{36}+\\frac{y^2}{4}=1$$\n\nאליפסה עם $a=6$, $b=2$. הרוחב נשאר, והגובה קטן פי $3$.",
+      "step": {
+        "slider": {
+          "min": -5,
+          "max": 5,
+          "step": 1,
+          "start": 3,
+          "label_he": "x של A",
+          "label_en": "x of A"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -7,
+              7
+            ],
+            "y": [
+              -6.8,
+              6.8
+            ],
+            "curves": [
+              {
+                "f": "6*sqrt(1-x^2/36)",
+                "from": -6,
+                "to": 6
+              },
+              {
+                "f": "-6*sqrt(1-x^2/36)",
+                "from": -6,
+                "to": 6
+              },
+              {
+                "f": "2*sqrt(1-x^2/36)",
+                "from": -6,
+                "to": 6,
+                "tone": "accent"
+              },
+              {
+                "f": "-2*sqrt(1-x^2/36)",
+                "from": -6,
+                "to": 6,
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  "t",
+                  0
+                ],
+                "to": [
+                  "t",
+                  "sqrt(36-t^2)"
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "sqrt(36-t^2)"
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  "t",
+                  "sqrt(36-t^2)/3"
+                ],
+                "text": "M"
+              }
+            ],
+            "alt_he": "מעגל ואליפסה בתוכו, עם A ו-M זו מעל זו ב-x={t}.",
+            "alt_en": "A circle with an ellipse inside, with A and M one above the other at x={t}."
+          }
+        ],
+        "key_he": "תמיד מביעים את הנקודה הישנה בעזרת החדשה, ומציבים במשוואה הישנה.",
+        "key_en": "Always write the old point using the new one, and put it into the old equation.",
+        "tries": [
+          {
+            "prompt_he": "אותו רעיון, מעגל $x^2+y^2=100$, והגובה קטן פי $2$. האליפסה היא $\\frac{x^2}{100}+\\frac{y^2}{n}=1$. מהו $n$?",
+            "prompt_en": "The same idea, the circle $x^2+y^2=100$, and the height is $2$ times smaller. The ellipse is $\\frac{x^2}{100}+\\frac{y^2}{n}=1$. What is $n$?",
+            "accept": [
+              "25"
+            ],
+            "hint_he": "$x^2+(2y)^2=100$",
+            "hint_en": "$x^2+(2y)^2=100$",
+            "right_he": "מחלקים ב-$100$: $\\frac{4y^2}{100}=\\frac{y^2}{25}$.",
+            "right_en": "Divide by $100$: $\\frac{4y^2}{100}=\\frac{y^2}{25}$.",
+            "slips": [
+              {
+                "answer": "50",
+                "say_he": "הגובה 10 קטן ל-5. מתחת ל-y² כותבים את הריבוע.",
+                "say_en": "The height 10 becomes 5. Under y² you write the square."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "theory",
-      "title_en": "Locus: turning a sentence into an equation",
-      "title_he": "מקום גאומטרי: מתרגמים משפט למשוואה",
-      "body_en_md": "\"Find the locus of all the points that...\" sounds threatening, but the question is simple: **which points make the sentence true?** Call a general point $P(x,y)$, write the sentence as an equation, and simplify.\n\n**Given $A(0,0)$ and $B(3,0)$. Find all points $P$ whose distance from $A$ is twice their distance from $B$.**\n\n**Step 1: the sentence as an equation.** $PA=2\\,PB$. Square both sides to get rid of the roots (neither side is negative, so this is allowed):\n$$\nx^2+y^2=4\\left[(x-3)^2+y^2\\right]\n$$\n\n**Step 2: simplify.**\n$$\n3x^2-24x+36+3y^2=0\\quad\\Rightarrow\\quad x^2-8x+12+y^2=0\n$$\n\n**Step 3: recognise the shape.** Completing the square gives $(x-4)^2+y^2=4$. This is a circle with centre $(4,0)$ and radius $2$.\n\n**Check with an easy point:** $(2,0)$ is on the circle. Its distance from $A$ is $2$ and from $B$ is $1$. Twice, as required.\n\nDo not stop after step 2. The answer is **which shape** you get, not only an equation.",
-      "body_he_md": "\"מצאו את המקום הגאומטרי של כל הנקודות ש...\" נשמע מאיים, אבל השאלה פשוטה: **אילו נקודות מקיימות את המשפט?** קוראים לנקודה כללית $P(x,y)$, כותבים את המשפט כמשוואה ומפשטים.\n\n**נתונות $A(0,0)$ ו-$B(3,0)$. מצאו את כל הנקודות $P$ שהמרחק שלהן מ-$A$ גדול פי $2$ מהמרחק שלהן מ-$B$.**\n\n**צעד 1: המשפט כמשוואה.** $PA=2\\,PB$. מעלים בריבוע כדי להיפטר מהשורשים (שני הצדדים לא שליליים, ולכן זה מותר):\n$$\nx^2+y^2=4\\left[(x-3)^2+y^2\\right]\n$$\n\n**צעד 2: מפשטים.**\n$$\n3x^2-24x+36+3y^2=0\\quad\\Rightarrow\\quad x^2-8x+12+y^2=0\n$$\n\n**צעד 3: מזהים את הצורה.** השלמה לריבוע נותנת $(x-4)^2+y^2=4$. זה מעגל שמרכזו $(4,0)$ ורדיוסו $2$.\n\n**בדיקה בנקודה קלה:** $(2,0)$ על המעגל. המרחק מ-$A$ הוא $2$ ומ-$B$ הוא $1$. באמת פי $2$.\n\nאל תעצרו אחרי צעד 2. התשובה היא **איזו צורה** מתקבלת, ולא רק משוואה."
+      "kind": "worked_example",
+      "title_en": "Locus: from a sentence to an equation",
+      "title_he": "מקום גאומטרי: ממשפט למשוואה",
+      "body_en_md": "**A locus** is all the points that meet a condition.\n\n**$P(8,0)$ is a fixed point, and $A$ moves on the circle $x^2+y^2=16$. $M$ is the midpoint of $PA$. Find the locus of $M$.**\n\n1. $M(x,y)$.\n2. Write $A$ using $M$. The midpoint formula says $x=\\frac{x_A+8}{2}$, so $x_A=2x-8$. In the same way $y_A=2y$.\n3. Put it into the circle:\n\n$$(2x-8)^2+(2y)^2=16$$\n\n4. Take $4$ out of each bracket and divide:\n\n$$(x-4)^2+y^2=4$$\n\nA circle with centre $(4,0)$ and radius $2$. It makes sense: everything moved half way towards $P$, so the radius is halved too.",
+      "body_he_md": "**מקום גאומטרי** הוא כל הנקודות שמקיימות תנאי.\n\n**$P(8,0)$ נקודה קבועה, ו-$A$ נעה על המעגל $x^2+y^2=16$. $M$ היא אמצע הקטע $PA$. מצאו את המקום הגאומטרי של $M$.**\n\n1. $M(x,y)$.\n2. $A$ בעזרת $M$. בנוסחת האמצע $x=\\frac{x_A+8}{2}$, ולכן $x_A=2x-8$. באותה דרך $y_A=2y$.\n3. מציבים במעגל:\n\n$$(2x-8)^2+(2y)^2=16$$\n\n4. מוציאים $4$ מכל סוגריים ומחלקים:\n\n$$(x-4)^2+y^2=4$$\n\nמעגל שמרכזו $(4,0)$ ורדיוסו $2$. הגיוני: הכול התקרב לחצי הדרך אל $P$, ולכן גם הרדיוס קטן לחצי.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 330,
+          "step": 30,
+          "start": 60,
+          "label_he": "הזווית של A, במעלות",
+          "label_en": "The angle of A, in degrees"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -5,
+              9.4
+            ],
+            "y": [
+              -5,
+              5
+            ],
+            "curves": [],
+            "xticks": [],
+            "yticks": [],
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 4
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ],
+                "r": 2,
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  8,
+                  0
+                ],
+                "to": [
+                  "4cos(t*pi/180)",
+                  "4sin(t*pi/180)"
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  8,
+                  0
+                ],
+                "text": "P"
+              },
+              {
+                "at": [
+                  "4cos(t*pi/180)",
+                  "4sin(t*pi/180)"
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  "4+2cos(t*pi/180)",
+                  "2sin(t*pi/180)"
+                ],
+                "text": "M"
+              }
+            ],
+            "alt_he": "A על המעגל הגדול, ו-M על מעגל קטן בחצי הדרך אל P.",
+            "alt_en": "A on the large circle, and M on a small circle half way to P."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה המקום הגאומטרי של כל הנקודות שסכום המרחקים שלהן משתי נקודות קבועות הוא 10, כשהמרחק בין הנקודות הוא 6?",
+            "prompt_en": "What is the locus of all the points whose distances from two fixed points add up to 10, when the fixed points are 6 apart?",
+            "options_he": [
+              "אליפסה",
+              "פרבולה",
+              "מעגל"
+            ],
+            "options_en": [
+              "An ellipse",
+              "A parabola",
+              "A circle"
+            ],
+            "correct": 0,
+            "hint_he": "חוט מתוח בין שני נעצים.",
+            "hint_en": "A string stretched between two pins.",
+            "right_he": "אליפסה, עם $2a=10$ ו-$2c=6$.",
+            "right_en": "An ellipse, with $2a=10$ and $2c=6$."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Decision Table — Which Conic?",
-      "title_he": "טבלת החלטה — איזה עקום ריבועי?",
-      "body_en_md": "| Equation form | Conic | Key parameters |\n|---|---|---|\n| $(x-h)^2+(y-k)^2=r^2$ | Circle | Center $(h,k)$, radius $r$ |\n| $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $a\\neq b$ | Ellipse | $c^2=a^2-b^2$, foci $(\\pm c,0)$ |\n| $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$ | Hyperbola | $c^2=a^2+b^2$, asymptotes $y=\\pm(b/a)x$ |\n| $y^2=2px$ or $x^2=4py$ | Parabola | Focus distance $p$ from vertex |\n| $Ax^2+Bxy+Cy^2+\\cdots=0$ | Use discriminant | $B^2-4AC$: $<0$ ellipse, $=0$ parabola, $>0$ hyperbola |\n\n**Tangent at $(x_0,y_0)$ — choose method:**\n- **Ellipse:** $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$ (fastest in standard form)\n- **Circle:** $(x_0-h)(x-h)+(y_0-k)(y-k)=r^2$ or $x_0 x+y_0 y=r^2$ at origin\n- **Any conic:** implicit differentiation (always works)\n\n**Before starting:** Read the stem — if it says 'prove focal property', set up distance formulas; if 'find tangent', verify the point first; if 'circle through 3 points', expand and solve linear system.",
-      "body_he_md": "| צורת המשוואה | עקום ריבועי | פרמטרים מפתח |\n|---|---|---|\n| $(x-h)^2+(y-k)^2=r^2$ | מעגל | מרכז $(h,k)$, רדיוס $r$ |\n| $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $a\\neq b$ | אליפסה | $c^2=a^2-b^2$, מוקדים $(\\pm c,0)$ |\n| $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$ | היפרבולה | $c^2=a^2+b^2$, אסימפטוטות $y=\\pm(b/a)x$ |\n| $y^2=2px$ או $x^2=4py$ | פרבולה | מרחק מוקד $p$ מהקדקוד |\n| $Ax^2+Bxy+Cy^2+\\cdots=0$ | דיסקרימיננטה | $B^2-4AC$: $<0$ אליפסה, $=0$ פרבולה, $>0$ היפרבולה |\n\n**משיק ב-$(x_0,y_0)$ — בחירת שיטה:**\n- **אליפסה:** $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$ (המהיר ביותר בצורה סטנדרטית)\n- **מעגל:** $(x_0-h)(x-h)+(y_0-k)(y-k)=r^2$ או $x_0 x+y_0 y=r^2$ בראשית\n- **כל חתך:** גזירה מרומזת (תמיד עובד)\n\n**לפני שמתחילים:** אם 'הוכיחו תכונת מוקד' — נוסחאות מרחק; אם 'מצאו משיק' — אימות נקודה קודם; אם 'מעגל דרך 3 נקודות' — הרחבה ומערכת לינארית."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Find center and radius of $x^2+y^2-4x+6y+9=0$.",
-          "body_he": "מצאו מרכז ורדיוס של $x^2+y^2-4x+6y+9=0$.",
-          "solution_en": "$(x-2)^2+(y+3)^2=4$. Center $(2,-3)$, radius $2$.",
-          "solution_he": "$(x-2)^2+(y+3)^2=4$. מרכז $(2,-3)$, רדיוס $2$."
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "For the ellipse $\\frac{x^2}{16}+\\frac{y^2}{9}=1$, find $a$, $b$, and the foci.",
-          "body_he": "עבור האליפסה $\\frac{x^2}{16}+\\frac{y^2}{9}=1$, מצאו $a$, $b$, ואת המוקדים.",
-          "solution_en": "$a=4$, $b=3$. $c=\\sqrt{16-9}=\\sqrt{7}$. Foci: $(\\pm\\sqrt{7},0)$.",
-          "solution_he": "$a=4$, $b=3$, $c=\\sqrt{7}$. מוקדים $( \\pm\\sqrt{7},0)$."
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Find the tangent to $x^2+y^2=13$ at $(2,3)$.",
-          "body_he": "מצאו את המשיק ל-$x^2+y^2=13$ ב-$(2,3)$.",
-          "solution_en": "**Solution:**\n\n$2x+3y=13$.",
-          "solution_he": "**פתרון:**\n\n$2x+3y=13$."
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Write the standard form of the parabola with vertex at origin opening upward with $p=2$.",
-          "body_he": "כתבו צורת הפרבולה הסטנדרטית עם קדקוד בראשית, נפתחת כלפי מעלה, $p=2$.",
-          "solution_en": "**Solution:**\n\n$x^2=8y$. (Since $2p=8$.)",
-          "solution_he": "**פתרון:**\n\n$x^2=8y$ (כי $2p=8$)."
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Find the circle through $(1,0)$, $(-1,0)$, $(0,2)$.",
-          "body_he": "מצאו את המעגל העובר דרך $(1,0)$, $(-1,0)$, $(0,2)$.",
-          "solution_en": "By symmetry $h=0$. From $(1,0)$: $1+k^2=r^2$. From $(0,2)$: $4-4k+k^2=r^2$. Subtract: $3-4k=0$, $k=3/4$. $r^2=1+9/16=25/16$. Circle: $x^2+(y-3/4)^2=25/16$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nסימטריה: $h=0$. $k=3/4$, $r^2=25/16$. $x^2+(y-3/4)^2=25/16$."
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "For the hyperbola $\\frac{x^2}{4}-\\frac{y^2}{9}=1$, find the asymptotes and foci.",
-          "body_he": "עבור ההיפרבולה $\\frac{x^2}{4}-\\frac{y^2}{9}=1$, מצאו אסימפטוטות ומוקדים.",
-          "solution_en": "$a=2$, $b=3$, $c=\\sqrt{4+9}=\\sqrt{13}$. Asymptotes: $y=\\pm\\frac{3}{2}x$. Foci: $(\\pm\\sqrt{13},0)$.",
-          "solution_he": "$a=2$, $b=3$, $c=\\sqrt{13}$. אסימפטוטות $y=\\pm\\frac{3}{2}x$. מוקדים $(\\pm\\sqrt{13},0)$."
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find the tangent to $\\frac{x^2}{4}+y^2=1$ at $(1,\\frac{\\sqrt{3}}{2})$.",
-          "body_he": "מצאו משיק ל-$\\frac{x^2}{4}+y^2=1$ ב-$(1,\\frac{\\sqrt{3}}{2})$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nTangent formula: $\\frac{1\\cdot x}{4}+\\frac{\\sqrt{3}}{2}\\cdot y=1$, i.e., $x/4+\\frac{\\sqrt{3}}{2}y=1$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nנוסחת המשיק: $\\frac{x}{4}+\\frac{\\sqrt{3}}{2}y=1$."
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Verify that $P=(3,0)$ is on the ellipse $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ and find $|PF_1|+|PF_2|$.",
-          "body_he": "אמתו ש-$P=(3,0)$ על האליפסה $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ ומצאו $|PF_1|+|PF_2|$.",
-          "solution_en": "$9/9+0=1$ ✓. $c=\\sqrt{9-4}=\\sqrt{5}$. $|PF_1|=3+\\sqrt{5}$, $|PF_2|=3-\\sqrt{5}$ (wait: $P=(3,0)$ is a vertex). $|PF_2|=3-\\sqrt{5}$, $|PF_1|=3+\\sqrt{5}$, sum $=6=2a=2\\cdot 3$ ✓.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$c=\\sqrt{5}$. $|PF_1|+|PF_2|=6=2a$ ✓."
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Find the distance between the foci of the ellipse $\\frac{x^2}{25}+\\frac{y^2}{16}=1$.",
-          "body_he": "מצאו את המרחק בין מוקדי האליפסה $\\frac{x^2}{25}+\\frac{y^2}{16}=1$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$c=\\sqrt{25-16}=3$. Distance between foci $=2c=6$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$c=3$. מרחק $=2c=6$."
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Prove that the tangent to the parabola $y^2=2px$ at point $(at^2, 2at)$ (where $a=p$) has equation $ty=x+at^2$.",
-          "body_he": "הוכיחו שהמשיק לפרבולה $y^2=2px$ בנקודה $(pt^2, 2pt)$ הוא $ty=x+pt^2$.",
-          "solution_en": "Implicitly differentiate $y^2=2px$: $2y\\cdot y'=4p$, so $y'=2p/y$. At $(pt^2,2pt)$: slope $=2p/(2pt)=1/t$. Tangent: $y-2pt=\\frac{1}{t}(x-pt^2)$, i.e., $ty-2pt^2=x-pt^2$, i.e., $ty=x+pt^2$. ✓",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$y'=2p/y=1/t$ ב-$(pt^2,2pt)$. משיק: $ty=x+pt^2$."
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Find all points on the ellipse $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ where the tangent is parallel to the line $y=x$.",
-          "body_he": "מצאו את כל הנקודות על האליפסה $\\frac{x^2}{9}+\\frac{y^2}{4}=1$ שבהן המשיק מקביל לישר $y=x$.",
-          "solution_en": "Tangent slope = 1. Implicit diff: $2x/9+2y\\cdot y'/4=0$, $y'=-4x/(9y)=1$, so $4x=-9y$, $x=-9y/4$. Substitute into ellipse: $\\frac{81y^2/16}{9}+\\frac{y^2}{4}=1$, $\\frac{9y^2}{16}+\\frac{4y^2}{16}=1$, $y^2=16/13$, $y=\\pm4/\\sqrt{13}$, $x=\\mp9/\\sqrt{13}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$y'=-4x/(9y)=1$ → $x=-9y/4$. הצבה: $y=\\pm4/\\sqrt{13}$, $x=\\mp9/\\sqrt{13}$."
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Prove the reflection property of the parabola: a ray parallel to the axis of the parabola $y^2=2px$ reflects through the focus.",
-          "body_he": "הוכיחו את תכונת ההחזרה של הפרבולה: קרן מקבילה לציר של $y^2=2px$ מוחזרת דרך המוקד.",
-          "solution_en": "Let $P=(pt^2,2pt)$ on the parabola. Tangent slope $=1/t$. Normal slope $=-t$. The focus is $F=(p,0)$. Direction from $P$ to $F$: $(p-pt^2, -2pt)=p(1-t^2,-2t)$. Direction of incoming ray (parallel to axis): $(1,0)$. Direction from $P$ to $F$: slope $=\\frac{-2pt}{p-pt^2}=\\frac{-2t}{1-t^2}$. The angle the normal makes: normal slope $=-t$. One can verify (by tangent half-angle) that the angle of incidence = angle of reflection.",
-          "solution_he": "הוכחה: הנורמל ל-$(pt^2,2pt)$ בשיפוע $-t$. המוקד $F=(p,0)$. אפשר להוכיח בגיאומטריה שזווית פגיעה = זווית החזרה."
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Find all common tangents to the circle $x^2+y^2=1$ and the parabola $y^2=4(x+1)$.",
-          "body_he": "מצאו את כל המשיקים המשותפים למעגל $x^2+y^2=1$ ולפרבולה $y^2=4(x+1)$.",
-          "solution_en": "A line tangent to the circle $x^2+y^2=1$ has form $y=mx+c$ with $c^2=1+m^2$. For it to be tangent to the parabola: substitute into $y^2=4(x+1)$ → $m^2x^2+(2mc-4)x+c^2-4=0$. Discriminant $=0$: $(2mc-4)^2-4m^2(c^2-4)=0$, $4m^2c^2-16mc+16-4m^2c^2+16m^2=0$, $16m^2-16mc+16=0$, $m^2-mc+1=0$. Combined with $c^2=1+m^2$: substitute and solve.",
-          "solution_he": "ישר $y=mx+c$ משיק למעגל אם $c^2=1+m^2$. משיק לפרבולה מחייב תנאי נוסף. פתרון המערכת נותן ערכי $m,c$."
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top Mistakes",
-      "title_he": "הטעויות הנפוצות ביותר",
-      "body_en_md": "1. **Confusing $a$ and $b$ in ellipse formulas:** In $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $a>b$ means the major axis is along $x$. If the larger denominator is under $y^2$, the major axis is vertical — swap the roles of $a$ and $b$ before computing $c$.\n\n2. **Wrong sign in $c^2$:** For ellipse $c^2=a^2-b^2$ (with $c<a$); for hyperbola $c^2=a^2+b^2$ (with $c>a$). Mixing these is the single most common conic error on Bagrut exams.\n\n3. **Tangent formula only for standard position:** $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$ works only for ellipses centered at the origin with axes aligned to the coordinate axes. For translated or rotated conics, use implicit differentiation.\n\n4. **Skipping the on-curve check:** Before applying any tangent formula, verify $(x_0,y_0)$ satisfies the conic equation. An off-curve point gives a line that looks like a tangent but is not.\n\n5. **Circle through 3 points — treating $r$ as linear:** The system is linear in $h$, $k$, and $r^2$, not in $r$. Expand first, then substitute; do not try to solve for $r$ directly before squaring.",
-      "body_he_md": "1. **בלבול $a$ ו-$b$ באליפסה:** ב-$\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $a>b$ אומר ציר מז׳ורי לאורך $x$. אם המכנה הגדול מתחת ל-$y^2$ — ציר אנכי; החליפו תפקידי $a$ ו-$b$ לפני חישוב $c$.\n\n2. **סימן שגוי ב-$c^2$:** אליפסה: $c^2=a^2-b^2$ ($c<a$); היפרבולה: $c^2=a^2+b^2$ ($c>a$). ערבוב זהו הטעות הנפוצה ביותר בחתכי חרוט בבגרות.\n\n3. **נוסחת משיק רק למיקום סטנדרטי:** $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$ עובדת רק לאליפסות ממורכזות בראשית עם צירים מיושרים. לחתכים מוזזים או מסובבים — גזירה מרומזת.\n\n4. **דילוג על בדיקת 'על העקומה':** לפני כל נוסחת משיק, אמתו ש-$(x_0,y_0)$ מקיימת את משוואת החתך. נקודה מחוץ לעקומה נותנת ישר שנראה כמשיק אך אינו.\n\n5. **מעגל דרך 3 נקודות — $r$ כלינארי:** המערכת לינארית ב-$h$, $k$, $r^2$, לא ב-$r$. הרחיבו קודם, ואז הציבו; אל תפתרו ל-$r$ ישירות לפני ריבוע."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "quadratic curves bridge pure algebra and real-world geometry. Elliptical orbits explain planetary motion; parabolic mirrors focus signals; hyperbolic navigation (LORAN) uses constant distance differences. In the 5-unit curriculum, conics are the capstone of analytic geometry before function analysis.\n\n**Recommended next topics:**\n- `concept:analytic_geometry_conics` — deeper conic proofs and locus problems\n- `concept:function_analysis_5pt` — parabolas as graphs of quadratics; optimization\n\n**Why it matters for exams:** Bagrut 5-unit rewards *method choice* — knowing when to complete the square vs. apply the tangent formula vs. differentiate implicitly. Transfer questions combine conics with derivatives or three-point circle systems. Always identify the conic type before computing.",
-      "body_he_md": "חתכי חרוט מגשרים בין אלגברה טהורה לגיאומטריה מציאותית. מסלולים אליפטיים מסבירים תנועת כוכבי לכת; מראות פרבוליות ממקדות אותות; ניווט היפרבולי משתמש בהפרשי מרחק קבועים. בתוכנית 5 יחידות, חתכי חרוט הם שיא הגיאומטריה האנליטית לפני ניתוח פונקציות.\n\n**נושאים מומלצים להמשך:**\n- `concept:analytic_geometry_conics` — הוכחות עמוקות יותר ובעיות מקום גיאומטרי\n- `concept:function_analysis_5pt` — פרבולות כגרפים של ריבועיות; אופטימיזציה\n\n**למה זה חשוב לבחינות:** בגרות 5 יחידות מעריכה *בחירת שיטה* — מתי להשלים לריבוע, מתי נוסחת משיק, מתי גזירה מרומזת. שאלות העברה משלבות חתכי חרוט עם נגזרות או מעגל דרך 3 נקודות. זהו את סוג החתך לפני החישוב."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — 5pt Focus",
-      "title_he": "לפני הבחינה — מיקוד 5 יח׳",
-      "body_en_md": "**Formulas to know cold:**\n- Circle: $(x-h)^2+(y-k)^2=r^2$; complete the square from general form\n- Ellipse: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $c^2=a^2-b^2$, focal sum $=2a$\n- Hyperbola: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$, $c^2=a^2+b^2$, asymptotes $y=\\pm\\frac{b}{a}x$\n- Parabola: $y^2=2px$ (focus $(p,0)$, directrix $x=-p$); upward: $x^2=4py$\n- Tangent to ellipse at $(x_0,y_0)$: $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$\n- Tangent to circle at origin: $x_0 x+y_0 y=r^2$\n\n**Exam question types:**\n1. Identify/sketch conic from equation — 3 pts.\n2. Find foci, vertices, asymptotes — 5 pts.\n3. Find tangent line at a point — 6 pts.\n4. Prove focal property — 8 pts.\n5. Find circle through 3 points — 5 pts.\n\n**Time management:** Completing the square takes 2–3 min; tangent via formula 3–4 min; three-point circle system 5–7 min. Leave focal-property proofs for when you have full structure written.",
-      "body_he_md": "**נוסחאות לזכור:**\n- מעגל: $(x-h)^2+(y-k)^2=r^2$; השלמה לריבוע מצורה כללית\n- אליפסה: $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $c^2=a^2-b^2$, סכום מוקדי $=2a$\n- היפרבולה: $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$, $c^2=a^2+b^2$, אסימפטוטות $y=\\pm(b/a)x$\n- פרבולה: $y^2=2px$ (מוקד $(p/2,0)$, מדריך $x=-p$); למעלה: $x^2=4py$\n- משיק לאליפסה ב-$(x_0,y_0)$: $\\frac{x_0 x}{a^2}+\\frac{y_0 y}{b^2}=1$\n- משיק למעגל בראשית: $x_0 x+y_0 y=r^2$\n\n**סוגי שאלות:**\n1. זיהוי/שרטוט — 3 נק׳.\n2. מוקדים, קדקודים, אסימפטוטות — 5 נק׳.\n3. משיק בנקודה — 6 נק׳.\n4. הוכחת תכונת מוקד — 8 נק׳.\n5. מעגל דרך 3 נקודות — 5 נק׳.\n\n**ניהול זמן:** השלמה לריבוע 2–3 דק׳; משיק בנוסחה 3–4 דק׳; מעגל 3 נקודות 5–7 דק׳. השאירו הוכחות מוקד למבנה מלא."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Classification and circle → ellipse stretch",
-      "title_he": "סיווג ומתיחת מעגל → אליפסה",
-      "body_en_md": "<!-- MOE_CLASSIFY_TRANSFORM -->\n**Classify** by which quadratic terms appear, then complete the square.\n\n**Circle → ellipse.** Starting from $x^2+y^2=r^2$, the substitution $x=au$, $y=bv$ (or scaling axes) yields $\\dfrac{u^2}{(r/a)^2}+\\dfrac{v^2}{(r/b)^2}=1$. Conversely, an axis-aligned ellipse can be read as a stretched circle.",
-      "body_he_md": "**סיווג** לפי אילו איברים ריבועיים מופיעים, ואז השלמת ריבוע.\n\n**מעגל → אליפסה.** מ-$x^2+y^2=r^2$, הצבה $x=au$, $y=bv$ נותנת אליפסה. להפך — אליפסה מיושרת נקראת כמעגל מתוח."
+      "kind": "worked_example",
+      "title_en": "An exam question: shape, centre and tangent",
+      "title_he": "שאלה מבחינה: זיהוי, מרכז ומשיק",
+      "body_en_md": "**Given $x^2+y^2-6x-8y=0$. (a) Which shape is it? (b) Show that it passes through the origin. (c) Find the equation of the tangent at the origin.**\n\n(a) The same coefficient for both squares. Complete the square:\n\n$$(x-3)^2+(y-4)^2=25$$\n\nA circle, centre $M(3,4)$, radius $5$.\n\n(b) Put in $(0,0)$: $0=0$. True.\n\n(c) **A tangent to a circle is perpendicular to the radius** at the touching point.\n\n- The slope of the radius from $(0,0)$ to $(3,4)$: $\\frac43$.\n- The slope of the tangent: $-\\frac34$.\n- It passes through the origin: $y=-\\frac34x$.",
+      "body_he_md": "**נתון $x^2+y^2-6x-8y=0$. (א) איזו צורה זו? (ב) הראו שהיא עוברת בראשית. (ג) מצאו את משוואת המשיק בראשית.**\n\n(א) אותו מקדם לשני הריבועים. משלימים לריבוע:\n\n$$(x-3)^2+(y-4)^2=25$$\n\nמעגל, מרכז $M(3,4)$, רדיוס $5$.\n\n(ב) מציבים $(0,0)$: $0=0$. נכון.\n\n(ג) **משיק למעגל מאונך לרדיוס** שבנקודת ההשקה.\n\n- שיפוע הרדיוס מ-$(0,0)$ ל-$(3,4)$: $\\frac43$.\n- שיפוע המשיק: $-\\frac34$.\n- הוא עובר בראשית: $y=-\\frac34x$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "square": true,
+            "x": [
+              -4.5,
+              9
+            ],
+            "y": [
+              -3,
+              10
+            ],
+            "curves": [
+              {
+                "f": "-0.75x",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "circles": [
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "r": 5
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  3,
+                  4
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "text": "M"
+              },
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "text": "O"
+              }
+            ],
+            "caption_he": "המשיק מאונך לרדיוס.",
+            "caption_en": "The tangent is perpendicular to the radius."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "המעגל $(x-1)^2+(y-2)^2=5$ עובר ב-$(3,3)$. מה שיפוע המשיק שם?",
+            "prompt_en": "The circle $(x-1)^2+(y-2)^2=5$ passes through $(3,3)$. What is the slope of the tangent there?",
+            "accept": [
+              "-2"
+            ],
+            "hint_he": "קודם שיפוע הרדיוס.",
+            "hint_en": "First the slope of the radius.",
+            "right_he": "הרדיוס: $\\frac{3-2}{3-1}=\\frac12$. המשיק: $-2$.",
+            "right_en": "The radius: $\\frac{3-2}{3-1}=\\frac12$. The tangent: $-2$.",
+            "slips": [
+              {
+                "answer": "1/2",
+                "say_he": "זה הרדיוס. המשיק מאונך לו.",
+                "say_en": "That is the radius. The tangent is perpendicular to it."
+              },
+              {
+                "answer": "2",
+                "say_he": "חסר מינוס.",
+                "say_en": "A minus is missing."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Circle:** $(x-h)^2+(y-k)^2=r^2$; tangent at $(x_0,y_0)$: $(x_0-h)(x-h)+(y_0-k)(y-k)=r^2$; complete the square from general form.\n- **Ellipse:** $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $c^2=a^2-b^2$; foci $(\\pm c,0)$; focal sum $|PF_1|+|PF_2|=2a$.\n- **Hyperbola:** $\\frac{x^2}{a^2}-\\frac{y^2}{b^2}=1$, $c^2=a^2+b^2$; asymptotes $y=\\pm\\frac{b}{a}x$; focal diff $=2a$.\n- **Parabola:** $y^2=2px$; focus $(p,0)$; directrix $x=-p$.\n- **Tangent methods:** formula (standard position) or implicit differentiation (universal).\n\n**Takeaway:** From the equation alone — circle (equal squared terms), ellipse (+ signs, both positive), hyperbola (minus sign), parabola (one squared variable) — you should now identify the conic and choose the right tool immediately.",
-      "body_he_md": "- **מעגל:** $(x-h)^2+(y-k)^2=r^2$; משיק ב-$(x_0,y_0)$: $(x_0-h)(x-h)+(y_0-k)(y-k)=r^2$; השלמה לריבוע.\n- **אליפסה:** $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$, $c^2=a^2-b^2$; מוקדים $\\pm c$; סכום $|PF_1|+|PF_2|=2a$.\n- **היפרבולה:** $c^2=a^2+b^2$; אסימפטוטות $y=\\pm(b/a)x$; הפרש מוקדי $=2a$.\n- **פרבולה:** $y^2=2px$; מוקד $(p/2,0)$; מדריך $x=-p$.\n- **שיטות משיק:** נוסחה (מיקום סטנדרטי) או גזירה מרומזת (אוניברסלית).\n\n**מסקנה:** מהמשוואה בלבד — מעגל (איברים בריבוע שווים), אליפסה (סימני +), היפרבולה (סימן מינוס), פרבולה (משתנה אחד בריבוע) — זהו את החתך ובחרו כלי מיד."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Two squares, the same coefficient: **circle**. Different coefficients, the same sign: **ellipse**. Opposite signs: **hyperbola**. One square: **parabola**.\n2. The centre of a circle: complete the square.\n3. An ellipse: $1$ on the right, $c^2=a^2-b^2$, the distances add up to $2a$.\n4. The parabola $y^2=2px$: focus at $\\frac p2$, directrix $x=-\\frac p2$.\n5. A locus: the old point using the new one, and put it in.\n6. A tangent to a circle is perpendicular to the radius.\n\nNow on your own: **$x^2+4y^2=100$.**",
+      "body_he_md": "1. שני ריבועים, אותו מקדם: **מעגל**. מקדמים שונים, אותו סימן: **אליפסה**. סימנים הפוכים: **היפרבולה**. ריבוע אחד: **פרבולה**.\n2. מרכז של מעגל: השלמה לריבוע.\n3. אליפסה: $1$ מימין, $c^2=a^2-b^2$, סכום המרחקים $2a$.\n4. פרבולה $y^2=2px$: מוקד ב-$\\frac p2$, מדריך $x=-\\frac p2$.\n5. מקום גאומטרי: הנקודה הישנה בעזרת החדשה, ומציבים.\n6. משיק למעגל מאונך לרדיוס.\n\nעכשיו לבד: **$x^2+4y^2=100$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "איזו צורה זו?",
+            "prompt_en": "Which shape is it?",
+            "options_he": [
+              "מעגל",
+              "אליפסה",
+              "פרבולה"
+            ],
+            "options_en": [
+              "Circle",
+              "Ellipse",
+              "Parabola"
+            ],
+            "correct": 1,
+            "hint_he": "השוו את המקדמים.",
+            "hint_en": "Compare the coefficients.",
+            "right_he": "אותו סימן, מקדמים שונים: אליפסה.",
+            "right_en": "The same sign, different coefficients: an ellipse."
+          },
+          {
+            "prompt_he": "מהו $c^2$?",
+            "prompt_en": "What is $c^2$?",
+            "accept": [
+              "75"
+            ],
+            "hint_he": "חלקו ב-100 כדי לקרוא את a² ואת b².",
+            "hint_en": "Divide by 100 to read a² and b².",
+            "right_he": "$\\frac{x^2}{100}+\\frac{y^2}{25}=1$, ולכן $100-25=75$.",
+            "right_en": "$\\frac{x^2}{100}+\\frac{y^2}{25}=1$, so $100-25=75$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -300,829 +1031,305 @@
   },
   "questions": [
     {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between $(1,2)$ and $(7,10)$?",
-      "stem_he": "מהו המרחק בין $(1,2)$ ל-$(7,10)$?",
-      "explanation_en": "The differences are $6$ and $8$, and by Pythagoras $\\sqrt{36+64}=\\sqrt{100}=10$.",
-      "explanation_he": "ההפרשים הם $6$ ו-$8$, ולפי פיתגורס $\\sqrt{36+64}=\\sqrt{100}=10$.",
-      "answer_payload": {
-        "value": 10
-      },
-      "verify": {
-        "expr": "sqrt((7-1)^2+(10-2)^2)",
-        "expected": 10,
-        "tol": 0.00001
-      },
-      "correct_answer": "10"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "line_slope"
-      ],
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of the line through $(2,1)$ and $(6,13)$?",
-      "stem_he": "מהו שיפוע הישר דרך $(2,1)$ ו-$(6,13)$?",
-      "explanation_en": "$\\frac{13-1}{6-2}=\\frac{12}{4}=3$. The $y$ goes on top and the $x$ below: if you got $\\frac13$, you swapped them.",
-      "explanation_he": "$\\frac{13-1}{6-2}=\\frac{12}{4}=3$. ה-$y$ למעלה וה-$x$ למטה: אם קיבלתם $\\frac13$, הפכתם ביניהם.",
-      "answer_payload": {
-        "value": 3
-      },
-      "verify": {
-        "expr": "(13-1)/(6-2)",
-        "expected": 3,
-        "tol": 0.00001
-      },
-      "correct_answer": "3"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "midpoint"
-      ],
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-coordinate of the midpoint of the segment from $(2,3)$ to $(8,11)$?",
-      "stem_he": "מהו שיעור ה-$x$ של אמצע הקטע שקצותיו $(2,3)$ ו-$(8,11)$?",
-      "explanation_en": "Average the $x$ values: $\\frac{2+8}{2}=5$. In the midpoint formula you add, not subtract.",
-      "explanation_he": "ממוצע שיעורי ה-$x$: $\\frac{2+8}{2}=5$. בנוסחת האמצע מחברים, לא מחסרים.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "(2+8)/2",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between $(0,0)$ and $(9,12)$?",
-      "stem_he": "מהו המרחק בין $(0,0)$ ל-$(9,12)$?",
-      "explanation_en": "$\\sqrt{81+144}=\\sqrt{225}=15$. This is the triple $3,4,5$ multiplied by $3$.",
-      "explanation_he": "$\\sqrt{81+144}=\\sqrt{225}=15$. זו השלשה $3,4,5$ מוכפלת ב-$3$.",
-      "answer_payload": {
-        "value": 15
-      },
-      "verify": {
-        "expr": "sqrt(9^2+12^2)",
-        "expected": 15,
-        "tol": 0.00001
-      },
-      "correct_answer": "15"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the radius of the circle $(x-2)^2+(y+1)^2=49$?",
-      "stem_he": "מהו הרדיוס של המעגל $(x-2)^2+(y+1)^2=49$?",
-      "explanation_en": "The right side gives $r^2=49$, so $r=7$. The center, $(2,-1)$, does not affect the radius.",
-      "explanation_he": "באגף ימין $r^2=49$, לכן $r=7$. המרכז, $(2,-1)$, לא משפיע על הרדיוס.",
-      "answer_payload": {
-        "value": 7
-      },
-      "verify": {
-        "expr": "sqrt(49)",
-        "expected": 7,
-        "tol": 0.00001
-      },
-      "correct_answer": "7"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Find the radius of the circle $x^2+y^2-6x+4y-12=0$.",
-      "stem_he": "מצאו את הרדיוס של המעגל $x^2+y^2-6x+4y-12=0$.",
-      "explanation_en": "Complete the squares: $x^2-6x$ needs $9$ more, and $y^2+4y$ needs $4$ more. Add them to the right side too: $(x-3)^2+(y+2)^2=12+9+4=25$. So $r=5$. The usual mistake is forgetting to add $9$ and $4$ on the right.",
-      "explanation_he": "משלימים לריבוע: $x^2-6x$ צריך עוד $9$, ו-$y^2+4y$ צריך עוד $4$. מוסיפים אותם גם לאגף ימין: $(x-3)^2+(y+2)^2=12+9+4=25$. לכן $r=5$. הטעות הנפוצה היא לשכוח להוסיף $9$ ו-$4$ לאגף ימין.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "sqrt(9+4+12)",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "line_slope"
-      ],
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of the line through $(1,5)$ and $(4,2)$?",
-      "stem_he": "מהו שיפוע הישר דרך $(1,5)$ ו-$(4,2)$?",
-      "explanation_en": "$\\frac{2-5}{4-1}=\\frac{-3}{3}=-1$. As $x$ grows, $y$ gets smaller, so the slope is negative.",
-      "explanation_he": "$\\frac{2-5}{4-1}=\\frac{-3}{3}=-1$. כאשר $x$ גדל, $y$ קטן, ולכן השיפוע שלילי.",
-      "answer_payload": {
-        "value": -1
-      },
-      "verify": {
-        "expr": "(2-5)/(4-1)",
-        "expected": -1,
-        "tol": 0.00001
-      },
-      "correct_answer": "-1"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the radius of the circle $(x+3)^2+(y-4)^2=64$?",
-      "stem_he": "מהו הרדיוס של המעגל $(x+3)^2+(y-4)^2=64$?",
-      "explanation_en": "$r^2=64$, so $r=8$. If you got $32$, you halved instead of taking the root.",
-      "explanation_he": "$r^2=64$, לכן $r=8$. אם קיבלתם $32$, חילקתם ב-$2$ במקום להוציא שורש.",
-      "answer_payload": {
-        "value": 8
-      },
-      "verify": {
-        "expr": "sqrt(64)",
-        "expected": 8,
-        "tol": 0.00001
-      },
-      "correct_answer": "8"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The ends of a circle's diameter are $(0,0)$ and $(8,6)$. What is the radius?",
-      "stem_he": "קצות הקוטר של מעגל הם $(0,0)$ ו-$(8,6)$. מהו הרדיוס?",
-      "explanation_en": "The diameter is $\\sqrt{8^2+6^2}=\\sqrt{100}=10$. The radius is half of it: $5$. If you answered $10$, you stopped one step early.",
-      "explanation_he": "אורך הקוטר הוא $\\sqrt{8^2+6^2}=\\sqrt{100}=10$. הרדיוס הוא חצי מהקוטר: $5$. אם עניתם $10$, עצרתם צעד אחד מוקדם מדי.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "sqrt(8^2+6^2)/2",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "perpendicular_slope"
-      ],
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of a line perpendicular to a line with slope $2$?",
-      "stem_he": "מהו השיפוע של ישר המאונך לישר ששיפועו $2$?",
-      "explanation_en": "Flip $\\frac21$ and change the sign: $-\\frac12$. Check: $2\\cdot(-\\frac12)=-1$.",
-      "explanation_he": "הופכים את $\\frac21$ ומשנים סימן: $-\\frac12$. בדיקה: $2\\cdot(-\\frac12)=-1$.",
-      "answer_payload": {
-        "value": -0.5
-      },
-      "verify": {
-        "expr": "-1/2",
-        "expected": -0.5,
-        "tol": 0.00001
-      },
-      "correct_answer": "-0.5"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse"
-      ],
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The ellipse $\\frac{x^2}{25}+\\frac{y^2}{9}=1$ has foci $(\\pm c,0)$. Find $c$.",
-      "stem_he": "לאליפסה $\\frac{x^2}{25}+\\frac{y^2}{9}=1$ מוקדים $(\\pm c,0)$. מצאו את $c$.",
-      "explanation_en": "In an ellipse $c^2=a^2-b^2$, so $c^2=25-9=16$ and $c=4$. The denominators are already squares, so do not square them again.",
-      "explanation_he": "באליפסה $c^2=a^2-b^2$, לכן $c^2=25-9=16$ ו-$c=4$. המספרים במכנים כבר בריבוע, ולכן לא מעלים אותם שוב.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "sqrt(25-9)",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "perpendicular_slope"
-      ],
-      "ord": 12,
       "kind": "mcq",
       "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the slope of a line perpendicular to $y=2x+1$?",
-      "stem_he": "מהו השיפוע של ישר המאונך לישר $y=2x+1$?",
-      "explanation_en": "The line's slope is $2$. Flip and change the sign: $-\\frac12$. $\\frac12$ is flipping without the sign change, and $-2$ is the sign change without flipping.",
-      "explanation_he": "שיפוע הישר הוא $2$. הופכים ומשנים סימן: $-\\frac12$. $\\frac12$ הוא היפוך בלי שינוי סימן, ו-$-2$ הוא שינוי סימן בלי היפוך.",
+      "stem_en": "Which shape is $x^2+9y^2=9$?",
+      "stem_he": "איזו צורה היא $x^2+9y^2=9$?",
       "answer_payload": {
         "options_en": [
-          "$-1/2$",
-          "$2$",
-          "$-2$",
-          "$1/2$"
-        ],
-        "options_he": [
-          "$-1/2$",
-          "$2$",
-          "$-2$",
-          "$1/2$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$-1/2$",
-        "$2$",
-        "$-2$",
-        "$1/2$"
-      ],
-      "options_he": [
-        "$-1/2$",
-        "$2$",
-        "$-2$",
-        "$1/2$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 13,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which point lies on the circle $x^2+y^2=25$?",
-      "stem_he": "איזו נקודה נמצאת על המעגל $x^2+y^2=25$?",
-      "explanation_en": "Substitute each point: $3^2+4^2=9+16=25$, so $(3,4)$ is on the circle. In contrast $(5,5)$ gives $50$, $(0,6)$ gives $36$ and $(2,3)$ gives $13$.",
-      "explanation_he": "מציבים כל נקודה: $3^2+4^2=9+16=25$, ולכן $(3,4)$ על המעגל. לעומת זאת $(5,5)$ נותנת $50$, $(0,6)$ נותנת $36$ ו-$(2,3)$ נותנת $13$.",
-      "answer_payload": {
-        "options_en": [
-          "$(3,4)$",
-          "$(5,5)$",
-          "$(0,6)$",
-          "$(2,3)$"
-        ],
-        "options_he": [
-          "$(3,4)$",
-          "$(5,5)$",
-          "$(0,6)$",
-          "$(2,3)$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$(3,4)$",
-        "$(5,5)$",
-        "$(0,6)$",
-        "$(2,3)$"
-      ],
-      "options_he": [
-        "$(3,4)$",
-        "$(5,5)$",
-        "$(0,6)$",
-        "$(2,3)$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse",
-        "parabola",
-        "hyperbola",
-        "circle_equation"
-      ],
-      "ord": 14,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which are true for 5pt conics? (Select all.)",
-      "stem_he": "מה נכון? (בחרו הכול.)",
-      "explanation_en": "Only the fourth is false: the circle's equation $x^2+y^2=r^2$ is of degree two, so it is a conic too. Note the sign: in an ellipse $c^2=a^2-b^2$, in a hyperbola $c^2=a^2+b^2$.",
-      "explanation_he": "רק הרביעית שגויה: משוואת המעגל $x^2+y^2=r^2$ היא ממעלה שנייה, ולכן גם הוא עקום ריבועי. שימו לב להבדל בסימן: באליפסה $c^2=a^2-b^2$, ובהיפרבולה $c^2=a^2+b^2$.",
-      "answer_payload": {
-        "options_en": [
-          "Ellipse: $c^2=a^2-b^2$",
-          "Hyperbola: $c^2=a^2+b^2$",
-          "Parabola $y^2=2px$ has focus $(p/2,0)$",
-          "Circle is never a conic"
-        ],
-        "options_he": [
-          "אליפסה: $c^2=a^2-b^2$",
-          "היפרבולה: $c^2=a^2+b^2$",
-          "פרבולה $y^2=2px$ מוקד $(p/2,0)$",
-          "מעגל אינו עקום ריבועי"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2
-        ]
-      }
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 15,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/false: the distance between $(0,0)$ and $(5,12)$ is $13$.",
-      "stem_he": "נכון/לא נכון: המרחק בין $(0,0)$ ל-$(5,12)$ הוא $13$.",
-      "explanation_en": "True: $\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$.",
-      "explanation_he": "נכון: $\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 16,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/false: the points $(0,0)$, $(3,4)$ and $(6,8)$ lie on one line.",
-      "stem_he": "נכון/לא נכון: הנקודות $(0,0)$, $(3,4)$ ו-$(6,8)$ נמצאות על ישר אחד.",
-      "explanation_en": "True. The slope from $(0,0)$ to $(3,4)$ is $\\frac43$, and from $(3,4)$ to $(6,8)$ it is $\\frac{8-4}{6-3}=\\frac43$ too. The same slope through a shared point means one line.",
-      "explanation_he": "נכון. השיפוע מ-$(0,0)$ ל-$(3,4)$ הוא $\\frac43$, וגם מ-$(3,4)$ ל-$(6,8)$ הוא $\\frac{8-4}{6-3}=\\frac43$. אותו שיפוע דרך נקודה משותפת אומר ישר אחד.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 17,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which shape does $(x-h)^2+(y-k)^2=r^2$ describe?",
-      "stem_he": "איזו צורה מתארת המשוואה $(x-h)^2+(y-k)^2=r^2$?",
-      "explanation_en": "It is a circle. The left side is the squared distance of $(x,y)$ from $(h,k)$. All points at distance $r$ from the center form a circle.",
-      "explanation_he": "זהו מעגל. אגף שמאל הוא המרחק של $(x,y)$ מהנקודה $(h,k)$, בריבוע. כל הנקודות שמרחקן מהמרכז שווה ל-$r$ יוצרות מעגל.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "circle",
-          "a circle",
-          "מעגל",
-          "המעגל"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "circle",
-      "acceptable_answers": [
-        "circle",
-        "a circle",
-        "מעגל",
-        "המעגל"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse"
-      ],
-      "ord": 18,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "In the ellipse $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ with $a>b$, on which axis are the foci?",
-      "stem_he": "באליפסה $\\frac{x^2}{a^2}+\\frac{y^2}{b^2}=1$ עם $a>b$, על איזה ציר נמצאים המוקדים?",
-      "explanation_en": "The foci are on the longer axis. When $a>b$ that is the $x$-axis, and the foci are $(\\pm c,0)$ with $c^2=a^2-b^2$.",
-      "explanation_he": "המוקדים נמצאים על הציר הארוך יותר. כאשר $a>b$ הוא ציר ה-$x$, והמוקדים הם $(\\pm c,0)$ עם $c^2=a^2-b^2$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "major",
-          "major axis",
-          "x-axis",
-          "x",
-          "ציר x",
-          "ציר ה-x",
-          "הציר הגדול",
-          "גדול",
-          "הגדול",
-          "ראשי",
-          "הראשי",
-          "הציר הראשי"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "major",
-      "acceptable_answers": [
-        "major",
-        "major axis",
-        "x-axis",
-        "x",
-        "ציר x",
-        "ציר ה-x",
-        "הציר הגדול",
-        "גדול",
-        "הגדול",
-        "ראשי",
-        "הראשי",
-        "הציר הראשי"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "parabola"
-      ],
-      "ord": 19,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete: the focus of the parabola $y^2=2px$ is $(\\underline{\\hspace{1cm}},0)$.",
-      "stem_he": "השלימו: המוקד של הפרבולה $y^2=2px$ הוא $(\\underline{\\hspace{1cm}},0)$.",
-      "explanation_en": "For $y^2=2px$ the focus is $(\\frac p2,0)$ and the directrix is $x=-\\frac p2$. The vertex, at the origin, is exactly halfway between them. Example: in $y^2=8x$, $p=4$ and the focus is $(2,0)$.",
-      "explanation_he": "בפרבולה $y^2=2px$ המוקד הוא $(\\frac p2,0)$ והמדריך הוא $x=-\\frac p2$. הקודקוד, הראשית, נמצא בדיוק באמצע ביניהם. דוגמה: ב-$y^2=8x$ מתקיים $p=4$ והמוקד הוא $(2,0)$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "p/2",
-          "p / 2",
-          "(p)/(2)",
-          "\\frac{p}{2}",
-          "\\dfrac{p}{2}",
-          "0.5p"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "p/2"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse"
-      ],
-      "ord": 20,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete: the eccentricity of an ellipse is $e=c/\\underline{\\hspace{1cm}}$.",
-      "stem_he": "השלימו: האקסצנטריות של אליפסה היא $e=c/\\underline{\\hspace{1cm}}$.",
-      "explanation_en": "Divide the distance from center to focus, $c$, by the long semi-axis, $a$. Since $c<a$, the result is always between $0$ and $1$: the closer to $1$, the more stretched the ellipse.",
-      "explanation_he": "מחלקים את מרחק המוקד מהמרכז, $c$, בחצי הציר הארוך, $a$. מכיוון ש-$c<a$, התוצאה תמיד בין $0$ ל-$1$: ככל שהיא קרובה יותר ל-$1$, האליפסה מוארכת יותר.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "a"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "a"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse",
-        "parabola",
-        "hyperbola"
-      ],
-      "ord": 21,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "stem_en": "Match conic to hallmark.",
-      "stem_he": "התאימו כל תכונה לעקום המתאים.",
-      "explanation_en": "Each curve is defined by distances: in an ellipse the sum of distances to the two foci is constant, in a hyperbola the difference is, and in a parabola the distance to the focus equals the distance to the directrix.",
-      "explanation_he": "כל עקום מוגדר לפי מרחקים: באליפסה סכום המרחקים לשני המוקדים קבוע, בהיפרבולה ההפרש קבוע, ובפרבולה המרחק למוקד שווה למרחק למדריך.",
-      "answer_payload": {
-        "pairs": [
-          {
-            "left_en": "Equal sum to foci",
-            "left_he": "סכום קבוע למוקדים",
-            "right_en": "Ellipse",
-            "right_he": "אליפסה"
-          },
-          {
-            "left_en": "Equal distance focus/directrix",
-            "left_he": "מרחק שווה למוקד/מדריך",
-            "right_en": "Parabola",
-            "right_he": "פרבולה"
-          },
-          {
-            "left_en": "Equal difference to foci",
-            "left_he": "הפרש קבוע למוקדים",
-            "right_en": "Hyperbola",
-            "right_he": "היפרבולה"
-          },
-          {
-            "left_en": "Constant distance to center",
-            "left_he": "מרחק קבוע ממרכז",
-            "right_en": "Circle",
-            "right_he": "מעגל"
-          }
-        ]
-      }
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 22,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Order: find circle through three non-collinear points.",
-      "stem_he": "סדרו את השלבים למציאת מעגל דרך שלוש נקודות שאינן על ישר אחד.",
-      "explanation_en": "Start with an equation that has three unknowns; each point gives one equation. Three points give three equations, enough for the center and radius. So substitution comes before solving, and the final equation comes last.",
-      "explanation_he": "מתחילים במשוואה עם שלושה נעלמים, וכל נקודה נותנת משוואה אחת. שלוש נקודות נותנות שלוש משוואות, וזה מספיק למרכז ולרדיוס. לכן ההצבה באה לפני הפתרון, והמשוואה הסופית בסוף.",
-      "answer_payload": {
-        "items_en": [
-          "Write general circle form",
-          "Substitute the three points",
-          "Solve for $h,k,r^2$",
-          "Write standard equation"
-        ],
-        "items_he": [
-          "כתבו צורה כללית",
-          "הציבו שלוש נקודות",
-          "פתרו ל-$h,k,r^2$",
-          "כתבו צורה סטנדרטית"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      }
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 23,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "stem_en": "Circle with diameter endpoints $(0,0)$ and $(6,8)$: find center and $r^2$.",
-      "stem_he": "מעגל עם קצות קוטר $(0,0)$ ו-$(6,8)$: מצאו מרכז ו-$r^2$.",
-      "explanation_en": "**Step 1.** The center is the midpoint of the diameter: $\\left(\\frac{0+6}{2},\\frac{0+8}{2}\\right)=(3,4)$.\n\n**Step 2.** The diameter is $\\sqrt{6^2+8^2}=10$, so $r=5$ and $r^2=25$.\n\n**Step 3.** The equation: $(x-3)^2+(y-4)^2=25$. Check with $(0,0)$: $9+16=25$.",
-      "explanation_he": "**שלב 1.** המרכז הוא אמצע הקוטר: $\\left(\\frac{0+6}{2},\\frac{0+8}{2}\\right)=(3,4)$.\n\n**שלב 2.** הקוטר באורך $\\sqrt{6^2+8^2}=10$, לכן $r=5$ ו-$r^2=25$.\n\n**שלב 3.** המשוואה: $(x-3)^2+(y-4)^2=25$. בדיקה עם $(0,0)$: $9+16=25$.",
-      "answer_payload": {
-        "steps_en": [
-          "The center is the midpoint of the diameter: $\\left(\\frac{0+6}{2},\\frac{0+8}{2}\\right)=(3,4)$.",
-          "The diameter is $\\sqrt{6^2+8^2}=10$, so $r=5$ and $r^2=25$.",
-          "The equation: $(x-3)^2+(y-4)^2=25$. Check with $(0,0)$: $9+16=25$."
-        ],
-        "steps_he": [
-          "המרכז הוא אמצע הקוטר: $\\left(\\frac{0+6}{2},\\frac{0+8}{2}\\right)=(3,4)$.",
-          "הקוטר באורך $\\sqrt{6^2+8^2}=10$, לכן $r=5$ ו-$r^2=25$.",
-          "המשוואה: $(x-3)^2+(y-4)^2=25$. בדיקה עם $(0,0)$: $9+16=25$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "ellipse"
-      ],
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "graphical",
-        "application"
-      ],
-      "stem_en": "For $x^2/25+y^2/9=1$, find $a$, $b$, $c$ and the foci.",
-      "stem_he": "ל-$x^2/25+y^2/9=1$ מצאו $a$, $b$, $c$ ומוקדים.",
-      "explanation_en": "**Step 1.** $a^2=25$ and $b^2=9$, so $a=5$ and $b=3$.\n\n**Step 2.** $c=\\sqrt{a^2-b^2}=\\sqrt{25-9}=4$.\n\n**Step 3.** The larger denominator is under $x^2$, so the foci are on the $x$-axis: $(\\pm4,0)$.",
-      "explanation_he": "**שלב 1.** $a^2=25$ ו-$b^2=9$, לכן $a=5$ ו-$b=3$.\n\n**שלב 2.** $c=\\sqrt{a^2-b^2}=\\sqrt{25-9}=4$.\n\n**שלב 3.** המכנה הגדול מתחת ל-$x^2$, לכן המוקדים על ציר ה-$x$: $(\\pm4,0)$.",
-      "answer_payload": {
-        "steps_en": [
-          "$a^2=25$ and $b^2=9$, so $a=5$ and $b=3$.",
-          "$c=\\sqrt{a^2-b^2}=\\sqrt{25-9}=4$.",
-          "The larger denominator is under $x^2$, so the foci are on the $x$-axis: $(\\pm4,0)$."
-        ],
-        "steps_he": [
-          "$a^2=25$ ו-$b^2=9$, לכן $a=5$ ו-$b=3$.",
-          "$c=\\sqrt{a^2-b^2}=\\sqrt{25-9}=4$.",
-          "המכנה הגדול מתחת ל-$x^2$, לכן המוקדים על ציר ה-$x$: $(\\pm4,0)$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "perpendicular_slope",
-        "line_slope"
-      ],
-      "ord": 25,
-      "kind": "open",
-      "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Line through $(1,2)$ perpendicular to $y=2x+1$: slope and point-slope equation.",
-      "stem_he": "ישר דרך $(1,2)$ מאונך ל-$y=2x+1$: שיפוע ומשוואה.",
-      "explanation_en": "**Step 1.** The given slope is $2$. For a perpendicular, flip it and change the sign: $-\\frac12$.\n\n**Step 2.** Use the point: $y-2=-\\frac12(x-1)$.\n\n**Step 3.** Rearrange: $y=-\\frac12x+\\frac52$. Check with $(1,2)$: $-\\frac12+\\frac52=2$.",
-      "explanation_he": "**שלב 1.** השיפוע הנתון $2$. במאונך הופכים ומחליפים סימן: $-\\frac12$.\n\n**שלב 2.** מציבים את הנקודה: $y-2=-\\frac12(x-1)$.\n\n**שלב 3.** מסדרים: $y=-\\frac12x+\\frac52$. בדיקה עם $(1,2)$: $-\\frac12+\\frac52=2$.",
-      "answer_payload": {
-        "steps_en": [
-          "The given slope is $2$. For a perpendicular, flip it and change the sign: $-\\frac12$.",
-          "Use the point: $y-2=-\\frac12(x-1)$.",
-          "Rearrange: $y=-\\frac12x+\\frac52$. Check with $(1,2)$: $-\\frac12+\\frac52=2$."
-        ],
-        "steps_he": [
-          "השיפוע הנתון $2$. במאונך הופכים ומחליפים סימן: $-\\frac12$.",
-          "מציבים את הנקודה: $y-2=-\\frac12(x-1)$.",
-          "מסדרים: $y=-\\frac12x+\\frac52$. בדיקה עם $(1,2)$: $-\\frac12+\\frac52=2$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 26,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "stem_en": "Outline why a diameter gives a right angle at any third point on the circle.",
-      "stem_he": "סכמו מדוע קוטר נותן זווית ישרה בכל נקודה שלישית על המעגל.",
-      "explanation_en": "**Step 1 — Central angle** on the diameter arc is $180^\\circ$.\n\n**Step 2 — Inscribed angle** is half => $90^\\circ$.\n\n**Step 3 — Conclude** the angle at the third point is right (or vectors to endpoints have dot product $0$).",
-      "explanation_he": "**שלב 1 — זווית מרכזית $180^\\circ$.**\n\n**שלב 2 — היקפית מחצית => $90^\\circ$.**",
-      "answer_payload": {
-        "steps_en": [
-          "central 180",
-          "inscribed 90",
-          "conclude"
-        ],
-        "steps_he": [
-          "180",
-          "90",
-          "מסקנה"
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: clear deductive chain citing definitions/theorems.",
-      "rubric_he": "ניקוד מלא: שרשרת דדוקטיבית עם ציטוט הגדרות/משפטים."
-    },
-    {
-      "kind": "mcq",
-      "difficulty": "medium",
-      "facets": [
-        "classify_conic"
-      ],
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "The equation $y^2-4x+6y=0$ represents a:",
-      "stem_he": "המשוואה $y^2-4x+6y=0$ מתארת:",
-      "answer_payload": {
-        "options_en": [
-          "circle",
-          "parabola",
-          "ellipse",
-          "pair of lines"
+          "Circle",
+          "Ellipse",
+          "Hyperbola"
         ],
         "options_he": [
           "מעגל",
-          "פרבולה",
           "אליפסה",
-          "זוג ישרים"
+          "היפרבולה"
         ],
         "correct_index": 1
       },
-      "explanation_en": "Only one squared variable ($y^2$) → parabola. Complete the square in $y$ toward $y^2=2px$ form.",
-      "explanation_he": "רק משתנה אחד בריבוע → פרבולה. השלימו ריבוע לצורה $y^2=2px$.",
-      "id": "analytic_geometry_classification-classify-29",
-      "ord": 29,
+      "explanation_en": "The same sign, different coefficients.",
+      "explanation_he": "אותו סימן, מקדמים שונים.",
       "skill_atoms": [
         "classify_conic",
-        "complete_square"
-      ]
+        "ellipse"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Which shape is $y^2-4x+6y=0$?",
+      "stem_he": "איזו צורה היא $y^2-4x+6y=0$?",
+      "answer_payload": {
+        "options_en": [
+          "Parabola",
+          "Circle",
+          "Ellipse"
+        ],
+        "options_he": [
+          "פרבולה",
+          "מעגל",
+          "אליפסה"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "There is only one square.",
+      "explanation_he": "יש רק ריבוע אחד.",
+      "skill_atoms": [
+        "classify_conic",
+        "parabola"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is the radius of the circle $(x+1)^2+(y-6)^2=81$?",
+      "stem_he": "מה הרדיוס של המעגל $(x+1)^2+(y-6)^2=81$?",
+      "correct_answer": "9",
+      "answer_payload": {
+        "value": 9
+      },
+      "explanation_en": "$\\sqrt{81}=9$.",
+      "explanation_he": "$\\sqrt{81}=9$.",
+      "skill_atoms": [
+        "circle_equation"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $x^2-y^2=1$ is the equation of a circle.",
+      "stem_he": "נכון או לא נכון: $x^2-y^2=1$ היא משוואה של מעגל.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "The signs are opposite, so it is a hyperbola.",
+      "explanation_he": "הסימנים הפוכים, ולכן זו היפרבולה.",
+      "skill_atoms": [
+        "classify_conic",
+        "hyperbola"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "What is the radius of $x^2+y^2-10x+2y+10=0$?",
+      "stem_he": "מה הרדיוס של $x^2+y^2-10x+2y+10=0$?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "$(x-5)^2+(y+1)^2=25+1-10=16$.",
+      "explanation_he": "$(x-5)^2+(y+1)^2=25+1-10=16$.",
+      "skill_atoms": [
+        "complete_square",
+        "circle_equation"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The ellipse $\\frac{x^2}{169}+\\frac{y^2}{25}=1$ has foci at $(\\pm c,0)$. What is $c$?",
+      "stem_he": "לאליפסה $\\frac{x^2}{169}+\\frac{y^2}{25}=1$ מוקדים ב-$(\\pm c,0)$. מהו $c$?",
+      "correct_answer": "12",
+      "answer_payload": {
+        "value": 12
+      },
+      "explanation_en": "$\\sqrt{169-25}=12$.",
+      "explanation_he": "$\\sqrt{169-25}=12$.",
+      "skill_atoms": [
+        "ellipse"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$y^2=20x$. What is the $x$ of the focus?",
+      "stem_he": "$y^2=20x$. מה ה-$x$ של המוקד?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$2p=20$, $p=10$, $\\frac p2=5$.",
+      "explanation_he": "$2p=20$, $p=10$, $\\frac p2=5$.",
+      "skill_atoms": [
+        "parabola"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "For every point on $x^2+y^2=64$ the height is made $4$ times smaller. Which equation do you get?",
+      "stem_he": "לכל נקודה על $x^2+y^2=64$ מקטינים את הגובה פי $4$. איזו משוואה מתקבלת?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{x^2}{64}+\\frac{y^2}{16}=1$",
+          "$\\frac{x^2}{4}+\\frac{y^2}{64}=1$",
+          "$\\frac{x^2}{64}+\\frac{y^2}{4}=1$"
+        ],
+        "options_he": [
+          "$\\frac{x^2}{64}+\\frac{y^2}{16}=1$",
+          "$\\frac{x^2}{4}+\\frac{y^2}{64}=1$",
+          "$\\frac{x^2}{64}+\\frac{y^2}{4}=1$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "$x^2+16y^2=64$. The height $8$ becomes $2$, and $2^2=4$.",
+      "explanation_he": "$x^2+16y^2=64$. הגובה $8$ קטן ל-$2$, ו-$2^2=4$.",
+      "skill_atoms": [
+        "circle_to_ellipse"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Which equation describes **no** points at all?",
+      "stem_he": "איזו משוואה **אינה** מתארת אף נקודה?",
+      "answer_payload": {
+        "options_en": [
+          "$x^2+y^2+4x+4=0$",
+          "$x^2+y^2+4x+6=0$",
+          "$x^2+y^2+4x=0$"
+        ],
+        "options_he": [
+          "$x^2+y^2+4x+4=0$",
+          "$x^2+y^2+4x+6=0$",
+          "$x^2+y^2+4x=0$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$(x+2)^2+y^2=-2$. The first is one point, and the third is a circle.",
+      "explanation_he": "$(x+2)^2+y^2=-2$. הראשונה היא נקודה אחת, והשלישית מעגל.",
+      "skill_atoms": [
+        "complete_square",
+        "classify_conic"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given the circle $x^2+y^2-4x+2y-20=0$.\n(a) Find the centre and the radius.\n(b) Show that the point $(5,3)$ is on the circle.\n(c) Find the equation of the tangent at that point.",
+      "stem_he": "נתון המעגל $x^2+y^2-4x+2y-20=0$.\n(א) מצאו את המרכז ואת הרדיוס.\n(ב) הראו שהנקודה $(5,3)$ על המעגל.\n(ג) מצאו את משוואת המשיק בנקודה הזו.",
+      "correct_answer": "y=-3x/4+27/4",
+      "answer_payload": {
+        "acceptable_answers": [
+          "y=-3x/4+27/4"
+        ]
+      },
+      "explanation_en": "(a) $(x-2)^2+(y+1)^2=25$. Centre $(2,-1)$, radius $5$.\n\n(b) $3^2+4^2=25$. True.\n\n(c) The slope of the radius: $\\frac{3-(-1)}{5-2}=\\frac43$. The slope of the tangent: $-\\frac34$. $y-3=-\\frac34(x-5)$, which is $y=-\\frac34x+\\frac{27}{4}$.",
+      "explanation_he": "(א) $(x-2)^2+(y+1)^2=25$. מרכז $(2,-1)$, רדיוס $5$.\n\n(ב) $3^2+4^2=25$. נכון.\n\n(ג) שיפוע הרדיוס: $\\frac{3-(-1)}{5-2}=\\frac43$. שיפוע המשיק: $-\\frac34$. $y-3=-\\frac34(x-5)$, כלומר $y=-\\frac34x+\\frac{27}{4}$.",
+      "skill_atoms": [
+        "complete_square",
+        "circle_equation"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given the ellipse $16x^2+25y^2=400$.\n(a) Bring it to standard form, and find $a$, $b$, $c$.\n(b) $P$ is a point on the ellipse, and the foci are $F_1$ and $F_2$. What is the perimeter of the triangle $PF_1F_2$?\n(c) What is the largest area of this triangle?",
+      "stem_he": "נתונה האליפסה $16x^2+25y^2=400$.\n(א) הביאו אותה לצורה הקנונית, ומצאו את $a$, $b$, $c$.\n(ב) נקודה $P$ על האליפסה, והמוקדים הם $F_1$ ו-$F_2$. מה היקף המשולש $PF_1F_2$?\n(ג) מה השטח הגדול ביותר של המשולש הזה?",
+      "correct_answer": "16",
+      "answer_payload": {
+        "acceptable_answers": [
+          "16"
+        ]
+      },
+      "explanation_en": "(a) $\\frac{x^2}{25}+\\frac{y^2}{16}=1$: $a=5$, $b=4$, $c=3$.\n\n(b) $PF_1+PF_2=2a=10$ and $F_1F_2=6$. The perimeter is $16$.\n\n(c) The base $6$ is fixed. The height is largest when $P$ is at the end of the short axis: $4$. The area is $12$.",
+      "explanation_he": "(א) $\\frac{x^2}{25}+\\frac{y^2}{16}=1$: $a=5$, $b=4$, $c=3$.\n\n(ב) $PF_1+PF_2=2a=10$ ו-$F_1F_2=6$. ההיקף $16$.\n\n(ג) הבסיס $6$ קבוע. הגובה הכי גדול כש-$P$ בקצה הציר הקטן: $4$. השטח $12$.",
+      "skill_atoms": [
+        "ellipse"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "For which $k$ is the equation $kx^2+5y^2=45$ a circle?",
+      "stem_he": "לאיזה $k$ המשוואה $kx^2+5y^2=45$ היא מעגל?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "Both squares need the same coefficient.",
+      "explanation_he": "צריך אותו מקדם לשני הריבועים.",
+      "skill_atoms": [
+        "classify_conic",
+        "circle_equation"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A point on $y^2=16x$ is $10$ from the focus. What is its $x$?",
+      "stem_he": "המרחק של נקודה על $y^2=16x$ מהמוקד הוא $10$. מה ה-$x$ שלה?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "The distance from the focus equals the distance from the directrix $x=-4$: $x+4=10$.",
+      "explanation_he": "המרחק מהמוקד שווה למרחק מהמדריך $x=-4$: $x+4=10$.",
+      "skill_atoms": [
+        "parabola"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Point $A$ moves on the circle $x^2+y^2=144$. A perpendicular $AB$ is drawn from $A$ to the $x$ axis ($A$ is not on the axis). $M$ is on $AB$ so that $BM:MA=1:2$.\n(a) Write the coordinates of $A$ using those of $M(x,y)$.\n(b) Find the locus of $M$, and say which shape it is.\n(c) What are the foci of the shape?",
+      "stem_he": "הנקודה $A$ נעה על המעגל $x^2+y^2=144$. מ-$A$ מורידים אנך $AB$ לציר $x$ ($A$ אינה על הציר). $M$ נמצאת על $AB$ כך ש-$BM:MA=1:2$.\n(א) בטאו את שיעורי $A$ בעזרת שיעורי $M(x,y)$.\n(ב) מצאו את המקום הגאומטרי של $M$, ואמרו איזו צורה זו.\n(ג) מהם המוקדים של הצורה?",
+      "correct_answer": "x^2/144+y^2/16=1",
+      "answer_payload": {
+        "acceptable_answers": [
+          "x^2/144+y^2/16=1"
+        ]
+      },
+      "explanation_en": "(a) $BM$ is a third of $AB$, so $A(x,3y)$.\n\n(b) $x^2+9y^2=144$, which is $\\frac{x^2}{144}+\\frac{y^2}{16}=1$: an ellipse, without the points $(\\pm12,0)$.\n\n(c) $c=\\sqrt{144-16}=\\sqrt{128}=8\\sqrt2$. The foci are $(\\pm8\\sqrt2,0)$.",
+      "explanation_he": "(א) $BM$ הוא שליש מ-$AB$, ולכן $A(x,3y)$.\n\n(ב) $x^2+9y^2=144$, כלומר $\\frac{x^2}{144}+\\frac{y^2}{16}=1$: אליפסה, בלי הנקודות $(\\pm12,0)$.\n\n(ג) $c=\\sqrt{144-16}=\\sqrt{128}=8\\sqrt2$. המוקדים $(\\pm8\\sqrt2,0)$.",
+      "skill_atoms": [
+        "circle_to_ellipse",
+        "ellipse"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "(a) Find the locus of all the points whose distance from $F(3,0)$ equals their distance from the line $x=-3$.\n(b) Which shape is it?\n(c) The line $x=3$ meets the shape at two points. How far apart are they?",
+      "stem_he": "(א) מצאו את המקום הגאומטרי של כל הנקודות שהמרחק שלהן מ-$F(3,0)$ שווה למרחק שלהן מהישר $x=-3$.\n(ב) איזו צורה זו?\n(ג) הישר $x=3$ חותך את הצורה בשתי נקודות. מה המרחק ביניהן?",
+      "correct_answer": "12",
+      "answer_payload": {
+        "acceptable_answers": [
+          "12"
+        ]
+      },
+      "explanation_en": "(a) $\\sqrt{(x-3)^2+y^2}=|x+3|$. Square both sides: $x^2-6x+9+y^2=x^2+6x+9$, so $y^2=12x$.\n\n(b) A parabola.\n\n(c) $y^2=36$, $y=\\pm6$. The distance is $12$.",
+      "explanation_he": "(א) $\\sqrt{(x-3)^2+y^2}=|x+3|$. מעלים בריבוע: $x^2-6x+9+y^2=x^2+6x+9$, ולכן $y^2=12x$.\n\n(ב) פרבולה.\n\n(ג) $y^2=36$, $y=\\pm6$. המרחק $12$.",
+      "skill_atoms": [
+        "parabola"
+      ],
+      "needs_review": true,
+      "ord": 15
     }
   ],
   "est_minutes": 50,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
     "classify_conic",
