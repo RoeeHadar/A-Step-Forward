@@ -5,275 +5,805 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Data Representation — Frequency Tables, Histograms & Measures",
-  "title_he": "ייצוג נתונים — טבלאות תדר, היסטוגרמות ומדדים",
-  "summary_en": "Organise raw data into frequency tables, draw histograms, find median, mean, mode, and inter-quartile range. Identify outliers.",
-  "summary_he": "ארגון נתונים גולמיים בטבלאות תדר, ציור היסטוגרמות, מציאת חציון, ממוצע, שכיח וטווח רבעונים. זיהוי חריגים.",
+  "title_en": "Tables and charts: what the data says",
+  "title_he": "טבלאות ודיאגרמות: מה הנתונים מספרים",
+  "summary_en": "Counting, putting data in a table, drawing it, and finding the mean, median and mode without writing it all out.",
+  "summary_he": "לספור, לסדר בטבלה, לצייר, ולמצוא ממוצע, חציון ושכיח בלי לרשום הכול שוב.",
   "sections": [
     {
-      "id": "intro",
       "kind": "intro",
-      "title_en": "Why represent data?",
-      "title_he": "למה לייצג נתונים?",
-      "body_en_md": "A teacher records test scores for 30 students as a long list of numbers — without organisation, you cannot see whether most students passed, whether one extreme score skews the picture, or where the \"typical\" result lies. **Data representation** turns raw lists into summaries you can read at a glance.\n\n**Frequency tables** count how many values fall in each class (or each exact value when data are discrete). **Histograms** show the same information visually: bar height reflects frequency, and adjacent bars reveal shape (symmetric, skewed, clustered). Together they answer \"what does this dataset look like?\" before you compute a single number.\n\nOnce data are organised, **measures of centre** — mean, median, mode — give one-number summaries of location. **Measures of spread** — range and inter-quartile range (IQR) — describe variability. On the Israeli Bagrut 3-unit track you must choose the right measure when outliers are present: the median resists extremes; the mean does not. Master tables and histograms first; the formulas for mean, median, and IQR become straightforward applications.",
-      "body_he_md": "מורה רושם ציוני מבחן של 30 תלמידים כרשימה ארוכה של מספרים — בלי ארגון, אי אפשר לראות האם רוב התלמידים עברו, האם ציון קיצוני אחד מסיט את התמונה, או היכן נמצאת התוצאה \"הטיפוסית\". **ייצוג נתונים** הופך רשימות גולמיות לסיכומים שניתן לקרוא במבט אחד.\n\n**טבלאות תדר** סופרות כמה ערכים נופלים בכל כיתה (או בכל ערך מדויק כשהנתונים בדידים). **היסטוגרמות** מציגות את אותה מידע ויזואלית: גובה העמודה משקף תדר, ועמודות צמודות חושפות צורה (סימטרית, מוטה, מרוכזת). יחד הן עונות על \"איך נראה מערך הנתונים?\" לפני שמחשבים מספר בודד.\n\nלאחר ארגון הנתונים, **מדדי מרכז** — ממוצע, חציון, שכיח — נותנים סיכום מיקום במספר אחד. **מדדי פיזור** — טווח וטווח רבעונים (IQR) — מתארים שונות. במסלול בגרות 3 יחידות חייבים לבחור מדד נכון כשיש חריגים: החציון עמיד בפני קיצוניים; הממוצע לא. שלטו קודם בטבלאות והיסטוגרמות; הנוסחאות לממוצע, חציון ו-IQR הופכות ליישום ישיר."
-    },
-    {
-      "id": "definition",
-      "kind": "definition",
-      "title_en": "Key definitions",
-      "title_he": "הגדרות מרכזיות",
-      "body_en_md": "**Frequency** $f$: the count of observations in a class or at a single value. Summing all frequencies gives sample size $n$.\n\n**Relative frequency**: $f/n$, often expressed as a percentage $100\\times f/n$. Relative frequencies sum to $1$ (or $100\\%$).\n\n**Cumulative frequency**: running total of frequencies from the lowest class upward; used to locate median positions in grouped data.\n\n**Mean** (arithmetic average): $\\bar{x}=\\frac{\\sum x_i}{n}$ for raw data. For grouped data use class midpoints $m_i$: $\\bar{x}=\\frac{\\sum f_i m_i}{\\sum f_i}$.\n\n**Median**: middle value when data are sorted; for even $n$, average the two central values. Position $(n+1)/2$ in the ordered list.\n\n**Mode**: most frequent value (or modal class in grouped data).\n\n**Range**: $\\max - \\min$ — simple spread, sensitive to outliers.\n\n**Inter-quartile range (IQR)**: $Q_3 - Q_1$, where $Q_1$ and $Q_3$ are the medians of the lower and upper halves of sorted data. IQR captures spread of the middle 50%.\n\n**Outlier** (1.5×IQR rule): any value below $Q_1 - 1.5\\times\\text{IQR}$ or above $Q_3 + 1.5\\times\\text{IQR}$. This is the standard Bagrut fence — not $2\\times\\text{IQR}$.",
-      "body_he_md": "**תדר** $f$: מספר התצפיות בכיתה או בערך בודד. סכום כל התדרים נותן גודל המדגם $n$.\n\n**תדר יחסי**: $f/n$, לעיתים כאחוז $100\\times f/n$. תדרים יחסיים מסתכמים ל-$1$ (או $100\\%$).\n\n**תדר מצטבר**: סכום עולה של תדרים מהכיתה הנמוכה ביותר; משמש לאיתור מיקום החציון בנתונים מקובצים.\n\n**ממוצע** (ממוצע חשבוני): $\\bar{x}=\\frac{\\sum x_i}{n}$ לנתונים גולמיים. לנתונים מקובצים משתמשים באמצעי כיתה $m_i$: $\\bar{x}=\\frac{\\sum f_i m_i}{\\sum f_i}$.\n\n**חציון**: ערך אמצעי לאחר מיון; ל-$n$ זוגי — ממוצע שני הערכים המרכזיים. מיקום $(n+1)/2$ ברשימה המסודרת.\n\n**שכיח**: הערך הכי תכוף (או כיתת השכיח בנתונים מקובצים).\n\n**טווח**: $\\max - \\min$ — פיזור פשוט, רגיש לחריגים.\n\n**טווח רבעונים (IQR)**: $Q_3 - Q_1$, כאשר $Q_1$ ו-$Q_3$ הם חציוני החצי התחתון והעליון של הנתונים המסודרים. IQR תופס את פיזור 50% האמצעיים.\n\n**חריג** (כלל $1.5\\times\\text{IQR}$): כל ערך מתחת ל-$Q_1 - 1.5\\times\\text{IQR}$ או מעל $Q_3 + 1.5\\times\\text{IQR}$. זו גדר הבגרות הסטנדרטית — לא $2\\times\\text{IQR}$."
-    },
-    {
-      "id": "theory",
-      "kind": "theory",
-      "title_en": "Constructing tables and histograms",
-      "title_he": "בניית טבלאות והיסטוגרמות",
-      "body_en_md": "**Building a frequency table (grouped data):**\n\n### Move 1: Find the range\nRange $= \\max - \\min$. This tells you how wide the data span.\n\n### Move 2: Choose class count\nTypically 5–10 classes. Too few hides detail; too many creates empty classes.\n\n### Move 3: Set class width\nClass width $= \\lceil \\text{range} / \\text{number of classes} \\rceil$ — always round **up** so every value fits.\n\n### Move 4: Tally and count\nAssign each raw value to exactly one class; record frequency $f$, relative frequency $f/n$, and cumulative frequency.\n\n**Histogram rules:** x-axis = class boundaries; y-axis = frequency (or frequency density if classes have unequal width). Bars touch — no gaps between adjacent classes. Height shows how many observations fall in each interval.\n\n**Median from grouped data:** locate the class where cumulative frequency first reaches $n/2$ (or spans the two middle positions when $n$ is even). **Interpolate** inside that class using linear proportion: $\\text{median} = L + \\frac{(n/2 - F_{\\text{before}})}{f}\\times w$, where $L$ is the lower boundary, $F_{\\text{before}}$ cumulative freq before the class, $f$ class frequency, $w$ class width.\n\n**Quartiles from raw data:** sort first. Split at the overall median; find medians of each half for $Q_1$ and $Q_3$. Do **not** include the overall median in both halves when $n$ is odd.",
-      "body_he_md": "**בניית טבלת תדר (נתונים מקובצים):**\n\n### צעד 1: מציאת הטווח\nטווח $= \\max - \\min$. זה מראה כמה רחבים הנתונים.\n\n### צעד 2: בחירת מספר כיתות\nבדרך כלל 5–10 כיתות. מעט מדי מסתיר פרטים; יותר מדי יוצר כיתות ריקות.\n\n### צעד 3: קביעת רוחב כיתה\nרוחב כיתה $= \\lceil \\text{range} / \\text{number of classes} \\rceil$ — תמיד עיגול **למעלה** כדי שכל ערך ייכנס.\n\n### צעד 4: ספירה וסיכום\nשייכו כל ערך גולמי לכיתה אחת בלבד; רשמו תדר $f$, תדר יחסי $f/n$ ותדר מצטבר.\n\n**כללי היסטוגרמה:** ציר $x$ = גבולות כיתות; ציר $y$ = תדר (או צפיפות תדר אם רוחבי הכיתות שונים). עמודות נוגעות — אין רווחים בין כיתות סמוכות. הגובה מראה כמה תצפיות בכל מרווח.\n\n**חציון מנתונים מקובצים:** איתור הכיתה שבה התדר המצטבר מגיע לראשונה ל-$n/2$ (או חוצה שני מיקומים מרכזיים כש-$n$ זוגי). **אינטרפולציה** בתוך הכיתה בפרופורציה לינארית: $\\text{median} = L + \\frac{(n/2 - F_{\\text{before}})}{f}\\times w$, כאשר $L$ גבול תחתון, $F_{\\text{before}}$ תדר מצטבר לפני הכיתה, $f$ תדר הכיתה, $w$ רוחב כיתה.\n\n**רבעונים מנתונים גולמיים:** מיון קודם. פיצול בחציון הכללי; חציון בכל חצי נותן $Q_1$ ו-$Q_3$. **אל** תכללו את החציון הכללי בשני החצאים כש-$n$ אי-זוגי."
-    },
-    {
-      "id": "worked_example_1",
-      "kind": "worked_example",
-      "example_number": 1,
-      "difficulty": "easy",
-      "title_en": "Worked Example 1 — frequency table from raw data",
-      "title_he": "דוגמה פתורה 1 — טבלת תדר מנתונים גולמיים",
-      "body_en_md": "**Problem:** Build a frequency table from raw discrete data and find mode and mean.\n\nData: $3, 7, 5, 3, 8, 7, 7, 5, 3, 8, 9, 7$ — twelve test scores.\n\n### Move 1: Tally each distinct value\n\n| Value | Tally | Freq |\n|---|---|---|\n| 3 | III | 3 |\n| 5 | II | 2 |\n| 7 | IIII | 4 |\n| 8 | II | 2 |\n| 9 | I | 1 |\n\nTotal $n=12$. Every observation appears exactly once in the table.\n\n### Move 2: Identify the mode\nThe mode is the value with highest frequency. Here **mode $= 7$** (appears 4 times).\n\n### Move 3: Compute the mean\n$$\\bar{x}=\\frac{3\\times3+5\\times2+7\\times4+8\\times2+9\\times1}{12}=\\frac{9+10+28+16+9}{12}=\\frac{72}{12}=6.$$\n\n### Move 4: Sanity check\nMost values cluster around 5–8; mean $6$ and mode $7$ both sit in that range ✓. The single 9 pulls the mean slightly below the mode — expected for a mild right tail.\n\n**Bagrut link:** Discrete frequency tables often precede histogram questions on the same dataset.",
-      "body_he_md": "**בעיה:** בניית טבלת תדר מנתונים בדידים גולמיים ומציאת שכיח וממוצע.\n\nנתונים: $3, 7, 5, 3, 8, 7, 7, 5, 3, 8, 9, 7$ — שניים-עשר ציוני מבחן.\n\n### צעד 1: ספירה לכל ערך שונה\n\n| ערך | ספירה | תדר |\n|---|---|---|\n| 3 | III | 3 |\n| 5 | II | 2 |\n| 7 | IIII | 4 |\n| 8 | II | 2 |\n| 9 | I | 1 |\n\nסה\"כ $n=12$. כל תצפית מופיעה בדיוק פעם אחת בטבלה.\n\n### צעד 2: זיהוי השכיח\nהשכיח הוא הערך עם התדר הגבוה ביותר. כאן **שכיח $= 7$** (מופיע 4 פעמים).\n\n### צעד 3: חישוב הממוצע\n$$\\bar{x}=\\frac{3\\times3+5\\times2+7\\times4+8\\times2+9\\times1}{12}=\\frac{9+10+28+16+9}{12}=\\frac{72}{12}=6.$$\n\n### צעד 4: בדיקת הגיון\nרוב הערכים מרוכזים סביב 5–8; ממוצע $6$ ושכיח $7$ שניהם בטווח זה ✓. ה-9 הבודד מושך את הממוצע מעט מתחת לשכיח — צפוי לזנב ימני קל.\n\n**קשר לבגרות:** טבלאות תדר בדידות לעיתים קרובות קודמות לשאלות היסטוגרמה על אותו מערך."
-    },
-    {
-      "id": "checkpoint_1",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Median of: $2, 5, 7, 8, 9, 11$?",
-      "body_he_md": "חציון של: $2,5,7,8,9,11$?",
-      "checkpoint_solution_en": "Find the median of $2, 5, 7, 8, 9, 11$.\n\n**Step 1:** Data are already sorted. Count $n=6$ (even).\n\n**Step 2:** For even $n$, median $= \\frac{\\text{value at position } n/2 + \\text{ value at position } n/2+1}{2}$ $= \\frac{7+8}{2} = 7.5$.\n\n**Step 3:** Verify — three values below 7.5 and three above ✓.\n\n**Common slip:** Picking $7$ (3rd value only) instead of averaging the two central values.",
-      "checkpoint_solution_he": "מצאו את החציון של $2, 5, 7, 8, 9, 11$.\n\n**שלב 1:** הנתונים כבר מסודרים. ספירה $n=6$ (זוגי).\n\n**שלב 2:** ל-$n$ זוגי, חציון $= \\frac{\\text{value at position } n/2 + \\text{ value at position } n/2+1}{2}$ $= \\frac{7+8}{2} = 7.5$.\n\n**שלב 3:** אימות — שלושה ערכים מתחת ל-7.5 ושלושה מעל ✓.\n\n**טעות נפוצה:** בחירת $7$ (ערך 3 בלבד) במקום ממוצע שני הערכים המרכזיים."
-    },
-    {
-      "id": "worked_example_2",
-      "kind": "worked_example",
-      "example_number": 2,
-      "difficulty": "medium",
-      "title_en": "Worked Example 2 — median class from grouped data",
-      "title_he": "דוגמה פתורה 2 — כיתת חציון מנתונים מקובצים",
-      "body_en_md": "**Problem:** Find the median class and interpolated median from grouped data.\n\n| Class | Freq | Cum. Freq |\n|---|---|---|\n| $[0,10)$ | 4 | 4 |\n| $[10,20)$ | 7 | 11 |\n| $[20,30)$ | 9 | 20 |\n| $[30,40)$ | 5 | 25 |\n| $[40,50)$ | 3 | 28 |\n\n$n=28$ — even, so median is average of 14th and 15th values.\n\n### Move 1: Build cumulative frequencies\nRunning totals: 4, 11, 20, 25, 28. The 14th and 15th values both fall in $[20,30)$ because cumulative at $[10,20)$ is 11 (< 14) and at $[20,30)$ is 20 (≥ 15).\n\n### Move 2: Name the median class\n**Median class: $[20,30)$** — both central positions lie here.\n\n### Move 3: Interpolate for the 14th value\n$$\\text{median} \\approx 20 + \\frac{14-11}{9}\\times10 = 20 + \\frac{30}{9} \\approx 23.3.$$\n\n### Move 4: Interpret\nAbout half the observations are below roughly 23.3. Exact median of two middle values would require a second interpolation at position 15 — exam items usually ask for median **class** only.\n\n**Exam tip:** Always write cumulative frequencies before locating the median class.",
-      "body_he_md": "**בעיה:** מציאת כיתת חציון וחציון מאינטרפולציה מנתונים מקובצים.\n\n| כיתה | תדר | תדר מצטבר |\n|---|---|---|\n| $[0,10)$ | 4 | 4 |\n| $[10,20)$ | 7 | 11 |\n| $[20,30)$ | 9 | 20 |\n| $[30,40)$ | 5 | 25 |\n| $[40,50)$ | 3 | 28 |\n\n$n=28$ — זוגי, לכן החציון הוא ממוצע הערך ה-14 וה-15.\n\n### צעד 1: בניית תדרים מצטברים\nסכומים עולים: 4, 11, 20, 25, 28. הערך ה-14 וה-15 שניהם ב-$[20,30)$ כי מצטבר ב-$[10,20)$ הוא 11 (< 14) וב-$[20,30)$ הוא 20 (≥ 15).\n\n### צעד 2: שם כיתת החציון\n**כיתת חציון: $[20,30)$** — שני המיקומים המרכזיים כאן.\n\n### צעד 3: אינטרפולציה לערך ה-14\n$$\\text{median} \\approx 20 + \\frac{14-11}{9}\\times10 = 20 + \\frac{30}{9} \\approx 23.3.$$\n\n### צעד 4: פרשנות\nכמחצית מהתצפיות מתחת לכ-23.3. חציון מדויק של שני ערכים מרכזיים ידרוש אינטרפולציה שנייה — בבחינה בדרך כלל שואלים רק **כיתת חציון**.\n\n**טיפ לבחינה:** תמיד כתבו תדרים מצטברים לפני איתור כיתת החציון."
-    },
-    {
-      "id": "checkpoint_2",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Frequencies: $[0,5)$:3, $[5,10)$:7, $[10,15)$:10. $n=20$. Which class contains the median?",
-      "body_he_md": "תדרים: 3,7,10. $n=20$. איזו כיתה מכילה את החציון?",
-      "checkpoint_solution_en": "Frequencies: $[0,5)$: 3, $[5,10)$: 7, $[10,15)$: 10. Total $n=20$.\n\n**Step 1:** Cumulative frequencies: 3, 10, 20.\n\n**Step 2:** Median positions: $20/2 = 10$ and $11$ (even $n$).\n\n**Step 3:** The 10th value lies in $[5,10)$ (cumulative reaches exactly 10 at upper boundary). The 11th value is in $[10,15)$.\n\n**Step 4:** Median spans both classes; **median class** for interpolation starts at $[5,10)$ where the lower central position sits.\n\n**Answer:** The class $[5,10)$ contains the 10th ordered value.",
-      "checkpoint_solution_he": "תדרים: $[0,5)$: 3, $[5,10)$: 7, $[10,15)$: 10. סה\"כ $n=20$.\n\n**שלב 1:** תדרים מצטברים: 3, 10, 20.\n\n**שלב 2:** מיקומי חציון: $20/2 = 10$ ו-11 ($n$ זוגי).\n\n**שלב 3:** הערך ה-10 ב-$[5,10)$ (מצטבר מגיע בדיוק ל-10). הערך ה-11 ב-$[10,15)$.\n\n**שלב 4:** החציון חוצה שתי כיתות; **כיתת חציון** לאינטרפולציה מתחילה ב-$[5,10)$ שם יושב המיקום המרכזי התחתון.\n\n**תשובה:** הכיתה $[5,10)$ מכילה את הערך המסודר ה-10."
-    },
-    {
-      "id": "worked_example_3",
-      "kind": "worked_example",
-      "example_number": 3,
-      "difficulty": "hard",
-      "title_en": "Worked Example 3 — IQR and outlier detection",
-      "title_he": "דוגמה פתורה 3 — IQR וזיהוי חריגים",
-      "body_en_md": "**Problem:** Compute IQR and detect outliers using the 1.5×IQR rule.\n\nOrdered data: $2, 5, 7, 8, 9, 11, 12, 15, 16, 22, 50$. $n=11$ (odd).\n\n### Move 1: Find overall median\nMiddle value (6th): median $= 11$.\n\n### Move 2: Split and find quartiles\nLower half (exclude median): $\\{2,5,7,8,9\\}$ → $Q_1 = 7$.\nUpper half: $\\{12,15,16,22,50\\}$ → $Q_3 = 16$.\n\n### Move 3: Compute IQR and fences\n$\\text{IQR} = 16 - 7 = 9$.\nLower fence $= 7 - 1.5\\times9 = -6.5$; Upper fence $= 16 + 1.5\\times9 = 29.5$.\n\n### Move 4: Test for outliers\n$50 > 29.5$ → **50 is an outlier**. All other values lie inside $[-6.5, 29.5]$.\n\n### Move 5: Interpret\nThe mean would be pulled upward by 50; report median and IQR when describing this dataset. A box plot would show 50 as an isolated point beyond the upper whisker.\n\n**Bagrut link:** Outlier items often follow a quartile calculation — show $Q_1$, $Q_3$, IQR, fences explicitly.",
-      "body_he_md": "**בעיה:** חישוב IQR וזיהוי חריגים בכלל $1.5\\times\\text{IQR}$.\n\nנתונים מסודרים: $2, 5, 7, 8, 9, 11, 12, 15, 16, 22, 50$. $n=11$ (אי-זוגי).\n\n### צעד 1: מציאת חציון כללי\nערך אמצעי (6): חציון $= 11$.\n\n### צעד 2: פיצול ומציאת רבעונים\nחצי תחתון (ללא החציון): $\\{2,5,7,8,9\\}$ → $Q_1 = 7$.\nחצי עליון: $\\{12,15,16,22,50\\}$ → $Q_3 = 16$.\n\n### צעד 3: חישוב IQR וגדרות\n$\\text{IQR} = 16 - 7 = 9$.\nגדר תחתונה $= 7 - 1.5\\times9 = -6.5$; גדר עליונה $= 16 + 1.5\\times9 = 29.5$.\n\n### צעד 4: בדיקת חריגים\n$50 > 29.5$ → **50 חריג**. כל שאר הערכים בתוך $[-6.5, 29.5]$.\n\n### צעד 5: פרשנות\nהממוצע יימשך למעלה על ידי 50; דווחו חציון ו-IQR בתיאור מערך זה.\n\n**קשר לבגרות:** שאלות חריגים לעיתים עוקבות אחר חישוב רבעונים — הציגו $Q_1$, $Q_3$, IQR וגדרות במפורש."
-    },
-    {
-      "id": "method_guide",
-      "kind": "method_guide",
-      "title_en": "Method guide",
-      "title_he": "מדריך שיטה",
-      "body_en_md": "| Task | Steps | Key formula |\n|---|---|---|\n| Frequency table | Range → classes → tally → counts | Class width $= \\lceil R/k \\rceil$ |\n| Mean (raw) | Sum all values, divide by $n$ | $\\bar{x}=\\sum x/n$ |\n| Mean (grouped) | Use midpoints, weight by $f$ | $\\sum f_i m_i / \\sum f_i$ |\n| Median (raw) | Sort; pick middle (avg if even $n$) | Position $(n+1)/2$ |\n| Median (grouped) | Cumulative freq → median class → interpolate | Linear inside class |\n| Mode | Highest frequency value or class | No formula — count |\n| IQR | Sort → $Q_1$, $Q_3$ → subtract | $\\text{IQR}=Q_3-Q_1$ |\n| Outlier | Compute fences | Outside $[Q_1-1.5\\text{IQR}, Q_3+1.5\\text{IQR}]$ |\n\n**Workflow:** (1) Sort raw data first. (2) Identify discrete vs grouped. (3) Pick centre measure based on outliers. (4) Show cumulative column before median-class questions.\n\n**When to use:** Underline \"grouped\", \"histogram\", or \"outlier\" in the stem before calculating — wrong method with correct arithmetic scores zero on Bagrut.",
-      "body_he_md": "| משימה | שלבים | נוסחה מרכזית |\n|---|---|---|\n| טבלת תדר | טווח → כיתות → ספירה → סיכום | רוחב $= \\lceil R/k \\rceil$ |\n| ממוצע (גולמי) | סכום כל הערכים, חלוקה ב-$n$ | $\\bar{x}=\\sum x/n$ |\n| ממוצע (מקובץ) | אמצעי כיתה, משקל לפי $f$ | $\\sum f_i m_i / \\sum f_i$ |\n| חציון (גולמי) | מיון; ערך אמצעי (ממוצע אם $n$ זוגי) | מיקום $(n+1)/2$ |\n| חציון (מקובץ) | תדר מצטבר → כיתת חציון → אינטרפולציה | לינארי בתוך כיתה |\n| שכיח | ערך/כיתה עם תדר מקסימלי | ללא נוסחה — ספירה |\n| IQR | מיון → $Q_1$, $Q_3$ → חיסור | $\\text{IQR}=Q_3-Q_1$ |\n| חריג | חישוב גדרות | מחוץ ל-$[Q_1-1.5\\text{IQR}, Q_3+1.5\\text{IQR}]$ |\n\n**תהליך:** (1) מיון נתונים גולמיים קודם. (2) זיהוי בדיד מול מקובץ. (3) בחירת מדד מרכז לפי חריגים. (4) הצגת עמודת מצטבר לפני שאלות כיתת חציון.\n\n**מתי להשתמש:** סמנו \"מקובץ\", \"היסטוגרמה\" או \"חריג\" בגזע לפני חישוב — שיטה שגויה עם חשבון נכון = אפס נקודות בבגרות."
+      "title_en": "How many brothers and sisters do you have?",
+      "title_he": "כמה אחים יש לכם?",
+      "body_en_md": "20 students were asked how many brothers and sisters they have. These are the answers:\n\n2, 1, 0, 2, 3, 1, 2, 2, 0, 1, 2, 1, 3, 0, 2, 1, 2, 0, 1, 3\n\nHard to see anything, right? Now look at the picture. Exactly the same data, but we **count** how many times each answer appeared.\n\nThis number, how many times, is called the **frequency**.",
+      "body_he_md": "שאלו 20 תלמידים כמה אחים ואחיות יש להם. אלה התשובות:\n\n2, 1, 0, 2, 3, 1, 2, 2, 0, 1, 2, 1, 3, 0, 2, 1, 2, 0, 1, 3\n\nקשה לראות משהו, נכון? עכשיו הסתכלו על הציור. אותם נתונים בדיוק, אבל **סופרים** כמה פעמים הופיעה כל תשובה.\n\nהמספר הזה, כמה פעמים, נקרא **שכיחות**.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "bars": [
+              {
+                "value": 4,
+                "text": "0"
+              },
+              {
+                "value": 6,
+                "text": "1"
+              },
+              {
+                "value": 7,
+                "text": "2"
+              },
+              {
+                "value": 3,
+                "text": "3"
+              }
+            ],
+            "max": 8,
+            "caption_he": "כל עמודה: כמה תלמידים ענו כך.",
+            "caption_en": "Each bar: how many students gave this answer."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לכמה תלמידים יש בדיוק 2 אחים?",
+            "prompt_en": "How many students have exactly 2 brothers or sisters?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "גובה העמודה של 2.",
+            "hint_en": "The height of the bar of 2.",
+            "right_he": "7 תלמידים.",
+            "right_en": "7 students.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "2 הוא מספר האחים. שאלו כמה תלמידים.",
+                "say_en": "2 is the number of brothers and sisters. The question is how many students."
+              }
+            ]
+          },
+          {
+            "prompt_he": "לכמה תלמידים יש לפחות 2 אחים?",
+            "prompt_en": "How many students have at least 2 brothers or sisters?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "לפחות 2 זה 2 או 3.",
+            "hint_en": "At least 2 means 2 or 3.",
+            "right_he": "$7+3=10$.",
+            "right_en": "$7+3=10$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Choosing the Right Graph — and How Graphs Lie",
-      "title_he": "בחירת הגרף הנכון — וכיצד גרפים משקרים",
-      "body_en_md": "A graph isn't decoration — it's an argument. The right chart makes a pattern jump out instantly; the wrong one hides it or, worse, *distorts* it. Two skills separate someone who reads data from someone who is fooled by it: matching the chart to the data type, and spotting when a chart is misleading you on purpose.\n\n### Match the chart to the question\nEach chart type answers a different kind of question — pick by what you're comparing:\n- **Bar chart** — comparing amounts across separate **categories** (sales by region). The bars are distinct; gaps between them are natural.\n- **Histogram** — the distribution of one **numerical** variable grouped into intervals (test scores). Looks like a bar chart but the bars *touch*, because the data is continuous. Confusing these two is the classic beginner error.\n- **Line graph** — a trend over **continuous** change, almost always time (temperature over a week). The connecting line implies the in-between values are real.\n- **Pie chart** — parts of a **single whole** that sum to 100% (budget shares). Useless for comparing across groups or showing change.\n- **Scatter plot** — the **relationship between two** numerical variables (height vs weight), to reveal correlation.\n- **Box plot** — comparing the **spread and median** of distributions across groups, highlighting outliers.\n\nAsk: *categories or numbers? one variable or two? amounts, trends, parts, or relationships?* — and the right chart chooses itself.\n\n### How graphs mislead — the honest reader's checklist\nThe same true data can tell opposite stories depending on how it's drawn. Watch for:\n- **A truncated y-axis** that doesn't start at zero. A rise from $100$ to $102$ looks explosive if the axis runs $99$–$103$. Bar charts especially **must** start at zero, or the bar lengths lie.\n- **Inconsistent or non-linear scales** that stretch or compress parts of the range to exaggerate or hide change.\n- **Cherry-picked ranges** — showing only the window of time that supports a claim.\n- **Area/volume tricks** — doubling a value but scaling an icon's width *and* height makes it look four times bigger.\n- **Missing context** — no baseline, no sample size, no units.\n\n### Why this matters\nEvery news chart, advertisement, and scientific figure is making a case, and the visual design is part of the argument. Reading data critically means asking two questions every time: *is this the right chart for this data,* and *does the axis and scale tell the truth?* A graph that starts its axis at zero and matches its data type is being honest with you; one that doesn't may be steering you. Learning to build correct charts and to catch dishonest ones is one of the most practical skills in all of statistics.",
-      "body_he_md": "גרף אינו קישוט — הוא טיעון. הגרף הנכון גורם לתבנית לקפוץ מיד לעין; הלא נכון מסתיר אותה או, גרוע מכך, *מעוות* אותה. שתי מיומנויות מפרידות בין מי שקורא נתונים למי שמרומה מהם: התאמת הגרף לסוג הנתונים, וזיהוי מתי גרף מטעה אתכם בכוונה.\n\n### התאימו את הגרף לשאלה\nכל סוג גרף עונה על סוג שאלה שונה — בחרו לפי מה שאתם משווים:\n- **תרשים עמודות** — השוואת כמויות על פני **קטגוריות** נפרדות (מכירות לפי אזור). העמודות נבדלות; רווחים ביניהן טבעיים.\n- **היסטוגרמה** — התפלגות של משתנה **מספרי** אחד המקובץ למרווחים (ציוני מבחן). נראית כתרשים עמודות אך העמודות *נוגעות*, כי הנתונים רציפים. בלבול בין השניים הוא שגיאת המתחילים הקלאסית.\n- **גרף קו** — מגמה על פני שינוי **רציף**, כמעט תמיד זמן (טמפרטורה לאורך שבוע). הקו המחבר מרמז שהערכים שביניהם אמיתיים.\n- **תרשים עוגה** — חלקים של **שלם יחיד** המסתכמים ל-100% (חלקי תקציב). חסר תועלת להשוואה בין קבוצות או להצגת שינוי.\n- **תרשים פיזור** — ה**קשר בין שני** משתנים מספריים (גובה מול משקל), לחשיפת מתאם.\n- **תרשים קופסה** — השוואת ה**פיזור והחציון** של התפלגויות בין קבוצות, תוך הבלטת חריגים.\n\nשאלו: *קטגוריות או מספרים? משתנה אחד או שניים? כמויות, מגמות, חלקים, או קשרים?* — והגרף הנכון בוחר את עצמו.\n\n### כיצד גרפים מטעים — רשימת התיוג של הקורא הישר\nאותם נתונים אמיתיים יכולים לספר סיפורים הפוכים תלוי כיצד הם מצוירים. שימו לב ל:\n- **ציר y קטוע** שאינו מתחיל באפס. עלייה מ-$100$ ל-$102$ נראית נפיצה אם הציר רץ $99$–$103$. תרשימי עמודות בפרט **חייבים** להתחיל באפס, אחרת אורכי העמודות משקרים.\n- **סקאלות לא עקביות או לא לינאריות** המותחות או דוחסות חלקים מהטווח כדי להגזים או להסתיר שינוי.\n- **טווחים נבחרים בקפידה** — הצגת רק חלון הזמן התומך בטענה.\n- **טריקי שטח/נפח** — הכפלת ערך אך שינוי רוחב הסמל *וגם* גובהו גורם לו להיראות גדול פי ארבעה.\n- **חוסר הקשר** — ללא קו בסיס, ללא גודל מדגם, ללא יחידות.\n\n### מדוע זה חשוב\nכל גרף חדשותי, פרסומת, ואיור מדעי טוענים טענה, והעיצוב החזותי הוא חלק מהטיעון. קריאת נתונים בביקורתיות פירושה לשאול שתי שאלות בכל פעם: *האם זה הגרף הנכון לנתונים אלה,* ו*האם הציר והסקאלה אומרים את האמת?* גרף שמתחיל את צירו באפס ותואם את סוג נתוניו ישר אתכם; אחד שלא, עלול להטות אתכם. הלמידה לבנות גרפים נכונים ולתפוס לא-ישרים היא אחת המיומנויות המעשיות ביותר בכל הסטטיסטיקה."
+      "title_en": "What part of the class?",
+      "title_he": "איזה חלק מהכיתה?",
+      "body_en_md": "Put it in a table. Adding up the students column gives the **total**, which is 20 here.\n\n| Siblings | Students |\n|---|---|\n| 0 | 4 |\n| 1 | 6 |\n| 2 | 7 |\n| 3 | 3 |\n\nAre 7 students a lot or a few? It depends out of how many. So divide by the total:\n\n$$\\frac{7}{20}=0.35=35\\%$$\n\nThis is the **relative frequency**. All the relative frequencies together are always $1$, which is $100\\%$.",
+      "body_he_md": "מסדרים בטבלה. אם מחברים את עמודת התלמידים מקבלים את **הסך הכול**, וכאן הוא 20.\n\n| אחים | תלמידים |\n|---|---|\n| 0 | 4 |\n| 1 | 6 |\n| 2 | 7 |\n| 3 | 3 |\n\n7 תלמידים זה הרבה או מעט? תלוי מתוך כמה. לכן מחלקים בסך הכול:\n\n$$\\frac{7}{20}=0.35=35\\%$$\n\nזו **שכיחות יחסית**. כל השכיחויות היחסיות ביחד הן תמיד $1$, כלומר $100\\%$.",
+      "step": {
+        "key_he": "שכיחות יחסית: כמה פעמים, חלקי הסך הכול.",
+        "key_en": "Relative frequency: how many times, divided by the total.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "4 מתוך 20 הם 20%, 6 הם 30%, 7 הם 35% ו-3 הם 15%. ביחד: 100%.",
+            "body_en": "4 out of 20 is 20%, 6 is 30%, 7 is 35% and 3 is 15%. Together: 100%."
+          },
+          {
+            "kind": "graph",
+            "body_he": "אותן עמודות, רק שבמקום מספר תלמידים כתוב איזה אחוז מהכיתה. הצורה לא משתנה.",
+            "body_en": "The same bars, only that instead of the number of students they show the percentage of the class. The shape does not change.",
+            "figure": {
+              "type": "bars",
+              "bars": [
+                {
+                  "value": 20,
+                  "text": "0"
+                },
+                {
+                  "value": 30,
+                  "text": "1"
+                },
+                {
+                  "value": 35,
+                  "tone": "accent",
+                  "text": "2"
+                },
+                {
+                  "value": 15,
+                  "text": "3"
+                }
+              ],
+              "max": 40,
+              "alt_he": "עמודות: 20, 30, 35 ו-15 אחוזים.",
+              "alt_en": "Bars: 20, 30, 35 and 15 percent."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "שכיחות עונה על \"כמה\". שכיחות יחסית עונה על \"איזה חלק\". לשתי כיתות בגודל שונה משווים רק חלקים.",
+            "body_en": "Frequency answers \"how many\". Relative frequency answers \"what part\". For two classes of different sizes compare only parts."
+          },
+          {
+            "kind": "life",
+            "body_he": "בכיתה של 40 יש 10 שמגיעים באופניים, ובכיתה של 20 יש 8. באיזו כיתה זה נפוץ יותר? בשנייה: 40% לעומת 25%.",
+            "body_en": "In a class of 40, 10 come by bicycle, and in a class of 20 there are 8. Where is it more common? In the second: 40% against 25%."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה אחוזים מהתלמידים הם בלי אחים?",
+            "prompt_en": "What percentage of the students have no brothers or sisters?",
+            "accept": [
+              "20",
+              "20%"
+            ],
+            "hint_he": "$\\frac{4}{20}$",
+            "hint_en": "$\\frac{4}{20}$",
+            "right_he": "$4:20=0.2$, כלומר $20\\%$.",
+            "right_en": "$4:20=0.2$, which is $20\\%$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה מספר התלמידים. חלקו ב-20.",
+                "say_en": "That is the number of students. Divide by 20."
+              }
+            ]
+          },
+          {
+            "prompt_he": "בסקר אחר, 30% מתוך 50 אנשים ענו \"כן\". כמה אנשים?",
+            "prompt_en": "In another survey, 30% of 50 people answered \"yes\". How many people?",
+            "accept": [
+              "15"
+            ],
+            "hint_he": "$0.3\\cdot50$",
+            "hint_en": "$0.3\\cdot50$",
+            "right_he": "$0.3\\cdot50=15$.",
+            "right_en": "$0.3\\cdot50=15$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Pick the Chart, Then Expose the Misleading One",
-      "title_he": "דוגמה פתורה 4 — בחרו את הגרף, ואז חשפו את המטעה",
-      "body_en_md": "**Problem.** (a) For each dataset, name the best chart: (i) percentage of a household budget spent on food, rent, savings; (ii) a class's $30$ exam scores; (iii) monthly rainfall over a year; (iv) hours studied vs exam grade for $40$ students. (b) A company shows a bar chart where its bar (revenue $\\$102$M) towers over a rival's (\\$100M). The y-axis runs from $99$ to $103$. Is this honest?\n\n### Part (a): Match each to its chart\n- **(i) budget parts of one whole → Pie chart** (they sum to 100% of one household's spending).\n- **(ii) distribution of one numerical variable → Histogram** (scores grouped into intervals, bars touching).\n- **(iii) a trend over continuous time → Line graph** (months in order).\n- **(iv) relationship between two numerical variables → Scatter plot** (look for correlation between study hours and grade).\n\n### Part (b), Step 1: Look at the axis\nThe y-axis starts at $99$, not $0$, and spans only $99$ to $103$ — a range of just $4$ units.\n\n### Part (b), Step 2: Compare the true difference to the visual\nThe real difference is $\\$102\\text{M}-\\$100\\text{M}=\\$2\\text{M}$, which is only $2\\%$ larger. But on an axis from $99$ to $103$, the $\\$102$M bar's visible height above $99$ is $3$ units versus the rival's $1$ unit — making it look **three times** as tall.\n\n### Part (b), Step 3: Verdict\n**Not honest.** A bar chart must start its y-axis at zero, because we judge bars by length. Truncating the axis exaggerates a tiny $2\\%$ edge into an apparent landslide. Redrawn from $0$, the two bars would look nearly identical.\n\n**Answer:** (a) pie, histogram, line, scatter; (b) misleading — the truncated (non-zero) axis inflates a $2\\%$ difference into a $3\\times$ visual gap.",
-      "body_he_md": "**בעיה.** (א) לכל מערך נתונים, נקבו בגרף הטוב ביותר: (i) אחוז מתקציב בית שמוצא על מזון, שכר דירה, חיסכון; (ii) $30$ ציוני מבחן של כיתה; (iii) משקעים חודשיים לאורך שנה; (iv) שעות לימוד מול ציון מבחן עבור $40$ תלמידים. (ב) חברה מציגה תרשים עמודות שבו העמודה שלה (הכנסה $102$M\\$) מתנשאת מעל של מתחרה ($100$M\\$). ציר ה-y רץ מ-$99$ עד $103$. האם זה ישר?\n\n### חלק (א): התאימו כל אחד לגרף שלו\n- **(i) חלקי תקציב של שלם אחד → תרשים עוגה** (מסתכמים ל-100% מהוצאות בית אחד).\n- **(ii) התפלגות משתנה מספרי אחד → היסטוגרמה** (ציונים המקובצים למרווחים, עמודות נוגעות).\n- **(iii) מגמה על פני זמן רציף → גרף קו** (חודשים בסדר).\n- **(iv) קשר בין שני משתנים מספריים → תרשים פיזור** (חפשו מתאם בין שעות לימוד לציון).\n\n### חלק (ב), שלב 1: הביטו בציר\nציר ה-y מתחיל ב-$99$, לא ב-$0$, ומשתרע רק מ-$99$ עד $103$ — טווח של $4$ יחידות בלבד.\n\n### חלק (ב), שלב 2: השוו את ההפרש האמיתי לחזותי\nההפרש האמיתי הוא $102-100=2$ מיליון דולר, שהוא רק $2\\%$ יותר. אך על ציר מ-$99$ עד $103$, גובה העמודה של $102$M\\$ מעל $99$ הוא $3$ יחידות מול $1$ יחידה של המתחרה — מה שגורם לה להיראות **גבוהה פי שלושה**.\n\n### חלק (ב), שלב 3: פסק דין\n**לא ישר.** תרשים עמודות חייב להתחיל את ציר ה-y באפס, כי אנו שופטים עמודות לפי אורך. קטיעת הציר מגזימה יתרון זעיר של $2\\%$ למפולת לכאורה. משורטט מחדש מ-$0$, שתי העמודות היו נראות כמעט זהות.\n\n**תשובה:** (א) עוגה, היסטוגרמה, קו, פיזור; (ב) מטעה — הציר הקטוע (שאינו מתחיל באפס) מנפח הפרש של $2\\%$ לפער חזותי של פי $3$."
+      "title_en": "A pie or bars?",
+      "title_he": "עוגה או עמודות?",
+      "body_en_md": "A **bar chart** compares amounts. A **pie chart** shows parts of a whole. In the pie, the angle of each slice is the same part of $360^\\circ$.\n\n**40 students: 20 come by bus, 12 walk and 8 come by car. Find the angles in the pie chart.**\n\n1. Bus: $\\frac{20}{40}=0.5$. The angle: $0.5\\cdot360^\\circ=180^\\circ$.\n2. Walking: $\\frac{12}{40}=0.3$. The angle: $0.3\\cdot360^\\circ=108^\\circ$.\n3. Car: $\\frac{8}{40}=0.2$. The angle: $0.2\\cdot360^\\circ=72^\\circ$.\n4. Check: $180+108+72=360$.",
+      "body_he_md": "**דיאגרמת עמודות** משווה כמויות. **דיאגרמת עיגול** מראה חלקים מתוך שלם. בעיגול, הזווית של כל פרוסה היא אותו חלק מ-$360^\\circ$.\n\n**40 תלמידים: 20 מגיעים באוטובוס, 12 ברגל ו-8 ברכב. מצאו את הזוויות בדיאגרמת העיגול.**\n\n1. אוטובוס: $\\frac{20}{40}=0.5$. הזווית: $0.5\\cdot360^\\circ=180^\\circ$.\n2. ברגל: $\\frac{12}{40}=0.3$. הזווית: $0.3\\cdot360^\\circ=108^\\circ$.\n3. רכב: $\\frac{8}{40}=0.2$. הזווית: $0.2\\cdot360^\\circ=72^\\circ$.\n4. בדיקה: $180+108+72=360$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              6.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    4.5,
+                    3.3
+                  ],
+                  [
+                    7.3,
+                    3.3
+                  ],
+                  [
+                    7.276,
+                    3.665
+                  ],
+                  [
+                    7.205,
+                    4.025
+                  ],
+                  [
+                    7.087,
+                    4.372
+                  ],
+                  [
+                    6.925,
+                    4.7
+                  ],
+                  [
+                    6.721,
+                    5.005
+                  ],
+                  [
+                    6.48,
+                    5.28
+                  ],
+                  [
+                    6.205,
+                    5.521
+                  ],
+                  [
+                    5.9,
+                    5.725
+                  ],
+                  [
+                    5.572,
+                    5.887
+                  ],
+                  [
+                    5.225,
+                    6.005
+                  ],
+                  [
+                    4.865,
+                    6.076
+                  ],
+                  [
+                    4.5,
+                    6.1
+                  ],
+                  [
+                    4.135,
+                    6.076
+                  ],
+                  [
+                    3.775,
+                    6.005
+                  ],
+                  [
+                    3.428,
+                    5.887
+                  ],
+                  [
+                    3.1,
+                    5.725
+                  ],
+                  [
+                    2.795,
+                    5.521
+                  ],
+                  [
+                    2.52,
+                    5.28
+                  ],
+                  [
+                    2.279,
+                    5.005
+                  ],
+                  [
+                    2.075,
+                    4.7
+                  ],
+                  [
+                    1.913,
+                    4.372
+                  ],
+                  [
+                    1.795,
+                    4.025
+                  ],
+                  [
+                    1.724,
+                    3.665
+                  ],
+                  [
+                    1.7,
+                    3.3
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    4.5,
+                    3.3
+                  ],
+                  [
+                    1.7,
+                    3.3
+                  ],
+                  [
+                    1.709,
+                    3.08
+                  ],
+                  [
+                    1.734,
+                    2.862
+                  ],
+                  [
+                    1.777,
+                    2.646
+                  ],
+                  [
+                    1.837,
+                    2.435
+                  ],
+                  [
+                    1.913,
+                    2.228
+                  ],
+                  [
+                    2.005,
+                    2.029
+                  ],
+                  [
+                    2.113,
+                    1.837
+                  ],
+                  [
+                    2.235,
+                    1.654
+                  ],
+                  [
+                    2.371,
+                    1.482
+                  ],
+                  [
+                    2.52,
+                    1.32
+                  ],
+                  [
+                    2.682,
+                    1.171
+                  ],
+                  [
+                    2.854,
+                    1.035
+                  ],
+                  [
+                    3.037,
+                    0.913
+                  ],
+                  [
+                    3.229,
+                    0.805
+                  ],
+                  [
+                    3.428,
+                    0.713
+                  ],
+                  [
+                    3.635,
+                    0.637
+                  ],
+                  [
+                    3.846,
+                    0.577
+                  ],
+                  [
+                    4.062,
+                    0.534
+                  ],
+                  [
+                    4.28,
+                    0.509
+                  ],
+                  [
+                    4.5,
+                    0.5
+                  ],
+                  [
+                    4.72,
+                    0.509
+                  ],
+                  [
+                    4.938,
+                    0.534
+                  ],
+                  [
+                    5.154,
+                    0.577
+                  ],
+                  [
+                    5.365,
+                    0.637
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4.5,
+                    3.3
+                  ],
+                  [
+                    5.365,
+                    0.637
+                  ],
+                  [
+                    5.503,
+                    0.686
+                  ],
+                  [
+                    5.639,
+                    0.742
+                  ],
+                  [
+                    5.771,
+                    0.805
+                  ],
+                  [
+                    5.9,
+                    0.875
+                  ],
+                  [
+                    6.025,
+                    0.952
+                  ],
+                  [
+                    6.146,
+                    1.035
+                  ],
+                  [
+                    6.262,
+                    1.124
+                  ],
+                  [
+                    6.374,
+                    1.219
+                  ],
+                  [
+                    6.48,
+                    1.32
+                  ],
+                  [
+                    6.581,
+                    1.426
+                  ],
+                  [
+                    6.676,
+                    1.538
+                  ],
+                  [
+                    6.765,
+                    1.654
+                  ],
+                  [
+                    6.848,
+                    1.775
+                  ],
+                  [
+                    6.925,
+                    1.9
+                  ],
+                  [
+                    6.995,
+                    2.029
+                  ],
+                  [
+                    7.058,
+                    2.161
+                  ],
+                  [
+                    7.114,
+                    2.297
+                  ],
+                  [
+                    7.163,
+                    2.435
+                  ],
+                  [
+                    7.205,
+                    2.575
+                  ],
+                  [
+                    7.239,
+                    2.718
+                  ],
+                  [
+                    7.266,
+                    2.862
+                  ],
+                  [
+                    7.285,
+                    3.007
+                  ],
+                  [
+                    7.296,
+                    3.153
+                  ],
+                  [
+                    7.3,
+                    3.3
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  4.5,
+                  4.6
+                ],
+                "text_he": "אוטובוס",
+                "text_en": "bus"
+              },
+              {
+                "at": [
+                  3.6,
+                  1.9
+                ],
+                "text_he": "ברגל",
+                "text_en": "walk"
+              },
+              {
+                "at": [
+                  5.75,
+                  2.3
+                ],
+                "text_he": "רכב",
+                "text_en": "car"
+              }
+            ],
+            "caption_he": "חצי מהתלמידים, חצי מהעיגול.",
+            "caption_en": "Half of the students, half of the circle."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "הזווית של פרוסה היא $90^\\circ$, ובסקר השתתפו 60 אנשים. כמה אנשים בפרוסה?",
+            "prompt_en": "The angle of a slice is $90^\\circ$, and 60 people took part in the survey. How many people are in the slice?",
+            "accept": [
+              "15"
+            ],
+            "hint_he": "איזה חלק מהעיגול?",
+            "hint_en": "What part of the circle?",
+            "right_he": "$\\frac{90}{360}=\\frac14$, ורבע מ-60 הוא $15$.",
+            "right_en": "$\\frac{90}{360}=\\frac14$, and a quarter of 60 is $15$.",
+            "slips": [
+              {
+                "answer": "90",
+                "say_he": "זו הזווית. שאלו כמה אנשים.",
+                "say_en": "That is the angle. The question is how many people."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "exercise_set",
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Mode of: 3,1,4,1,5,9,2,6,5,3,5.",
-          "body_he": "שכיח של: 3,1,4,1,5,9,2,6,5,3,5.",
-          "solution_en": "**Solution:**\n\n5 (appears 3 times).",
-          "solution_he": "**פתרון:**\n\n5.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Mean of: 4,6,8,10,12.",
-          "body_he": "ממוצע של: 4,6,8,10,12.",
-          "solution_en": "**Solution:**\n\n40/5=8.",
-          "solution_he": "**פתרון:**\n\n8.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Median of: 1,3,5,7,9.",
-          "body_he": "חציון של: 1,3,5,7,9.",
-          "solution_en": "**Solution:**\n\n5.",
-          "solution_he": "**פתרון:**\n\n5.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Range of: 4,9,2,15,7.",
-          "body_he": "טווח של: 4,9,2,15,7.",
-          "solution_en": "**Solution:**\n\n15-2=13.",
-          "solution_he": "**פתרון:**\n\n13.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Grouped mean: [0,10):f=5(mid=5); [10,20):f=8(mid=15); [20,30):f=7(mid=25). Find mean.",
-          "body_he": "ממוצע מקובץ: [0,10) f=5; [10,20) f=8; [20,30) f=7.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(5\\times5+8\\times15+7\\times25)/(5+8+7)=(25+120+175)/20=320/20=16$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$16$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "From histogram: [10,20):4; [20,30):9; [30,40):7; [40,50):5; [50,60):3. Find median class.",
-          "body_he": "היסטוגרמה: תדרים 4,9,7,5,3. $n=28$. כיתת חציון?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nCumulative: 4,13,20,25,28. 14th value in [30,40).",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n[30,40).",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find $Q_1$ and $Q_3$ for: 3,6,7,8,10,12,14.",
-          "body_he": "$Q_1$ ו-$Q_3$ של: 3,6,7,8,10,12,14.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nLower half: {3,6,7} â†’ Q1=6. Upper: {10,12,14} â†’ Q3=12. IQR=6.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nQ1=6, Q3=12, IQR=6.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "10 values: sum=150, 11th value added is 7. New mean?",
-          "body_he": "10 ערכים, סכום=150; ערך 11: 7. ממוצע חדש?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(150+7)/11=157/11\\approx14.27$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\approx14.27$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Data: 5,8,10,12,14,16,20,25,40. Find IQR and any outliers.",
-          "body_he": "נתונים: 5,8,10,12,14,16,20,25,40. IQR וחריגים?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nQ1=8, Q3=20, IQR=12. Upper fence=20+18=38. 40>38 â†’ outlier.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIQR=12; 40 חריג.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "100 students. Mean=72, SD=8. Estimate how many score above 88 (assume normal, $z=2$: 2.5%).",
-          "body_he": "100 תלמידים, ממוצע=72, SD=8. כמה מעל 88 ($z=2$, 2.5%)?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$100\\times0.025=2.5\\approx3$ students.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\approx3$ תלמידים.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Frequency distribution gives these cumulative freqs: 10th percentile=15, 90th=55. Estimate IQR if Q1=22, Q3=48.",
-          "body_he": "P10=15, P90=55; Q1=22, Q3=48. IQR?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIQR=48-22=26.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nIQR=26.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Compare mean and median for: 2,3,3,4,100. Explain which measure is more representative.",
-          "body_he": "השווה ממוצע וחציון: 2,3,3,4,100.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nMean=22.4; Median=3. Median more representative (outlier 100 skews mean).",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nממוצע=22.4; חציון=3. החציון מייצג יותר (100 מסיט).",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Construct a frequency table for: 12,15,11,18,14,19,16,11,17,13,15,16,18,12,14. Use class width 3.",
-          "body_he": "בנה טבלת תדר: 12,15,11,18,14,19,16,11,17,13,15,16,18,12,14. רוחב 3.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nClasses [11,13): 4; [13,16): 5; [16,19): 5; [19,22): 1. Total 15.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n[11,13):4; [13,16):5; [16,19):5; [19,22):1.",
-          "points": 10
-        }
-      ]
+      "kind": "worked_example",
+      "title_en": "The mean from a table",
+      "title_he": "ממוצע מתוך טבלה",
+      "body_en_md": "**Find the mean number of brothers and sisters of the 20 students.**\n\nWhat does the row \"2 siblings, 7 students\" mean? The number 2 appeared **7 times**. So multiply instead of adding again and again.\n\n1. $0\\cdot4=0$\n2. $1\\cdot6=6$\n3. $2\\cdot7=14$\n4. $3\\cdot3=9$\n5. The sum of all the siblings: $0+6+14+9=29$.\n6. Divide by the number of students: $\\frac{29}{20}=1.45$.\n\nThe mean is 1.45. No student has that many, and that is fine.",
+      "body_he_md": "**מצאו את מספר האחים הממוצע של 20 התלמידים.**\n\nמה המשמעות של השורה \"2 אחים, 7 תלמידים\"? המספר 2 הופיע **7 פעמים**. לכן כופלים במקום לחבר שוב ושוב.\n\n1. $0\\cdot4=0$\n2. $1\\cdot6=6$\n3. $2\\cdot7=14$\n4. $3\\cdot3=9$\n5. סכום כל האחים: $0+6+14+9=29$.\n6. מחלקים במספר התלמידים: $\\frac{29}{20}=1.45$.\n\nהממוצע הוא 1.45 אחים. אין תלמיד כזה, וזה בסדר.",
+      "step": {
+        "key_he": "מחלקים במספר האנשים, לא במספר השורות בטבלה.",
+        "key_en": "Divide by the number of people, not by the number of rows in the table.",
+        "tries": [
+          {
+            "prompt_he": "ציונים: 70 הופיע 2 פעמים, 80 הופיע 5 פעמים, 90 הופיע 3 פעמים. מה הממוצע?",
+            "prompt_en": "Grades: 70 appeared twice, 80 appeared 5 times, 90 appeared 3 times. What is the mean?",
+            "accept": [
+              "81"
+            ],
+            "hint_he": "כמה תלמידים יש בסך הכול?",
+            "hint_en": "How many students are there altogether?",
+            "right_he": "$\\frac{140+400+270}{10}=81$.",
+            "right_en": "$\\frac{140+400+270}{10}=81$.",
+            "slips": [
+              {
+                "answer": "80",
+                "say_he": "זה הממוצע של 70, 80, 90, בלי להתחשב בכמה פעמים כל ציון הופיע.",
+                "say_en": "That is the mean of 70, 80, 90, without counting how many times each grade appeared."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "pitfall",
-      "kind": "pitfall",
-      "title_en": "Common pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "1. **Median ≠ mean.** A single extreme value pulls the mean but barely moves the median. When data are skewed or contain outliers, prefer the median as the \"typical\" value.\n\n2. **Even-$n$ median:** With 6 values, average positions 3 and 4 — do not report only the 3rd value.\n\n3. **Grouped mean:** Use class **midpoints** $m_i$, not lower boundaries. Using 0 instead of 5 for $[0,10)$ underestimates the mean.\n\n4. **IQR is $Q_3-Q_1$, not the range.** Range uses min/max; IQR uses quartiles only.\n\n5. **Outlier fence is $1.5\\times\\text{IQR}$, not $2\\times$ SD.** Bagrut uses the quartile rule unless stated otherwise.\n\n6. **Quartile split with odd $n$:** Exclude the overall median from both halves when finding $Q_1$ and $Q_3$.",
-      "body_he_md": "1. **חציון ≠ ממוצע.** ערך קיצוני בודד מושך את הממוצע אך כמעט לא זז את החציון. כשהנתונים מוטים או מכילים חריגים, העדיפו חציון כערך \"טיפוסי\".\n\n2. **חציון ל-$n$ זוגי:** עם 6 ערכים, ממוצע מיקומים 3 ו-4 — אל תדווחו רק על הערך השלישי.\n\n3. **ממוצע מקובץ:** השתמשו ב**אמצעי כיתה** $m_i$, לא בגבולות תחתונים. שימוש ב-0 במקום 5 ל-$[0,10)$ מקטין את הממוצע.\n\n4. **IQR הוא $Q_3-Q_1$, לא הטווח.** טווח משתמש במינ/מקס; IQR רק ברבעונים.\n\n5. **גדר חריג היא $1.5\\times\\text{IQR}$, לא $2\\times$ SD.** בבגרות משתמשים בכלל הרבעונים אלא אם נאמר אחרת.\n\n6. **פיצול רבעונים ל-$n$ אי-זוגי:** הוציאו את החציון הכללי משני החצאים במציאת $Q_1$ ו-$Q_3$."
+      "kind": "worked_example",
+      "title_en": "The median and the mode from a table",
+      "title_he": "חציון ושכיח מתוך טבלה",
+      "body_en_md": "**Find the mode and the median of the number of siblings.**\n\n**Mode:** the answer that appeared the most times. The largest frequency is 7, so the mode is **2**.\n\n**Median:** the one standing in the middle when everyone lines up in order.\n\n1. There are 20 students, so two stand in the middle: number 10 and number 11.\n2. Count along the line: the first 4 have 0. The next 6, up to place 10, have 1. The next 7, from place 11, have 2.\n3. At place 10 stands 1, and at place 11 stands 2.\n4. The median: $\\frac{1+2}{2}=1.5$.",
+      "body_he_md": "**מצאו את השכיח ואת החציון של מספר האחים.**\n\n**שכיח:** התשובה שהופיעה הכי הרבה פעמים. השכיחות הגדולה ביותר היא 7, ולכן השכיח הוא **2**.\n\n**חציון:** מי שעומד באמצע כשמסדרים את כולם בתור.\n\n1. יש 20 תלמידים, ולכן באמצע עומדים שניים: מספר 10 ומספר 11.\n2. סופרים בתור: 4 הראשונים עם 0. ה-6 הבאים, עד מקום 10, עם 1. ה-7 הבאים, ממקום 11, עם 2.\n3. במקום 10 עומד 1, ובמקום 11 עומד 2.\n4. החציון: $\\frac{1+2}{2}=1.5$.",
+      "step": {
+        "figures": [
+          {
+            "type": "line",
+            "from": 0,
+            "to": 21,
+            "ticks": [
+              1,
+              4,
+              10,
+              17,
+              20
+            ],
+            "spans": [
+              {
+                "from": 0.6,
+                "to": 4.4,
+                "text": "0"
+              },
+              {
+                "from": 4.6,
+                "to": 10.4,
+                "tone": "accent",
+                "text": "1"
+              },
+              {
+                "from": 10.6,
+                "to": 17.4,
+                "text": "2"
+              },
+              {
+                "from": 17.6,
+                "to": 20.4,
+                "tone": "accent",
+                "text": "3"
+              }
+            ],
+            "caption_he": "התור: למעלה מספר האחים, למטה המקום בתור.",
+            "caption_en": "The line: above, the number of siblings. Below, the place in the line."
+          }
+        ],
+        "key_he": "השכיח הוא התשובה (2), לא כמה פעמים היא הופיעה (7).",
+        "key_en": "The mode is the answer (2), not how many times it appeared (7).",
+        "tries": [
+          {
+            "prompt_he": "ציונים: 70 הופיע 2 פעמים, 80 הופיע 5 פעמים, 90 הופיע 4 פעמים. מה החציון?",
+            "prompt_en": "Grades: 70 appeared twice, 80 appeared 5 times, 90 appeared 4 times. What is the median?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "יש 11 תלמידים. מי במקום 6?",
+            "hint_en": "There are 11 students. Who is at place 6?",
+            "right_he": "מקומות 1 ו-2: 70. מקומות 3 עד 7: 80. לכן במקום 6 עומד 80.",
+            "right_en": "Places 1 and 2: 70. Places 3 to 7: 80. So 80 stands at place 6."
+          },
+          {
+            "prompt_he": "באותם נתונים: מה השכיח?",
+            "prompt_en": "In the same data: what is the mode?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "איזה ציון הופיע הכי הרבה?",
+            "hint_en": "Which grade appeared the most?",
+            "right_he": "80, שהופיע 5 פעמים.",
+            "right_en": "80, which appeared 5 times.",
+            "slips": [
+              {
+                "answer": "5",
+                "say_he": "5 הוא כמה פעמים. השכיח הוא הציון עצמו.",
+                "say_en": "5 is how many times. The mode is the grade itself."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Every science experiment, opinion poll, and quality-control chart begins with raw measurements. Without tables and summary statistics, you cannot compare classes, detect trends, or decide whether one unusual result is noise or signal.\n\n**Cross-subject links:** In physics you plot histograms of measurement error; in probability you count frequencies before computing $P(A)$. The IQR outlier rule connects to box plots in `concept:descriptive_statistics` and z-scores in normal-distribution topics.\n\n**Why it matters for exams:** Bagrut 3-unit items often chain table → histogram → median class → outlier in one multi-part question. Recognising which step comes next saves time. In real decisions — school averages, health screening — choosing median over mean when outliers exist is not pedantry; it prevents misleading conclusions.",
-      "body_he_md": "כל ניסוי מדעי, סקר דעות ותרשים בקרת איכות מתחיל במדידות גולמיות. בלי טבלאות וסטטיסטיקת סיכום, אי אפשר להשוות כיתות, לזהות מגמות, או להחליט האם תוצאה חריגה אחת היא רעש או אות.\n\n**קשרים בין-מקצועיים:** בפיזיקה מציירים היסטוגרמות של שגיאת מדידה; בהסתברות סופרים תדרים לפני חישוב $P(A)$. כלל חריגי IQR מתחבר לתיבות שן ב-`concept:descriptive_statistics` ולציונים z בנושאי התפלגות נורמלית.\n\n**למה זה חשוב לבחינות:** פריטי בגרות 3 יחידות לעיתים משרשרים טבלה → היסטוגרמה → כיתת חציון → חריג בשאלה רב-סעיפית. זיהוי השלב הבא חוסך זמן. בהחלטות אמיתיות — ממוצעי בית ספר, בדיקות בריאות — בחירת חציון על פני ממוצע כשיש חריגים אינה פדנטיות; היא מונעת מסקנות מטעות."
+      "kind": "theory",
+      "title_en": "Graphs that mislead",
+      "title_he": "גרפים שמטעים",
+      "body_en_md": "Two shops sold 96 and 100 ice creams. The difference is small. But if the axis starts from 94 instead of 0, one bar looks **3 times** as tall as the other!\n\nMove the start of the axis and see how the same numbers tell another story.\n\nBefore you believe a graph, check:\n\n- Where does the axis start?\n- Out of how many people is it?\n- Do all the parts add up to $100\\%$?",
+      "body_he_md": "שתי חנויות מכרו 96 ו-100 גלידות. ההבדל קטן. אבל אם מתחילים את הציר מ-94 במקום מ-0, עמודה אחת נראית **פי 3** גבוהה מהשנייה!\n\nהזיזו את תחילת הציר וראו איך אותם מספרים מספרים סיפור אחר.\n\nלפני שמאמינים לגרף, בודקים:\n\n- מאיפה הציר מתחיל?\n- מתוך כמה אנשים זה?\n- האם כל החלקים מסתכמים ל-$100\\%$?",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 94,
+          "step": 2,
+          "start": 0,
+          "label_he": "תחילת הציר",
+          "label_en": "Start of the axis"
+        },
+        "figures": [
+          {
+            "type": "bars",
+            "max": 100,
+            "bars": [
+              {
+                "value": "100*(96-t)/(100-t)",
+                "shows": " ",
+                "text_he": "חנות א: 96",
+                "text_en": "Shop A: 96"
+              },
+              {
+                "value": "100",
+                "tone": "accent",
+                "shows": " ",
+                "text_he": "חנות ב: 100",
+                "text_en": "Shop B: 100"
+              }
+            ],
+            "alt_he": "שתי עמודות, כשהציר מתחיל מ-{t}. ככל שההתחלה גבוהה יותר, ההבדל נראה גדול יותר.",
+            "alt_en": "Two bars, with the axis starting at {t}. The higher the start, the larger the difference looks."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "גרף מראה שעמודה אחת כפולה מהשנייה, והציר מתחיל מ-50. מה בטוח נכון?",
+            "prompt_en": "A graph shows one bar twice as tall as the other, and the axis starts at 50. What is certainly true?",
+            "options_he": [
+              "הכמות כפולה",
+              "הכמות גדולה יותר, אבל לא כפולה",
+              "הכמויות שוות"
+            ],
+            "options_en": [
+              "The amount is double",
+              "The amount is larger, but not double",
+              "The amounts are equal"
+            ],
+            "correct": 1,
+            "hint_he": "נסו 60 ו-70.",
+            "hint_en": "Try 60 and 70.",
+            "right_he": "העמודות של 60 ו-70 הן בגובה 10 ו-20 מעל 50. עמודה כפולה, אבל 70 אינו כפול מ-60.",
+            "right_en": "The bars of 60 and 70 are 10 and 20 above 50. A double bar, but 70 is not double 60."
+          }
+        ]
+      }
     },
     {
-      "id": "before_exam",
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Quick formula sheet:**\n- Mean (raw): $\\bar{x}=\\sum x_i/n$; grouped: $\\sum f_i m_i/\\sum f_i$.\n- Median (raw): sort; position $(n+1)/2$; even $n$ → average two central values.\n- Mode: highest frequency.\n- IQR: $Q_3-Q_1$ after splitting sorted data at the median.\n- Outlier: outside $Q_1-1.5\\text{IQR}$ or $Q_3+1.5\\text{IQR}$.\n- Histogram: adjacent bars, x-axis = class boundaries.\n\n**Last review:** Say each formula aloud once, then solve one checkpoint without notes. Time yourself on one grouped-mean and one median-class problem — together they cover most Bagrut 3-unit data-representation marks. Bring a ruler for histogram sketches.",
-      "body_he_md": "**דף נוסחאות מהיר:**\n- ממוצע (גולמי): $\\bar{x}=\\sum x_i/n$; מקובץ: $\\sum f_i m_i/\\sum f_i$.\n- חציון (גולמי): מיון; מיקום $(n+1)/2$; $n$ זוגי → ממוצע שני ערכים מרכזיים.\n- שכיח: תדר מקסימלי.\n- IQR: $Q_3-Q_1$ לאחר פיצול נתונים מסודרים בחציון.\n- חריג: מחוץ ל-$Q_1-1.5\\text{IQR}$ או $Q_3+1.5\\text{IQR}$.\n- היסטוגרמה: עמודות צמודות, ציר $x$ = גבולות כיתות.\n\n**חזרה אחרונה:** אמרו כל נוסחה בקול פעם אחת, ואז פתרו checkpoint בלי רשימות. תזמנו את עצמכם על ממוצע מקובץ וכיתת חציון — יחד הם מכסים רוב נקודות ייצוג נתונים בבגרות 3 יחידות."
+      "kind": "worked_example",
+      "title_en": "A question like in the exam: a missing frequency",
+      "title_he": "שאלה כמו בבחינה: שכיחות חסרה",
+      "body_en_md": "**Students were asked how many books they read in the summer. 5 read 0 books, 8 read one, $x$ read two and 3 read three. Altogether 20 students took part.**\n**(a) Find $x$. (b) What is the mean number of books? (c) A student is chosen at random. What is the probability that they read at least 2 books?**\n\n(a) $5+8+x+3=20$, so $x=4$.\n\n(b) $0\\cdot5+1\\cdot8+2\\cdot4+3\\cdot3=25$. The mean: $\\frac{25}{20}=1.25$.\n\n(c) At least 2 means 2 or 3: $4+3=7$ students. The probability: $\\frac{7}{20}=0.35$.",
+      "body_he_md": "**שאלו תלמידים כמה ספרים קראו בקיץ. 5 קראו 0 ספרים, 8 קראו ספר אחד, $x$ קראו שניים ו-3 קראו שלושה. בסך הכול השתתפו 20 תלמידים.**\n**(א) מצאו את $x$. (ב) מה ממוצע הספרים? (ג) בוחרים תלמיד באקראי. מה ההסתברות שקרא לפחות 2 ספרים?**\n\n(א) $5+8+x+3=20$, ולכן $x=4$.\n\n(ב) $0\\cdot5+1\\cdot8+2\\cdot4+3\\cdot3=25$. הממוצע: $\\frac{25}{20}=1.25$.\n\n(ג) לפחות 2 זה 2 או 3: $4+3=7$ תלמידים. ההסתברות: $\\frac{7}{20}=0.35$.",
+      "step": {
+        "key_he": "שכיחות יחסית היא גם ההסתברות לבחור תשובה כזאת באקראי.",
+        "key_en": "A relative frequency is also the probability of picking that answer at random.",
+        "tries": [
+          {
+            "prompt_he": "באותו סקר: מה ההסתברות לבחור תלמיד שלא קרא אף ספר? (שבר או מספר עשרוני)",
+            "prompt_en": "In the same survey: what is the probability of choosing a student who read no book? (a fraction or a decimal)",
+            "accept": [
+              "0.25",
+              "1/4",
+              "5/20"
+            ],
+            "hint_he": "5 מתוך 20.",
+            "hint_en": "5 out of 20.",
+            "right_he": "$\\frac{5}{20}=0.25$.",
+            "right_en": "$\\frac{5}{20}=0.25$."
+          }
+        ]
+      }
     },
     {
-      "id": "summary",
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Frequency tables** organise raw data into classes with counts, relative frequencies, and cumulative totals.\n- **Histograms** visualise distributions; bar height reflects frequency; bars touch.\n- **Mean** balances all values; sensitive to outliers.\n- **Median** is the middle ordered value; robust to extremes.\n- **Mode** shows the most common value.\n- **IQR** measures spread of the middle 50%; combined with $1.5\\times\\text{IQR}$ fences for outlier detection.\n\n**Takeaway:** Read the problem stem first — discrete table, grouped histogram, or raw list — then pick the matching method before any calculation.",
-      "body_he_md": "- **טבלאות תדר** מארגנות נתונים גולמיים לכיתות עם ספירות, תדרים יחסיים וסיכומים מצטברים.\n- **היסטוגרמות** מציגות התפלגויות; גובה עמודה משקף תדר; עמודות נוגעות.\n- **ממוצע** מאזן את כל הערכים; רגיש לחריגים.\n- **חציון** הוא הערך האמצעי המסודר; עמיד בפני קיצוניים.\n- **שכיח** מראה את הערך הנפוץ ביותר.\n- **IQR** מודד פיזור של 50% האמצעיים; עם גדרות $1.5\\times\\text{IQR}$ לזיהוי חריגים.\n\n**מסקנה:** קראו קודם את גזע השאלה — טבלה בדידה, היסטוגרמה מקובצת או רשימה גולמית — ואז בחרו שיטה מתאימה לפני כל חישוב."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Frequency: how many times. Relative frequency: divided by the total.\n2. A pie chart: the same part of $360^\\circ$.\n3. Mean from a table: multiply each value by its frequency, add, and divide by the number of people.\n4. Mode: the value with the largest frequency. Median: the one in the middle of the line.\n5. Check where the axis starts.\n\nNow on your own: **shoe sizes in a class: size 38 appeared 3 times, 39 appeared 4 times, and 40 appeared 3 times.**",
+      "body_he_md": "1. שכיחות: כמה פעמים. שכיחות יחסית: חלקי הסך הכול.\n2. דיאגרמת עיגול: אותו חלק מתוך $360^\\circ$.\n3. ממוצע מטבלה: כופלים כל ערך בשכיחות שלו, מחברים, ומחלקים במספר האנשים.\n4. שכיח: הערך עם השכיחות הגדולה. חציון: מי שבאמצע התור.\n5. בודקים מאיפה הציר מתחיל.\n\nעכשיו לבד: **מספר הנעליים בכיתה: מידה 38 הופיעה 3 פעמים, 39 הופיעה 4 פעמים, ו-40 הופיעה 3 פעמים.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה הממוצע?",
+            "prompt_en": "What is the mean?",
+            "accept": [
+              "39"
+            ],
+            "hint_he": "10 תלמידים. אפשר גם לראות שהכול סימטרי סביב 39.",
+            "hint_en": "10 students. You can also see that everything is symmetric around 39.",
+            "right_he": "$\\frac{114+156+120}{10}=39$.",
+            "right_en": "$\\frac{114+156+120}{10}=39$."
+          },
+          {
+            "prompt_he": "כמה אחוזים מהתלמידים נועלים מידה 39?",
+            "prompt_en": "What percentage of the students wear size 39?",
+            "accept": [
+              "40",
+              "40%"
+            ],
+            "hint_he": "$\\frac{4}{10}$",
+            "hint_en": "$\\frac{4}{10}$",
+            "right_he": "$40\\%$.",
+            "right_en": "$40\\%$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה מספר התלמידים. הפכו לאחוז.",
+                "say_en": "That is the number of students. Turn it into a percentage."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
-    "key_insights": [
-      "Median is resistant to outliers; mean is not.",
-      "IQR = middle 50%; outlier fence at 1.5×IQR from quartiles.",
-      "Grouped mean uses class midpoints, not boundaries."
-    ],
     "skill_atoms_unlocked": [
       "frequency_total",
       "mean_from_table",
@@ -281,687 +811,262 @@
       "mode_from_table",
       "relative_frequency"
     ],
-    "tutor_pacing_hint": "Always sort data first. Draw a stem-and-leaf to aid finding quartiles.",
+    "key_insights": [
+      "A row in a table means the value appeared that many times.",
+      "Relative frequency is the part out of the total, and the same part of a full circle."
+    ],
     "common_misconceptions": [
       {
-        "wrong": "The tallest number in the table is the median",
-        "correction": "The median is the middle person: count the frequencies until you reach half.",
-        "detect_phrase_en": "median",
-        "detect_phrase_he": "חציון"
+        "wrong": "Dividing by the number of rows",
+        "correction": "Divide by the number of people: add up the frequencies.",
+        "detect_phrase_en": "divide by 4 rows",
+        "detect_phrase_he": "מחלקים במספר השורות"
       },
       {
-        "wrong": "Read the mean from the values column only",
-        "correction": "Each value counts as many times as its frequency: multiply, add, divide by the number of people.",
-        "detect_phrase_en": "frequency",
-        "detect_phrase_he": "שכיחות"
-      },
-      {
-        "wrong": "A higher bar always means a big difference",
-        "correction": "Check where the axis starts; a cut axis exaggerates differences.",
-        "detect_phrase_en": "bar chart",
-        "detect_phrase_he": "עמודה"
+        "wrong": "Giving the frequency as the mode",
+        "correction": "The mode is the value itself.",
+        "detect_phrase_en": "the mode is 7 because it is the largest",
+        "detect_phrase_he": "השכיח הוא המספר הגדול"
       }
-    ]
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "percentages_and_interest"
+    ],
+    "coach_drill_skills": [
+      "read_a_table",
+      "mean_from_table",
+      "pie_angles"
+    ],
+    "tutor_pacing_hint": "Ask what one row of the table says in words."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
-      ],
+      "stem_en": "In a table: 6 students chose football, 9 basketball and 5 swimming. How many students took part?",
+      "stem_he": "בטבלה: 6 תלמידים בחרו כדורגל, 9 כדורסל ו-5 שחייה. כמה תלמידים השתתפו?",
+      "correct_answer": "20",
+      "answer_payload": {
+        "value": 20
+      },
+      "explanation_en": "$6+9+5=20$.",
+      "explanation_he": "$6+9+5=20$.",
       "skill_atoms": [
         "frequency_total"
       ],
-      "stem_en": "A frequency table shows the frequencies $3, 5, 2$. How many data values are there in total?",
-      "stem_he": "בטבלת שכיחויות מופיעות השכיחויות $3, 5, 2$. כמה נתונים יש בסך הכול?",
-      "answer_payload": {
-        "value": 10
-      },
-      "correct_answer": "10",
-      "verify": {
-        "expr": "3+5+2",
-        "expected": 10
-      },
-      "explanation_en": "Each frequency says how many times a value appears, so add them: $3+5+2=10$. This is not the number of rows, which is $3$.",
-      "explanation_he": "כל שכיחות אומרת כמה פעמים ערך מופיע, לכן מחברים אותן: $3+5+2=10$. זה לא מספר השורות בטבלה, שהוא $3$."
+      "ord": 1
     },
     {
-      "ord": 2,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "What is the mean of $2, 4, 6, 8$?",
-      "stem_he": "מהו הממוצע של $2, 4, 6, 8$?",
+      "stem_en": "8 out of 40 students come by bicycle. What percentage is that?",
+      "stem_he": "8 מתוך 40 תלמידים מגיעים באופניים. כמה אחוזים זה?",
+      "correct_answer": "20",
       "answer_payload": {
-        "value": 5
+        "value": 20
       },
-      "correct_answer": "5",
-      "verify": {
-        "expr": "(2+4+6+8)/4",
-        "expected": 5
-      },
-      "explanation_en": "Add and divide by how many there are: $\\frac{2+4+6+8}{4}=\\frac{20}{4}=5$.",
-      "explanation_he": "מחברים ומחלקים במספר הנתונים: $\\frac{2+4+6+8}{4}=\\frac{20}{4}=5$."
-    },
-    {
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "median_from_table"
-      ],
-      "stem_en": "$6$ of $24$ students came by bike. What percentage is that?",
-      "stem_he": "$6$ מתוך $24$ תלמידים הגיעו באופניים. כמה אחוזים הם?",
-      "answer_payload": {
-        "value": 25
-      },
-      "correct_answer": "25",
-      "verify": {
-        "expr": "100*6/24",
-        "expected": 25
-      },
-      "explanation_en": "Divide the part by the whole: $\\frac{6}{24}=\\frac14=0.25$, then multiply by $100$: $25$ percent.",
-      "explanation_he": "מחלקים את החלק בשלם: $\\frac{6}{24}=\\frac14=0.25$, וכופלים ב-$100$: $25$ אחוזים."
-    },
-    {
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "What is the median of $1, 3, 7, 9, 11$?",
-      "stem_he": "מהו החציון של $1, 3, 7, 9, 11$?",
-      "answer_payload": {
-        "value": 7
-      },
-      "correct_answer": "7",
-      "verify": {
-        "expr": "7",
-        "expected": 7
-      },
-      "explanation_en": "The numbers are already in order, and there are five. The middle one is the third: $7$. Two are smaller and two are larger.",
-      "explanation_he": "המספרים כבר מסודרים, ויש חמישה. האמצעי הוא השלישי: $7$. שניים קטנים ממנו ושניים גדולים ממנו."
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "What is the mode of $2, 2, 3, 3, 3, 4$?",
-      "stem_he": "מהו השכיח של $2, 2, 3, 3, 3, 4$?",
-      "answer_payload": {
-        "value": 3
-      },
-      "correct_answer": "3",
-      "verify": {
-        "expr": "3",
-        "expected": 3
-      },
-      "explanation_en": "$3$ appears three times, more than any other. The mode is the value itself, not the count; here both happen to be $3$.",
-      "explanation_he": "$3$ מופיע שלוש פעמים, יותר מכל מספר אחר. השכיח הוא הערך עצמו, לא מספר ההופעות; כאן במקרה שניהם $3$."
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "median_from_table"
-      ],
-      "stem_en": "The value $10$ appears $3$ times and the value $20$ appears once. What is the mean?",
-      "stem_he": "הערך $10$ מופיע $3$ פעמים והערך $20$ מופיע פעם אחת. מהו הממוצע?",
-      "answer_payload": {
-        "value": 12.5
-      },
-      "correct_answer": "12.5",
-      "verify": {
-        "expr": "(10*3+20*1)/(3+1)",
-        "expected": 12.5
-      },
-      "explanation_en": "Multiply each value by its frequency and divide by the number of data values: $\\frac{10\\cdot3+20\\cdot1}{4}=\\frac{50}{4}=12.5$. If you got $15$, you ignored the frequencies.",
-      "explanation_he": "כופלים כל ערך בשכיחות שלו ומחלקים במספר הנתונים: $\\frac{10\\cdot3+20\\cdot1}{4}=\\frac{50}{4}=12.5$. אם קיבלתם $15$, התעלמתם מהשכיחויות."
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "A value appears $15$ times out of $60$ data values. What is its relative frequency as a decimal?",
-      "stem_he": "ערך מופיע $15$ פעמים מתוך $60$ נתונים. מהי השכיחות היחסית שלו, כמספר עשרוני?",
-      "answer_payload": {
-        "value": 0.25
-      },
-      "correct_answer": "0.25",
-      "verify": {
-        "expr": "15/60",
-        "expected": 0.25
-      },
-      "explanation_en": "Relative frequency is the frequency divided by the number of data values: $\\frac{15}{60}=\\frac14=0.25$. It is always between $0$ and $1$.",
-      "explanation_he": "שכיחות יחסית היא השכיחות חלקי מספר הנתונים: $\\frac{15}{60}=\\frac14=0.25$. היא תמיד בין $0$ ל-$1$."
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "What is the median of $2, 4, 6, 8$?",
-      "stem_he": "מהו החציון של $2, 4, 6, 8$?",
-      "answer_payload": {
-        "value": 5
-      },
-      "correct_answer": "5",
-      "verify": {
-        "expr": "(4+6)/2",
-        "expected": 5
-      },
-      "explanation_en": "There is an even number of values, so no single one is in the middle. Take the average of the two middle ones: $\\frac{4+6}{2}=5$.",
-      "explanation_he": "יש מספר זוגי של נתונים, לכן אין אחד באמצע. לוקחים את הממוצע של שני האמצעיים: $\\frac{4+6}{2}=5$."
-    },
-    {
-      "ord": 9,
-      "kind": "mcq",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "What is true about a frequency table?",
-      "stem_he": "מה נכון על טבלת שכיחויות?",
-      "answer_payload": {
-        "options_en": [
-          "The sum of the frequencies is the number of data values",
-          "The mode always equals the mean",
-          "You find a median without sorting the data",
-          "A relative frequency can be above $2$"
-        ],
-        "options_he": [
-          "סכום השכיחויות הוא מספר הנתונים",
-          "השכיח תמיד שווה לממוצע",
-          "מוצאים חציון בלי לסדר את הנתונים",
-          "שכיחות יחסית יכולה להיות גדולה מ-$2$"
-        ],
-        "correct_index": 0
-      },
-      "explanation_en": "Each frequency counts how often a value appears, so together they give the number of data values $n$. A relative frequency is part of a whole, so it never passes $1$.",
-      "explanation_he": "כל שכיחות סופרת כמה פעמים ערך מופיע, לכן סכומן הוא מספר הנתונים $n$. שכיחות יחסית היא חלק מהשלם, ולכן לא עוברת את $1$."
-    },
-    {
-      "ord": 10,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "What must you do before finding a median?",
-      "stem_he": "מה חייבים לעשות לפני שמוצאים חציון?",
-      "answer_payload": {
-        "options_en": [
-          "Sort the data by size",
-          "Nothing, take the middle of the list",
-          "Find the mean",
-          "Find the mode"
-        ],
-        "options_he": [
-          "לסדר את הנתונים לפי הגודל",
-          "כלום, לוקחים את האמצעי ברשימה",
-          "לחשב את הממוצע",
-          "למצוא את השכיח"
-        ],
-        "correct_index": 0
-      },
-      "explanation_en": "The median is the middle value after sorting by size. In the list $9,1,5$ the number in the middle is $1$, but once sorted, $1,5,9$, the median is $5$.",
-      "explanation_he": "החציון הוא האמצעי אחרי סידור לפי הגודל. ברשימה $9,1,5$ המספר שבאמצע הוא $1$, אבל אחרי הסידור $1,5,9$ החציון הוא $5$."
-    },
-    {
-      "ord": 11,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "Relative frequency is the frequency divided by the number of data values.",
-      "stem_he": "שכיחות יחסית היא השכיחות חלקי מספר הנתונים.",
-      "answer_payload": {
-        "value": true
-      },
-      "explanation_en": "True. For example a value that appears $6$ times out of $24$ has $\\frac{6}{24}=0.25$. All the relative frequencies always add up to $1$.",
-      "explanation_he": "נכון. למשל ערך שמופיע $6$ פעמים מתוך $24$ הוא $\\frac{6}{24}=0.25$. סכום כל השכיחויות היחסיות הוא תמיד $1$."
-    },
-    {
-      "ord": 12,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "median_from_table"
-      ],
-      "stem_en": "Mean from a frequency table: add each value times its frequency, and divide by the sum of the frequencies.",
-      "stem_he": "ממוצע מטבלת שכיחויות: סוכמים כל ערך כפול השכיחות שלו, ומחלקים בסכום השכיחויות.",
-      "answer_payload": {
-        "value": true
-      },
-      "explanation_en": "True. Multiplying by the frequency is a shortcut: instead of $10+10+10$ you write $10\\cdot3$. Divide by the number of data values, not the number of rows.",
-      "explanation_he": "נכון. הכפל בשכיחות הוא קיצור: במקום לחבר $10+10+10$ כותבים $10\\cdot3$. מחלקים במספר הנתונים ולא במספר השורות."
-    },
-    {
-      "ord": 13,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "What is the value that appears most often called?",
-      "stem_he": "איך נקרא הערך שמופיע הכי הרבה פעמים?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "mode",
-          "שכיח",
-          "השכיח",
-          "ערך שכיח"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "mode",
-      "explanation_en": "It is the mode. It also works for data that are not numbers, such as the most common color.",
-      "explanation_he": "זהו השכיח. הוא יכול להתאים גם לנתונים שאינם מספרים, למשל הצבע הנפוץ ביותר."
-    },
-    {
-      "ord": 14,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "The number of data values in a table, $n$, is the ___ of the frequencies.",
-      "stem_he": "מספר הנתונים בטבלה, $n$, הוא ___ השכיחויות.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "sum",
-          "total",
-          "סכום",
-          "סך",
-          "סך כל",
-          "הסכום"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "sum",
-      "explanation_en": "Add all the frequencies. A table with frequencies $3,5,2$ holds $10$ data values.",
-      "explanation_he": "מחברים את כל השכיחויות. בטבלה עם השכיחויות $3,5,2$ יש $10$ נתונים."
-    },
-    {
-      "ord": 15,
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "frequency_total",
-        "mean_from_table"
-      ],
-      "stem_en": "Which statements about data and tables are true?",
-      "stem_he": "אילו מהטענות על נתונים וטבלאות נכונות?",
-      "answer_payload": {
-        "options_en": [
-          "Sort the data before finding a median",
-          "There can be more than one mode",
-          "The mean always equals the median",
-          "The relative frequencies add up to $1$"
-        ],
-        "options_he": [
-          "מסדרים את הנתונים לפני שמוצאים חציון",
-          "יכול להיות יותר משכיח אחד",
-          "הממוצע תמיד שווה לחציון",
-          "סכום השכיחויות היחסיות הוא $1$"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          3
-        ]
-      },
-      "explanation_en": "The false one is that the mean always equals the median. For $1,2,9$ the median is $2$ and the mean is $4$: one extreme value pulls the mean.",
-      "explanation_he": "הטענה הלא נכונה היא שהממוצע תמיד שווה לחציון. בנתונים $1,2,9$ החציון הוא $2$ והממוצע הוא $4$: ערך קיצוני אחד מושך את הממוצע."
-    },
-    {
-      "ord": 16,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "frequency_total",
-        "mean_from_table",
-        "median_from_table"
-      ],
-      "stem_en": "Match each description to its measure.",
-      "stem_he": "התאימו כל תיאור למדד המתאים.",
-      "answer_payload": {
-        "left_en": [
-          "Appears most often",
-          "The middle one after sorting by size",
-          "The sum divided by how many there are"
-        ],
-        "left_he": [
-          "מופיע הכי הרבה פעמים",
-          "האמצעי אחרי סידור לפי הגודל",
-          "הסכום חלקי מספר הנתונים"
-        ],
-        "right_en": [
-          "Mode",
-          "Median",
-          "Mean"
-        ],
-        "right_he": [
-          "שכיח",
-          "חציון",
-          "ממוצע"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "explanation_en": "The mode counts appearances, the median looks at the middle place, and the mean uses the size of every value. That is why an extreme value changes mainly the mean.",
-      "explanation_he": "השכיח סופר הופעות, החציון מסתכל על המקום באמצע, והממוצע מתחשב בגודל של כל הנתונים. לכן ערך קיצוני משנה בעיקר את הממוצע."
-    },
-    {
-      "ord": 17,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "Put in order the steps for finding a measure from a frequency table.",
-      "stem_he": "סדרו את השלבים למציאת מדד מתוך טבלת שכיחויות.",
-      "answer_payload": {
-        "steps_en": [
-          "Read what each column shows",
-          "Add the frequencies to get $n$",
-          "Work out the measure you were asked for",
-          "Write the answer in words"
-        ],
-        "steps_he": [
-          "קוראים מה מופיע בכל עמודה",
-          "מחברים את השכיחויות ומקבלים $n$",
-          "מחשבים את המדד שביקשו",
-          "כותבים תשובה במילים"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "explanation_en": "First understand what each column means, then find the number of values $n$. Without $n$ you cannot divide for the mean, nor find the place of the median.",
-      "explanation_he": "קודם מבינים מה כל עמודה אומרת, ואז מחשבים את מספר הנתונים $n$. בלי $n$ אי אפשר לחלק בשביל ממוצע וגם לא למצוא את מקום החציון."
-    },
-    {
-      "ord": 18,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "Explain how to find the mean from a frequency table.",
-      "stem_he": "הסבירו איך מחשבים ממוצע מטבלת שכיחויות.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "Compute sum of value*frequency.",
-          "Divide by total n.",
-          "Interpret in context."
-        ],
-        "steps_he": [
-          "סכמו x*f.",
-          "חלקו ב-n.",
-          "פרשו."
-        ]
-      },
-      "explanation_en": "Multiply each value by its frequency, add the products and divide by the number of data values. Example: $10$ appears $3$ times and $20$ once, so $\\frac{10\\cdot3+20\\cdot1}{3+1}=\\frac{50}{4}=12.5$.",
-      "explanation_he": "כופלים כל ערך בשכיחות שלו, מחברים את כל המכפלות ומחלקים במספר הנתונים. דוגמה: $10$ מופיע $3$ פעמים ו-$20$ פעם אחת, לכן $\\frac{10\\cdot3+20\\cdot1}{3+1}=\\frac{50}{4}=12.5$."
-    },
-    {
-      "ord": 19,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "Why must you sort before finding a median?",
-      "stem_he": "מדוע חובה למיין לפני חציון?",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "Median is defined on ordered data.",
-          "Unsorted middle index is meaningless.",
-          "Sort ascending then pick middle."
-        ],
-        "steps_he": [
-          "חציון על נתונים ממוינים.",
-          "בלי מיון האמצע שגוי.",
-          "מיון ובחירה."
-        ]
-      },
-      "explanation_en": "**Step 1.** Median is defined on ordered data.\n\n**Step 2.** Unsorted middle index is meaningless.\n\n**Step 3.** Sort ascending then pick middle.",
-      "explanation_he": "**שלב 1.** חציון על נתונים ממוינים.\n\n**שלב 2.** בלי מיון האמצע שגוי.\n\n**שלב 3.** מיון ובחירה."
-    },
-    {
-      "ord": 20,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "Write $\\frac{8}{40}$ as a reduced fraction and as a percentage.",
-      "stem_he": "כתבו את $\\frac{8}{40}$ כשבר מצומצם וכאחוז.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "Simplify 8/40=1/5.",
-          "Percent: 20%.",
-          "Check 0.2*40=8."
-        ],
-        "steps_he": [
-          "8/40=1/5.",
-          "20%.",
-          "בדיקה 0.2*40=8."
-        ]
-      },
-      "explanation_en": "Divide top and bottom by $8$: $\\frac{8}{40}=\\frac15$. For a percentage multiply by $100$: $\\frac15\\cdot100=20$ percent. Check: $20$ percent of $40$ is $8$.",
-      "explanation_he": "מחלקים את המונה והמכנה ב-$8$: $\\frac{8}{40}=\\frac15$. לאחוזים כופלים ב-$100$: $\\frac15\\cdot100=20$ אחוזים. בדיקה: $20$ אחוזים מ-$40$ הם $8$."
-    },
-    {
-      "ord": 21,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mode_from_table"
-      ],
-      "stem_en": "A frequency table shows the frequencies $4, 4, 2$. How many data values are there?",
-      "stem_he": "בטבלת שכיחויות מופיעות השכיחויות $4, 4, 2$. כמה נתונים יש?",
-      "answer_payload": {
-        "value": 10
-      },
-      "correct_answer": "10",
-      "verify": {
-        "expr": "4+4+2",
-        "expected": 10
-      },
-      "explanation_en": "Add the frequencies: $4+4+2=10$. Even if the same frequency appears twice, count every row.",
-      "explanation_he": "מחברים את השכיחויות: $4+4+2=10$. גם אם אותה שכיחות מופיעה פעמיים, סופרים כל שורה."
-    },
-    {
-      "ord": 23,
-      "kind": "true_false",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "mean_from_table"
-      ],
-      "stem_en": "The mode is the middle value after sorting the data.",
-      "stem_he": "השכיח הוא הערך האמצעי אחרי סידור הנתונים.",
-      "answer_payload": {
-        "value": false
-      },
-      "explanation_en": "False. The middle value after sorting is the median. The mode is the value that appears most often.",
-      "explanation_he": "לא נכון. האמצעי אחרי סידור הוא החציון. השכיח הוא הערך שמופיע הכי הרבה פעמים."
-    },
-    {
-      "ord": 24,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "median_from_table"
-      ],
-      "stem_en": "What is the middle value called, after the data are sorted by size?",
-      "stem_he": "איך נקרא הערך האמצעי אחרי שמסדרים את הנתונים לפי הגודל?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "median",
-          "חציון",
-          "החציון"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "median",
-      "explanation_en": "It is the median. Half of the data are at or below it, and half are at or above it.",
-      "explanation_he": "זהו החציון. מחצית מהנתונים קטנים ממנו או שווים לו, ומחצית גדולים ממנו או שווים לו."
-    },
-    {
-      "ord": 25,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "frequency_total"
-      ],
-      "stem_en": "To turn a relative frequency into a percentage, multiply it by ___.",
-      "stem_he": "כדי להפוך שכיחות יחסית לאחוזים, כופלים אותה ב-___.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "100"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "100",
-      "explanation_en": "Percent means \"out of a hundred\", so multiply by $100$: $0.25\\cdot100=25$ percent.",
-      "explanation_he": "אחוז פירושו \"מתוך מאה\", לכן כופלים ב-$100$: $0.25\\cdot100=25$ אחוזים."
-    },
-    {
-      "ord": 26,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
+      "explanation_en": "$8:40=0.2$, which is $20\\%$.",
+      "explanation_he": "$8:40=0.2$, כלומר $20\\%$.",
       "skill_atoms": [
         "relative_frequency"
       ],
-      "stem_en": "What is the mean of $5, 5, 10$? Round to two decimals.",
-      "stem_he": "מהו הממוצע של $5, 5, 10$? עגלו לשתי ספרות.",
+      "ord": 2
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "In the table: size 40 appeared 7 times, size 41 appeared 11 times, size 42 appeared 6 times. What is the mode?",
+      "stem_he": "המספרים בטבלה: מידה 40 הופיעה 7 פעמים, מידה 41 הופיעה 11 פעמים, מידה 42 הופיעה 6 פעמים. מה השכיח?",
       "answer_payload": {
-        "value": 6.6667,
-        "tolerance": 0.01
+        "options_en": [
+          "11",
+          "41",
+          "42",
+          "24"
+        ],
+        "options_he": [
+          "11",
+          "41",
+          "42",
+          "24"
+        ],
+        "correct_index": 1
       },
-      "correct_answer": "6.6667",
-      "verify": {
-        "expr": "(5+5+10)/3",
-        "expected": 6.666666666666667,
-        "tol": 0.001
+      "explanation_en": "The mode is the value that appeared the most times: 41.",
+      "explanation_he": "השכיח הוא הערך שהופיע הכי הרבה פעמים: 41.",
+      "skill_atoms": [
+        "mode_from_table"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: all the relative frequencies always add up to 1.",
+      "stem_he": "נכון או לא נכון: סכום כל השכיחויות היחסיות הוא תמיד 1.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
       },
-      "explanation_en": "$\\frac{5+5+10}{3}=\\frac{20}{3}\\approx6.67$. Add $5$ twice, because it appears twice.",
-      "explanation_he": "$\\frac{5+5+10}{3}=\\frac{20}{3}\\approx6.67$. את $5$ מחברים פעמיים, כי הוא מופיע פעמיים."
+      "explanation_en": "True. Together they are all the people, which is 100%.",
+      "explanation_he": "נכון. ביחד הן כל האנשים, כלומר 100%.",
+      "skill_atoms": [
+        "relative_frequency"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The grade 6 appeared 3 times, 7 appeared 4 times, and 10 appeared 3 times. What is the mean?",
+      "stem_he": "הציון 6 הופיע 3 פעמים, 7 הופיע 4 פעמים, ו-10 הופיע 3 פעמים. מה הממוצע?",
+      "correct_answer": "7.6",
+      "answer_payload": {
+        "value": 7.6
+      },
+      "explanation_en": "$\\frac{18+28+30}{10}=7.6$.",
+      "explanation_he": "$\\frac{18+28+30}{10}=7.6$.",
+      "skill_atoms": [
+        "mean_from_table"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The grade 6 appeared 3 times, 7 appeared 4 times, and 10 appeared 4 times. What is the median?",
+      "stem_he": "הציון 6 הופיע 3 פעמים, 7 הופיע 4 פעמים, ו-10 הופיע 4 פעמים. מה החציון?",
+      "correct_answer": "7",
+      "answer_payload": {
+        "value": 7
+      },
+      "explanation_en": "There are 11 grades, and the middle one is at place 6. Places 4 to 7 are 7.",
+      "explanation_he": "יש 11 ציונים, והאמצעי במקום 6. מקומות 4 עד 7 הם 7.",
+      "skill_atoms": [
+        "median_from_table"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "30% of the people in a survey chose \"tea\". What is the angle of the slice in the pie chart, in degrees?",
+      "stem_he": "30% מהמשתתפים בסקר בחרו \"תה\". מה הזווית של הפרוסה בדיאגרמת העיגול, במעלות?",
+      "correct_answer": "108",
+      "answer_payload": {
+        "value": 108
+      },
+      "explanation_en": "$0.3\\cdot360=108$.",
+      "explanation_he": "$0.3\\cdot360=108$.",
+      "skill_atoms": [
+        "relative_frequency"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "In a pie chart of 72 people, one slice is $120^\\circ$. How many people does it stand for?",
+      "stem_he": "בדיאגרמת עיגול של 72 אנשים, פרוסה אחת היא $120^\\circ$. כמה אנשים היא מייצגת?",
+      "correct_answer": "24",
+      "answer_payload": {
+        "value": 24
+      },
+      "explanation_en": "$\\frac{120}{360}=\\frac13$, and a third of 72 is $24$.",
+      "explanation_he": "$\\frac{120}{360}=\\frac13$, ושליש מ-72 הוא $24$.",
+      "skill_atoms": [
+        "relative_frequency",
+        "frequency_total"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "In class A 12 of 30 like mathematics, and in class B 10 of 20. In which class is it more common?",
+      "stem_he": "בכיתה א 12 מתוך 30 אוהבים מתמטיקה, ובכיתה ב 10 מתוך 20. באיזו כיתה זה נפוץ יותר?",
+      "answer_payload": {
+        "options_en": [
+          "Class A, because 12 is more than 10",
+          "Class B, because 50% is more than 40%",
+          "The same"
+        ],
+        "options_he": [
+          "כיתה א, כי 12 גדול מ-10",
+          "כיתה ב, כי 50% גדול מ-40%",
+          "אותו דבר"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "Compare parts: 12 of 30 is 40%, and 10 of 20 is 50%.",
+      "explanation_he": "משווים חלקים: 12 מתוך 30 הם 40%, ו-10 מתוך 20 הם 50%.",
+      "skill_atoms": [
+        "relative_frequency"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "25 students were asked how many hours they slept. 6 hours: 5 students. 7 hours: 8 students. 8 hours: 10 students. 9 hours: 2 students.\n(a) What is the mode?\n(b) What is the mean?\n(c) What is the median?\n(d) What percentage of the students slept 8 hours or more?",
+      "stem_he": "שאלו 25 תלמידים כמה שעות ישנו בלילה. 6 שעות: 5 תלמידים. 7 שעות: 8 תלמידים. 8 שעות: 10 תלמידים. 9 שעות: 2 תלמידים.\n(א) מה השכיח?\n(ב) מה הממוצע?\n(ג) מה החציון?\n(ד) כמה אחוזים מהתלמידים ישנו 8 שעות או יותר?",
+      "correct_answer": "48%",
+      "answer_payload": {
+        "acceptable_answers": [
+          "48%"
+        ]
+      },
+      "explanation_en": "(a) 8 hours, which appeared 10 times.\n\n(b) $\\frac{30+56+80+18}{25}=\\frac{184}{25}=7.36$ hours.\n\n(c) The middle one is at place 13. Places 1 to 5: 6 hours. Places 6 to 13: 7 hours. The median is 7.\n\n(d) $10+2=12$, and $\\frac{12}{25}=48\\%$.",
+      "explanation_he": "(א) 8 שעות, שהופיע 10 פעמים.\n\n(ב) $\\frac{30+56+80+18}{25}=\\frac{184}{25}=7.36$ שעות.\n\n(ג) האמצעי הוא במקום 13. מקומות 1 עד 5: 6 שעות. מקומות 6 עד 13: 7 שעות. החציון הוא 7.\n\n(ד) $10+2=12$, ו-$\\frac{12}{25}=48\\%$.",
+      "skill_atoms": [
+        "mode_from_table",
+        "mean_from_table",
+        "median_from_table"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The grade 7 appeared 4 times, 8 appeared 6 times, and 10 appeared x times. The mean is 8.5. Find x.",
+      "stem_he": "הציון 7 הופיע 4 פעמים, 8 הופיע 6 פעמים, ו-10 הופיע x פעמים. הממוצע הוא 8.5. מצאו את x.",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "$\\frac{28+48+10x}{10+x}=8.5$. So $76+10x=85+8.5x$, and $1.5x=9$, $x=6$.",
+      "explanation_he": "$\\frac{28+48+10x}{10+x}=8.5$. לכן $76+10x=85+8.5x$, ו-$1.5x=9$, $x=6$.",
+      "skill_atoms": [
+        "mean_from_table"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "50 families took part in a survey about the number of computers at home. 10% have none, 40% have one, 30% have two, and the rest have three.\n(a) Build a frequency table.\n(b) What is the mean number of computers per family?\n(c) What is the angle of the slice \"three computers\" in a pie chart?\n(d) A family is chosen at random. What is the probability that it has at least one computer?",
+      "stem_he": "בסקר על מספר המחשבים בבית השתתפו 50 משפחות. ל-10% אין מחשב, ל-40% יש מחשב אחד, ל-30% שניים, ולשאר שלושה.\n(א) בנו טבלת שכיחויות.\n(ב) מה ממוצע המחשבים למשפחה?\n(ג) מה הזווית של הפרוסה \"שלושה מחשבים\" בדיאגרמת עיגול?\n(ד) בוחרים משפחה באקראי. מה ההסתברות שיש לה מחשב אחד לפחות?",
+      "correct_answer": "0.9",
+      "answer_payload": {
+        "acceptable_answers": [
+          "0.9"
+        ]
+      },
+      "explanation_en": "(a) None: $5$. One: $20$. Two: $15$. Three: $20\\%$, which is $10$.\n\n(b) $\\frac{0+20+30+30}{50}=\\frac{80}{50}=1.6$.\n\n(c) $0.2\\cdot360^\\circ=72^\\circ$.\n\n(d) $1-0.1=0.9$.",
+      "explanation_he": "(א) אין: $5$. אחד: $20$. שניים: $15$. שלושה: $20\\%$, כלומר $10$.\n\n(ב) $\\frac{0+20+30+30}{50}=\\frac{80}{50}=1.6$.\n\n(ג) $0.2\\cdot360^\\circ=72^\\circ$.\n\n(ד) $1-0.1=0.9$.",
+      "skill_atoms": [
+        "frequency_total",
+        "relative_frequency",
+        "mean_from_table"
+      ],
+      "needs_review": true,
+      "ord": 12
     }
   ],
   "est_minutes": 35,
   "author": "cursor-claude-2026",
-  "version": 2,
+  "version": 4,
   "level_focus": null,
   "skill_atom_bank": null
 }

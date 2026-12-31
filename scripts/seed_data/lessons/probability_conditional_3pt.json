@@ -5,261 +5,1074 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Conditional Probability and Independence (3pt)",
-  "title_he": "הסתברות מותנית ואי-תלות (3 יח')",
-  "summary_en": "Conditional probability P(A|B) is the probability of A given that B has occurred. Two events are independent if knowing B gives no information about A.",
-  "summary_he": "הסתברות מותנית P(A|B) היא ההסתברות ש-A יקרה בהינתן שB קרה. שני אירועים בלתי-תלויים אם ידיעה על B לא נותנת מידע על A.",
+  "title_en": "Two events: does one change the other?",
+  "title_he": "שני מאורעות: האם אחד משנה את השני?",
+  "summary_en": "Sweets in a box, shots at a basket and rain: when to multiply, when to add, and what to do when you already know something.",
+  "summary_he": "ממתקים בקופסה, קליעות לסל וגשם: מתי כופלים, מתי מחברים, ומה עושים כשכבר יודעים משהו.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Probability That Depends on What We Already Know",
-      "title_he": "הסתברות שתלויה במה שכבר אנחנו יודעים",
-      "body_en_md": "Imagine a bag with 3 red and 2 blue balls. You draw one — it's red. **Now** what is the probability that the second ball is also red? The answer changes because you now have extra information: the sample space shrinks from 5 balls to 4, and only 2 of those remaining are red.\n\nThis is **conditional probability** — the probability of an event **given** that another event has already happened. We write $P(A \\mid B)$ and read it \"the probability of $A$, given $B$.\" The vertical bar means we restrict attention to outcomes where $B$ occurred.\n\nReal-life examples appear constantly on Bagrut 3-unit exams:\n- A medical test: if the test is positive, what is the probability the patient actually has the disease?\n- In a survey: if a person likes soccer, what is the probability they also like basketball?\n- Two urns: given that a red ball was drawn, which urn did it most likely come from?\n\nConditional probability is the bridge from basic counting to **independence**, **total probability**, and **Bayes' theorem** — three pillars of the 3-unit probability unit.\n\n**What you will master:** computing $P(A \\mid B)$ from tables and formulas, checking independence, drawing probability trees for two-stage problems, and reversing conditions with Bayes when an outcome is observed.",
-      "body_he_md": "דמיינו שקית עם 3 כדורים אדומים ו-2 כחולים. שלפתם אחד — הוא אדום. **עכשיו** מה ההסתברות שהכדור השני גם אדום? התשובה משתנה כי יש לכם מידע נוסף: מרחב המדגם מתכווץ מ-5 כדורים ל-4, ורק 2 מהנותרים אדומים.\n\nזוהי **הסתברות מותנית** — ההסתברות של אירוע **בהינתן** שאירוע אחר כבר קרה. כותבים $P(A \\mid B)$ וקוראים \"ההסתברות של $A$, בהינתן $B$.\" הקו האנכי אומר שמגבילים את תשומת הלב לתוצאות שבהן $B$ קרה.\n\nדוגמאות מהחיים מופיעות לעיתים קרובות בבגרות 3 יח':\n- בדיקה רפואית: אם הבדיקה חיובית, מה ההסתברות שלמטופל יש את המחלה?\n- בסקר: אם אדם אוהב כדורגל, מה ההסתברות שהוא גם אוהב כדורסל?\n- שתי קלנות: בהינתן שנשלף כדור אדום, מאיזו קלנה הוא כנראה הגיע?\n\nהסתברות מותנית היא הגשר מספירה בסיסית ל**אי-תלות**, **הסתברות כוללת** ו**משפט בייס** — שלושה עמודי תווך ביחידת ההסתברות.\n\n**מה תשלטו בו:** חישוב $P(A \\mid B)$ מטבלאות ונוסחאות, בדיקת אי-תלות, סרטוט עצי הסתברות לבעיות דו-שלביות, והיפוך תנאים עם בייס כשנצפתה תוצאה."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Conditional Probability and Independence",
-      "title_he": "הסתברות מותנית ואי-תלות",
-      "body_en_md": "**Conditional probability of $A$ given $B$:**\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) \\neq 0$$\n\nThis reads: \"the probability of $A$, knowing that $B$ happened.\" Intuitively, we restrict the sample space to outcomes where $B$ occurred, then ask what fraction of those also satisfy $A$. The denominator $P(B)$ renormalizes so probabilities still sum to 1 within the restricted space.\n\n**Equivalent (multiplication) form:** $P(A \\cap B) = P(B) \\cdot P(A \\mid B)$ — \"both happen\" equals \"$B$ happens, then $A$ given $B$.\" This is the key to probability trees.\n\n**Independence:** Events $A$ and $B$ are **independent** if knowing $B$ does not change the probability of $A$:\n$$P(A \\mid B) = P(A)$$\nEquivalently: $P(A \\cap B) = P(A) \\cdot P(B)$. Independence must be **stated or verified** — never assumed without evidence.\n\n**Total probability (law of total probability):** When $B$ and $\\bar{B}$ partition the sample space (every outcome is in exactly one):\n$$P(A) = P(A \\mid B) \\cdot P(B) + P(A \\mid \\bar{B}) \\cdot P(\\bar{B})$$\nUse this when a problem has two \"causes\" (e.g., two urns, boys vs. girls) and you need the overall probability of an effect.\n\n**Bayes' theorem (reverse conditional):** Given an observed outcome $A$, find which cause $B$ is most likely:\n$$P(B \\mid A) = \\frac{P(A \\mid B) \\cdot P(B)}{P(A)}$$\n\n**Bagrut habit:** Always identify which event is the **condition** (goes after the bar and in the denominator) before substituting numbers.",
-      "body_he_md": "**הסתברות מותנית של $A$ בהינתן $B$:**\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) \\neq 0$$\n\nקוראים: \"ההסתברות של $A$, בידיעה ש-$B$ קרה.\" באופן אינטואיטיבי, מגבילים את מרחב המדגם לתוצאות שבהן $B$ קרה, ושואלים באיזה שבר מהן גם $A$ מתקיים. המכנה $P(B)$ מנרמל כך שההסתברויות עדיין מסתכמות ל-1 במרחב המצומצם.\n\n**צורה שקולה (כפל):** $P(A \\cap B) = P(B) \\cdot P(A \\mid B)$ — \"שניהם קורים\" = \"$B$ קורה, ואז $A$ בהינתן $B$.\" זה המפתח לעצי הסתברות.\n\n**אי-תלות:** אירועים $A$ ו-$B$ **בלתי-תלויים** אם ידיעה על $B$ לא משנה את הסתברות $A$:\n$$P(A \\mid B) = P(A)$$\nשקול ל: $P(A \\cap B) = P(A) \\cdot P(B)$. אי-תלות חייבת **להיות מצוינת או מאומתת** — לעולם לא להניח בלי ראיה.\n\n**הסתברות כוללת:** כש-$B$ ו-$\\bar{B}$ מחלקים את מרחב המדגם (כל תוצאה בדיוק באחד):\n$$P(A) = P(A \\mid B) \\cdot P(B) + P(A \\mid \\bar{B}) \\cdot P(\\bar{B})$$\nשימוש כשיש שתי \"סיבות\" (שתי קלנות, בנים מול בנות) וצריך הסתברות כוללת של \"השפעה\".\n\n**משפט בייס (היפוך מותנית):** בהינתן תוצאה $A$ שנצפתה, מצאו איזו סיבה $B$ סבירה יותר:\n$$P(B \\mid A) = \\frac{P(A \\mid B) \\cdot P(B)}{P(A)}$$\n\n**הרגל בבגרות:** זהו תמיד מהו **התנאי** (אחרי הקו ובמכנה) לפני הצבת מספרים."
+      "title_en": "A box of sweets",
+      "title_he": "קופסה של ממתקים",
+      "body_en_md": "A box holds 4 chocolate sweets and 6 vanilla ones. You take one without looking. The chance of chocolate is $\\frac{4}{10}$.\n\nYou got chocolate, **and ate it**. Now you take another. Is the chance of chocolate still $\\frac{4}{10}$?\n\nNo. There are 3 chocolate sweets left out of 9. What happened first **changed** the chance.\n\nIn this lesson you learn to ask every time: does the first thing change the chance of the second?",
+      "body_he_md": "בקופסה 4 ממתקי שוקולד ו-6 ממתקי וניל. לוקחים אחד בלי להסתכל. הסיכוי לשוקולד הוא $\\frac{4}{10}$.\n\nיצא שוקולד, **ואכלתם אותו**. עכשיו לוקחים עוד אחד. האם הסיכוי לשוקולד עדיין $\\frac{4}{10}$?\n\nלא. נשארו 3 ממתקי שוקולד מתוך 9. מה שקרה קודם **שינה** את הסיכוי.\n\nבשיעור הזה לומדים לשאול בכל פעם: האם הדבר הראשון משנה את הסיכוי של השני?",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10.4,
+              4.4
+            ],
+            "circles": [
+              {
+                "at": [
+                  1.2,
+                  3.2
+                ],
+                "r": 0.7,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  3.2,
+                  3.2
+                ],
+                "r": 0.7,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.2,
+                  3.2
+                ],
+                "r": 0.7,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.2,
+                  3.2
+                ],
+                "r": 0.7,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.2,
+                  3.2
+                ],
+                "r": 0.7,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.2,
+                  1.2000000000000002
+                ],
+                "r": 0.7,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.2,
+                  1.2000000000000002
+                ],
+                "r": 0.7,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.2,
+                  1.2000000000000002
+                ],
+                "r": 0.7,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.2,
+                  1.2000000000000002
+                ],
+                "r": 0.7,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.2,
+                  1.2000000000000002
+                ],
+                "r": 0.7,
+                "tone": "main"
+              }
+            ],
+            "caption_he": "העיגול הריק נאכל. נשארו 3 בהירים מתוך 9.",
+            "caption_en": "The empty circle was eaten. 3 light ones are left out of 9."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "ואם הראשון שיצא ונאכל היה וניל? מה הסיכוי לשוקולד עכשיו?",
+            "prompt_en": "And if the first one taken and eaten was vanilla? What is the chance of chocolate now?",
+            "options_he": [
+              "$\\frac{4}{9}$",
+              "$\\frac{3}{9}$",
+              "$\\frac{4}{10}$"
+            ],
+            "options_en": [
+              "$\\frac{4}{9}$",
+              "$\\frac{3}{9}$",
+              "$\\frac{4}{10}$"
+            ],
+            "correct": 0,
+            "hint_he": "כמה ממתקי שוקולד נשארו? וכמה בסך הכול?",
+            "hint_en": "How many chocolate sweets are left? And how many altogether?",
+            "right_he": "כל 4 ממתקי השוקולד עדיין שם, מתוך 9.",
+            "right_en": "All 4 chocolate sweets are still there, out of 9."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Using Probability Trees and Tables",
-      "title_he": "שימוש בעצי הסתברות וטבלאות",
-      "body_en_md": "### Probability trees — multiply along branches, add across branches\n\nA **probability tree** is the go-to tool when a problem has two or more sequential stages (choose urn, then draw ball; flip coin, then pick machine). Each branch is labeled with a conditional or unconditional probability.\n\n**Rules:**\n1. **Joint probability** along a path: multiply every branch probability.\n2. **Total probability** of an event: add the joint probabilities of all paths leading to that event.\n\nExample structure for a two-stage problem:\n```\n          B (P(B))     → A: P(A∩B) = P(B)·P(A|B)\n         /\n Start  \n         \\\n          B̄ (P(B̄))   → A: P(A∩B̄) = P(B̄)·P(A|B̄)\n```\n\nThen $P(A) = P(A \\cap B) + P(A \\cap \\bar{B})$ — this is the law of total probability in picture form.\n\n### Two-way contingency tables — survey problems\n\nSurvey data often arrives in a table. Fill in row totals, column totals, and the grand total (always 1 for probabilities).\n\n| | $B$ | $\\bar{B}$ | Total |\n|--|-----|-----------|-------|\n| $A$ | $P(A\\cap B)$ | $P(A\\cap\\bar{B})$ | $P(A)$ |\n| $\\bar{A}$ | $P(\\bar{A}\\cap B)$ | $P(\\bar{A}\\cap\\bar{B})$ | $P(\\bar{A})$ |\n| Total | $P(B)$ | $P(\\bar{B})$ | 1 |\n\nTo find $P(A \\mid B)$: divide the $A \\cap B$ cell by the $B$ column total. The column total is your new sample space — only people (or outcomes) in column $B$.\n\n**Exam tip:** If a problem gives percentages of a subgroup (\"30% of boys play chess\"), define events first, then build the table or tree. Never divide by the wrong total — the condition always defines the denominator.",
-      "body_he_md": "### עצי הסתברות — כפל לאורך ענפים, חיבור בין ענפים\n\n**עץ הסתברות** הוא הכלי המועדף כשלבעיה יש שני שלבים או יותר (בוחרים קלנה, ואז שולפים כדור; מטילים מטבע, ואז בוחרים מכונה). כל ענף מסומן בהסתברות מותנית או בלתי-מותנית.\n\n**כללים:**\n1. **הסתברות משותפת** לאורך מסלול: כפלו כל הסתברות ענף.\n2. **הסתברות כוללת** של אירוע: חברו את ההסתברויות המשותפות של כל המסלולים המובילים אליו.\n\nמבנה לדוגמה לבעיה דו-שלבית:\n```\n          B (P(B))     → A: P(A∩B) = P(B)·P(A|B)\n         /\n התחלה  \n         \\\n          B̄ (P(B̄))   → A: P(A∩B̄) = P(B̄)·P(A|B̄)\n```\n\nאז $P(A) = P(A \\cap B) + P(A \\cap \\bar{B})$ — זה חוק ההסתברות הכוללת בצורה גרפית.\n\n### טבלאות דו-ממדיות — בעיות סקר\n\nנתוני סקר מגיעים לעיתים קרובות בטבלה. מלאו סכומי שורות, סכומי עמודות, וסכום כולל (תמיד 1 להסתברויות).\n\n| | $B$ | $\\bar{B}$ | סה\"כ |\n|--|-----|-----------|------|\n| $A$ | $P(A\\cap B)$ | $P(A\\cap\\bar{B})$ | $P(A)$ |\n| $\\bar{A}$ | $P(\\bar{A}\\cap B)$ | $P(\\bar{A}\\cap\\bar{B})$ | $P(\\bar{A})$ |\n| סה\"כ | $P(B)$ | $P(\\bar{B})$ | 1 |\n\nלמציאת $P(A \\mid B)$: חלקו את תא $A \\cap B$ בסכום עמודת $B$. סכום העמודה הוא מרחב המדגם החדש — רק אנשים (או תוצאות) בעמודה $B$.\n\n**טיפ לבחינה:** אם נתון נותן אחוזים של תת-קבוצה (\"30% מהבנים משחקים שחמט\"), הגדירו אירועים קודם, ואז בנו טבלה או עץ. לעולם אל תחלקו בסכום הלא נכון — התנאי תמיד קובע את המכנה."
+      "title_en": "When one thing does not change the other",
+      "title_he": "כשדבר אחד לא משנה את השני",
+      "body_en_md": "You roll a die, and then toss a coin. The coin does not \"know\" what the die showed. These are **independent events**.\n\nWhat is the chance of getting both a 6 and heads? A 6 comes up about once in 6. Out of those times, only **half** will also be heads. Half of a sixth:\n\n$$\\frac16\\cdot\\frac12=\\frac{1}{12}$$\n\nSo when you want two things to happen together, **multiply**.",
+      "body_he_md": "מטילים קובייה, ואחר כך מטבע. המטבע לא \"יודע\" מה יצא בקובייה. אלה **מאורעות בלתי תלויים**.\n\nמה הסיכוי שיצא גם 6 וגם \"עץ\"? 6 יוצא בערך פעם אחת מתוך 6. מתוך הפעמים האלה, רק **חצי** ייצא גם עץ. חצי מתוך שישית:\n\n$$\\frac16\\cdot\\frac12=\\frac{1}{12}$$\n\nלכן, כשרוצים ששני דברים יקרו ביחד, **כופלים**.",
+      "step": {
+        "key_he": "גם זה וגם זה: כופלים. התוצאה אף פעם לא גדולה מכל אחד לבד.",
+        "key_en": "Both this and that: multiply. The result is never larger than either one alone.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "ב-120 ניסיונות יוצא 6 בערך 20 פעמים. בחצי מהן, בערך 10, ייצא גם עץ. 10 מתוך 120 הם 1 מתוך 12.",
+            "body_en": "In 120 tries a 6 comes up about 20 times. In half of them, about 10, you also get heads. 10 out of 120 is 1 in 12."
+          },
+          {
+            "kind": "drawing",
+            "body_he": "הטבלה: 6 עמודות לקובייה, 2 שורות למטבע. ביחד 12 משבצות שוות, ורק אחת מתאימה.",
+            "body_en": "The grid: 6 columns for the die, 2 rows for the coin. Together 12 equal squares, and only one fits.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                8.4,
+                3.6
+              ],
+              "polygons": [
+                {
+                  "points": [
+                    [
+                      1.4,
+                      0.5
+                    ],
+                    [
+                      2.45,
+                      0.5
+                    ],
+                    [
+                      2.45,
+                      1.55
+                    ],
+                    [
+                      1.4,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      2.45,
+                      0.5
+                    ],
+                    [
+                      3.5,
+                      0.5
+                    ],
+                    [
+                      3.5,
+                      1.55
+                    ],
+                    [
+                      2.45,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      3.5,
+                      0.5
+                    ],
+                    [
+                      4.55,
+                      0.5
+                    ],
+                    [
+                      4.55,
+                      1.55
+                    ],
+                    [
+                      3.5,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      4.550000000000001,
+                      0.5
+                    ],
+                    [
+                      5.6000000000000005,
+                      0.5
+                    ],
+                    [
+                      5.6000000000000005,
+                      1.55
+                    ],
+                    [
+                      4.550000000000001,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      5.6,
+                      0.5
+                    ],
+                    [
+                      6.6499999999999995,
+                      0.5
+                    ],
+                    [
+                      6.6499999999999995,
+                      1.55
+                    ],
+                    [
+                      5.6,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      6.65,
+                      0.5
+                    ],
+                    [
+                      7.7,
+                      0.5
+                    ],
+                    [
+                      7.7,
+                      1.55
+                    ],
+                    [
+                      6.65,
+                      1.55
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      1.4,
+                      1.55
+                    ],
+                    [
+                      2.45,
+                      1.55
+                    ],
+                    [
+                      2.45,
+                      2.6
+                    ],
+                    [
+                      1.4,
+                      2.6
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      2.45,
+                      1.55
+                    ],
+                    [
+                      3.5,
+                      1.55
+                    ],
+                    [
+                      3.5,
+                      2.6
+                    ],
+                    [
+                      2.45,
+                      2.6
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      3.5,
+                      1.55
+                    ],
+                    [
+                      4.55,
+                      1.55
+                    ],
+                    [
+                      4.55,
+                      2.6
+                    ],
+                    [
+                      3.5,
+                      2.6
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      4.550000000000001,
+                      1.55
+                    ],
+                    [
+                      5.6000000000000005,
+                      1.55
+                    ],
+                    [
+                      5.6000000000000005,
+                      2.6
+                    ],
+                    [
+                      4.550000000000001,
+                      2.6
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      5.6,
+                      1.55
+                    ],
+                    [
+                      6.6499999999999995,
+                      1.55
+                    ],
+                    [
+                      6.6499999999999995,
+                      2.6
+                    ],
+                    [
+                      5.6,
+                      2.6
+                    ]
+                  ],
+                  "tone": "none"
+                },
+                {
+                  "points": [
+                    [
+                      6.65,
+                      1.55
+                    ],
+                    [
+                      7.7,
+                      1.55
+                    ],
+                    [
+                      7.7,
+                      2.6
+                    ],
+                    [
+                      6.65,
+                      2.6
+                    ]
+                  ],
+                  "tone": "accent"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    1.92,
+                    3
+                  ],
+                  "text": "1"
+                },
+                {
+                  "at": [
+                    2.9699999999999998,
+                    3
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    4.02,
+                    3
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    5.07,
+                    3
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    6.12,
+                    3
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    7.17,
+                    3
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    0.75,
+                    2.1
+                  ],
+                  "text_he": "עץ",
+                  "text_en": "H"
+                },
+                {
+                  "at": [
+                    0.75,
+                    1.05
+                  ],
+                  "text_he": "פלי",
+                  "text_en": "T"
+                }
+              ],
+              "alt_he": "טבלה של 12 משבצות, ורק אחת צבועה.",
+              "alt_en": "A grid of 12 squares, only one of them shaded."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "קודם מסתכלים רק על הפעמים שבהן הראשון הצליח. מתוכן לוקחים את החלק שבו גם השני הצליח. \"חלק מתוך חלק\" הוא כפל.",
+            "body_en": "First look only at the times when the first one worked. Out of those take the part where the second worked too. \"A part of a part\" is multiplying."
+          },
+          {
+            "kind": "life",
+            "body_he": "הסיכוי לגשם מחר הוא 0.3, והסיכוי שהאוטובוס יאחר הוא 0.2. אם אין קשר ביניהם, הסיכוי לשניהם הוא 0.06, רק 6%.",
+            "body_en": "The chance of rain tomorrow is 0.3, and the chance that the bus is late is 0.2. If they have nothing to do with each other, the chance of both is 0.06, only 6%."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "סיכוי לקלוע בכל זריקה הוא 0.7, ואין קשר בין הזריקות. מה הסיכוי לקלוע פעמיים?",
+            "prompt_en": "The chance of scoring on each shot is 0.7, and the shots do not affect each other. What is the chance of scoring twice?",
+            "accept": [
+              "0.49"
+            ],
+            "hint_he": "גם בראשונה וגם בשנייה.",
+            "hint_en": "Both on the first and on the second.",
+            "right_he": "$0.7\\cdot0.7=0.49$.",
+            "right_en": "$0.7\\cdot0.7=0.49$.",
+            "slips": [
+              {
+                "answer": "1.4",
+                "say_he": "חיברתם. הסתברות לא יכולה להיות יותר מ-1.",
+                "say_en": "You added. A probability cannot be more than 1."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "When the first changes the second",
+      "title_he": "כשהראשון משנה את השני",
+      "body_en_md": "**A box holds 4 chocolate sweets and 6 vanilla ones. Two are taken, one after the other, without putting back. What is the probability that both are chocolate?**\n\n1. The first: $\\frac{4}{10}$.\n2. **After** a chocolate came out there are 3 left out of 9: $\\frac39$.\n3. Both, so multiply:\n\n$$\\frac{4}{10}\\cdot\\frac{3}{9}=\\frac{12}{90}=\\frac{2}{15}$$\n\nThis is about $0.13$. These are **dependent events**: the probability of the second depends on what came out first.",
+      "body_he_md": "**בקופסה 4 ממתקי שוקולד ו-6 וניל. מוציאים שניים, בזה אחר זה, בלי להחזיר. מה ההסתברות ששניהם שוקולד?**\n\n1. הראשון: $\\frac{4}{10}$.\n2. **אחרי** שיצא שוקולד נשארו 3 מתוך 9: $\\frac39$.\n3. גם וגם, ולכן כופלים:\n\n$$\\frac{4}{10}\\cdot\\frac{3}{9}=\\frac{12}{90}=\\frac{2}{15}$$\n\nזה בערך $0.13$. אלה **מאורעות תלויים**: ההסתברות של השני תלויה במה שיצא קודם.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "4/10",
+                "then": [
+                  {
+                    "p": "3/9",
+                    "tone": "accent",
+                    "text_he": "שוקולד",
+                    "text_en": "Chocolate"
+                  },
+                  {
+                    "p": "6/9",
+                    "text_he": "וניל",
+                    "text_en": "Vanilla"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "שוקולד",
+                "text_en": "Chocolate"
+              },
+              {
+                "p": "6/10",
+                "then": [
+                  {
+                    "p": "4/9",
+                    "text_he": "שוקולד",
+                    "text_en": "Chocolate"
+                  },
+                  {
+                    "p": "5/9",
+                    "text_he": "וניל",
+                    "text_en": "Vanilla"
+                  }
+                ],
+                "text_he": "וניל",
+                "text_en": "Vanilla"
+              }
+            ],
+            "alt_he": "תרשים עץ: שוקולד 4/10 ואחריו שוקולד 3/9 או וניל 6/9; וניל 6/10 ואחריו שוקולד 4/9 או וניל 5/9.",
+            "alt_en": "A tree diagram: chocolate 4/10, then chocolate 3/9 or vanilla 6/9; vanilla 6/10, then chocolate 4/9 or vanilla 5/9."
+          }
+        ],
+        "key_he": "בלי החזרה: גם המספר למעלה וגם המספר למטה יכולים להשתנות.",
+        "key_en": "Without putting back: both the top number and the bottom number can change.",
+        "tries": [
+          {
+            "prompt_he": "מה הסיכוי ששניהם וניל?",
+            "prompt_en": "What is the chance that both are vanilla?",
+            "options_he": [
+              "$\\frac{6}{10}\\cdot\\frac{6}{10}$",
+              "$\\frac{6}{10}\\cdot\\frac{5}{9}$",
+              "$\\frac{6}{10}+\\frac{5}{9}$"
+            ],
+            "options_en": [
+              "$\\frac{6}{10}\\cdot\\frac{6}{10}$",
+              "$\\frac{6}{10}\\cdot\\frac{5}{9}$",
+              "$\\frac{6}{10}+\\frac{5}{9}$"
+            ],
+            "correct": 1,
+            "hint_he": "לכו לאורך הענף התחתון.",
+            "hint_en": "Go along the lower branch.",
+            "right_he": "$\\frac{30}{90}=\\frac13$.",
+            "right_en": "$\\frac{30}{90}=\\frac13$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "One of each: two ways",
+      "title_he": "אחד מכל סוג: שתי דרכים",
+      "body_en_md": "**Two are taken from the same box without putting back. What is the probability of getting one chocolate and one vanilla?**\n\nIt can happen in **two ways**:\n\n1. Chocolate and then vanilla: $\\frac{4}{10}\\cdot\\frac69=\\frac{24}{90}$.\n2. Vanilla and then chocolate: $\\frac{6}{10}\\cdot\\frac49=\\frac{24}{90}$.\n3. Either the first way or the second, so **add**: $\\frac{24}{90}+\\frac{24}{90}=\\frac{48}{90}\\approx0.53$.\n\nCheck: two chocolate $\\frac{12}{90}$, two vanilla $\\frac{30}{90}$, one of each $\\frac{48}{90}$. Together $\\frac{90}{90}=1$.",
+      "body_he_md": "**מאותה קופסה מוציאים שניים בלי להחזיר. מה ההסתברות לקבל אחד שוקולד ואחד וניל?**\n\nזה יכול לקרות **בשתי דרכים**:\n\n1. שוקולד ואז וניל: $\\frac{4}{10}\\cdot\\frac69=\\frac{24}{90}$.\n2. וניל ואז שוקולד: $\\frac{6}{10}\\cdot\\frac49=\\frac{24}{90}$.\n3. או הדרך הראשונה או השנייה, ולכן **מחברים**: $\\frac{24}{90}+\\frac{24}{90}=\\frac{48}{90}\\approx0.53$.\n\nבדיקה: שני שוקולד $\\frac{12}{90}$, שני וניל $\\frac{30}{90}$, אחד מכל סוג $\\frac{48}{90}$. ביחד $\\frac{90}{90}=1$.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "4/10",
+                "then": [
+                  {
+                    "p": "3/9",
+                    "text_he": "שוקולד",
+                    "text_en": "Chocolate"
+                  },
+                  {
+                    "p": "6/9",
+                    "tone": "accent",
+                    "text_he": "וניל",
+                    "text_en": "Vanilla"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "שוקולד",
+                "text_en": "Chocolate"
+              },
+              {
+                "p": "6/10",
+                "then": [
+                  {
+                    "p": "4/9",
+                    "tone": "accent",
+                    "text_he": "שוקולד",
+                    "text_en": "Chocolate"
+                  },
+                  {
+                    "p": "5/9",
+                    "text_he": "וניל",
+                    "text_en": "Vanilla"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "וניל",
+                "text_en": "Vanilla"
+              }
+            ],
+            "alt_he": "אותו תרשים עץ, ומסומנות שתי הדרכים לקבל אחד מכל סוג.",
+            "alt_en": "The same tree diagram, with the two ways to get one of each marked."
+          }
+        ],
+        "key_he": "לאורך דרך אחת כופלים. בין דרכים שונות מחברים.",
+        "key_en": "Along one way, multiply. Between different ways, add.",
+        "tries": [
+          {
+            "prompt_he": "סיכוי לקלוע 0.7 בכל זריקה. מה הסיכוי לקלוע בדיוק פעם אחת בשתי זריקות?",
+            "prompt_en": "The chance of scoring is 0.7 on each shot. What is the chance of scoring exactly once in two shots?",
+            "accept": [
+              "0.42"
+            ],
+            "hint_he": "קליעה ואז החטאה, או החטאה ואז קליעה.",
+            "hint_en": "A hit and then a miss, or a miss and then a hit.",
+            "right_he": "$0.7\\cdot0.3+0.3\\cdot0.7=0.42$.",
+            "right_en": "$0.7\\cdot0.3+0.3\\cdot0.7=0.42$.",
+            "slips": [
+              {
+                "answer": "0.21",
+                "say_he": "זו רק דרך אחת. יש גם דרך בסדר הפוך.",
+                "say_en": "That is only one way. There is another in the opposite order."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Independence versus Dependence in 3-Unit Problems",
-      "title_he": "אי-תלות מול תלות בבעיות 3 יח'",
-      "body_en_md": "Independence is a modeling claim, not a default. In Bagrut 3-unit work you usually meet two settings.\n\n### Setting 1 — With replacement / separate experiments\nIf a ball is returned, or two coins are flipped separately, the second stage does not change because of the first. Then $P(A\\mid B)=P(A)$ and the product rule $P(A\\cap B)=P(A)P(B)$ is safe.\n\n### Setting 2 — Without replacement\nEach draw shrinks the bag. The second conditional probability uses the new totals. Events are dependent even if the story feels like the same experiment.\n\n### Quick checklist\n1. Identify whether information about $B$ changes the chance of $A$.\n2. If yes, use a tree with updated branch labels.\n3. If no, factor the joint probability.\n4. Never swap $P(A\\mid B)$ with $P(B\\mid A)$ unless Bayes or a table justifies the reverse.\n\nThis second theory block pairs with the tree/table section: trees show dependence visually; independence is the special case where branch labels stay constant across stages.",
-      "body_he_md": "אי-תלות היא טענת מודל, לא ברירת מחדל. בבעיות 3 יח' בבגרות פוגשים בעיקר שני מצבים.\n\n### מצב 1 — עם החזרה / ניסויים נפרדים\nאם מחזירים כדור, או מטילים שני מטבעות בנפרד, השלב השני לא משתנה בגלל הראשון. אז $P(A\\mid B)=P(A)$ וכלל המכפלה $P(A\\cap B)=P(A)P(B)$ בטוח.\n\n### מצב 2 — בלי החזרה\nכל שליפה מקטינה את השקית. ההסתברות המותנית השנייה משתמשת בספירות החדשות. האירועים תלויים גם אם הסיפור נשמע כמו אותו ניסוי.\n\n### רשימת בדיקה מהירה\n1. זהו האם מידע על $B$ משנה את סיכוי $A$.\n2. אם כן — עץ עם תוויות מעודכנות.\n3. אם לא — פרקו את המשותף למכפלה.\n4. לעולם אל תחליפו $P(A\\mid B)$ ב-$P(B\\mid A)$ בלי בייס או טבלה.\n\nבלוק תיאוריה זה משלים את עצי/טבלאות: העץ מראה תלות חזותית; אי-תלות היא המקרה המיוחד שבו תוויות הענפים נשארות קבועות בין השלבים."
+      "title_en": "\"Given that...\"",
+      "title_he": "\"אם ידוע ש...\"",
+      "body_en_md": "There are 30 students in a class. 12 of them play an instrument, and 5 of those who play also sing.\n\nA student is chosen at random. **We know that this student plays.** What is the probability that they also sing?\n\nThe word \"know\" takes us to a smaller group. Forget all 30, and look only at the 12 who play. 5 of them sing:\n\n$$\\frac{5}{12}$$\n\nThis is a **conditional probability**. The first question is always: **out of whom?**",
+      "body_he_md": "בכיתה 30 תלמידים. 12 מהם מנגנים, ו-5 מהמנגנים גם שרים.\n\nבוחרים תלמיד באקראי. **ידוע שהוא מנגן.** מה ההסתברות שהוא גם שר?\n\nהמילה \"ידוע\" מצמצמת אותנו לקבוצה קטנה יותר. שוכחים מכל ה-30, ומסתכלים רק על 12 המנגנים. מתוכם 5 שרים:\n\n$$\\frac{5}{12}$$\n\nזו **הסתברות מותנית**. השאלה הראשונה תמיד: **מתוך מי?**",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10.6,
+              5.4
+            ],
+            "circles": [
+              {
+                "at": [
+                  0.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.8,
+                  4.2
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  0.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  3.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  4.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  5.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  6.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  7.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  8.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  9.8,
+                  2.9000000000000004
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  0.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  1.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  2.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  3.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  4.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  5.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  6.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  7.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  8.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              },
+              {
+                "at": [
+                  9.8,
+                  1.6
+                ],
+                "r": 0.38,
+                "tone": "none"
+              }
+            ],
+            "caption_he": "12 מלאים: מנגנים. מתוכם 5 בהירים: גם שרים.",
+            "caption_en": "12 filled: they play. 5 of them are light: they also sing."
+          }
+        ],
+        "key_he": "הקבוצה שידוע עליה עוברת למטה, למכנה.",
+        "key_en": "The group we know about goes to the bottom, to the denominator.",
+        "tries": [
+          {
+            "prompt_he": "בלי לדעת כלום, מה הסיכוי לבחור מישהו שגם מנגן וגם שר?",
+            "prompt_en": "Knowing nothing, what is the chance of choosing someone who both plays and sings?",
+            "options_he": [
+              "$\\frac{5}{12}$",
+              "$\\frac{5}{30}$",
+              "$\\frac{12}{30}$"
+            ],
+            "options_en": [
+              "$\\frac{5}{12}$",
+              "$\\frac{5}{30}$",
+              "$\\frac{12}{30}$"
+            ],
+            "correct": 1,
+            "hint_he": "מתוך מי בוחרים עכשיו?",
+            "hint_en": "Out of whom do we choose now?",
+            "right_he": "מתוך כל הכיתה: 5 מתוך 30.",
+            "right_en": "Out of the whole class: 5 out of 30."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Using the Conditional Probability Formula",
-      "title_he": "דוגמה פתורה 1 — שימוש בנוסחת ההסתברות המותנית",
-      "body_en_md": "**Given:** $P(A) = 0.6$, $P(B) = 0.5$, $P(A \\cap B) = 0.3$.\n\n**Find:** (a) $P(A \\mid B)$, (b) $P(B \\mid A)$, (c) Are $A$ and $B$ independent?\n\n### Move 1: Identify the condition for each part\n\nFor $P(A \\mid B)$, the condition is $B$ — so $P(B) = 0.5$ goes in the denominator.\nFor $P(B \\mid A)$, the condition is $A$ — so $P(A) = 0.6$ goes in the denominator.\n\n### Move 2: Apply the conditional formula\n\n**Part (a):**\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.3}{0.5} = 0.6$$\n\n**Part (b):**\n$$P(B \\mid A) = \\frac{P(A \\cap B)}{P(A)} = \\frac{0.3}{0.6} = 0.5$$\n\nNotice $P(A \\mid B) \\neq P(B \\mid A)$ in general — here $0.6 \\neq 0.5$. Swapping the condition changes the answer.\n\n### Move 3: Check independence\n\n$P(A \\mid B) = 0.6 = P(A)$, so **YES** — knowing $B$ does not change the probability of $A$.\n\nVerify with the product rule: $P(A) \\cdot P(B) = 0.6 \\times 0.5 = 0.3 = P(A \\cap B)$ ✓\n\n**Why this method:** When given $P(A)$, $P(B)$, and $P(A \\cap B)$, the conditional formula is always the first tool. Independence is a separate check — compare $P(A \\mid B)$ to $P(A)$.\n\n**Exam tip:** Write the fraction $\\frac{P(A \\cap B)}{P(B)}$ before computing — examiners award marks for setup.\n\n**Answers:** (a) $0.6$, (b) $0.5$, (c) Independent.",
-      "body_he_md": "**נתון:** $P(A) = 0.6$, $P(B) = 0.5$, $P(A \\cap B) = 0.3$.\n\n**מצאו:** (א) $P(A \\mid B)$, (ב) $P(B \\mid A)$, (ג) האם $A$ ו-$B$ בלתי-תלויים?\n\n### צעד 1: זיהוי התנאי לכל חלק\n\nעבור $P(A \\mid B)$, התנאי הוא $B$ — לכן $P(B) = 0.5$ במכנה.\nעבור $P(B \\mid A)$, התנאי הוא $A$ — לכן $P(A) = 0.6$ במכנה.\n\n### צעד 2: יישום נוסחת המותנית\n\n**חלק (א):**\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.3}{0.5} = 0.6$$\n\n**חלק (ב):**\n$$P(B \\mid A) = \\frac{P(A \\cap B)}{P(A)} = \\frac{0.3}{0.6} = 0.5$$\n\nשימו לב: $P(A \\mid B) \\neq P(B \\mid A)$ בדרך כלל — כאן $0.6 \\neq 0.5$. החלפת התנאי משנה את התשובה.\n\n### צעד 3: בדיקת אי-תלות\n\n$P(A \\mid B) = 0.6 = P(A)$, כן — ידיעת $B$ לא משנה את הסתברות $A$.\n\nאימות בכלל המכפלה: $P(A) \\cdot P(B) = 0.6 \\times 0.5 = 0.3 = P(A \\cap B)$ ✓\n\n**למה השיטה:** כשנתונים $P(A)$, $P(B)$ ו-$P(A \\cap B)$, הנוסחה המותנית היא הכלי הראשון. אי-תלות היא בדיקה נפרדת — השוו $P(A \\mid B)$ ל-$P(A)$.\n\n**טיפ לבחינה:** כתבו את השבר $\\frac{P(A \\cap B)}{P(B)}$ לפני חישוב — בוחנים נותנים נקודות על ההכנה.\n\n**תשובות:** (א) $0.6$, (ב) $0.5$, (ג) בלתי-תלויים."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "$P(A) = 0.4$, $P(B) = 0.5$, $P(A \\cap B) = 0.1$. Find (a) $P(A \\mid B)$, (b) whether $A$ and $B$ are independent.",
-      "body_he_md": "$P(A) = 0.4$, $P(B) = 0.5$, $P(A \\cap B) = 0.1$. מצאו (א) $P(A \\mid B)$, (ב) האם $A$ ו-$B$ בלתי-תלויים.",
-      "checkpoint_solution_en": "**(a) Find $P(A \\mid B)$**\n\n### Move 1: Write the formula with the condition in the denominator\nThe condition is $B$, so $P(B) = 0.5$ belongs in the denominator — not $P(A)$.\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.1}{0.5}$$\n\n### Move 2: Compute\n$$P(A \\mid B) = 0.2$$\n\nAmong outcomes where $B$ occurred, only 20% also satisfy $A$ — half the unconditional rate $P(A) = 0.4$.\n\n**(b) Check independence**\n\nCompare $P(A \\mid B) = 0.2$ to $P(A) = 0.4$. Since $0.2 \\neq 0.4$, knowing $B$ **changes** the probability of $A$ — the events are **NOT independent**.\n\nVerify with product rule: $P(A) \\cdot P(B) = 0.4 \\times 0.5 = 0.2 \\neq 0.1 = P(A \\cap B)$ ✓ confirms dependence.\n\n**Common slip:** Stopping after part (a) without checking independence when part (b) is asked.\n\n**Exam tip:** Independence requires $P(A \\mid B) = P(A)$ exactly — close values are not enough.",
-      "checkpoint_solution_he": "**(א) מציאת $P(A \\mid B)$**\n\n### צעד 1: כתיבת הנוסחה עם התנאי במכנה\nהתנאי הוא $B$, לכן $P(B) = 0.5$ שייך למכנה — לא $P(A)$.\n$$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.1}{0.5}$$\n\n### צעד 2: חישוב\n$$P(A \\mid B) = 0.2$$\n\nמתוך התוצאות שבהן $B$ קרה, רק 20% גם מקיימות $A$ — חצי מהשיעור הבלתי-מותנה $P(A) = 0.4$.\n\n**(ב) בדיקת אי-תלות**\n\nהשוו $P(A \\mid B) = 0.2$ ל-$P(A) = 0.4$. מכיוון ש-$0.2 \\neq 0.4$, ידיעת $B$ **משנה** את הסתברות $A$ — האירועים **אינם** בלתי-תלויים.\n\nאימות בכלל המכפלה: $P(A) \\cdot P(B) = 0.4 \\times 0.5 = 0.2 \\neq 0.1 = P(A \\cap B)$ ✓ מאשר תלות.\n\n**טעות נפוצה:** לעצור אחרי (א) בלי לבדוק אי-תלות כש(ב) נשאל.\n\n**טיפ לבחינה:** אי-תלות דורשת $P(A \\mid B) = P(A)$ בדיוק — ערכים קרובים לא מספיקים."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Soccer and Basketball Survey",
-      "title_he": "דוגמה פתורה 2 — סקר כדורגל וכדורסל",
-      "body_en_md": "**Problem:** In a survey, 60% of people like soccer, and 40% like both soccer and basketball. If a person likes soccer, what is the probability that they also like basketball?\n\n### Move 1: Define events and translate the wording\n\n- $S$ = likes soccer, $P(S) = 0.60$\n- $B$ = likes basketball\n- $P(S \\cap B) = 0.40$ — this is the joint probability (both sports)\n\nThe question asks $P(B \\mid S)$: \"given soccer, what is the probability of basketball?\" The condition is $S$, so $P(S)$ goes in the denominator.\n\n### Move 2: Apply the conditional formula\n$$P(B \\mid S) = \\frac{P(S \\cap B)}{P(S)} = \\frac{0.40}{0.60} = \\frac{2}{3} \\approx 0.667$$\n\n**Why not $0.40$?** The 40% is $P(S \\cap B)$ — the fraction of **everyone** who likes both. We need the fraction of **soccer fans** who also like basketball, so we divide by $P(S) = 0.60$.\n\n**Exam tip:** Phrases like \"of those who...\" or \"given that...\" signal conditional probability. The subgroup after \"of\" or \"given\" is always the denominator.\n\n**Answer:** Given that a person likes soccer, there is a $\\dfrac{2}{3} \\approx 66.7\\%$ chance they also like basketball.\n\n**Self-check:** $P(B \\mid S) = 2/3 > P(B \\cap S) = 0.40$ makes sense — conditioning on a smaller group (soccer fans only) can raise the proportion.",
-      "body_he_md": "**בעיה:** בסקר, 60% מהאנשים אוהבים כדורגל, ו-40% אוהבים גם כדורגל וגם כדורסל. אם אדם אוהב כדורגל, מה ההסתברות שהוא גם אוהב כדורסל?\n\n### צעד 1: הגדרת אירועים ותרגום הניסוח\n\n- $S$ = אוהב כדורגל, $P(S) = 0.60$\n- $B$ = אוהב כדורסל\n- $P(S \\cap B) = 0.40$ — זו ההסתברות המשותפת (שני הספורט)\n\nהשאלה שואלת $P(B \\mid S)$: \"בהינתן כדורגל, מה הסיכוי לכדורסל?\" התנאי הוא $S$, לכן $P(S)$ במכנה.\n\n### צעד 2: יישום הנוסחה המותנית\n$$P(B \\mid S) = \\frac{P(S \\cap B)}{P(S)} = \\frac{0.40}{0.60} = \\frac{2}{3} \\approx 0.667$$\n\n**למה לא $0.40$?** ה-40% הוא $P(S \\cap B)$ — שבר מ**כל** האנשים שאוהבים שניהם. אנחנו צריכים את שבר **אוהבי הכדורגל** שגם אוהבים כדורסל, לכן מחלקים ב-$P(S) = 0.60$.\n\n**טיפ לבחינה:** ביטויים כמו \"מאלה ש...\" או \"בהינתן ש...\" מסמנים הסתברות מותנית. תת-הקבוצה אחרי \"מאלה\" או \"בהינתן\" היא תמיד המכנה.\n\n**תשובה:** בהינתן שאדם אוהב כדורגל, יש $\\dfrac{2}{3} \\approx 66.7\\%$ סיכוי שהוא גם אוהב כדורסל.\n\n**בדיקה עצמית:** $P(B \\mid S) = 2/3 > P(B \\cap S) = 0.40$ הגיוני — תנאי על קבוצה קטנה יותר (רק אוהבי כדורגל) יכול להעלות את היחס."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "In a class: 70% study math, 40% study both math and English. Find the probability that a student studies English, given that they study math.",
-      "body_he_md": "בכיתה: 70% לומדים מתמטיקה, 40% לומדים גם מתמטיקה וגם אנגלית. מצאו את ההסתברות שתלמיד לומד אנגלית, בהינתן שהוא לומד מתמטיקה.",
-      "checkpoint_solution_en": "Define events: $M$ = studies math, $E$ = studies English.\n\n**Given:** $P(M) = 0.7$, $P(M \\cap E) = 0.4$.\n\n**Find:** $P(E \\mid M)$ — \"given math, probability of English.\"\n\n### Move 1: Condition is $M$, so divide by $P(M)$\n$$P(E \\mid M) = \\frac{P(M \\cap E)}{P(M)} = \\frac{0.4}{0.7}$$\n\n### Move 2: Simplify\n$$P(E \\mid M) = \\frac{4}{7} \\approx 0.571$$\n\n**Interpretation:** Among students who study math, about 57.1% also study English.\n\n**Common slip:** Using $0.4$ directly as the answer — that is $P(M \\cap E)$, the fraction of the whole class, not of math students.\n\n**Exam tip:** When the problem gives \"X% of the whole\" and \"Y% of a subgroup,\" identify which number is joint ($P(A \\cap B)$) and which is marginal ($P(A)$).",
-      "checkpoint_solution_he": "הגדרת אירועים: $M$ = לומד מתמטיקה, $E$ = לומד אנגלית.\n\n**נתון:** $P(M) = 0.7$, $P(M \\cap E) = 0.4$.\n\n**מצאו:** $P(E \\mid M)$ — \"בהינתן מתמטיקה, הסתברות לאנגלית\".\n\n### צעד 1: התנאי הוא $M$, לכן מחלקים ב-$P(M)$\n$$P(E \\mid M) = \\frac{P(M \\cap E)}{P(M)} = \\frac{0.4}{0.7}$$\n\n### צעד 2: פישוט\n$$P(E \\mid M) = \\frac{4}{7} \\approx 0.571$$\n\n**פרשנות:** מתוך תלמידים שלומדים מתמטיקה, כ-57.1% גם לומדים אנגלית.\n\n**טעות נפוצה:** שימוש ב-0.4 ישירות כתשובה — זה $P(M \\cap E)$, שבר מכל הכיתה, לא מתלמידי המתמטיקה.\n\n**טיפ לבחינה:** כשנתון \"X% מכלל\" ו-\"Y% מתת-קבוצה\", זהו מהו משותף ($P(A \\cap B)$) ומהו שולי ($P(A)$). כתבו את השבר לפני ההמרה לעשרוני."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Two-Urn Problem (Classic Bagrut 3pt)",
-      "title_he": "דוגמה פתורה 3 — בעיית שתי קלנות (בגרות 3 יח' קלאסי)",
-      "body_en_md": "### Move 1 — Understand the two-stage structure\n\n**Problem:** Urn A has 4 red and 2 white balls. Urn B has 1 red and 3 white balls. A fair coin is tossed:\n- Heads → draw from Urn A.\n- Tails → draw from Urn B.\n\nFind: (a) $P(\\text{red ball drawn})$. (b) Given a red ball was drawn, what is $P(\\text{it came from Urn A})$?\n\nDefine: $A$ = coin shows heads (choose Urn A), $P(A) = 1/2$. $R$ = red ball drawn.\n\nConditional probabilities:\n- $P(R \\mid A) = 4/6 = 2/3$ (4 red out of 6 in Urn A)\n- $P(R \\mid \\bar{A}) = 1/4$ (1 red out of 4 in Urn B)\n\n### Move 2 — Part (a): Total probability\n\n$$P(R) = P(R \\mid A) \\cdot P(A) + P(R \\mid \\bar{A}) \\cdot P(\\bar{A})$$\n$$= \\frac{4}{6} \\cdot \\frac{1}{2} + \\frac{1}{4} \\cdot \\frac{1}{2} = \\frac{4}{12} + \\frac{1}{8} = \\frac{8}{24} + \\frac{3}{24} = \\frac{11}{24}$$\n\n**Tree view:** Two paths to red — via Urn A ($4/12$) and via Urn B ($1/8$). Add them.\n\n### Move 3 — Part (b): Bayes' theorem\n\nWe observe red and ask which urn. Only the Urn A path contributes to both $R$ and $A$:\n$$P(A \\mid R) = \\frac{P(R \\mid A) \\cdot P(A)}{P(R)} = \\frac{\\frac{4}{6} \\cdot \\frac{1}{2}}{\\frac{11}{24}} = \\frac{\\frac{4}{12}}{\\frac{11}{24}} = \\frac{4}{12} \\cdot \\frac{24}{11} = \\frac{8}{11}$$\n\n**Why this method:** Two-stage \"choose then draw\" problems always use total probability for (a) and Bayes for (b). Draw the tree first — it prevents mixing up branches.\n\n**Exam tip:** Part (b) answers are often **not** the same as the prior $P(A) = 1/2$. Observing red shifts belief toward Urn A ($8/11 > 1/2$) because it has more red balls.\n\n**Answers:** (a) $P(\\text{red}) = \\dfrac{11}{24}$. (b) $P(A \\mid R) = \\dfrac{8}{11}$.",
-      "body_he_md": "### צעד 1 — הבנת המבנה הדו-שלבי\n\n**בעיה:** קלנה A מכילה 4 אדומים ו-2 לבנים. קלנה B מכילה 1 אדום ו-3 לבנים. מטילים מטבע הוגן:\n- עץ → שולפים מקלנה A.\n- פלי → שולפים מקלנה B.\n\nמצאו: (א) $P(\\text{red ball drawn})$. (ב) בהינתן שנשלף כדור אדום, מה $P(\\text{coin A})$?\n\nהגדרה: $A$ = המטבע מראה עץ (בוחרים קלנה A), $P(A) = 1/2$. $R$ = נשלף כדור אדום.\n\nהסתברויות מותנות:\n- $P(R \\mid A) = 4/6 = 2/3$ (4 אדומים מתוך 6 בקלנה A)\n- $P(R \\mid \\bar{A}) = 1/4$ (1 אדום מתוך 4 בקלנה B)\n\n### צעד 2 — חלק (א): הסתברות כוללת\n\n$$P(R) = P(R \\mid A) \\cdot P(A) + P(R \\mid \\bar{A}) \\cdot P(\\bar{A})$$\n$$= \\frac{4}{6} \\cdot \\frac{1}{2} + \\frac{1}{4} \\cdot \\frac{1}{2} = \\frac{4}{12} + \\frac{1}{8} = \\frac{8}{24} + \\frac{3}{24} = \\frac{11}{24}$$\n\n**מבט עץ:** שני מסלולים לאדום — דרך קלנה A ($4/12$) ודרך קלנה B ($1/8$). מחברים.\n\n### צעד 3 — חלק (ב): משפט בייס\n\nצפינו באדום ושואלים מאיזו קלנה. רק המסלול דרך קלנה A תורם גם ל-$R$ וגם ל-$A$:\n$$P(A \\mid R) = \\frac{P(R \\mid A) \\cdot P(A)}{P(R)} = \\frac{\\frac{4}{6} \\cdot \\frac{1}{2}}{\\frac{11}{24}} = \\frac{\\frac{4}{12}}{\\frac{11}{24}} = \\frac{4}{12} \\cdot \\frac{24}{11} = \\frac{8}{11}$$\n\n**למה השיטה:** בעיות \"בוחרים ואז שולפים\" תמיד משתמשות בהסתברות כוללת ל-(א) ובבייס ל-(ב). סרטטו עץ קודם — זה מונע ערבוב ענפים.\n\n**טיפ לבחינה:** תשובות (ב) לעיתים **שונות** מההסתברות הקודמת $P(A) = 1/2$. תצפית באדום מטה את האמונה לקלנה A ($8/11 > 1/2$) כי יש בה יותר כדורים אדומים.\n\n**תשובות:** (א) $P(\\text{red}) = \\dfrac{11}{24}$. (ב) $P(A \\mid R) = \\dfrac{8}{11}$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Independence Check from a Table",
-      "title_he": "דוגמה פתורה 4 — בדיקת אי-תלות מטבלה",
-      "body_en_md": "**Given:** In a survey of 100 students, 40 play soccer, 30 play basketball, and 12 play both.\n\n**Find:** $P(\\text{basketball}\\mid\\text{soccer})$ and decide independence of the two sports.\n\n### Move 1\nEstimate probabilities by relative frequencies: $P(S)=0.40$, $P(B)=0.30$, $P(S\\cap B)=0.12$.\n\n### Move 2\n$$P(B\\mid S)=\\frac{0.12}{0.40}=0.30$$\n\n### Move 3\nCompare to $P(B)=0.30$. Equality holds, so the sports are independent in this table.\n\n### Move 4 — Product check\n$P(S)P(B)=0.40\\times0.30=0.12=P(S\\cap B)$ confirms the same conclusion.\n\n**Answer:** $0.30$; independent.\n\n**Exam tip:** Always compare the conditional to the marginal — do not guess from the story wording alone.",
-      "body_he_md": "**נתון:** בסקר של 100 תלמידים, 40 משחקים כדורגל, 30 כדורסל, ו-12 את שניהם.\n\n**מצאו:** $P(B\\mid S)$ (הסתברות לכדורסל בהינתן כדורגל) והחליטו על אי-תלות.\n\n### צעד 1\nהסתברויות משכיחויות יחסיות: $P(S)=0.40$, $P(B)=0.30$, $P(S\\cap B)=0.12$.\n\n### צעד 2\n$$P(B\\mid S)=\\frac{0.12}{0.40}=0.30$$\n\n### צעד 3\nהשוו ל-$P(B)=0.30$. יש שוויון — האירועים בלתי-תלויים בטבלה זו.\n\n### צעד 4 — בדיקת מכפלה\n$0.40\\times0.30=0.12$ מאשר.\n\n**תשובה:** $0.30$; בלתי-תלויים.\n\n**טיפ:** תמיד השוו מותנית לשולית — אל תנחשו רק מניסוח הסיפור."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Same cell in the table, two different questions",
-      "title_he": "אותו תא בטבלה, שתי שאלות שונות",
-      "body_en_md": "A class has $40$ students. Some solved a practice exam and some did not. This is called a contingency table:\n\n| | Passed | Failed | Total |\n|---|---|---|---|\n| Solved a practice exam | $20$ | $4$ | $24$ |\n| Did not | $8$ | $8$ | $16$ |\n| Total | $28$ | $12$ | $40$ |\n\n**Question 1:** we pick a student **from those who solved it**. What is the probability that they passed? Look only at the first row: $\\dfrac{20}{24}=\\dfrac56$.\n\n**Question 2:** we pick a student **from those who passed**. What is the probability that they solved it? Look only at the first column: $\\dfrac{20}{28}=\\dfrac57$.\n\nThe numerator is the same, $20$. What changed is the **denominator**, because the group we choose from changed.\n\n**How do you spot the denominator?** Look for the words \"from those\", \"given that\" or \"if\". What comes after them is the group, and its total is the denominator. If there are no such words, the denominator is the whole class: the probability that a student both solved it and passed is $\\dfrac{20}{40}=\\dfrac12$.",
-      "body_he_md": "בכיתה $40$ תלמידים. חלקם פתרו מבחן לדוגמה, חלקם לא:\n\n| | עברו | נכשלו | סה\"כ |\n|---|---|---|---|\n| פתרו מבחן לדוגמה | $20$ | $4$ | $24$ |\n| לא פתרו | $8$ | $8$ | $16$ |\n| סה\"כ | $28$ | $12$ | $40$ |\n\n**שאלה 1:** בוחרים תלמיד **מבין אלה שפתרו**. מה ההסתברות שעבר? מסתכלים רק על השורה הראשונה: $\\dfrac{20}{24}=\\dfrac56$.\n\n**שאלה 2:** בוחרים תלמיד **מבין אלה שעברו**. מה ההסתברות שפתר? מסתכלים רק על העמודה הראשונה: $\\dfrac{20}{28}=\\dfrac57$.\n\nהמונה זהה, $20$. מה שהשתנה הוא **המכנה**, כי השתנתה הקבוצה שממנה בוחרים.\n\n**איך מזהים את המכנה?** מחפשים את המילים \"מבין\", \"ידוע ש\" או \"אם\". מה שבא אחריהן הוא הקבוצה, והסה\"כ שלה הוא המכנה. אם אין מילים כאלה, המכנה הוא כל הכיתה: ההסתברות שתלמיד גם פתר וגם עבר היא $\\dfrac{20}{40}=\\dfrac12$."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Conditional Probability Strategy",
-      "title_he": "מדריך שיטה — אסטרטגיה להסתברות מותנית",
-      "body_en_md": "Use this table as a **decision tree** before starting any conditional probability problem.\n\n| Task | Formula | When to use |\n|------|---------|-------------|\n| Conditional probability | $P(A\\mid B) = \\frac{P(A\\cap B)}{P(B)}$ | \"Given B, find A\" — condition in denominator |\n| Joint from conditional | $P(A\\cap B) = P(B) \\cdot P(A\\mid B)$ | Building tree branches; \"both happen\" |\n| Check independence | $P(A\\mid B) = P(A)$ OR $P(A\\cap B) = P(A)\\cdot P(B)$ | After computing conditional — compare to marginal |\n| Two-stage problem | Draw probability tree; multiply branches | Urn/coin/machine then draw |\n| Total probability | $P(A) = P(A\\mid B)P(B) + P(A\\mid\\bar{B})P(\\bar{B})$ | Two causes, one observed effect |\n| Bayes (reverse) | $P(B\\mid A) = \\frac{P(A\\mid B)\\cdot P(B)}{P(A)}$ | Observed outcome, find most likely cause |\n\n**Workflow for any problem:**\n1. **Define events** — translate words into $A$, $B$; identify the condition (after \"given\" or \"of those who\").\n2. **Pick the row** — match problem type to table before substituting numbers.\n3. **Compute** — write fractions before decimals; simplify last.\n4. **Verify** — check $0 \\le P \\le 1$; for independence, confirm both equivalent tests agree.\n\n**When to use:** Read the stem once, underline \"given,\" \"of those,\" \"if...then,\" and \"without replacement.\" These keywords determine which formula applies.",
-      "body_he_md": "הטבלה הזו היא **עץ החלטות** לפני כל בעיית הסתברות מותנית.\n\n| משימה | נוסחה | מתי להשתמש |\n|-------|-------|------------|\n| הסתברות מותנית | $P(A\\mid B) = \\frac{P(A\\cap B)}{P(B)}$ | \"בהינתן B, מצא A\" — תנאי במכנה |\n| חיתוך ממותנית | $P(A\\cap B) = P(B) \\cdot P(A\\mid B)$ | בניית ענפי עץ; \"שניהם קורים\" |\n| בדיקת אי-תלות | $P(A\\mid B) = P(A)$ או $P(A\\cap B) = P(A)\\cdot P(B)$ | אחרי חישוב מותנית — השוו לשולי |\n| בעיה דו-שלבית | סרטטו עץ; כפלו ענפים | קלנה/מטבע/מכונה ואז שליפה |\n| הסתברות כוללת | $P(A) = P(A\\mid B)P(B) + P(A\\mid\\bar{B})P(\\bar{B})$ | שתי סיבות, השפעה אחת |\n| בייס (היפוך) | $P(B\\mid A) = \\frac{P(A\\mid B)\\cdot P(B)}{P(A)}$ | תוצאה נצפתה, מצאו סיבה סבירה |\n\n**תהליך עבודה לכל בעיה:**\n1. **הגדירו אירועים** — תרגמו מילים ל-$A$, $B$; זהו את התנאי (אחרי \"בהינתן\" או \"מאלה ש\").\n2. **בחרו שורה** — התאימו סוג בעיה לטבלה לפני הצבת מספרים.\n3. **חשבו** — כתבו שברים לפני עשרוניים; פשטו בסוף.\n4. **אמתו** — בדקו $0 \\le P \\le 1$; לאי-תלות, ודאו ששני המבחנים השקולים מתאימים.\n\n**מתי להשתמש:** קראו את הנתון פעם, סמנו \"בהינתן\", \"מאלה ש\", \"אם...אז\" ו\"ללא החזרה\". מילות המפתח קובעות איזו נוסחה חלה."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below, from direct formula applications to two-stage urn and Bayes problems. **Try each one before opening the solution** — the steps matter as much as the final answer. Exercises e6–e7 and e9–e10 are paired: compute the total probability first, then reverse the condition with Bayes.",
-      "body_he_md": "פתרו את כל התרגילים למטה, מיישום נוסחות ישיר ועד בעיות קלנות דו-שלביות ובייס. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית. תרגילים e6–e7 ו-e9–e10 מזווגים: חשבו קודם הסתברות כוללת, ואז הפכו את התנאי עם בייס.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "$P(A) = 0.7$, $P(B) = 0.4$, $P(A \\cap B) = 0.28$. Find $P(A \\mid B)$ and check independence.",
-          "body_he": "$P(A) = 0.7$, $P(B) = 0.4$, $P(A \\cap B) = 0.28$. מצאו $P(A \\mid B)$ ובדקו אי-תלות.",
-          "solution_en": "P(A|B) = 0.28/0.4 = 0.7 = P(A). Independent (also: 0.7×0.4 = 0.28 ✓).",
-          "solution_he": "P(A|B) = 0.28/0.4 = 0.7 = P(A). בלתי-תלויים (גם: 0.7×0.4 = 0.28 ✓).",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "A die is rolled. $A$ = {even} = {2,4,6}, $B$ = {>3} = {4,5,6}. Find $P(A \\mid B)$.",
-          "body_he": "מטילים קוביה. $A$ = {זוגי} = {2,4,6}, $B$ = {>3} = {4,5,6}. מצאו $P(A \\mid B)$.",
-          "solution_en": "A∩B = {4,6}. P(A∩B) = 2/6. P(B) = 3/6. P(A|B) = (2/6)/(3/6) = 2/3.",
-          "solution_he": "A∩B = {4,6}. P(A∩B) = 2/6. P(B) = 3/6. P(A|B) = (2/6)/(3/6) = 2/3.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Two events are independent: $P(A) = 0.3$, $P(B) = 0.6$. Find $P(A \\cap B)$.",
-          "body_he": "שני אירועים בלתי-תלויים: $P(A) = 0.3$, $P(B) = 0.6$. מצאו $P(A \\cap B)$.",
-          "solution_en": "P(A∩B) = P(A)·P(B) = 0.3 × 0.6 = 0.18.",
-          "solution_he": "P(A∩B) = P(A)·P(B) = 0.3 × 0.6 = 0.18.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "$P(B) = 0.5$, $P(A \\mid B) = 0.4$. Find $P(A \\cap B)$.",
-          "body_he": "$P(B) = 0.5$, $P(A \\mid B) = 0.4$. מצאו $P(A \\cap B)$.",
-          "solution_en": "P(A∩B) = P(B)·P(A|B) = 0.5 × 0.4 = 0.2.",
-          "solution_he": "P(A∩B) = P(B)·P(A|B) = 0.5 × 0.4 = 0.2.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "A bag has 5 red and 3 blue balls. Two are drawn without replacement. Find $P(\\text{2nd is red} \\mid \\text{1st is red})$ and $P(\\text{both red})$.",
-          "body_he": "שקית עם 5 אדומים ו-3 כחולים. שולפים שניים ללא החזרה. מצאו $P(\\text{second red} \\mid \\text{first red})$ ו-$P(\\text{both red})$.",
-          "solution_en": "P(2nd red | 1st red) = 4/7. P(both red) = (5/8)·(4/7) = 20/56 = 5/14.",
-          "solution_he": "P(שני אדום | ראשון אדום) = 4/7. P(שניהם אדומים) = (5/8)·(4/7) = 20/56 = 5/14.",
-          "points": 7
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "In a school: 55% are boys, 30% of boys play chess, 20% of girls play chess. A student is chosen at random. Find $P(\\text{plays chess})$.",
-          "body_he": "בבית ספר: 55% בנים, 30% מהבנים משחקים שחמט, 20% מהבנות משחקות שחמט. בוחרים תלמיד באקראי. מצאו $P(\\text{chess game})$.",
-          "solution_en": "P(chess) = 0.30×0.55 + 0.20×0.45 = 0.165 + 0.090 = 0.255.",
-          "solution_he": "P(שחמט) = 0.30×0.55 + 0.20×0.45 = 0.165 + 0.090 = 0.255.",
-          "points": 7
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "From the school in e6: given a student plays chess, find $P(\\text{the student is a boy})$.",
-          "body_he": "מבית הספר בתרגיל e6: בהינתן שהתלמיד משחק שחמט, מצאו $P(\\text{student is a boy})$.",
-          "solution_en": "P(Boy|chess) = P(chess|Boy)·P(Boy)/P(chess) = (0.30×0.55)/0.255 = 0.165/0.255 = 11/17 ≈ 0.647.",
-          "solution_he": "P(בן|שחמט) = P(שחמט|בן)·P(בן)/P(שחמט) = (0.30×0.55)/0.255 = 0.165/0.255 = 11/17 ≈ 0.647.",
-          "points": 7
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Events $A$ and $B$: $P(A) = 0.5$, $P(B) = 0.6$, $P(A \\cup B) = 0.8$. Find $P(A \\mid B)$ and check if they are independent.",
-          "body_he": "אירועים $A$ ו-$B$: $P(A) = 0.5$, $P(B) = 0.6$, $P(A \\cup B) = 0.8$. מצאו $P(A \\mid B)$ ובדקו אי-תלות.",
-          "solution_en": "P(A∩B) = 0.5+0.6−0.8 = 0.3. P(A|B) = 0.3/0.6 = 0.5 = P(A). Independent.",
-          "solution_he": "P(A∩B) = 0.5+0.6−0.8 = 0.3. P(A|B) = 0.3/0.6 = 0.5 = P(A). בלתי-תלויים.",
-          "points": 7
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "A factory has two machines. Machine A produces 60% of items; 3% are defective. Machine B produces 40% of items; 5% are defective. Find $P(\\text{random item is defective})$.",
-          "body_he": "מפעל עם שני מכונות. מכונה A מייצרת 60% מהפריטים; 3% פגומים. מכונה B מייצרת 40%; 5% פגומים. מצאו $P(\\text{random defective item})$.",
-          "solution_en": "P(defect) = 0.03×0.6 + 0.05×0.4 = 0.018 + 0.020 = 0.038 = 3.8%.",
-          "solution_he": "P(פגום) = 0.03×0.6 + 0.05×0.4 = 0.018 + 0.020 = 0.038 = 3.8%.",
-          "points": 7
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "From the factory in e9: given an item is defective, find the probability it came from machine B.",
-          "body_he": "מהמפעל בתרגיל e9: בהינתן שפריט פגום, מצאו את ההסתברות שהגיע ממכונה B.",
-          "solution_en": "### Move 1: Use Bayes with the total from e9\n$P(\\text{defect}) = 0.038$ from exercise e9. Machine B contributes $P(\\text{defect}|B) \\cdot P(B) = 0.05 \\times 0.4 = 0.020$.\n\n### Move 2: Apply Bayes\n$$P(B \\mid \\text{defect}) = \\frac{0.020}{0.038} = \\frac{10}{19} \\approx 0.526$$\n\nMachine B has a higher defect rate (5% vs 3%), so among defective items it is slightly overrepresented — yet still under half because A produces more items overall.",
-          "solution_he": "### צעד 1: בייס עם הסכום מ-e9\n$P(\\text{defective}) = 0.038$ מתרגיל e9. מכונה B תורמת $P(\\text{defective}|B) \\cdot P(B) = 0.05 \\times 0.4 = 0.020$.\n\n### צעד 2: יישום בייס\n$$P(B \\mid \\text{defective}) = \\frac{0.020}{0.038} = \\frac{10}{19} \\approx 0.526$$\n\nלמכונה B שיעור פגמים גבוה יותר (5% מול 3%), לכן בקרב פריטים פגומים היא מיוצגת מעט יתר — אך עדיין פחות ממחצית כי A מייצרת יותר פריטים בסך הכל.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Urn 1: 3 white, 2 black. Urn 2: 1 white, 4 black. A die is rolled: if ≤ 4, pick from Urn 1; if > 4, pick from Urn 2. Find (a) P(white ball) and (b) P(Urn 1 | white ball).",
-          "body_he": "קלנה 1: 3 לבנים, 2 שחורים. קלנה 2: 1 לבן, 4 שחורים. מטילים קוביה: אם ≤ 4, לוקחים מקלנה 1; אם > 4, מקלנה 2. מצאו (א) P(לבן) ו-(ב) P(קלנה 1 | לבן).",
-          "solution_en": "(a) P(W) = (3/5)·(4/6) + (1/5)·(2/6) = 12/30 + 2/30 = 14/30 = 7/15. (b) P(U1|W) = (12/30)/(14/30) = 12/14 = 6/7.",
-          "solution_he": "(א) P(לבן) = (3/5)·(4/6) + (1/5)·(2/6) = 12/30 + 2/30 = 14/30 = 7/15. (ב) P(קלנה1|לבן) = (12/30)/(14/30) = 12/14 = 6/7.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A disease affects 1% of the population. A test is 95% accurate for positive cases (sensitivity) and 90% accurate for negative cases (specificity). If a person tests positive, what is the probability they actually have the disease?",
-          "body_he": "מחלה פוגעת ב-1% מהאוכלוסייה. בדיקה מדויקת ב-95% עבור חולים (רגישות) ו-90% עבור בריאים (ספציפיות). אם אדם נבדק חיובי, מה ההסתברות שיש לו את המחלה?",
-          "solution_en": "P(D) = 0.01. P(+|D) = 0.95. P(+|D̄) = 0.10. P(+) = 0.95×0.01 + 0.10×0.99 = 0.0095+0.099 = 0.1085. P(D|+) = 0.0095/0.1085 ≈ 8.76%.",
-          "solution_he": "P(M) = 0.01. P(+|M) = 0.95. P(+|לא M) = 0.10. P(+) = 0.95×0.01 + 0.10×0.99 = 0.0095+0.099 = 0.1085. P(M|+) = 0.0095/0.1085 ≈ 8.76%.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "A card is drawn from a standard 52-card deck. Given that it is a face card (J, Q, K), find the probability it is a king.",
-          "body_he": "שולפים קלף מחפיסת 52 קלפים. בהינתן שהוא קלף פנים (J, Q, K), מצאו את ההסתברות שהוא מלך.",
-          "solution_en": "### Move 1: Restrict the sample space\nGiven a face card, the sample space is $\\{J,Q,K\\}$ in each of 4 suits — 12 equally likely outcomes.\n\n### Move 2: Count kings within faces\nExactly 4 of those 12 are kings (one per suit).\n$$P(\\text{King} \\mid \\text{Face}) = \\frac{4}{12} = \\frac{1}{3}$$\n\nAlternatively: $P(K \\cap F) = 4/52$ and $P(F) = 12/52$, so $(4/52)/(12/52) = 1/3$. Both methods agree.",
-          "solution_he": "### צעד 1: הגבלת מרחב המדגם\nבהינתן קלף פנים, מרחב המדגם הוא $\\{J,Q,K\\}$ בכל אחת מ-4 הסדרות — 12 תוצאות שווי-סיכוי.\n\n### צעד 2: ספירת מלכים בתוך פנים\nבדיוק 4 מתוך 12 הם מלכים (אחד לכל סדרה).\n$$P(\\text{king} \\mid \\text{face}) = \\frac{4}{12} = \\frac{1}{3}$$\n\nלחלופין: $P(K \\cap F) = 4/52$ ו-$P(F) = 12/52$, לכן $(4/52)/(12/52) = 1/3$. שתי השיטות מתאימות.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Confusing $P(A|B)$ with $P(B|A)$.**\n$P(A|B) \\neq P(B|A)$ in general. The medical test paradox is the classic example: $P(\\text{disease}|\\text{positive})$ is very different from $P(\\text{positive}|\\text{disease})$. Always put the **stated condition** in the denominator. \"Given B\" → divide by $P(B)$, not $P(A)$.\n\n**Mistake 2 — Assuming independence when it is not stated.**\nOnly use $P(A\\cap B) = P(A)\\cdot P(B)$ if the problem explicitly says the events are independent, or if you have verified $P(A|B) = P(A)$. Drawing two cards **without replacement** creates dependence — the second draw depends on the first.\n\n**Mistake 3 — Using the wrong total as denominator in survey problems.**\nIf 40% of everyone likes both sports, that is $P(S \\cap B)$, not $P(B|S)$. The conditional probability divides by the subgroup total ($P(S) = 60\\%$), giving $2/3$, not $0.40$.\n\n**Mistake 4 — Forgetting to compute total probability before Bayes.**\nIn two-urn problems, you need $P(R)$ from part (a) as the denominator in part (b). Skipping the tree and guessing $P(A|R) = P(A)$ is wrong — observation updates belief.",
-      "body_he_md": "**טעות 1 — בלבול בין $P(A|B)$ ל-$P(B|A)$.**\n$P(A|B) \\neq P(B|A)$ בדרך כלל. פרדוקס הבדיקה הרפואית הוא הדוגמה הקלאסית: $P(\\text{disease}|\\text{positive})$ שונה מאוד מ-$P(\\text{positive}|\\text{disease})$. תמיד שימו את **התנאי המצוין** במכנה. \"בהינתן B\" → חלקו ב-$P(B)$, לא ב-$P(A)$.\n\n**טעות 2 — הנחת אי-תלות כשלא צוין.**\nהשתמשו ב-$P(A\\cap B) = P(A)\\cdot P(B)$ רק אם הבעיה אומרת במפורש שהאירועים בלתי-תלויים, או אם אימתתם $P(A|B) = P(A)$. שליפת שני קלפים **ללא החזרה** יוצרת תלות — השליפה השנייה תלויה בראשונה.\n\n**טעות 3 — שימוש בסכום הלא נכון כמכנה בבעיות סקר.**\nאם 40% מכל האנשים אוהבים שני ספורט, זה $P(S \\cap B)$, לא $P(B|S)$. ההסתברות המותנית מחלקת בסכום תת-הקבוצה ($P(S) = 60\\%$), ונותנת $2/3$, לא $0.40$.\n\n**טעות 4 — שכחת חישוב הסתברות כוללת לפני בייס.**\nבבעיות שתי קלנות, צריך $P(R)$ מחלק (א) כמכנה בחלק (ב). דילוג על העץ וניחוש $P(A|R) = P(A)$ שגוי — תצפית מעדכנת את האמונה."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Conditional probability is the gateway to the rest of the 3-unit statistics track on A Step Forward. It connects directly to **independence** (lesson: `probability_basics_3pt`), **binomial trials** where each trial's success probability may depend on prior outcomes, and later **random variables** where $P(X = k)$ often requires conditioning on a subgroup.\n\n**Why it matters for Bagrut:** Question 17–20 on the 3-unit exam frequently combines a survey table with a conditional follow-up, or a two-urn problem with parts (a) total probability and (b) Bayes. These are worth 5–6 marks combined — mastering the tree method saves time under pressure.\n\n**Cross-subject link:** Medical screening problems (positive test → probability of disease) appear in biology contexts too. The math is identical: sensitivity, specificity, and base rate map directly to $P(+|D)$, $P(+|\\bar{D})$, and $P(D)$.\n\n**Real-world skill:** Every time you update a belief after new evidence — \"it rained, so the picnic is probably cancelled\" — you are reasoning conditionally, even if informally.",
-      "body_he_md": "הסתברות מותנית היא שער לשאר מסלול הסטטיסטיקה ב-3 יח' ב-A Step Forward. היא מתחברת ישירות ל**אי-תלות** (שיעור: `probability_basics_3pt`), **ניסויי ברנולי** שבהם הסתברות הצלחה עשויה להיות תלויה בתוצאות קודמות, ול**משתנים מקריים** מאוחרים שבהם $P(X = k)$ לעיתים דורש תנאי על תת-קבוצה.\n\n**למה זה חשוב לבגרות:** שאלות 17–20 בבגרות 3 יח' משלבות לעיתים קרובות טבלת סקר עם המשך מותנה, או בעיית שתי קלנות עם (א) הסתברות כוללת ו-(ב) בייס. אלו שוות 5–6 נקודות יחד — שליטה בשיטת העץ חוסכת זמן תחת לחץ.\n\n**קישור בין-מקצועי:** בעיות סינון רפואי (בדיקה חיובית → הסתברות למחלה) מופיעות גם בהקשר ביולוגי. המתמטיקה זהה: רגישות, ספציפיות ושכיחות בסיס מתאימות ל-$P(+|M)$, $P(+|\\overline{M})$ ו-$P(M)$.\n\n**מיומנות מהעולם האמיתי:** בכל פעם שמעדכנים אמונה אחרי ראיה חדשה — \"ירד גשם, אז כנראה שהפיקניק בוטל\" — מסקנים באופן מותנה, גם אם לא פורמלי."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas — write these from memory:**\n- Conditional: $P(A\\mid B) = \\dfrac{P(A\\cap B)}{P(B)}$ — condition in denominator\n- Joint (multiplication): $P(A\\cap B) = P(B)\\cdot P(A\\mid B)$\n- Independence: $P(A\\cap B) = P(A)\\cdot P(B)$ — only when verified or stated\n- Total probability: $P(A) = P(A\\mid B)P(B) + P(A\\mid\\bar{B})P(\\bar{B})$\n- Bayes: $P(B\\mid A) = \\dfrac{P(A\\mid B)P(B)}{P(A)}$ — reverse the condition\n\n**Typical Bagrut 3pt patterns (know the mark allocation):**\n1. Survey table → find $P(A\\mid B)$ from joint and marginal. (3–4 marks)\n2. Two draws without replacement → conditional then joint. (4–5 marks)\n3. Two urns / two machines → (a) total probability, (b) Bayes. (5–6 marks combined)\n4. Given $P(A\\cup B)$ → find $P(A\\cap B)$, then conditional, then independence. (4–5 marks)\n\n**Last-minute checklist:**\n- Draw a tree for any two-stage problem.\n- Label each branch with its probability before multiplying.\n- For Bayes, compute the denominator (total probability) first.\n- Check: is the answer between 0 and 1?",
-      "body_he_md": "**נוסחאות מרכזיות — כתבו מהזיכרון:**\n- מותנית: $P(A\\mid B) = \\dfrac{P(A\\cap B)}{P(B)}$ — תנאי במכנה\n- חיתוך (כפל): $P(A\\cap B) = P(B)\\cdot P(A\\mid B)$\n- אי-תלות: $P(A\\cap B) = P(A)\\cdot P(B)$ — רק כשאומת או צוין\n- כוללת: $P(A) = P(A\\mid B)P(B) + P(A\\mid\\bar{B})P(\\bar{B})$\n- בייס: $P(B\\mid A) = \\dfrac{P(A\\mid B)P(B)}{P(A)}$ — היפוך התנאי\n\n**דפוסי שאלות טיפוסיות בבגרות 3 יח' (הכירו את חלוקת הנקודות):**\n1. טבלת סקר → $P(A\\mid B)$ ממשותף ושולי. (3–4 נק')\n2. שתי שליפות ללא החזרה → מותנית ואז משותפת. (4–5 נק')\n3. שתי קלנות / שתי מכונות → (א) כוללת, (ב) בייס. (5–6 נק' יחד)\n4. נתון $P(A\\cup B)$ → $P(A\\cap B)$, מותנית, אי-תלות. (4–5 נק')\n\n**רשימת בדיקה לפני הבחינה:**\n- סרטטו עץ לכל בעיה דו-שלבית.\n- סמנו כל ענף בהסתברותו לפני כפל.\n- לבייס, חשבו קודם את המכנה (הסתברות כוללת).\n- בדקו: האם התשובה בין 0 ל-1?"
+      "title_en": "A question like in the exam: weather and being late",
+      "title_he": "שאלה כמו בבחינה: מזג אוויר ואיחורים",
+      "body_en_md": "**The probability of rain tomorrow is 0.4. If it rains, Noa is late with probability 0.5. If it does not rain, the probability is 0.1.**\n**(a) What is the probability that it rains and Noa is late? (b) What is the probability that Noa is late? (c) Does being late depend on the rain?**\n\n(a) $0.4\\cdot0.5=0.2$.\n\n(b)\n1. Rain and late: $0.2$.\n2. No rain, and late: $0.6\\cdot0.1=0.06$.\n3. Two ways, add: $0.26$.\n\n(c) Yes. With rain the chance of being late is $0.5$, and without rain $0.1$. It changes, so there is dependence.",
+      "body_he_md": "**ההסתברות לגשם מחר היא 0.4. אם יורד גשם, נועה מאחרת בהסתברות 0.5. אם לא יורד גשם, היא מאחרת בהסתברות 0.1.**\n**(א) מה ההסתברות שיירד גשם ונועה תאחר? (ב) מה ההסתברות שנועה תאחר? (ג) האם האיחור תלוי בגשם?**\n\n(א) $0.4\\cdot0.5=0.2$.\n\n(ב)\n1. גשם ואיחור: $0.2$.\n2. בלי גשם, ואיחור: $0.6\\cdot0.1=0.06$.\n3. שתי דרכים, מחברים: $0.26$.\n\n(ג) כן. בגשם הסיכוי לאיחור הוא $0.5$, ובלי גשם $0.1$. הוא משתנה, ולכן יש תלות.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "0.4",
+                "then": [
+                  {
+                    "p": "0.5",
+                    "tone": "accent",
+                    "text_he": "איחור",
+                    "text_en": "Late"
+                  },
+                  {
+                    "p": "0.5",
+                    "text_he": "בזמן",
+                    "text_en": "On time"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "גשם",
+                "text_en": "Rain"
+              },
+              {
+                "p": "0.6",
+                "then": [
+                  {
+                    "p": "0.1",
+                    "tone": "accent",
+                    "text_he": "איחור",
+                    "text_en": "Late"
+                  },
+                  {
+                    "p": "0.9",
+                    "text_he": "בזמן",
+                    "text_en": "On time"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "יבש",
+                "text_en": "Dry"
+              }
+            ],
+            "alt_he": "תרשים עץ: גשם 0.4 עם איחור 0.5; יבש 0.6 עם איחור 0.1.",
+            "alt_en": "A tree diagram: rain 0.4 with late 0.5; dry 0.6 with late 0.1."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה ההסתברות שלא יירד גשם ונועה תגיע בזמן?",
+            "prompt_en": "What is the probability that it does not rain and Noa is on time?",
+            "accept": [
+              "0.54"
+            ],
+            "hint_he": "הענף התחתון ביותר.",
+            "hint_en": "The lowest branch.",
+            "right_he": "$0.6\\cdot0.9=0.54$.",
+            "right_en": "$0.6\\cdot0.9=0.54$.",
+            "slips": [
+              {
+                "answer": "1.5",
+                "say_he": "לאורך ענף כופלים, לא מחברים.",
+                "say_en": "Along a branch multiply, do not add."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Conditional probability:** $P(A\\mid B) = P(A\\cap B)/P(B)$ — restricts the sample space to outcomes where $B$ occurred. The condition always defines the denominator.\n- **Joint probability:** $P(A\\cap B) = P(B) \\cdot P(A\\mid B)$ — multiply along a tree branch for sequential events.\n- **Independence:** $P(A\\mid B) = P(A)$, equivalently $P(A\\cap B) = P(A)\\cdot P(B)$. Must be verified, not assumed.\n- **Total probability:** for two-stage problems — multiply along each branch, then add across branches that lead to the same outcome.\n- **Bayes' theorem:** given an observed outcome, find which cause is most likely: $P(B\\mid A) = P(A\\mid B)P(B)/P(A)$.\n- **Problem-solving habit:** define events, draw a tree, identify the condition, pick the formula, verify $0 \\le P \\le 1$.",
-      "body_he_md": "- **הסתברות מותנית:** $P(A\\mid B) = P(A\\cap B)/P(B)$ — מגבילה את מרחב המדגם לתוצאות שבהן $B$ קרה. התנאי תמיד קובע את המכנה.\n- **הסתברות משותפת:** $P(A\\cap B) = P(B) \\cdot P(A\\mid B)$ — כפלו לאורך ענף עץ לאירועים רציפים.\n- **אי-תלות:** $P(A\\mid B) = P(A)$, שקול ל-$P(A\\cap B) = P(A)\\cdot P(B)$. חייבת להיות מאומתת, לא מונחית.\n- **הסתברות כוללת:** לבעיות דו-שלביות — כפלו לאורך כל ענף, ואז חברו ענפים שמובילים לאותה תוצאה.\n- **משפט בייס:** בהינתן תוצאה שנצפתה, מצאו איזו סיבה סבירה יותר: $P(B\\mid A) = P(A\\mid B)P(B)/P(A)$.\n- **הרגל פתרון:** הגדירו אירועים, סרטטו עץ, זהו תנאי, בחרו נוסחה, אמתו $0 \\le P \\le 1$."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Ask: does the first change the second? If not, they are independent.\n2. Both: multiply along the branch.\n3. Without putting back: update the numbers before you multiply.\n4. Several ways: add them.\n5. \"Given that\": look only at that group.\n\nNow on your own: **a bag holds 5 red balls and 5 blue ones. Two are taken without putting back.**",
+      "body_he_md": "1. שואלים: האם הראשון משנה את השני? אם לא, הם בלתי תלויים.\n2. גם וגם: כופלים לאורך הענף.\n3. בלי החזרה: מעדכנים את המספרים לפני שכופלים.\n4. כמה דרכים: מחברים ביניהן.\n5. \"ידוע ש\": מסתכלים רק על הקבוצה הזאת.\n\nעכשיו לבד: **בשקית 5 כדורים אדומים ו-5 כחולים. מוציאים שניים בלי להחזיר.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה הסיכוי ששניהם אדומים?",
+            "prompt_en": "What is the chance that both are red?",
+            "options_he": [
+              "$\\frac14$",
+              "$\\frac29$",
+              "$\\frac49$"
+            ],
+            "options_en": [
+              "$\\frac14$",
+              "$\\frac29$",
+              "$\\frac49$"
+            ],
+            "correct": 1,
+            "hint_he": "$\\frac{5}{10}$, ואז נשארו 4 מתוך 9.",
+            "hint_en": "$\\frac{5}{10}$, and then 4 are left out of 9.",
+            "right_he": "$\\frac{5}{10}\\cdot\\frac49=\\frac{20}{90}=\\frac29$.",
+            "right_en": "$\\frac{5}{10}\\cdot\\frac49=\\frac{20}{90}=\\frac29$."
+          },
+          {
+            "prompt_he": "ומה הסיכוי ששניהם באותו צבע?",
+            "prompt_en": "And what is the chance that both are the same colour?",
+            "options_he": [
+              "$\\frac29$",
+              "$\\frac12$",
+              "$\\frac49$"
+            ],
+            "options_en": [
+              "$\\frac29$",
+              "$\\frac12$",
+              "$\\frac49$"
+            ],
+            "correct": 2,
+            "hint_he": "שני אדומים או שני כחולים.",
+            "hint_en": "Two red or two blue.",
+            "right_he": "$\\frac29+\\frac29=\\frac49$.",
+            "right_en": "$\\frac29+\\frac29=\\frac49$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -270,793 +1083,272 @@
       "multiplication_rule"
     ],
     "key_insights": [
-      "\"Given that\" shrinks the group: only those who fit the condition are left.",
-      "Divide by the size of the smaller group, not by everyone.",
-      "If the condition does not change the chance, the events are independent."
+      "Ask every time whether the first event changes the chance of the second.",
+      "Along one way multiply, between ways add."
     ],
     "common_misconceptions": [
       {
-        "wrong": "P(A given B) equals P(B given A)",
-        "correction": "Most basketball players are tall, but most tall people are not basketball players. Ask which group you are inside.",
-        "detect_phrase_en": "given that",
-        "detect_phrase_he": "ידוע ש"
+        "wrong": "Keeping the same denominator without putting back",
+        "correction": "One is gone, so there is one less altogether.",
+        "detect_phrase_en": "4/10 times 4/10",
+        "detect_phrase_he": "4/10 כפול 4/10"
       },
       {
-        "wrong": "Always divide by the total",
-        "correction": "After \"given\", the total is only those who fit the condition.",
-        "detect_phrase_en": "divide by",
-        "detect_phrase_he": "לחלק ב"
-      },
-      {
-        "wrong": "Two events in the same story are independent",
-        "correction": "Check it: does knowing one change the chance of the other?",
-        "detect_phrase_en": "independent",
-        "detect_phrase_he": "בלתי תלוי"
+        "wrong": "Counting only one order for one of each",
+        "correction": "It can happen in two orders. Add both.",
+        "detect_phrase_en": "chocolate then vanilla only",
+        "detect_phrase_he": "רק שוקולד ואז וניל"
       }
     ],
-    "tutor_pacing_hint": "Use a two-way table with real numbers of people, and cover the rows that no longer matter."
+    "prerequisites_to_check_before_teaching": [
+      "probability_basic"
+    ],
+    "coach_drill_skills": [
+      "multiply_along_a_branch",
+      "without_putting_back",
+      "out_of_whom"
+    ],
+    "tutor_pacing_hint": "Ask what is left in the box before the second draw."
   },
   "questions": [
     {
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Two fair coins are flipped. Find the probability of two heads.",
-      "stem_he": "מטילים שני מטבעות הוגנים. מצאו את ההסתברות לשני 'עץ'.",
-      "explanation_en": "**Independent, so multiply.** $\\dfrac{1}{2}\\cdot\\dfrac{1}{2} = \\dfrac{1}{4}$.\n\n**Answer:** $\\dfrac{1}{4}$.",
-      "explanation_he": "**בלתי-תלויים, לכן מכפילים.** $\\dfrac{1}{2}\\cdot\\dfrac{1}{2} = \\dfrac{1}{4}$.\n\n**תשובה:** $\\dfrac{1}{4}$.",
-      "skill_atoms": [
-        "independent_events"
-      ],
-      "answer_payload": {
-        "value": 0.25
-      },
-      "source_item_id": "61b91459-77ed-53a3-a88a-9ca6f7a82a98",
-      "points_level_min": "3pt",
-      "correct_answer": "0.25",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
-      ],
-      "verify": {
-        "expr": "0.25",
-        "expected": 0.25
-      }
-    },
-    {
-      "ord": 2,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "stem_en": "True or False: for independent events, $P(A \\cap B) = P(A)\\cdot P(B)$.",
-      "stem_he": "נכון או לא נכון: עבור מאורעות בלתי-תלויים, $P(A \\cap B) = P(A)\\cdot P(B)$.",
-      "explanation_en": "**Definition of independence.** The joint probability is the product — **true**.",
-      "explanation_he": "**הגדרת אי-תלות.** ההסתברות המשותפת היא המכפלה — **נכון**.",
-      "skill_atoms": [
-        "independent_events"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "edaaee81-0e6f-561c-9230-e3af2bf17a6c",
-      "points_level_min": "3pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "A box has $4$ good and $2$ defective bulbs. Two are picked without replacement. Find $P(\\text{both good})$.",
-      "stem_he": "בקופסה $4$ נורות תקינות ו-$2$ פגומות. בוחרים שתיים ללא החזרה. מצאו את ההסתברות ששתיהן תקינות.",
-      "explanation_en": "**Step 1 — First good.** $\\dfrac{4}{6}$.\n\n**Step 2 — Second good (one fewer good, one fewer total).** $\\dfrac{3}{5}$.\n\n**Step 3 — Multiply.** $\\dfrac{4}{6}\\cdot\\dfrac{3}{5} = \\dfrac{12}{30} = \\dfrac{2}{5}$.\n\n**Answer:** $\\dfrac{2}{5} = 0.4$.",
-      "explanation_he": "**שלב 1 — תקינה ראשונה.** $\\dfrac{4}{6}$.\n\n**שלב 2 — תקינה שנייה.** $\\dfrac{3}{5}$.\n\n**שלב 3 — כפל.** $\\dfrac{12}{30} = \\dfrac{2}{5}$.\n\n**תשובה:** $\\dfrac{2}{5} = 0.4$.",
-      "skill_atoms": [
-        "dependent_events",
-        "multiplication_rule"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — First good.** $\\dfrac{4}{6}$.",
-          "**Step 2 — Second good (one fewer good, one fewer total).** $\\dfrac{3}{5}$.",
-          "**Step 3 — Multiply.** $\\dfrac{4}{6}\\cdot\\dfrac{3}{5} = \\dfrac{12}{30} = \\dfrac{2}{5}$.",
-          "**Answer:** $\\dfrac{2}{5} = 0.4$."
-        ],
-        "steps_he": [
-          "**שלב 1 — תקינה ראשונה.** $\\dfrac{4}{6}$.",
-          "**שלב 2 — תקינה שנייה.** $\\dfrac{3}{5}$.",
-          "**שלב 3 — כפל.** $\\dfrac{12}{30} = \\dfrac{2}{5}$.",
-          "**תשובה:** $\\dfrac{2}{5} = 0.4$."
-        ]
-      },
-      "source_item_id": "a5e7caf2-1a1a-5a6a-bb8f-1c0414b82b6d",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "3pt",
-      "archetypes": [
-        "conceptual"
-      ],
-      "needs_review": true
-    },
-    {
-      "ord": 4,
       "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "Two fair coins are flipped. What is $P(\\text{two heads})$?",
-      "stem_he": "מטילים שני מטבעות הוגנים. מהי ההסתברות לשני 'עץ'?",
-      "explanation_en": "The coins do not affect each other, so multiply: $\\frac12\\cdot\\frac12=\\frac14$. You can also count four results: HH, HT, TH, TT, and only one fits.",
-      "explanation_he": "המטבעות לא משפיעים זה על זה, לכן כופלים: $\\frac12\\cdot\\frac12=\\frac14$. אפשר גם לספור ארבע תוצאות: עץ-עץ, עץ-פלי, פלי-עץ, פלי-פלי, ורק אחת מתאימה.",
-      "skill_atoms": [
-        "independent_events"
-      ],
+      "difficulty": "easy",
+      "stem_en": "A die is rolled twice. Does the first result change the chance of the second?",
+      "stem_he": "מטילים קובייה פעמיים. האם התוצאה הראשונה משנה את הסיכוי של השנייה?",
       "answer_payload": {
         "options_en": [
-          "$\\tfrac{1}{4}$",
-          "$\\tfrac{1}{2}$",
-          "$\\tfrac{1}{3}$",
-          "$\\tfrac{3}{4}$"
+          "Yes, the events are dependent",
+          "No, the events are independent"
         ],
         "options_he": [
-          "$\\tfrac{1}{4}$",
-          "$\\tfrac{1}{2}$",
-          "$\\tfrac{1}{3}$",
-          "$\\tfrac{3}{4}$"
+          "כן, המאורעות תלויים",
+          "לא, המאורעות בלתי תלויים"
         ],
-        "correct_index": 0
+        "correct_index": 1
       },
-      "source_item_id": "eb955c49-518c-5a96-8447-612465861353",
-      "points_level_min": "3pt",
-      "options_en": [
-        "$\\tfrac{1}{4}$",
-        "$\\tfrac{1}{2}$",
-        "$\\tfrac{1}{3}$",
-        "$\\tfrac{3}{4}$"
-      ],
-      "options_he": [
-        "$\\tfrac{1}{4}$",
-        "$\\tfrac{1}{2}$",
-        "$\\tfrac{1}{3}$",
-        "$\\tfrac{3}{4}$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Two dice are rolled. Find the probability of getting a $6$ on both.",
-      "stem_he": "מטילים שתי קוביות. מצאו את ההסתברות לקבל $6$ בשתיהן.",
-      "explanation_en": "**Independent.** $\\dfrac{1}{6}\\cdot\\dfrac{1}{6} = \\dfrac{1}{36}$.\n\n**Answer:** $\\dfrac{1}{36}$.",
-      "explanation_he": "**בלתי-תלויים.** $\\dfrac{1}{6}\\cdot\\dfrac{1}{6} = \\dfrac{1}{36}$.\n\n**תשובה:** $\\dfrac{1}{36}$.",
+      "explanation_en": "A die has no memory. The events are independent.",
+      "explanation_he": "לקובייה אין זיכרון. המאורעות בלתי תלויים.",
       "skill_atoms": [
         "independent_events"
       ],
-      "answer_payload": {
-        "value": 0.027778
-      },
-      "source_item_id": "d5596710-0ab4-589f-9f34-e1b21ee3a87a",
-      "points_level_min": "3pt",
-      "correct_answer": "0.027778",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.027778",
-        "expected": 0.027778
-      }
+      "ord": 1
     },
     {
-      "ord": 6,
       "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A bag has $3$ red and $2$ blue balls. Two are drawn without replacement. Find $P(\\text{both red})$.",
-      "stem_he": "בשקית $3$ אדומים ו-$2$ כחולים. שולפים שניים ללא החזרה. מצאו את ההסתברות ששניהם אדומים.",
-      "explanation_en": "**First red.** $\\dfrac{3}{5}$.\n\n**Second red (one fewer red, one fewer total).** $\\dfrac{2}{4}$.\n\n**Multiply.** $\\dfrac{3}{5}\\cdot\\dfrac{2}{4} = \\dfrac{3}{10}$.\n\n**Answer:** $\\dfrac{3}{10}$.",
-      "explanation_he": "**אדום ראשון.** $\\dfrac{3}{5}$.\n\n**אדום שני (אחד פחות מכל).** $\\dfrac{2}{4}$.\n\n**כפל.** $\\dfrac{3}{10}$.\n\n**תשובה:** $\\dfrac{3}{10}$.",
-      "skill_atoms": [
-        "dependent_events",
-        "multiplication_rule"
-      ],
-      "answer_payload": {
-        "value": 0.3
-      },
-      "source_item_id": "b651f63a-0ae4-5316-8fd3-f73a6d6507bc",
-      "points_level_min": "3pt",
-      "correct_answer": "0.3",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.3",
-        "expected": 0.3
-      }
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A bag has $3$ red and $2$ blue balls. Two are drawn without replacement. Find $P(\\text{both blue})$.",
-      "stem_he": "בשקית $3$ אדומים ו-$2$ כחולים. שולפים שניים ללא החזרה. מצאו את ההסתברות ששניהם כחולים.",
-      "explanation_en": "**First blue.** $\\dfrac{2}{5}$.\n\n**Second blue.** $\\dfrac{1}{4}$.\n\n**Multiply.** $\\dfrac{2}{5}\\cdot\\dfrac{1}{4} = \\dfrac{1}{10}$.\n\n**Answer:** $\\dfrac{1}{10}$.",
-      "explanation_he": "**כחול ראשון.** $\\dfrac{2}{5}$.\n\n**כחול שני.** $\\dfrac{1}{4}$.\n\n**כפל.** $\\dfrac{1}{10}$.\n\n**תשובה:** $\\dfrac{1}{10}$.",
-      "skill_atoms": [
-        "dependent_events",
-        "multiplication_rule"
-      ],
-      "answer_payload": {
-        "value": 0.1
-      },
-      "source_item_id": "4b3c8fce-5e9c-5465-8aa2-e7dc0a881e16",
-      "points_level_min": "3pt",
-      "correct_answer": "0.1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.1",
-        "expected": 0.1
-      }
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Given $P(A \\cap B) = 0.2$ and $P(A) = 0.5$, find $P(B \\mid A)$.",
-      "stem_he": "בהינתן $P(A \\cap B) = 0.2$ ו-$P(A) = 0.5$, מצאו את $P(B \\mid A)$.",
-      "explanation_en": "\"Given $A$\" means looking only at the cases where $A$ happened, so divide by $P(A)$: $\\frac{0.2}{0.5}=0.4$. Always divide by the event written after the bar.",
-      "explanation_he": "\"בהינתן $A$\" אומר שמסתכלים רק על המקרים שבהם $A$ קרה, לכן מחלקים ב-$P(A)$: $\\frac{0.2}{0.5}=0.4$. מחלקים תמיד במאורע שכתוב אחרי הקו.",
-      "skill_atoms": [
-        "conditional_probability"
-      ],
+      "difficulty": "easy",
+      "stem_en": "The chance that Danny gets up on time is 0.8, and the chance of rain is 0.5. They are unrelated. What is the chance that both happen?",
+      "stem_he": "הסיכוי שדני יקום בזמן הוא 0.8, והסיכוי שירד גשם הוא 0.5. אין קשר ביניהם. מה הסיכוי ששניהם יקרו?",
+      "correct_answer": "0.4",
       "answer_payload": {
         "value": 0.4
       },
-      "source_item_id": "6ce2c029-7b00-5762-af5c-a78f437b2479",
-      "points_level_min": "3pt",
-      "correct_answer": "0.4",
-      "archetypes": [
-        "procedural",
-        "application"
+      "explanation_en": "$0.8\\cdot0.5=0.4$.",
+      "explanation_he": "$0.8\\cdot0.5=0.4$.",
+      "skill_atoms": [
+        "multiplication_rule",
+        "independent_events"
       ],
-      "verify": {
-        "expr": "0.4",
-        "expected": 0.4
-      }
+      "ord": 2
     },
     {
-      "ord": 9,
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: when two balls are taken without putting back, the probability of the second depends on the first.",
+      "stem_he": "נכון או לא נכון: כשמוציאים שני כדורים בלי להחזיר, ההסתברות של השני תלויה בראשון.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "True. After the first draw there are fewer balls left.",
+      "explanation_he": "נכון. אחרי ההוצאה הראשונה נשארים פחות כדורים.",
+      "skill_atoms": [
+        "dependent_events"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "In a class 10 students learn Arabic, and 4 of them learn French too. A student is chosen who is known to learn Arabic. What is the chance that they learn French too?",
+      "stem_he": "בכיתה 10 תלמידים לומדים ערבית, ו-4 מהם לומדים גם צרפתית. בוחרים תלמיד שידוע שהוא לומד ערבית. מה הסיכוי שהוא לומד גם צרפתית?",
+      "correct_answer": "0.4",
+      "answer_payload": {
+        "value": 0.4
+      },
+      "explanation_en": "Look only at the 10 who learn Arabic: 4 out of 10.",
+      "explanation_he": "מסתכלים רק על 10 לומדי הערבית: 4 מתוך 10.",
+      "skill_atoms": [
+        "conditional_probability"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "A bag holds 3 red balls and 7 blue ones. Two are taken without putting back. What is the chance that both are red?",
+      "stem_he": "בשקית 3 כדורים אדומים ו-7 כחולים. מוציאים שניים בלי להחזיר. מה הסיכוי ששניהם אדומים?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{9}{100}$",
+          "$\\frac{6}{10}$",
+          "$\\frac{1}{15}$",
+          "$\\frac{5}{19}$"
+        ],
+        "options_he": [
+          "$\\frac{9}{100}$",
+          "$\\frac{6}{10}$",
+          "$\\frac{1}{15}$",
+          "$\\frac{5}{19}$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "$\\frac{3}{10}\\cdot\\frac29=\\frac{6}{90}=\\frac{1}{15}$.",
+      "explanation_he": "$\\frac{3}{10}\\cdot\\frac29=\\frac{6}{90}=\\frac{1}{15}$.",
+      "skill_atoms": [
+        "dependent_events",
+        "multiplication_rule"
+      ],
+      "ord": 5
+    },
+    {
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "Events $A$ and $B$ are independent with $P(A) = 0.3$ and $P(B) = 0.5$. Find $P(A \\cap B)$.",
-      "stem_he": "המאורעות $A$ ו-$B$ בלתי-תלויים עם $P(A) = 0.3$ ו-$P(B) = 0.5$. מצאו $P(A \\cap B)$.",
-      "explanation_en": "**Independent, so multiply.** $0.3\\cdot 0.5 = 0.15$.\n\n**Answer:** $0.15$.",
-      "explanation_he": "**בלתי-תלויים, לכן מכפילים.** $0.3\\cdot 0.5 = 0.15$.\n\n**תשובה:** $0.15$.",
+      "stem_en": "A bag holds 3 red balls and 7 blue ones. A ball is taken, **put back**, and another is taken. What is the chance that both are red?",
+      "stem_he": "בשקית 3 כדורים אדומים ו-7 כחולים. מוציאים כדור, **מחזירים אותו**, ומוציאים שוב. מה הסיכוי ששניהם אדומים?",
+      "correct_answer": "0.09",
+      "answer_payload": {
+        "value": 0.09
+      },
+      "explanation_en": "It is put back, so the chance does not change: $0.3\\cdot0.3=0.09$.",
+      "explanation_he": "מחזירים, ולכן הסיכוי לא משתנה: $0.3\\cdot0.3=0.09$.",
       "skill_atoms": [
         "independent_events",
         "multiplication_rule"
       ],
-      "answer_payload": {
-        "value": 0.15
-      },
-      "source_item_id": "5afb314f-f07b-5689-af69-fc76c79c59c4",
-      "points_level_min": "3pt",
-      "correct_answer": "0.15",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.15",
-        "expected": 0.15
-      }
+      "ord": 6
     },
     {
-      "ord": 10,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "A fair die is rolled twice. Find the probability of rolling a $6$ both times.",
-      "stem_he": "מטילים קובייה הוגנת פעמיים. מצאו את ההסתברות לקבל $6$ בשתי הפעמים.",
-      "explanation_en": "**Independent rolls.** $\\left(\\dfrac{1}{6}\\right)^2 = \\dfrac{1}{36}$.\n\n**Answer:** $\\dfrac{1}{36}$.",
-      "explanation_he": "**הטלות בלתי-תלויות.** $\\left(\\dfrac{1}{6}\\right)^2 = \\dfrac{1}{36}$.\n\n**תשובה:** $\\dfrac{1}{36}$.",
-      "skill_atoms": [
-        "independent_events"
-      ],
+      "stem_en": "A coin is tossed twice. What is the chance of exactly one heads?",
+      "stem_he": "מטילים מטבע פעמיים. מה הסיכוי לקבל בדיוק \"עץ\" אחד?",
+      "correct_answer": "0.5",
       "answer_payload": {
-        "value": 0.027778
+        "value": 0.5
       },
-      "source_item_id": "f02fdd72-02b6-539e-8958-1d24d94fd92a",
-      "points_level_min": "3pt",
-      "correct_answer": "0.027778",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.027778",
-        "expected": 0.027778
-      }
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Two fair coins are flipped. Find $P(\\text{first head, then tail})$.",
-      "stem_he": "מטילים שני מטבעות הוגנים. מצאו את ההסתברות של 'עץ' ואז 'פלי'.",
-      "explanation_en": "You need exactly this order, heads then tails: $\\frac12\\cdot\\frac12=\\frac14$. For one of each in any order the answer would be $\\frac12$, because there are two orders.",
-      "explanation_he": "צריך את הסדר הזה בדיוק, עץ ואז פלי: $\\frac12\\cdot\\frac12=\\frac14$. אם היו שואלים על עץ אחד ופלי אחד בכל סדר, התשובה הייתה $\\frac12$, כי יש שני סדרים.",
+      "explanation_en": "Heads then tails, or tails then heads: $0.25+0.25=0.5$.",
+      "explanation_he": "עץ ואז פלי, או פלי ואז עץ: $0.25+0.25=0.5$.",
       "skill_atoms": [
-        "independent_events"
-      ],
-      "answer_payload": {
-        "value": 0.25
-      },
-      "source_item_id": "14881ca0-58de-5ed8-9d8e-8bee6a67e919",
-      "points_level_min": "3pt",
-      "correct_answer": "0.25",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.25",
-        "expected": 0.25
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Given $P(A \\cap B) = 0.1$ and $P(B) = 0.4$, find $P(A \\mid B)$.",
-      "stem_he": "בהינתן $P(A \\cap B) = 0.1$ ו-$P(B) = 0.4$, מצאו $P(A \\mid B)$.",
-      "explanation_en": "$B$ is after the bar, so divide by $P(B)$: $\\frac{0.1}{0.4}=\\frac14=0.25$. Multiplying, $0.1\\cdot0.4$, would give a number that is far too small.",
-      "explanation_he": "אחרי הקו כתוב $B$, לכן מחלקים ב-$P(B)$: $\\frac{0.1}{0.4}=\\frac14=0.25$. כפל, $0.1\\cdot0.4$, היה נותן מספר קטן מדי.",
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "answer_payload": {
-        "value": 0.25
-      },
-      "source_item_id": "c61e5ca5-7741-54b2-9047-8c58e8cbca25",
-      "points_level_min": "3pt",
-      "correct_answer": "0.25",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "verify": {
-        "expr": "0.25",
-        "expected": 0.25
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: drawing two cards without replacement makes the two draws dependent events.",
-      "stem_he": "נכון או לא נכון: שליפת שני קלפים ללא החזרה הופכת את שתי השליפות למאורעות תלויים.",
-      "explanation_en": "**Without replacement**, the first draw changes the second's probability ($\\tfrac{4}{52} \\ne \\tfrac{3}{51}$) — **true**.",
-      "explanation_he": "**ללא החזרה**, השליפה הראשונה משנה את הסתברות השנייה ($\\tfrac{4}{52} \\ne \\tfrac{3}{51}$) — **נכון**.",
-      "skill_atoms": [
-        "dependent_events"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "3ca14896-851b-5623-8759-dc6517570784",
-      "points_level_min": "3pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Two cards are drawn from $52$ without replacement. Find $P(\\text{both aces})$.",
-      "stem_he": "שולפים שני קלפים מתוך $52$ ללא החזרה. מצאו את ההסתברות ששניהם אסים.",
-      "explanation_en": "**First ace.** $\\dfrac{4}{52}$.\n\n**Second ace.** $\\dfrac{3}{51}$.\n\n**Multiply.** $\\dfrac{4}{52}\\cdot\\dfrac{3}{51} = \\dfrac{1}{221}$.\n\n**Answer:** $\\dfrac{1}{221}$.",
-      "explanation_he": "**אס ראשון.** $\\dfrac{4}{52}$.\n\n**אס שני.** $\\dfrac{3}{51}$.\n\n**כפל.** $\\dfrac{1}{221}$.\n\n**תשובה:** $\\dfrac{1}{221}$.",
-      "skill_atoms": [
-        "dependent_events",
         "multiplication_rule"
       ],
-      "answer_payload": {
-        "value": 0.004525
-      },
-      "source_item_id": "0bbf74aa-6b6a-56b0-bf5a-6d4b99ba697e",
-      "points_level_min": "3pt",
-      "correct_answer": "0.004525",
-      "archetypes": [
-        "procedural",
-        "error_analysis"
-      ],
-      "verify": {
-        "expr": "0.004525",
-        "expected": 0.004525
-      }
+      "ord": 7
     },
     {
-      "ord": 15,
       "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "An urn has $5$ white and $3$ black balls. Two are drawn without replacement. Find $P(\\text{both white})$.",
-      "stem_he": "בכד $5$ לבנים ו-$3$ שחורים. שולפים שניים ללא החזרה. מצאו את ההסתברות ששניהם לבנים.",
-      "explanation_en": "**First white.** $\\dfrac{5}{8}$.\n\n**Second white.** $\\dfrac{4}{7}$.\n\n**Multiply.** $\\dfrac{5}{8}\\cdot\\dfrac{4}{7} = \\dfrac{5}{14}$.\n\n**Answer:** $\\dfrac{5}{14}$.",
-      "explanation_he": "**לבן ראשון.** $\\dfrac{5}{8}$.\n\n**לבן שני.** $\\dfrac{4}{7}$.\n\n**כפל.** $\\dfrac{5}{14}$.\n\n**תשובה:** $\\dfrac{5}{14}$.",
+      "difficulty": "medium",
+      "stem_en": "The chance that a bulb is faulty is 0.1, and the bulbs are unrelated. Two are chosen. What is the chance that both work?",
+      "stem_he": "הסיכוי שמנורה תקולה הוא 0.1, ואין קשר בין המנורות. בוחרים שתיים. מה הסיכוי ששתיהן תקינות?",
+      "correct_answer": "0.81",
+      "answer_payload": {
+        "value": 0.81
+      },
+      "explanation_en": "It works: $0.9$. Both: $0.9\\cdot0.9=0.81$.",
+      "explanation_he": "תקינה: $0.9$. שתיהן: $0.9\\cdot0.9=0.81$.",
       "skill_atoms": [
-        "dependent_events",
+        "independent_events",
         "multiplication_rule"
       ],
-      "answer_payload": {
-        "value": 0.357143
-      },
-      "source_item_id": "f66da8b7-32d2-506b-af8d-744c9b9112bd",
-      "points_level_min": "3pt",
-      "correct_answer": "0.357143",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "verify": {
-        "expr": "0.357143",
-        "expected": 0.357143
-      }
-    },
-    {
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "Write P(A|B) using P(A and B) and P(B).",
-      "stem_he": "כתבו P(A|B) בעזרת P(A וגם B) ו-P(B).",
-      "explanation_en": "**Step 1.** Conditional probability renormalizes by the condition.\n\n**Step 2.** Denominator must be P(B), not P(A).\n\n**Step 3.** Require P(B) > 0.",
-      "explanation_he": "**שלב 1.** מותנית מנרמלת לפי התנאי.\n\n**שלב 2.** המכנה הוא P(B).\n\n**שלב 3.** דורשים P(B)>0.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "P(A∩B)/P(B)",
-          "P(A and B)/P(B)",
-          "P(A וגם B)/P(B)"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "P(A∩B)/P(B)",
-        "P(A and B)/P(B)",
-        "P(A וגם B)/P(B)"
-      ],
-      "correct_answer": "P(A∩B)/P(B)",
-      "ord": 16
-    },
-    {
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "If A,B independent then P(A∩B)=P(A)*___.",
-      "stem_he": "אם A,B בלתי-תלויים אז P(A∩B)=P(A)*___.",
-      "explanation_en": "**Step 1.** Independence means the joint factors.\n\n**Step 2.** Fill P(B).\n\n**Step 3.** Equivalently P(A|B)=P(A).",
-      "explanation_he": "**שלב 1.** אי-תלות פירושה פירוק למכפלה.\n\n**שלב 2.** מלאו P(B).\n\n**שלב 3.** שקיל ל-P(A|B)=P(A).",
-      "answer_payload": {
-        "acceptable_answers": [
-          "P(B)",
-          "p(b)"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "P(B)",
-      "ord": 17
-    },
-    {
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "conditional_probability",
-        "dependent_events"
-      ],
-      "stem_en": "Which statements are true? (Select all.)",
-      "stem_he": "אילו טענות נכונות? (בחרו הכול.)",
-      "explanation_en": "**Step 1.** A and C are correct.\n\n**Step 2.** B swaps condition incorrectly.\n\n**Step 3.** D violates the probability axioms.",
-      "explanation_he": "**שלב 1.** A ו-C נכונים.\n\n**שלב 2.** B מחליף תנאי בטעות.\n\n**שלב 3.** D מפר אקסיומות.",
-      "answer_payload": {
-        "options_en": [
-          "P(A|B)=P(A∩B)/P(B) when P(B)>0",
-          "Always P(A|B)=P(B|A)",
-          "Independence means P(A|B)=P(A)",
-          "Conditional probability can exceed 1 if B is rare"
-        ],
-        "options_he": [
-          "P(A|B)=P(A∩B)/P(B) כאשר P(B)>0",
-          "תמיד P(A|B)=P(B|A)",
-          "אי-תלות: P(A|B)=P(A)",
-          "מותנית יכולה לעבור 1 אם B נדיר"
-        ],
-        "correct_indices": [
-          0,
-          2
-        ]
-      },
-      "correct_indices": [
-        0,
-        2
-      ],
-      "ord": 18
-    },
-    {
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "conditional_probability",
-        "dependent_events"
-      ],
-      "stem_en": "Match each situation to the best tool.",
-      "stem_he": "התאימו כל מצב לכלי המתאים.",
-      "explanation_en": "**Step 1.** Trees multiply along paths.\n\n**Step 2.** Tables use the condition column total.\n\n**Step 3.** Independence compares conditional to marginal.",
-      "explanation_he": "**שלב 1.** עצים מכפילים לאורך מסלול.\n\n**שלב 2.** טבלאות משתמשות בסכום עמודת התנאי.\n\n**שלב 3.** אי-תלות משווה מותנית לשולית.",
-      "answer_payload": {
-        "left_en": [
-          "Two-stage draw without replacement",
-          "Survey two-way table",
-          "Check independence"
-        ],
-        "left_he": [
-          "שליפה דו-שלבית בלי החזרה",
-          "טבלת סקר דו-ממדית",
-          "בדיקת אי-תלות"
-        ],
-        "right_en": [
-          "Probability tree",
-          "Contingency table",
-          "Compare P(A|B) to P(A)"
-        ],
-        "right_he": [
-          "עץ הסתברות",
-          "טבלת שכיחויות",
-          "השוו P(A|B) ל-P(A)"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "ord": 19
-    },
-    {
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "Order steps to compute P(A|B) from P(A∩B) and P(B).",
-      "stem_he": "סדרו צעדים לחישוב P(A|B) מ-P(A∩B) ו-P(B).",
-      "explanation_en": "**Step 1.** Wrong denominator is the classic trap.\n\n**Step 2.** Write the fraction before computing.",
-      "explanation_he": "**שלב 1.** מכנה שגוי הוא המלכודת הקלאסית.\n\n**שלב 2.** כתבו שבר לפני חישוב.",
-      "answer_payload": {
-        "steps_en": [
-          "Confirm the condition is B",
-          "Write P(A∩B)/P(B)",
-          "Divide the numbers",
-          "State the conditional probability"
-        ],
-        "steps_he": [
-          "אשרו שהתנאי הוא B",
-          "כתבו P(A∩B)/P(B)",
-          "חלקו את המספרים",
-          "רשמו את המותנית"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "ord": 20
-    },
-    {
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "Show that if P(A|B)=P(A) and P(B)>0 then P(A∩B)=P(A)P(B).",
-      "stem_he": "הראו שאם P(A|B)=P(A) ו-P(B)>0 אז P(A∩B)=P(A)P(B).",
-      "explanation_en": "**Step 1.** Start from P(A|B)=P(A∩B)/P(B).\n\n**Step 2.** Set equal to P(A).\n\n**Step 3.** Multiply both sides by P(B).",
-      "explanation_he": "**שלב 1.** מתחילים מהגדרת המותנית.\n\n**שלב 2.** משווים ל-P(A).\n\n**שלב 3.** מכפילים ב-P(B).",
-      "answer_payload": {
-        "steps_en": [
-          "Use definition",
-          "Set equal to P(A)",
-          "Multiply by P(B)"
-        ],
-        "steps_he": [
-          "הגדרה",
-          "השוואה ל-P(A)",
-          "כפל ב-P(B)"
-        ]
-      },
-      "ord": 21
-    },
-    {
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "Given $P(A\\cap B)=0.12$ and $P(B)=0.4$, what is $P(A|B)$?",
-      "stem_he": "נתון $P(A\\cap B)=0.12$ ו-$P(B)=0.4$. מהו $P(A|B)$?",
-      "explanation_en": "Look only at the cases where $B$ happened, so divide by $P(B)$: $\\frac{0.12}{0.4}=0.3$.",
-      "explanation_he": "מסתכלים רק על המקרים שבהם $B$ קרה, לכן מחלקים ב-$P(B)$: $\\frac{0.12}{0.4}=0.3$.",
-      "answer_payload": {
-        "value": 0.3,
-        "tolerance": 0.001
-      },
-      "correct_answer": "0.3",
-      "verify": {
-        "expr": "0.12/0.4",
-        "expected": 0.3
-      },
-      "ord": 22
-    },
-    {
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "Bag 3 red 2 blue. Two draws without replacement. P(both red) as decimal?",
-      "stem_he": "שקית 3 אדומים 2 כחולים. שתי שליפות בלי החזרה. P(שני אדומים) עשרוני?",
-      "explanation_en": "**Step 1.** First red 3/5, then second red 2/4.\n\n**Step 2.** Multiply dependent branches.\n\n**Step 3.** Get 0.3.",
-      "explanation_he": "**שלב 1.** ראשון 3/5 ואז 2/4.\n\n**שלב 2.** כפל ענפים תלויים.\n\n**שלב 3.** מתקבל 0.3.",
-      "answer_payload": {
-        "value": 0.3,
-        "tolerance": 0.001
-      },
-      "correct_answer": "0.3",
-      "verify": {
-        "expr": "(3/5)*(2/4)",
-        "expected": 0.3
-      },
-      "ord": 23
-    },
-    {
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "conditional_probability",
-        "dependent_events"
-      ],
-      "stem_en": "Class: 40% soccer, 30% basketball, 12% both. Find P(basketball|soccer) and interpret.",
-      "stem_he": "כיתה: 40% כדורגל, 30% כדורסל, 12% שניהם. מצאו P(כדורסל|כדורגל) ופרשו.",
-      "explanation_en": "**Step 1.** Condition soccer: denominator 0.40.\n\n**Step 2.** Joint both = 0.12.\n\n**Step 3.** Conditional 0.12/0.40=0.30.\n\n**Step 4.** Among soccer players, 30% also play basketball.",
-      "explanation_he": "**שלב 1.** תנאי כדורגל: מכנה 0.40.\n\n**שלב 2.** משותף 0.12.\n\n**שלב 3.** מותנית 0.30.\n\n**שלב 4.** מבין שחקני כדורגל, 30% גם כדורסל.",
-      "answer_payload": {
-        "steps_en": [
-          "0.12/0.4=0.3",
-          "Interpret among soccer"
-        ],
-        "steps_he": [
-          "0.3",
-          "פרשנות בתוך כדורגל"
-        ]
-      },
-      "rubric_en": "Gets 0.3 and interprets among soccer players.",
-      "rubric_he": "מגיע ל-0.3 ומפרש בתוך כדורגלנים.",
-      "ord": 24
-    },
-    {
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "conditional_probability"
-      ],
-      "stem_en": "True or False: Drawing without replacement typically creates dependent events.",
-      "stem_he": "נכון/לא נכון: שליפה בלי החזרה יוצרת בדרך כלל אירועים תלויים.",
-      "explanation_en": "**Step 1.** After one draw the totals change.\n\n**Step 2.** Later probabilities change.\n\n**Step 3.** Hence dependence is typical.",
-      "explanation_he": "**שלב 1.** אחרי שליפה הספירות משתנות.\n\n**שלב 2.** ההסתברויות הבאות משתנות.\n\n**שלב 3.** לכן יש תלות.",
-      "answer_payload": {
-        "value": true
-      },
-      "correct_answer": "true",
-      "ord": 25
+      "ord": 8
     },
     {
       "kind": "mcq",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
+      "stem_en": "60 teenagers: 24 boys and 36 girls. 9 of the girls swim. We know that a girl was chosen. What is the chance that she swims?",
+      "stem_he": "60 נערים ונערות: 24 בנים ו-36 בנות. 9 מהבנות שוחות. ידוע שנבחרה בת. מה הסיכוי שהיא שוחה?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{9}{60}$",
+          "$\\frac{9}{36}$",
+          "$\\frac{36}{60}$",
+          "$\\frac{9}{24}$"
+        ],
+        "options_he": [
+          "$\\frac{9}{60}$",
+          "$\\frac{9}{36}$",
+          "$\\frac{36}{60}$",
+          "$\\frac{9}{24}$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "We know that a girl was chosen, so look only at the 36 girls: 9 out of 36, a quarter.",
+      "explanation_he": "ידוע שנבחרה בת, ולכן מסתכלים רק על 36 הבנות: 9 מתוך 36, רבע.",
       "skill_atoms": [
         "conditional_probability"
       ],
-      "stem_en": "P(A)=0.5, P(B)=0.4, P(A∩B)=0.2. What is P(A|B)?",
-      "stem_he": "P(A)=0.5, P(B)=0.4, P(A∩B)=0.2. מהו P(A|B)?",
-      "explanation_en": "**Step 1.** Denominator is P(B)=0.4.\n\n**Step 2.** 0.2/0.4=0.5.\n\n**Step 3.** Do not use P(A) in the denominator.",
-      "explanation_he": "**שלב 1.** המכנה P(B)=0.4.\n\n**שלב 2.** 0.2/0.4=0.5.\n\n**שלב 3.** אל תשימו P(A) במכנה.",
-      "answer_payload": {
-        "options_en": [
-          "0.5",
-          "0.4",
-          "0.2",
-          "0.8"
-        ],
-        "options_he": [
-          "0.5",
-          "0.4",
-          "0.2",
-          "0.8"
-        ],
-        "correct_index": 0
-      },
-      "correct_answer": "0",
-      "ord": 26
+      "ord": 9
     },
     {
       "kind": "open",
       "difficulty": "medium",
-      "facets": [
-        "three_way_tables",
-        "three_way_table",
-        "contingency_3way"
-      ],
-      "stem_en": "A three-way contingency table classifies learners by Track, Gender, and Passed. Explain how to compute $P(\\text{Passed}=\\text{Yes}\\mid \\text{Track}=4pt)$ by naming which cells you sum.",
-      "stem_he": "טבלה תלת-כיוונית מסווגת לומדים לפי מסלול, מגדר ועבר. הסבירו איך מחשבים $P(\\mathrm{Passed}=\\mathrm{Yes}\\mid \\mathrm{Track}=4)$ תוך ציון התאים שמסכמים.",
-      "correct_answer": "Sum Passed=Yes in the 4pt slice; divide by all 4pt cells (both genders, Yes+No)",
-      "explanation_en": "Restrict to the 4pt layer of the three-way (or layered two-way) contingency table. Numerator = count with Passed=Yes in that slice (sum over gender). Denominator = all learners in the 4pt slice. That ratio is the conditional probability; do not use the grand total as the denominator.",
-      "explanation_he": "מצמצמים לשכבת 4 יח׳ בטבלה התלת-כיוונית. מונה = ספירת עבר=כן בשכבה (סכימה על מגדר). מכנה = כל הלומדים בשכבת 4 יח׳. זה היחס המותנה; אל תשתמשו בסה״כ הכללי במכנה.",
-      "id": "probability_conditional_3pt-facet-prob-27",
-      "ord": 27,
+      "stem_en": "A drawer holds 6 black socks and 4 white ones. Two are taken without looking and without putting back.\n(a) What is the probability that both are black?\n(b) What is the probability that both are the same colour?\n(c) What is the probability that they are of different colours?",
+      "stem_he": "במגירה 6 גרביים שחורים ו-4 לבנים. מוציאים שניים בלי להסתכל ובלי להחזיר.\n(א) מה ההסתברות ששניהם שחורים?\n(ב) מה ההסתברות ששניהם באותו צבע?\n(ג) מה ההסתברות שהם בצבעים שונים?",
+      "correct_answer": "$\\frac{8}{15}$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$\\frac{8}{15}$"
+        ]
+      },
+      "explanation_en": "(a) $\\frac{6}{10}\\cdot\\frac59=\\frac{30}{90}=\\frac13$.\n\n(b) Two white: $\\frac{4}{10}\\cdot\\frac39=\\frac{12}{90}$. Together: $\\frac{30}{90}+\\frac{12}{90}=\\frac{42}{90}=\\frac{7}{15}$.\n\n(c) All the rest: $1-\\frac{7}{15}=\\frac{8}{15}$.",
+      "explanation_he": "(א) $\\frac{6}{10}\\cdot\\frac59=\\frac{30}{90}=\\frac13$.\n\n(ב) שני לבנים: $\\frac{4}{10}\\cdot\\frac39=\\frac{12}{90}$. ביחד: $\\frac{30}{90}+\\frac{12}{90}=\\frac{42}{90}=\\frac{7}{15}$.\n\n(ג) כל השאר: $1-\\frac{7}{15}=\\frac{8}{15}$.",
       "skill_atoms": [
-        "core_skill"
+        "dependent_events",
+        "multiplication_rule"
       ],
-      "needs_review": true
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The chance of scoring on each shot is 0.6, and the shots are unrelated. What is the chance of scoring at least once in two shots?",
+      "stem_he": "הסיכוי לקלוע לסל בכל זריקה הוא 0.6, ואין קשר בין הזריקות. מה הסיכוי לקלוע לפחות פעם אחת בשתי זריקות?",
+      "correct_answer": "0.84",
+      "answer_payload": {
+        "value": 0.84
+      },
+      "explanation_en": "The opposite: two misses, $0.4\\cdot0.4=0.16$. So $1-0.16=0.84$.",
+      "explanation_he": "ההפך: שתי החטאות, $0.4\\cdot0.4=0.16$. לכן $1-0.16=0.84$.",
+      "skill_atoms": [
+        "independent_events",
+        "multiplication_rule"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A factory has two machines. Machine A makes 60% of the bottles, and 5% of them are faulty. Machine B makes the rest, and 10% of them are faulty.\n(a) Draw a tree diagram.\n(b) A bottle is chosen at random. What is the probability that it is from machine A and faulty?\n(c) What is the probability that it is faulty?\n(d) Out of 1000 bottles, about how many will be faulty?",
+      "stem_he": "במפעל שתי מכונות. מכונה א מייצרת 60% מהבקבוקים, ו-5% מהם פגומים. מכונה ב מייצרת את השאר, ו-10% מהם פגומים.\n(א) ציירו תרשים עץ.\n(ב) בוחרים בקבוק באקראי. מה ההסתברות שהוא ממכונה א וגם פגום?\n(ג) מה ההסתברות שהוא פגום?\n(ד) מתוך 1000 בקבוקים, כמה בערך יהיו פגומים?",
+      "correct_answer": "0.07",
+      "answer_payload": {
+        "acceptable_answers": [
+          "0.07"
+        ]
+      },
+      "explanation_en": "(a) First branches: A $0.6$, B $0.4$. From each: faulty or fine, $0.05$ and $0.95$ for A, $0.1$ and $0.9$ for B.\n\n(b) $0.6\\cdot0.05=0.03$.\n\n(c) $0.03+0.4\\cdot0.1=0.03+0.04=0.07$.\n\n(d) $0.07\\cdot1000=70$ bottles, about.",
+      "explanation_he": "(א) ענף ראשון: א $0.6$, ב $0.4$. מכל אחד: פגום או תקין, $0.05$ ו-$0.95$ ל-א, $0.1$ ו-$0.9$ ל-ב.\n\n(ב) $0.6\\cdot0.05=0.03$.\n\n(ג) $0.03+0.4\\cdot0.1=0.03+0.04=0.07$.\n\n(ד) $0.07\\cdot1000=70$ בקבוקים בערך.",
+      "skill_atoms": [
+        "conditional_probability",
+        "multiplication_rule"
+      ],
+      "needs_review": true,
+      "ord": 12
     }
   ],
-  "est_minutes": 55,
+  "est_minutes": 30,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"
