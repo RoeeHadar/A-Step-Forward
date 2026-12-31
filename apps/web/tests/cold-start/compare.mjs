@@ -31,6 +31,9 @@ const versionsOf = (lessons, id) => Object.keys(lessons).filter((k) => k.startsW
 const versioned = new Set(rows.ids.filter((id) => versionsOf(authoredBefore, id) !== versionsOf(authoredAfter, id)));
 // Lessons with a new title. Links to them show the title, so the text of those links is left out.
 const renamed = rows.ids.filter((id) => ['title_he', 'title_en'].some((k) => authoredBefore[id]?.lesson?.[k] !== authoredAfter[id]?.lesson?.[k]));
+// A level's page can show the general lesson of its topic, which may be the rewritten one.
+const general = (id) => id.replace(/__\dpt$/, '');
+const onPurpose = (id) => rewritten.has(id) || rewritten.has(general(id));
 const linkTo = `concept/(${renamed.join('|')})`;
 const RENAMED_MD = new RegExp(`\\[[^\\[\\]\\n]*\\]\\((/learn/\\w+/${linkTo})\\)`, 'g');
 const RENAMED_HTML = new RegExp(`(<a\\b[^>]*/learn/\\w+/${linkTo}"[^>]*>)[\\s\\S]*?</a>`, 'g');
@@ -94,7 +97,8 @@ if (only.includes('content')) {
   const servers = { before: await startServer(before, rows.dir), after: await startServer(after, rows.dir) };
   const each = (n, k) => rows.ids.filter((_, i) => i % n === k);
   // The comparison itself: silent for the same page twice, loud for one changed word.
-  const sample = each(40, 0);
+  // Without rewritten lessons: they differ anyway, and opening one loads the bundle.
+  const sample = each(40, 0).filter((id) => !onPurpose(id));
   for (const s of Object.values(servers)) await s.probe('?db=same');
   let noise = 0;
   for (const id of sample) {
@@ -104,14 +108,12 @@ if (only.includes('content')) {
   await servers.after.probe('?db=edited');
   let caught = 0;
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
-  if (noise || caught !== sample.length) failed = true;
+  if (!sample.length || noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; shown as before or in the new version`);
   if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
   if (renamed.length) say(`- new title on purpose: ${renamed.join(', ')}; the text of links to them is left out of the comparison`);
   for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
-    // Without the database, a level's page can fall back to the general lesson of its topic.
-    const onPurpose = (id) => rewritten.has(id) || (db !== 'same' && rewritten.has(id.replace(/__\dpt$/, '')));
     const ids = sampled.filter((id) => !onPurpose(id));
     const bad = [];
     const broken = []; // error page on the after-build: fails the check
@@ -129,10 +131,11 @@ if (only.includes('content')) {
     // After the question above: a rewritten lesson that is newer than the database loads the bundle.
     for (const id of sampled.filter(onPurpose)) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
-      const title = JSON.stringify(authoredAfter[id]?.lesson?.title_he ?? '').slice(1, -1);
+      const titles = [id, general(id)].filter((k) => rewritten.has(k)).map((k) => JSON.stringify(authoredAfter[k]?.lesson?.title_he ?? '').slice(1, -1)).filter(Boolean);
+      const page = b.payload.join('\n');
       if (b.status !== 200 || b.size < 5000) broken.push(id);
       // With the whole database there, it shows either the old copy unchanged or the new lesson.
-      else if (db === 'same' && !same(a, b) && !(title && b.payload.join('\n').includes(`"title_he":"${title}"`))) bad.push(`${id}: neither the old lesson nor the new one: ${firstDiff(a.payload, b.payload)}`);
+      else if (db === 'same' && !same(a, b) && !titles.some((title) => page.includes(`"title_he":"${title}"`))) bad.push(`${id}: neither the old lesson nor the new one: ${firstDiff(a.payload, b.payload)}`);
     }
     if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
     say(`- database ${db}: ${ids.length - bad.filter((x) => !x.includes(': neither the old')).length - broken.filter((id) => !onPurpose(id)).length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
