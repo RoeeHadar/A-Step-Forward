@@ -421,7 +421,8 @@ function Line({ figure, lang, t }: { figure: LineFigure; lang: Lang; t: number }
         return (
           <g key={i}>
             <Dot x={x} y={53} open={p.open} />
-            <T x={x} y={36} bold>{labelOf(p, lang, t)}</T>
+            {/* Kept inside the picture at both ends. */}
+            <T x={Math.min(Math.max(x, 42), W - 42)} y={36} bold>{labelOf(p, lang, t)}</T>
           </g>
         );
       })}
@@ -544,6 +545,11 @@ export function LessonFigureView({
     <figure className="mx-auto w-full max-w-[27rem]">
       {/* Graphs run left to right in Hebrew too. */}
       <div dir="ltr">{drawing(figure, lang, t)}</div>
+      {!caption && figure.alt_he ? (
+        <figcaption className="sr-only">
+          {fillValues((lang === 'he' ? figure.alt_he : figure.alt_en) ?? '', t)}
+        </figcaption>
+      ) : null}
       {caption ? (
         <figcaption className="mt-1 text-center text-base text-muted-foreground">{caption}</figcaption>
       ) : null}

@@ -73,7 +73,8 @@ export function stepLessonProblems(raw) {
     const figures = [...(step.figures ?? []), ...(step.views ?? []).flatMap((v) => v.figure ?? [])];
     for (const f of figures) {
       if (!FIGURES.has(f.type)) say(i, `unknown picture "${f.type}"`);
-      const { caption_he: _he, caption_en: _en, ...drawn } = f;
+      const { caption_he, caption_en: _en, ...drawn } = f;
+      if (!caption_he && !f.alt_he) say(i, `the ${f.type} needs a caption, or alt text for people who cannot see it`);
       if (texts(drawn).some((t) => t.includes('$'))) say(i, 'text inside a picture cannot hold $formulas$');
     }
     for (const t of step.tries ?? []) {

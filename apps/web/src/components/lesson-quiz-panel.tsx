@@ -17,6 +17,7 @@ import {
   resolveCorrectBool,
   resolveMatchKey,
 } from '@/lib/answer-normalize';
+import { shortAnswerMatches } from '@/lib/math-equal';
 import { LEVEL_ORDER, questionsForLevel } from '@/lib/lesson-level';
 import type {
   LessonQuestionKind,
@@ -287,9 +288,8 @@ function QuestionCard({
 
   function handleShortAnswer() {
     if (state.submitted) return;
-    const cs = payload?.case_sensitive ?? false;
     const accepted = getAcceptedAnswers(payload?.acceptable_answers, question.correct_answer);
-    const correct = answersMatch(openText, accepted, cs);
+    const correct = shortAnswerMatches(openText, accepted, payload);
     setState({ submitted: true, correct, userAnswer: openText, selfAssessed: null });
     void reportAnswer(correct, openText);
   }

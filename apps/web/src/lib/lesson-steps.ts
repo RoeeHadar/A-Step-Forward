@@ -13,7 +13,8 @@ export type Num = number | string;
 export type Point = [Num, Num];
 export type Tone = 'main' | 'accent' | 'warm' | 'none';
 
-type Caption = { caption_he?: string; caption_en?: string };
+/** A caption under the picture, or `alt`: the same for people who cannot see it. One of them is needed. */
+type Caption = { caption_he?: string; caption_en?: string; alt_he?: string; alt_en?: string };
 /** Text in a picture. `{2t}` shows a value. Give both languages, or `text` for numbers and letters. */
 type Label = { text?: string; text_he?: string; text_en?: string };
 
@@ -149,13 +150,14 @@ export function fillValues(text: string, t = 0): string {
   return text.replace(/\{([^{}]+)\}/g, (_all, f: string) => showNumber(valueOf(f, t)));
 }
 
-/** What the learner meant: without a unit, a currency or "x =" around the value. */
+/** What the learner meant: without a unit, a currency or "x =" around the value. "21 litres" is 21. */
 function bare(typed: string): string {
   return typed
     .trim()
     .replace(/^[a-zA-Z]\s*=\s*/, '')
     .replace(/^[₪$€]\s*/, '')
     .replace(/[\s.]*(?:[א-ת"״׳']+[\s.]*|[%₪°$€])+$/, '')
+    .replace(/(\d)\s*[a-zA-Z]{3,}$/, '$1')
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
     .replace(/^(-?\d+),(\d+)$/, '$1.$2');
 }
@@ -163,12 +165,27 @@ function bare(typed: string): string {
 function same(typed: string, key: string): boolean {
   if (answersMatch(typed, [key])) return true;
   const [a, b] = [bare(typed), bare(key)];
-  return a !== '' && b !== '' && compareMath(a, b) === 'equal';
+  if (a === '' || b === '') return false;
+  const percent = (s: string) => /%\s*$/.test(s);
+  // 70% is 0.7. It is 70 only when the answer itself is asked for in percent.
+  if (percent(typed) && !percent(key)) {
+    return compareMath(`(${a})/100`, b) === 'equal' || (valueOf(b) > 1 && compareMath(a, b) === 'equal');
+  }
+  if (percent(key) && !percent(typed) && compareMath(a, `(${b})/100`) === 'equal') return true;
+  return compareMath(a, b) === 'equal';
 }
 
 export type TryResult = { right: boolean; slip?: NonNullable<LessonTry['slips']>[number] };
 
 export function checkTry(item: LessonTry, typed: string): TryResult {
+  const letters = (s: string) => s.replace(/[\s*]/g, '');
+  // Copying the question back has the right value and is still not the answer.
+  const copied = item.slips?.find((s) => letters(s.answer) === letters(typed));
+  if (copied) return { right: false, slip: copied };
   if (item.accept?.some((key) => same(typed, key))) return { right: true };
-  return { right: false, slip: item.slips?.find((s) => same(typed, s.answer)) };
+  const withoutConstant = typed.replace(/\+\s*c\s*$/i, '');
+  return {
+    right: false,
+    slip: item.slips?.find((s) => same(typed, s.answer) || same(withoutConstant, s.answer)),
+  };
 }

@@ -10,6 +10,7 @@ import {
   type LessonTry,
   type TreeBranch,
 } from './lesson-steps';
+import { shortAnswerMatches } from './math-equal';
 import type { LessonSection, LessonWithQuestions } from './neon-db';
 
 const item = (accept: string[], slips?: LessonTry['slips']): LessonTry => ({
@@ -20,12 +21,13 @@ const right = (key: string, typed: string) => checkTry(item([key]), typed).right
 describe('checking a typed answer', () => {
   it.each([
     ['32/3', '10.67'], ['32/3', '32/3'], ['32/3', ' 10.667 '], ['12', '12 ליטר'], ['12', 'x=12'],
-    ['30', '30°'], ['1250', '1,250'], ['1250', '1250 ש"ח'], ['1250', '₪1250'], ['20%', '20'],
+    ['30', '30°'], ['1250', '1,250'], ['1250', '1250 ש"ח'], ['1250', '₪1250'], ['20%', '20'], ['20%', '0.2'], ['7/10', '70%'], ['0.15', '15%'], ['1/8', '12.5%'],
+    ['21', '21 litres'], ['21', '21 metres'], ['420', '420 shekels'], ['39', '39 dominoes'],
     ['20', '20%'], ['2.5', '2,5'], ['2.5', '5/2'], ['-3', '−3'], ['2x', '2*x'], ['2x+1', '1+2x'], ['x=3', '3'],
   ])('%s accepts %s', (key, typed) => expect(right(key, typed)).toBe(true));
 
   it.each([
-    ['32/3', '10.2'], ['12', '-12'], ['12', '1'], ['12', ''], ['12', 'ליטר'], ['2x', '2'], ['1250', '1.25'],
+    ['32/3', '10.2'], ['7/10', '0.7%'], ['7/10', '7%'], ['20%', '2%'], ['12', '-12'], ['12', '1'], ['12', ''], ['12', 'ליטר'], ['2x', '2'], ['1250', '1.25'],
     ['3', 'x'],
   ])('%s refuses %s', (key, typed) => expect(right(key, typed)).toBe(false));
 
@@ -33,6 +35,14 @@ describe('checking a typed answer', () => {
     const slip = { answer: '-4/3', say_he: 'א', say_en: 'a' };
     expect(checkTry(item(['4/3'], [slip]), '-1.33')).toEqual({ right: false, slip });
     expect(checkTry(item(['4/3'], [slip]), '7').slip).toBeUndefined();
+    const power = { answer: '40x^3', say_he: 'א', say_en: 'a' };
+    expect(checkTry(item(['2x^5+C'], [power]), '40x^3 + C').slip).toBe(power);
+  });
+
+  it('does not take the question itself as the answer', () => {
+    const copied = { answer: '2(k+1)-1', say_he: 'א', say_en: 'a' };
+    expect(checkTry(item(['2k+1'], [copied]), '2(k + 1) - 1')).toEqual({ right: false, slip: copied });
+    expect(checkTry(item(['2k+1'], [copied]), '1+2k').right).toBe(true);
   });
 });
 
@@ -89,6 +99,13 @@ const branches = (list: TreeBranch[]): TreeBranch[] => list.flatMap((b) => [b, .
 const stepLessons = Object.entries(bundle as unknown as Record<string, LessonWithQuestions>).filter(
   ([, data]) => isStepLesson(data.lesson.sections),
 );
+
+it('no two questions of a lesson share an id', () => {
+  const twice = Object.entries(bundle as unknown as Record<string, LessonWithQuestions>)
+    .filter(([, { questions }]) => new Set(questions.map((q) => q.id)).size !== questions.length)
+    .map(([id]) => id);
+  expect(twice).toEqual([]);
+});
 
 describe('step lessons', () => {
   const each = (check: (section: LessonSection) => string[]) =>
@@ -147,5 +164,16 @@ describe('step lessons', () => {
         }),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('a short lesson answer', () => {
+  const key = ['x^3/3+x^2+C'];
+  it('may be written in another way when the question allows any form', () => {
+    expect(shortAnswerMatches('x^2 + x^3/3 + C', key, { any_form: true })).toBe(true);
+    expect(shortAnswerMatches('x^3/3 + 2x + C', key, { any_form: true })).toBe(false);
+  });
+  it('is matched as written when the form is the question', () => {
+    expect(shortAnswerMatches('x^2 + x^3/3 + C', key)).toBe(false);
   });
 });

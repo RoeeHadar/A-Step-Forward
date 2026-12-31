@@ -164,6 +164,7 @@ export function LessonPageClient({
       <article className="-mx-2 mt-6 rounded-lg bg-card px-5 py-7 sm:mx-0 md:px-12 md:py-11 lg:col-start-2" dir={lessonTextDir(lang)}>
         {inSteps ? (
           <LessonSteps
+            lessonId={lesson.concept_id}
             sections={sections}
             titles={sections.map((section) => sectionTitle(section, lang))}
             lang={lang}
@@ -177,6 +178,7 @@ export function LessonPageClient({
 
         {atEnd ? (
           <LessonQuizPanel
+            key={lesson.concept_id}
             data={data}
             lang={lang}
             conceptId={conceptId}

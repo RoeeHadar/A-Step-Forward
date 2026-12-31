@@ -26,8 +26,10 @@ sentence to remember), `views`, `tries`, `more`.
 - Every text is in Hebrew and in English.
 - `figures` are data: `plot`, `shape`, `line` (number line), `bars`, `tree`, `tank`. A number
   can be a formula in `t`, the slider's value: `"2t"`. Text in a picture has no `$...$`.
+  Each picture has a `caption`, or an `alt` that says it in words for people who cannot see it.
 - `tries`: either `accept` (typed) or `options` with `correct`. `right` holds the answer and
-  why. `slips` name wrong answers with a known cause. The page says "Correct." and "Not yet."
+  why. `slips` name wrong answers with a known cause. When the question is to simplify, name the
+  question's own expression as a slip, or copying it back counts as right. The page says "Correct." and "Not yet."
 - Use the kind `worked_example` for at least two screens. Practice shows that text alone to
   a student, so it must hold the whole question and the whole solution.
 

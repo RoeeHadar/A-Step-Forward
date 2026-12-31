@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type FormEvent, type RefObject } from 'react';
+import { useId, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { cn } from '@asf/ui';
 import { MarkdownMath } from '@/components/markdown-math';
 import { MathText } from '@/components/lesson-reader';
@@ -68,6 +68,7 @@ function TryIt({ item, lang }: { item: LessonTry; lang: Lang }) {
   const t = STR[lang];
   const dir = lessonTextDir(lang);
   const id = useId();
+  const status = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
   const [misses, setMisses] = useState(0);
@@ -129,14 +130,18 @@ function TryIt({ item, lang }: { item: LessonTry; lang: Lang }) {
             <button
               type="button"
               className="min-h-11 px-2 text-link"
-              onClick={() => setSaid({ good: true, lead: t.answer, text: right })}
+              onClick={() => {
+                setSaid({ good: true, lead: t.answer, text: right });
+                // This button goes away, so the keyboard needs somewhere to stand.
+                status.current?.focus();
+              }}
             >
               {t.show}
             </button>
           ) : null}
         </form>
       )}
-      <div role="status">
+      <div role="status" ref={status} tabIndex={-1} className="outline-none">
         {said ? (
           <div
             className={cn('mt-4 border-s-[3px] ps-4', said.good ? 'border-primary' : 'border-mark')}
@@ -286,10 +291,12 @@ export function LessonSteps({
   sections,
   titles,
   lang,
+  lessonId,
   current,
   onMove,
   heading,
 }: {
+  lessonId: string;
   sections: LessonSection[];
   titles: string[];
   lang: Lang;
@@ -323,7 +330,7 @@ export function LessonSteps({
           <MathText text={titles[current] ?? ''} dir={lessonTextDir(lang)} />
         </h2>
         {/* Answers and sliders belong to one screen in one language. */}
-        <Screen key={`${current}-${lang}`} section={section} lang={lang} />
+        <Screen key={`${lessonId}-${current}-${lang}`} section={section} lang={lang} />
       </section>
       <nav aria-label={t.steps} className="mt-10 flex justify-between gap-3">
         {current > 0 ? (
