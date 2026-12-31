@@ -1,6 +1,7 @@
 /** What waits for the teacher, in one short list. Pure. */
 import type { EducatorAttentionItem } from '@/lib/social-db';
 import { taskName } from '@/lib/teacher-task-row';
+import type { TestSummary } from '@/lib/teacher-tests';
 import type { StudentTask } from '@/lib/teacher-tools';
 
 export interface Waiting {
@@ -20,6 +21,7 @@ const DETAIL: Record<EducatorAttentionItem['type'], { en: string; he: string }> 
 
 export function waitingFor(input: {
   tasks: StudentTask[];
+  tests: Array<Pick<TestSummary, 'id' | 'title' | 'toCheck'>>;
   attention: EducatorAttentionItem[];
   students: Array<{ id: string; name: string; lastActive: string | null }>;
   now?: Date;
@@ -38,6 +40,22 @@ export function waitingFor(input: {
     };
   };
   return [
+    ...input.tests.flatMap((t) => {
+      const n = t.toCheck.filter((s) => names.has(s)).length;
+      return n === 0
+        ? []
+        : [
+            {
+              key: `test:${t.id}`,
+              title: both(t.title),
+              detail: {
+                en: n === 1 ? 'One test to check' : `${n} tests to check`,
+                he: n === 1 ? 'מבחן אחד לבדיקה' : `${n} מבחנים לבדיקה`,
+              },
+              href: `/educator/tests/${t.id}`,
+            },
+          ];
+    }),
     ...mine
       .filter((t) => t.progress.state === 'sent')
       .map((t) => task(t, 'Sent an answer', 'נשלחה תשובה')),

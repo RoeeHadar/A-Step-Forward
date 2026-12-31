@@ -1,0 +1,494 @@
+/**
+ * A teacher's test from draft to result, through the real routes and queries, on
+ * an in-process Postgres with the tables exactly as the migrations make them.
+ * Replaced: the database connection, who is signed in, and the AI model. The
+ * questions come from the site's real question bank; names and answers are made up.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const h = vi.hoisted(() => {
+  process.env.DATABASE_URL = 'postgres://made-up';
+  return {
+    pg: null as unknown as PGlite,
+    user: null as string | null,
+    /** What the model answers next, and what it was asked. */
+    model: [] as unknown[],
+    asked: [] as string[],
+  };
+});
+vi.mock('@neondatabase/serverless', () => ({
+  neonConfig: {},
+  neon:
+    () =>
+    async (strings: TemplateStringsArray, ...values: unknown[]) =>
+      (
+        await h.pg.query(
+          strings.reduce((q, s, i) => `${q}$${i}${s}`),
+          values,
+        )
+      ).rows,
+}));
+vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: h.user }) }));
+vi.mock('@/lib/llm-provider', () => ({
+  resolveModelChain: () => ['made-up'],
+  llmCompleteJson: async (opts: { messages: Array<{ content: string }> }) => {
+    h.asked.push(opts.messages[0]!.content);
+    const json = h.model.shift();
+    return json ? { json, model: 'made-up' } : null;
+  },
+}));
+
+import { POST as postTest } from '@/app/api/educator/tests/route';
+import {
+  DELETE as removeTest,
+  POST as act,
+  PUT as putDraft,
+} from '@/app/api/educator/tests/[testId]/route';
+import { POST as solve } from '@/app/api/learner/tests/[testId]/route';
+import { listExamStyleItems } from './exam-style-corpus';
+import { ensureSocialTables } from './social-db';
+import { loadStudentPicture } from './student-picture-load';
+import { forStudent, questionPoints, type TestQuestion } from './teacher-test';
+import { testOfStudent, testOfTeacher, testsOfStudent, testsOfTeacher } from './teacher-tests';
+import { ensureTestAttemptsTable, getTestAttempt } from './test-attempts';
+
+const upgradeSql = (file: string) =>
+  [
+    ...fs
+      .readFileSync(path.resolve(__dirname, '../../../../infra/alembic/versions', file), 'utf8')
+      .split('def downgrade')[0]!
+      .matchAll(/op\.execute\(\s*("""|")([\s\S]*?)\1\s*\)/g),
+  ]
+    .map((m) => m[2]!)
+    .join(';\n');
+
+const as = (user: string) => void (h.user = user);
+const request = (body: unknown) =>
+  new Request('http://test', { method: 'POST', body: JSON.stringify(body) });
+const at = (testId: string) => ({ params: Promise.resolve({ testId }) });
+
+let id = '';
+async function draft(extra: object = {}) {
+  as('teacher');
+  id = crypto.randomUUID();
+  const res = await postTest(
+    request({
+      id,
+      student_ids: ['noa', 'dan'],
+      per_student: false,
+      topics: ['derivatives_applications', 'logarithms'],
+      level: 'exam',
+      group: '5pt',
+      lang: 'he',
+      minutes: 45,
+      due_at: null,
+      ...extra,
+    }),
+  );
+  return res.status;
+}
+const step = async (body: object, user = 'teacher') => {
+  as(user);
+  const res = await act(request(body), at(id));
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+};
+const student = async (user: string, body: object) => {
+  as(user);
+  return (await solve(request(body), at(id))).status;
+};
+const teacherView = async () => (await testOfTeacher('teacher', id))!;
+const sheet = async (who: string) =>
+  (await teacherView()).students.find((s) => s.studentId === who)!;
+
+const Q: TestQuestion[] = [
+  {
+    id: 'q1',
+    topic: 'logarithms',
+    stem: 'Given $f$.',
+    parts: [
+      { label: 'א', body: 'Find $a$.', points: 10 },
+      { label: 'ב', body: 'Find $b$.', points: 20 },
+    ],
+    solution: 'SECRET-SOLUTION',
+    rubric: 'SECRET-RUBRIC',
+    source: 'own',
+    checked: null,
+  },
+  {
+    id: 'q2',
+    topic: null,
+    stem: 'Solve it.',
+    parts: [{ label: 'א', body: '', points: 10 }],
+    solution: 'x=2',
+    rubric: '',
+    source: 'own',
+    checked: null,
+  },
+];
+const save = (shared: TestQuestion[], extra: object = {}) => {
+  as('teacher');
+  return putDraft(
+    request({ title: 'Test one', note: '', minutes: 45, due_at: null, shared, own: {}, ...extra }),
+    at(id),
+  );
+};
+async function given(extra: object = {}) {
+  await draft();
+  await save(Q, extra);
+  expect((await step({ action: 'send' })).status).toBe(200);
+}
+const minutesAgo = (who: string, n: number) =>
+  h.pg.query(
+    `UPDATE teacher_test_students SET started_at = NOW() - make_interval(mins => $1)
+     WHERE test_id = $2 AND student_id = $3`,
+    [n, id, who],
+  );
+const graded = (points: number) => ({
+  points_earned: points,
+  strengths: 'good',
+  steps_skipped: 'missing',
+  logic: 'why',
+  next_fix: 'next',
+});
+
+beforeAll(async () => {
+  h.pg = new PGlite();
+  await h.pg.exec(`
+    CREATE TABLE concept_mastery (learner_id text, concept_id text, score float, data_points int,
+      last_activity timestamptz, created_at timestamptz, updated_at timestamptz,
+      UNIQUE (learner_id, concept_id));
+    CREATE TABLE learner_profiles (learner_id text PRIMARY KEY, goal text, points_group text, subjects text[],
+      personality_profile jsonb, lessons_completed_count int, updated_at timestamptz);
+    INSERT INTO learner_profiles (learner_id, points_group, subjects) VALUES
+      ('noa', '5pt', '{math}'), ('dan', '5pt', '{math}');
+  `);
+  await ensureSocialTables();
+  await ensureTestAttemptsTable();
+  await h.pg.exec(upgradeSql('0026_teacher_tools.py'));
+  for (const [user, role] of [
+    ['teacher', 'educator'],
+    ['other-teacher', 'educator'],
+    ['noa', 'learner'],
+    ['dan', 'learner'],
+    ['stranger', 'learner'],
+  ]) {
+    await h.pg.query(
+      `INSERT INTO app_users (clerk_user_id, role, username, real_name, profile_complete)
+       VALUES ($1, $2, $1, $1, true)`,
+      [user, role],
+    );
+  }
+});
+
+beforeEach(async () => {
+  h.model = [];
+  h.asked = [];
+  await h.pg.exec(`DROP TABLE IF EXISTS teacher_test_students, teacher_tests;
+    ${upgradeSql('0028_teacher_tests.py')};
+    DELETE FROM notifications; DELETE FROM test_attempts; DELETE FROM teacher_student_links;
+    INSERT INTO teacher_student_links (teacher_id, student_id, status, initiated_by) VALUES
+      ('teacher', 'noa', 'accepted', 'teacher'), ('teacher', 'dan', 'accepted', 'teacher'),
+      ('other-teacher', 'stranger', 'accepted', 'other-teacher');`);
+});
+
+describe('writing a test', () => {
+  it('starts from checked site questions on the chosen topics, without calling the model', async () => {
+    expect(await draft({ student_ids: ['noa', 'dan', 'stranger'] })).toBe(200);
+    const test = await teacherView();
+    expect(test.students.map((s) => s.studentId)).toEqual(['dan', 'noa']);
+    expect(test.shared.map((q) => q.topic)).toEqual(['derivatives_applications', 'logarithms']);
+    const bank = new Map(listExamStyleItems().map((it) => [it.id, it]));
+    for (const q of test.shared) {
+      const item = bank.get(q.id)!;
+      expect(item.goal_keys).toContain('bagrut_math_5');
+      expect([q.source, q.stem, q.solution]).toEqual([
+        'site',
+        item.stem_he,
+        item.sample_solution_he,
+      ]);
+      expect(q.parts.length).toBeGreaterThan(1);
+    }
+    expect(h.asked).toEqual([]);
+    // Sent again after a lost answer, it is still one draft.
+    as('teacher');
+    await postTest(
+      request({
+        id,
+        student_ids: ['noa'],
+        per_student: false,
+        topics: ['logarithms'],
+        level: 'exam',
+        group: '5pt',
+        lang: 'he',
+        minutes: 45,
+        due_at: null,
+      }),
+    );
+    expect((await testsOfTeacher('teacher')).map((t) => t.students.length)).toEqual([2]);
+  });
+
+  it('leaves out questions a student already had in a test, and swaps without repeating', async () => {
+    await draft();
+    const first = (await teacherView()).shared;
+    await h.pg.query(
+      `INSERT INTO test_attempts (learner_id, questions) VALUES ('dan', $1::jsonb)`,
+      [JSON.stringify([{ id: 'another-id', stem: `${first[0]!.stem}\n\n**(א)** ...` }])],
+    );
+    const { body } = await step({
+      action: 'question',
+      student_id: null,
+      known: [{ id: first[1]!.id, stem: '' }],
+    });
+    const next = body.question as TestQuestion;
+    expect(next.source).toBe('site');
+    expect(first.map((q) => q.id)).not.toContain(next.id);
+  });
+
+  it('gives each student their own questions, easier where they struggle', async () => {
+    const wrong = Array.from({ length: 4 }, (_, i) => ({
+      id: `w${i}`,
+      topic: 'functions_quadratic',
+    }));
+    const attempt = (who: string, score: number) =>
+      h.pg.query(
+        `INSERT INTO test_attempts (learner_id, questions, item_scores) VALUES ($1, $2::jsonb, $3::jsonb)`,
+        [
+          who,
+          JSON.stringify(wrong),
+          JSON.stringify(Object.fromEntries(wrong.map((w) => [w.id, score]))),
+        ],
+      );
+    await attempt('noa', 0);
+    await attempt('dan', 1);
+    await draft({ per_student: true, topics: ['functions_quadratic'], minutes: 20 });
+    const test = await teacherView();
+    expect(test.shared).toEqual([]);
+    const [noa, dan] = [(await sheet('noa')).questions, (await sheet('dan')).questions];
+    expect([noa.length, dan.length]).toEqual([1, 1]);
+    const item = (qs: TestQuestion[]) => listExamStyleItems().find((it) => it.id === qs[0]!.id)!;
+    expect(item(noa).parts.length === 1 || item(noa).difficulty === 'medium').toBe(true);
+    expect(item(dan).parts.length).toBeGreaterThan(1);
+    expect(item(dan).difficulty).toMatch(/hard/);
+  });
+
+  it('asks the model about the teacher’s own material, and marks what it could not confirm', async () => {
+    const material = 'The rule of the green triangle says that a + b = 180. '.repeat(3);
+    await draft({ topics: [], material });
+    expect((await teacherView()).shared).toEqual([]);
+    h.model = [
+      {
+        topic: 'made_up_topic',
+        stem: 'S',
+        parts: [{ body: 'P', points: 7.6 }],
+        solution: 'x=1',
+        rubric: 'r',
+      },
+    ];
+    const { body } = await step({ action: 'question', student_id: null, known: [] });
+    expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
+    const q = body.question as TestQuestion;
+    // A topic the site does not have must not reach the student's picture.
+    expect(q).toMatchObject({ topic: null, source: 'ai', checked: null });
+    expect(q.parts).toEqual([{ label: 'א', body: 'P', points: 8 }]);
+
+    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
+    const verify = async (...model: unknown[]) => {
+      h.model = model;
+      return (await step({ action: 'verify', question: q })).body.checked;
+    };
+    expect(await verify(solved, { questions: [{ q: 1, match: true }] })).toBe(true);
+    expect(await verify(solved, { questions: [{ q: 1, match: false }] })).toBe(false);
+    expect(await verify()).toBe(null);
+  });
+
+  it('says so when the model wrote nothing usable', async () => {
+    await draft({ topics: [], material: 'x'.repeat(60) });
+    h.model = [{ stem: 'No parts and no solution' }];
+    expect((await step({ action: 'question', student_id: null, known: [] })).status).toBe(503);
+  });
+
+  it('is sent only when every question can be marked, and cannot change afterwards', async () => {
+    await draft();
+    await save([{ ...Q[0]!, solution: ' ' }]);
+    expect((await step({ action: 'send' })).body).toEqual({ error: 'not_ready' });
+    await save([]);
+    expect((await step({ action: 'send' })).status).toBe(409);
+    expect(await testsOfStudent('noa')).toEqual([]);
+
+    await save(Q);
+    await step({ action: 'send' });
+    await step({ action: 'send' });
+    const notices = await h.pg.query(`SELECT user_id FROM notifications ORDER BY user_id`);
+    expect(notices.rows).toEqual([{ user_id: 'dan' }, { user_id: 'noa' }]);
+    expect((await save([Q[1]!])).status).toBe(404);
+    expect((await teacherView()).shared).toEqual(Q);
+  });
+
+  it('is out of reach for another teacher and for students', async () => {
+    await given();
+    for (const user of ['other-teacher', 'noa']) {
+      for (const body of [
+        { action: 'release' },
+        { action: 'due', due_at: null },
+        { action: 'suggest', student_id: 'noa', question_id: 'q1' },
+      ]) {
+        expect((await step(body, user)).status).toBe(404);
+      }
+      expect((await removeTest(request({}), at(id))).status).toBe(404);
+    }
+    expect(await student('stranger', { action: 'start' })).toBe(409);
+    await h.pg.exec(`UPDATE teacher_student_links SET status = 'revoked' WHERE student_id = 'noa'`);
+    expect(await student('noa', { action: 'start' })).toBe(409);
+    expect(await testsOfStudent('noa')).toEqual([]);
+    expect((await teacherView()).students.map((s) => s.studentId)).toEqual(['dan']);
+  });
+});
+
+describe('taking a test', () => {
+  it('shows the questions only after the start, and never a solution', async () => {
+    await given();
+    expect((await testOfStudent('noa', id))!.open).toBe(null);
+    await student('noa', { action: 'start' });
+    const { open } = (await testOfStudent('noa', id))!;
+    expect(open!.questions).toEqual(Q.map(forStudent));
+    expect(JSON.stringify(open)).not.toContain('SECRET');
+  });
+
+  it('keeps answers on the way, takes them once, and shows them to the teacher only then', async () => {
+    await given();
+    expect(await student('noa', { action: 'save', answers: { q1: { א: '1' } } })).toBe(409);
+    await student('noa', { action: 'start' });
+    await student('noa', {
+      action: 'save',
+      answers: { q1: { א: 'half', ז: 'x' }, other: { א: 'x' } },
+    });
+    expect((await testOfStudent('noa', id))!.open!.answers).toEqual({
+      q1: { א: 'half', ב: '' },
+      q2: { א: '' },
+    });
+    expect((await sheet('noa')).answers).toEqual({});
+    expect(await student('noa', { action: 'submit', answers: { q1: { א: 'whole' } } })).toBe(200);
+    expect(await student('noa', { action: 'submit', answers: { q1: { א: 'late' } } })).toBe(409);
+    expect((await sheet('noa')).answers.q1!.א).toBe('whole');
+    expect((await testsOfTeacher('teacher'))[0]).toMatchObject({ submitted: 1, toCheck: ['noa'] });
+  });
+
+  it('hands in what was saved when the time ends, also with the page closed', async () => {
+    await given();
+    await student('noa', { action: 'start' });
+    await student('noa', { action: 'save', answers: { q2: { א: 'x=2' } } });
+    await minutesAgo('noa', 46);
+    // On its way when the time ended.
+    expect(await student('noa', { action: 'save', answers: { q2: { א: 'x=3' } } })).toBe(200);
+    await minutesAgo('noa', 48);
+    expect(await student('noa', { action: 'save', answers: { q2: { א: 'x=4' } } })).toBe(409);
+    const noa = await sheet('noa');
+    expect([noa.state, noa.answers.q2]).toEqual(['sent', { א: 'x=3' }]);
+  });
+
+  it('cannot be started after the last date, unless the teacher moves it', async () => {
+    await given({ due_at: '2020-01-01T00:00:00.000Z' });
+    expect(await student('noa', { action: 'start' })).toBe(409);
+    expect((await testsOfStudent('noa'))[0]!.state).toBe('closed');
+    await step({ action: 'due', due_at: null });
+    expect(await student('noa', { action: 'start' })).toBe(200);
+    // Whoever has started keeps their time.
+    await step({ action: 'due', due_at: '2020-01-01T00:00:00.000Z' });
+    expect((await testsOfStudent('noa'))[0]!.state).toBe('working');
+  });
+});
+
+describe('checking a test', () => {
+  async function handedIn() {
+    await given();
+    await student('noa', { action: 'start' });
+    await student('noa', {
+      action: 'submit',
+      answers: { q1: { א: 'a=1', ב: 'b=2' }, q2: { א: '' } },
+    });
+  }
+  const marks = {
+    q1: { points: 24, note: 'Well done' },
+    q2: { points: 0, note: '' },
+  };
+
+  it('suggests points for what was written, once, and leaves the student out of it', async () => {
+    await handedIn();
+    expect((await step({ action: 'suggest', student_id: 'dan', question_id: 'q1' })).status).toBe(
+      404,
+    );
+    h.model = [graded(21.3)];
+    const { body } = await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
+    expect(body.suggestion).toEqual({
+      points: 21.5,
+      good: 'good',
+      missing: 'missing',
+      why: 'why',
+      next: 'next',
+    });
+    expect(JSON.parse(h.asked[0]!)).toMatchObject({
+      learner_response: '(א)\na=1\n\n(ב)\nb=2',
+      model_answer: 'SECRET-SOLUTION',
+      points_available: 30,
+    });
+    await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
+    // An empty answer needs no model.
+    const empty = await step({ action: 'suggest', student_id: 'noa', question_id: 'q2' });
+    expect(empty.body.suggestion).toMatchObject({ points: 0 });
+    expect(h.asked).toHaveLength(1);
+    expect(await testOfStudent('noa', id)).toEqual({
+      test: expect.objectContaining({ state: 'sent', attemptId: null }),
+      open: null,
+    });
+  });
+
+  it('says when a check did not work, and can try again', async () => {
+    await handedIn();
+    const ask = () => step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
+    expect((await ask()).body.suggestion).toMatchObject({ failed: true });
+    h.model = [graded(30)];
+    expect((await ask()).body.suggestion).not.toHaveProperty('failed');
+  });
+
+  it('reaches the student only on release, with the teacher’s points and weights', async () => {
+    await handedIn();
+    const set = (m: object) => step({ action: 'marks', student_id: 'noa', marks: m });
+    expect((await set({ q1: marks.q1 })).status).toBe(400);
+    expect((await set({ ...marks, q2: { points: 11, note: '' } })).status).toBe(400);
+    expect((await step({ action: 'release' })).body).toEqual({ released: 0 });
+    expect((await set(marks)).status).toBe(200);
+    expect((await testsOfStudent('noa'))[0]).toMatchObject({ state: 'sent', attemptId: null });
+    expect((await h.pg.query(`SELECT 1 FROM test_attempts`)).rows).toEqual([]);
+
+    expect((await step({ action: 'release' })).body).toEqual({ released: 1 });
+    expect((await step({ action: 'release' })).body).toEqual({ released: 0 });
+    expect((await set(marks)).status).toBe(409);
+    const [test] = await testsOfStudent('noa');
+    const attempt = (await getTestAttempt('noa', test!.attemptId!))!;
+    // 24 of 30 and 0 of 10 points.
+    expect(attempt).toMatchObject({ score: 0.6, passed: true, kind: 'teacher_test' });
+    expect(attempt.item_feedback.q1).toMatchObject({
+      teacher_note: 'Well done',
+      points_earned: 24,
+      points_available: 30,
+    });
+    expect(attempt.questions[0]!.stem).toContain('Find $b$.');
+    expect(questionPoints(Q[0]!)).toBe(30);
+    const picture = await loadStudentPicture('noa');
+    expect(picture.concepts.find((c) => c.conceptId === 'logarithms')).toMatchObject({
+      answers: 1,
+      recent: [true],
+    });
+    expect((await testsOfStudent('dan'))[0]!.attemptId).toBe(null);
+  });
+});
+
+it('shows nothing, and fails to save, before the migration has run', async () => {
+  await h.pg.exec(`DROP TABLE teacher_test_students, teacher_tests`);
+  expect(await testsOfTeacher('teacher')).toEqual([]);
+  expect(await testsOfStudent('noa')).toEqual([]);
+  await expect(draft()).rejects.toThrow();
+});

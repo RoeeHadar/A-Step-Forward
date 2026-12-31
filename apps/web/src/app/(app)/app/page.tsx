@@ -18,6 +18,7 @@ import { PlanAdjustmentNotice } from '@/components/plan-adjustment-notice';
 import { getAcceptedTeacherForStudent, maybeNotifyWeeklyGateDue } from '@/lib/social-db';
 import { TeacherTasks } from '@/components/teacher-tasks';
 import { taskRow } from '@/lib/teacher-task-row';
+import { testsOfStudent } from '@/lib/teacher-tests';
 import { tasksOfStudent } from '@/lib/teacher-tools';
 import { currentActiveWeek } from '@/lib/learning-path-types';
 import { buildWeekTrainingSpec } from '@/lib/week-training-spec';
@@ -45,7 +46,7 @@ export default async function DashboardPage() {
     await advanceRollingPlanWindow(auth.learnerId).catch(() => null);
   }
 
-  const [profile, goalStatus, plan, streak, latestPlanChange, teacher, tasks] = await Promise.all([
+  const [profile, goalStatus, plan, streak, latestPlanChange, teacher, tasks, tests] = await Promise.all([
     dbConfigured ? getLearnerProfile(auth.learnerId).catch(() => null) : Promise.resolve(null),
     dbConfigured
       ? getGoalCompletionStatus(auth.learnerId).catch(() => null)
@@ -63,6 +64,7 @@ export default async function DashboardPage() {
       ? getAcceptedTeacherForStudent(auth.learnerId).catch(() => null)
       : Promise.resolve(null),
     dbConfigured ? tasksOfStudent(auth.learnerId).catch(() => null) : Promise.resolve([]),
+    dbConfigured ? testsOfStudent(auth.learnerId).catch(() => null) : Promise.resolve([]),
   ]);
 
   const activeWeek = plan ? currentActiveWeek(plan) : undefined;
@@ -97,9 +99,12 @@ export default async function DashboardPage() {
         goal={profile?.goal ?? null}
         goalKey={(profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null}
         teacher={teacher ? { real_name: teacher.real_name, username: teacher.username } : null}
-        teacherTasks={!tasks && !teacher ? null : !tasks || tasks.length > 0 ? (
-            <TeacherTasks tasks={tasks?.map(taskRow) ?? null} />
-          ) : null}
+        teacherTasks={
+          // A failed read is only worth a word to a student who has a teacher.
+          (!tasks || !tests ? teacher : tasks.length + tests.length > 0) ? (
+            <TeacherTasks tasks={tasks?.map(taskRow) ?? null} tests={tests} />
+          ) : null
+        }
         weekSpec={weekSpec}
         hasProfile={Boolean(profile)}
         notices={

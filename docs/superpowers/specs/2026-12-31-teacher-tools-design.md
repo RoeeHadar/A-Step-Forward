@@ -9,7 +9,7 @@
 1. Tests solved on the site only (picked): typed answers are already collected and graded.
 2. Also paper tests and photos: the configured models read text only.
 
-## Part 1: classes and tasks (this change)
+## Part 1: classes and tasks (live since Dec 31, 2026, PR 204)
 
 - A class is a name and a set of the teacher's connected students. "All students" always exists. A student can be in several classes.
 - The class page shows students by topics: strong, on the way, struggling, or "not enough answers yet". It uses the shared student picture, so a teacher sees the same standing the student sees. A standing is shown only on solid evidence (three answers or more).
@@ -21,10 +21,21 @@
 
 Not included: the five languages (their design is not approved), any AI call.
 
-## Part 2: tests (next change)
+## Part 2: tests
 
-A draft written from site topics or the teacher's material, edited and approved by the teacher; answers graded as suggestions; results sealed until the teacher releases them.
+- **Material.** Topics from the site, or the teacher's own text. A Word, PDF or text file is read in the browser and only its text is sent; the teacher sees and can correct it, because formulas do not always survive.
+- **Questions.** From site topics, ready exam-style questions come first and the AI fills the gap. From the teacher's material, the AI writes every question. A written question is solved a second time without seeing its answer, and the draft says whether the two agreed. The teacher can edit, replace, delete or write questions.
+- **One test, or a version for each student.** A version starts from what that student struggles with among the chosen topics.
+- **Nothing is sent by itself.** Students see a test only after the teacher sends the draft.
+- **Solving.** The clock starts when the student starts and is kept on the server. Answers are saved while typing. When time ends, what was saved is handed in. Questions reach the student without the solution or the marking notes.
+- **Checking.** The AI suggests points and comments per question. The teacher sets the points. The suggestion is never the grade.
+- **Sealed until released.** The student sees the grade, comments and solutions only after the teacher releases them. Release writes one ordinary row in `test_attempts`, so the student picture and the tests page read it like any other test.
+- A test can be cancelled and its last starting time moved. When the teacher link ends, unreleased tests disappear for both.
+
+Limits: the AI runs on the free plan, so a long test is written and checked one question at a time. Photos of paper tests are not read.
 
 ## Data
 
 `teacher_classes`, `teacher_class_members`, `teacher_tasks`, `teacher_task_students` (migration 0026). `teacher_task_students.session_ids` points at `practice_sessions`, which is not changed. Until the migration has run, reads return nothing and writes fail and the page says nothing was sent.
+
+Part 2 adds `teacher_tests` and `teacher_test_students` (migration 0028).

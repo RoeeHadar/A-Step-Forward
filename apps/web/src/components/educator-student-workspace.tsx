@@ -403,6 +403,9 @@ export function EducatorStudentWorkspace({
     }
   };
 
+  const kindName = (kind: string) =>
+    kind === 'teacher_test' ? (isHe ? 'מבחן שלי' : 'My test') : kind;
+
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -417,6 +420,11 @@ export function EducatorStudentWorkspace({
           <Button asChild>
             <Link href={`/educator/tasks/new?students=${encodeURIComponent(studentId)}`}>
               {isHe ? 'לתת משימה' : 'Give a task'}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`/educator/tests/new?students=${encodeURIComponent(studentId)}`}>
+              {isHe ? 'לכתוב מבחן' : 'Write a test'}
             </Link>
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
@@ -570,7 +578,7 @@ export function EducatorStudentWorkspace({
                       className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-3 py-2 text-start text-sm hover:border-accent-amber/50"
                     >
                       <span>
-                        {a.kind} ·{' '}
+                        {kindName(a.kind)} ·{' '}
                         {new Date(a.created_at).toLocaleDateString(isHe ? 'he-IL' : 'en-US')}
                       </span>
                       <span className="text-accent-amber">
@@ -794,7 +802,7 @@ export function EducatorStudentWorkspace({
                             : 'hover:bg-surface-2'
                         }`}
                       >
-                        <span className="block font-medium">{a.kind}</span>
+                        <span className="block font-medium">{kindName(a.kind)}</span>
                         <span
                           className={`mt-0.5 block text-xs ${
                             selected ? 'text-primary-foreground/80' : 'text-muted-foreground'

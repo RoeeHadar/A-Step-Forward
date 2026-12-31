@@ -58,6 +58,8 @@ export interface TestAttemptItemFeedback {
   points_available?: number;
   process_score?: number;
   next_fix?: string;
+  /** The teacher's own words, on a test the teacher marked. */
+  teacher_note?: string;
 }
 
 export interface RecordTestAttemptInput {
