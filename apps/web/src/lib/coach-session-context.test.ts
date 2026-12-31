@@ -24,7 +24,10 @@ describe('filterDueReviewsForProfile', () => {
       dueItem('equations_linear', 'Linear equations'),
       dueItem('kinematics_1d', 'Kinematics 1D'),
     ];
-    const filtered = filterDueReviewsForProfile(items, { subjects: ['physics', 'bagrut_physics'] });
+    const filtered = filterDueReviewsForProfile(items, {
+      subjects: ['physics', 'bagrut_physics'],
+      profile: null,
+    });
     expect(filtered.map((i) => i.concept_id)).toEqual(['kinematics_1d']);
   });
 
@@ -36,6 +39,7 @@ describe('filterDueReviewsForProfile', () => {
     const filtered = filterDueReviewsForProfile(items, {
       subjects: ['physics'],
       planConceptIds: new Set(['newton_laws', 'forces']),
+      profile: null,
     });
     expect(filtered.map((i) => i.concept_id)).toEqual(['newton_laws']);
   });

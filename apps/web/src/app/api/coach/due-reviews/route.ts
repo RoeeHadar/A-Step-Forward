@@ -20,6 +20,7 @@ export async function GET() {
   const items = filterDueReviewsForProfile(rawItems, {
     subjects: profile?.subjects ?? [],
     planConceptIds: planConceptIds.size > 0 ? planConceptIds : undefined,
+    profile,
   });
   return Response.json({ items, count: items.length });
 }

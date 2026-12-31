@@ -158,6 +158,12 @@ describe('buildStudentBlock', () => {
     expect(block(input, { hintsOnly: true })).not.toContain('solved example');
   });
 
+  it('answers only on topics outside the exams: new, and nothing about hints', () => {
+    const text = block({ answers: answers('integrals_techniques', 'nnnnn', { hintsUsed: 1 }) });
+    expect(text).toContain('no graded answers to go by');
+    expect(text).not.toContain('After a hint');
+  });
+
   it('high exam stress shapes the tone and the rating is not given', () => {
     const text = block({ profile: profile({ mental_state: { anxiety: 8 } }) });
     expect(text).toContain('Exams stress them');
