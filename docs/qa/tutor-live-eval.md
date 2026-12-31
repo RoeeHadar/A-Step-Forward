@@ -48,6 +48,16 @@ Each model-written reply logs one `chat: reply outcome` line with `outcome` set 
 
 It needs the same settings as above. It stops after one request if Groq does not report the free plan's daily limit.
 
+## Teacher tests
+
+The same workflow with `suite` set to one of the three below. Code: `apps/web/src/evals/teacher/`. They call the functions the teacher's page calls.
+
+- **teacher-write:** 9 requests write 21 questions: every type, physics and maths, three levels, a teacher's own text (with an order hidden in it) and English. The run counts only whether each came out usable and whether the second solve agreed. It prints them in full, because whether a question is right, clear and at its level has to be judged by a person who solves it. 9 requests to the main model, up to 27 to the smaller one.
+- **teacher-check:** 20 questions with a known right or wrong key go through the check a teacher relies on. 11 requests, all to the smaller model.
+- **teacher-marks:** 12 invented answers, with the fair points for each section set by hand before any run. 12 requests to the main model.
+
+Don't start teacher-write and teacher-marks on the same day as another suite: learners share the limits.
+
 ## Our chat against a plain chatbot
 
 `pnpm --filter @asf/web eval:compare`, or the same workflow with `suite` set to `compare`. Code: `apps/web/src/evals/compare/`. It needs the same settings and stops at the same limits. Don't start it on the same day as the other test: together they would use twice the daily share.

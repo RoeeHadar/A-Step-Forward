@@ -1,16 +1,12 @@
 /** One test of a teacher: PUT saves the draft, POST does one step, DELETE takes it back. */
 import { auth } from '@clerk/nextjs/server';
 import { withGradingSlot } from '@/lib/assessment-grading';
-import { gradeOpenItemProcess } from '@/lib/process-grader';
 import { loadClassPictures } from '@/lib/student-picture-load';
 import { draftRequest, readBody, testAction } from '@/lib/teacher-request';
 import {
-  answerText,
   choiceSuggestion,
   questionPoints,
   questionProblem,
-  questionText,
-  type Suggestion,
   type TestQuestion,
 } from '@/lib/teacher-test';
 import { bankQuestion } from '@/lib/teacher-test-bank';
@@ -21,6 +17,7 @@ import {
   questionsTaken,
   standingOn,
 } from '@/lib/teacher-test-students';
+import { suggestPoints } from '@/lib/teacher-test-suggest';
 import { verifyQuestions, writeQuestions } from '@/lib/teacher-test-writer';
 import {
   cancelTest,
@@ -146,29 +143,8 @@ export async function POST(req: Request, { params }: Context) {
         await saveSuggestion(userId, test.id, student.studentId, q.id, choice);
         return Response.json({ suggestion: choice });
       }
-      const graded = await withGradingSlot(() =>
-        gradeOpenItemProcess({
-          item_id: q.id,
-          stem: questionText(q, lang),
-          response: answerText(q, student.answers, lang),
-          rubric: q.rubric,
-          model_answer: q.solution,
-          concept_id: q.topic,
-          points_available: questionPoints(q),
-          ...(q.parts.length > 1 ? { part_points: q.parts } : {}),
-          locale: lang,
-        }),
-      );
-      if (!graded) return no('busy', 503);
-      const suggestion: Suggestion = {
-        points: Math.round(graded.points_earned * 2) / 2,
-        good: graded.strengths,
-        missing: graded.steps_skipped,
-        why: graded.logic,
-        next: graded.next_fix,
-        ...(graded.parts ? { parts: graded.parts } : {}),
-        ...(graded.status === 'graded' ? {} : { failed: true }),
-      };
+      const suggestion = await withGradingSlot(() => suggestPoints(q, student.answers, lang));
+      if (!suggestion) return no('busy', 503);
       await saveSuggestion(userId, test.id, student.studentId, q.id, suggestion);
       return Response.json({ suggestion });
     }

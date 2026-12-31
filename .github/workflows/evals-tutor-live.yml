@@ -3,6 +3,7 @@ name: Evals - Tutor (live model)
 # "grading": about 24 requests ("solutions": 10), see "Grading eval" in docs/qa/tutor-live-eval.md.
 # "tutor": 20 invented questions, 3 times each, through the live prompt and model.
 # "compare": invented students' questions, once through our chat and once as a plain chatbot.
+# "teacher-write", "teacher-check", "teacher-marks": the parts of teacher tests, at most 27 requests a model.
 # Started by hand for now. It shares the provider's free limits with the live site.
 # Red when a question fails, when the key or a setting is missing, and when a
 # free limit stops it part-way ("not finished"). See docs/qa/tutor-live-eval.md.
@@ -12,7 +13,7 @@ on:
       suite:
         description: What to test
         type: choice
-        options: [tutor, compare, grading, solutions]
+        options: [tutor, compare, grading, solutions, teacher-write, teacher-check, teacher-marks]
         default: tutor
 
 permissions:
@@ -53,9 +54,20 @@ jobs:
           GRADING_EVAL_ONLY: ${{ inputs.suite }}
         run: pnpm --filter @asf/web eval:grading
 
+      - name: Measure teacher tests
+        if: startsWith(inputs.suite, 'teacher-')
+        env:
+          # Only this key: see the tutor step below.
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TUTOR_EVAL_FREE_HOST: api.groq.com
+          TUTOR_EVAL_FREE_MODELS: openai/gpt-oss-120b,openai/gpt-oss-20b
+          TUTOR_EVAL_MAX_REQUESTS: "36"
+          SUITE: ${{ inputs.suite }}
+        run: TEACHER_EVAL="${SUITE#teacher-}" pnpm --filter @asf/web eval:teacher
+
       # A free tier may not fit a full run in one day; carry on from the last one.
       - name: Fetch replies from an unfinished run
-        if: inputs.suite != 'grading' && inputs.suite != 'solutions'
+        if: inputs.suite != 'grading' && inputs.suite != 'solutions' && !startsWith(inputs.suite, 'teacher-')
         uses: actions/cache/restore@v4
         with:
           path: apps/web/test-results/${{ inputs.suite }}-*.json
@@ -63,7 +75,7 @@ jobs:
           restore-keys: ${{ inputs.suite }}-live-
 
       - name: Ask the live tutor
-        if: inputs.suite != 'grading' && inputs.suite != 'solutions'
+        if: inputs.suite != 'grading' && inputs.suite != 'solutions' && !startsWith(inputs.suite, 'teacher-')
         env:
           # Only this key: LLM_API_KEY would win over it and may belong to a paid account.
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -83,14 +95,14 @@ jobs:
 
       # A run that hit a limit is red, so save even then.
       - name: Save replies for the next run
-        if: always() && inputs.suite != 'grading' && inputs.suite != 'solutions' && hashFiles(format('apps/web/test-results/{0}-live.json', inputs.suite)) != ''
+        if: always() && inputs.suite != 'grading' && inputs.suite != 'solutions' && !startsWith(inputs.suite, 'teacher-') && hashFiles(format('apps/web/test-results/{0}-live.json', inputs.suite)) != ''
         uses: actions/cache/save@v4
         with:
           path: apps/web/test-results/${{ inputs.suite }}-*.json
           key: ${{ inputs.suite }}-live-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Keep the replies
-        if: always() && inputs.suite != 'grading' && inputs.suite != 'solutions'
+        if: always() && inputs.suite != 'grading' && inputs.suite != 'solutions' && !startsWith(inputs.suite, 'teacher-')
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.suite }}-live-replies

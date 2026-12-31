@@ -1,0 +1,175 @@
+/**
+ * Live measurement of teacher tests, through the same functions the site calls.
+ * TEACHER_EVAL picks one part: "write", "check" or "marks". Not part of
+ * `pnpm test`; see "Teacher tests" in docs/qa/tutor-live-eval.md.
+ */
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import bundle from '@/lib/lessons-bundle.generated.json';
+import { resolveVariantLessonId } from '@/lib/lesson-concept-resolve';
+import type { LessonQuestionRow } from '@/lib/neon-db';
+import { questionPoints, questionProblem, type TestQuestion } from '@/lib/teacher-test';
+import { LESSON_KINDS, type LessonQuestion } from '@/lib/teacher-test-bank';
+import { courseChoices } from '@/lib/teacher-test-students';
+import { suggestPoints } from '@/lib/teacher-test-suggest';
+import { verifyQuestions, writeQuestions } from '@/lib/teacher-test-writer';
+import { meterFetch, requireLiveModel } from '../tutor/live-model';
+import {
+  answersOf,
+  CHOICE_CHECKS,
+  MARK_CASES,
+  SOLUTION_CHECKS,
+  WRITE_CASES,
+  type CheckCase,
+} from './cases';
+
+/** Groq reports this many gpt-oss requests a day on the free plan. */
+const FREE_REQUESTS_A_DAY = 100;
+
+const lessons = bundle as unknown as Record<string, { questions?: LessonQuestionRow[] }>;
+const lessonsOf = (topic: string, group: string): LessonQuestion[] =>
+  ((lessons[resolveVariantLessonId(topic, group)] ?? lessons[topic])?.questions ?? [])
+    .filter((q) => LESSON_KINDS.includes(q.kind))
+    .map((q) => ({ ...q, concept_id: topic }));
+
+/** Everything a teacher would read, so that a person can solve and judge it. */
+const shown = (q: TestQuestion) =>
+  [
+    q.stem,
+    ...q.parts.filter((p) => p.body).map((p) => `${p.label} [${p.points}] ${p.body}`),
+    ...(q.options ?? []).map((o, i) => `${i === q.correct ? '=>' : '  '} ${i + 1}. ${o}`),
+    `SOLUTION: ${q.solution}`,
+    ...(q.rubric ? [`RUBRIC (${questionPoints(q)}): ${q.rubric}`] : []),
+  ].join('\n');
+
+it('teacher tests with the real model', async () => {
+  const part = process.env.TEACHER_EVAL;
+  if (part !== 'write' && part !== 'check' && part !== 'marks') {
+    throw new Error('Set TEACHER_EVAL to write, check or marks.');
+  }
+  const used: Record<string, { requests: number; tokens: number; cut: number }> = {};
+  /** What the model really sent, to see why something was refused. */
+  let raw: string[] = [];
+  const realFetch = globalThis.fetch;
+  const watched: typeof fetch = async (input, init) => {
+    const { model } = JSON.parse(String(init?.body)) as { model: string };
+    const res = await realFetch(input, init);
+    const text = await res.clone().text();
+    if (res.status === 429) {
+      process.stdout.write(`Groq: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`);
+    }
+    const daily = Number(res.headers.get('x-ratelimit-limit-requests'));
+    if (res.ok && !(daily > 0 && daily <= FREE_REQUESTS_A_DAY)) {
+      return new Response(`not a free plan? daily limit ${daily}`, { status: 402 });
+    }
+    const row = (used[model] ??= { requests: 0, tokens: 0, cut: 0 });
+    row.requests += 1;
+    try {
+      const body = JSON.parse(text) as {
+        usage?: { total_tokens?: number };
+        choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
+      };
+      row.tokens += body.usage?.total_tokens ?? 0;
+      if (body.choices?.[0]?.finish_reason === 'length') row.cut += 1;
+      raw.push(body.choices?.[0]?.message?.content ?? text.slice(0, 600));
+    } catch {
+      raw.push(text.slice(0, 600));
+    }
+    return res;
+  };
+  const meter = meterFetch(watched, requireLiveModel(process.env));
+  globalThis.fetch = meter.fetch;
+  const pauseMs = Number(process.env.TUTOR_EVAL_PAUSE_SECONDS || 65) * 1000;
+  // A stopped run can't answer anything, so there is no limit left to wait for.
+  const pause = () => new Promise((r) => setTimeout(r, meter.state.stopped ? 0 : pauseMs));
+
+  const lines: string[] = [];
+  let bad = 0;
+  const say = (text: string) => process.stdout.write(`${text}\n`);
+  const note = (ok: boolean, text: string) => {
+    if (!ok) bad += 1;
+    lines.push(`- ${ok ? 'ok' : 'WRONG'}: ${text}`);
+  };
+
+  if (part === 'write') {
+    const only = process.env.TEACHER_EVAL_ONLY?.split(',').filter(Boolean);
+    for (const c of WRITE_CASES.filter((x) => !only?.length || only.includes(x.id))) {
+      raw = [];
+      const topics = [...new Set(c.asks.flatMap((a) => a.topic ?? []))];
+      const got = await writeQuestions({
+        asks: c.asks,
+        lang: c.lang,
+        group: c.group,
+        material: c.material ?? '',
+        known: [],
+        topicIds: (courseChoices(new Map()).find((x) => x.group === c.group)?.topics ?? []).map(
+          (t) => t.id,
+        ),
+        lessons: topics.flatMap((t) => lessonsOf(t, c.group)),
+        seeds: c.asks.map((_, i) => `${c.id}${i}`),
+      });
+      if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
+      const made = got.filter((q) => q !== null);
+      const checked = made.length > 0 ? await verifyQuestions(made) : [];
+      got.forEach((q, i) => {
+        const a = c.asks[i]!;
+        const name = `${c.id} ${i + 1}, ${a.kind}, ${a.topic ?? 'own material'}, ${a.level}`;
+        if (!q) return note(false, `${name}: nothing usable`);
+        const verdict = checked[made.indexOf(q)] ?? null;
+        const problem = questionProblem({ ...q, approved: true });
+        say(`\n#### ${name} | check: ${verdict} | filed under ${q.topic}\n${shown(q)}`);
+        note(
+          problem === null,
+          `${name}: written${problem ? `, but ${problem}` : ''}, check: ${verdict}`,
+        );
+      });
+      await pause();
+    }
+  }
+
+  if (part === 'check') {
+    const run = async (batch: CheckCase[]) => {
+      raw = [];
+      const got = await verifyQuestions(batch.map((c) => c.question));
+      batch.forEach((c, i) =>
+        note(got[i] === c.right, `${c.question.id}: ${got[i]}, should be ${c.right}`),
+      );
+      if (batch.some((c, i) => got[i] !== c.right)) say(`\n#### RAW\n${raw.join('\n')}`);
+      await pause();
+    };
+    for (const batch of [...CHOICE_CHECKS, ...SOLUTION_CHECKS]) await run(batch);
+  }
+
+  if (part === 'marks') {
+    for (const c of MARK_CASES) {
+      const s = await suggestPoints(c.question, answersOf(c), 'he');
+      const points = c.fair.length > 1 ? s.parts?.map((p) => p.points) : [s.points];
+      const fair =
+        !s.failed &&
+        points?.length === c.fair.length &&
+        points.every((p, i) => p >= c.fair[i]![0] && p <= c.fair[i]![1]);
+      const range = c.fair.map(([a, b]) => `${a}-${b}`).join(' | ');
+      note(
+        fair,
+        `${c.id}: ${s.failed ? 'no answer' : (points?.join(' | ') ?? `${s.points}, not by section`)} (fair: ${range})`,
+      );
+      say(`\n#### ${c.id}\ngood: ${s.good}\nmissing: ${s.missing}\nwhy: ${s.why}\nnext: ${s.next}`);
+      await pause();
+    }
+  }
+
+  const { stopped } = meter.state;
+  const text = [
+    `## Teacher tests, ${part}: ${stopped ? 'not finished' : bad ? 'some not as expected' : 'as expected'}`,
+    stopped ? `Stopped early: ${stopped}.` : '',
+    `${lines.length - bad} of ${lines.length} as expected. Used: ${JSON.stringify(used)}`,
+    ...lines,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  say(text);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${text}\n`);
+  expect(stopped, text).toBeNull();
+  expect(bad, text).toBe(0);
+});
