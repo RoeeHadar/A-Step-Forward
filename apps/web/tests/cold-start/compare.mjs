@@ -70,6 +70,26 @@ const sameSpelling = (html) => html
   .replace(/<(\w+)([^<>]*?)\s*\/>/g, '<$1$2></$1>')
   .replace(/style="([^"]*)"/g, (_, css) => `style="${css.replace(/;$/, '').replace(/\s*([:;])\s*/g, '$1')}"`);
 /**
+ * React sends a text of 1,024 bytes or more in a row of its own (`1f:T4b0,…`) and points to it with
+ * "$1f"; a shorter one stays where it is used. A new title inside a text can move it across that
+ * line, so every text is put back where it is used.
+ */
+const textsInPlace = (flight) => {
+  const bytes = Buffer.from(flight);
+  const texts = new Map();
+  const rows = [];
+  for (let at = 0; at < bytes.length;) {
+    const own = /^([0-9a-f]+):T([0-9a-f]+),/.exec(bytes.toString('latin1', at, at + 40));
+    const from = at + (own ? own[0].length : 0);
+    const newline = bytes.indexOf(10, at);
+    const to = own ? from + parseInt(own[2], 16) : newline < 0 ? bytes.length : newline;
+    if (own) texts.set(own[1], bytes.toString('utf8', from, to));
+    else rows.push(bytes.toString('utf8', at, to));
+    at = own ? to : to + 1;
+  }
+  return rows.join('\n').replace(/"\$([0-9a-f]+)"/g, (ref, id) => (texts.has(id) ? JSON.stringify(texts.get(id)) : ref));
+};
+/**
  * Everything the page hands to the browser code, including questions that are
  * not on screen yet. Lines are sorted and reference numbers dropped, because
  * they depend on streaming order; code references only keep their export name,
@@ -78,7 +98,7 @@ const sameSpelling = (html) => html
  */
 const payload = (html) => {
   const flight = [...html.matchAll(/self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g)].map((m) => JSON.parse(m[1])).join('');
-  return flight
+  return textsInPlace(flight)
     .split('\n')
     .map((l) => l.replace(/^[0-9a-f]+:/, '').replace(/^I\[.*,"([^"]*)"(?:,\d+)?\]$/, 'CODE $1').replace(/^(?:HL|T[0-9a-f]+,)/, '').replace(/"\$(?:L|@|F|Q|W|h)?[0-9a-f]+((?::[^"]*)?)"/g, '"REF$1"').replace(/(\["\$","REF",)"[\w-]{21}v"/g, '$1"REQUEST"').replace(/"prefetch":false,?/g, ''))
     .sort();
