@@ -5,988 +5,2336 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "3D Solids — Volume, Surface Area, and Cavalieri's Principle",
-  "title_he": "גופים תלת-ממדיים — נפח, שטח פנים ועיקרון קוולייר",
-  "summary_en": "Volume and surface area of prisms, pyramids, cylinders, cones, and spheres; composite solids; Cavalieri's principle; Bagrut-ready worked examples.",
-  "summary_he": "נפח ושטח פנים של מנסרות, פירמידות, גלילים, חרוטים וכדורים; גופים מורכבים; עיקרון קוולייר; דוגמאות מוכנות לבגרות.",
+  "title_en": "3D solids: volume and surface area",
+  "title_he": "גופים במרחב: נפח ושטח פנים",
+  "summary_en": "Base area times height, one third when there is a point, a ball, and unfolding for the surface area.",
+  "summary_he": "שטח בסיס כפול גובה, שליש כשיש חוד, כדור, ופריסה לשטח פנים.",
   "sections": [
     {
-      "id": "intro",
       "kind": "intro",
-      "title_en": "Building Intuition for 3D Geometry",
-      "title_he": "בניית אינטואיציה לגאומטריה תלת-ממדית",
-      "body_en_md": "From the Great Pyramid of Giza to spherical fuel tanks and ice-cream cones, **three-dimensional geometry** shapes the world around us. In Bagrut math you must move beyond flat shapes: compute **volume** (space inside) and **surface area** (material on the outside) for prisms, pyramids, cylinders, cones, and spheres.\n\nThe central skill is not memorizing a list — it is **recognizing which solid you have** and why each formula works. Prisms and cylinders share $V = Bh$; pyramids and cones add the crucial factor $\\frac{1}{3}$. **Cavalieri's principle** explains why: two solids with equal cross-sectional areas at every height must have equal volumes, even if one is tilted or oblique.\n\n**Bagrut exam topics:**\n- Volume and surface area: prism, pyramid, cylinder, cone, sphere\n- Composite solids (add or subtract parts)\n- Cavalieri's principle and oblique solids\n- Working backward from volume or surface area to find dimensions",
-      "body_he_md": "מפירמידת גיזה הגדולה ועד מכלי דלק כדוריים וגלידות בחרוט, **גאומטריה תלת-ממדית** מעצבת את העולם סביבנו. בבגרות במתמטיקה עליכם לעבור מעבר לצורות שטוחות: לחשב **נפח** (המרחב שבתוך הגוף) ו**שטח פנים** (חומר על פני הגוף) עבור מנסרות, פירמידות, גלילים, חרוטים וכדורים.\n\nהמיומנות המרכזית אינה שינון רשימה — אלא **זיהוי איזה גוף יש לפניכם** ולמה כל נוסחה עובדת. למנסרות וגלילים משותף $V = Bh$; לפירמידות וחרוטים נוסף הגורם הקריטי $\\frac{1}{3}$. **עיקרון קוולייר** מסביר מדוע: שני גופים עם שטחי חתך שווים בכל גובה חייבים להיות בעלי נפח שווה, גם אם האחד נטוי או אופקי.\n\n**נושאי בגרות:**\n- נפח ושטח פנים: מנסרה, פירמידה, גליל, חרוט, כדור\n- גופים מורכבים (חיבור או חיסור חלקים)\n- עיקרון קוולייר וגופים נטויים\n- מציאת מידות מתוך נפח או שטח פנים נתון"
+      "title_en": "How much water fits in the aquarium?",
+      "title_he": "כמה מים נכנסים לאקווריום?",
+      "body_en_md": "The floor of an aquarium is $5$ by $3$ decimetres. We pour water up to some height. How much water is there?\n\nThink of **layers**. One layer of height $1$ covers the floor: $5\\cdot3=15$ cubes. Each such cube is one litre.\n\nMove the height: every layer adds another $15$.\n\n$$V=15\\cdot h$$\n\n**Volume is the area of the base times the height.** This is the idea of the whole lesson.",
+      "body_he_md": "הרצפה של אקווריום היא $5$ על $3$ דצימטר. שופכים מים עד גובה מסוים. כמה מים יש?\n\nחשבו על **שכבות**. שכבה אחת בגובה $1$ מכסה את הרצפה: $5\\cdot3=15$ קוביות. כל קובייה כזאת היא ליטר אחד.\n\nהזיזו את הגובה: כל שכבה מוסיפה עוד $15$.\n\n$$V=15\\cdot h$$\n\n**נפח הוא שטח הבסיס כפול הגובה.** זה הרעיון של כל השיעור.",
+      "step": {
+        "slider": {
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "start": 2,
+          "label_he": "גובה המים",
+          "label_en": "Height of the water"
+        },
+        "readouts": [
+          {
+            "value": "15t",
+            "label_he": "ליטרים",
+            "label_en": "Litres"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              8.5,
+              7
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.6,
+                    0.4
+                  ],
+                  [
+                    5.6,
+                    0.4
+                  ],
+                  [
+                    7.1,
+                    1.54
+                  ],
+                  [
+                    2.1,
+                    1.54
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.6,
+                  0.4
+                ],
+                "to": [
+                  0.6,
+                  "0.4+t"
+                ]
+              },
+              {
+                "from": [
+                  5.6,
+                  0.4
+                ],
+                "to": [
+                  5.6,
+                  "0.4+t"
+                ]
+              },
+              {
+                "from": [
+                  7.1,
+                  1.54
+                ],
+                "to": [
+                  7.1,
+                  "1.54+t"
+                ]
+              },
+              {
+                "from": [
+                  2.1,
+                  1.54
+                ],
+                "to": [
+                  2.1,
+                  "1.54+t"
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  0.6,
+                  "0.4+t"
+                ],
+                "to": [
+                  5.6,
+                  "0.4+t"
+                ]
+              },
+              {
+                "from": [
+                  5.6,
+                  "0.4+t"
+                ],
+                "to": [
+                  7.1,
+                  "1.54+t"
+                ]
+              },
+              {
+                "from": [
+                  7.1,
+                  "1.54+t"
+                ],
+                "to": [
+                  2.1,
+                  "1.54+t"
+                ]
+              },
+              {
+                "from": [
+                  2.1,
+                  "1.54+t"
+                ],
+                "to": [
+                  0.6,
+                  "0.4+t"
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  3.1,
+                  0.05
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  6.9,
+                  0.75
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  "0.2",
+                  "0.4+t/2"
+                ],
+                "text": "{t}"
+              }
+            ],
+            "alt_he": "תיבה שהבסיס שלה 5 על 3, והגובה {t}. הנפח {15t}.",
+            "alt_en": "A box with a base of 5 by 3 and height {t}. The volume is {15t}."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "קופסה שמידותיה 4, 6 ו-10 סנטימטר. מה הנפח שלה בסנטימטר מעוקב?",
+            "prompt_en": "A box measures 4, 6 and 10 centimetres. What is its volume in cubic centimetres?",
+            "accept": [
+              "240"
+            ],
+            "hint_he": "כמה קוביות בשכבה אחת? כמה שכבות?",
+            "hint_en": "How many cubes in one layer? How many layers?",
+            "right_he": "$4\\cdot6\\cdot10=240$.",
+            "right_en": "$4\\cdot6\\cdot10=240$.",
+            "slips": [
+              {
+                "answer": "20",
+                "say_he": "מכפילים את המידות, לא מחברים.",
+                "say_en": "Multiply the measurements, do not add them."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "definition",
-      "kind": "definition",
-      "title_en": "Volume and Surface Area Formulas",
-      "title_he": "נוסחאות נפח ושטח פנים",
-      "body_en_md": "Every solid in this lesson is defined by a **base** (or radius), a **height** perpendicular to the base, and sometimes a **slant height** for surface area.\n\n| Solid | Volume | Lateral Surface | Total Surface |\n|---|---|---|---|\n| Prism (base $B$, height $h$) | $V = Bh$ | $P\\cdot h$ | $2B + Ph$ |\n| Cylinder ($r$, $h$) | $V = \\pi r^2 h$ | $2\\pi rh$ | $2\\pi r(r+h)$ |\n| Pyramid (base $B$, height $h$) | $V = \\frac{1}{3}Bh$ | $\\frac{1}{2}Pl$ | $B + \\frac{1}{2}Pl$ |\n| Cone ($r$, $h$) | $V = \\frac{1}{3}\\pi r^2 h$ | $\\pi rl$ | $\\pi r(r+l)$ |\n| Sphere ($r$) | $V = \\frac{4}{3}\\pi r^3$ | — | $4\\pi r^2$ |\n\n$P$ = perimeter of the base; $l$ = slant height. For a cone, $l = \\sqrt{r^2 + h^2}$ from the right triangle in the axial cross-section.\n\n**Cavalieri's principle:** If two solids lie between parallel planes and every horizontal cross-section has the same area in both, their volumes are equal. This justifies $V = Bh$ for any prism or cylinder — straight or oblique.",
-      "body_he_md": "כל גוף בשיעור זה מוגדר על ידי **בסיס** (או רדיוס), **גובה** מאונך לבסיס, ולפעמים **גובה שיפועי** לחישוב שטח פנים.\n\n| גוף | נפח | שטח צד | שטח כולל |\n|---|---|---|---|\n| מנסרה (בסיס $B$, גובה $h$) | $V = Bh$ | $P\\cdot h$ | $2B + Ph$ |\n| גליל ($r$, $h$) | $V = \\pi r^2 h$ | $2\\pi rh$ | $2\\pi r(r+h)$ |\n| פירמידה (בסיס $B$, גובה $h$) | $V = \\frac{1}{3}Bh$ | $\\frac{1}{2}Pl$ | $B + \\frac{1}{2}Pl$ |\n| חרוט ($r$, $h$) | $V = \\frac{1}{3}\\pi r^2 h$ | $\\pi rl$ | $\\pi r(r+l)$ |\n| כדור ($r$) | $V = \\frac{4}{3}\\pi r^3$ | — | $4\\pi r^2$ |\n\n$P$ = היקף הבסיס; $l$ = גובה שיפועי. בחרוט, $l = \\sqrt{r^2 + h^2}$ ממשולש ישר-זווית בחתך צירי.\n\n**עיקרון קוולייר:** אם שני גופים נמצאים בין מישורים מקבילים וכל חתך אופקי באותו שטח בשניהם — הנפחים שווים. זה מצדיק $V = Bh$ לכל מנסרה או גליל, ישר או נטוי."
-    },
-    {
-      "id": "theory",
       "kind": "theory",
-      "title_en": "Cavalieri's Principle and Composite Solids",
-      "title_he": "עיקרון קוולייר וגופים מורכבים",
-      "body_en_md": "### Cavalieri's principle\n\nIf two solids lie between the same two parallel planes, and **every plane parallel to those bases** cuts both solids in regions of equal area, then the solids have **equal volumes**. The shape of the side walls does not matter — only the cross-sectional area at each height.\n\n**Example:** A right cylinder and an oblique cylinder with the same circular base radius $r$ and height $h$ have identical horizontal cross-sections ($\\pi r^2$) at every level, so both have volume $V = \\pi r^2 h$.\n\n### Composite solids\n\nReal objects are often built from simpler pieces. **Strategy:** sketch the solid, label each part, compute each volume separately, then add or subtract:\n$$V_{\\text{total}} = V_1 + V_2 - V_3 \\pm \\cdots$$\n\nA hemisphere on a cylinder adds volumes; a cone hollowed from a cylinder subtracts. Always identify whether material is **added** or **removed** before substituting numbers.\n\n### Slant height and surface area\n\nFor cones and pyramids, lateral surface area uses the **slant height** $l$, not the perpendicular height $h$. In the axial cross-section of a cone, $l$, $r$, and $h$ form a right triangle: $l = \\sqrt{r^2 + h^2}$. Using $h$ instead of $l$ is one of the most common Bagrut errors on surface-area questions.",
-      "body_he_md": "### עיקרון קוולייר\n\nאם שני גופים נמצאים בין אותם שני מישורים מקבילים, ו**כל מישור מקביל לבסיסים** חותך את שני הגופים באזורים בעלי **שטח שווה**, אז לגופים **נפחים שווים**. צורת דפנות הצד לא משנה — רק שטח החתך בכל גובה.\n\n**דוגמה:** גליל ישר וגליל נטוי עם אותו רדיוס בסיס $r$ ואותו גובה $h$ מקבלים חתכים אופקיים זהים ($\\pi r^2$) בכל רמה, ולכן לשניהם נפח $V = \\pi r^2 h$.\n\n### גופים מורכבים\n\nעצמים אמיתיים נבנים לעיתים מחלקים פשוטים. **אסטרטגיה:** ציירו את הגוף, סמנו כל חלק, חשבו כל נפח בנפרד, ואז חברו או חסרו:\n$$V_{\\text{total}} = V_1 + V_2 - V_3 \\pm \\cdots$$\n\nחצי-כדור על גליל מחבר נפחים; חרוט שחולל מתוך גליל מחסיר. זהו תמיד האם החומר **נוסף** או **הוסר** לפני הצבת מספרים.\n\n### גובה שיפועי ושטח פנים\n\nבחרוטים ופירמידות, שטח הצד משתמש ב**גובה השיפועי** $l$, לא בגובה המאונך $h$. בחתך צירי של חרוט, $l$, $r$ ו-$h$ יוצרים משולש ישר-זווית: $l = \\sqrt{r^2 + h^2}$. שימוש ב-$h$ במקום $l$ הוא אחת השגיאות הנפוצות ביותר בבגרות בשאלות שטח פנים."
+      "title_en": "The same rule for every straight solid",
+      "title_he": "אותו כלל לכל גוף ישר",
+      "body_en_md": "It does not matter what shape the base is. If the solid goes straight up, the layers are identical:\n\n$$V=B\\cdot h$$\n\n$B$ is the area of the base.\n\n- **A box:** the base is a rectangle.\n- **A prism:** the base is a triangle, or another polygon.\n- **A cylinder:** the base is a circle, so $B=\\pi r^2$ and $V=\\pi r^2h$.\n\n**For example:** a cylinder with radius $3$ and height $10$. The area of the base is $9\\pi$, and the volume is $90\\pi\\approx282.7$.\n\nKeep $\\pi$ until the end, and only then use the calculator.",
+      "body_he_md": "לא חשוב מה צורת הבסיס. אם הגוף עולה ישר למעלה, השכבות זהות:\n\n$$V=B\\cdot h$$\n\n$B$ הוא שטח הבסיס.\n\n- **תיבה:** הבסיס מלבן.\n- **מנסרה:** הבסיס משולש, או מצולע אחר.\n- **גליל:** הבסיס עיגול, ולכן $B=\\pi r^2$ ו-$V=\\pi r^2h$.\n\n**למשל:** גליל עם רדיוס $3$ וגובה $10$. שטח הבסיס $9\\pi$, והנפח $90\\pi\\approx282.7$.\n\nכתבו $\\pi$ עד הסוף, ורק אז הקלידו במחשבון.",
+      "step": {
+        "key_he": "שטח הבסיס כפול הגובה.",
+        "key_en": "The area of the base times the height.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "בסיס בשטח $12$: בגובה $1$ הנפח $12$, בגובה $2$ הנפח $24$, בגובה $10$ הנפח $120$.",
+            "body_en": "A base of area $12$: at height $1$ the volume is $12$, at height $2$ it is $24$, at height $10$ it is $120$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "כשהבסיס קבוע, הנפח גדל בקו ישר עם הגובה. כאן הבסיס 12.",
+            "body_en": "When the base is fixed, the volume grows in a straight line with the height. Here the base is 12.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -0.6,
+                8
+              ],
+              "y": [
+                -8,
+                92
+              ],
+              "curves": [
+                {
+                  "f": "12x",
+                  "from": 0,
+                  "to": 7.5
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    1,
+                    12
+                  ]
+                },
+                {
+                  "at": [
+                    5,
+                    60
+                  ]
+                }
+              ],
+              "xticks": [
+                1,
+                5
+              ],
+              "yticks": [
+                12,
+                60
+              ],
+              "alt_he": "קו ישר מהראשית, דרך (1,12) ו-(5,60).",
+              "alt_en": "A straight line from the origin, through (1,12) and (5,60).",
+              "xlabel_he": "גובה",
+              "xlabel_en": "Height",
+              "ylabel_he": "נפח",
+              "ylabel_en": "Volume"
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "ערימה של דפים זהים. כל דף הוא הבסיס, והערימה היא הגוף.",
+            "body_en": "A pile of identical sheets. Each sheet is the base, and the pile is the solid.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                8,
+                5
+              ],
+              "polygons": [
+                {
+                  "points": [
+                    [
+                      1,
+                      0.6
+                    ],
+                    [
+                      5,
+                      0.6
+                    ],
+                    [
+                      6.6,
+                      1.7
+                    ],
+                    [
+                      2.6,
+                      1.7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      1.2
+                    ],
+                    [
+                      5,
+                      1.2
+                    ],
+                    [
+                      6.6,
+                      2.3
+                    ],
+                    [
+                      2.6,
+                      2.3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      1.7999999999999998
+                    ],
+                    [
+                      5,
+                      1.7999999999999998
+                    ],
+                    [
+                      6.6,
+                      2.9
+                    ],
+                    [
+                      2.6,
+                      2.9
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      2.4
+                    ],
+                    [
+                      5,
+                      2.4
+                    ],
+                    [
+                      6.6,
+                      3.5
+                    ],
+                    [
+                      2.6,
+                      3.5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      6.6,
+                      4.1
+                    ],
+                    [
+                      2.6,
+                      4.1
+                    ]
+                  ],
+                  "tone": "accent"
+                }
+              ],
+              "segments": [],
+              "alt_he": "חמישה דפים זהים, זה מעל זה.",
+              "alt_en": "Five identical sheets, one above the other."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "קודם שואלים כמה נכנס בשכבה אחת, ואז כמה שכבות יש.",
+            "body_en": "First ask how much fits in one layer, and then how many layers there are."
+          },
+          {
+            "kind": "life",
+            "body_he": "כוס גבוהה פי שניים, עם אותה תחתית, מכילה פי שניים.",
+            "body_en": "A glass twice as tall, with the same bottom, holds twice as much."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מנסרה: שטח הבסיס 14 והגובה 6. מה הנפח?",
+            "prompt_en": "A prism: the area of the base is 14 and the height is 6. What is the volume?",
+            "accept": [
+              "84"
+            ],
+            "hint_he": "שטח הבסיס כבר נתון.",
+            "hint_en": "The area of the base is already given.",
+            "right_he": "$14\\cdot6=84$.",
+            "right_en": "$14\\cdot6=84$."
+          },
+          {
+            "prompt_he": "גליל: רדיוס 5 וגובה 4. מה הנפח? (עגלו למספר שלם)",
+            "prompt_en": "A cylinder: radius 5 and height 4. What is the volume? (round to a whole number)",
+            "accept": [
+              "314"
+            ],
+            "hint_he": "קודם $\\pi r^2$, ואז כפול הגובה.",
+            "hint_en": "First $\\pi r^2$, and then times the height.",
+            "right_he": "$\\pi\\cdot25\\cdot4=100\\pi\\approx314$.",
+            "right_en": "$\\pi\\cdot25\\cdot4=100\\pi\\approx314$.",
+            "slips": [
+              {
+                "answer": "126",
+                "say_he": "כפלתם רדיוס פעמיים 2. צריך להעלות אותו בריבוע.",
+                "say_en": "You multiplied the radius by 2. It should be squared."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "worked_example_1",
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Volume of a Cone",
-      "title_he": "דוגמה פתורה 1 — נפח חרוט",
-      "body_en_md": "**Given:** A cone with base radius $r = 6\\;\\text{cm}$ and height $h = 8\\;\\text{cm}$. Find its volume and total surface area.\n\n### Move 1: Volume of the cone\nUse $V = \\frac{1}{3}\\pi r^2 h$:\n$$V = \\frac{1}{3}\\pi(6^2)(8) = \\frac{1}{3}\\pi(36)(8) = 96\\pi \\approx 301.6\\;\\text{cm}^3$$\n\n### Move 2: Find slant height\nSurface area needs $l$, not $h$. From the right triangle: $l = \\sqrt{r^2 + h^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10\\;\\text{cm}$.\n\n### Move 3: Total surface area\n$$S = \\pi r(r + l) = \\pi(6)(6 + 10) = 96\\pi \\approx 301.6\\;\\text{cm}^2$$\n\n### Move 4: Sanity check\nVolume and surface area happen to share the coefficient $96\\pi$ here — that is coincidental, not a rule. Units differ: $\\text{cm}^3$ vs $\\text{cm}^2$. **Answer:** $V = 96\\pi\\;\\text{cm}^3$, $S = 96\\pi\\;\\text{cm}^2$.\n\n**Exam tip:** Always compute $l$ before surface area. Examiners deduct marks when students substitute $h = 8$ directly into $\\pi rl$.\n\n**Exam tip:** Write units on every line ($\\text{cm}^3$ for volume, $\\text{cm}^2$ for surface area). Examiners award partial credit for correct formula setup even when the final arithmetic contains a slip.",
-      "body_he_md": "**נתון:** חרוט עם רדיוס בסיס $r = 6\\;\\text{cm}$ וגובה $h = 8\\;\\text{cm}$. מצאו נפח ושטח פנים כולל.\n\n### צעד 1: נפח החרוט\nהשתמשו ב-$V = \\frac{1}{3}\\pi r^2 h$:\n$$V = \\frac{1}{3}\\pi(6^2)(8) = \\frac{1}{3}\\pi(36)(8) = 96\\pi \\approx 301.6\\;\\text{cm}^3$$\n\n### צעד 2: מציאת גובה שיפועי\nשטח פנים דורש $l$, לא $h$. ממשולש ישר-זווית: $l = \\sqrt{r^2 + h^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10\\;\\text{cm}$.\n\n### צעד 3: שטח פנים כולל\n$$S = \\pi r(r + l) = \\pi(6)(6 + 10) = 96\\pi \\approx 301.6\\;\\text{cm}^2$$\n\n### צעד 4: בדיקת הגיון\nנפח ושטח פנים חולקים כאן את המקדם $96\\pi$ — זה מקרי, לא כלל. יחידות שונות: $\\text{cm}^3$ לעומת $\\text{cm}^2$. **תשובה:** $V = 96\\pi\\;\\text{cm}^3$, $S = 96\\pi\\;\\text{cm}^2$.\n\n**טיפ לבחינה:** חשבו תמיד $l$ לפני שטח פנים. בוחנים מורידים ניקוד כשמציבים $h = 8$ ישירות ב-$\\pi rl$.\n\n**טיפ לבחינה:** כתבו יחידות בכל שורה ($\\text{cm}^3$ לנפח, $\\text{cm}^2$ לשטח פנים). בוחנים מעניקים ניקוד חלקי על הגדרת נוסחה נכונה גם כשיש טעות חישוב בסוף."
+      "title_en": "A tent and a glass",
+      "title_he": "אוהל וכוס",
+      "body_en_md": "**(a) A tent in the shape of a prism. The front is a triangle with base $2$ metres and height $1.5$ metres. The tent is $3$ metres long. What is the volume?**\n\nThe base of the prism is **the triangle**, even though it is not on the floor.\n\n1. The area of the triangle: $\\frac{2\\cdot1.5}2=1.5$.\n2. The \"height\" is the length of the tent: $1.5\\cdot3=4.5$ cubic metres.\n\n**(b) A cylindrical glass: diameter $8$ cm, height $12$ cm. How much water does it hold?**\n\n1. The **diameter** is given. The radius is half: $4$.\n2. $\\pi\\cdot4^2\\cdot12=192\\pi\\approx603$ cubic cm.\n3. One cubic cm is one millilitre, so about $603$ ml.",
+      "body_he_md": "**(א) אוהל בצורת מנסרה. החזית משולש שבסיסו $2$ מטר וגובהו $1.5$ מטר. אורך האוהל $3$ מטר. מה הנפח?**\n\nהבסיס של המנסרה הוא **המשולש**, גם אם הוא לא על הרצפה.\n\n1. שטח המשולש: $\\frac{2\\cdot1.5}2=1.5$.\n2. ה\"גובה\" הוא אורך האוהל: $1.5\\cdot3=4.5$ מטר מעוקב.\n\n**(ב) כוס גלילית: קוטר $8$ ס\"מ, גובה $12$ ס\"מ. כמה מים היא מכילה?**\n\n1. נתון **קוטר**. הרדיוס הוא חצי: $4$.\n2. $\\pi\\cdot4^2\\cdot12=192\\pi\\approx603$ סמ\"ק.\n3. סמ\"ק אחד הוא מיליליטר, ולכן בערך $603$ מ\"ל.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              4.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.6,
+                    0.5
+                  ],
+                  [
+                    3.4,
+                    0.5
+                  ],
+                  [
+                    2,
+                    2.6
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    3.4,
+                    0.5
+                  ],
+                  [
+                    7.6,
+                    1.7
+                  ],
+                  [
+                    6.2,
+                    3.8
+                  ],
+                  [
+                    2,
+                    2.6
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  0.5
+                ],
+                "to": [
+                  2,
+                  2.6
+                ],
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2,
+                  0.1
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  2.55,
+                  1.3
+                ],
+                "text": "1.5"
+              },
+              {
+                "at": [
+                  6,
+                  0.8
+                ],
+                "text": "3"
+              }
+            ],
+            "caption_he": "החזית הבהירה היא הבסיס של המנסרה.",
+            "caption_en": "The light front is the base of the prism."
+          }
+        ],
+        "key_he": "נתון קוטר? קודם מחלקים ב-2.",
+        "key_en": "Given a diameter? First divide by 2.",
+        "tries": [
+          {
+            "prompt_he": "פחית: קוטר 10 ס\"מ וגובה 20 ס\"מ. מה הנפח בסמ\"ק? (עגלו למספר שלם)",
+            "prompt_en": "A can: diameter 10 cm and height 20 cm. What is the volume in cubic cm? (round to a whole number)",
+            "accept": [
+              "1571"
+            ],
+            "hint_he": "מה הרדיוס?",
+            "hint_en": "What is the radius?",
+            "right_he": "$\\pi\\cdot25\\cdot20=500\\pi\\approx1571$.",
+            "right_en": "$\\pi\\cdot25\\cdot20=500\\pi\\approx1571$.",
+            "slips": [
+              {
+                "answer": "6283",
+                "say_he": "השתמשתם בקוטר במקום ברדיוס.",
+                "say_en": "You used the diameter instead of the radius."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "checkpoint_1",
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the volume of a sphere with $r = 3\\;\\text{cm}$.",
-      "body_he": "מצא נפח כדור עם $r = 3\\;\\text{cm}$.",
-      "checkpoint_solution_en": "### Move 1: Identify the formula\nA sphere has volume $V = \\frac{4}{3}\\pi r^3$. Here $r = 3\\;\\text{cm}$.\n\n### Move 2: Substitute and simplify\n$$V = \\frac{4}{3}\\pi(3^3) = \\frac{4}{3}\\pi(27) = 36\\pi \\approx 113.1\\;\\text{cm}^3$$\n\n### Move 3: Sanity check\nA sphere of radius $3$ fits inside a cube of side $6$, whose volume is $216\\;\\text{cm}^3$. Since $36\\pi \\approx 113 < 216$, the answer is reasonable. **Answer:** $V = 36\\pi \\approx 113\\;\\text{cm}^3$.",
-      "checkpoint_solution_he": "### צעד 1: זיהוי הנוסחה\nלכדור נפח $V = \\frac{4}{3}\\pi r^3$. כאן $r = 3\\;\\text{cm}$.\n\n### צעד 2: הצבה ופישוט\n$$V = \\frac{4}{3}\\pi(3^3) = \\frac{4}{3}\\pi(27) = 36\\pi \\approx 113.1\\;\\text{cm}^3$$\n\n### צעד 3: בדיקת הגיון\nכדור ברדיוס $3$ נכנס בתוך קוביה עם צלע $6$, שנפחה $216\\;\\text{cm}^3$. מכיוון ש-$36\\pi \\approx 113 < 216$, התשובה סבירה. **תשובה:** $V = 36\\pi \\approx 113\\;\\text{cm}^3$.",
-      "body_he_md": "מצא נפח כדור עם $r = 3\\;\\text{cm}$."
-    },
-    {
-      "id": "worked_example_2",
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Composite Solid",
-      "title_he": "דוגמה פתורה 2 — גוף מורכב",
-      "body_en_md": "**Given:** A cylinder of radius $r = 5\\;\\text{cm}$ and height $h = 12\\;\\text{cm}$ has a cone of the same base radius and height $4\\;\\text{cm}$ removed from one end. Find the remaining volume.\n\n### Move 1: Volume of the full cylinder\n$$V_{\\text{cyl}} = \\pi r^2 h = \\pi(25)(12) = 300\\pi\\;\\text{cm}^3$$\n\n### Move 2: Volume of the removed cone\nThe cone shares the cylinder's radius but has its own height $h_c = 4\\;\\text{cm}$:\n$$V_{\\text{cone}} = \\frac{1}{3}\\pi r^2 h_c = \\frac{1}{3}\\pi(25)(4) = \\frac{100\\pi}{3}\\;\\text{cm}^3$$\n\n### Move 3: Subtract to get remaining volume\n$$V_{\\text{remaining}} = 300\\pi - \\frac{100\\pi}{3} = \\frac{900\\pi - 100\\pi}{3} = \\frac{800\\pi}{3} \\approx 837.8\\;\\text{cm}^3$$\n\n### Move 4: Interpret the result\nThe removed cone is $\\frac{1}{3}$ of a cylinder with the same base and height $4$, so it is exactly $\\frac{100\\pi}{3}$ of the total. **Answer:** $V = \\frac{800\\pi}{3} \\approx 838\\;\\text{cm}^3$.\n\n**Exam tip:** Sketch the composite solid and label which part is subtracted. A common error is using the cylinder's height ($12$) as the cone's height.\n\n**Exam tip:** Write units on every line ($\\text{cm}^3$ for volume, $\\text{cm}^2$ for surface area). Examiners award partial credit for correct formula setup even when the final arithmetic contains a slip.",
-      "body_he_md": "**נתון:** גליל ברדיוס $r = 5\\;\\text{cm}$ וגובה $h = 12\\;\\text{cm}$ ממנו הוסר חרוט באותו רדיוס בסיס וגובה $4\\;\\text{cm}$ מצד אחד. מצאו את הנפח הנותר.\n\n### צעד 1: נפח הגליל המלא\n$$V_{\\text{cyl}} = \\pi r^2 h = \\pi(25)(12) = 300\\pi\\;\\text{cm}^3$$\n\n### צעד 2: נפח החרוט שהוסר\nלחרוט אותו רדיוס אך גובה משלו $h_c = 4\\;\\text{cm}$:\n$$V_{\\text{cone}} = \\frac{1}{3}\\pi r^2 h_c = \\frac{1}{3}\\pi(25)(4) = \\frac{100\\pi}{3}\\;\\text{cm}^3$$\n\n### צעד 3: חיסור לקבלת נפח נותר\n$$V_{\\text{remaining}} = 300\\pi - \\frac{100\\pi}{3} = \\frac{900\\pi - 100\\pi}{3} = \\frac{800\\pi}{3} \\approx 837.8\\;\\text{cm}^3$$\n\n### צעד 4: פרשנות התוצאה\nהחרוט שהוסר הוא $\\frac{1}{3}$ מגליל עם אותו בסיס וגובה $4$, כלומר בדיוק $\\frac{100\\pi}{3}$ מהסך. **תשובה:** $V = \\frac{800\\pi}{3} \\approx 838\\;\\text{cm}^3$.\n\n**טיפ לבחינה:** ציירו את הגוף המורכב וסמנו איזה חלק מחוסר. שגיאה נפוצה: שימוש בגובה הגליל ($12$) כגובה החרוט.\n\n**טיפ לבחינה:** כתבו יחידות בכל שורה ($\\text{cm}^3$ לנפח, $\\text{cm}^2$ לשטח פנים). בוחנים מעניקים ניקוד חלקי על הגדרת נוסחה נכונה גם כשיש טעות חישוב בסוף."
+      "title_en": "A solid with a point: one third",
+      "title_he": "גוף עם חוד: שליש",
+      "body_en_md": "Take a cone and a cylinder with the same base and the same height. Fill the cone with water and pour it into the cylinder. It takes **exactly three** cones.\n\nThe same is true of a pyramid and a prism. So in every solid with a point:\n\n$$V=\\frac{B\\cdot h}3$$\n\nThe height $h$ goes from the point **straight down**, not along the side.\n\n**(a) A cone: radius $3$, height $10$.**\n\n$\\frac{\\pi\\cdot9\\cdot10}3=30\\pi\\approx94.2$.\n\n**(b) A pyramid: the base is a square of side $6$, the height is $5$.**\n\n$\\frac{36\\cdot5}3=60$.",
+      "body_he_md": "לוקחים חרוט וגליל עם אותו בסיס ואותו גובה. ממלאים את החרוט במים ושופכים לגליל. צריך **בדיוק שלושה** חרוטים.\n\nאותו דבר נכון לפירמידה ולמנסרה. לכן בכל גוף עם חוד:\n\n$$V=\\frac{B\\cdot h}3$$\n\nהגובה $h$ הוא מהחוד **ישר למטה**, ולא לאורך הצד.\n\n**(א) חרוט: רדיוס $3$, גובה $10$.**\n\n$\\frac{\\pi\\cdot9\\cdot10}3=30\\pi\\approx94.2$.\n\n**(ב) פירמידה: הבסיס ריבוע שצלעו $6$, הגובה $5$.**\n\n$\\frac{36\\cdot5}3=60$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              5.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    3.96,
+                    1.1
+                  ],
+                  [
+                    3.842,
+                    1.194
+                  ],
+                  [
+                    3.651,
+                    1.279
+                  ],
+                  [
+                    3.398,
+                    1.35
+                  ],
+                  [
+                    3.094,
+                    1.404
+                  ],
+                  [
+                    2.756,
+                    1.437
+                  ],
+                  [
+                    2.4,
+                    1.448
+                  ],
+                  [
+                    2.044,
+                    1.437
+                  ],
+                  [
+                    1.706,
+                    1.404
+                  ],
+                  [
+                    1.402,
+                    1.35
+                  ],
+                  [
+                    1.149,
+                    1.279
+                  ],
+                  [
+                    0.958,
+                    1.194
+                  ],
+                  [
+                    0.84,
+                    1.1
+                  ],
+                  [
+                    0.8,
+                    1
+                  ],
+                  [
+                    0.84,
+                    0.9
+                  ],
+                  [
+                    0.958,
+                    0.806
+                  ],
+                  [
+                    1.149,
+                    0.721
+                  ],
+                  [
+                    1.402,
+                    0.65
+                  ],
+                  [
+                    1.706,
+                    0.596
+                  ],
+                  [
+                    2.044,
+                    0.563
+                  ],
+                  [
+                    2.4,
+                    0.552
+                  ],
+                  [
+                    2.756,
+                    0.563
+                  ],
+                  [
+                    3.094,
+                    0.596
+                  ],
+                  [
+                    3.398,
+                    0.65
+                  ],
+                  [
+                    3.651,
+                    0.721
+                  ],
+                  [
+                    3.842,
+                    0.806
+                  ],
+                  [
+                    3.96,
+                    0.9
+                  ]
+                ],
+                "tone": "none"
+              },
+              {
+                "points": [
+                  [
+                    8.8,
+                    1
+                  ],
+                  [
+                    8.76,
+                    1.1
+                  ],
+                  [
+                    8.642,
+                    1.194
+                  ],
+                  [
+                    8.451,
+                    1.279
+                  ],
+                  [
+                    8.198,
+                    1.35
+                  ],
+                  [
+                    7.894,
+                    1.404
+                  ],
+                  [
+                    7.556,
+                    1.437
+                  ],
+                  [
+                    7.2,
+                    1.448
+                  ],
+                  [
+                    6.844,
+                    1.437
+                  ],
+                  [
+                    6.506,
+                    1.404
+                  ],
+                  [
+                    6.202,
+                    1.35
+                  ],
+                  [
+                    5.949,
+                    1.279
+                  ],
+                  [
+                    5.758,
+                    1.194
+                  ],
+                  [
+                    5.64,
+                    1.1
+                  ],
+                  [
+                    5.6,
+                    1
+                  ],
+                  [
+                    5.64,
+                    0.9
+                  ],
+                  [
+                    5.758,
+                    0.806
+                  ],
+                  [
+                    5.949,
+                    0.721
+                  ],
+                  [
+                    6.202,
+                    0.65
+                  ],
+                  [
+                    6.506,
+                    0.596
+                  ],
+                  [
+                    6.844,
+                    0.563
+                  ],
+                  [
+                    7.2,
+                    0.552
+                  ],
+                  [
+                    7.556,
+                    0.563
+                  ],
+                  [
+                    7.894,
+                    0.596
+                  ],
+                  [
+                    8.198,
+                    0.65
+                  ],
+                  [
+                    8.451,
+                    0.721
+                  ],
+                  [
+                    8.642,
+                    0.806
+                  ],
+                  [
+                    8.76,
+                    0.9
+                  ]
+                ],
+                "tone": "none"
+              },
+              {
+                "points": [
+                  [
+                    8.8,
+                    4.6
+                  ],
+                  [
+                    8.76,
+                    4.7
+                  ],
+                  [
+                    8.642,
+                    4.794
+                  ],
+                  [
+                    8.451,
+                    4.879
+                  ],
+                  [
+                    8.198,
+                    4.95
+                  ],
+                  [
+                    7.894,
+                    5.004
+                  ],
+                  [
+                    7.556,
+                    5.037
+                  ],
+                  [
+                    7.2,
+                    5.048
+                  ],
+                  [
+                    6.844,
+                    5.037
+                  ],
+                  [
+                    6.506,
+                    5.004
+                  ],
+                  [
+                    6.202,
+                    4.95
+                  ],
+                  [
+                    5.949,
+                    4.879
+                  ],
+                  [
+                    5.758,
+                    4.794
+                  ],
+                  [
+                    5.64,
+                    4.7
+                  ],
+                  [
+                    5.6,
+                    4.6
+                  ],
+                  [
+                    5.64,
+                    4.5
+                  ],
+                  [
+                    5.758,
+                    4.406
+                  ],
+                  [
+                    5.949,
+                    4.321
+                  ],
+                  [
+                    6.202,
+                    4.25
+                  ],
+                  [
+                    6.506,
+                    4.196
+                  ],
+                  [
+                    6.844,
+                    4.163
+                  ],
+                  [
+                    7.2,
+                    4.152
+                  ],
+                  [
+                    7.556,
+                    4.163
+                  ],
+                  [
+                    7.894,
+                    4.196
+                  ],
+                  [
+                    8.198,
+                    4.25
+                  ],
+                  [
+                    8.451,
+                    4.321
+                  ],
+                  [
+                    8.642,
+                    4.406
+                  ],
+                  [
+                    8.76,
+                    4.5
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.7999999999999998,
+                  1
+                ],
+                "to": [
+                  2.4,
+                  4.6
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  1
+                ],
+                "to": [
+                  2.4,
+                  4.6
+                ]
+              },
+              {
+                "from": [
+                  5.6,
+                  1
+                ],
+                "to": [
+                  5.6,
+                  4.6
+                ]
+              },
+              {
+                "from": [
+                  8.8,
+                  1
+                ],
+                "to": [
+                  8.8,
+                  4.6
+                ]
+              },
+              {
+                "from": [
+                  2.4,
+                  1
+                ],
+                "to": [
+                  2.4,
+                  4.6
+                ],
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.75,
+                  2.4
+                ],
+                "text": "h"
+              },
+              {
+                "at": [
+                  4.8,
+                  2.6
+                ],
+                "text": "× 3 ="
+              }
+            ],
+            "caption_he": "שלושה חרוטים ממלאים גליל אחד.",
+            "caption_en": "Three cones fill one cylinder."
+          }
+        ],
+        "key_he": "יש חוד? מחלקים ב-3.",
+        "key_en": "Is there a point? Divide by 3.",
+        "tries": [
+          {
+            "prompt_he": "פירמידה: הבסיס מלבן 9 על 4, והגובה 7. מה הנפח?",
+            "prompt_en": "A pyramid: the base is a 9 by 4 rectangle, and the height is 7. What is the volume?",
+            "accept": [
+              "84"
+            ],
+            "hint_he": "שטח הבסיס, כפול הגובה, ולא לשכוח את החוד.",
+            "hint_en": "The area of the base, times the height, and do not forget the point.",
+            "right_he": "$\\frac{36\\cdot7}3=84$.",
+            "right_en": "$\\frac{36\\cdot7}3=84$.",
+            "slips": [
+              {
+                "answer": "252",
+                "say_he": "זו מנסרה. בפירמידה מחלקים ב-3.",
+                "say_en": "That is a prism. In a pyramid divide by 3."
+              }
+            ]
+          },
+          {
+            "prompt_he": "גביע גלידה בצורת חרוט מכיל 100 מ\"ל. כמה מכילה כוס גלילית עם אותו בסיס ואותו גובה?",
+            "prompt_en": "An ice cream cone holds 100 ml. How much does a cylindrical cup with the same base and height hold?",
+            "options_he": [
+              "33 מ\"ל",
+              "200 מ\"ל",
+              "300 מ\"ל"
+            ],
+            "options_en": [
+              "33 ml",
+              "200 ml",
+              "300 ml"
+            ],
+            "correct": 2,
+            "hint_he": "כמה חרוטים ממלאים גליל?",
+            "hint_en": "How many cones fill a cylinder?",
+            "right_he": "פי שלושה.",
+            "right_en": "Three times as much."
+          }
+        ]
+      }
     },
     {
-      "id": "checkpoint_2",
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "A square pyramid has base side $a = 4\\;\\text{cm}$ and height $h = 6\\;\\text{cm}$. Find the volume.",
-      "body_he": "פירמידה עם בסיס $4\\times4$ ו-$h = 6$. נפח?",
-      "checkpoint_solution_en": "### Move 1: Base area of the square pyramid\nSide $a = 4\\;\\text{cm}$, so $B = a^2 = 16\\;\\text{cm}^2$.\n\n### Move 2: Apply pyramid volume formula\nUse $V = \\frac{1}{3}Bh$ with $h = 6\\;\\text{cm}$:\n$$V = \\frac{1}{3}(16)(6) = \\frac{96}{3} = 32\\;\\text{cm}^3$$\n\n### Move 3: Compare to a prism\nA prism with the same base and height would have $V = 96\\;\\text{cm}^3$. The pyramid is exactly one-third — a quick Cavalieri-style check. **Answer:** $V = 32\\;\\text{cm}^3$.",
-      "checkpoint_solution_he": "### צעד 1: שטח בסיס הפירמידה\nצלע $a = 4\\;\\text{cm}$, ולכן $B = a^2 = 16\\;\\text{cm}^2$.\n\n### צעד 2: נוסחת נפח פירמידה\nהשתמשו ב-$V = \\frac{1}{3}Bh$ עם $h = 6\\;\\text{cm}$:\n$$V = \\frac{1}{3}(16)(6) = \\frac{96}{3} = 32\\;\\text{cm}^3$$\n\n### צעד 3: השוואה למנסרה\nלמנסרה עם אותו בסיס וגובה היה $V = 96\\;\\text{cm}^3$. הפירמידה היא בדיוק שליש — בדיקה מהירה בסגנון קוולייר. **תשובה:** $V = 32\\;\\text{cm}^3$.",
-      "body_he_md": "פירמידה עם בסיס $4\\times4$ ו-$h = 6$. נפח?"
-    },
-    {
-      "id": "worked_example_3",
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Sphere Inscribed in Cone",
-      "title_he": "דוגמה פתורה 3 — כדור חסום בחרוט",
-      "body_en_md": "**Given:** A sphere of radius $r$ is inscribed in a cone with base radius $R = 10\\;\\text{cm}$ and height $H = 24\\;\\text{cm}$. Find $r$ and both volumes.\n\n### Move 1: Slant height of the cone\n$$l = \\sqrt{R^2 + H^2} = \\sqrt{100 + 576} = \\sqrt{676} = 26\\;\\text{cm}$$\n\n### Move 2: Radius of the inscribed sphere\nIn the axial cross-section, the sphere's center sits at height $r$ above the base. The distance from $(0, r)$ to the slant line $Hx + Ry = RH$ must equal $r$:\n$$\\frac{|Rr - RH|}{\\sqrt{H^2 + R^2}} = \\frac{R(H - r)}{l} = r \\Rightarrow r = \\frac{RH}{R + l} = \\frac{240}{36} = \\frac{20}{3}\\;\\text{cm}$$\n\n### Move 3: Volumes\n$$V_{\\text{cone}} = \\frac{1}{3}\\pi R^2 H = \\frac{1}{3}\\pi(100)(24) = 800\\pi \\approx 2513\\;\\text{cm}^3$$\n$$V_{\\text{sphere}} = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi\\left(\\frac{20}{3}\\right)^3 = \\frac{32000\\pi}{81} \\approx 1242\\;\\text{cm}^3$$\n\n### Move 4: Exam strategy\nHard Bagrut problems combine geometry and algebra. Draw the axial cross-section first; the inscribed-sphere formula $r = RH/(R+l)$ saves time. **Answer:** $r = \\frac{20}{3}\\;\\text{cm}$, $V_{\\text{cone}} = 800\\pi$, $V_{\\text{sphere}} = \\frac{32000\\pi}{81}$.\n\n**Exam tip:** Write units on every line ($\\text{cm}^3$ for volume, $\\text{cm}^2$ for surface area). Examiners award partial credit for correct formula setup even when the final arithmetic contains a slip.",
-      "body_he_md": "**נתון:** כדור ברדיוס $r$ חסום בחרוט עם רדיוס בסיס $R = 10\\;\\text{cm}$ וגובה $H = 24\\;\\text{cm}$. מצאו $r$ ואת שני הנפחים.\n\n### צעד 1: גובה שיפועי החרוט\n$$l = \\sqrt{R^2 + H^2} = \\sqrt{100 + 576} = \\sqrt{676} = 26\\;\\text{cm}$$\n\n### צעד 2: רדיוס הכדור החסום\nבחתך צירי, מרכז הכדור בגובה $r$ מעל הבסיס. המרחק מ-$(0, r)$ לקו השיפוע $Hx + Ry = RH$ חייב להיות $r$:\n$$\\frac{|Rr - RH|}{\\sqrt{H^2 + R^2}} = \\frac{R(H - r)}{l} = r \\Rightarrow r = \\frac{RH}{R + l} = \\frac{240}{36} = \\frac{20}{3}\\;\\text{cm}$$\n\n### צעד 3: נפחים\n$$V_{\\text{cone}} = \\frac{1}{3}\\pi R^2 H = \\frac{1}{3}\\pi(100)(24) = 800\\pi \\approx 2513\\;\\text{cm}^3$$\n$$V_{\\text{sphere}} = \\frac{4}{3}\\pi r^3 = \\frac{4}{3}\\pi\\left(\\frac{20}{3}\\right)^3 = \\frac{32000\\pi}{81} \\approx 1242\\;\\text{cm}^3$$\n\n### צעד 4: אסטרטגיה לבחינה\nשאלות קשות בבגרות משלבות גאומטריה וחשבון. ציירו קודם את החתך הצירי; נוסחת הכדור החסום $r = RH/(R+l)$ חוסכת זמן. **תשובה:** $r = \\frac{20}{3}\\;\\text{cm}$, $V_{\\text{cone}} = 800\\pi$, $V_{\\text{sphere}} = \\frac{32000\\pi}{81}$.\n\n**טיפ לבחינה:** כתבו יחידות בכל שורה ($\\text{cm}^3$ לנפח, $\\text{cm}^2$ לשטח פנים). בוחנים מעניקים ניקוד חלקי על הגדרת נוסחה נכונה גם כשיש טעות חישוב בסוף.\n\n**טיפ לבחינה:** כתבו יחידות בכל שורה ($\\text{cm}^3$ לנפח, $\\text{cm}^2$ לשטח פנים). בוחנים מעניקים ניקוד חלקי על הגדרת נוסחה נכונה גם כשיש טעות חישוב בסוף."
-    },
-    {
-      "id": "method_guide",
-      "kind": "theory",
-      "title_en": "Why Volume Scales as the Cube — and How Composite Solids Work",
-      "title_he": "למה נפח גדל כחזקה שלישית — וכיצד עובדים גופים מורכבים",
-      "body_en_md": "Two ideas turn a bag of volume formulas into a single way of thinking.\n\n### Length, area, volume: 1D, 2D, 3D scaling\nIf you scale every linear dimension of a solid by a factor $k$, then:\n- lengths grow by $k$,\n- areas grow by $k^2$,\n- **volume grows by $k^3$.**\n\nThat is why doubling the radius of a sphere multiplies its volume by $8$, not $2$. The cube exponent is not a coincidence of the formula $\\tfrac43\\pi r^3$ — it is forced by the fact that volume is a three-dimensional measure. This single fact answers a whole class of Bagrut questions ('a model is built at 1:10 scale — how do volumes compare?') in one line: $10^3 = 1000$.\n\n### The prism/cylinder pattern: area × height\nEvery solid with a constant cross-section is $\\text{base area} \\times \\text{height}$. A cylinder is a 'circular prism' ($\\pi r^2\\cdot h$); a rectangular box is a 'rectangular prism' ($lwh$). Recognising this shared shape means one idea covers many formulas.\n\n### The cone/pyramid one-third\nA cone or pyramid holds exactly **one third** of the prism/cylinder with the same base and height: $V=\\tfrac13(\\text{base})\\cdot h$. The $\\tfrac13$ comes from integrating the shrinking cross-sections — the solid tapers to a point, so it can't fill the full box.\n\n### Composite solids: add and subtract\nReal exam solids are combinations — a cylinder capped by a hemisphere, or a box with a cylindrical hole. The method is always the same: **decompose into standard pieces, then add volumes for material present and subtract volumes for material removed.** Draw the decomposition before computing; a labelled sketch prevents double-counting the shared face.",
-      "body_he_md": "שני רעיונות הופכים אוסף נוסחאות נפח לדרך חשיבה אחת.\n\n### אורך, שטח, נפח: קנה מידה ב-1D, 2D, 3D\nאם מגדילים כל מימד קווי של גוף בגורם $k$, אז:\n- אורכים גדלים פי $k$,\n- שטחים גדלים פי $k^2$,\n- **נפח גדל פי $k^3$.**\n\nלכן הכפלת רדיוס של כדור מכפילה את נפחו פי $8$, לא פי $2$. המעריך השלישי אינו מקריות של הנוסחה $\\tfrac43\\pi r^3$ — הוא נכפה מכך שנפח הוא מידה תלת-ממדית. עובדה יחידה זו עונה על מחלקה שלמה של שאלות בגרות ('דגם נבנה בקנה מידה 1:10 — כיצד הנפחים משתווים?') בשורה אחת: $10^3 = 1000$.\n\n### דפוס המנסרה/הגליל: שטח × גובה\nכל גוף עם חתך קבוע הוא $\\text{base area} \\times \\text{height}$. גליל הוא 'מנסרה עגולה' ($\\pi r^2\\cdot h$); תיבה היא 'מנסרה מלבנית' ($lwh$). זיהוי הצורה המשותפת הזו אומר שרעיון אחד מכסה נוסחאות רבות.\n\n### השליש של החרוט/הפירמידה\nחרוט או פירמידה מכילים בדיוק **שליש** מהמנסרה/גליל בעלי אותו בסיס וגובה: $V=\\tfrac13(\\text{base})\\cdot h$. ה-$\\tfrac13$ מגיע מאינטגרציה של החתכים המתכווצים — הגוף מתחדד לנקודה, ולכן אינו יכול למלא את התיבה המלאה.\n\n### גופים מורכבים: חיבור וחיסור\nגופי בחינה אמיתיים הם צירופים — גליל שעליו חצי-כדור, או תיבה עם חור גלילי. השיטה תמיד זהה: **פרקו לחלקים סטנדרטיים, ואז חברו נפחים עבור חומר קיים וחסרו נפחים עבור חומר שהוסר.** שרטטו את הפירוק לפני החישוב; שרטוט מסומן מונע ספירה כפולה של הפאה המשותפת."
+      "title_en": "A ball",
+      "title_he": "כדור",
+      "body_en_md": "A ball has only one measurement: the radius. There are two formulas, and they are on the formula sheet:\n\n$$V=\\frac{4\\pi r^3}3$$\n\n$$S=4\\pi r^2$$\n\nHow not to mix them up? **Volume** is measured in cubes, so it has $r^3$. **Surface area** is measured in squares, so it has $r^2$.\n\n**A ball has a diameter of $12$ cm. What are its volume and its surface area?**\n\n1. The radius: $6$.\n2. The volume: $\\frac{4\\pi\\cdot216}3=288\\pi\\approx904.8$ cubic cm.\n3. The surface area: $4\\pi\\cdot36=144\\pi\\approx452.4$ square cm.",
+      "body_he_md": "לכדור יש רק מידה אחת: הרדיוס. שתי נוסחאות, והן כתובות בדף הנוסחאות:\n\n$$V=\\frac{4\\pi r^3}3$$\n\n$$S=4\\pi r^2$$\n\nאיך לא מתבלבלים? **נפח** נמדד בקוביות, ולכן בו יש $r^3$. **שטח פנים** נמדד בריבועים, ולכן בו יש $r^2$.\n\n**כדור שקוטרו $12$ ס\"מ. מה הנפח ומה שטח הפנים?**\n\n1. הרדיוס: $6$.\n2. נפח: $\\frac{4\\pi\\cdot216}3=288\\pi\\approx904.8$ סמ\"ק.\n3. שטח פנים: $4\\pi\\cdot36=144\\pi\\approx452.4$ סמ\"ר.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "כדור עם רדיוס 3 ס\"מ. מה הנפח בסמ\"ק? (עגלו למספר שלם)",
+            "prompt_en": "A ball with radius 3 cm. What is the volume in cubic cm? (round to a whole number)",
+            "accept": [
+              "113"
+            ],
+            "hint_he": "$3^3=27$.",
+            "hint_en": "$3^3=27$.",
+            "right_he": "$\\frac{4\\pi\\cdot27}3=36\\pi\\approx113$.",
+            "right_en": "$\\frac{4\\pi\\cdot27}3=36\\pi\\approx113$.",
+            "slips": [
+              {
+                "answer": "339",
+                "say_he": "שכחתם לחלק ב-3.",
+                "say_en": "You forgot to divide by 3."
+              }
+            ]
+          },
+          {
+            "prompt_he": "רוצים לצבוע כדור. מה צריך לחשב?",
+            "prompt_en": "We want to paint a ball. What should we work out?",
+            "options_he": [
+              "נפח",
+              "שטח פנים",
+              "היקף"
+            ],
+            "options_en": [
+              "Volume",
+              "Surface area",
+              "Perimeter"
+            ],
+            "correct": 1,
+            "hint_he": "הצבע נמצא בפנים או בחוץ?",
+            "hint_en": "Is the paint inside or outside?",
+            "right_he": "צובעים מבחוץ, ולכן שטח פנים.",
+            "right_en": "We paint the outside, so surface area."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Composite Solid (Cylinder + Hemisphere)",
-      "title_he": "דוגמה פתורה 4 — גוף מורכב (גליל + חצי-כדור)",
-      "body_en_md": "**A silo** is a cylinder of radius $3$ m and height $10$ m, topped by a hemisphere of the same radius. Find its total volume (leave the answer as a multiple of $\\pi$).\n\n### Move 1: Decompose\nTwo standard pieces sharing the circular top face: a cylinder and a hemisphere, both radius $r=3$.\n\n### Move 2: Cylinder volume\n$$V_{\\text{cyl}} = \\pi r^2 h = \\pi\\cdot 3^2\\cdot 10 = 90\\pi.$$\n\n### Move 3: Hemisphere volume (half a sphere)\n$$V_{\\text{hemi}} = \\tfrac12\\cdot\\tfrac43\\pi r^3 = \\tfrac23\\pi\\cdot 27 = 18\\pi.$$\n\n### Move 4: Add (material is present in both)\n$$V = 90\\pi + 18\\pi = 108\\pi \\text{ m}^3.$$\n\n**Meta-comment.** We *added* because both solids contain material. Had the problem drilled a hemispherical scoop *out* of the cylinder's top, the same two numbers would be **subtracted**: $90\\pi-18\\pi=72\\pi$. Deciding add-vs-subtract from the picture is the real skill; the formulas are the easy part.",
-      "body_he_md": "**ממגורה** היא גליל ברדיוס $3$ מ' וגובה $10$ מ', שעליו חצי-כדור באותו רדיוס. מצאו את נפחה הכולל (השאירו את התשובה כמכפלה של $\\pi$).\n\n### צעד 1: פירוק\nשני חלקים סטנדרטיים החולקים את הפאה העגולה העליונה: גליל וחצי-כדור, שניהם ברדיוס $r=3$.\n\n### צעד 2: נפח הגליל\n$$V_{\\text{cyl}} = \\pi r^2 h = \\pi\\cdot 3^2\\cdot 10 = 90\\pi.$$\n\n### צעד 3: נפח חצי-הכדור (חצי כדור)\n$$V_{\\text{hemi}} = \\tfrac12\\cdot\\tfrac43\\pi r^3 = \\tfrac23\\pi\\cdot 27 = 18\\pi.$$\n\n### צעד 4: חיבור (חומר קיים בשניהם)\n$$V = 90\\pi + 18\\pi = 108\\pi \\text{ m}^3.$$\n\n**הערת סיכום.** *חיברנו* מפני ששני הגופים מכילים חומר. לו הבעיה הייתה חופרת גומחה חצי-כדורית *מתוך* ראש הגליל, אותם שני מספרים היו **מחוסרים**: $90\\pi-18\\pi=72\\pi$. ההכרעה בין חיבור לחיסור מהשרטוט היא המיומנות האמיתית; הנוסחאות הן החלק הקל."
+      "title_en": "Surface area: open up the box",
+      "title_he": "שטח פנים: פותחים את הקופסה",
+      "body_en_md": "How much paper is needed for wrapping? Unfold the solid, and add up all the shapes.\n\n**(a) A box $5$ by $3$ by $4$.** Six rectangles, in pairs:\n\n$$2(5\\cdot3+5\\cdot4+3\\cdot4)=2\\cdot47=94$$\n\n**(b) A can: radius $3$, height $10$.** Peel off the label. It is a **rectangle**: the width is the circumference of the circle, $2\\pi r$, and the height is $h$.\n\n1. **The lateral area** (the label): $2\\pi\\cdot3\\cdot10=60\\pi$.\n2. The two lids: $2\\cdot\\pi\\cdot9=18\\pi$.\n3. Together: $78\\pi\\approx245$.\n\n**Read the question well:** the lateral area is only the side. The surface area is everything.",
+      "body_he_md": "כמה נייר צריך כדי לעטוף? פורסים את הגוף, ומחברים את כל הצורות.\n\n**(א) תיבה $5$ על $3$ על $4$.** שישה מלבנים, בזוגות:\n\n$$2(5\\cdot3+5\\cdot4+3\\cdot4)=2\\cdot47=94$$\n\n**(ב) פחית: רדיוס $3$, גובה $10$.** מקלפים את התווית. היא **מלבן**: הרוחב הוא היקף העיגול, $2\\pi r$, והגובה $h$.\n\n1. **שטח המעטפת** (התווית): $2\\pi\\cdot3\\cdot10=60\\pi$.\n2. שני המכסים: $2\\cdot\\pi\\cdot9=18\\pi$.\n3. ביחד: $78\\pi\\approx245$.\n\n**קראו טוב את השאלה:** מעטפת היא רק הצד. שטח פנים הוא הכול.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              11,
+              6.4
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    3.6,
+                    1.6
+                  ],
+                  [
+                    10.4,
+                    1.6
+                  ],
+                  [
+                    10.4,
+                    4.8
+                  ],
+                  [
+                    3.6,
+                    4.8
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2.65,
+                    1.6
+                  ],
+                  [
+                    2.624,
+                    1.665
+                  ],
+                  [
+                    2.546,
+                    1.728
+                  ],
+                  [
+                    2.421,
+                    1.783
+                  ],
+                  [
+                    2.255,
+                    1.83
+                  ],
+                  [
+                    2.056,
+                    1.865
+                  ],
+                  [
+                    1.834,
+                    1.887
+                  ],
+                  [
+                    1.6,
+                    1.894
+                  ],
+                  [
+                    1.366,
+                    1.887
+                  ],
+                  [
+                    1.144,
+                    1.865
+                  ],
+                  [
+                    0.945,
+                    1.83
+                  ],
+                  [
+                    0.779,
+                    1.783
+                  ],
+                  [
+                    0.654,
+                    1.728
+                  ],
+                  [
+                    0.576,
+                    1.665
+                  ],
+                  [
+                    0.55,
+                    1.6
+                  ],
+                  [
+                    0.576,
+                    1.535
+                  ],
+                  [
+                    0.654,
+                    1.472
+                  ],
+                  [
+                    0.779,
+                    1.417
+                  ],
+                  [
+                    0.945,
+                    1.37
+                  ],
+                  [
+                    1.144,
+                    1.335
+                  ],
+                  [
+                    1.366,
+                    1.313
+                  ],
+                  [
+                    1.6,
+                    1.306
+                  ],
+                  [
+                    1.834,
+                    1.313
+                  ],
+                  [
+                    2.056,
+                    1.335
+                  ],
+                  [
+                    2.255,
+                    1.37
+                  ],
+                  [
+                    2.421,
+                    1.417
+                  ],
+                  [
+                    2.546,
+                    1.472
+                  ],
+                  [
+                    2.624,
+                    1.535
+                  ]
+                ],
+                "tone": "none"
+              },
+              {
+                "points": [
+                  [
+                    2.65,
+                    4.8
+                  ],
+                  [
+                    2.624,
+                    4.865
+                  ],
+                  [
+                    2.546,
+                    4.928
+                  ],
+                  [
+                    2.421,
+                    4.983
+                  ],
+                  [
+                    2.255,
+                    5.03
+                  ],
+                  [
+                    2.056,
+                    5.065
+                  ],
+                  [
+                    1.834,
+                    5.087
+                  ],
+                  [
+                    1.6,
+                    5.094
+                  ],
+                  [
+                    1.366,
+                    5.087
+                  ],
+                  [
+                    1.144,
+                    5.065
+                  ],
+                  [
+                    0.945,
+                    5.03
+                  ],
+                  [
+                    0.779,
+                    4.983
+                  ],
+                  [
+                    0.654,
+                    4.928
+                  ],
+                  [
+                    0.576,
+                    4.865
+                  ],
+                  [
+                    0.55,
+                    4.8
+                  ],
+                  [
+                    0.576,
+                    4.735
+                  ],
+                  [
+                    0.654,
+                    4.672
+                  ],
+                  [
+                    0.779,
+                    4.617
+                  ],
+                  [
+                    0.945,
+                    4.57
+                  ],
+                  [
+                    1.144,
+                    4.535
+                  ],
+                  [
+                    1.366,
+                    4.513
+                  ],
+                  [
+                    1.6,
+                    4.506
+                  ],
+                  [
+                    1.834,
+                    4.513
+                  ],
+                  [
+                    2.056,
+                    4.535
+                  ],
+                  [
+                    2.255,
+                    4.57
+                  ],
+                  [
+                    2.421,
+                    4.617
+                  ],
+                  [
+                    2.546,
+                    4.672
+                  ],
+                  [
+                    2.624,
+                    4.735
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "circles": [
+              {
+                "at": [
+                  7,
+                  5.7
+                ],
+                "r": 0.6,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7,
+                  0.7
+                ],
+                "r": 0.6,
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.55,
+                  1.6
+                ],
+                "to": [
+                  0.55,
+                  4.800000000000001
+                ]
+              },
+              {
+                "from": [
+                  2.6500000000000004,
+                  1.6
+                ],
+                "to": [
+                  2.6500000000000004,
+                  4.800000000000001
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  7,
+                  4.4
+                ],
+                "text": "2πr"
+              },
+              {
+                "at": [
+                  4,
+                  3.2
+                ],
+                "text": "h"
+              }
+            ],
+            "caption_he": "הפחית, ופריסה שלה: תווית ושני מכסים.",
+            "caption_en": "The can, and the can unfolded: a label and two lids."
+          }
+        ],
+        "key_he": "פורסים, ומחברים שטחים.",
+        "key_en": "Unfold, and add up the areas.",
+        "tries": [
+          {
+            "prompt_he": "תיבה 2 על 3 על 6. מה שטח הפנים?",
+            "prompt_en": "A box 2 by 3 by 6. What is the surface area?",
+            "accept": [
+              "72"
+            ],
+            "hint_he": "שלושה זוגות של מלבנים.",
+            "hint_en": "Three pairs of rectangles.",
+            "right_he": "$2(6+12+18)=72$.",
+            "right_en": "$2(6+12+18)=72$.",
+            "slips": [
+              {
+                "answer": "36",
+                "say_he": "זה הנפח, או רק חצי מהפאות. במקרה זה אותו מספר.",
+                "say_en": "That is the volume, or only half of the faces. Here they happen to be the same number."
+              }
+            ]
+          },
+          {
+            "prompt_he": "גליל: רדיוס 4 וגובה 5. מה שטח המעטפת? (עגלו למספר שלם)",
+            "prompt_en": "A cylinder: radius 4 and height 5. What is the lateral area? (round to a whole number)",
+            "accept": [
+              "126"
+            ],
+            "hint_he": "רק התווית, בלי המכסים.",
+            "hint_en": "Only the label, without the lids.",
+            "right_he": "$2\\pi\\cdot4\\cdot5=40\\pi\\approx126$.",
+            "right_en": "$2\\pi\\cdot4\\cdot5=40\\pi\\approx126$.",
+            "slips": [
+              {
+                "answer": "226",
+                "say_he": "כללתם גם את המכסים.",
+                "say_en": "You included the lids too."
+              },
+              {
+                "answer": "251",
+                "say_he": "זה הנפח.",
+                "say_en": "That is the volume."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide",
-      "title_he": "מדריך שיטה",
-      "body_en_md": "| Problem type | First step | Key formula |\n|---|---|---|\n| Prism / cylinder volume | Identify base area $B$ or $\\pi r^2$ | $V = Bh$ or $\\pi r^2 h$ |\n| Pyramid / cone volume | Confirm perpendicular height $h$ | $V = \\frac{1}{3}Bh$ or $\\frac{1}{3}\\pi r^2 h$ |\n| Sphere | Use radius, not diameter | $V = \\frac{4}{3}\\pi r^3$, $S = 4\\pi r^2$ |\n| Surface area (cone/pyramid) | Compute slant height $l$ first | $S = \\pi r(r+l)$ or $B + \\frac{1}{2}Pl$ |\n| Composite solid | Sketch, label add/subtract | $V = V_1 \\pm V_2 \\pm \\cdots$ |\n| Oblique solid | Compare cross-sections | Cavalieri: equal slices → equal volume |\n\n**Workflow:** Read the stem → classify the solid → pick the row → substitute numbers last. Write units on every line.",
-      "body_he_md": "| סוג בעיה | צעד ראשון | נוסחה מרכזית |\n|---|---|---|\n| נפח מנסרה / גליל | זיהוי שטח בסיס $B$ או $\\pi r^2$ | $V = Bh$ או $\\pi r^2 h$ |\n| נפח פירמידה / חרוט | וידוא גובה מאונך $h$ | $V = \\frac{1}{3}Bh$ או $\\frac{1}{3}\\pi r^2 h$ |\n| כדור | רדיוס, לא קוטר | $V = \\frac{4}{3}\\pi r^3$, $S = 4\\pi r^2$ |\n| שטח פנים (חרוט/פירמידה) | חישוב גובה שיפועי $l$ קודם | $S = \\pi r(r+l)$ או $B + \\frac{1}{2}Pl$ |\n| גוף מורכב | ציור, סימון חיבור/חיסור | $V = V_1 \\pm V_2 \\pm \\cdots$ |\n| גוף נטוי | השוואת חתכים | קוולייר: פרוסות שוות → נפח שווה |\n\n**תהליך עבודה:** קראו את הנתון → סווגו את הגוף → בחרו שורה → הציבו מספרים בסוף. כתבו יחידות בכל שורה."
+      "kind": "worked_example",
+      "title_en": "A solid made of two: a silo",
+      "title_he": "גוף מורכב: ממגורה",
+      "body_en_md": "**A silo is a cylinder of radius $2$ m and height $6$ m, with a cone-shaped roof of height $1.5$ m on top. (a) What is the volume? (b) The wall and the roof are painted. One litre of paint is enough for $10$ square metres. How many whole litres do we buy?**\n\n(a) Split it into two solids:\n\n1. The cylinder: $\\pi\\cdot4\\cdot6=24\\pi$.\n2. The cone: $\\frac{\\pi\\cdot4\\cdot1.5}3=2\\pi$.\n3. Together: $26\\pi\\approx81.7$ cubic metres.\n\n(b) The lateral area of a cone is $\\pi rl$, and $l$ is the **slanted** line. By Pythagoras: $l=\\sqrt{2^2+1.5^2}=2.5$.\n\n1. The wall: $2\\pi\\cdot2\\cdot6=24\\pi$.\n2. The roof: $\\pi\\cdot2\\cdot2.5=5\\pi$.\n3. Together: $29\\pi\\approx91.1$ square metres. That needs $9.11$ litres, so we buy $10$.",
+      "body_he_md": "**ממגורה בנויה מגליל שרדיוסו $2$ מ' וגובהו $6$ מ', ומעליו גג בצורת חרוט שגובהו $1.5$ מ'. (א) מה הנפח? (ב) צובעים את הקיר ואת הגג. כל ליטר צבע מספיק ל-$10$ מ\"ר. כמה ליטרים שלמים קונים?**\n\n(א) מפרקים לשני גופים:\n\n1. גליל: $\\pi\\cdot4\\cdot6=24\\pi$.\n2. חרוט: $\\frac{\\pi\\cdot4\\cdot1.5}3=2\\pi$.\n3. ביחד: $26\\pi\\approx81.7$ מ\"ק.\n\n(ב) מעטפת חרוט היא $\\pi rl$, ו-$l$ הוא הקו **האלכסוני**. מפיתגורס: $l=\\sqrt{2^2+1.5^2}=2.5$.\n\n1. קיר: $2\\pi\\cdot2\\cdot6=24\\pi$.\n2. גג: $\\pi\\cdot2\\cdot2.5=5\\pi$.\n3. ביחד: $29\\pi\\approx91.1$ מ\"ר. צריך $9.11$ ליטר, ולכן קונים $10$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              8,
+              8.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    5.8,
+                    0.8
+                  ],
+                  [
+                    5.755,
+                    0.912
+                  ],
+                  [
+                    5.622,
+                    1.019
+                  ],
+                  [
+                    5.407,
+                    1.114
+                  ],
+                  [
+                    5.122,
+                    1.194
+                  ],
+                  [
+                    4.781,
+                    1.254
+                  ],
+                  [
+                    4.401,
+                    1.291
+                  ],
+                  [
+                    4,
+                    1.304
+                  ],
+                  [
+                    3.599,
+                    1.291
+                  ],
+                  [
+                    3.219,
+                    1.254
+                  ],
+                  [
+                    2.878,
+                    1.194
+                  ],
+                  [
+                    2.593,
+                    1.114
+                  ],
+                  [
+                    2.378,
+                    1.019
+                  ],
+                  [
+                    2.245,
+                    0.912
+                  ],
+                  [
+                    2.2,
+                    0.8
+                  ],
+                  [
+                    2.245,
+                    0.688
+                  ],
+                  [
+                    2.378,
+                    0.581
+                  ],
+                  [
+                    2.593,
+                    0.486
+                  ],
+                  [
+                    2.878,
+                    0.406
+                  ],
+                  [
+                    3.219,
+                    0.346
+                  ],
+                  [
+                    3.599,
+                    0.309
+                  ],
+                  [
+                    4,
+                    0.296
+                  ],
+                  [
+                    4.401,
+                    0.309
+                  ],
+                  [
+                    4.781,
+                    0.346
+                  ],
+                  [
+                    5.122,
+                    0.406
+                  ],
+                  [
+                    5.407,
+                    0.486
+                  ],
+                  [
+                    5.622,
+                    0.581
+                  ],
+                  [
+                    5.755,
+                    0.688
+                  ]
+                ],
+                "tone": "none"
+              },
+              {
+                "points": [
+                  [
+                    5.8,
+                    6
+                  ],
+                  [
+                    5.755,
+                    6.112
+                  ],
+                  [
+                    5.622,
+                    6.219
+                  ],
+                  [
+                    5.407,
+                    6.314
+                  ],
+                  [
+                    5.122,
+                    6.394
+                  ],
+                  [
+                    4.781,
+                    6.454
+                  ],
+                  [
+                    4.401,
+                    6.491
+                  ],
+                  [
+                    4,
+                    6.504
+                  ],
+                  [
+                    3.599,
+                    6.491
+                  ],
+                  [
+                    3.219,
+                    6.454
+                  ],
+                  [
+                    2.878,
+                    6.394
+                  ],
+                  [
+                    2.593,
+                    6.314
+                  ],
+                  [
+                    2.378,
+                    6.219
+                  ],
+                  [
+                    2.245,
+                    6.112
+                  ],
+                  [
+                    2.2,
+                    6
+                  ],
+                  [
+                    2.245,
+                    5.888
+                  ],
+                  [
+                    2.378,
+                    5.781
+                  ],
+                  [
+                    2.593,
+                    5.686
+                  ],
+                  [
+                    2.878,
+                    5.606
+                  ],
+                  [
+                    3.219,
+                    5.546
+                  ],
+                  [
+                    3.599,
+                    5.509
+                  ],
+                  [
+                    4,
+                    5.496
+                  ],
+                  [
+                    4.401,
+                    5.509
+                  ],
+                  [
+                    4.781,
+                    5.546
+                  ],
+                  [
+                    5.122,
+                    5.606
+                  ],
+                  [
+                    5.407,
+                    5.686
+                  ],
+                  [
+                    5.622,
+                    5.781
+                  ],
+                  [
+                    5.755,
+                    5.888
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5.8,
+                    6
+                  ],
+                  [
+                    5.755,
+                    6.112
+                  ],
+                  [
+                    5.622,
+                    6.219
+                  ],
+                  [
+                    5.407,
+                    6.314
+                  ],
+                  [
+                    5.122,
+                    6.394
+                  ],
+                  [
+                    4.781,
+                    6.454
+                  ],
+                  [
+                    4.401,
+                    6.491
+                  ],
+                  [
+                    4,
+                    6.504
+                  ],
+                  [
+                    3.599,
+                    6.491
+                  ],
+                  [
+                    3.219,
+                    6.454
+                  ],
+                  [
+                    2.878,
+                    6.394
+                  ],
+                  [
+                    2.593,
+                    6.314
+                  ],
+                  [
+                    2.378,
+                    6.219
+                  ],
+                  [
+                    2.245,
+                    6.112
+                  ],
+                  [
+                    2.2,
+                    6
+                  ],
+                  [
+                    2.245,
+                    5.888
+                  ],
+                  [
+                    2.378,
+                    5.781
+                  ],
+                  [
+                    2.593,
+                    5.686
+                  ],
+                  [
+                    2.878,
+                    5.606
+                  ],
+                  [
+                    3.219,
+                    5.546
+                  ],
+                  [
+                    3.599,
+                    5.509
+                  ],
+                  [
+                    4,
+                    5.496
+                  ],
+                  [
+                    4.401,
+                    5.509
+                  ],
+                  [
+                    4.781,
+                    5.546
+                  ],
+                  [
+                    5.122,
+                    5.606
+                  ],
+                  [
+                    5.407,
+                    5.686
+                  ],
+                  [
+                    5.622,
+                    5.781
+                  ],
+                  [
+                    5.755,
+                    5.888
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2.2,
+                  0.8
+                ],
+                "to": [
+                  2.2,
+                  6
+                ]
+              },
+              {
+                "from": [
+                  5.8,
+                  0.8
+                ],
+                "to": [
+                  5.8,
+                  6
+                ]
+              },
+              {
+                "from": [
+                  2.2,
+                  6
+                ],
+                "to": [
+                  4,
+                  7.5
+                ]
+              },
+              {
+                "from": [
+                  5.8,
+                  6
+                ],
+                "to": [
+                  4,
+                  7.5
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  6
+                ],
+                "to": [
+                  4,
+                  7.5
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  4,
+                  6
+                ],
+                "to": [
+                  5.8,
+                  6
+                ],
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  6.3,
+                  3.4
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  3.5,
+                  6.75
+                ],
+                "text": "1.5"
+              },
+              {
+                "at": [
+                  4.9,
+                  5.7
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  5.4,
+                  7.1
+                ],
+                "text": "l"
+              }
+            ],
+            "caption_he": "הקו האלכסוני l הוא היתר של משולש ישר זווית.",
+            "caption_en": "The slanted line l is the hypotenuse of a right triangle."
+          }
+        ],
+        "key_he": "מפרקים לגופים מוכרים, ומחברים.",
+        "key_en": "Split into solids you know, and add up.",
+        "tries": [
+          {
+            "prompt_he": "גביע גלידה: חרוט ברדיוס 3 ס\"מ ובגובה 12 ס\"מ, מלא, ומעליו חצי כדור ברדיוס 3 ס\"מ. כמה גלידה, בסמ\"ק? (עגלו למספר שלם)",
+            "prompt_en": "An ice cream: a full cone of radius 3 cm and height 12 cm, with half a ball of radius 3 cm on top. How much ice cream, in cubic cm? (round to a whole number)",
+            "accept": [
+              "170"
+            ],
+            "hint_he": "נפח החרוט ועוד חצי מנפח הכדור.",
+            "hint_en": "The volume of the cone plus half the volume of the ball.",
+            "right_he": "$36\\pi+18\\pi=54\\pi\\approx170$.",
+            "right_en": "$36\\pi+18\\pi=54\\pi\\approx170$.",
+            "slips": [
+              {
+                "answer": "226",
+                "say_he": "לקחתם כדור שלם. יש רק חצי.",
+                "say_en": "You took a whole ball. There is only half."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "exercise_set",
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Find the volume of a cylinder with $r = 4\\;\\text{cm}$ and $h = 10\\;\\text{cm}$.",
-          "body_he": "נפח גליל $r = 4$, $h = 10$.",
-          "solution_en": "**Solution:**\n\n$V = \\pi r^2 h = 160\\pi \\approx 502.7\\;\\text{cm}^3$.",
-          "solution_he": "**פתרון:**\n\n$V = 160\\pi \\approx 503\\;\\text{cm}^3$.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find the total surface area of a sphere with $r = 5\\;\\text{cm}$.",
-          "body_he": "שטח פנים כדור $r = 5$.",
-          "solution_en": "**Solution:**\n\n$S = 4\\pi r^2 = 100\\pi \\approx 314.2\\;\\text{cm}^2$.",
-          "solution_he": "**פתרון:**\n\n$S = 100\\pi \\approx 314\\;\\text{cm}^2$.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "A rectangular prism is $4\\times5\\times6\\;\\text{cm}$. Find volume and surface area.",
-          "body_he": "מנסרה מלבנית $4\\times5\\times6$. נפח ושטח.",
-          "solution_en": "**Solution:**\n\n$V = 120\\;\\text{cm}^3$. $S = 2(20 + 24 + 30) = 148\\;\\text{cm}^2$.",
-          "solution_he": "**פתרון:**\n\n$V = 120\\;\\text{cm}^3$; $S = 148\\;\\text{cm}^2$.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "A pyramid has square base with side $6\\;\\text{cm}$ and height $9\\;\\text{cm}$. Find the volume.",
-          "body_he": "פירמידה עם בסיס ריבוע $6\\;\\text{cm}$, $h = 9$. נפח?",
-          "solution_en": "**Solution:**\n\n$V = \\frac{1}{3}(36)(9) = 108\\;\\text{cm}^3$.",
-          "solution_he": "**פתרון:**\n\n$V = 108\\;\\text{cm}^3$.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "A cylinder and cone have the same base radius and height. What is the ratio of their volumes?",
-          "body_he": "גליל וחרוט: אותו רדיוס ואותו גובה. יחס נפחים?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$V_{\\text{cyl}} = \\pi r^2 h$; $V_{\\text{cone}} = \\frac{1}{3}\\pi r^2 h$. Ratio = $3:1$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$V_{\\text{cyl}} : V_{\\text{cone}} = 3:1$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "A hemisphere (half-sphere) sits on top of a cylinder, both with $r = 6\\;\\text{cm}$. The cylinder height is $10\\;\\text{cm}$. Find the total volume.",
-          "body_he": "חצי-כדור על גבי גליל, $r = 6$, $h_{\\text{cyl}} = 10$. נפח כולל?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$V_{\\text{cyl}} = \\pi(36)(10) = 360\\pi$. $V_{\\text{hemi}} = \\frac{1}{2}\\cdot\\frac{4}{3}\\pi(216) = 144\\pi$. Total $= 504\\pi \\approx 1583\\;\\text{cm}^3$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$V = 360\\pi + 144\\pi = 504\\pi \\approx 1583\\;\\text{cm}^3$.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "A cone has volume $V = 150\\pi\\;\\text{cm}^3$ and height $h = 18\\;\\text{cm}$. Find the radius.",
-          "body_he": "חרוט $V = 150\\pi$, $h = 18$. מצא רדיוס.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$150\\pi = \\frac{1}{3}\\pi r^2(18) \\Rightarrow 150 = 6r^2 \\Rightarrow r^2 = 25 \\Rightarrow r = 5\\;\\text{cm}$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$r = 5\\;\\text{cm}$.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "The surface area of a cube is $96\\;\\text{cm}^2$. Find its volume.",
-          "body_he": "שטח פנים קוביה $96\\;\\text{cm}^2$. מצא נפח.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$6a^2 = 96 \\Rightarrow a^2 = 16 \\Rightarrow a = 4$. $V = 64\\;\\text{cm}^3$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$a = 4$; $V = 64\\;\\text{cm}^3$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Explain Cavalieri's principle and use it to show that the volume of an oblique cylinder equals that of a right cylinder with the same base and height.",
-          "body_he": "הסבר עיקרון קוולייר ויישמו: גליל נטוי שווה בנפחו לגליל ישר עם אותו בסיס וגובה.",
-          "solution_en": "Cavalieri's principle: if two solids have the same height and equal cross-sections at every horizontal plane, they have equal volumes. For oblique and right cylinders: every horizontal cut produces a circle of the same radius $r$ (area $\\pi r^2$). By Cavalieri, the volumes are equal: $V = \\pi r^2 h$.",
-          "solution_he": "חתך אופקי בגובה $h$: שניהם עיגול $\\pi r^2$. לפי קוולייר: נפחים שווים $V = \\pi r^2 h$.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "A sphere fits exactly inside a cylinder (radius equals height/2). Find the ratio of the sphere volume to the cylinder volume.",
-          "body_he": "כדור מוחסם בתוך גליל ($r_{\\text{sphere}} = r_{\\text{cyl}}$, $h = 2r$). יחס נפחים?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$V_{\\text{sphere}} = \\frac{4}{3}\\pi r^3$. $V_{\\text{cyl}} = \\pi r^2 (2r) = 2\\pi r^3$. Ratio $= \\frac{4\\pi r^3/3}{2\\pi r^3} = \\frac{4}{6} = \\frac{2}{3}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$V_{\\text{sphere}}/V_{\\text{cyl}} = 2/3$.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "A solid is formed by rotating the triangle with vertices $(0,0)$, $(r,0)$, $(0,h)$ around the $y$-axis. Find its volume using the cone formula.",
-          "body_he": "משולש עם קודקודים $(0,0)$, $(r,0)$, $(0,h)$ מסתובב סביב ציר $y$. נפח?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nRotation generates a cone of base radius $r$ and height $h$. $V = \\frac{1}{3}\\pi r^2 h$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהסיבוב יוצר חרוט: $V = \\frac{1}{3}\\pi r^2 h$.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A frustum (truncated cone) has radii $r_1 = 3\\;\\text{cm}$ (top) and $r_2 = 7\\;\\text{cm}$ (base), height $h = 8\\;\\text{cm}$. Find the volume. (Frustum volume: $V = \\frac{\\pi h}{3}(r_1^2 + r_1 r_2 + r_2^2)$)",
-          "body_he": "קטום חרוט: $r_1 = 3$, $r_2 = 7$, $h = 8$. נפח? ($V = \\frac{\\pi h}{3}(r_1^2 + r_1 r_2 + r_2^2)$)",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$V = \\frac{\\pi(8)}{3}(9 + 21 + 49) = \\frac{8\\pi}{3}(79) = \\frac{632\\pi}{3} \\approx 661.5\\;\\text{cm}^3$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$V = \\frac{8\\pi}{3}(9+21+49) = 632\\pi/3 \\approx 662\\;\\text{cm}^3$.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "A cone of height $H$ and radius $R$ is cut parallel to the base at height $h$ from the base. Find the volume of the lower frustum.",
-          "body_he": "חרוט גובה $H$, רדיוס $R$. נחתך בגובה $h$ מהבסיס. נפח הקטום התחתון?",
-          "solution_en": "Top cone (small): radius $r = R(H-h)/H$, height $H-h$. $V_{\\text{small cone}} = \\frac{1}{3}\\pi R^2(H-h)^3/H^2$. $V_{\\text{full cone}} = \\frac{1}{3}\\pi R^2 H$. Frustum: $V = \\frac{\\pi R^2}{3H}[H^3 - (H-h)^3] = \\frac{\\pi R^2}{3H}[(H-h+h)^3 - (H-h)^3]$... simplify: $V_{\\text{frustum}} = \\frac{1}{3}\\pi R^2 H - \\frac{1}{3}\\pi r^2(H-h) = \\frac{\\pi}{3}[R^2 H - R^2(H-h)^3/H^2]$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$V_{\\text{truncated}} = V_{\\text{full cone}} - V_{\\text{small cone}} = \\frac{\\pi R^2}{3H}[H^3-(H-h)^3]/H^2$.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": "pitfall",
-      "kind": "pitfall",
-      "title_en": "Common Pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "1. **The $\\frac{1}{3}$ factor for pyramids and cones.** A cone is exactly one-third of a cylinder with the same base and height. Writing $\\frac{1}{2}\\pi r^2 h$ is a frequent mistake — the factor is $\\frac{1}{3}$, not $\\frac{1}{2}$.\n\n2. **Slant height $\\neq$ perpendicular height.** For lateral surface area, always compute $l = \\sqrt{r^2 + h^2}$ first. Substituting $h$ into $\\pi rl$ underestimates the true surface.\n\n3. **Radius vs diameter for spheres.** Both $V = \\frac{4}{3}\\pi r^3$ and $S = 4\\pi r^2$ use the **radius**. If the problem gives diameter $d$, convert: $r = d/2$.\n\n4. **Composite solids: add vs subtract.** A hole, hollow, or removed cone means **subtraction**. Sketch before calculating.\n\n**Example misconception:** Cone volume is $\\frac{1}{2}\\pi r^2 h$. **Fix:** It is $\\frac{1}{3}\\pi r^2 h$ — one-third of the matching cylinder.",
-      "body_he_md": "1. **גורם $\\frac{1}{3}$ לפירמידות וחרוטים.** חרוט הוא בדיוק שליש מגליל עם אותו בסיס וגובה. כתיבת $\\frac{1}{2}\\pi r^2 h$ היא טעות נפוצה — הגורם הוא $\\frac{1}{3}$, לא $\\frac{1}{2}$.\n\n2. **גובה שיפועי $\\neq$ גובה מאונך.** לשטח צד, חשבו תמיד $l = \\sqrt{r^2 + h^2}$ קודם. הצבת $h$ ב-$\\pi rl$ מקטינה את השטח האמיתי.\n\n3. **רדיוס לעומת קוטר בכדורים.** גם $V = \\frac{4}{3}\\pi r^3$ וגם $S = 4\\pi r^2$ משתמשים ב**רדיוס**. אם נתון קוטר $d$, המירו: $r = d/2$.\n\n4. **גופים מורכבים: חיבור לעומת חיסור.** חור, חלול או חרוט שהוסר משמעו **חיסור**. ציירו לפני החישוב.\n\n**אי-הבנה נפוצה:** נפח חרוט הוא $\\frac{1}{2}\\pi r^2 h$. **תיקון:** הוא $\\frac{1}{3}\\pi r^2 h$ — שליש מהגליל התואם."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Volume and surface area appear far beyond geometry class. Engineers size water tanks and silos; architects estimate concrete for domes; chemists relate molecular shapes to reaction rates. The $\\frac{1}{3}$ rule for cones connects directly to integration in calculus — the volume of a solid of revolution builds on the same ideas.\n\n**Why it matters for exams:** Bagrut questions rarely state \"find the volume of a cone.\" They embed solids in word problems, composite figures, or proofs using Cavalieri. Recognizing the solid type from context — not from a keyword — is what separates full marks from partial credit.",
-      "body_he_md": "נפח ושטח פנים מופיעים הרבה מעבר לשיעור גאומטריה. מהנדסים מחשבים מיכלי מים וממגורות; אדריכלים מעריכים בטון לכיפות; כימאים קושרים צורות מולקולריות לקצבי תגובה. כלל $\\frac{1}{3}$ לחרוטים מתחבר ישירות לחדו\"א ולחישובי נפחים — גוף סיבוב בנוי על אותם רעיונות.\n\n**למה זה חשוב לבחינות:** שאלות בגרות לעיתים רחוקות אומרות \"מצא נפח חרוט.\" הן משתלבות בבעיות מילוליות, צורות מורכבות או הוכחות עם קוולייר. זיהוי סוג הגוף מההקשר — לא ממילת מפתח — הוא מה שמפריד בין ניקוד מלא לחלקי."
-    },
-    {
-      "id": "before_exam",
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Formula checklist — say each aloud once:**\n- Cylinder: $V = \\pi r^2 h$; $S = 2\\pi r(r+h)$\n- Cone: $V = \\frac{1}{3}\\pi r^2 h$; $S = \\pi r(r+l)$; $l = \\sqrt{r^2+h^2}$\n- Sphere: $V = \\frac{4}{3}\\pi r^3$; $S = 4\\pi r^2$\n- Prism: $V = Bh$; Pyramid: $V = \\frac{1}{3}Bh$\n- Cavalieri: equal cross-sections at every height → equal volumes\n\n**Last review:** Solve one checkpoint without notes, then one composite-solid exercise. If you confuse $h$ and $l$, redo the cone surface-area example.\n\n**Timing tip:** Spend the first minute classifying the solid (prism, cone, sphere, composite) before reaching for a formula.\n\n**Timing tip:** Spend the first minute classifying the solid (prism, cone, sphere, composite) before reaching for a formula.",
-      "body_he_md": "**רשימת נוסחאות — אמרו כל אחת בקול פעם אחת:**\n- גליל: $V = \\pi r^2 h$; $S = 2\\pi r(r+h)$\n- חרוט: $V = \\frac{1}{3}\\pi r^2 h$; $S = \\pi r(r+l)$; $l = \\sqrt{r^2+h^2}$\n- כדור: $V = \\frac{4}{3}\\pi r^3$; $S = 4\\pi r^2$\n- מנסרה: $V = Bh$; פירמידה: $V = \\frac{1}{3}Bh$\n- קוולייר: חתכים שווים בכל גובה → נפחים שווים\n\n**חזרה אחרונה:** פתרו נקודת ביקורת אחת בלי רשימות, ואז תרגיל גוף מורכב אחד. אם מבלבלים בין $h$ ל-$l$, חזרו על דוגמת שטח פנים של חרוט.\n\n**טיפ תזמון:** הקדישו דקה ראשונה לסיווג הגוף (מנסרה, חרוט, כדור, מורכב) לפני שמושכים נוסחה."
-    },
-    {
-      "id": "summary",
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Prism / Cylinder:** $V = \\text{base} \\times h$ — no $\\frac{1}{3}$ factor.\n- **Pyramid / Cone:** $V = \\frac{1}{3} \\times \\text{base} \\times h$.\n- **Sphere:** $V = \\frac{4}{3}\\pi r^3$; $S = 4\\pi r^2$ — always use radius.\n- **Surface area (cone/pyramid):** find slant height $l$ before substituting.\n- **Cavalieri:** equal cross-sections → equal volume (oblique = right).\n- **Composite:** sketch, add or subtract part volumes.\n\n**Takeaway:** Classify the solid first; the correct formula follows from the shape, not from memorizing unrelated numbers.",
-      "body_he_md": "- **מנסרה / גליל:** $V = \\text{base} \\times h$ — ללא גורם $\\frac{1}{3}$.\n- **פירמידה / חרוט:** $V = \\frac{1}{3} \\times \\text{base} \\times h$.\n- **כדור:** $V = \\frac{4}{3}\\pi r^3$; $S = 4\\pi r^2$ — תמיד רדיוס.\n- **שטח פנים (חרוט/פירמידה):** מצאו $l$ לפני הצבה.\n- **קוולייר:** חתכים שווים → נפח שווה (נטוי = ישר).\n- **מורכב:** ציור, חיבור או חיסור נפחי חלקים.\n\n**מסקנה:** סווגו את הגוף קודם; הנוסחה הנכונה נובעת מהצורה, לא משינון מספרים לא קשורים."
+      "title_en": "What to remember, and one alone",
+      "title_he": "מה לזכור, ותרגיל לבד",
+      "body_en_md": "1. A straight solid: the area of the base times the height.\n2. A solid with a point: the same, divided by $3$.\n3. A ball: $r^3$ for the volume, $r^2$ for the area.\n4. Surface area: unfold and add up. The lateral area is only the side.\n5. Given a diameter? Half of it is the radius.\n\n**Alone:** a pool in the shape of a box: $8$ m long, $5$ m wide, $2$ m deep.",
+      "body_he_md": "1. גוף ישר: שטח הבסיס כפול הגובה.\n2. גוף עם חוד: אותו דבר, חלקי $3$.\n3. כדור: $r^3$ בנפח, $r^2$ בשטח.\n4. שטח פנים: פורסים ומחברים. מעטפת היא רק הצד.\n5. נתון קוטר? חצי ממנו הוא הרדיוס.\n\n**לבד:** בריכה בצורת תיבה: אורך $8$ מ', רוחב $5$ מ', עומק $2$ מ'.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "כמה מים, במטר מעוקב, ממלאים אותה?",
+            "prompt_en": "How much water, in cubic metres, fills it?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "שטח הרצפה כפול העומק.",
+            "hint_en": "The area of the floor times the depth.",
+            "right_he": "$8\\cdot5\\cdot2=80$.",
+            "right_en": "$8\\cdot5\\cdot2=80$."
+          },
+          {
+            "prompt_he": "מרצפים את הרצפה ואת ארבעת הקירות. כמה מטר רבוע?",
+            "prompt_en": "The floor and the four walls are tiled. How many square metres?",
+            "accept": [
+              "92"
+            ],
+            "hint_he": "אין תקרה. כמה מלבנים נשארו?",
+            "hint_en": "There is no ceiling. How many rectangles are left?",
+            "right_he": "$40+2\\cdot16+2\\cdot10=92$.",
+            "right_en": "$40+2\\cdot16+2\\cdot10=92$.",
+            "slips": [
+              {
+                "answer": "132",
+                "say_he": "כללתם גם את המכסה. לבריכה אין.",
+                "say_en": "You included the lid. A pool has none."
+              },
+              {
+                "answer": "52",
+                "say_he": "אלה רק הקירות.",
+                "say_en": "Those are only the walls."
+              }
+            ]
+          },
+          {
+            "prompt_he": "צינור ממלא 4 מטר מעוקב בשעה. כמה שעות עד שהבריכה מלאה?",
+            "prompt_en": "A pipe fills 4 cubic metres an hour. How many hours until the pool is full?",
+            "accept": [
+              "20"
+            ],
+            "hint_he": "נפח חלקי קצב.",
+            "hint_en": "The volume over the rate.",
+            "right_he": "$80:4=20$.",
+            "right_en": "$80:4=20$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
     "key_insights": [
-      "Pyramid and cone: 1/3 × base area × height. Cylinder and prism: base area × height.",
-      "Sphere: V = 4/3 π r³; S = 4πr². Both use radius (not diameter).",
-      "Slant height: l = √(r² + h²) — needed for lateral surface area of cone.",
-      "Composite: break into known shapes, add or subtract volumes."
+      "Volume is the area of the base times the height.",
+      "A solid with a point holds one third of the straight one.",
+      "Surface area is the unfolded shape; the lateral area is only the side."
     ],
     "common_misconceptions": [
       {
-        "wrong": "The volume of a cone is (1/2)πr²h",
-        "correction": "Cone volume is (1/3)πr²h, not (1/2). The factor is 1/3.",
-        "detect_phrase_en": "half pi r squared",
-        "detect_phrase_he": "חצי פי ר בריבוע"
+        "wrong": "Using the diameter as the radius",
+        "correction": "Halve the diameter first.",
+        "detect_phrase_en": "diameter squared",
+        "detect_phrase_he": "קוטר בריבוע"
+      },
+      {
+        "wrong": "A cone or a pyramid is half of the matching cylinder or prism",
+        "correction": "It is one third.",
+        "detect_phrase_en": "half of the cylinder",
+        "detect_phrase_he": "חצי מהגליל"
       }
     ],
-    "tutor_pacing_hint": "Build with visual cross-sections. Start with simplest (cube, cylinder), then pyramid/cone (emphasize 1/3 factor), then sphere. Composite comes last.",
     "skill_atoms_unlocked": [
-      "surface_area_cube",
-      "surface_area_cylinder",
-      "surface_area_prism",
-      "surface_area_sphere",
-      "volume_cone",
-      "volume_cube",
-      "volume_cylinder",
-      "volume_prism",
-      "volume_sphere"
-    ]
+      "solid_volume",
+      "solid_pointed_third",
+      "sphere",
+      "solid_surface_area",
+      "solid_composite",
+      "solid_pythagoras"
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "geometry_basics"
+    ],
+    "tutor_pacing_hint": "Start from layers of cubes, not from a list of formulas. Ask first: does the question want what is inside, or what covers it?"
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Find the volume of a cube with side length $4$.",
-      "stem_he": "מצאו את הנפח של קובייה שאורך צלעה $4$.",
+      "stem_en": "What is the volume of a cube with side 5?",
+      "stem_he": "מה הנפח של קובייה שאורך הצלע שלה 5?",
+      "correct_answer": "125",
       "answer_payload": {
-        "value": 64
+        "value": 125
       },
-      "correct_answer": "64",
-      "verify": {
-        "expr": "4^3",
-        "expected": 64
-      },
-      "explanation_en": "In a cube the length, width and height are equal, so multiply the side by itself three times: $4\\cdot4\\cdot4=64$. If you got $16$, that is the area of one face, not the volume.",
-      "explanation_he": "בקובייה האורך, הרוחב והגובה שווים, לכן מכפילים את הצלע בעצמה שלוש פעמים: $4\\cdot4\\cdot4=64$. אם קיבלתם $16$, חישבתם שטח של פאה אחת ולא נפח."
+      "explanation_en": "$5^3=125$.",
+      "explanation_he": "$5^3=125$.",
+      "skill_atoms": [
+        "solid_volume"
+      ],
+      "ord": 1
     },
     {
-      "ord": 2,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "A cylinder has radius $3$ and height $5$. Its volume is $\\pi$ times a number. What is the number?",
-      "stem_he": "לגליל רדיוס $3$ וגובה $5$. הנפח הוא $\\pi$ כפול מספר. מהו המספר?",
+      "stem_en": "A cylinder has a base of area 20 and height 7. What is its volume?",
+      "stem_he": "לגליל שטח בסיס 20 וגובה 7. מה הנפח שלו?",
+      "correct_answer": "140",
       "answer_payload": {
-        "value": 45
+        "value": 140
       },
-      "correct_answer": "45",
-      "verify": {
-        "expr": "3^2*5",
-        "expected": 45
-      },
-      "explanation_en": "A cylinder's volume is the base area times the height: $\\pi r^2h=\\pi\\cdot3^2\\cdot5=45\\pi$. The number next to $\\pi$ is $45$. If you got $15$, you forgot to square the radius.",
-      "explanation_he": "נפח גליל הוא שטח הבסיס כפול הגובה: $\\pi r^2h=\\pi\\cdot3^2\\cdot5=45\\pi$. המספר שליד $\\pi$ הוא $45$. אם קיבלתם $15$, שכחתם להעלות את הרדיוס בריבוע."
+      "explanation_en": "$20\\cdot7=140$.",
+      "explanation_he": "$20\\cdot7=140$.",
+      "skill_atoms": [
+        "solid_volume"
+      ],
+      "ord": 2
     },
     {
-      "ord": 3,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "A cup has diameter 4 and height 9. What is the volume?",
+      "stem_he": "קוטר של כוס הוא 4 וגובהה 9. מה הנפח?",
+      "answer_payload": {
+        "options_en": [
+          "$144\\pi$",
+          "$18\\pi$",
+          "$36\\pi$",
+          "$72\\pi$"
+        ],
+        "options_he": [
+          "$144\\pi$",
+          "$18\\pi$",
+          "$36\\pi$",
+          "$72\\pi$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The radius is $2$: $\\pi\\cdot4\\cdot9=36\\pi$.",
+      "explanation_he": "הרדיוס $2$: $\\pi\\cdot4\\cdot9=36\\pi$.",
+      "skill_atoms": [
+        "solid_volume"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: a cone and a cylinder have the same base and height. The volume of the cone is half of the cylinder.",
+      "stem_he": "נכון או לא נכון: חרוט וגליל עם אותו בסיס ואותו גובה. נפח החרוט הוא חצי מנפח הגליל.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "It is a third, not a half.",
+      "explanation_he": "הוא שליש, לא חצי.",
+      "skill_atoms": [
+        "solid_pointed_third"
+      ],
+      "ord": 4
+    },
+    {
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_sphere"
-      ],
-      "stem_en": "Find the surface area of a cube with side length $5$.",
-      "stem_he": "מצאו את שטח הפנים של קובייה שאורך צלעה $5$.",
+      "stem_en": "What is the surface area of a cube with side 4?",
+      "stem_he": "מה שטח הפנים של קובייה שאורך הצלע שלה 4?",
+      "correct_answer": "96",
       "answer_payload": {
-        "value": 150
+        "value": 96
       },
-      "correct_answer": "150",
-      "verify": {
-        "expr": "6*5^2",
-        "expected": 150
-      },
-      "explanation_en": "One face has area $5^2=25$, and a cube has $6$ identical faces: $6\\cdot25=150$. If you got $125$, you found the volume.",
-      "explanation_he": "שטח של פאה אחת הוא $5^2=25$, ולקובייה יש $6$ פאות זהות: $6\\cdot25=150$. אם קיבלתם $125$, חישבתם נפח."
+      "explanation_en": "$6\\cdot16=96$.",
+      "explanation_he": "$6\\cdot16=96$.",
+      "skill_atoms": [
+        "solid_surface_area"
+      ],
+      "ord": 5
     },
     {
-      "ord": 4,
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "A sphere has radius $3$. Its volume is $\\pi$ times a number. What is the number?",
-      "stem_he": "לכדור רדיוס $3$. הנפח הוא $\\pi$ כפול מספר. מהו המספר?",
+      "stem_en": "A pyramid has a square base of side 9 and height 8. What is its volume?",
+      "stem_he": "פירמידה שבסיסה ריבוע עם צלע 9, וגובהה 8. מה הנפח שלה?",
+      "correct_answer": "216",
       "answer_payload": {
-        "value": 36
+        "value": 216
       },
-      "correct_answer": "36",
-      "verify": {
-        "expr": "(4/3)*3^3",
-        "expected": 36
-      },
-      "explanation_en": "In a sphere's volume the radius is cubed: $\\frac43\\cdot3^3=\\frac43\\cdot27=36$, so the volume is $36\\pi$. Work out the power first, and only then multiply by $\\frac43$.",
-      "explanation_he": "בנפח כדור הרדיוס בחזקת שלוש: $\\frac43\\cdot3^3=\\frac43\\cdot27=36$, כלומר הנפח הוא $36\\pi$. קודם מחשבים את החזקה ורק אחר כך כופלים ב-$\\frac43$."
+      "explanation_en": "$\\frac{81\\cdot8}3=216$.",
+      "explanation_he": "$\\frac{81\\cdot8}3=216$.",
+      "skill_atoms": [
+        "solid_pointed_third"
+      ],
+      "ord": 6
     },
     {
-      "ord": 5,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "We want to know how much paper is needed for the label of a can. What do we work out?",
+      "stem_he": "רוצים לדעת כמה נייר צריך לתווית של פחית. מה מחשבים?",
+      "answer_payload": {
+        "options_en": [
+          "Volume",
+          "Surface area",
+          "Area of the base",
+          "Lateral area"
+        ],
+        "options_he": [
+          "נפח",
+          "שטח פנים",
+          "שטח בסיס",
+          "שטח מעטפת"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "The label covers only the side.",
+      "explanation_he": "התווית מכסה רק את הצד.",
+      "skill_atoms": [
+        "solid_surface_area"
+      ],
+      "ord": 7
+    },
+    {
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "A cone has radius $3$ and height $6$. Its volume is $\\pi$ times a number. What is the number?",
-      "stem_he": "לחרוט רדיוס $3$ וגובה $6$. הנפח הוא $\\pi$ כפול מספר. מהו המספר?",
-      "answer_payload": {
-        "value": 18
-      },
-      "correct_answer": "18",
-      "verify": {
-        "expr": "(1/3)*3^2*6",
-        "expected": 18
-      },
-      "explanation_en": "A cone fills one third of the cylinder around it: $\\frac13\\cdot3^2\\cdot6=\\frac{54}{3}=18$. If you got $54$, you found the cylinder and forgot to divide by $3$.",
-      "explanation_he": "חרוט תופס שליש מהגליל שעוטף אותו: $\\frac13\\cdot3^2\\cdot6=\\frac{54}{3}=18$. אם קיבלתם $54$, חישבתם את הגליל ושכחתם לחלק ב-$3$."
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "volume_sphere"
-      ],
-      "stem_en": "A prism has base area $12$ and height $7$. What is its volume?",
-      "stem_he": "למנסרה שטח בסיס $12$ וגובה $7$. מהו הנפח?",
-      "answer_payload": {
-        "value": 84
-      },
-      "correct_answer": "84",
-      "verify": {
-        "expr": "12*7",
-        "expected": 84
-      },
-      "explanation_en": "For any prism the volume is base area times height: $12\\cdot7=84$. The base area is given, so the shape of the base does not matter.",
-      "explanation_he": "בכל מנסרה הנפח הוא שטח הבסיס כפול הגובה: $12\\cdot7=84$. שטח הבסיס כבר נתון, לכן צורת הבסיס לא משנה."
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "A cylinder has radius $4$ and height $5$. Its lateral area is $\\pi$ times a number. What is the number?",
-      "stem_he": "לגליל רדיוס $4$ וגובה $5$. שטח המעטפת הוא $\\pi$ כפול מספר. מהו המספר?",
-      "answer_payload": {
-        "value": 40
-      },
-      "correct_answer": "40",
-      "verify": {
-        "expr": "2*4*5",
-        "expected": 40
-      },
-      "explanation_en": "Unroll the side of the cylinder and you get a rectangle: one side is the base circumference $2\\pi r$, the other is the height. So $2\\pi\\cdot4\\cdot5=40\\pi$, and the number is $40$.",
-      "explanation_he": "אם פורסים את המעטפת מקבלים מלבן: צלע אחת היא היקף הבסיס $2\\pi r$ והשנייה היא הגובה. לכן $2\\pi\\cdot4\\cdot5=40\\pi$, והמספר הוא $40$."
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "A sphere has radius $5$. Its surface area is $\\pi$ times a number. What is the number?",
-      "stem_he": "לכדור רדיוס $5$. שטח הפנים הוא $\\pi$ כפול מספר. מהו המספר?",
+      "stem_en": "A ball has radius $5$. Its surface area is $\\pi$ times a number. What is the number?",
+      "stem_he": "כדור עם רדיוס $5$. שטח הפנים שלו הוא $\\pi$ כפול מספר. מהו המספר?",
+      "correct_answer": "100",
       "answer_payload": {
         "value": 100
       },
-      "correct_answer": "100",
-      "verify": {
-        "expr": "4*5^2",
-        "expected": 100
-      },
-      "explanation_en": "A sphere's surface area is $4\\pi r^2$, so $4\\cdot5^2=4\\cdot25=100$. The square applies only to the radius: $(4\\cdot5)^2=400$ is a mistake.",
-      "explanation_he": "שטח פנים של כדור הוא $4\\pi r^2$, ולכן $4\\cdot5^2=4\\cdot25=100$. החזקה חלה רק על הרדיוס: $(4\\cdot5)^2=400$ היא טעות."
+      "explanation_en": "$4\\pi\\cdot25=100\\pi$.",
+      "explanation_he": "$4\\pi\\cdot25=100\\pi$.",
+      "skill_atoms": [
+        "sphere"
+      ],
+      "ord": 8
     },
     {
-      "ord": 9,
-      "kind": "mcq",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The volume of a cylinder is $80\\pi$ and the radius is $4$. What is the height?",
+      "stem_he": "נפח של גליל הוא $80\\pi$ והרדיוס $4$. מה הגובה?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$16\\pi h=80\\pi$, $h=5$.",
+      "explanation_he": "$16\\pi h=80\\pi$, $h=5$.",
       "skill_atoms": [
-        "volume_cube"
+        "solid_volume"
       ],
-      "stem_en": "What is the volume formula of a cube with side $s$?",
-      "stem_he": "מהי נוסחת הנפח של קובייה שאורך צלעה $s$?",
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "A cone: radius $6$ and height $8$. How long is the slanted line $l$?",
+      "stem_he": "חרוט: רדיוס $6$ וגובה $8$. מה האורך של הקו האלכסוני $l$?",
+      "correct_answer": "10",
+      "answer_payload": {
+        "value": 10
+      },
+      "explanation_en": "$\\sqrt{36+64}=10$.",
+      "explanation_he": "$\\sqrt{36+64}=10$.",
+      "skill_atoms": [
+        "solid_surface_area",
+        "solid_pythagoras"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A shoe box is 30 by 20 by 10 cm. (a) What is its volume? (b) How many square cm of cardboard does it have, including the lid? (c) How many cubes of side 5 cm fit in it?",
+      "stem_he": "קופסת נעליים היא תיבה: 30 על 20 על 10 ס\"מ. (א) מה הנפח שלה? (ב) כמה סמ\"ר קרטון יש בה, כולל המכסה? (ג) כמה קוביות עם צלע 5 ס\"מ נכנסות בה?",
+      "correct_answer": "$6000$, $2200$, $48$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$6000$, $2200$, $48$"
+        ]
+      },
+      "explanation_en": "(a) $30\\cdot20\\cdot10=6000$ cubic cm. (b) $2(600+300+200)=2200$ square cm. (c) $6\\cdot4\\cdot2=48$.",
+      "explanation_he": "(א) $30\\cdot20\\cdot10=6000$ סמ\"ק. (ב) $2(600+300+200)=2200$ סמ\"ר. (ג) $6\\cdot4\\cdot2=48$.",
+      "skill_atoms": [
+        "solid_volume",
+        "solid_surface_area"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A cylindrical water tank: diameter 2 m and height 3 m. (a) How many cubic metres does it hold? (b) A cubic metre is 1,000 litres. How many litres are in a full tank? (c) A family uses 500 litres a day. How many whole days does the tank last?",
+      "stem_he": "מכל מים גלילי: קוטר 2 מ' וגובה 3 מ'. (א) כמה מטר מעוקב הוא מכיל? (ב) מטר מעוקב הוא 1,000 ליטר. כמה ליטרים במכל מלא? (ג) משפחה צורכת 500 ליטר ביום. לכמה ימים שלמים המכל מספיק?",
+      "correct_answer": "$9.42$, $9425$, $18$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$9.42$, $9425$, $18$"
+        ]
+      },
+      "explanation_en": "(a) The radius is $1$: $\\pi\\cdot1\\cdot3=3\\pi\\approx9.42$. (b) About $9{,}425$ litres. (c) $9425:500\\approx18.85$, so $18$ whole days.",
+      "explanation_he": "(א) הרדיוס $1$: $\\pi\\cdot1\\cdot3=3\\pi\\approx9.42$. (ב) בערך $9{,}425$ ליטר. (ג) $9425:500\\approx18.85$, ולכן $18$ ימים שלמים.",
+      "skill_atoms": [
+        "solid_volume"
+      ],
+      "needs_review": true,
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A candle is a cylinder of radius 3 cm and height 8 cm, with a cone of the same radius and height 4 cm on top. (a) What is the volume of the wax? (b) The candle is melted and made into balls of radius 1.5 cm. How many whole balls are made?",
+      "stem_he": "נר בנוי מגליל שרדיוסו 3 ס\"מ וגובהו 8 ס\"מ, ומעליו חרוט עם אותו רדיוס וגובה 4 ס\"מ. (א) מה נפח השעווה? (ב) מתיכים את הנר ויוצקים כדורים ברדיוס 1.5 ס\"מ. כמה כדורים שלמים מתקבלים?",
+      "correct_answer": "$84\\pi\\approx263.9$, $18$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$84\\pi\\approx263.9$, $18$"
+        ]
+      },
+      "explanation_en": "(a) $72\\pi+12\\pi=84\\pi\\approx263.9$ cubic cm. (b) A ball: $\\frac{4\\pi\\cdot3.375}3=4.5\\pi$. $84:4.5\\approx18.67$, so $18$ balls.",
+      "explanation_he": "(א) $72\\pi+12\\pi=84\\pi\\approx263.9$ סמ\"ק. (ב) כדור: $\\frac{4\\pi\\cdot3.375}3=4.5\\pi$. $84:4.5\\approx18.67$, ולכן $18$ כדורים.",
+      "skill_atoms": [
+        "solid_composite",
+        "sphere",
+        "solid_pointed_third"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A tent in the shape of a right pyramid: the base is a square of side 6 m, and the height is 4 m. (a) What is the volume? (b) What is the height of each of the four side triangles? (c) How many square metres of cloth are needed for the four sides?",
+      "stem_he": "אוהל בצורת פירמידה ישרה: הבסיס ריבוע עם צלע 6 מ', והגובה 4 מ'. (א) מה הנפח? (ב) מה הגובה של כל אחד מארבעת המשולשים שבצדדים? (ג) כמה מטר רבוע בד צריך לארבעת הצדדים?",
+      "correct_answer": "$48$, $5$, $60$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$48$, $5$, $60$"
+        ]
+      },
+      "explanation_en": "(a) $\\frac{36\\cdot4}3=48$ cubic metres. (b) Pythagoras with half a side: $\\sqrt{4^2+3^2}=5$. (c) $4\\cdot\\frac{6\\cdot5}2=60$ square metres.",
+      "explanation_he": "(א) $\\frac{36\\cdot4}3=48$ מ\"ק. (ב) פיתגורס עם חצי צלע: $\\sqrt{4^2+3^2}=5$. (ג) $4\\cdot\\frac{6\\cdot5}2=60$ מ\"ר.",
+      "skill_atoms": [
+        "solid_pointed_third",
+        "solid_surface_area",
+        "solid_pythagoras"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "The radius of a ball is doubled. How many times bigger is the volume?",
+      "stem_he": "מכפילים את הרדיוס של כדור פי 2. פי כמה גדל הנפח?",
       "answer_payload": {
         "options_en": [
-          "$s^3$",
-          "$6s^2$",
-          "$4\\pi r^2$",
-          "$\\pi r^2 h$"
+          "8 times",
+          "2 times",
+          "4 times",
+          "6 times"
         ],
         "options_he": [
-          "$s^3$",
-          "$6s^2$",
-          "$4\\pi r^2$",
-          "$\\pi r^2 h$"
+          "פי 8",
+          "פי 2",
+          "פי 4",
+          "פי 6"
         ],
         "correct_index": 0
       },
-      "explanation_en": "Volume is length times width times height, and in a cube all three equal $s$, so $s^3$. $6s^2$ is the surface area: six faces of area $s^2$ each.",
-      "explanation_he": "נפח הוא אורך כפול רוחב כפול גובה, ובקובייה שלושתם שווים ל-$s$, לכן $s^3$. $6s^2$ הוא שטח הפנים: שש פאות ששטח כל אחת $s^2$."
-    },
-    {
-      "ord": 10,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
+      "explanation_en": "$(2r)^3=8r^3$.",
+      "explanation_he": "$(2r)^3=8r^3$.",
       "skill_atoms": [
-        "volume_cylinder"
+        "sphere"
       ],
-      "stem_en": "A cone has radius $3$ and height $3$. Its volume is $\\pi$ times a number. What is the number?",
-      "stem_he": "לחרוט רדיוס $3$ וגובה $3$. הנפח הוא $\\pi$ כפול מספר. מהו המספר?",
-      "answer_payload": {
-        "options_en": [
-          "$9$",
-          "$27$",
-          "$3$",
-          "$18$"
-        ],
-        "options_he": [
-          "$9$",
-          "$27$",
-          "$3$",
-          "$18$"
-        ],
-        "correct_index": 0
-      },
-      "explanation_en": "A cone has the factor one third: $\\frac13\\cdot3^2\\cdot3=\\frac{27}{3}=9$. Choosing $27$ means finding the cylinder of the same size and forgetting the third.",
-      "explanation_he": "בחרוט יש שליש: $\\frac13\\cdot3^2\\cdot3=\\frac{27}{3}=9$. מי שבחר $27$ חישב את הגליל באותן מידות ושכח את השליש."
-    },
-    {
-      "ord": 11,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Volume of a sphere uses $\\frac{4}{3}\\pi r^3$.",
-      "stem_he": "נפח כדור: $\\frac{4}{3}\\pi r^3$.",
-      "answer_payload": {
-        "value": true
-      },
-      "explanation_en": "This is the volume formula of a sphere. A way to remember it: volume is measured in cubic units, so the radius is to the power $3$. The formula with $r^2$, which is $4\\pi r^2$, gives the surface area.",
-      "explanation_he": "זו נוסחת הנפח של כדור. סימן לזיכרון: נפח נמדד ביחידות מעוקבות, לכן הרדיוס בחזקת $3$. הנוסחה עם $r^2$, כלומר $4\\pi r^2$, היא של שטח הפנים."
-    },
-    {
-      "ord": 12,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "volume_sphere"
-      ],
-      "stem_en": "To find the volume of a cylinder at 3 units you must prove Cavalieri's principle.",
-      "stem_he": "כדי לחשב נפח של גליל בבגרות של 3 יח\"ל חייבים להוכיח את עקרון קוואליירי.",
-      "answer_payload": {
-        "value": false
-      },
-      "explanation_en": "False. In these questions you use the formula $V=\\pi r^2h$ directly: find the radius and height, substitute and calculate. No proof is needed.",
-      "explanation_he": "לא נכון. בשאלות כאלה משתמשים ישר בנוסחה $V=\\pi r^2h$: מזהים רדיוס וגובה, מציבים ומחשבים. אין צורך בהוכחה."
-    },
-    {
-      "ord": 13,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Which solid has volume $\\frac{4}{3}\\pi r^3$?",
-      "stem_he": "לאיזה גוף יש נפח $\\frac{4}{3}\\pi r^3$?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "sphere",
-          "ball",
-          "כדור"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "sphere",
-      "explanation_en": "It is a sphere. The formula contains only the radius and no height, which points to a sphere: a cylinder or a cone must also contain $h$.",
-      "explanation_he": "זהו כדור. בנוסחה מופיע רק הרדיוס, בלי גובה, וזה סימן לכדור: בגליל ובחרוט חייב להופיע גם $h$."
-    },
-    {
-      "ord": 14,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "Complete: the volume of a cube with side $s$ is $s$ to the power ___.",
-      "stem_he": "השלימו: הנפח של קובייה שצלעה $s$ הוא $s$ בחזקת ___.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "3",
-          "three",
-          "שלוש",
-          "שלישית"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "3",
-      "explanation_en": "Multiply length, width and height, all equal to $s$: $s\\cdot s\\cdot s=s^3$. The power $2$ gives the area of one face.",
-      "explanation_he": "מכפילים אורך, רוחב וגובה, ושלושתם שווים ל-$s$: $s\\cdot s\\cdot s=s^3$. החזקה $2$ מתאימה לשטח של פאה אחת."
-    },
-    {
-      "ord": 15,
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "volume_cube",
-        "volume_cylinder"
-      ],
-      "stem_en": "Which statements about finding volumes are correct?",
-      "stem_he": "אילו מהטענות על חישוב נפחים נכונות?",
-      "answer_payload": {
-        "options_en": [
-          "Use direct formulas for prism/cylinder/cone/sphere",
-          "Always prove Cavalieri's principle first",
-          "Keep units consistent",
-          "A cone's volume is $\\pi r^2 h$, with no $\\frac13$"
-        ],
-        "options_he": [
-          "נוסחאות ישירות למנסרה/גליל/חרוט/כדור",
-          "תמיד הוכחה לפי קוואליירי",
-          "שמרו על יחידות",
-          "נפח חרוט בלי $1/3$"
-        ],
-        "correct_indices": [
-          0,
-          2
-        ]
-      },
-      "explanation_en": "Use the formulas directly, and make sure all lengths are in the same units before substituting. A Cavalieri proof is not needed, and a cone must have the third: without $\\frac13$ you get the volume of a cylinder.",
-      "explanation_he": "משתמשים ישר בנוסחאות, ומוודאים שכל המידות באותן יחידות לפני שמציבים. הוכחה בעזרת קוואליירי לא נדרשת, ובחרוט חייבים את השליש: בלי $\\frac13$ מתקבל נפח של גליל."
-    },
-    {
-      "ord": 16,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "volume_cube",
-        "volume_cylinder",
-        "volume_sphere"
-      ],
-      "stem_en": "Match solid to volume formula idea.",
-      "stem_he": "התאימו גוף לרעיון נפח.",
-      "answer_payload": {
-        "left_en": [
-          "Cube",
-          "Cylinder",
-          "Cone"
-        ],
-        "left_he": [
-          "קוביה",
-          "גליל",
-          "חרוט"
-        ],
-        "right_en": [
-          "$s^3$",
-          "$\\pi r^2 h$",
-          "$\\frac{1}{3}\\pi r^2 h$"
-        ],
-        "right_he": [
-          "$s^3$",
-          "$\\pi r^2 h$",
-          "$\\frac{1}{3}\\pi r^2 h$"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "explanation_en": "For a cylinder multiply the circle's area by the height: $\\pi r^2h$. A cone with the same base and height has a third of that. A cube has no circle, so there is no $\\pi$, and only $s^3$ fits.",
-      "explanation_he": "בגליל מכפילים את שטח העיגול בגובה: $\\pi r^2h$. בחרוט עם אותו בסיס ואותו גובה הנפח הוא שליש מזה. בקובייה אין עיגול, לכן אין $\\pi$, ורק $s^3$ מתאים."
-    },
-    {
-      "ord": 17,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Order steps to find cylinder volume.",
-      "stem_he": "סדרו שלבי נפח גליל.",
-      "answer_payload": {
-        "steps_en": [
-          "Identify $r$ and $h$",
-          "Write $V=\\pi r^2 h$",
-          "Substitute numbers",
-          "Simplify / include units"
-        ],
-        "steps_he": [
-          "זהו $r,h$",
-          "כתבו $V=\\pi r^2 h$",
-          "הציבו",
-          "פשטו / יחידות"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "explanation_en": "First find what is given, the radius and height, then write the formula, substitute and simplify. If a diameter is given, halve it before substituting. Cubic units go at the end.",
-      "explanation_he": "קודם מזהים מה נתון, הרדיוס והגובה, ואז כותבים את הנוסחה, מציבים ומפשטים. שימו לב אם נתון קוטר: מחלקים אותו ב-$2$ לפני שמציבים. את היחידות המעוקבות כותבים בסוף."
-    },
-    {
-      "ord": 18,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Explain why the volume of a cone is one third of the cylinder with the same base and height.",
-      "stem_he": "הסבירו מדוע נפח חרוט הוא שליש מנפח הגליל עם אותו בסיס ואותו גובה.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "A cylinder with the same base and height has volume $\\pi r^2h$.",
-          "Fill the cone with water and pour it into the cylinder: it takes exactly three cones to fill it.",
-          "So the cone is one third: $V=\\frac13\\pi r^2h$."
-        ],
-        "steps_he": [
-          "לגליל עם אותו בסיס ואותו גובה יש נפח $\\pi r^2h$.",
-          "אם ממלאים את החרוט במים ושופכים לגליל, צריך בדיוק שלושה חרוטים כדי למלא אותו.",
-          "לכן נפח החרוט הוא שליש: $V=\\frac13\\pi r^2h$."
-        ]
-      },
-      "explanation_en": "**Step 1.** A cylinder with the same base and height has volume $\\pi r^2h$.\n\n**Step 2.** Fill the cone with water and pour it into the cylinder: it takes exactly three cones to fill it.\n\n**Step 3.** So the cone is one third: $V=\\frac13\\pi r^2h$.",
-      "explanation_he": "**שלב 1.** לגליל עם אותו בסיס ואותו גובה יש נפח $\\pi r^2h$.\n\n**שלב 2.** אם ממלאים את החרוט במים ושופכים לגליל, צריך בדיוק שלושה חרוטים כדי למלא אותו.\n\n**שלב 3.** לכן נפח החרוט הוא שליש: $V=\\frac13\\pi r^2h$."
-    },
-    {
-      "ord": 19,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "A cube of side $6$ is painted. Find total surface area and explain what changes if only 5 faces are painted.",
-      "stem_he": "קוביה צלע $6$ צבועה. מצאו שטח פנים מלא והסבירו מה משתנה אם צובעים רק 5 פאות.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "A cube has $6$ faces, each of area $6\\cdot6=36$. Surface area: $6\\cdot36=216$.",
-          "Painting only $5$ faces: $5\\cdot36=180$.",
-          "The difference, $36$, is the unpainted face. The cube itself did not change."
-        ],
-        "steps_he": [
-          "לקובייה $6$ פאות, ושטח כל אחת $6\\cdot6=36$. שטח הפנים: $6\\cdot36=216$.",
-          "אם צובעים רק $5$ פאות: $5\\cdot36=180$.",
-          "ההפרש, $36$, הוא הפאה שלא נצבעה. הקובייה עצמה לא השתנתה."
-        ]
-      },
-      "explanation_en": "**Step 1.** A cube has $6$ faces, each of area $6\\cdot6=36$. Surface area: $6\\cdot36=216$.\n\n**Step 2.** Painting only $5$ faces: $5\\cdot36=180$.\n\n**Step 3.** The difference, $36$, is the unpainted face. The cube itself did not change.",
-      "explanation_he": "**שלב 1.** לקובייה $6$ פאות, ושטח כל אחת $6\\cdot6=36$. שטח הפנים: $6\\cdot36=216$.\n\n**שלב 2.** אם צובעים רק $5$ פאות: $5\\cdot36=180$.\n\n**שלב 3.** ההפרש, $36$, הוא הפאה שלא נצבעה. הקובייה עצמה לא השתנתה."
-    },
-    {
-      "ord": 20,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Derive the numerical volume of a rectangular prism $2\\times 3\\times 4$ from $V=\\ell w h$.",
-      "stem_he": "הראו כיצד מחשבים את נפח התיבה $2\\times 3\\times 4$ בעזרת $V=\\ell wh$.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "The volume of a box is length times width times height: $V=\\ell wh$.",
-          "Substitute: $2\\cdot3\\cdot4$.",
-          "$2\\cdot3=6$ unit cubes in a layer, and $4$ layers: $24$."
-        ],
-        "steps_he": [
-          "נפח תיבה הוא אורך כפול רוחב כפול גובה: $V=\\ell wh$.",
-          "מציבים: $2\\cdot3\\cdot4$.",
-          "$2\\cdot3=6$ קוביות יחידה בשכבה, ו-$4$ שכבות: $24$."
-        ]
-      },
-      "explanation_en": "**Step 1.** The volume of a box is length times width times height: $V=\\ell wh$.\n\n**Step 2.** Substitute: $2\\cdot3\\cdot4$.\n\n**Step 3.** $2\\cdot3=6$ unit cubes in a layer, and $4$ layers: $24$.",
-      "explanation_he": "**שלב 1.** נפח תיבה הוא אורך כפול רוחב כפול גובה: $V=\\ell wh$.\n\n**שלב 2.** מציבים: $2\\cdot3\\cdot4$.\n\n**שלב 3.** $2\\cdot3=6$ קוביות יחידה בשכבה, ו-$4$ שכבות: $24$."
-    },
-    {
-      "ord": 21,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cone"
-      ],
-      "stem_en": "Find the volume of a cube with side length $3$.",
-      "stem_he": "מצאו את הנפח של קובייה שאורך צלעה $3$.",
-      "answer_payload": {
-        "value": 27
-      },
-      "correct_answer": "27",
-      "verify": {
-        "expr": "3^3",
-        "expected": 27
-      },
-      "explanation_en": "Multiply the side by itself three times: $3\\cdot3\\cdot3=27$. Note that $3^3$ is not $3\\cdot3=9$.",
-      "explanation_he": "מכפילים את הצלע בעצמה שלוש פעמים: $3\\cdot3\\cdot3=27$. שימו לב ש-$3^3$ אינו $3\\cdot3=9$."
-    },
-    {
-      "ord": 22,
-      "kind": "mcq",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "skill_atoms": [
-        "volume_sphere"
-      ],
-      "stem_en": "What is the surface area formula of a cube with side $s$?",
-      "stem_he": "מהי הנוסחה של שטח הפנים של קובייה שאורך צלעה $s$?",
-      "answer_payload": {
-        "options_en": [
-          "$s^3$",
-          "$6s^2$",
-          "$4\\pi r^2$",
-          "$\\pi r^2 h$"
-        ],
-        "options_he": [
-          "$s^3$",
-          "$6s^2$",
-          "$4\\pi r^2$",
-          "$\\pi r^2 h$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "A cube has six faces, each a square of area $s^2$, so the surface area is $6s^2$. $s^3$ is the volume.",
-      "explanation_he": "לקובייה שש פאות, וכל אחת היא ריבוע ששטחו $s^2$, לכן שטח הפנים הוא $6s^2$. $s^3$ הוא הנפח."
-    },
-    {
-      "ord": 23,
-      "kind": "true_false",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "volume_cylinder"
-      ],
-      "stem_en": "Cube surface area is $s^3$.",
-      "stem_he": "שטח פני קוביה הוא $s^3$.",
-      "answer_payload": {
-        "value": false
-      },
-      "explanation_en": "False. $s^3$ is the cube's volume. The surface area is the total area of six faces, which is $6s^2$.",
-      "explanation_he": "לא נכון. $s^3$ הוא הנפח של הקובייה. שטח הפנים הוא סכום השטחים של שש פאות, כלומר $6s^2$."
-    },
-    {
-      "ord": 24,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "volume_sphere"
-      ],
-      "stem_en": "Which solid has volume $\\pi r^2 h$?",
-      "stem_he": "לאיזה גוף יש נפח $\\pi r^2 h$?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "cylinder",
-          "גליל"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "cylinder",
-      "explanation_en": "It is a cylinder: $\\pi r^2$ is the area of the round base, multiplied by the height $h$. A cone has the same formula with $\\frac13$ in front.",
-      "explanation_he": "זהו גליל: $\\pi r^2$ הוא שטח הבסיס העגול, וכופלים אותו בגובה $h$. לחרוט יש אותה נוסחה עם $\\frac13$ לפניה."
-    },
-    {
-      "ord": 25,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "volume_cube"
-      ],
-      "stem_en": "Complete: the surface area of a sphere is ___ times $\\pi r^2$.",
-      "stem_he": "השלימו: שטח הפנים של כדור הוא ___ כפול $\\pi r^2$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "4",
-          "four",
-          "ארבע",
-          "ארבעה",
-          "פי 4"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "4",
-      "explanation_en": "A sphere's surface area is $4\\pi r^2$, exactly $4$ times the area of a circle with the same radius.",
-      "explanation_he": "שטח הפנים של כדור הוא $4\\pi r^2$, בדיוק פי $4$ משטח עיגול עם אותו רדיוס."
-    },
-    {
-      "ord": 26,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "surface_area_cube"
-      ],
-      "stem_en": "A cylinder has radius $2$ and height $4$. Its volume is $\\pi$ times a number. What is the number?",
-      "stem_he": "לגליל רדיוס $2$ וגובה $4$. הנפח הוא $\\pi$ כפול מספר. מהו המספר?",
-      "answer_payload": {
-        "value": 16
-      },
-      "correct_answer": "16",
-      "verify": {
-        "expr": "2^2*4",
-        "expected": 16
-      },
-      "explanation_en": "The base area is $\\pi\\cdot2^2=4\\pi$, times the height: $4\\pi\\cdot4=16\\pi$. The number is $16$.",
-      "explanation_he": "שטח הבסיס הוא $\\pi\\cdot2^2=4\\pi$, וכופלים בגובה: $4\\pi\\cdot4=16\\pi$. המספר הוא $16$."
+      "ord": 15
     }
   ],
   "est_minutes": 45,
   "author": "cursor-claude-2026",
-  "version": 2,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": [
-    "core_skill"
+    "solid_volume",
+    "solid_pointed_third",
+    "sphere",
+    "solid_surface_area",
+    "solid_composite",
+    "solid_pythagoras"
   ]
 }
