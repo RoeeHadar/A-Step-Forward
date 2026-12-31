@@ -5,272 +5,1059 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Linear Programming (4pt) — Feasible Region and Optimizing a Linear Objective",
-  "title_he": "תכנות לינארי (4 יח') — אזור הכדאיות ומיטוב פונקציה לינארית",
-  "summary_en": "Linear programming finds the maximum or minimum of a linear objective function subject to linear constraints. The optimal value always occurs at a corner (vertex) of the feasible region.",
-  "summary_he": "תכנות לינארי מוצא מקסימום או מינימום של פונקציית מטרה לינארית בכפוף לאילוצים לינאריים. הערך האופטימלי תמיד מתרחש בקודקוד (פינה) של אזור הכדאיות.",
+  "title_en": "Linear programming: the most, the cheapest",
+  "title_he": "תכנון לינארי: הכי הרבה, הכי זול",
+  "summary_en": "Turn a story into inequalities, draw them, and check only the corners.",
+  "summary_he": "מתרגמים סיפור לאי-שוויונות, מציירים, ובודקים רק את הפינות.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Optimization in the Real World",
-      "title_he": "אופטימיזציה בעולם האמיתי",
-      "body_en_md": "A bakery can make cakes and cookies. It has limited flour, sugar, and oven time. The baker wants to **maximize profit**. How many of each should be made?\n\nThis is a **linear programming (LP)** problem — one of the most practically important mathematical tools in industry. On the Israeli **4-unit Bagrut** track, LP questions typically appear as a multi-part problem worth **10–15 points**: set up variables and constraints from a word problem, graph the feasible region, list corner points, and evaluate the objective function.\n\nReal-world uses include:\n- **Airlines** assigning planes to routes under capacity limits.\n- **Factories** planning production under labor and material constraints.\n- **Farmers** choosing crop mixes under land and water limits.\n\nThe key insight: when constraints and the objective are all **linear**, the optimal value always occurs at a **corner (vertex)** of the feasible region. You never need to search the interior — only finitely many corners must be checked.",
-      "body_he_md": "מאפייה יכולה לאפות עוגות ועוגיות. יש לה כמות מוגבלת של קמח, סוכר וזמן תנור. הקונדיטור רוצה **למקסם רווח**. כמה מכל אחד לייצר?\n\nזוהי בעיית **תכנות לינארי (LP)** — אחד הכלים המתמטיים החשובים ביותר בתעשייה. במסלול **4 יחידות בבגרות**, שאלות LP מופיעות לרוב כבעיה רב-חלקית בשווי **10–15 נקודות**: הגדרת משתנים ואילוצים מבעיית מילים, שרטוט אזור הכדאיות, רישום קודקודים וחישוב פונקציית המטרה.\n\nשימושים בעולם האמיתי:\n- **חברות תעופה** מקצות מטוסים לטיסות תחת מגבלות קיבולת.\n- **מפעלים** מתכננים ייצור תחת מגבלות עבודה וחומרים.\n- **חקלאים** בוחרים תערובת גידולים תחת מגבלות קרקע ומים.\n\nתובנת המפתח: כשהאילוצים ופונקציית המטרה **לינאריים**, הערך האופטימלי תמיד מתרחש ב**קודקוד (פינה)** של אזור הכדאיות. אין צורך לחפש בפנים — מספיק לבדוק מספר סופי של פינות."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Key Terms in Linear Programming",
-      "title_he": "מושגי יסוד בתכנות לינארי",
-      "body_en_md": "**Decision variables:** the quantities to determine (e.g., $x$ = units of product A, $y$ = units of product B). Always define what each variable represents in words before writing equations.\n\n**Objective function:** the linear expression to maximize or minimize:\n$$z = ax + by$$\nCoefficients $a$ and $b$ come from profit, cost, or benefit per unit.\n\n**Constraints:** linear inequalities restricting the variables:\n$$c_1 x + d_1 y \\le e_1, \\quad c_2 x + d_2 y \\le e_2, \\quad x \\ge 0, \\quad y \\ge 0$$\nEach constraint is a half-plane; the feasible region is their **intersection**.\n\n**Feasible region:** all $(x, y)$ satisfying every constraint simultaneously — a convex polygon (often in the first quadrant).\n\n**Corner Point Theorem:** if an optimal solution exists and the feasible region is bounded, it occurs at a **vertex** where two boundary lines meet. Interior points cannot beat a corner.\n\n**Standard method:**\n1. Graph all constraints and shade the feasible side.\n2. Find every corner (solve pairs of boundary equations; include axis intercepts).\n3. Evaluate $z$ at each corner.\n4. Report the best value and the corner achieving it.",
-      "body_he_md": "**משתני החלטה:** הכמויות לקביעה (למשל, $x$ = יחידות מוצר א, $y$ = יחידות מוצר ב). תמיד הגדירו במילים מה כל משתנה מייצג לפני כתיבת משוואות.\n\n**פונקציית מטרה:** הביטוי הלינארי למיקסום או מינימיזציה:\n$$z = ax + by$$\nהמקדמים $a$ ו-$b$ באים מרווח, עלות או תועלת ליחידה.\n\n**אילוצים:** אי-שוויונות לינאריים המגבילים את המשתנים:\n$$c_1 x + d_1 y \\le e_1, \\quad c_2 x + d_2 y \\le e_2, \\quad x \\ge 0, \\quad y \\ge 0$$\nכל אילוץ הוא חצי מישור; אזור הכדאיות הוא **חיתוכם**.\n\n**אזור הכדאיות:** כל $(x, y)$ המקיימים את כל האילוצים — מצולע קמור (לעיתים ברביע הראשון).\n\n**משפט נקודות הקודקוד:** אם פתרון אופטימלי קיים והאזור סגור, הוא מתרחש ב**קודקוד** שבו שני קווי גבול נפגשים. נקודות פנימיות לא יכולות להכות פינה.\n\n**שיטה סטנדרטית:**\n1. שרטוט כל האילוצים והצללת הצד הכדאי.\n2. מציאת כל פינה (פתרון זוגות משוואות גבול; כולל חיתוכי צירים).\n3. חישוב $z$ בכל פינה.\n4. דיווח על הערך הטוב והפינה שמשיגה אותו."
+      "title_en": "How many sandwiches and how many salads?",
+      "title_he": "כמה כריכים וכמה סלטים?",
+      "body_en_md": "Students open a stall on sports day. They sell:\n\n| | Rolls | Profit |\n|---|---|---|\n| A sandwich plate | $2$ | $5$ ₪ |\n| A salad | $1$ | $3$ ₪ |\n\nThey have $14$ rolls and $10$ boxes. Each item takes one box.\n\nThey can make many sandwich plates, many salads, or a mix. **Which mix earns the most?**\n\nQuestions like this are called **linear programming**. We do not guess: we draw all the possibilities, and check only a few points.",
+      "body_he_md": "תלמידים פותחים דוכן ביום הספורט. הם מוכרים:\n\n| | לחמניות | רווח |\n|---|---|---|\n| מנת כריכים | $2$ | $5$ ₪ |\n| סלט | $1$ | $3$ ₪ |\n\nיש להם $14$ לחמניות ו-$10$ קופסאות. כל מנה תופסת קופסה אחת.\n\nאפשר להכין הרבה כריכים, הרבה סלטים, או תערובת. **איזו תערובת מרוויחה הכי הרבה?**\n\nלשאלות כאלה קוראים **תכנון לינארי**. לא מנחשים: מציירים את כל האפשרויות, ובודקים רק כמה נקודות.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "הכינו 5 מנות כריכים ו-3 סלטים. כמה לחמניות השתמשו?",
+            "prompt_en": "They made 5 sandwich plates and 3 salads. How many rolls did they use?",
+            "accept": [
+              "13"
+            ],
+            "hint_he": "כל מנת כריכים לוקחת 2.",
+            "hint_en": "Each sandwich plate takes 2.",
+            "right_he": "$5\\cdot2+3=13$. יש מספיק.",
+            "right_en": "$5\\cdot2+3=13$. There are enough."
+          },
+          {
+            "prompt_he": "אפשר להכין 6 מנות כריכים ו-4 סלטים?",
+            "prompt_en": "Can they make 6 sandwich plates and 4 salads?",
+            "options_he": [
+              "כן",
+              "לא, אין מספיק לחמניות",
+              "לא, אין מספיק קופסאות"
+            ],
+            "options_en": [
+              "Yes",
+              "No, there are not enough rolls",
+              "No, there are not enough boxes"
+            ],
+            "correct": 1,
+            "hint_he": "בדקו את שתי המגבלות.",
+            "hint_en": "Check both limits.",
+            "right_he": "10 קופסאות זה בסדר, אבל צריך 16 לחמניות.",
+            "right_en": "10 boxes are fine, but 16 rolls are needed."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "How to Graph Constraints and Find the Feasible Region",
-      "title_he": "איך לשרטט אילוצים ולמצוא את אזור הכדאיות",
-      "body_en_md": "**Graphing a linear inequality — three steps:**\n1. Replace $\\le$ or $\\ge$ with $=$ and draw the boundary line (solid for $\\le/\\ge$, dashed only if strict — Bagrut uses non-strict).\n2. Pick a test point not on the line; $(0,0)$ works unless the line passes through the origin.\n3. If the test point satisfies the inequality, shade that side; otherwise shade the opposite side.\n\n**Non-negativity:** $x \\ge 0$ keeps you right of the $y$-axis; $y \\ge 0$ above the $x$-axis. Together they restrict to the **first quadrant** — a very common Bagrut setup.\n\n**Finding all corner points systematically:**\n- List every boundary line (including $x=0$ and $y=0$ when non-negativity applies).\n- For each pair of lines, solve the $2 \\times 2$ system for the intersection.\n- **Feasibility check:** substitute each candidate into **every** constraint; discard points that fail any inequality.\n- Record only vertices of the feasible polygon.\n\n**Objective as parallel lines:** $z = ax + by$ is a family of parallel lines. Moving the line in the direction that improves $z$, the last feasible point touched is a corner — this is the geometric proof of the Corner Point Theorem.\n\n**Unbounded regions:** if the feasible set extends to infinity, a **maximum** may not exist (the objective can grow without bound). A **minimum** may still exist at a corner. Always check whether the region is closed before claiming a maximum.",
-      "body_he_md": "**שרטוט אי-שוויון לינארי — שלושה צעדים:**\n1. החליפו $\\le$ או $\\ge$ ב-$=$ ושרטטו את קו הגבול.\n2. בחרו נקודת בדיקה שאינה על הקו; $(0,0)$ מתאימה אלא אם הקו עובר בראשית.\n3. אם נקודת הבדיקה מקיימת את האי-שוויון, הצלו את הצד הזה; אחרת את הצד השני.\n\n**אי-שליליות:** $x \\ge 0$ משאיר אותנו מימין לציר $y$; $y \\ge 0$ מעל ציר $x$. יחד — **רביע ראשון**, תבנית נפוצה מאוד בבגרות.\n\n**מציאת כל נקודות הקודקוד בשיטה:**\n- רשמו כל קו גבול (כולל $x=0$ ו-$y=0$ כשיש אי-שליליות).\n- לכל זוג קווים, פתרו מערכת $2 \\times 2$ לחיתוך.\n- **בדיקת כדאיות:** הציבו כל מועמד ב**כל** האילוצים; השליכו נקודות שלא עומדות באף אי-שוויון.\n- שמרו רק קודקודים של המצולע הכדאי.\n\n**מטרה כקווים מקבילים:** $z = ax + by$ היא משפחת קווים מקבילים. כשמזיזים את הקו לכיוון שמשפר $z$, הנקודה הכדאית האחרונה שנוגעים בה היא פינה — זה ההוכחה הגיאומטרית למשפט הקודקוד.\n\n**אזורים לא חסומים:** אם האזור הכדאי נמשך לאינסוף, **מקסימום** עלול לא להתקיים. **מינימום** עדיין עשוי להיות בפינה. תמיד בדקו אם האזור סגור לפני טענת מקסימום."
+      "title_en": "From a story to inequalities",
+      "title_he": "מסיפור לאי-שוויונות",
+      "body_en_md": "**First write in words what we are deciding:**\n\n- $x$ is the number of sandwich plates.\n- $y$ is the number of salads.\n\n**Then, every limit is an inequality:**\n\n- Boxes: $x+y\\le10$\n- Rolls: $2x+y\\le14$\n- No negative amounts: $x\\ge0$, $y\\ge0$\n\n**And last, what do we want to make bigger?** The profit. This is the **objective function**:\n\n$$P=5x+3y$$\n\n| In the story | Sign |\n|---|---|\n| at most, no more than, there are only | $\\le$ |\n| at least, no less than | $\\ge$ |",
+      "body_he_md": "**קודם כותבים במילים מה מחליטים:**\n\n- $x$ הוא מספר מנות הכריכים.\n- $y$ הוא מספר הסלטים.\n\n**אחר כך, כל מגבלה היא אי-שוויון:**\n\n- קופסאות: $x+y\\le10$\n- לחמניות: $2x+y\\le14$\n- אין כמות שלילית: $x\\ge0$, $y\\ge0$\n\n**ולבסוף, מה רוצים להגדיל?** את הרווח. זו **פונקציית המטרה**:\n\n$$P=5x+3y$$\n\n| בסיפור | סימן |\n|---|---|\n| לכל היותר, לא יותר מ, יש רק | $\\le$ |\n| לפחות, לא פחות מ | $\\ge$ |",
+      "step": {
+        "key_he": "משתנים במילים, מגבלות, ואז פונקציית מטרה.",
+        "key_en": "Variables in words, limits, and then the objective function.",
+        "tries": [
+          {
+            "prompt_he": "\"צריך להכין לפחות $4$ סלטים\". איך כותבים?",
+            "prompt_en": "\"At least $4$ salads must be made\". How do we write it?",
+            "options_he": [
+              "$y\\le4$",
+              "$y\\ge4$",
+              "$x\\ge4$"
+            ],
+            "options_en": [
+              "$y\\le4$",
+              "$y\\ge4$",
+              "$x\\ge4$"
+            ],
+            "correct": 1,
+            "hint_he": "לפחות 4 זה 4 או יותר.",
+            "hint_en": "At least 4 means 4 or more.",
+            "right_he": "$y\\ge4$. 5 ו-6 סלטים מותרים.",
+            "right_en": "$y\\ge4$. 5 and 6 salads are allowed."
+          },
+          {
+            "prompt_he": "חולצה דורשת $2$ מטר בד ותיק $3$ מטר. יש $30$ מטר. מכינים $x$ חולצות ו-$y$ תיקים. מה המגבלה?",
+            "prompt_en": "A shirt needs $2$ metres of cloth and a bag needs $3$ metres. There are $30$ metres. We make $x$ shirts and $y$ bags. What is the limit?",
+            "options_he": [
+              "$2x+3y\\le30$",
+              "$3x+2y\\le30$",
+              "$x+y\\le30$"
+            ],
+            "options_en": [
+              "$2x+3y\\le30$",
+              "$3x+2y\\le30$",
+              "$x+y\\le30$"
+            ],
+            "correct": 0,
+            "hint_he": "כמה בד צריך לכל החולצות? ולכל התיקים?",
+            "hint_en": "How much cloth for all the shirts? And for all the bags?",
+            "right_he": "$2x$ לחולצות ו-$3y$ לתיקים.",
+            "right_en": "$2x$ for the shirts and $3y$ for the bags."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Drawing all the possibilities",
+      "title_he": "מציירים את כל האפשרויות",
+      "body_en_md": "**Draw all the points that satisfy both $x+y\\le10$ and $2x+y\\le14$, with $x\\ge0$ and $y\\ge0$.**\n\n1. Replace the sign with $=$ and draw a line. Two points on the axes are enough:\n   - $x+y=10$: through $(10,0)$ and $(0,10)$.\n   - $2x+y=14$: through $(7,0)$ and $(0,14)$.\n2. **Which side?** Substitute $(0,0)$: is $0\\le10$? Yes. Shade the side of the origin. Also $0\\le14$, so the same side again.\n3. Keep only what is shaded for **all** the limits.\n\nThe shape that is left is the **feasible region**. Every point in it is a mix that can be made.",
+      "body_he_md": "**ציירו את כל הנקודות שמקיימות $x+y\\le10$ וגם $2x+y\\le14$, כש-$x\\ge0$ ו-$y\\ge0$.**\n\n1. מחליפים את הסימן ב-$=$ ומציירים ישר. מספיקות שתי נקודות על הצירים:\n   - $x+y=10$: דרך $(10,0)$ ו-$(0,10)$.\n   - $2x+y=14$: דרך $(7,0)$ ו-$(0,14)$.\n2. **איזה צד?** מציבים $(0,0)$: האם $0\\le10$? כן. צובעים את הצד של הראשית. גם $0\\le14$, ולכן שוב אותו צד.\n3. לוקחים רק את מה שנצבע **בכל** המגבלות.\n\nהצורה שנשארה היא **התחום האפשרי**. כל נקודה בו היא תערובת שאפשר להכין.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.9,
+              11.6
+            ],
+            "y": [
+              -1.3,
+              15
+            ],
+            "xticks": [
+              0,
+              4,
+              7,
+              10
+            ],
+            "yticks": [
+              6,
+              10,
+              14
+            ],
+            "areas": [
+              {
+                "f": "10-x",
+                "from": 0,
+                "to": 4
+              },
+              {
+                "f": "14-2x",
+                "from": 4,
+                "to": 7
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  10
+                ],
+                "to": [
+                  10,
+                  0
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  14
+                ],
+                "to": [
+                  7,
+                  0
+                ]
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  5
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.9,
+                  3
+                ],
+                "text_he": "אפשרי",
+                "text_en": "possible"
+              },
+              {
+                "at": [
+                  8.6,
+                  3.4
+                ],
+                "text": "x+y=10"
+              },
+              {
+                "at": [
+                  2.9,
+                  12.4
+                ],
+                "text": "2x+y=14"
+              }
+            ],
+            "caption_he": "הנקודה (3,5): 3 מנות כריכים ו-5 סלטים. היא בפנים.",
+            "caption_en": "The point (3,5): 3 sandwich plates and 5 salads. It is inside.",
+            "xlabel_he": "מנות כריכים",
+            "xlabel_en": "Sandwich plates",
+            "ylabel_he": "סלטים",
+            "ylabel_en": "Salads"
+          }
+        ],
+        "key_he": "מציבים (0,0) כדי לדעת איזה צד לצבוע.",
+        "key_en": "Substitute (0,0) to know which side to shade.",
+        "tries": [
+          {
+            "prompt_he": "$x+2y\\ge8$. האם צובעים את הצד של הראשית?",
+            "prompt_en": "$x+2y\\ge8$. Do we shade the side of the origin?",
+            "options_he": [
+              "כן",
+              "לא"
+            ],
+            "options_en": [
+              "Yes",
+              "No"
+            ],
+            "correct": 1,
+            "hint_he": "הציבו 0 ו-0.",
+            "hint_en": "Substitute 0 and 0.",
+            "right_he": "$0\\ge8$ לא נכון, ולכן צובעים את הצד השני.",
+            "right_en": "$0\\ge8$ is false, so we shade the other side."
+          },
+          {
+            "prompt_he": "הישר $3x+2y=24$. באיזה $x$ הוא חותך את ציר ה-$x$?",
+            "prompt_en": "The line $3x+2y=24$. At which $x$ does it cross the $x$ axis?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "על ציר ה-x הגובה הוא 0.",
+            "hint_en": "On the x axis the height is 0.",
+            "right_he": "$3x=24$, $x=8$.",
+            "right_en": "$3x=24$, $x=8$.",
+            "slips": [
+              {
+                "answer": "12",
+                "say_he": "זה החיתוך עם ציר ה-y.",
+                "say_en": "That is where it crosses the y axis."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Finding the corners",
+      "title_he": "מוצאים את הפינות",
+      "body_en_md": "Our region has four corners. At each corner **two lines meet**.\n\n- $(0,0)$: the two axes.\n- $(7,0)$: the $x$ axis and the line $2x+y=14$.\n- $(0,10)$: the $y$ axis and the line $x+y=10$.\n- The fourth corner: the two slanted lines. Solve:\n\n$$2x+y=14$$\n\n$$x+y=10$$\n\nSubtract: $x=4$, so $y=6$. The corner is $(4,6)$.\n\n**And what about $(10,0)$?** Two lines meet there too, but $2\\cdot10+0=20$, which is more than $14$. The point is outside the region. So we check each point in **all** the limits.",
+      "body_he_md": "לתחום שלנו יש ארבע פינות. בכל פינה **נפגשים שני ישרים**.\n\n- $(0,0)$: שני הצירים.\n- $(7,0)$: ציר ה-$x$ והישר $2x+y=14$.\n- $(0,10)$: ציר ה-$y$ והישר $x+y=10$.\n- הפינה הרביעית: שני הישרים האלכסוניים. פותרים:\n\n$$2x+y=14$$\n\n$$x+y=10$$\n\nמחסרים: $x=4$, ולכן $y=6$. הפינה היא $(4,6)$.\n\n**ומה עם $(10,0)$?** גם שם נפגשים שני קווים, אבל $2\\cdot10+0=20$, וזה יותר מ-$14$. הנקודה מחוץ לתחום. לכן בודקים כל נקודה **בכל** המגבלות.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.9,
+              11.6
+            ],
+            "y": [
+              -1.3,
+              15
+            ],
+            "xticks": [
+              0,
+              4,
+              7,
+              10
+            ],
+            "yticks": [
+              6,
+              10,
+              14
+            ],
+            "areas": [
+              {
+                "f": "10-x",
+                "from": 0,
+                "to": 4
+              },
+              {
+                "f": "14-2x",
+                "from": 4,
+                "to": 7
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  10
+                ],
+                "to": [
+                  10,
+                  0
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  14
+                ],
+                "to": [
+                  7,
+                  0
+                ]
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  7,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  10
+                ]
+              },
+              {
+                "at": [
+                  10,
+                  0
+                ],
+                "open": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  5.5,
+                  6.7
+                ],
+                "text": "(4,6)"
+              }
+            ],
+            "caption_he": "ארבע פינות מלאות. הנקודה הריקה מחוץ לתחום.",
+            "caption_en": "Four filled corners. The empty point is outside the region.",
+            "xlabel_he": "מנות כריכים",
+            "xlabel_en": "Sandwich plates",
+            "ylabel_he": "סלטים",
+            "ylabel_en": "Salads"
+          }
+        ],
+        "key_he": "פינה: שני ישרים נפגשים, וכל המגבלות מתקיימות.",
+        "key_en": "A corner: two lines meet, and all the limits hold.",
+        "tries": [
+          {
+            "prompt_he": "הישרים $x+y=12$ ו-$3x+y=22$ נפגשים בפינה. מה ה-$x$ שלה?",
+            "prompt_en": "The lines $x+y=12$ and $3x+y=22$ meet at a corner. What is its $x$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "חסרו משוואה ממשוואה.",
+            "hint_en": "Subtract one equation from the other.",
+            "right_he": "$2x=10$, $x=5$, ואז $y=7$.",
+            "right_en": "$2x=10$, $x=5$, and then $y=7$."
+          },
+          {
+            "prompt_he": "המגבלות: $x+y\\le6$ ו-$x\\le4$. איזו נקודה איננה בתחום?",
+            "prompt_en": "The limits: $x+y\\le6$ and $x\\le4$. Which point is not in the region?",
+            "options_he": [
+              "(4,2)",
+              "(6,0)",
+              "(0,6)"
+            ],
+            "options_en": [
+              "(4,2)",
+              "(6,0)",
+              "(0,6)"
+            ],
+            "correct": 1,
+            "hint_he": "בדקו כל נקודה בשתי המגבלות.",
+            "hint_en": "Check each point in both limits.",
+            "right_he": "$6\\le4$ לא נכון.",
+            "right_en": "$6\\le4$ is false."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Setting Up a Word Problem as an LP",
-      "title_he": "תרגום בעיית מילים לתכנות לינארי",
-      "body_en_md": "Translate a scarce-resource story into decision variables, a linear objective $z=ax+by$, and linear inequalities including $x,y\\ge 0$. The feasible region is the intersection of half-planes; an optimum of a linear objective on a bounded polygon occurs at a corner. Build a corner table and compare $z$ values. Common slips: mixed units, forgetting non-negativity, or writing $=$ instead of $\\le$.",
-      "body_he_md": "בבעיה כזו מחליטים כמה לייצר או לקנות, כשהמשאבים מוגבלים. מתרגמים את הסיפור בשלוש שאלות:\n\n1. **על מה מחליטים?** אלה המשתנים $x$ ו-$y$. כתבו במילים מה כל אחד סופר, למשל \"$x$ הוא מספר השולחנות\".\n2. **מה רוצים להגדיל או להקטין?** זו פונקציית המטרה, $z=ax+by$.\n3. **מה מגביל אותנו?** כל משאב נותן אי-שוויון. \"לכל היותר $40$ שעות\" הוא $\\le 40$. אל תשכחו $x\\ge 0$ ו-$y\\ge 0$, כי אי אפשר לייצר כמות שלילית.\n\nכל הנקודות שמקיימות את כל המגבלות יוצרות את **אזור הכדאיות**. כשהאזור סגור, הערך הטוב ביותר מתקבל באחת הפינות. לכן מחשבים את $z$ בכל פינה, רושמים בטבלה ומשווים.\n\n**טעויות נפוצות:** ערבוב יחידות (שעות ודקות), וכתיבת $=$ במקום $\\le$."
+      "title_en": "Why only the corners?",
+      "title_he": "למה רק הפינות?",
+      "body_en_md": "The profit is $P=5x+3y$. All the mixes that give **the same profit** are on one line. Want a bigger profit? The line moves outwards, parallel to itself.\n\nMove the profit. As long as the line touches the region, that amount can be earned. **The last point it touches is a corner.**\n\nSo it is enough to work out $P$ at the corners:\n\n| Corner | $5x+3y$ |\n|---|---|\n| $(0,0)$ | $0$ |\n| $(7,0)$ | $35$ |\n| $(4,6)$ | $38$ |\n| $(0,10)$ | $30$ |\n\nThe best: $4$ sandwich plates and $6$ salads. The profit is $38$ ₪.",
+      "body_he_md": "הרווח הוא $P=5x+3y$. כל התערובות שנותנות **אותו רווח** נמצאות על ישר אחד. רוצים רווח גדול יותר? הישר זז החוצה, במקביל לעצמו.\n\nהזיזו את הרווח. כל עוד הישר נוגע בתחום, אפשר להרוויח את הסכום הזה. **הנקודה האחרונה שבה הוא נוגע היא פינה.**\n\nלכן מספיק לחשב את $P$ בפינות:\n\n| פינה | $5x+3y$ |\n|---|---|\n| $(0,0)$ | $0$ |\n| $(7,0)$ | $35$ |\n| $(4,6)$ | $38$ |\n| $(0,10)$ | $30$ |\n\nהכי טוב: $4$ מנות כריכים ו-$6$ סלטים. הרווח $38$ ₪.",
+      "step": {
+        "slider": {
+          "min": 14,
+          "max": 42,
+          "step": 1,
+          "start": 20,
+          "label_he": "הרווח",
+          "label_en": "The profit"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.9,
+              11.6
+            ],
+            "y": [
+              -1.3,
+              15
+            ],
+            "xticks": [
+              0,
+              4,
+              7,
+              10
+            ],
+            "yticks": [
+              6,
+              10,
+              14
+            ],
+            "areas": [
+              {
+                "f": "10-x",
+                "from": 0,
+                "to": 4
+              },
+              {
+                "f": "14-2x",
+                "from": 4,
+                "to": 7
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  10
+                ],
+                "to": [
+                  10,
+                  0
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  14
+                ],
+                "to": [
+                  7,
+                  0
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  "t/3"
+                ],
+                "to": [
+                  "t/5",
+                  0
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  4,
+                  6
+                ]
+              }
+            ],
+            "caption_he": "הקו המקווקו: כל התערובות שמרוויחות {t}.",
+            "caption_en": "The dashed line: all the mixes that earn {t}.",
+            "xlabel_he": "מנות כריכים",
+            "xlabel_en": "Sandwich plates",
+            "ylabel_he": "סלטים",
+            "ylabel_en": "Salads"
+          }
+        ],
+        "key_he": "הערך הכי טוב נמצא בפינה.",
+        "key_en": "The best value is at a corner.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "בנקודה הפנימית $(3,5)$ הרווח $30$. עוד מנת כריכים: $35$. עוד סלט: $38$. הגענו לפינה, ואי אפשר להוסיף.",
+            "body_en": "At the inside point $(3,5)$ the profit is $30$. One more sandwich plate: $35$. One more salad: $38$. We reached a corner, and nothing can be added."
+          },
+          {
+            "kind": "graph",
+            "body_he": "שלושה קווי רווח: 15, 30 ו-38. האחרון נוגע בתחום רק בפינה אחת.",
+            "body_en": "Three profit lines: 15, 30 and 38. The last one touches the region at one corner only.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -0.9,
+                11.6
+              ],
+              "y": [
+                -1.3,
+                15
+              ],
+              "xticks": [
+                0,
+                4,
+                7,
+                10
+              ],
+              "yticks": [
+                6,
+                10,
+                14
+              ],
+              "areas": [
+                {
+                  "f": "10-x",
+                  "from": 0,
+                  "to": 4
+                },
+                {
+                  "f": "14-2x",
+                  "from": 4,
+                  "to": 7
+                }
+              ],
+              "segments": [
+                {
+                  "from": [
+                    0,
+                    5
+                  ],
+                  "to": [
+                    3,
+                    0
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    0,
+                    10
+                  ],
+                  "to": [
+                    6,
+                    0
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    0,
+                    12.666666666666666
+                  ],
+                  "to": [
+                    7.6,
+                    0
+                  ],
+                  "dashed": false
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    4,
+                    6
+                  ]
+                }
+              ],
+              "alt_he": "שלושה ישרים מקבילים. הרחוק מביניהם עובר דרך הפינה (4,6).",
+              "alt_en": "Three parallel lines. The farthest passes through the corner (4,6).",
+              "xlabel_he": "מנות כריכים",
+              "xlabel_en": "Sandwich plates",
+              "ylabel_he": "סלטים",
+              "ylabel_en": "Salads"
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "מחליקים סרגל על פני הצורה בלי לסובב אותו. לפני שהוא עוזב אותה, הוא נוגע בקצה מחודד.",
+            "body_en": "Slide a ruler across the shape without turning it. Just before it leaves, it touches a pointed end.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                9,
+                6
+              ],
+              "polygons": [
+                {
+                  "points": [
+                    [
+                      1,
+                      0.8
+                    ],
+                    [
+                      5,
+                      0.8
+                    ],
+                    [
+                      4.2,
+                      3.4
+                    ],
+                    [
+                      1,
+                      4.4
+                    ]
+                  ],
+                  "tone": "main"
+                }
+              ],
+              "segments": [
+                {
+                  "from": [
+                    1.6,
+                    4.2
+                  ],
+                  "to": [
+                    4.2,
+                    0.6000000000000001
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    3.2,
+                    5.4
+                  ],
+                  "to": [
+                    5.800000000000001,
+                    1.8000000000000003
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    2.9,
+                    5.27
+                  ],
+                  "to": [
+                    6.12,
+                    0.81
+                  ]
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    4.2,
+                    3.4
+                  ]
+                }
+              ],
+              "alt_he": "צורה עם ארבע פינות וסרגל שנוגע באחת מהן.",
+              "alt_en": "A shape with four corners and a ruler touching one of them."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "אם אפשר עוד לזוז לכיוון הטוב, זזים. נעצרים רק כשנתקעים בשתי מגבלות יחד, וזו פינה.",
+            "body_en": "If we can still move in the good direction, we move. We stop only when two limits block us together, and that is a corner."
+          },
+          {
+            "kind": "life",
+            "body_he": "ממלאים מזוודה: מפסיקים להוסיף כשנגמר המקום או כשהמשקל מגיע לגבול. המזוודה הטובה ביותר נוגעת בדרך כלל בשני הגבולות.",
+            "body_en": "Packing a suitcase: we stop adding when there is no room or the weight reaches the limit. The best suitcase usually touches both limits."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "הרווח השתנה: $P=2x+4y$. מה הרווח בפינה $(4,6)$?",
+            "prompt_en": "The profit changed: $P=2x+4y$. What is the profit at the corner $(4,6)$?",
+            "accept": [
+              "32"
+            ],
+            "hint_he": "הציבו את שני המספרים.",
+            "hint_en": "Substitute both numbers.",
+            "right_he": "$8+24=32$.",
+            "right_en": "$8+24=32$."
+          },
+          {
+            "prompt_he": "ומה הרווח הכי גדול עכשיו, באותו תחום?",
+            "prompt_en": "And what is the biggest profit now, in the same region?",
+            "accept": [
+              "40"
+            ],
+            "hint_he": "חשבו בכל ארבע הפינות.",
+            "hint_en": "Work it out at all four corners.",
+            "right_he": "$(0,10)$ נותן $40$, יותר מ-$32$ ומ-$14$.",
+            "right_en": "$(0,10)$ gives $40$, more than $32$ and $14$.",
+            "slips": [
+              {
+                "answer": "32",
+                "say_he": "בדקו גם את שאר הפינות.",
+                "say_en": "Check the other corners too."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Maximize a Simple Objective",
-      "title_he": "דוגמה פתורה 1 — מיקסום פונקציית מטרה פשוטה",
-      "body_en_md": "**Maximize** $z = 2x + 3y$ subject to:\n$$x + y \\le 4, \\quad x \\ge 0, \\quad y \\ge 0$$\n\nThis is the standard warm-up: one slanted constraint plus the first quadrant.\n\n### Move 1: Graph the feasible region\nThe line $x + y = 4$ has intercepts $(4,0)$ and $(0,4)$. Test $(0,0)$ in $x+y \\le 4$: $0 \\le 4$ ✓ — shade toward the origin (below the line). Combine with $x,y \\ge 0$ to get a right triangle.\n\n### Move 2: List corner points\n- $(0, 0)$: origin.\n- $(4, 0)$: $x$-intercept of $x + y = 4$.\n- $(0, 4)$: $y$-intercept of $x + y = 4$.\n\n### Move 3: Evaluate $z$ at each corner\n\n| Point | $z = 2x + 3y$ |\n|-------|---------------|\n| $(0, 0)$ | $0$ |\n| $(4, 0)$ | $8$ |\n| $(0, 4)$ | $12$ |\n\n### Move 4: Choose the maximum\n$z = 12$ at $(0, 4)$ — the corner on the $y$-axis, where the coefficient of $y$ in the objective (3) is larger than that of $x$ (2).\n\n**Answer:** Maximum $z = 12$ at $(0, 4)$.\n\n**Bagrut note:** When maximizing $ax + by$, the optimum often lies on the axis of the variable with the larger coefficient — but always verify by evaluating every corner.",
-      "body_he_md": "**מקסמו** $z = 2x + 3y$ בכפוף ל:\n$$x + y \\le 4, \\quad x \\ge 0, \\quad y \\ge 0$$\n\nזהו חימום סטנדרטי: אילוץ אלכסוני אחד בתוספת הרביע הראשון.\n\n### צעד 1: שרטוט אזור הכדאיות\nהקו $x + y = 4$ חותך ב-$(4,0)$ ו-$(0,4)$. בדיקת $(0,0)$ ב-$x+y \\le 4$: $0 \\le 4$ ✓ — מצלים לכיוון הראשית (מתחת לקו). יחד עם $x,y \\ge 0$ מתקבל משולש ישר-זווית.\n\n### צעד 2: רשימת נקודות קודקוד\n- $(0, 0)$: ראשית.\n- $(4, 0)$: חיתוך $x$ של $x + y = 4$.\n- $(0, 4)$: חיתוך $y$ של $x + y = 4$.\n\n### צעד 3: חישוב $z$ בכל פינה\n\n| נקודה | $z = 2x + 3y$ |\n|-------|---------------|\n| $(0, 0)$ | $0$ |\n| $(4, 0)$ | $8$ |\n| $(0, 4)$ | $12$ |\n\n### צעד 4: בחירת המקסימום\n$z = 12$ ב-$(0, 4)$ — הפינה על ציר $y$, שם מקדם $y$ במטרה (3) גדול ממקדם $x$ (2).\n\n**תשובה:** מקסימום $z = 12$ בנקודה $(0, 4)$.\n\n**הערת בגרות:** במיקסום $ax + by$, האופטימום לעיתים על ציר המשתנה עם המקדם הגדול — אך תמיד אמתו בחישוב כל הפינות."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Minimize $z = x + 2y$ subject to $x + y \\ge 3$, $x \\ge 0$, $y \\ge 0$.",
-      "body_he_md": "מינימיזו $z = x + 2y$ בכפוף ל-$x + y \\ge 3$, $x \\ge 0$, $y \\ge 0$.",
-      "checkpoint_solution_en": "**Setup:** Minimize $z = x + 2y$ subject to $x + y \\ge 3$, $x \\ge 0$, $y \\ge 0$.\n\n### Move 1: Graph\nThe line $x + y = 3$ has intercepts $(3,0)$ and $(0,3)$. Test $(0,0)$ in $x+y \\ge 3$: fails — shade the side **away** from the origin (above/right of the line). Non-negativity keeps us in the first quadrant.\n\n### Move 2: Corner points on the boundary\nThe feasible region is unbounded above, but corners on the constraint boundary are:\n- $(3, 0)$: where $x+y=3$ meets the $x$-axis.\n- $(0, 3)$: where $x+y=3$ meets the $y$-axis.\n\n### Move 3: Evaluate $z$\n- $z(3, 0) = 3 + 0 = 3$\n- $z(0, 3) = 0 + 6 = 6$\n\n### Move 4: Minimum\n$z = 3$ at $(3, 0)$ — the corner with smaller $y$-coefficient contribution when minimizing.\n\n**Answer:** Minimum $z = 3$ at $(3, 0)$.",
-      "checkpoint_solution_he": "**הגדרה:** מינימיזו $z = x + 2y$ בכפוף ל-$x + y \\ge 3$, $x \\ge 0$, $y \\ge 0$.\n\n### צעד 1: שרטוט\nהקו $x + y = 3$ חותך ב-$(3,0)$ ו-$(0,3)$. בדיקת $(0,0)$ ב-$x+y \\ge 3$: נכשל — מצלים **הרחק** מהראשית (מעל/ימין לקו). אי-שליליות שומרות על הרביע הראשון.\n\n### צעד 2: פינות על הגבול\nהאזור לא חסום למעלה, אך פינות על קו האילוץ:\n- $(3, 0)$: חיתוך $x+y=3$ עם ציר $x$.\n- $(0, 3)$: חיתוך $x+y=3$ עם ציר $y$.\n\n### צעד 3: חישוב $z$\n- $z(3, 0) = 3$\n- $z(0, 3) = 6$\n\n### צעד 4: מינימום\n$z = 3$ ב-$(3, 0)$ — הפינה עם תרומה קטנה יותר ממקדם $y$.\n\n**תשובה:** מינימום $z = 3$ ב-$(3, 0)$."
+      "title_en": "The cheapest: a minimum",
+      "title_he": "הכי זול: מינימום",
+      "body_en_md": "**A garden needs at least $8$ kg of nitrogen and at least $10$ kg of potassium. Bag A has $2$ kg of nitrogen and $1$ kg of potassium, and costs $20$ ₪. Bag B has $1$ kg of nitrogen and $2$ kg of potassium, and costs $30$ ₪. How many bags should we buy to pay the least?**\n\n$x$ bags of A, $y$ bags of B.\n\n1. Limits: $2x+y\\ge8$, $x+2y\\ge10$, $x\\ge0$, $y\\ge0$.\n2. This time the sign is $\\ge$. The right side is **away** from the origin.\n3. Corners: $(0,8)$, $(10,0)$, and where the lines meet, $(2,4)$.\n4. The cost $20x+30y$:\n\n| Corner | Cost |\n|---|---|\n| $(0,8)$ | $240$ |\n| $(2,4)$ | $160$ |\n| $(10,0)$ | $200$ |\n\nWe buy $2$ bags of A and $4$ bags of B, and pay $160$ ₪.",
+      "body_he_md": "**לגינה צריך לפחות $8$ ק\"ג חנקן ולפחות $10$ ק\"ג אשלגן. בשק א' יש $2$ ק\"ג חנקן ו-$1$ ק\"ג אשלגן, והוא עולה $20$ ₪. בשק ב' יש $1$ ק\"ג חנקן ו-$2$ ק\"ג אשלגן, והוא עולה $30$ ₪. כמה שקים לקנות כדי לשלם הכי מעט?**\n\n$x$ שקי א', $y$ שקי ב'.\n\n1. מגבלות: $2x+y\\ge8$, $x+2y\\ge10$, $x\\ge0$, $y\\ge0$.\n2. הפעם הסימן $\\ge$. הצד הנכון **רחוק** מהראשית.\n3. פינות: $(0,8)$, $(10,0)$, ומפגש הישרים $(2,4)$.\n4. מחיר $20x+30y$:\n\n| פינה | מחיר |\n|---|---|\n| $(0,8)$ | $240$ |\n| $(2,4)$ | $160$ |\n| $(10,0)$ | $200$ |\n\nקונים $2$ שקי א' ו-$4$ שקי ב', ומשלמים $160$ ₪.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.9,
+              12
+            ],
+            "y": [
+              -1.2,
+              11.5
+            ],
+            "xticks": [
+              2,
+              10
+            ],
+            "yticks": [
+              4,
+              8
+            ],
+            "areas": [
+              {
+                "f": "11",
+                "g": "8-2x",
+                "from": 0,
+                "to": 2
+              },
+              {
+                "f": "11",
+                "g": "5-x/2",
+                "from": 2,
+                "to": 10
+              },
+              {
+                "f": "11",
+                "from": 10,
+                "to": 11.5
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  8
+                ],
+                "to": [
+                  4,
+                  0
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  5
+                ],
+                "to": [
+                  10,
+                  0
+                ]
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  8
+                ]
+              },
+              {
+                "at": [
+                  2,
+                  4
+                ]
+              },
+              {
+                "at": [
+                  10,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "התחום פתוח למעלה וימינה. הפינות למטה.",
+            "caption_en": "The region is open upwards and to the right. The corners are at the bottom.",
+            "xlabel_he": "שקי א'",
+            "xlabel_en": "Bags of A",
+            "ylabel_he": "שקי ב'",
+            "ylabel_en": "Bags of B"
+          }
+        ],
+        "key_he": "מינימום: אותם צעדים, ובוחרים את המספר הקטן.",
+        "key_en": "A minimum: the same steps, and choose the small number.",
+        "tries": [
+          {
+            "prompt_he": "בפינות של תחום יצאו המחירים 90, 72 ו-84. מה המחיר הכי נמוך?",
+            "prompt_en": "The costs at the corners of a region are 90, 72 and 84. What is the lowest cost?",
+            "options_he": [
+              "84",
+              "90",
+              "72"
+            ],
+            "options_en": [
+              "84",
+              "90",
+              "72"
+            ],
+            "correct": 2,
+            "hint_he": "מחפשים את הזול.",
+            "hint_en": "We want the cheapest.",
+            "right_he": "72.",
+            "right_en": "72."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Factory Production Problem",
-      "title_he": "דוגמה פתורה 2 — בעיית ייצור במפעל",
-      "body_en_md": "**Problem:** A factory makes tables ($x$) and chairs ($y$).\n- Each table: 4 work hours, 3 kg wood.\n- Each chair: 2 work hours, 5 kg wood.\n- Available: 40 hours, 45 kg wood.\n- Profit: 200₪/table, 150₪/chair. **Maximize profit.**\n\n### Move 1: Set up the LP\n$$\\text{Maximize: } z = 200x + 150y$$\n$$4x + 2y \\le 40 \\implies 2x + y \\le 20$$\n$$3x + 5y \\le 45, \\quad x, y \\ge 0$$\n\n### Move 2: Find all corner points\n- $(0, 0)$: origin.\n- $(10, 0)$: from $2x + y = 20$ with $y = 0$. Check wood: $3(10) = 30 \\le 45$ ✓.\n- $(0, 9)$: from $3x + 5y = 45$ with $x = 0$. Check hours: $2(0)+9 = 9 \\le 20$ ✓.\n- Intersection of $2x+y=20$ and $3x+5y=45$:\n  - $y = 20 - 2x$ → $3x + 5(20-2x) = 45$ → $-7x = -55$ → $x = 55/7$, $y = 30/7$.\n\n### Move 3: Evaluate $z$ at each corner\n\n| Corner | $z = 200x + 150y$ |\n|--------|-------------------|\n| $(0,0)$ | $0$ |\n| $(10,0)$ | $2000$ |\n| $(0,9)$ | $1350$ |\n| $(55/7, 30/7)$ | $15500/7 \\approx 2214$ |\n\n**Answer:** Maximum profit ≈ **2214₪** at $x = 55/7 \\approx 7.86$ tables, $y = 30/7 \\approx 4.29$ chairs.\n\n*Integer note:* In practice, check nearby integer points: $(8,4)$ gives $z = 2200$ and is feasible — close to the LP optimum.",
-      "body_he_md": "**בעיה:** מפעל מייצר שולחנות ($x$) וכסאות ($y$).\n- כל שולחן: 4 שעות עבודה, 3 ק\"ג עץ.\n- כל כסא: 2 שעות, 5 ק\"ג עץ.\n- זמינות: 40 שעות, 45 ק\"ג עץ.\n- רווח: 200₪/שולחן, 150₪/כסא. **מקסמו רווח.**\n\n### צעד 1: הגדרת התכנות\n$$\\text{maximum: } z = 200x + 150y$$\n$$2x + y \\le 20, \\quad 3x + 5y \\le 45, \\quad x, y \\ge 0$$\n\n### צעד 2: מציאת כל נקודות הקודקוד\n- $(0, 0)$: ראשית.\n- $(10, 0)$: מ-$2x + y = 20$ עם $y = 0$. בדיקת עץ: $30 \\le 45$ ✓.\n- $(0, 9)$: מ-$3x + 5y = 45$ עם $x = 0$. בדיקת שעות: $9 \\le 20$ ✓.\n- חיתוך $2x+y=20$ ו-$3x+5y=45$:\n  - $y = 20 - 2x$ → $3x + 100 - 10x = 45$ → $x = 55/7$, $y = 30/7$.\n\n### צעד 3: חישוב $z$ בכל פינה\n\n| פינה | $z$ |\n|------|-----|\n| $(0,0)$ | $0$ |\n| $(10,0)$ | $2000$ |\n| $(0,9)$ | $1350$ |\n| $(55/7, 30/7)$ | $15500/7 \\approx 2214$ |\n\n**תשובה:** מקסימום רווח $\\approx$ **2214₪** ב-$x \\approx 7.86$, $y \\approx 4.29$.\n\n*הערת שלמים:* בפועל בדקו נקודות שלמות קרובות: $(8,4)$ נותן $z = 2200$ וכדאית — קרוב לאופטימום."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "A store sells product A at 50₪ profit and product B at 80₪ profit. Constraints: $x + y \\le 10$, $x \\le 6$, $y \\le 8$, $x,y \\ge 0$. Find the maximum profit.",
-      "body_he_md": "חנות מוכרת מוצר A ברווח 50₪ ומוצר B ברווח 80₪. אילוצים: $x + y \\le 10$, $x \\le 6$, $y \\le 8$, $x,y \\ge 0$. מצאו רווח מקסימלי.",
-      "checkpoint_solution_en": "**Setup:** Maximize $z = 50x + 80y$ with $x + y \\le 10$, $x \\le 6$, $y \\le 8$, $x,y \\ge 0$.\n\n### Move 1: Identify boundary lines\nFour constraints form a rectangle-like region: $x+y=10$, $x=6$, $y=8$, and the axes.\n\n### Move 2: Find all corners\n- $(0,0)$, $(6,0)$, $(0,8)$\n- $(6,4)$: $x=6$ meets $x+y=10$ → $y=4$. Check $y \\le 8$ ✓.\n- $(2,8)$: $y=8$ meets $x+y=10$ → $x=2$. Check $x \\le 6$ ✓.\n\n### Move 3: Evaluate $z = 50x + 80y$\n\n| Corner | $z$ |\n|--------|-----|\n| $(0,0)$ | $0$ |\n| $(6,0)$ | $300$ |\n| $(6,4)$ | $620$ |\n| $(2,8)$ | $740$ |\n| $(0,8)$ | $640$ |\n\n**Answer:** Maximum profit $z = 740$ at $(2, 8)$ — product B has higher profit per unit (80 vs 50).",
-      "checkpoint_solution_he": "**הגדרה:** מקסמו $z = 50x + 80y$ עם $x + y \\le 10$, $x \\le 6$, $y \\le 8$, $x,y \\ge 0$.\n\n### צעד 1: קווי גבול\nארבעה אילוצים יוצרים אזור דמוי מלבן: $x+y=10$, $x=6$, $y=8$, והצירים.\n\n### צעד 2: כל הפינות\n- $(0,0)$, $(6,0)$, $(0,8)$\n- $(6,4)$: $x=6$ עם $x+y=10$ → $y=4$. בדיקה: $y \\le 8$ ✓.\n- $(2,8)$: $y=8$ עם $x+y=10$ → $x=2$. בדיקה: $x \\le 6$ ✓.\n\n### צעד 3: חישוב $z = 50x + 80y$\n\n| פינה | $z$ |\n|------|-----|\n| $(0,0)$ | $0$ |\n| $(6,0)$ | $300$ |\n| $(6,4)$ | $620$ |\n| $(2,8)$ | $740$ |\n| $(0,8)$ | $640$ |\n\n**תשובה:** רווח מקסימלי $z = 740$ ב-$(2, 8)$ — מוצר B עם רווח גבוה יותר ליחידה (80 לעומת 50)."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Classic Bagrut 4pt LP with 3 Constraints",
-      "title_he": "דוגמה פתורה 3 — בגרות 4 יח' קלאסי: 3 אילוצים",
-      "body_en_md": "**Problem:** Maximize $z = 5x + 4y$ subject to:\n$$6x + 4y \\le 24, \\quad x + 2y \\le 6, \\quad x, y \\ge 0$$\n\nClassic Bagrut 4pt: two slanted constraints plus the first quadrant.\n\n### Move 1: Simplify constraints\n- $6x + 4y \\le 24 \\implies 3x + 2y \\le 12$\n- $x + 2y \\le 6$\n\n### Move 2: Find every corner\n*Corner A:* $(0, 0)$.\n\n*Corner B:* $x = 0$ in $x+2y=6$: $y = 3$ → $(0, 3)$. Check $3x+2y = 6 \\le 12$ ✓.\n\n*Corner C:* $y = 0$ in $3x+2y=12$: $x = 4$ → $(4, 0)$. Check $x+2y = 4 \\le 6$ ✓.\n\n*Corner D:* Intersection of $3x+2y=12$ and $x+2y=6$:\n$$(3x+2y) - (x+2y) = 6 \\implies 2x = 6 \\implies x = 3, \\quad y = 3/2$$\nPoint $(3, 3/2)$. Verify both constraints: $3(3)+2(1.5)=12$ ✓, $3+3=6$ ✓.\n\n### Move 3: Evaluate $z$\n\n| Corner | $z = 5x + 4y$ |\n|--------|---------------|\n| $(0, 0)$ | $0$ |\n| $(0, 3)$ | $12$ |\n| $(4, 0)$ | $20$ |\n| $(3, 1.5)$ | $21$ |\n\n**Answer:** Maximum $z = 21$ at $(3, 1.5)$.\n\n**Bagrut note:** After finding an intersection algebraically, always substitute back into **both** original constraints — Corner B from $3x+2y=12$ alone would give $(0,6)$, which fails $x+2y \\le 6$.",
-      "body_he_md": "**בעיה:** מקסמו $z = 5x + 4y$ בכפוף ל:\n$$6x + 4y \\le 24, \\quad x + 2y \\le 6, \\quad x, y \\ge 0$$\n\nקלאסי בבגרות 4 יח': שני אילוצים אלכסוניים בתוספת הרביע הראשון.\n\n### צעד 1: פישוט אילוצים\n- $3x + 2y \\le 12$\n- $x + 2y \\le 6$\n\n### צעד 2: מציאת כל הפינות\n*פינה א:* $(0, 0)$.\n\n*פינה ב:* $x = 0$ ב-$x+2y=6$: $y = 3$ → $(0, 3)$. בדיקה: $3x+2y = 6 \\le 12$ ✓.\n\n*פינה ג:* $y = 0$ ב-$3x+2y=12$: $x = 4$ → $(4, 0)$. בדיקה: $x+2y = 4 \\le 6$ ✓.\n\n*פינה ד:* חיתוך $3x+2y=12$ ו-$x+2y=6$:\n$$2x = 6 \\implies x = 3, \\quad y = 3/2$$\nנקודה $(3, 3/2)$. אימות: $12$ ✓ ו-$6$ ✓.\n\n### צעד 3: חישוב $z$\n\n| פינה | $z$ |\n|------|-----|\n| $(0, 0)$ | $0$ |\n| $(0, 3)$ | $12$ |\n| $(4, 0)$ | $20$ |\n| $(3, 1.5)$ | $21$ |\n\n**תשובה:** מקסימום $z = 21$ ב-$(3, 1.5)$.\n\n**הערת בגרות:** אחרי מציאת חיתוך אלגברית, הציבו ב**שני** האילוצים — חיתוך $3x+2y=12$ בלבד עם $x=0$ נותן $(0,6)$, שלא עומד ב-$x+2y \\le 6$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Minimize Cost with Two Resources",
-      "title_he": "דוגמה פתורה 4 — מינימום עלות",
-      "body_en_md": "Minimize $z=3x+2y$ subject to $2x+y\\ge 10$, $x+3y\\ge 12$, $x,y\\ge 0$. Corners include $(0,10)$, $(12,0)$, and $(18/5,14/5)$. Evaluating gives minimum $z=16.4$ at $(3.6,2.8)$. For $\\ge$ constraints the region opens away from the origin, but only corners still matter.",
-      "body_he_md": "**מצאו את המינימום של $z=3x+2y$ כאשר $2x+y\\ge 10$, $x+3y\\ge 12$, $x\\ge 0$, $y\\ge 0$.**\n\n**צעד 1: האזור.** הסימן הוא $\\ge$, ולכן האזור נמצא מעל הישרים, הרחק מהראשית. הוא נמשך בלי סוף, אבל עדיין יש לו פינות.\n\n**צעד 2: הפינות.** שתיים על הצירים: $(0,10)$ ו-$(12,0)$. השלישית היא חיתוך הישרים. מ-$2x+y=10$ מקבלים $y=10-2x$, ומציבים:\n$$\nx+3(10-2x)=12\\;\\Rightarrow\\;5x=18\\;\\Rightarrow\\;x=3.6,\\;y=2.8\n$$\n\n**צעד 3: מחשבים את $z$ בכל פינה.**\n\n| פינה | $z=3x+2y$ |\n|---|---|\n| $(0,10)$ | $20$ |\n| $(3.6,2.8)$ | $10.8+5.6=16.4$ |\n| $(12,0)$ | $36$ |\n\n**תשובה:** המינימום הוא $16.4$, בנקודה $(3.6,2.8)$. שני המקדמים של $z$ חיוביים, ולכן ככל שמתרחקים מהראשית העלות רק גדלה, והמינימום באמת קיים."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Linear Programming Steps",
-      "title_he": "מדריך שיטה — שלבי תכנות לינארי",
-      "body_en_md": "| Step | Action | Exam marks |\n|------|--------|------------|\n| 1 | Define variables in words | 1–2 pts |\n| 2 | Write objective $z = ax + by$ (max or min) | 1–2 pts |\n| 3 | Translate each resource limit into an inequality | 2–3 pts |\n| 4 | Graph each constraint; shade feasible side | 2–3 pts |\n| 5 | Identify feasible region (overlap of shaded areas) | 1 pt |\n| 6 | List all corner points algebraically | 2–3 pts |\n| 7 | Evaluate $z$ at every corner in a table | 2 pts |\n| 8 | State optimal value + point; interpret in context | 1–2 pts |\n\n**Shading shortcut:** Test $(0,0)$ unless it lies on a boundary line. For $x \\ge 0$, $y \\ge 0$, start in the first quadrant.\n\n**Feasibility rule:** Every intersection candidate must satisfy **all** constraints — one failed check disqualifies the point.\n\n**Decision workflow:** Word problem → equations → graph → corners → table → answer with units (₪, kg, hours).\n\n**Exam tip:** Number corners on your graph as A, B, C… and mirror that in your evaluation table — graders match labels to algebra.",
-      "body_he_md": "| שלב | פעולה | נקודות |\n|-----|-------|--------|\n| 1 | הגדירו משתנים במילים | 1–2 נק' |\n| 2 | כתבו מטרה $z = ax + by$ (מקס/מין) | 1–2 נק' |\n| 3 | תרגמו כל מגבלת משאב לאי-שוויון | 2–3 נק' |\n| 4 | שרטטו כל אילוץ; הצלו צד כדאי | 2–3 נק' |\n| 5 | זיהו אזור כדאיות (חפיפת הצללות) | 1 נק' |\n| 6 | רשמו כל קודקוד אלגברית | 2–3 נק' |\n| 7 | חשבו $z$ בכל פינה בטבלה | 2 נק' |\n| 8 | ציינו ערך אופטימלי + נקודה; פרשו בהקשר | 1–2 נק' |\n\n**קיצור הצללה:** בדקו $(0,0)$ אלא אם על קו גבול. ל-$x,y \\ge 0$ — התחילו ברביע הראשון.\n\n**כלל כדאיות:** כל מועמד חיתוך חייב לעמוד ב**כל** האילוצים — כישלון אחד פוסל את הנקודה.\n\n**זרימת עבודה:** בעיית מילים → משוואות → גרף → פינות → טבלה → תשובה עם יחידות.\n\n**טיפ לבחינה:** סמנו פינות A, B, C… בגרף ובטבלה — בוחנים מקשרים תוויות לאלגברה."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Maximize $z = x + y$ subject to $2x + y \\le 10$, $x \\ge 0$, $y \\ge 0$.",
-          "body_he": "מקסמו $z = x + y$ בכפוף ל-$2x + y \\le 10$, $x \\ge 0$, $y \\ge 0$.",
-          "solution_en": "Corners: (0,0)→0, (5,0)→5, (0,10)→10. Max z=10 at (0,10).",
-          "solution_he": "פינות: (0,0)→0, (5,0)→5, (0,10)→10. מקסימום z=10 ב-(0,10).",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Minimize $z = 3x + 2y$ subject to $x + y \\ge 4$, $x \\ge 0$, $y \\ge 0$.",
-          "body_he": "מינימיזו $z = 3x + 2y$ בכפוף ל-$x + y \\ge 4$, $x \\ge 0$, $y \\ge 0$.",
-          "solution_en": "Corner vertices of the lower boundary: (4,0) and (0,4). z(4,0)=12; z(0,4)=8. Minimum z=8 at (0,4).",
-          "solution_he": "פינות הגבול: (4,0) ו-(0,4). z(4,0)=12; z(0,4)=8. מינימום z=8 ב-(0,4).",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "List all corner points of the feasible region: $x+y \\le 6$, $x \\ge 1$, $y \\ge 2$.",
-          "body_he": "רשמו את כל נקודות הקודקוד של אזור הכדאיות: $x+y \\le 6$, $x \\ge 1$, $y \\ge 2$.",
-          "solution_en": "Corners: (1,2), (4,2), (1,5). [Intersect x=1,y=2→(1,2); x=1,x+y=6→(1,5); y=2,x+y=6→(4,2).]",
-          "solution_he": "פינות: (1,2), (4,2), (1,5).",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Is $(2, 3)$ in the feasible region of: $x+y \\le 6$, $x \\ge 0$, $y \\ge 0$, $2x+y \\le 8$?",
-          "body_he": "האם $(2, 3)$ נמצאת באזור הכדאיות של: $x+y \\le 6$, $x \\ge 0$, $y \\ge 0$, $2x+y \\le 8$?",
-          "solution_en": "2+3=5≤6 ✓; 2≥0 ✓; 3≥0 ✓; 4+3=7≤8 ✓. Yes, (2,3) is feasible.",
-          "solution_he": "2+3=5≤6 ✓; 4+3=7≤8 ✓. כן, (2,3) כדאית.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Maximize $z = 3x + 5y$ subject to $x \\le 4$, $y \\le 6$, $x+y \\le 8$, $x,y \\ge 0$.",
-          "body_he": "מקסמו $z = 3x + 5y$ בכפוף ל-$x \\le 4$, $y \\le 6$, $x+y \\le 8$, $x,y \\ge 0$.",
-          "solution_en": "Corners: (0,0), (4,0), (4,4), (2,6), (0,6). z values: 0, 12, 32, 36, 30. Max z=36 at (2,6).",
-          "solution_he": "פינות: (0,0), (4,0), (4,4), (2,6), (0,6). z: 0, 12, 32, 36, 30. מקסימום z=36 ב-(2,6).",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "A farmer can plant wheat ($x$ acres) or corn ($y$ acres). Profit: 300₪/acre wheat, 500₪/acre corn. Constraints: $x+y \\le 100$, $x \\ge 20$, $y \\ge 10$. Maximize profit.",
-          "body_he": "חקלאי יכול לגדל חיטה ($x$ דונם) או תירס ($y$ דונם). רווח: 300₪/דונם חיטה, 500₪/דונם תירס. אילוצים: $x+y \\le 100$, $x \\ge 20$, $y \\ge 10$. מקסמו רווח.",
-          "solution_en": "z=300x+500y. Corners: (20,10)→6000+5000=11000, (90,10)→27000+5000=32000, (20,80)→6000+40000=46000. Max z=46000 at (20,80).",
-          "solution_he": "z=300x+500y. פינות: (20,10)→11000, (90,10)→32000, (20,80)→46000. מקסימום z=46000 ב-(20,80).",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Minimize $z = 2x + 3y$ subject to $x+y \\ge 4$, $2x+y \\ge 6$, $x,y \\ge 0$.",
-          "body_he": "מינימיזו $z = 2x + 3y$ בכפוף ל-$x+y \\ge 4$, $2x+y \\ge 6$, $x,y \\ge 0$.",
-          "solution_en": "Intersection: x+y=4 and 2x+y=6 → x=2, y=2. Corners: (0,6), (2,2), (4,0). z: 18, 10, 8. Minimum z=8 at (4,0).",
-          "solution_he": "חיתוך: x=2, y=2. פינות: (0,6), (2,2), (4,0). z: 18, 10, 8. מינימום z=8 ב-(4,0).",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Explain why the optimal solution of any LP problem (if it exists) must be at a corner of the feasible region.",
-          "body_he": "הסביר למה הפתרון האופטימלי של כל בעיית תכנות לינארי (אם קיים) חייב להיות בקודקוד של אזור הכדאיות.",
-          "solution_en": "The objective function z=ax+by is a family of parallel lines. As we move these lines to increase (or decrease) z, the last feasible point touched is a corner of the polygon (since the polygon is convex). No interior or edge point can give a better value than a corner.",
-          "solution_he": "פונקציית המטרה z=ax+by היא משפחת קווים מקבילים. כאשר מזיזים קווים אלה לשיפור z, הנקודה הכדאית האחרונה שנוגעים בה היא פינה של המצולע (כי המצולע קמור). אין נקודה פנימית או על קצה שיכולה לתת ערך טוב יותר מפינה.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Graph the feasible region: $x+2y \\le 8$, $3x+y \\le 9$, $x,y \\ge 0$. List all vertices.",
-          "body_he": "שרטטו את אזור הכדאיות: $x+2y \\le 8$, $3x+y \\le 9$, $x,y \\ge 0$. רשמו את כל הקודקודים.",
-          "solution_en": "Vertices: (0,0), (3,0), (2,3), (0,4). [x+2y=8 and 3x+y=9: solve → 5x=10 → x=2, y=3.]",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nקודקודים: (0,0), (3,0), (2,3), (0,4).",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "A juice company mixes orange (O) and apple (A) juice. Each litre of orange requires 2 kg of oranges and 0 kg of apples; each litre of apple requires 0 kg of oranges and 3 kg of apples. Available: 20 kg oranges, 24 kg apples. Profit: 8₪/litre orange, 6₪/litre apple. Also: total output ≤ 12 litres. Maximize profit.",
-          "body_he": "חברת מיצים מוזגת מיץ תפוזים (O) ותפוחים (A). כל ליטר תפוזים דורש 2 ק\"ג תפוזים; כל ליטר תפוחים דורש 3 ק\"ג תפוחים. זמין: 20 ק\"ג תפוזים, 24 ק\"ג תפוחים. רווח: 8₪/ל' תפוזים, 6₪/ל' תפוחים. גם: ייצור כולל ≤ 12 ל'. מקסמו רווח.",
-          "solution_en": "Variables: x=litres orange, y=litres apple. z=8x+6y. Constraints: 2x≤20→x≤10; 3y≤24→y≤8; x+y≤12; x,y≥0. Vertices: (0,0),(10,0),(10,2),(4,8),(0,8). z: 0,80,96,80,48. Max z=96 at (10,2).",
-          "solution_he": "z=8x+6y. אילוצים: x≤10, y≤8, x+y≤12. פינות: (0,0),(10,0),(10,2),(4,8),(0,8). z: 0,80,96,80,48. מקסימום z=96 ב-(10,2).",
-          "points": 12
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Maximize $z = 4x + 7y$ subject to: $x + y \\le 8$, $2x + y \\le 12$, $x + 3y \\le 15$, $x,y \\ge 0$.",
-          "body_he": "מקסמו $z = 4x + 7y$ בכפוף ל: $x + y \\le 8$, $2x + y \\le 12$, $x + 3y \\le 15$, $x,y \\ge 0$.",
-          "solution_en": "Find all vertices. (0,0),(6,0): from 2x+y=12 with y=0. (0,5): from x+3y=15 with x=0. Intersect x+y=8 & x+3y=15: subtract→2y=7→y=3.5,x=4.5. Intersect 2x+y=12 & x+y=8: x=4,y=4. Check (4,4): x+3y=4+12=16>15 NOT feasible. Feasible corners: (0,0),(6,0),(4.5,3.5),(0,5). z: 0,24,49.5,35. Max z=49.5 at (4.5,3.5).",
-          "solution_he": "פינות כדאיות: (0,0),(6,0),(4.5,3.5),(0,5). z: 0,24,49.5,35. מקסימום z=49.5 ב-(4.5,3.5).",
-          "points": 12
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A school has 40 hours of teacher time and 1000₪ budget. Activity A costs 50₪ and 2 hours; Activity B costs 30₪ and 3 hours. Each A benefits 5 students; each B benefits 4 students. Maximize students benefited.",
-          "body_he": "בית ספר מקצה 40 שעות מורה ו-1000₪ תקציב. פעילות A עולה 50₪ ו-2 שעות; פעילות B עולה 30₪ ו-3 שעות. כל A מועילה ל-5 תלמידים; כל B ל-4 תלמידים. מקסמו תלמידים מועדפים.",
-          "solution_en": "x=units A, y=units B. z=5x+4y. Constraints: 2x+3y≤40, 50x+30y≤1000→5x+3y≤100. x,y≥0. Intersect: 2x+3y=40 and 5x+3y=100 → 3x=60 → x=20, y=0. Vertices: (0,0),(20,0),(0,13.3). Check 20: z=100. (0,100/3≈13.3): z=53.3. But also check (20,0): feasible for hours: 40≤40✓. Max z=100 at (20,0).",
-          "solution_he": "x=יחידות A, y=יחידות B. z=5x+4y. אילוצים: 2x+3y≤40, 5x+3y≤100. פינות: (0,0),(20,0),(0,13.3). z: 0,100,53. מקסימום z=100 ב-(20,0).",
-          "points": 12
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "A feasible region has vertices $(0,0)$, $(8,0)$, $(6,4)$, $(0,6)$. For what values of $a$ does $z = ax + y$ achieve its maximum at $(6,4)$?",
-          "body_he": "לאזור כדאיות יש קודקודים $(0,0)$, $(8,0)$, $(6,4)$, $(0,6)$. עבור אילו ערכי $a$ ה-$z = ax + y$ מגיע למקסימום ב-$(6,4)$?",
-          "solution_en": "z at corners: (0,0)=0, (8,0)=8a, (6,4)=6a+4, (0,6)=6. For (6,4) to be max: 6a+4≥8a → 4≥2a → a≤2. Also 6a+4≥6 → 6a≥2 → a≥1/3. So 1/3≤a≤2.",
-          "solution_he": "z בפינות: (0,0)=0, (8,0)=8a, (6,4)=6a+4, (0,6)=6. כדי ש-(6,4) יהיה מקסימום: 6a+4≥8a → a≤2 וגם 6a+4≥6 → a≥1/3. לכן 1/3≤a≤2.",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Missing a corner point.**\nEvery vertex comes from an intersection of exactly two active boundary lines. Systematically pair **all** constraint boundaries — including $x=0$ and $y=0$. A missing corner means a wrong optimum.\n\n**Mistake 2 — Not verifying feasibility.**\nAfter solving two equations, substitute the candidate into **every** inequality. Example: the intersection of $3x+2y=12$ with $x=0$ gives $(0,6)$, but if $x+2y \\le 6$ is also a constraint, that point fails. Only feasible corners count.\n\n**Mistake 3 — Shading the wrong half-plane.**\nUse the origin test: plug $(0,0)$ into the inequality. If true, shade toward the origin; if false, shade away. For $\\ge$ constraints, the feasible side is opposite to $\\le$ — double-check before drawing the polygon.\n\n**Mistake 4 — Confusing maximize with minimize direction.**\nWhen minimizing, pick the **smallest** $z$ among corners, not the largest. Students who habitually choose the maximum from practice max problems lose easy marks on min problems.",
-      "body_he_md": "**טעות 1 — פספוס נקודת קודקוד.**\nכל קודקוד נובע מחיתוך של בדיוק שני קווי גבול פעילים. זוגו **כל** הגבולות — כולל $x=0$ ו-$y=0$. פינה חסרה = אופטימום שגוי.\n\n**טעות 2 — אי-אימות כדאיות.**\nאחרי פתרון שתי משוואות, הציבו ב**כל** האי-שוויונות. דוגמה: חיתוך $3x+2y=12$ עם $x=0$ נותן $(0,6)$, אך אם $x+2y \\le 6$ קיים — הנקודה נכשלת. רק פינות כדאיות נספרות.\n\n**טעות 3 — הצללת חצי מישור שגוי.**\nבדיקת ראשית: $(0,0)$ באי-שוויון. אם נכון — הצללה לכיוון הראשית; אחרת — הרחק. ב-$\\ge$ הצד הכדאי הפוך מ-$\\le$ — בדקו לפני שרטוט.\n\n**טעות 4 — בלבול מקסימום ומינימום.**\nבמינימיזציה, בחרו את $z$ **הקטן** ביותר בין הפינות, לא הגדול. תלמידים שרגילים למקסימום מפסידים נקודות קלות בשאלות מינימום."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Linear programming connects **analytic geometry** (graphing lines and regions) with **optimization** — a pattern that repeats in economics, engineering, and university operations research.\n\nOn the 4-unit Bagrut, LP rewards structured problem-solving: translate words to math, visualize the feasible region, and finish with a clear numerical answer. These same skills appear in **linear regression** (fitting lines to data) and **systems of inequalities** from earlier units.\n\nBeyond exams, LP explains how airlines, logistics firms, and even school schedulers allocate scarce resources. Understanding why the optimum sits at a corner builds intuition for more advanced topics like the simplex algorithm at university level.",
-      "body_he_md": "תכנות לינארי מחבר **גאומטריה אנליטית** (שרטוט קווים ואזורים) עם **אופטימיזציה** — דפוס שחוזר בכלכלה, הנדסה ומחקר ביצועים באוניברסיטה.\n\nבבגרות 4 יח', LP מעריך פתרון מובנה: תרגום מילים למתמטיקה, הצגה גרפית של אזור כדאי, וסיום בתשובה מספרית ברורה. כישורים אלה מופיעים גם ב**רגרסיה לינארית** וב**מערכות אי-שוויונות** מיחידות קודמות.\n\nמעבר לבחינות, LP מסביר כיצד חברות תעופה, לוגיסטיקה ואפילו מתזמני בתי ספר מקצים משאבים מוגבלים. הבנה למה האופטימום בפינה בונה אינטואיציה לנושאים מתקדמים כמו שיטת הסימפלקס באוניברסיטה."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key steps:**\n1. Define variables with units.\n2. Write $z = ax + by$ (state max or min).\n3. List all constraints as linear inequalities.\n4. Graph each line; shade the feasible half-plane.\n5. Mark the feasible polygon.\n6. Find every corner (solve $2 \\times 2$ systems).\n7. Build a table: corner → $z$ value.\n8. Pick the best corner; answer in context (₪, litres, etc.).\n\n**Corner Point Theorem:** Optimal value (when it exists on a bounded region) is **always** at a vertex.\n\n**Typical Bagrut 4pt patterns:**\n1. Word problem setup (3–4 marks).\n2. Graph feasible region (3 marks).\n3. Corner table + optimal value (4–5 marks).\n\n**Marking tips:** Label constraint lines on the graph. Show feasibility checks for intersection points. Box the final answer with units.",
-      "body_he_md": "**שלבי מפתח:**\n1. הגדירו משתנים עם יחידות.\n2. כתבו $z = ax + by$ (ציינו מקס/מין).\n3. רשמו כל האילוצים כאי-שוויונות לינאריים.\n4. שרטטו כל קו; הצלו חצי מישור כדאי.\n5. סמנו את המצולע הכדאי.\n6. מצאו כל פינה (פתרון מערכות $2 \\times 2$).\n7. בנו טבלה: פינה → ערך $z$.\n8. בחרו את הפינה הטובה; ענו בהקשר (₪, ליטר וכו').\n\n**משפט הקודקוד:** הערך האופטימלי (כשקיים באזור חסום) **תמיד** בקודקוד.\n\n**דפוסי בגרות 4 יח':**\n1. הגדרה מבעיית מילים (3–4 נק').\n2. שרטוט אזור כדאיות (3 נק').\n3. טבלת פינות + ערך אופטימלי (4–5 נק').\n\n**טיפים לניקוד:** סמנו קווי אילוץ בגרף. הציגו בדיקות כדאיות לנקודות חיתוך. הקיפו תשובה סופית עם יחידות."
+      "title_en": "A whole exam question",
+      "title_he": "שאלת בחינה שלמה",
+      "body_en_md": "**A workshop makes tables and chairs. A table: $3$ hours of work, a chair: one hour. There are $24$ hours. At most $12$ items can be made, and at most $10$ chairs. The profit: $120$ ₪ for a table and $80$ ₪ for a chair. (a) When is the profit largest? (b) The profit from a chair rose to $130$ ₪. Does the answer change?**\n\n$x$ tables, $y$ chairs. The limits:\n\n- $3x+y\\le24$\n- $x+y\\le12$\n- $y\\le10$\n\n| Corner | (a) $120x+80y$ | (b) $120x+130y$ |\n|---|---|---|\n| $(8,0)$ | $960$ | $960$ |\n| $(6,6)$ | $1200$ | $1500$ |\n| $(2,10)$ | $1040$ | $1540$ |\n| $(0,10)$ | $800$ | $1300$ |\n\n(a) $6$ tables and $6$ chairs, $1200$ ₪.\n\n(b) Yes: $2$ tables and $10$ chairs, $1540$ ₪. **The region did not change**, only the profit.",
+      "body_he_md": "**נגרייה מייצרת שולחנות וכיסאות. שולחן: $3$ שעות עבודה, כיסא: שעה אחת. יש $24$ שעות. אפשר לייצר לכל היותר $12$ רהיטים, ולכל היותר $10$ כיסאות. הרווח: $120$ ₪ לשולחן ו-$80$ ₪ לכיסא. (א) מתי הרווח הכי גדול? (ב) הרווח מכיסא עלה ל-$130$ ₪. האם התשובה משתנה?**\n\n$x$ שולחנות, $y$ כיסאות. המגבלות:\n\n- $3x+y\\le24$\n- $x+y\\le12$\n- $y\\le10$\n\n| פינה | (א) $120x+80y$ | (ב) $120x+130y$ |\n|---|---|---|\n| $(8,0)$ | $960$ | $960$ |\n| $(6,6)$ | $1200$ | $1500$ |\n| $(2,10)$ | $1040$ | $1540$ |\n| $(0,10)$ | $800$ | $1300$ |\n\n(א) $6$ שולחנות ו-$6$ כיסאות, $1200$ ₪.\n\n(ב) כן: $2$ שולחנות ו-$10$ כיסאות, $1540$ ₪. **התחום לא השתנה**, רק הרווח.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.9,
+              10.5
+            ],
+            "y": [
+              -1.1,
+              13.4
+            ],
+            "xticks": [
+              2,
+              6,
+              8
+            ],
+            "yticks": [
+              6,
+              10
+            ],
+            "areas": [
+              {
+                "f": "10",
+                "from": 0,
+                "to": 2
+              },
+              {
+                "f": "12-x",
+                "from": 2,
+                "to": 6
+              },
+              {
+                "f": "24-3x",
+                "from": 6,
+                "to": 8
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  10
+                ],
+                "to": [
+                  8,
+                  10
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  12
+                ],
+                "to": [
+                  10,
+                  2
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  12
+                ],
+                "to": [
+                  8,
+                  0
+                ]
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  8,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  6
+                ]
+              },
+              {
+                "at": [
+                  2,
+                  10
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  10
+                ]
+              }
+            ],
+            "caption_he": "שלוש מגבלות, ועוד הצירים: חמש פינות.",
+            "caption_en": "Three limits, and the axes: five corners.",
+            "xlabel_he": "שולחנות",
+            "xlabel_en": "Tables",
+            "ylabel_he": "כיסאות",
+            "ylabel_en": "Chairs"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "במצב של (א), כמה שעות עבודה נוצלו ב-$6$ שולחנות ו-$6$ כיסאות?",
+            "prompt_en": "In case (a), how many hours of work were used for $6$ tables and $6$ chairs?",
+            "accept": [
+              "24"
+            ],
+            "hint_he": "3 שעות לשולחן ושעה לכיסא.",
+            "hint_en": "3 hours for a table and one for a chair.",
+            "right_he": "כולן. לכן אי אפשר להוסיף שולחן.",
+            "right_en": "All of them. So no table can be added."
+          },
+          {
+            "prompt_he": "ובמצב של (ב), עם $2$ שולחנות ו-$10$ כיסאות, כמה שעות נשארו?",
+            "prompt_en": "And in case (b), with $2$ tables and $10$ chairs, how many hours are left?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "כמה נוצלו מתוך 24?",
+            "hint_en": "How many were used out of 24?",
+            "right_he": "$24-(6+10)=8$.",
+            "right_en": "$24-(6+10)=8$.",
+            "slips": [
+              {
+                "answer": "16",
+                "say_he": "אלה השעות שנוצלו.",
+                "say_en": "Those are the hours used."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Linear programming** maximizes or minimizes $z = ax + by$ subject to linear constraints.\n- The **feasible region** is the intersection of half-planes — usually a convex polygon.\n- **Corner Point Theorem:** the optimal value (when it exists on a bounded region) occurs at a vertex.\n- **Method:** graph constraints → list all corners → evaluate $z$ in a table → pick the best.\n- **Word problems:** define variables, build constraints from resource limits, verify corner feasibility, interpret the answer with units.\n- **Watch for:** wrong shading, missing corners, unverified intersections, and confusing min with max.",
-      "body_he_md": "- **תכנות לינארי** ממקסם או ממזער $z = ax + by$ בכפוף לאילוצים לינאריים.\n- **אזור הכדאיות** הוא חיתוך של חצאי מישורים — לרוב מצולע קמור.\n- **משפט הקודקוד:** הערך האופטימלי (כשקיים באזור חסום) מתרחש בקודקוד.\n- **שיטה:** שרטוט אילוצים → רישום כל הפינות → חישוב $z$ בטבלה → בחירת הטוב.\n- **בעיות מילים:** הגדירו משתנים, בנו אילוצים ממגבלות משאב, אמתו כדאיות פינות, פרשו תשובה עם יחידות.\n- **שימו לב:** הצללה שגויה, פינות חסרות, חיתוכים לא מאומתים, ובלבול מין/מקס."
+      "title_en": "What to remember, and one alone",
+      "title_he": "מה לזכור, ותרגיל לבד",
+      "body_en_md": "1. Write in words what $x$ is and what $y$ is.\n2. Every limit: an inequality. Do not forget $x\\ge0$, $y\\ge0$.\n3. Draw, and substitute $(0,0)$ to choose a side.\n4. Find the corners, and check them in all the limits.\n5. Work out the objective function at each corner, and choose.\n6. Answer in words, with units.\n\n**Alone:** $x+y\\le9$, $x+2y\\le12$, $x\\ge0$, $y\\ge0$. The profit: $P=4x+6y$.",
+      "body_he_md": "1. כותבים במילים מה זה $x$ ומה זה $y$.\n2. כל מגבלה: אי-שוויון. לא שוכחים $x\\ge0$, $y\\ge0$.\n3. מציירים, ומציבים $(0,0)$ כדי לבחור צד.\n4. מוצאים פינות, ובודקים אותן בכל המגבלות.\n5. מחשבים את פונקציית המטרה בכל פינה, ובוחרים.\n6. עונים במילים, עם יחידות.\n\n**לבד:** $x+y\\le9$, $x+2y\\le12$, $x\\ge0$, $y\\ge0$. הרווח: $P=4x+6y$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "שני הישרים האלכסוניים נפגשים. מה ה-$y$ של הפינה?",
+            "prompt_en": "The two slanted lines meet. What is the $y$ of the corner?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "חסרו את המשוואות.",
+            "hint_en": "Subtract the equations.",
+            "right_he": "$y=3$, ואז $x=6$.",
+            "right_en": "$y=3$, and then $x=6$.",
+            "slips": [
+              {
+                "answer": "6",
+                "say_he": "זה ה-x.",
+                "say_en": "That is the x."
+              }
+            ]
+          },
+          {
+            "prompt_he": "איזו נקודה איננה פינה של התחום?",
+            "prompt_en": "Which point is not a corner of the region?",
+            "options_he": [
+              "(9,0)",
+              "(12,0)",
+              "(0,6)"
+            ],
+            "options_en": [
+              "(9,0)",
+              "(12,0)",
+              "(0,6)"
+            ],
+            "correct": 1,
+            "hint_he": "בדקו כל נקודה בשתי המגבלות.",
+            "hint_en": "Check each point in both limits.",
+            "right_he": "$12\\le9$ לא נכון.",
+            "right_en": "$12\\le9$ is false."
+          },
+          {
+            "prompt_he": "מה הרווח הכי גדול?",
+            "prompt_en": "What is the biggest profit?",
+            "accept": [
+              "42"
+            ],
+            "hint_he": "חשבו בכל הפינות.",
+            "hint_en": "Work it out at every corner.",
+            "right_he": "ב-$(6,3)$: $24+18=42$. בשתי הפינות שעל הצירים יוצא $36$.",
+            "right_en": "At $(6,3)$: $24+18=42$. The two corners on the axes give $36$.",
+            "slips": [
+              {
+                "answer": "36",
+                "say_he": "יש פינה טובה יותר.",
+                "say_en": "There is a better corner."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
-    "skill_atoms_unlocked": [
-      "corner_point",
-      "evaluate_objective",
-      "lp_optimize",
-      "lp_theory"
-    ],
     "key_insights": [
-      "Each constraint cuts the plane in half; the allowed region is what is left.",
+      "Each limit cuts the plane in half; the allowed region is what is left.",
       "The best value sits at a corner of the region, so only the corners need checking.",
       "Most of the work is translating the story into x, y and inequalities."
     ],
     "common_misconceptions": [
       {
         "wrong": "Every meeting point of two lines is a corner",
-        "correction": "It must satisfy all the constraints. Check it in each one.",
+        "correction": "It must satisfy all the limits. Check it in each one.",
         "detect_phrase_en": "intersection",
         "detect_phrase_he": "נקודת חיתוך"
       },
@@ -279,699 +1066,277 @@
         "correction": "\"At least 5\" means 5 or more.",
         "detect_phrase_en": "at least",
         "detect_phrase_he": "לפחות פעם"
-      },
-      {
-        "wrong": "Shade towards the origin always",
-        "correction": "Put (0,0) in the inequality; shade its side only if it is true.",
-        "detect_phrase_en": "shade",
-        "detect_phrase_he": "לצבוע"
       }
     ],
-    "tutor_pacing_hint": "Do not draw before x and y are written in words. Then one constraint at a time."
+    "skill_atoms_unlocked": [
+      "lp_model",
+      "lp_theory",
+      "corner_point",
+      "evaluate_objective",
+      "lp_optimize"
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "functions_linear",
+      "equations_linear"
+    ],
+    "tutor_pacing_hint": "Do not draw before x and y are written in words. Then one limit at a time."
   },
   "questions": [
     {
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "What is the value of $z=2x+3y$ at the corner $(0,4)$?",
-      "stem_he": "מהו הערך של $z=2x+3y$ בקודקוד $(0,4)$?",
-      "answer_payload": {
-        "value": 12
-      },
-      "correct_answer": "12",
-      "verify": {
-        "expr": "2*0+3*4",
-        "expected": 12
-      },
-      "explanation_en": "Put $x=0$ and $y=4$: $z=2\\cdot0+3\\cdot4=12$. The first number of the pair is always $x$.",
-      "explanation_he": "מציבים $x=0$ ו-$y=4$: $z=2\\cdot0+3\\cdot4=12$. המספר הראשון בזוג הוא תמיד $x$."
-    },
-    {
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "evaluate_objective"
-      ],
-      "stem_en": "What is the value of $z=4x+5y$ at the corner $(2,1)$?",
-      "stem_he": "מהו הערך של $z=4x+5y$ בקודקוד $(2,1)$?",
-      "answer_payload": {
-        "value": 13
-      },
-      "correct_answer": "13",
-      "verify": {
-        "expr": "4*2+5*1",
-        "expected": 13
-      },
-      "explanation_en": "$z=4\\cdot2+5\\cdot1=8+5=13$. If you got $14$, you swapped $x$ and $y$.",
-      "explanation_he": "$z=4\\cdot2+5\\cdot1=8+5=13$. אם קיבלתם $14$, החלפתם בין $x$ ל-$y$."
-    },
-    {
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "lp_optimize"
-      ],
-      "stem_en": "The values of $z$ at the corners of the region are $8$, $12$ and $5$. What is the maximum of $z$?",
-      "stem_he": "ערכי $z$ בקודקודי האזור הם $8$, $12$ ו-$5$. מהו המקסימום של $z$?",
-      "answer_payload": {
-        "value": 12
-      },
-      "correct_answer": "12",
-      "verify": {
-        "expr": "max(8,12,5)",
-        "expected": 12
-      },
-      "explanation_en": "On a bounded region a linear function has its maximum at a corner, so just pick the largest value: $12$.",
-      "explanation_he": "המקסימום של פונקציה לינארית באזור חסום נמצא בקודקוד, לכן מספיק לבחור את הערך הגדול ביותר: $12$."
-    },
-    {
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "The lines $x+y=6$ and $x=2$ meet. What is $y$ at the meeting point?",
-      "stem_he": "הישרים $x+y=6$ ו-$x=2$ נחתכים. מהו $y$ בנקודת החיתוך?",
-      "answer_payload": {
-        "value": 4
-      },
-      "correct_answer": "4",
-      "verify": {
-        "expr": "6-2",
-        "expected": 4
-      },
-      "explanation_en": "Put $x=2$ in the first equation: $2+y=6$, so $y=4$. The corner is $(2,4)$.",
-      "explanation_he": "מציבים $x=2$ במשוואה הראשונה: $2+y=6$, לכן $y=4$. הקודקוד הוא $(2,4)$."
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "evaluate_objective"
-      ],
-      "stem_en": "The cost at the corners of the region is $20$, $14$ and $18$. What is the minimum cost?",
-      "stem_he": "העלות בקודקודי האזור היא $20$, $14$ ו-$18$. מהי העלות המינימלית?",
-      "answer_payload": {
-        "value": 14
-      },
-      "correct_answer": "14",
-      "verify": {
-        "expr": "min(20,14,18)",
-        "expected": 14
-      },
-      "explanation_en": "For a cost you want the minimum, so choose the smallest value: $14$. Always check whether the question asks for the most or the least.",
-      "explanation_he": "בעלות מחפשים מינימום, לכן בוחרים את הערך הקטן ביותר: $14$. תמיד בדקו בשאלה אם מבקשים הכי הרבה או הכי מעט."
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "lp_optimize"
-      ],
-      "stem_en": "Does the point $(1,1)$ satisfy $x+y\\le 3$? Write $1$ for yes and $0$ for no.",
-      "stem_he": "האם הנקודה $(1,1)$ מקיימת את האילוץ $x+y\\le 3$? כתבו $1$ אם כן ו-$0$ אם לא.",
-      "answer_payload": {
-        "value": 1
-      },
-      "correct_answer": "1",
-      "verify": {
-        "expr": "1",
-        "expected": 1
-      },
-      "explanation_en": "Substitute: $1+1=2$, and $2\\le3$ is true. So the point satisfies the constraint and the answer is $1$.",
-      "explanation_he": "מציבים: $1+1=2$, ו-$2\\le3$ נכון. לכן הנקודה מקיימת את האילוץ והתשובה $1$."
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "What is the value of $z=5x+4y$ at the corner $(3,1.5)$?",
-      "stem_he": "מהו הערך של $z=5x+4y$ בקודקוד $(3,1.5)$?",
-      "answer_payload": {
-        "value": 21
-      },
-      "correct_answer": "21",
-      "verify": {
-        "expr": "5*3+4*1.5",
-        "expected": 21
-      },
-      "explanation_en": "$z=5\\cdot3+4\\cdot1.5=15+6=21$. A corner can have values that are not whole numbers.",
-      "explanation_he": "$z=5\\cdot3+4\\cdot1.5=15+6=21$. קודקוד יכול להיות גם נקודה עם מספרים לא שלמים."
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "evaluate_objective"
-      ],
-      "stem_en": "You make $4$ tables. Each needs $7$ hours of work, and $40$ hours are available. How many hours are left?",
-      "stem_he": "מייצרים $4$ שולחנות. כל שולחן דורש $7$ שעות עבודה, ויש $40$ שעות. כמה שעות נשארות?",
-      "answer_payload": {
-        "value": 12
-      },
-      "correct_answer": "12",
-      "verify": {
-        "expr": "40-4*7",
-        "expected": 12
-      },
-      "explanation_en": "Multiply first: $4\\cdot7=28$ hours are used. $40-28=12$ are left. This is how you check what remains of a constraint once you choose amounts.",
-      "explanation_he": "קודם כפל: $4\\cdot7=28$ שעות בשימוש. נשארות $40-28=12$. כך בודקים כמה נשאר מאילוץ אחרי שבחרו כמויות."
-    },
-    {
-      "ord": 9,
       "kind": "mcq",
       "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "Where is the maximum of a linear objective on a bounded feasible region?",
-      "stem_he": "איפה נמצא המקסימום של פונקציית מטרה לינארית באזור אפשרי חסום?",
+      "stem_en": "\"There are only $50$ chairs\". $x$ rows of $5$ chairs and $y$ rows of $8$. What is the limit?",
+      "stem_he": "\"יש רק $50$ כיסאות\". $x$ שורות של $5$ כיסאות ו-$y$ שורות של $8$. מה המגבלה?",
       "answer_payload": {
         "options_en": [
-          "At one of the corners",
-          "Always at an inside point",
-          "Always at the origin",
-          "You cannot tell without checking every point"
+          "$5x+8y\\ge50$",
+          "$8x+5y\\le50$",
+          "$5x+8y\\le50$",
+          "$x+y\\le50$"
         ],
         "options_he": [
-          "באחד הקודקודים",
-          "תמיד בנקודה פנימית",
-          "תמיד בראשית הצירים",
-          "אי אפשר לדעת בלי לבדוק את כל הנקודות"
+          "$5x+8y\\ge50$",
+          "$8x+5y\\le50$",
+          "$5x+8y\\le50$",
+          "$x+y\\le50$"
         ],
-        "correct_index": 0
+        "correct_index": 2
       },
-      "explanation_en": "Moving in the direction where $z$ grows, you can go on until you hit the border, and then along it to a corner. So checking the corners is enough.",
-      "explanation_he": "אם מתקדמים בכיוון שבו $z$ גדל, אפשר להמשיך עד שנתקלים בגבול, ולאורך הגבול עד לקודקוד. לכן מספיק לבדוק את הקודקודים."
-    },
-    {
-      "ord": 10,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
+      "explanation_en": "$5x$ plus $8y$ chairs, and no more than $50$.",
+      "explanation_he": "$5x$ ועוד $8y$ כיסאות, ולא יותר מ-$50$.",
       "skill_atoms": [
-        "evaluate_objective"
+        "lp_model"
       ],
-      "stem_en": "How do you find the maximum without missing it?",
-      "stem_he": "איך מוצאים את המקסימום בלי לפספס אותו?",
-      "answer_payload": {
-        "options_en": [
-          "Work out $z$ at every corner",
-          "Work out $z$ at one corner",
-          "Check points outside the region too",
-          "Work out $z$ only at the origin"
-        ],
-        "options_he": [
-          "מחשבים את $z$ בכל הקודקודים",
-          "מחשבים את $z$ בקודקוד אחד",
-          "בודקים גם נקודות מחוץ לאזור",
-          "מחשבים את $z$ רק בראשית"
-        ],
-        "correct_index": 0
-      },
-      "explanation_en": "You need every corner, because you cannot guess which one wins. Points outside the region break the constraints, so they do not count.",
-      "explanation_he": "צריך את כל הקודקודים, כי אי אפשר לנחש מראש איזה מהם ינצח. נקודות מחוץ לאזור לא מקיימות את האילוצים, ולכן הן לא נחשבות."
+      "ord": 1
     },
     {
-      "ord": 11,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "If the feasible region is bounded and the objective is linear, the maximum is reached at a corner.",
-      "stem_he": "אם האזור האפשרי חסום ופונקציית המטרה לינארית, המקסימום מתקבל בקודקוד.",
-      "answer_payload": {
-        "value": true
-      },
-      "explanation_en": "True. Sometimes two neighboring corners share it, and then every point on the side between them does too. Checking the corners still finds it.",
-      "explanation_he": "נכון. לפעמים הוא מתקבל בשני קודקודים סמוכים, ואז גם בכל הנקודות שעל הצלע ביניהם. גם במקרה כזה בדיקת הקודקודים מוצאת אותו."
-    },
-    {
-      "ord": 12,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "lp_optimize"
-      ],
-      "stem_en": "The constraints $x\\ge0$ and $y\\ge0$ keep us in the first quadrant.",
-      "stem_he": "האילוצים $x\\ge0$ ו-$y\\ge0$ משאירים אותנו ברביע הראשון.",
-      "answer_payload": {
-        "value": true
-      },
-      "explanation_en": "True. $x\\ge0$ is the right side and $y\\ge0$ the upper half; together they are the first quadrant with its axes. They appear in word problems because you cannot make a negative amount.",
-      "explanation_he": "נכון. $x\\ge0$ הוא הצד הימני ו-$y\\ge0$ הוא החצי העליון, ויחד הם הרביע הראשון עם הצירים. בבעיות מילוליות הם מופיעים כי אי אפשר לייצר כמות שלילית."
-    },
-    {
-      "ord": 13,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "The feasible region is bounded. At which of its points is it enough to check $z$ to find the maximum?",
-      "stem_he": "האזור האפשרי חסום. באילו נקודות שלו מספיק לבדוק את $z$ כדי למצוא מקסימום?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "corner point theorem",
-          "vertex theorem",
-          "משפט נקודות הקודקוד",
-          "corners",
-          "the corners",
-          "corner points",
-          "vertices",
-          "קודקודים",
-          "הקודקודים",
-          "בקודקודים",
-          "קדקודים",
-          "בקדקודים",
-          "פינות",
-          "הפינות",
-          "בפינות",
-          "קודקודי האזור"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "corner point theorem",
-      "explanation_en": "The corners are enough. On a bounded region, a linear function cannot be larger inside than at all of the corners.",
-      "explanation_he": "מספיק לבדוק את הקודקודים. באזור חסום, פונקציה לינארית לא יכולה להיות גדולה יותר בפנים האזור מאשר בכל הקודקודים שלו."
-    },
-    {
-      "ord": 14,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "evaluate_objective"
-      ],
-      "stem_en": "To find the maximum, work out $z$ at every ___ of the feasible region.",
-      "stem_he": "כדי למצוא את המקסימום מחשבים את $z$ בכל ___ של האזור האפשרי.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "corner",
-          "vertex",
-          "פינה",
-          "קודקוד",
-          "קדקוד",
-          "נקודת קודקוד"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "corner",
-      "explanation_en": "At every corner. Then compare the values: the largest is the maximum and the smallest is the minimum.",
-      "explanation_he": "בכל קודקוד. אחר כך משווים את הערכים: הגדול ביותר הוא המקסימום והקטן ביותר הוא המינימום."
-    },
-    {
-      "ord": 15,
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "corner_point",
-        "evaluate_objective"
-      ],
-      "stem_en": "Which steps belong to solving a linear programming problem?",
-      "stem_he": "אילו שלבים שייכים לפתרון של בעיית תכנון לינארי?",
-      "answer_payload": {
-        "options_en": [
-          "Draw the constraints",
-          "Find the corners",
-          "Skip the objective",
-          "Work out $z$ at each corner"
-        ],
-        "options_he": [
-          "לשרטט את האילוצים",
-          "למצוא את הקודקודים",
-          "לדלג על פונקציית המטרה",
-          "לחשב את $z$ בכל קודקוד"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          3
-        ]
-      },
-      "explanation_en": "Draw the constraints, find the corners and work out $z$ at each. You cannot skip the objective: without it you do not know what you are maximizing.",
-      "explanation_he": "משרטטים את האילוצים, מוצאים את הקודקודים ומחשבים את $z$ בכל אחד. על פונקציית המטרה אי אפשר לדלג: בלעדיה לא יודעים מה מגדילים."
-    },
-    {
-      "ord": 16,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "corner_point",
-        "evaluate_objective",
-        "lp_optimize"
-      ],
-      "stem_en": "Match each term to its meaning.",
-      "stem_he": "התאימו כל מושג להסבר שלו.",
-      "answer_payload": {
-        "left_en": [
-          "Objective",
-          "Constraint",
-          "Corner"
-        ],
-        "left_he": [
-          "מטרה",
-          "אילוץ",
-          "פינה"
-        ],
-        "right_en": [
-          "$z=ax+by$",
-          "An inequality that limits $x$ and $y$",
-          "A point where you work out $z$"
-        ],
-        "right_he": [
-          "$z=ax+by$",
-          "אי-שוויון שמגביל את $x$ ו-$y$",
-          "נקודה שבה מחשבים את $z$"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "explanation_en": "The objective is what you want to make large or small. The constraints say what is allowed. The corners are the points where you check the objective.",
-      "explanation_he": "פונקציית המטרה היא מה שרוצים להגדיל או להקטין. האילוצים אומרים מה מותר. הקודקודים הם הנקודות שבהן בודקים את המטרה."
-    },
-    {
-      "ord": 17,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "Put in order the steps for solving a linear programming problem.",
-      "stem_he": "סדרו את השלבים לפתרון של בעיית תכנון לינארי.",
-      "answer_payload": {
-        "steps_en": [
-          "Say what $x$ and $y$ are",
-          "Write the objective and the constraints",
-          "Draw the region and find the corners",
-          "Work out $z$ at each corner and compare"
-        ],
-        "steps_he": [
-          "מגדירים מה הם $x$ ו-$y$",
-          "כותבים את פונקציית המטרה ואת האילוצים",
-          "משרטטים ומוצאים את הקודקודים",
-          "מחשבים את $z$ בכל קודקוד ומשווים"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "explanation_en": "Without saying what $x$ and $y$ are you cannot write constraints, and without constraints there is no region and no corners. Comparing $z$ comes last.",
-      "explanation_he": "בלי להגדיר מה הם $x$ ו-$y$ אי אפשר לכתוב אילוצים, ובלי אילוצים אין אזור ואין קודקודים. ההשוואה של $z$ באה בסוף."
-    },
-    {
-      "ord": 18,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "Why is checking only corners enough for linear objectives?",
-      "stem_he": "מדוע מספיק לבדוק פינות במטרה לינארית?",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "All points where $z$ equals the same number lie on one line. Different values of $z$ give parallel lines.",
-          "Slide the line in the direction where $z$ grows. The last place it still touches the region is a corner (or a whole side, which also has corners).",
-          "So it is enough to compute $z$ at each corner and compare."
-        ],
-        "steps_he": [
-          "כל הנקודות שבהן $z$ שווה לאותו מספר נמצאות על ישר אחד. לערכים שונים של $z$ מתקבלים ישרים מקבילים.",
-          "מזיזים את הישר בכיוון שבו $z$ גדל. המקום האחרון שבו הוא עדיין נוגע באזור הוא קודקוד (או צלע שלמה, וגם בה יש קודקודים).",
-          "לכן מספיק לחשב את $z$ בכל קודקוד ולהשוות."
-        ]
-      },
-      "explanation_en": "**Step 1.** All points where $z$ equals the same number lie on one line. Different values of $z$ give parallel lines.\n\n**Step 2.** Slide the line in the direction where $z$ grows. The last place it still touches the region is a corner (or a whole side, which also has corners).\n\n**Step 3.** So it is enough to compute $z$ at each corner and compare.",
-      "explanation_he": "**שלב 1.** כל הנקודות שבהן $z$ שווה לאותו מספר נמצאות על ישר אחד. לערכים שונים של $z$ מתקבלים ישרים מקבילים.\n\n**שלב 2.** מזיזים את הישר בכיוון שבו $z$ גדל. המקום האחרון שבו הוא עדיין נוגע באזור הוא קודקוד (או צלע שלמה, וגם בה יש קודקודים).\n\n**שלב 3.** לכן מספיק לחשב את $z$ בכל קודקוד ולהשוות."
-    },
-    {
-      "ord": 19,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "skill_atoms": [
-        "evaluate_objective"
-      ],
-      "stem_en": "Explain feasibility checking after finding an intersection.",
-      "stem_he": "הסבירו בדיקת כדאיות אחרי חיתוך.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "Solve two boundary equations.",
-          "Plug into every unused inequality.",
-          "Discard points that fail any constraint."
-        ],
-        "steps_he": [
-          "פתרו שתי משוואות.",
-          "הציבו בכל אילוץ.",
-          "פסלו כשלונות."
-        ]
-      },
-      "explanation_en": "**Step 1.** Solve two boundary equations.\n\n**Step 2.** Plug into every unused inequality.\n\n**Step 3.** Discard points that fail any constraint.",
-      "explanation_he": "**שלב 1.** פתרו שתי משוואות.\n\n**שלב 2.** הציבו בכל אילוץ.\n\n**שלב 3.** פסלו כשלונות."
-    },
-    {
-      "ord": 20,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "skill_atoms": [
-        "corner_point"
-      ],
-      "stem_en": "The corners of the region are $(0,0)$, $(4,0)$ and $(0,4)$. Work out $z=2x+3y$ at each and state the maximum.",
-      "stem_he": "קודקודי האזור הם $(0,0)$, $(4,0)$ ו-$(0,4)$. חשבו את $z=2x+3y$ בכל קודקוד וציינו את המקסימום.",
-      "needs_review": true,
-      "answer_payload": {
-        "steps_en": [
-          "z(0,0)=0",
-          "z(4,0)=8",
-          "z(0,4)=12 so max 12"
-        ],
-        "steps_he": [
-          "0",
-          "8",
-          "12 מקס"
-        ]
-      },
-      "explanation_en": "At $(0,0)$: $z=0$. At $(4,0)$: $z=2\\cdot4=8$. At $(0,4)$: $z=3\\cdot4=12$. The largest is $12$, at $(0,4)$. It makes sense: each unit of $y$ adds $3$ and each unit of $x$ only $2$.",
-      "explanation_he": "ב-$(0,0)$: $z=0$. ב-$(4,0)$: $z=2\\cdot4=8$. ב-$(0,4)$: $z=3\\cdot4=12$. הגדול ביותר הוא $12$, בנקודה $(0,4)$. זה הגיוני: כל יחידה של $y$ תורמת $3$ ושל $x$ רק $2$."
-    },
-    {
-      "ord": 21,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "lp_theory"
-      ],
-      "stem_en": "What is the value of $z=5x+y$ at the corner $(3,0)$?",
-      "stem_he": "מהו הערך של $z=5x+y$ בקודקוד $(3,0)$?",
+      "stem_en": "What is the value of $P=7x+2y$ at the corner $(3,5)$?",
+      "stem_he": "מה ערך $P=7x+2y$ בפינה $(3,5)$?",
+      "correct_answer": "31",
       "answer_payload": {
-        "value": 15
+        "value": 31
       },
-      "correct_answer": "15",
-      "verify": {
-        "expr": "5*3+0",
-        "expected": 15
-      },
-      "explanation_en": "$z=5\\cdot3+0=15$. When $y=0$ the second term simply disappears.",
-      "explanation_he": "$z=5\\cdot3+0=15$. כאשר $y=0$ האיבר השני פשוט נעלם."
-    },
-    {
-      "ord": 23,
-      "kind": "true_false",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
+      "explanation_en": "$21+10=31$.",
+      "explanation_he": "$21+10=31$.",
       "skill_atoms": [
         "evaluate_objective"
       ],
-      "stem_en": "On a bounded feasible region with a linear objective, an inside point can give a larger value than all the corners.",
-      "stem_he": "באזור אפשרי חסום ובפונקציית מטרה לינארית, נקודה פנימית יכולה לתת ערך גדול יותר מכל הקודקודים.",
+      "ord": 2
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: the point $(2,6)$ satisfies $3x+y\\le11$.",
+      "stem_he": "נכון או לא נכון: הנקודה $(2,6)$ מקיימת $3x+y\\le11$.",
+      "correct_answer": "false",
       "answer_payload": {
         "value": false
       },
-      "explanation_en": "False. From an inside point you can always move a little further in the direction where $z$ grows, until you reach the border. The region is bounded, so the path ends, and the largest value is at a corner.",
-      "explanation_he": "לא נכון. מנקודה פנימית תמיד אפשר לזוז עוד קצת בכיוון שבו $z$ גדל, עד שמגיעים לגבול. האזור חסום, לכן הדרך נגמרת, והערך הגדול ביותר מתקבל בקודקוד."
+      "explanation_en": "$6+6=12$, which is more than $11$.",
+      "explanation_he": "$6+6=12$, וזה יותר מ-$11$.",
+      "skill_atoms": [
+        "lp_theory"
+      ],
+      "ord": 3
     },
     {
-      "ord": 24,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Where is the biggest profit in a closed region?",
+      "stem_he": "איפה נמצא הרווח הגדול ביותר בתחום סגור?",
+      "answer_payload": {
+        "options_en": [
+          "In the middle of the region",
+          "At one of the corners",
+          "Always on the x axis",
+          "At the origin"
+        ],
+        "options_he": [
+          "באמצע התחום",
+          "באחת הפינות",
+          "תמיד על ציר ה-x",
+          "בראשית"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The profit line leaves the region at a corner.",
+      "explanation_he": "ישר הרווח עוזב את התחום בפינה.",
       "skill_atoms": [
         "lp_optimize"
       ],
-      "stem_en": "What is the region of all points that satisfy every constraint called?",
-      "stem_he": "איך נקרא האזור של כל הנקודות שמקיימות את כל האילוצים?",
-      "answer_payload": {
-        "acceptable_answers": [
-          "feasible region",
-          "feasible set",
-          "אזור כדאיות",
-          "האזור האפשרי",
-          "אזור אפשרי",
-          "תחום אפשרי",
-          "התחום האפשרי",
-          "תחום הפתרונות",
-          "אזור הפתרונות",
-          "פוליגון האילוצים",
-          "מצולע האילוצים",
-          "התחום המותר",
-          "תחום האילוצים"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "feasible region",
-      "explanation_en": "It is the feasible region. A point that breaks even one constraint is outside it, so it cannot be the solution.",
-      "explanation_he": "זהו האזור האפשרי. נקודה שמפרה אפילו אילוץ אחד נמצאת מחוצה לו, ולכן היא לא יכולה להיות הפתרון."
+      "ord": 4
     },
     {
-      "ord": 25,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "The line $x+4y=20$. At which $y$ does it cross the $y$ axis?",
+      "stem_he": "הישר $x+4y=20$. באיזה $y$ הוא חותך את ציר ה-$y$?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$x=0$, $4y=20$.",
+      "explanation_he": "$x=0$, $4y=20$.",
       "skill_atoms": [
-        "corner_point"
+        "lp_theory"
       ],
-      "stem_en": "When the variables are amounts, write $x\\ge$ ___ and $y\\ge$ the same number.",
-      "stem_he": "כשהמשתנים הם כמויות, כותבים $x\\ge$ ___ ו-$y\\ge$ אותו מספר.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "0",
-          "אפס",
-          "zero"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "0",
-      "explanation_en": "An amount cannot be negative, so $x\\ge0$ and $y\\ge0$. These constraints are easy to forget, because the question often does not state them.",
-      "explanation_he": "כמות לא יכולה להיות שלילית, לכן $x\\ge0$ ו-$y\\ge0$. קל לשכוח את האילוצים האלה, כי לרוב הם לא כתובים בשאלה."
+      "ord": 5
     },
     {
-      "ord": 26,
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
+      "stem_en": "The lines $x+y=11$ and $4x+y=20$ meet at a corner. What is its $y$?",
+      "stem_he": "הישרים $x+y=11$ ו-$4x+y=20$ נפגשים בפינה. מה ה-$y$ שלה?",
+      "correct_answer": "8",
+      "answer_payload": {
+        "value": 8
+      },
+      "explanation_en": "$3x=9$, $x=3$, $y=8$.",
+      "explanation_he": "$3x=9$, $x=3$, $y=8$.",
       "skill_atoms": [
         "corner_point"
       ],
-      "stem_en": "What is the value of $z=3x+2y$ at the corner $(1,2)$?",
-      "stem_he": "מהו הערך של $z=3x+2y$ בקודקוד $(1,2)$?",
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "The limits: $x+y\\le8$, $y\\le5$, $x\\ge0$, $y\\ge0$. Which point is a corner of the region?",
+      "stem_he": "המגבלות: $x+y\\le8$, $y\\le5$, $x\\ge0$, $y\\ge0$. איזו נקודה היא פינה של התחום?",
       "answer_payload": {
-        "value": 7
+        "options_en": [
+          "(0,8)",
+          "(5,5)",
+          "(2,4)",
+          "(3,5)"
+        ],
+        "options_he": [
+          "(0,8)",
+          "(5,5)",
+          "(2,4)",
+          "(3,5)"
+        ],
+        "correct_index": 3
       },
-      "correct_answer": "7",
-      "verify": {
-        "expr": "3*1+2*2",
-        "expected": 7
+      "explanation_en": "$y=5$ and $x+y=8$ meet at $(3,5)$.",
+      "explanation_he": "$y=5$ ו-$x+y=8$ נפגשים ב-$(3,5)$.",
+      "skill_atoms": [
+        "corner_point"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The corners of a region: $(0,0)$, $(6,0)$, $(5,3)$, $(0,7)$. What is the largest value of $P=3x+5y$?",
+      "stem_he": "הפינות של תחום: $(0,0)$, $(6,0)$, $(5,3)$, $(0,7)$. מה הערך הגדול ביותר של $P=3x+5y$?",
+      "correct_answer": "35",
+      "answer_payload": {
+        "value": 35
       },
-      "explanation_en": "$z=3\\cdot1+2\\cdot2=3+4=7$. Multiply each coordinate by its coefficient first, and only then add.",
-      "explanation_he": "$z=3\\cdot1+2\\cdot2=3+4=7$. קודם כופלים כל שיעור במקדם שלו, ורק אז מחברים."
+      "explanation_en": "The values: $0$, $18$, $30$, $35$.",
+      "explanation_he": "הערכים: $0$, $18$, $30$, $35$.",
+      "skill_atoms": [
+        "evaluate_objective",
+        "lp_optimize"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A bakery makes cakes and trays of cookies. A cake needs 2 kg of flour, and a tray of cookies 1 kg. There are 16 kg of flour. The oven has room for at most 10 tins, one for each cake or tray. The profit: 40 ₪ for a cake and 30 ₪ for a tray. (a) Write the variables and the limits. (b) Find the corners. (c) What should they make?",
+      "stem_he": "במאפייה מכינים עוגות ועוגיות. עוגה דורשת 2 ק\"ג קמח, ומגש עוגיות 1 ק\"ג. יש 16 ק\"ג קמח. בתנור יש מקום ל-10 תבניות לכל היותר, אחת לכל עוגה או מגש. הרווח: 40 ₪ לעוגה ו-30 ₪ למגש. (א) כתבו משתנים ומגבלות. (ב) מצאו את הפינות. (ג) מה כדאי להכין?",
+      "correct_answer": "$x=6$, $y=4$, $360$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$x=6$, $y=4$, $360$"
+        ]
+      },
+      "explanation_en": "(a) $x$ cakes, $y$ trays: $2x+y\\le16$, $x+y\\le10$, $x\\ge0$, $y\\ge0$. (b) $(0,0)$, $(8,0)$, $(6,4)$, $(0,10)$. (c) The profits are $0$, $320$, $360$, $300$. They should make $6$ cakes and $4$ trays, $360$ ₪.",
+      "explanation_he": "(א) $x$ עוגות, $y$ מגשים: $2x+y\\le16$, $x+y\\le10$, $x\\ge0$, $y\\ge0$. (ב) $(0,0)$, $(8,0)$, $(6,4)$, $(0,10)$. (ג) הרווחים $0$, $320$, $360$, $300$. כדאי $6$ עוגות ו-$4$ מגשים, $360$ ₪.",
+      "skill_atoms": [
+        "lp_model",
+        "corner_point",
+        "lp_optimize"
+      ],
+      "needs_review": true,
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "The region: $x+3y\\le15$, $x\\le9$, $x\\ge0$, $y\\ge0$. (a) Find the four corners. (b) What is the largest value of $P=2x+5y$?",
+      "stem_he": "נתון התחום: $x+3y\\le15$, $x\\le9$, $x\\ge0$, $y\\ge0$. (א) מצאו את ארבע הפינות. (ב) מה הערך הגדול ביותר של $P=2x+5y$?",
+      "correct_answer": "$(0,0),(9,0),(9,2),(0,5)$, $28$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$(0,0),(9,0),(9,2),(0,5)$, $28$"
+        ]
+      },
+      "explanation_en": "(a) $(0,0)$, $(9,0)$, $(9,2)$, $(0,5)$. (b) The values are $0$, $18$, $28$, $25$. The largest: $28$.",
+      "explanation_he": "(א) $(0,0)$, $(9,0)$, $(9,2)$, $(0,5)$. (ב) הערכים $0$, $18$, $28$, $25$. הגדול: $28$.",
+      "skill_atoms": [
+        "corner_point",
+        "evaluate_objective"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A transport company must drive at least 180 students. A bus has 45 seats and costs 900 ₪. A minibus has 15 seats and costs 400 ₪. The company has at most 3 buses. (a) Write the limits. (b) How many of each should be ordered, and what is the cost?",
+      "stem_he": "חברת הסעות צריכה להסיע לפחות 180 תלמידים. באוטובוס 45 מקומות והוא עולה 900 ₪. במיניבוס 15 מקומות והוא עולה 400 ₪. יש לה לכל היותר 3 אוטובוסים. (א) כתבו את המגבלות. (ב) כמה מכל סוג כדאי להזמין, ומה המחיר?",
+      "correct_answer": "$x=3$, $y=3$, $3900$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$x=3$, $y=3$, $3900$"
+        ]
+      },
+      "explanation_en": "(a) $x$ buses, $y$ minibuses: $45x+15y\\ge180$, that is $3x+y\\ge12$. Also $0\\le x\\le3$, $y\\ge0$. (b) Corners: $(0,12)$ with $4800$ ₪, and $(3,3)$ with $2700+1200=3900$ ₪. They should order $3$ buses and $3$ minibuses.",
+      "explanation_he": "(א) $x$ אוטובוסים, $y$ מיניבוסים: $45x+15y\\ge180$, כלומר $3x+y\\ge12$. וגם $0\\le x\\le3$, $y\\ge0$. (ב) פינות: $(0,12)$ עם $4800$ ₪, ו-$(3,3)$ עם $2700+1200=3900$ ₪. כדאי $3$ אוטובוסים ו-$3$ מיניבוסים.",
+      "skill_atoms": [
+        "lp_model",
+        "corner_point",
+        "lp_optimize"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Dana looks at the limits $x+2y\\le14$, $x+y\\le9$, $x\\ge0$, $y\\ge0$ and at $P=3x+4y$. Dana says that the largest profit is at $(14,0)$ and that it is $42$. (a) What is the mistake? (b) What is the right answer?",
+      "stem_he": "דנה מסתכלת על המגבלות $x+2y\\le14$, $x+y\\le9$, $x\\ge0$, $y\\ge0$ ועל $P=3x+4y$. דנה טוענת שהרווח הגדול ביותר ב-$(14,0)$ והוא $42$. (א) מה הטעות? (ב) מה התשובה הנכונה?",
+      "correct_answer": "$(4,5)$, $32$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$(4,5)$, $32$"
+        ]
+      },
+      "explanation_en": "(a) $(14,0)$ does not satisfy $x+y\\le9$, so it is not in the region. (b) Corners: $(0,0)$, $(9,0)$, $(4,5)$, $(0,7)$. The values: $0$, $27$, $32$, $28$. The largest: $32$ at $(4,5)$.",
+      "explanation_he": "(א) $(14,0)$ לא מקיימת $x+y\\le9$, ולכן אינה בתחום. (ב) פינות: $(0,0)$, $(9,0)$, $(4,5)$, $(0,7)$. הערכים: $0$, $27$, $32$, $28$. הגדול: $32$ ב-$(4,5)$.",
+      "skill_atoms": [
+        "corner_point",
+        "lp_theory",
+        "lp_optimize"
+      ],
+      "needs_review": true,
+      "ord": 12
     }
   ],
-  "est_minutes": 60,
+  "est_minutes": 45,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
-    "core_skill"
+    "lp_model",
+    "lp_theory",
+    "corner_point",
+    "evaluate_objective",
+    "lp_optimize"
   ]
 }

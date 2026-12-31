@@ -5,214 +5,902 @@
   "math_track": [
     "4pt"
   ],
-  "title_en": "Limits for 4 units: where is the graph heading?",
-  "title_he": "גבולות ב-4 יחידות: לאן הגרף הולך?",
-  "summary_en": "Who is stronger, the numerator or the denominator? What does an added number do? Is it an asymptote or a hole? And how do you get the graph of 1/f from the graph of f? What you need for investigating functions in paper 471.",
-  "summary_he": "מי חזק יותר, המונה או המכנה? מה עושה מספר שמוסיפים? אסימפטוטה או חור? ואיך מקבלים את הגרף של $\\frac1f$ מהגרף של $f$? מה שצריך לחקירת פונקציה בשאלון 471.",
+  "title_en": "Limits: where is the graph heading?",
+  "title_he": "גבולות: לאן הגרף הולך?",
+  "summary_en": "Who is stronger, a wall or a hole, and how to get from $f$ to $\\frac1f$. For paper 471.",
+  "summary_he": "מי חזק יותר, קיר או חור, ואיך מגיעים מ-$f$ ל-$\\frac1f$. לשאלון 471.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "One question: where is the graph heading?",
-      "title_he": "שאלה אחת: לאן הגרף הולך?",
-      "body_en_md": "Take $f(x)=\\dfrac{3x+100}{x}$ and let $x$ grow:\n\n| $x$ | $100$ | $1000$ | $1{,}000{,}000$ |\n|---|---|---|---|\n| $f(x)$ | $4$ | $3.1$ | $3.0001$ |\n\nThe values settle down near $3$. That is the whole idea of a limit: **not** what happens at some point, but **where the graph is heading**. We write $\\lim_{x\\to\\infty}f(x)=3$, and on the graph we see a horizontal asymptote $y=3$.\n\nIn paper 471 the question usually comes as part of a function investigation, for example: \"find the equations of the asymptotes perpendicular to the axes\". So this lesson teaches limits for one purpose: to know what the graph does at its ends and next to points where it is undefined.",
-      "body_he_md": "קחו את $f(x)=\\dfrac{3x+100}{x}$ ותנו ל-$x$ לגדול:\n\n| $x$ | $100$ | $1000$ | $1{,}000{,}000$ |\n|---|---|---|---|\n| $f(x)$ | $4$ | $3.1$ | $3.0001$ |\n\nהערכים מתייצבים ליד $3$. זה כל הרעיון של גבול: **לא** מה קורה בנקודה מסוימת, אלא **לאן הגרף הולך**. כותבים $\\lim_{x\\to\\infty}f(x)=3$, ובגרף רואים אסימפטוטה אופקית $y=3$.\n\nבשאלון 471 השאלה מגיעה בדרך כלל בתוך חקירת פונקציה, למשל: \"מצאו את משוואות האסימפטוטות המאונכות לצירים\". לכן נלמד כאן גבולות למטרה אחת: לדעת מה הגרף עושה בקצוות שלו, וליד נקודות שבהן הוא לא מוגדר."
+      "title_en": "What happens when the numbers get huge?",
+      "title_he": "מה קורה כשהמספרים נעשים ענקיים?",
+      "body_en_md": "A sports club charges $100$ shekels to join, and another $3$ shekels for each session. How much does a session cost **on average** after $x$ sessions?\n\n$$f(x)=\\frac{3x+100}{x}$$\n\nMove the number of sessions and see where the price is heading.\n\nThe price falls and gets close to $3$. The joining fee is shared among so many sessions that you hardly feel it.\n\nWriting \"where it is heading\" is called a **limit**:\n\n$$\\lim_{x\\to\\infty}f(x)=3$$\n\nOn the graph, the line $y=3$ that we get close to is called a **horizontal asymptote**.",
+      "body_he_md": "מועדון ספורט גובה $100$ שקלים דמי הרשמה, ועוד $3$ שקלים לכל אימון. כמה עולה אימון **בממוצע** אחרי $x$ אימונים?\n\n$$f(x)=\\frac{3x+100}{x}$$\n\nהזיזו את מספר האימונים וראו לאן המחיר הולך.\n\nהמחיר יורד ומתקרב ל-$3$. דמי ההרשמה מתחלקים בין כל כך הרבה אימונים, שכמעט לא מרגישים אותם.\n\nלכתוב \"לאן זה הולך\" קוראים **גבול**:\n\n$$\\lim_{x\\to\\infty}f(x)=3$$\n\nבגרף, הקו $y=3$ שאליו מתקרבים נקרא **אסימפטוטה אופקית**.",
+      "step": {
+        "slider": {
+          "min": 10,
+          "max": 200,
+          "step": 10,
+          "start": 10,
+          "label_he": "אימונים",
+          "label_en": "Sessions"
+        },
+        "readouts": [
+          {
+            "value": "3+100/t",
+            "label_he": "מחיר ממוצע",
+            "label_en": "Average price"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -8,
+              210
+            ],
+            "y": [
+              -1,
+              15
+            ],
+            "curves": [
+              {
+                "f": "3+100/x",
+                "from": 8.4,
+                "to": 208
+              },
+              {
+                "f": "3",
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "3+100/t"
+                ]
+              }
+            ],
+            "xticks": [
+              50,
+              100,
+              200
+            ],
+            "yticks": [
+              13
+            ],
+            "labels": [
+              {
+                "at": [
+                  120,
+                  1.7
+                ],
+                "text": "y = 3"
+              }
+            ],
+            "alt_he": "אחרי {t} אימונים המחיר הממוצע הוא {3+100/t}. הקו המקווקו בגובה 3.",
+            "alt_en": "After {t} sessions the average price is {3+100/t}. The dashed line is at height 3.",
+            "xlabel_he": "אימונים",
+            "xlabel_en": "Sessions",
+            "ylabel_he": "מחיר",
+            "ylabel_en": "Price"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "במועדון אחר ההרשמה עולה $60$ וכל אימון $8$. לאיזה מחיר ממוצע מתקרבים?",
+            "prompt_en": "At another club joining costs $60$ and each session $8$. Which average price do we get close to?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "מה נעלם כשיש המון אימונים, ומה נשאר?",
+            "hint_en": "What disappears when there are very many sessions, and what stays?",
+            "right_he": "$\\frac{8x+60}x=8+\\frac{60}x$, והחלק השני הולך ל-$0$.",
+            "right_en": "$\\frac{8x+60}x=8+\\frac{60}x$, and the second part goes to $0$.",
+            "slips": [
+              {
+                "answer": "60",
+                "say_he": "ההרשמה היא מה שנעלם.",
+                "say_en": "The joining fee is the part that disappears."
+              },
+              {
+                "answer": "68",
+                "say_he": "זה המחיר של אימון אחד. כאן יש המון אימונים.",
+                "say_en": "That is the price of one session. Here there are very many."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "The only building block: 1/x goes to 0",
-      "title_he": "אבן הבניין היחידה: מספר חלקי משהו ענק",
-      "body_en_md": "Share one pizza among $10$ people, then among $1{,}000$, then among a million. Each share gets closer and closer to nothing. That is $\\dfrac{1}{x}\\to 0$.\n\nThe same happens to every **fixed number divided by something that grows without end**:\n\n$$\n\\frac{5}{x}\\to 0,\\quad \\frac{-7}{x^2}\\to 0,\\quad \\frac{100}{\\sqrt{x}}\\to 0\n$$\n\nThe first two also work when $x\\to-\\infty$ (the root needs a positive $x$): $\\dfrac{5}{-1000}=-0.005$, still almost $0$.\n\nNow look again at the opening example:\n\n$$\n\\frac{3x+100}{x}=\\frac{3x}{x}+\\frac{100}{x}=3+\\frac{100}{x}\n$$\n\nThe $100$ looked big, but it is divided by an enormous number, so it disappears. What remains is $3$. Everything that follows in this lesson is this one idea, used again and again.",
-      "body_he_md": "חלקו פיצה אחת בין $10$ אנשים, אחר כך בין $1{,}000$, ואחר כך בין מיליון. כל מנה מתקרבת יותר ויותר לכלום. זה בדיוק $\\dfrac{1}{x}\\to 0$.\n\nאותו דבר קורה לכל **מספר קבוע שמחלקים במשהו שגדל בלי סוף**:\n\n$$\n\\frac{5}{x}\\to 0,\\quad \\frac{-7}{x^2}\\to 0,\\quad \\frac{100}{\\sqrt{x}}\\to 0\n$$\n\nשני הראשונים עובדים גם כש-$x\\to-\\infty$ (השורש דורש $x$ חיובי): $\\dfrac{5}{-1000}=-0.005$, עדיין כמעט $0$.\n\nעכשיו נחזור לדוגמה מהפתיחה:\n\n$$\n\\frac{3x+100}{x}=\\frac{3x}{x}+\\frac{100}{x}=3+\\frac{100}{x}\n$$\n\nה-$100$ נראה גדול, אבל מחלקים אותו במספר עצום ולכן הוא נעלם. נשאר $3$. כל מה שיבוא בהמשך השיעור הוא הרעיון הזה, שוב ושוב."
+      "title_en": "A number over something huge",
+      "title_he": "מספר חלקי משהו ענק",
+      "body_en_md": "Share one pizza among $10$ people, then among $1000$, then among a million. Each person gets almost nothing. This is the only idea we need:\n\n$$\\frac1x\\to0$$\n\nAnother number on top does not help either, if it is **fixed** and we divide it by something that grows without end:\n\n$$\\frac5x\\to0\\qquad\\frac{-7}{x^2}\\to0$$\n\nIt also works to the left, when $x$ goes to $-\\infty$: $\\frac5{-1000}=-0.005$. Still almost zero.",
+      "body_he_md": "חלקו פיצה אחת בין $10$ אנשים, אחר כך בין $1000$, ואחר כך בין מיליון. כל אחד מקבל כמעט כלום. זה הרעיון היחיד שצריך:\n\n$$\\frac1x\\to0$$\n\nגם מספר אחר למעלה לא עוזר, אם הוא **קבוע** ומחלקים אותו במשהו שגדל בלי סוף:\n\n$$\\frac5x\\to0\\qquad\\frac{-7}{x^2}\\to0$$\n\nוזה עובד גם שמאלה, כש-$x$ הולך ל-$-\\infty$: $\\frac5{-1000}=-0.005$. עדיין כמעט אפס.",
+      "step": {
+        "key_he": "מספר קבוע חלקי משהו ענק הולך לאפס.",
+        "key_en": "A fixed number over something huge goes to zero.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$\\frac5{10}=0.5$, $\\frac5{100}=0.05$, $\\frac5{10000}=0.0005$. כל אפס שמוסיפים למטה מוסיף אפס אחרי הנקודה.",
+            "body_en": "$\\frac5{10}=0.5$, $\\frac5{100}=0.05$, $\\frac5{10000}=0.0005$. Each zero added below adds a zero after the decimal point."
+          },
+          {
+            "kind": "graph",
+            "body_he": "הגרף של 5 חלקי x נצמד לציר משני הצדדים. מימין מלמעלה, ומשמאל מלמטה.",
+            "body_en": "The graph of 5 over x hugs the axis on both sides. On the right from above, and on the left from below.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -21,
+                21
+              ],
+              "y": [
+                -4,
+                4
+              ],
+              "curves": [
+                {
+                  "f": "5/x",
+                  "from": 1.3,
+                  "to": 20
+                },
+                {
+                  "f": "5/x",
+                  "from": -20,
+                  "to": -1.3
+                }
+              ],
+              "xticks": [
+                -10,
+                10
+              ],
+              "yticks": [],
+              "alt_he": "שני ענפים שמתקרבים לציר x ככל שמתרחקים.",
+              "alt_en": "Two branches that get closer to the x axis the further we go."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "אותה פיצה, יותר ויותר אנשים. העמודה כמעט נעלמת.",
+            "body_en": "The same pizza, more and more people. The bar almost disappears.",
+            "figure": {
+              "type": "bars",
+              "max": 1.1,
+              "bars": [
+                {
+                  "value": 1,
+                  "text_he": "אנשים: 1",
+                  "text_en": "people: 1"
+                },
+                {
+                  "value": 0.5,
+                  "text_he": "אנשים: 2",
+                  "text_en": "people: 2"
+                },
+                {
+                  "value": 0.2,
+                  "text_he": "אנשים: 5",
+                  "text_en": "people: 5"
+                },
+                {
+                  "value": 0.05,
+                  "text_he": "אנשים: 20",
+                  "text_en": "people: 20"
+                }
+              ],
+              "alt_he": "המנה של כל אחד: 1, חצי, חמישית, ואחד חלקי 20.",
+              "alt_en": "Each share: 1, a half, a fifth, and one over 20."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "הגבול לא שואל מה קורה בנקודה אחת. הוא שואל לאן מתקרבים.",
+            "body_en": "A limit does not ask what happens at one point. It asks what we are getting close to."
+          },
+          {
+            "kind": "life",
+            "body_he": "קניתם טלפון ב-2,000 שקלים. ככל שמשתמשים בו יותר ימים, המחיר ליום מתקרב לאפס.",
+            "body_en": "You bought a phone for 2,000 shekels. The more days you use it, the closer the price per day gets to zero."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לאן הולך $\\frac{40}{x^3}$ כש-$x\\to\\infty$?",
+            "prompt_en": "Where does $\\frac{40}{x^3}$ go as $x\\to\\infty$?",
+            "options_he": [
+              "$40$",
+              "$\\infty$",
+              "$0$"
+            ],
+            "options_en": [
+              "$40$",
+              "$\\infty$",
+              "$0$"
+            ],
+            "correct": 2,
+            "hint_he": "מספר קבוע למעלה, ומה למטה?",
+            "hint_en": "A fixed number on top, and what is below?",
+            "right_he": "המכנה גדל בלי סוף, והמונה נשאר 40.",
+            "right_en": "The denominator grows without end, and the numerator stays 40."
+          }
+        ]
+      }
     },
     {
-      "kind": "theory",
+      "kind": "worked_example",
       "title_en": "Who is stronger, the numerator or the denominator?",
       "title_he": "מי חזק יותר, המונה או המכנה?",
-      "body_en_md": "In a polynomial, when $x$ is huge, **the highest power decides**. In $x^2+50x$ at $x=1{,}000{,}000$, the $x^2$ is $20{,}000$ times bigger than the $50x$. So in a fraction we compare only the strongest term above with the strongest term below:\n\n| Who is stronger? | What happens as $x\\to\\infty$ | Example |\n|---|---|---|\n| The denominator | The fraction goes to $0$. Asymptote $y=0$ | $\\dfrac{5x+2}{x^2+1}$ |\n| Equal powers | It goes to the ratio of the coefficients, here $\\frac{6}{2}=3$ | $\\dfrac{6x^2+1}{2x^2-5x}$ |\n| The numerator | It goes to $\\infty$ or $-\\infty$. No horizontal asymptote | $\\dfrac{x^2+1}{5x+2}$ |\n\n**Why not just memorise the table?** Because you can always rebuild it. Divide everything by the highest power in the denominator, and every weaker term turns into \"a number over something huge\":\n\n$$\n\\frac{6x^2+1}{2x^2-5x}=\\frac{6+\\frac{1}{x^2}}{2-\\frac{5}{x}}\\to\\frac{6+0}{2-0}=3\n$$",
-      "body_he_md": "בפולינום, כש-$x$ ענק, **החזקה הגבוהה קובעת**. ב-$x^2+50x$ עבור $x=1{,}000{,}000$, ה-$x^2$ גדול פי $20{,}000$ מה-$50x$. לכן בשבר משווים רק את האיבר החזק במונה לאיבר החזק במכנה:\n\n| מי חזק? | מה קורה כש-$x\\to\\infty$ | דוגמה |\n|---|---|---|\n| המכנה | הולך ל-$0$. אסימפטוטה: $y=0$ | $\\dfrac{5x+2}{x^2+1}$ |\n| חזקות שוות | הולך ליחס המקדמים, כאן $\\frac{6}{2}=3$ | $\\dfrac{6x^2+1}{2x^2-5x}$ |\n| המונה | הולך ל-$\\infty$ או ל-$-\\infty$. אין אסימפטוטה אופקית | $\\dfrac{x^2+1}{5x+2}$ |\n\n**למה לא פשוט לשנן את הטבלה?** כי תמיד אפשר לבנות אותה מחדש. מחלקים הכול בחזקה הגבוהה שבמכנה, וכל איבר חלש יותר הופך ל\"מספר חלקי משהו ענק\":\n\n$$\n\\frac{6x^2+1}{2x^2-5x}=\\frac{6+\\frac{1}{x^2}}{2-\\frac{5}{x}}\\to\\frac{6+0}{2-0}=3\n$$"
-    },
-    {
-      "kind": "worked_example",
-      "title_en": "Worked example 1: three functions, one question",
-      "title_he": "דוגמה פתורה 1: שלוש פונקציות, שאלה אחת",
-      "body_en_md": "**Find the horizontal asymptote of each function, if there is one.**\n\n$$\n\\begin{aligned}f(x)&=\\frac{4x-1}{x^2+3}\\\\[4pt] g(x)&=\\frac{4x^2-1}{x^2+3}\\\\[4pt] h(x)&=\\frac{4x^3-1}{x^2+3}\\end{aligned}\n$$\n\nBefore calculating, ask one question about each: **who is stronger?**\n\n**$f$:** above there is $x$, below there is $x^2$. The denominator wins, so the fraction shrinks to $0$. The asymptote is $y=0$.\n\n**$g$:** $x^2$ above and $x^2$ below. A draw, so the coefficients decide: $\\dfrac{4}{1}=4$. The asymptote is $y=4$.\n\n**$h$:** $x^3$ above against $x^2$ below. The numerator wins, and $h$ behaves roughly like $4x$. It climbs to $\\infty$ on the right and falls to $-\\infty$ on the left. There is no horizontal asymptote.\n\n**Quick check with a calculator:** $g(100)=\\dfrac{39999}{10003}\\approx 3.999$. This fits $4$. Substituting one large number takes ten seconds and catches most mistakes.",
-      "body_he_md": "**מצאו את האסימפטוטה האופקית של כל פונקציה, אם יש כזו.**\n\n$$\n\\begin{aligned}f(x)&=\\frac{4x-1}{x^2+3}\\\\[4pt] g(x)&=\\frac{4x^2-1}{x^2+3}\\\\[4pt] h(x)&=\\frac{4x^3-1}{x^2+3}\\end{aligned}\n$$\n\nלפני שמחשבים, שואלים על כל אחת שאלה אחת: **מי חזק יותר?**\n\n**$f$:** למעלה $x$, למטה $x^2$. המכנה מנצח, ולכן השבר מתכווץ ל-$0$. האסימפטוטה היא $y=0$.\n\n**$g$:** למעלה $x^2$ ולמטה $x^2$. תיקו, ולכן המקדמים קובעים: $\\dfrac{4}{1}=4$. האסימפטוטה היא $y=4$.\n\n**$h$:** למעלה $x^3$ מול $x^2$ למטה. המונה מנצח, ו-$h$ מתנהגת בערך כמו $4x$. היא עולה ל-$\\infty$ מימין ויורדת ל-$-\\infty$ משמאל. אין אסימפטוטה אופקית.\n\n**בדיקה מהירה במחשבון:** $g(100)=\\dfrac{39999}{10003}\\approx 3.999$. מתאים ל-$4$. הצבה של מספר גדול אחד לוקחת עשר שניות ותופסת את רוב הטעויות.",
-      "difficulty": "easy",
-      "example_number": 1
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop and practise",
-      "title_he": "עצרו ותרגלו",
-      "body_en_md": "Find the horizontal asymptote of $f(x)=\\dfrac{10x^2+3x}{5x^2-8}$. First say in words who is stronger.",
-      "body_he_md": "מצאו את האסימפטוטה האופקית של $f(x)=\\dfrac{10x^2+3x}{5x^2-8}$. קודם אמרו במילים מי חזק יותר.",
-      "checkpoint_solution_en": "The strongest term above is $10x^2$ and below it is $5x^2$. The powers are equal, so it is a draw and the coefficients decide: $\\dfrac{10}{5}=2$. The asymptote is $y=2$. The $3x$ and the $-8$ do not affect it.",
-      "checkpoint_solution_he": "האיבר החזק למעלה הוא $10x^2$ ולמטה $5x^2$. החזקות שוות, לכן זה תיקו והמקדמים קובעים: $\\dfrac{10}{5}=2$. האסימפטוטה היא $y=2$. ה-$3x$ וה-$-8$ לא משפיעים עליה."
-    },
-    {
-      "kind": "theory",
-      "title_en": "An added number: when does it matter?",
-      "title_he": "מוסיפים מספר: מתי זה משנה?",
-      "body_en_md": "This is where many students get confused, because a number can be added in two different places.\n\n**Inside the fraction: it does not matter.** In $\\dfrac{2x+100}{x+7}$ the $100$ and the $7$ stand next to terms that grow without end. They disappear, and the asymptote is $y=2$, as if they were not there.\n\n**To the whole function: it matters a lot.** In $\\dfrac{6}{x}+5$ the fraction goes to $0$, but the $5$ is not divided by anything. It stays, and lifts the whole graph by $5$. The asymptote is $y=5$.\n\nA good way to remember it: adding $5$ to the function moves the whole graph up by $5$, and **the asymptote moves with it**.\n\nSo work in two steps: first find where the fraction goes, then add the number outside.\n\n$$\n\\frac{8x-3}{2x+1}-6\\;\\to\\;4-6=-2\n$$",
-      "body_he_md": "כאן הרבה תלמידים מתבלבלים, כי אפשר להוסיף מספר בשני מקומות שונים.\n\n**בתוך השבר: זה לא משנה.** ב-$\\dfrac{2x+100}{x+7}$ ה-$100$ וה-$7$ עומדים ליד איברים שגדלים בלי סוף. הם נעלמים, והאסימפטוטה היא $y=2$, כאילו הם לא היו שם.\n\n**לכל הפונקציה: זה משנה מאוד.** ב-$\\dfrac{6}{x}+5$ השבר הולך ל-$0$, אבל את ה-$5$ לא מחלקים בכלום. הוא נשאר, ומרים את כל הגרף ב-$5$. האסימפטוטה היא $y=5$.\n\nדרך טובה לזכור: כשמוסיפים $5$ לפונקציה, כל הגרף עולה ב-$5$, **והאסימפטוטה עולה איתו**.\n\nלכן עובדים בשני צעדים: קודם מוצאים לאן השבר הולך, ואחר כך מוסיפים את המספר שבחוץ.\n\n$$\n\\frac{8x-3}{2x+1}-6\\;\\to\\;4-6=-2\n$$"
-    },
-    {
-      "kind": "worked_example",
-      "title_en": "Worked example 2: a parameter and a shift",
-      "title_he": "דוגמה פתורה 2: פרמטר והזזה",
-      "body_en_md": "**Given $f(x)=\\dfrac{ax^2+1}{x^2+4}-2$. The line $y=3$ is a horizontal asymptote of $f$. Find $a$.**\n\n**Step 1: where does the fraction go?** The powers are equal, so it goes to the ratio of the coefficients: $\\dfrac{a}{1}=a$.\n\n**Step 2: add what is outside.** The $-2$ is outside the fraction, so it stays. In total $f(x)\\to a-2$.\n\n**Step 3: compare with what is given.** We were told that the graph approaches $3$, so\n$$\na-2=3\\quad\\Rightarrow\\quad a=5\n$$\n\n**Check:** with $a=5$ and $x=100$ we get $\\dfrac{50001}{10004}-2\\approx 2.998$. Close to $3$, as required.\n\n**What could go wrong?** Writing $a=3$. That happens when we forget that the $-2$ also moves the asymptote.",
-      "body_he_md": "**נתונה $f(x)=\\dfrac{ax^2+1}{x^2+4}-2$. הישר $y=3$ הוא אסימפטוטה אופקית של $f$. מצאו את $a$.**\n\n**צעד 1: לאן השבר הולך?** החזקות שוות, לכן הוא הולך ליחס בין המקדמים: $\\dfrac{a}{1}=a$.\n\n**צעד 2: מוסיפים את מה שבחוץ.** ה-$-2$ נמצא מחוץ לשבר, ולכן הוא נשאר. בסך הכול $f(x)\\to a-2$.\n\n**צעד 3: משווים לנתון.** נתון שהגרף מתקרב ל-$3$, ולכן\n$$\na-2=3\\quad\\Rightarrow\\quad a=5\n$$\n\n**בדיקה:** עבור $a=5$ ו-$x=100$ מקבלים $\\dfrac{50001}{10004}-2\\approx 2.998$. קרוב ל-$3$, כמו שצריך.\n\n**איפה אפשר לטעות?** לכתוב $a=3$. זה קורה כששוכחים שגם ה-$-2$ מזיז את האסימפטוטה.",
-      "difficulty": "medium",
-      "example_number": 2
-    },
-    {
-      "kind": "theory",
-      "title_en": "Next to a forbidden point: asymptote or hole?",
-      "title_he": "ליד נקודה אסורה: אסימפטוטה או חור?",
-      "body_en_md": "Limits also tell us what happens **near** an $x$ where the denominator is zero. Two very different things can happen.\n\n**Only the denominator is zero: vertical asymptote.** In $\\dfrac{1}{x-2}$ near $x=2$ we divide by a tiny number, and the result is huge: $\\dfrac{1}{0.001}=1000$. To know whether the graph goes up or down, check the sign on each side:\n\n- $x=2.001$ (right): $\\dfrac{1}{0.001}=1000$, so the graph goes up to $\\infty$.\n- $x=1.999$ (left): $\\dfrac{1}{-0.001}=-1000$, so the graph goes down to $-\\infty$.\n\n**The numerator is zero too: check before deciding.** Getting $\\dfrac{0}{0}$ is not an answer. In a fraction of polynomials it means there is a common factor, so factor and cancel. If the denominator is no longer zero after cancelling, there is a **hole** (a removable discontinuity) and not an asymptote. The graph passes there as usual, with one point missing.\n\nIn 471 the tool for this is **factoring**, which you already know.",
-      "body_he_md": "גבולות מספרים גם מה קורה **ליד** $x$ שמאפס את המכנה. יכולים לקרות שני דברים שונים מאוד.\n\n**רק המכנה מתאפס: אסימפטוטה אנכית.** ב-$\\dfrac{1}{x-2}$ ליד $x=2$ מחלקים במספר זעיר, והתוצאה ענקית: $\\dfrac{1}{0.001}=1000$. כדי לדעת אם הגרף עולה או יורד, בודקים את הסימן בכל צד:\n\n- $x=2.001$ (מימין): $\\dfrac{1}{0.001}=1000$, לכן הגרף עולה ל-$\\infty$.\n- $x=1.999$ (משמאל): $\\dfrac{1}{-0.001}=-1000$, לכן הגרף יורד ל-$-\\infty$.\n\n**גם המונה מתאפס: בודקים לפני שמחליטים.** $\\dfrac{0}{0}$ הוא לא תשובה. במנה של פולינומים הוא אומר שיש גורם משותף, ולכן מפרקים לגורמים ומצמצמים. אם אחרי הצמצום המכנה כבר לא מתאפס, יש **חור** (נקודת אי-רציפות סליקה) ולא אסימפטוטה. הגרף עובר שם כרגיל, ורק נקודה אחת חסרה.\n\nב-471 הכלי לזה הוא **פירוק לגורמים**, שאתם כבר מכירים."
-    },
-    {
-      "kind": "worked_example",
-      "title_en": "Worked example 3: putting it all together",
-      "title_he": "דוגמה פתורה 3: הכול ביחד",
-      "body_en_md": "**Given $f(x)=\\dfrac{x^2-x-2}{x^2-4}$. Find the domain, the asymptotes perpendicular to the axes, and any holes.**\n\n**Step 1: domain.** The denominator is zero when $x^2=4$, so $x\\ne 2$ and $x\\ne -2$. These are the two \"suspects\".\n\n**Step 2: factor and cancel.**\n$$\n\\begin{aligned}f(x)&=\\frac{(x-2)(x+1)}{(x-2)(x+2)}\\\\[4pt]&=\\frac{x+1}{x+2}\\end{aligned}\n$$\nThis holds for every $x\\ne 2$.\n\n**Step 3: check each suspect.**\n\n- $x=2$: after cancelling, the denominator is $4$ and not zero. This is a **hole**. Its height is $\\dfrac{2+1}{2+2}=\\dfrac34$, so the hole is at $\\left(2,\\tfrac34\\right)$.\n- $x=-2$: the denominator is still zero and the numerator is $-1$. This is a **vertical asymptote**, $x=-2$.\n\n**Step 4: the ends.** Equal powers, ratio $\\dfrac11$. The horizontal asymptote is $y=1$ at both ends.\n\n![Graph of f with vertical asymptote x=-2, horizontal asymptote y=1 and a hole at x=2](/content/graphs/limits/rational-hole.svg)\n\nTwo suspects, two different outcomes. A zero in the denominator is only a **suspicion** of an asymptote.",
-      "body_he_md": "**נתונה $f(x)=\\dfrac{x^2-x-2}{x^2-4}$. מצאו את תחום ההגדרה, את האסימפטוטות המאונכות לצירים ואת החורים, אם יש.**\n\n**צעד 1: תחום הגדרה.** המכנה מתאפס כש-$x^2=4$, לכן $x\\ne 2$ וגם $x\\ne -2$. אלה שני ה\"חשודים\".\n\n**צעד 2: מפרקים ומצמצמים.**\n$$\n\\begin{aligned}f(x)&=\\frac{(x-2)(x+1)}{(x-2)(x+2)}\\\\[4pt]&=\\frac{x+1}{x+2}\\end{aligned}\n$$\nזה נכון לכל $x\\ne 2$.\n\n**צעד 3: בודקים כל חשוד.**\n\n- $x=2$: אחרי הצמצום המכנה הוא $4$ ולא אפס. זה **חור**. הגובה שלו הוא $\\dfrac{2+1}{2+2}=\\dfrac34$, ולכן החור נמצא ב-$\\left(2,\\tfrac34\\right)$.\n- $x=-2$: המכנה עדיין מתאפס והמונה הוא $-1$. זו **אסימפטוטה אנכית**, $x=-2$.\n\n**צעד 4: הקצוות.** חזקות שוות, יחס $\\dfrac11$. האסימפטוטה האופקית היא $y=1$ בשני הקצוות.\n\n![גרף של f עם אסימפטוטה אנכית x=-2, אסימפטוטה אופקית y=1 וחור ב-x=2](/content/graphs/limits/rational-hole.svg)\n\nשני חשודים, שתי תוצאות שונות. אפס במכנה הוא רק **חשד** לאסימפטוטה.",
-      "difficulty": "medium",
-      "example_number": 3
-    },
-    {
-      "kind": "theory",
-      "title_en": "From the graph of $f$ to the graph of $\\frac{1}{f}$",
-      "title_he": "מהגרף של $f$ לגרף של $\\frac{1}{f}$",
-      "body_en_md": "You do not need a new investigation to sketch $g(x)=\\dfrac{1}{f(x)}$. Just ask what happens to a number when you flip it: a huge number becomes tiny, a tiny number becomes huge, and the sign stays.\n\nTake $f(x)=x^2-6x+5=(x-1)(x-5)$, whose vertex is $(3,-4)$:\n\n- **Where is $f=0$?** At $x=1$ and $x=5$. You cannot divide by zero, and near those points you divide by something tiny. So $g$ has vertical asymptotes there.\n- **What about the ends?** $f$ grows without limit, so $g\\to 0$. The horizontal asymptote is $y=0$.\n- **What about the vertex?** $f$ has a minimum at height $-4$. There $g$ has a local **maximum**, at height $-\\dfrac14$.\n\n**Why did the minimum become a maximum?** Close to $x=3$ the values of $f$ are, for example, $-3.9$ and $-4$. Their reciprocals are about $-0.256$ and $-0.25$, and $-0.25$ is the larger of the two.",
-      "body_he_md": "לא צריך חקירה חדשה כדי לשרטט את $g(x)=\\dfrac{1}{f(x)}$. מספיק לשאול מה קורה למספר כשהופכים אותו: מספר ענק הופך לזעיר, מספר זעיר הופך לענק, והסימן לא משתנה.\n\nניקח את $f(x)=x^2-6x+5=(x-1)(x-5)$, שהקודקוד שלה $(3,-4)$:\n\n- **איפה $f=0$?** ב-$x=1$ וב-$x=5$. אי אפשר לחלק באפס, ולידם מחלקים במשהו זעיר. לכן ל-$g$ יש שם אסימפטוטות אנכיות.\n- **מה בקצוות?** $f$ גדלה בלי סוף, ולכן $g\\to 0$. האסימפטוטה האופקית היא $y=0$.\n- **מה בקודקוד?** ל-$f$ יש מינימום בגובה $-4$. ל-$g$ יש שם **מקסימום** מקומי, בגובה $-\\dfrac14$.\n\n**למה המינימום הפך למקסימום?** קרוב ל-$x=3$ הערכים של $f$ הם למשל $-3.9$ ו-$-4$. ההופכיים הם בערך $-0.256$ ו-$-0.25$, ו-$-0.25$ הוא הגדול מביניהם."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_he": "דוגמה פתורה 4: שרטוט של $\\frac1f$ בלי לגזור",
-      "title_en": "Worked example 4: sketching $\\frac1f$ without differentiating",
-      "body_he_md": "**נתונה $g(x)=\\dfrac{1}{x^2-2x-3}$. מצאו תחום הגדרה, אסימפטוטות ונקודת קיצון.**\n\nנסתכל על המכנה כעל פרבולה, $f(x)=x^2-2x-3=(x-3)(x+1)$.\n\n**צעד 1: תחום ואסימפטוטות אנכיות.** $f$ מתאפסת ב-$x=3$ וב-$x=-1$. המונה של $g$ הוא $1$ ולא מתאפס, ולכן שום דבר לא מצטמצם: $x\\ne3$, $x\\ne-1$, ואלה שתי אסימפטוטות אנכיות.\n\n**צעד 2: הקצוות.** $f$ גדלה בלי סוף, ולכן $g\\to0$. האסימפטוטה האופקית היא $y=0$.\n\n**צעד 3: נקודת קיצון.** קודקוד הפרבולה ב-$x=\\dfrac{2}{2}=1$, בגובה $1-2-3=-4$, והוא מינימום. כשהופכים את הגובה מקבלים $-\\dfrac14$, והמינימום הופך למקסימום מקומי: $\\left(1,-\\dfrac14\\right)$.\n\n**צעד 4: מעל הציר או מתחתיו?** הסימן של $g$ הוא הסימן של $f$. בין $-1$ ל-$3$ הפרבולה שלילית, ולכן גם $g$ מתחת לציר. מחוץ לקטע $g$ חיובית.\n\n**בדיקה:** $g(0)=\\dfrac{1}{-3}\\approx-0.33$, והוא באמת נמוך מ-$-0.25$. מתאים למקסימום ב-$x=1$.",
-      "body_en_md": "**Given $g(x)=\\dfrac{1}{x^2-2x-3}$. Find the domain, the asymptotes and the extremum point.**\n\nLook at the denominator as a parabola, $f(x)=x^2-2x-3=(x-3)(x+1)$.\n\n**Step 1: domain and vertical asymptotes.** $f$ is zero at $x=3$ and $x=-1$. The numerator of $g$ is $1$ and is never zero, so nothing cancels: $x\\ne3$, $x\\ne-1$, and these are two vertical asymptotes.\n\n**Step 2: the ends.** $f$ grows without limit, so $g\\to0$. The horizontal asymptote is $y=0$.\n\n**Step 3: the extremum.** The vertex of the parabola is at $x=\\dfrac{2}{2}=1$, at height $1-2-3=-4$, and it is a minimum. Flipping the height gives $-\\dfrac14$, and the minimum becomes a local maximum: $\\left(1,-\\dfrac14\\right)$.\n\n**Step 4: above or below the axis?** The sign of $g$ is the sign of $f$. Between $-1$ and $3$ the parabola is negative, so $g$ is below the axis too. Outside that interval $g$ is positive.\n\n**Check:** $g(0)=\\dfrac{1}{-3}\\approx-0.33$, which is indeed lower than $-0.25$. That fits a maximum at $x=1$."
-    },
-    {
-      "kind": "checkpoint",
-      "title_he": "עצרו ותרגלו",
-      "title_en": "Stop and practise",
-      "body_he_md": "נתונה $g(x)=\\dfrac{1}{x^2-9}$. מצאו את כל האסימפטוטות שלה, בלי לגזור.",
-      "body_en_md": "Given $g(x)=\\dfrac{1}{x^2-9}$. Find all its asymptotes, without differentiating.",
-      "checkpoint_solution_he": "המכנה מתאפס כש-$x^2=9$, כלומר ב-$x=3$ וב-$x=-3$. המונה הוא $1$ ולא יכול להתאפס, ולכן אלה שתי אסימפטוטות אנכיות. בקצוות המכנה ענק והשבר מתכווץ, ולכן האסימפטוטה האופקית היא $y=0$.",
-      "checkpoint_solution_en": "The denominator is zero when $x^2=9$, that is at $x=3$ and $x=-3$. The numerator is $1$ and cannot be zero, so these are two vertical asymptotes. At the ends the denominator is huge and the fraction shrinks, so the horizontal asymptote is $y=0$."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "What to do in an exam question",
-      "title_he": "מה עושים בשאלה בבחינה",
-      "body_en_md": "\"Asymptotes perpendicular to the axes\" means both kinds: perpendicular to the $x$-axis is **vertical** ($x=\\dots$), and perpendicular to the $y$-axis is **horizontal** ($y=\\dots$). Always work in the same order:\n\n1. **Domain.** Where does the function exist? Which $x$ values are forbidden? Does it have a right end and a left end?\n2. **Forbidden points.** For each one: factor, cancel, substitute. Denominator still zero: vertical asymptote. No longer zero: a hole.\n3. **The ends.** Who is stronger? Weaker, equal or stronger numerator.\n4. **Is there a number outside?** Add it at the end.\n5. **Check.** Substitute $x=1000$ and $x=-1000$ in a calculator and see that it fits.\n\nWrite the answer as an **equation of a line**: $y=3$, not just $3$.",
-      "body_he_md": "\"אסימפטוטות המאונכות לצירים\" פירושו שני הסוגים: מאונכת לציר $x$ היא **אנכית** ($x=\\dots$), ומאונכת לציר $y$ היא **אופקית** ($y=\\dots$). עובדים תמיד באותו סדר:\n\n1. **תחום הגדרה.** איפה הפונקציה קיימת? אילו ערכי $x$ אסורים? האם יש לה קצה ימני וקצה שמאלי?\n2. **נקודות אסורות.** בכל אחת: מפרקים, מצמצמים, מציבים. המכנה עדיין מתאפס: אסימפטוטה אנכית. כבר לא מתאפס: חור.\n3. **הקצוות.** מי חזק יותר? מונה חלש יותר, שווה או חזק יותר.\n4. **יש מספר בחוץ?** מוסיפים אותו בסוף.\n5. **בדיקה.** מציבים $x=1000$ ו-$x=-1000$ במחשבון ורואים שזה מתאים.\n\nכותבים את התשובה כ**משוואה של ישר**: $y=3$, ולא רק $3$."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Exercises, from easy to exam level",
-      "title_he": "תרגילים, מהקל אל רמת הבחינה",
-      "body_en_md": "",
-      "body_he_md": "",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Where does $f(x)=\\dfrac{7x+20}{x}$ go as $x\\to\\infty$? Substitute $x=1000$ to check yourself.",
-          "body_he": "לאן הולכת $f(x)=\\dfrac{7x+20}{x}$ כש-$x\\to\\infty$? הציבו $x=1000$ כדי לבדוק את עצמכם.",
-          "solution_en": "Split the fraction: $7+\\dfrac{20}{x}$. The second part goes to $0$, so $f(x)\\to 7$. Check: $f(1000)=7.02$.",
-          "solution_he": "מפצלים את השבר: $7+\\dfrac{20}{x}$. החלק השני הולך ל-$0$, ולכן $f(x)\\to 7$. בדיקה: $f(1000)=7.02$."
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find the horizontal asymptote, if there is one: (a) $\\dfrac{x+8}{x^2}$  (b) $\\dfrac{9x^2}{3x^2+x}$  (c) $\\dfrac{x^3}{x^2+1}$.",
-          "body_he": "מצאו את האסימפטוטה האופקית, אם יש: (א) $\\dfrac{x+8}{x^2}$  (ב) $\\dfrac{9x^2}{3x^2+x}$  (ג) $\\dfrac{x^3}{x^2+1}$.",
-          "solution_en": "(a) The denominator is stronger: $y=0$. (b) Equal powers: $y=\\dfrac93=3$. (c) The numerator is stronger: no horizontal asymptote.",
-          "solution_he": "(א) המכנה חזק יותר: $y=0$. (ב) חזקות שוות: $y=\\dfrac93=3$. (ג) המונה חזק יותר: אין אסימפטוטה אופקית."
-        },
-        {
-          "id": "e3",
-          "difficulty": "medium",
-          "body_en": "Find the horizontal asymptote of $f(x)=\\dfrac{2x-9}{4x+1}+3$.",
-          "body_he": "מצאו את האסימפטוטה האופקית של $f(x)=\\dfrac{2x-9}{4x+1}+3$.",
-          "solution_en": "The fraction goes to $\\dfrac24=\\dfrac12$. The $3$ is outside, so it is added: $y=\\dfrac12+3=3.5$. The $-9$ and the $1$ do not matter.",
-          "solution_he": "השבר הולך ל-$\\dfrac24=\\dfrac12$. ה-$3$ נמצא בחוץ, ולכן מוסיפים אותו: $y=\\dfrac12+3=3.5$. ה-$-9$ וה-$1$ לא משנים."
-        },
-        {
-          "id": "e4",
-          "difficulty": "medium",
-          "body_en": "Which line does the graph of $f(x)=\\dfrac{5}{x+4}$ approach at the ends, and what happens near $x=-4$?",
-          "body_he": "לאיזה ישר מתקרב הגרף של $f(x)=\\dfrac{5}{x+4}$ בקצוות, ומה קורה ליד $x=-4$?",
-          "solution_en": "At the ends we divide $5$ by a huge number, so $y=0$. At $x=-4$ the denominator is zero and the numerator is not, so $x=-4$ is a vertical asymptote. On the right, for example $x=-3.99$: $\\dfrac{5}{0.01}=500$, the graph goes up. On the left, $x=-4.01$: $-500$, the graph goes down.",
-          "solution_he": "בקצוות מחלקים $5$ במספר ענק, ולכן $y=0$. ב-$x=-4$ המכנה מתאפס והמונה לא, ולכן $x=-4$ היא אסימפטוטה אנכית. מימין, למשל $x=-3.99$: $\\dfrac{5}{0.01}=500$, הגרף עולה. משמאל, $x=-4.01$: $-500$, הגרף יורד."
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Given $f(x)=\\dfrac{x^2-3x}{x^2-9}$. Find the vertical asymptote, the hole and the horizontal asymptote.",
-          "body_he": "נתונה $f(x)=\\dfrac{x^2-3x}{x^2-9}$. מצאו את האסימפטוטה האנכית, את החור ואת האסימפטוטה האופקית.",
-          "solution_en": "Factor: $\\dfrac{x(x-3)}{(x-3)(x+3)}=\\dfrac{x}{x+3}$. At $x=3$ there is a hole at height $\\dfrac36=\\dfrac12$. At $x=-3$ the denominator is still zero: vertical asymptote $x=-3$. At the ends, equal powers: $y=1$.",
-          "solution_he": "מפרקים: $\\dfrac{x(x-3)}{(x-3)(x+3)}=\\dfrac{x}{x+3}$. ב-$x=3$ יש חור בגובה $\\dfrac36=\\dfrac12$. ב-$x=-3$ המכנה עדיין מתאפס: אסימפטוטה אנכית $x=-3$. בקצוות החזקות שוות: $y=1$."
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "A parabola $f$ has a minimum at $(2,5)$. What do you know about $\\dfrac{1}{f(x)}$ at $x=2$, and does it have vertical asymptotes?",
-          "body_he": "לפרבולה $f$ יש מינימום ב-$(2,5)$. מה יודעים על $\\dfrac{1}{f(x)}$ ב-$x=2$, והאם יש לה אסימפטוטות אנכיות?",
-          "solution_en": "The lowest height of $f$ is $5$, so $\\dfrac1f$ is largest there: a maximum at $\\left(2,\\dfrac15\\right)$. The parabola is always at height $5$ or more, so it is never zero. There are no vertical asymptotes.",
-          "solution_he": "הגובה הנמוך ביותר של $f$ הוא $5$, ולכן $\\dfrac1f$ הכי גדולה שם: מקסימום ב-$\\left(2,\\dfrac15\\right)$. הפרבולה תמיד בגובה $5$ לפחות, ולכן היא אף פעם לא מתאפסת. אין אסימפטוטות אנכיות."
-        },
-        {
-          "id": "e7",
-          "difficulty": "hard",
-          "body_en": "Given $f(x)=\\dfrac{1}{x^2-2x-8}$. Find the domain, the asymptotes and the extremum point, without differentiating $f$.",
-          "body_he": "נתונה $f(x)=\\dfrac{1}{x^2-2x-8}$. מצאו תחום הגדרה, אסימפטוטות ונקודת קיצון, בלי לגזור את $f$.",
-          "solution_en": "The denominator is $(x-4)(x+2)$, so $x\\ne4$ and $x\\ne-2$, and these are vertical asymptotes. At the ends $y=0$. The vertex of the parabola in the denominator is at $x=1$, at height $1-2-8=-9$, and it is a minimum. So $f$ has a local maximum at $\\left(1,-\\dfrac19\\right)$.",
-          "solution_he": "המכנה הוא $(x-4)(x+2)$, ולכן $x\\ne4$ וגם $x\\ne-2$, ואלה אסימפטוטות אנכיות. בקצוות $y=0$. קודקוד הפרבולה שבמכנה ב-$x=1$, בגובה $1-2-8=-9$, והוא מינימום. לכן ל-$f$ יש מקסימום מקומי ב-$\\left(1,-\\dfrac19\\right)$."
-        },
-        {
-          "id": "e8",
-          "difficulty": "hard",
-          "body_en": "The function $f(x)=\\dfrac{x^2-x-6}{x-a}$ has a hole and not an asymptote. Find the two possible values of $a$ and the height of the hole in each case.",
-          "body_he": "לפונקציה $f(x)=\\dfrac{x^2-x-6}{x-a}$ יש חור ולא אסימפטוטה. מצאו את שני הערכים האפשריים של $a$ ואת גובה החור בכל מקרה.",
-          "solution_en": "Factor the numerator: $(x-3)(x+2)$. For a hole the denominator must cancel, so $a=3$ or $a=-2$. For $a=3$ we are left with $x+2$ and the height is $5$. For $a=-2$ we are left with $x-3$ and the height is $-5$.",
-          "solution_he": "מפרקים את המונה: $(x-3)(x+2)$. כדי שיהיה חור, המכנה חייב להצטמצם, ולכן $a=3$ או $a=-2$. עבור $a=3$ נשאר $x+2$ והגובה $5$. עבור $a=-2$ נשאר $x-3$ והגובה $-5$."
+      "body_en_md": "When $x$ is huge, the highest power wins. At a million, $x^2$ is $20{,}000$ times bigger than $50x$. So we look only at the strongest term on top and the strongest term below.\n\n**Find a horizontal asymptote: (a) $\\frac{4x-1}{x^2+3}$. (b) $\\frac{4x^2-1}{x^2+3}$. (c) $\\frac{4x^3-1}{x^2+3}$.**\n\n(a) $x$ against $x^2$. **The denominator is strong**, and the fraction shrinks: $y=0$.\n\n(b) $x^2$ against $x^2$. **A draw**, and the coefficients decide: $\\frac41$, so $y=4$.\n\n(c) $x^3$ against $x^2$. **The numerator is strong**, and the fraction runs off to infinity. There is no horizontal asymptote.\n\n**Check:** put $100$ into part (b): $\\frac{39999}{10003}\\approx3.999$. It fits.",
+      "body_he_md": "כש-$x$ ענק, החזקה הגבוהה מנצחת. במיליון, $x^2$ גדול פי $20{,}000$ מ-$50x$. לכן מסתכלים רק על האיבר החזק למעלה ועל האיבר החזק למטה.\n\n**מצאו אסימפטוטה אופקית: (א) $\\frac{4x-1}{x^2+3}$. (ב) $\\frac{4x^2-1}{x^2+3}$. (ג) $\\frac{4x^3-1}{x^2+3}$.**\n\n(א) $x$ מול $x^2$. **המכנה חזק**, והשבר מתכווץ: $y=0$.\n\n(ב) $x^2$ מול $x^2$. **תיקו**, והמקדמים קובעים: $\\frac41$, ולכן $y=4$.\n\n(ג) $x^3$ מול $x^2$. **המונה חזק**, והשבר בורח לאינסוף. אין אסימפטוטה אופקית.\n\n**בדיקה:** מציבים $100$ בסעיף ב: $\\frac{39999}{10003}\\approx3.999$. מתאים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -13,
+              13
+            ],
+            "y": [
+              -6,
+              10
+            ],
+            "curves": [
+              {
+                "f": "(4x^2-1)/(x^2+3)"
+              },
+              {
+                "f": "(4x-1)/(x^2+3)",
+                "tone": "accent"
+              },
+              {
+                "f": "4",
+                "dashed": true
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "labels": [
+              {
+                "at": [
+                  -10,
+                  5
+                ],
+                "text": "y = 4"
+              },
+              {
+                "at": [
+                  8.5,
+                  5
+                ],
+                "text_he": "תיקו",
+                "text_en": "a draw"
+              },
+              {
+                "at": [
+                  8.5,
+                  1.7
+                ],
+                "text_he": "המכנה חזק",
+                "text_en": "strong below"
+              }
+            ],
+            "caption_he": "סעיף ב מתקרב ל-4, וסעיף א לאפס.",
+            "caption_en": "Part (b) gets close to 4, and part (a) to zero."
+          }
+        ],
+        "key_he": "מכנה חזק: אפס. תיקו: יחס המקדמים. מונה חזק: אין.",
+        "key_en": "Strong denominator: zero. A draw: the ratio of the coefficients. Strong numerator: none.",
+        "tries": [
+          {
+            "prompt_he": "האסימפטוטה האופקית של $\\frac{10x^2+3x}{5x^2-8}$ היא $y=$ ?",
+            "prompt_en": "The horizontal asymptote of $\\frac{10x^2+3x}{5x^2-8}$ is $y=$ ?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "מה החזקה הגבוהה למעלה, ומה למטה?",
+            "hint_en": "What is the highest power on top, and what is it below?",
+            "right_he": "תיקו: $\\frac{10}5=2$. ה-$3x$ וה-$-8$ נעלמים.",
+            "right_en": "A draw: $\\frac{10}5=2$. The $3x$ and the $-8$ disappear.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "אפס מתקבל כשהמכנה חזק יותר. כאן החזקות שוות.",
+                "say_en": "Zero comes when the denominator is stronger. Here the powers are equal."
+              }
+            ]
+          },
+          {
+            "prompt_he": "לאיזו פונקציה **אין** אסימפטוטה אופקית?",
+            "prompt_en": "Which function has **no** horizontal asymptote?",
+            "options_he": [
+              "$\\frac{x^3}{x+2}$",
+              "$\\frac{x+2}{x^3}$",
+              "$\\frac{x^3+2}{5x^3}$"
+            ],
+            "options_en": [
+              "$\\frac{x^3}{x+2}$",
+              "$\\frac{x+2}{x^3}$",
+              "$\\frac{x^3+2}{5x^3}$"
+            ],
+            "correct": 0,
+            "hint_he": "חפשו מונה חזק יותר.",
+            "hint_en": "Look for a stronger numerator.",
+            "right_he": "המונה חזק, והשבר גדל בלי סוף.",
+            "right_en": "The numerator is strong, and the fraction grows without end."
+          }
+        ],
+        "more": {
+          "title_he": "למה מותר להתעלם מהשאר?",
+          "title_en": "Why may we ignore the rest?",
+          "body_he": "מחלקים הכול ב-$x^2$: $\\frac{4-\\frac1{x^2}}{1+\\frac3{x^2}}$. כל איבר חלש הפך ל\"מספר חלקי משהו ענק\", והוא הולך לאפס. נשאר $\\frac41$.",
+          "body_en": "Divide everything by $x^2$: $\\frac{4-\\frac1{x^2}}{1+\\frac3{x^2}}$. Every weak term has become \"a number over something huge\", and goes to zero. What is left is $\\frac41$."
         }
-      ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Four mistakes, and how to avoid them",
-      "title_he": "ארבע טעויות, ואיך נמנעים מהן",
-      "body_en_md": "**1. \"There is a zero in the denominator, so there is an asymptote.\"** Not always. In $\\dfrac{x^2-4}{x-2}$ the factor $x-2$ cancels, and at $x=2$ there is a hole. Factor first, decide afterwards.\n\n**2. \"$+7$ always moves the asymptote.\"** Only when it is added to the whole function. Inside the numerator or the denominator, next to a term with $x$, it disappears.\n\n**3. \"Infinity divided by infinity is $1$.\"** Infinity is not a number, and it cannot be cancelled. $\\dfrac{x^2}{x}$ and $\\dfrac{x}{x^2}$ are both \"infinity over infinity\", but one goes to $\\infty$ and the other to $0$. Always ask who is stronger.\n\n**4. \"$\\dfrac1g$ is zero where $g$ is zero.\"** The opposite. Where $g=0$ you cannot divide, so $\\dfrac1g$ has a vertical asymptote there. And $\\dfrac1g$ itself is never zero, because $1$ divided by a number is not $0$.",
-      "body_he_md": "**1. \"יש אפס במכנה, אז יש אסימפטוטה.\"** לא תמיד. ב-$\\dfrac{x^2-4}{x-2}$ הגורם $x-2$ מצטמצם, וב-$x=2$ יש חור. קודם מפרקים, אחר כך מחליטים.\n\n**2. \"$+7$ תמיד מזיז את האסימפטוטה.\"** רק כשמוסיפים אותו לכל הפונקציה. בתוך המונה או המכנה, ליד איבר עם $x$, הוא נעלם.\n\n**3. \"אינסוף חלקי אינסוף זה $1$.\"** אינסוף הוא לא מספר, ואי אפשר לצמצם אותו. גם $\\dfrac{x^2}{x}$ וגם $\\dfrac{x}{x^2}$ הם \"אינסוף חלקי אינסוף\", אבל אחד הולך ל-$\\infty$ והשני ל-$0$. תמיד שואלים מי חזק יותר.\n\n**4. \"ל-$\\dfrac1g$ יש אפס איפה של-$g$ יש אפס.\"** ההפך. איפה ש-$g=0$ אי אפשר לחלק, ולכן ל-$\\dfrac1g$ יש שם אסימפטוטה אנכית. ו-$\\dfrac1g$ עצמה אף פעם לא מתאפסת, כי $1$ חלקי מספר הוא לא $0$."
+      "kind": "worked_example",
+      "title_en": "We add a number. When does it matter?",
+      "title_he": "מוסיפים מספר. מתי זה משנה?",
+      "body_en_md": "A number can be added in two places:\n\n- **Inside the fraction:** it does not matter. In $\\frac{2x+100}{x+7}$ the numbers disappear, and we get close to $2$.\n- **To the whole function:** it matters a lot. In $\\frac7x+2$ the fraction disappears and the $2$ stays. The whole graph went up by $2$, and the asymptote went up with it.\n\n**Given $f(x)=\\frac{ax^2+1}{x^2+4}-2$, and the line $y=3$ is its asymptote. Find $a$.**\n\n1. Where does the fraction go? A draw, so to $a$.\n2. Add what is outside: $a-2$.\n3. Compare with what is given: $a-2=3$, so $a=5$.",
+      "body_he_md": "אפשר להוסיף מספר בשני מקומות:\n\n- **בתוך השבר:** זה לא משנה. ב-$\\frac{2x+100}{x+7}$ המספרים נעלמים, ומתקרבים ל-$2$.\n- **לכל הפונקציה:** זה משנה מאוד. ב-$\\frac7x+2$ השבר נעלם וה-$2$ נשאר. כל הגרף עלה ב-$2$, והאסימפטוטה עלתה איתו.\n\n**נתונה $f(x)=\\frac{ax^2+1}{x^2+4}-2$, והישר $y=3$ הוא אסימפטוטה שלה. מצאו את $a$.**\n\n1. לאן השבר הולך? תיקו, ולכן ל-$a$.\n2. מוסיפים את מה שבחוץ: $a-2$.\n3. משווים לנתון: $a-2=3$, ולכן $a=5$.",
+      "step": {
+        "slider": {
+          "min": -3,
+          "max": 5,
+          "step": 1,
+          "start": 0,
+          "label_he": "המספר שמוסיפים בחוץ",
+          "label_en": "The number added outside"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -13,
+              13
+            ],
+            "y": [
+              -7,
+              9
+            ],
+            "curves": [
+              {
+                "f": "7/x+t",
+                "from": 0.7,
+                "to": 12.6
+              },
+              {
+                "f": "7/x+t",
+                "from": -12.6,
+                "to": -0.7
+              },
+              {
+                "f": "t",
+                "dashed": true
+              }
+            ],
+            "xticks": [],
+            "yticks": [
+              -3,
+              5
+            ],
+            "alt_he": "הגרף של 7 חלקי x ועוד {t}. האסימפטוטה בגובה {t}.",
+            "alt_en": "The graph of 7 over x plus {t}. The asymptote is at height {t}."
+          }
+        ],
+        "key_he": "קודם השבר, ואחר כך מוסיפים את מה שבחוץ.",
+        "key_en": "First the fraction, and then add what is outside.",
+        "tries": [
+          {
+            "prompt_he": "האסימפטוטה האופקית של $\\frac{8x-3}{2x+1}-6$ היא $y=$ ?",
+            "prompt_en": "The horizontal asymptote of $\\frac{8x-3}{2x+1}-6$ is $y=$ ?",
+            "accept": [
+              "-2"
+            ],
+            "hint_he": "שני צעדים: לאן השבר הולך, ואז מה שבחוץ.",
+            "hint_en": "Two steps: where the fraction goes, and then what is outside.",
+            "right_he": "$4-6=-2$.",
+            "right_en": "$4-6=-2$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה רק השבר. יש עוד מספר בחוץ.",
+                "say_en": "That is only the fraction. There is one more number outside."
+              },
+              {
+                "answer": "-6",
+                "say_he": "השבר לא הולך לאפס. למעלה ולמטה יש x.",
+                "say_en": "The fraction does not go to zero. There is an x on top and below."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "why_matters",
-      "title_en": "Where this helps you",
-      "title_he": "איפה זה עוזר לכם",
-      "body_en_md": "In a function investigation you find the domain, the intercepts, the extrema, and where the function rises and falls. These are separate points and intervals. **The asymptotes connect them**: they tell you how the graph starts on the left, how it ends on the right, and what it does next to forbidden points. Without them you have dots but no graph.\n\nThey are also a free check. If you found that the function rises for every $x>3$ and that its asymptote on the right is $y=2$, then the graph has to approach $2$ **from below**. If your points are above $2$, there is a mistake somewhere, and you have found it before the examiner did.\n\nNext: full function investigation (`concept:function_analysis_4pt`). In paper 472 you will ask the very same question, \"who is stronger?\", about $e^x$ and $\\ln x$.",
-      "body_he_md": "בחקירת פונקציה מוצאים תחום הגדרה, חיתוכים עם הצירים, נקודות קיצון, ותחומי עלייה וירידה. אלה נקודות וקטעים נפרדים. **האסימפטוטות מחברות ביניהם**: הן אומרות איך הגרף מתחיל משמאל, איך הוא נגמר מימין, ומה הוא עושה ליד נקודות אסורות. בלעדיהן יש נקודות, אבל אין גרף.\n\nהן גם בדיקה חינם. אם מצאתם שהפונקציה עולה לכל $x>3$ ושהאסימפטוטה מימין היא $y=2$, אז הגרף חייב להתקרב ל-$2$ **מלמטה**. אם הנקודות שלכם מעל $2$, יש טעות בדרך, ומצאתם אותה לפני הבוחן.\n\nבהמשך: חקירת פונקציה מלאה (`concept:function_analysis_4pt`). בשאלון 472 תשאלו בדיוק את אותה שאלה, \"מי חזק יותר?\", על $e^x$ ועל $\\ln x$."
+      "kind": "worked_example",
+      "title_en": "Next to a forbidden point: a wall or a hole?",
+      "title_he": "ליד נקודה אסורה: קיר או חור?",
+      "body_en_md": "Some values of $x$ make the denominator zero. We may not substitute them, but we can get **close** to them. One of two things happens.\n\n**A wall.** In $\\frac1{x-2}$ near $2$ we divide by a tiny number. At $x=2.001$ we get $1000$, and at $x=1.999$ we get $-1000$. This is a **vertical asymptote**: $x=2$.\n\n**A hole.** In $\\frac{x^2-9}{x-3}$ the numerator is zero at $3$ as well. Factor:\n\n$$\\frac{(x-3)(x+3)}{x-3}=x+3$$\n\nThe graph is an ordinary line, with just one point missing. Its height: $3+3=6$. The hole is at $(3,6)$.\n\n**So:** first factor and cancel, and only then decide.",
+      "body_he_md": "יש ערכים של $x$ שמאפסים את המכנה. אסור להציב אותם, אבל אפשר **להתקרב** אליהם. קורה אחד משני דברים.\n\n**קיר.** ב-$\\frac1{x-2}$ ליד $2$ מחלקים במספר זעיר. ב-$x=2.001$ יוצא $1000$, וב-$x=1.999$ יוצא $-1000$. זו **אסימפטוטה אנכית**: $x=2$.\n\n**חור.** ב-$\\frac{x^2-9}{x-3}$ גם המונה מתאפס ב-$3$. מפרקים:\n\n$$\\frac{(x-3)(x+3)}{x-3}=x+3$$\n\nהגרף הוא ישר רגיל, ורק נקודה אחת חסרה בו. הגובה שלה: $3+3=6$. החור ב-$(3,6)$.\n\n**לכן:** קודם מפרקים ומצמצמים, ורק אחר כך מחליטים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -3,
+              7
+            ],
+            "y": [
+              -6,
+              6
+            ],
+            "curves": [
+              {
+                "f": "1/(x-2)",
+                "from": 2.17,
+                "to": 6.8
+              },
+              {
+                "f": "1/(x-2)",
+                "from": -2.8,
+                "to": 1.83
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  -6
+                ],
+                "to": [
+                  2,
+                  6
+                ],
+                "dashed": true
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "labels": [
+              {
+                "at": [
+                  3.3,
+                  -5
+                ],
+                "text": "x = 2"
+              }
+            ],
+            "caption_he": "קיר: הגרף בורח למעלה מצד אחד ולמטה מהצד השני.",
+            "caption_en": "A wall: the graph runs up on one side and down on the other."
+          },
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              7
+            ],
+            "y": [
+              -2,
+              10
+            ],
+            "curves": [
+              {
+                "f": "x+3"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  6
+                ],
+                "open": true
+              }
+            ],
+            "xticks": [
+              3
+            ],
+            "yticks": [
+              6
+            ],
+            "caption_he": "חור: ישר רגיל, ונקודה אחת חסרה.",
+            "caption_en": "A hole: an ordinary line, with one point missing."
+          }
+        ],
+        "key_he": "אפס במכנה הוא רק חשד. הצמצום מכריע.",
+        "key_en": "A zero in the denominator is only a suspicion. Cancelling decides.",
+        "tries": [
+          {
+            "prompt_he": "מה יש ל-$\\frac{x^2-16}{x-4}$ ב-$x=4$?",
+            "prompt_en": "What does $\\frac{x^2-16}{x-4}$ have at $x=4$?",
+            "options_he": [
+              "אסימפטוטה אנכית",
+              "חור",
+              "נקודה רגילה"
+            ],
+            "options_en": [
+              "A vertical asymptote",
+              "A hole",
+              "An ordinary point"
+            ],
+            "correct": 1,
+            "hint_he": "פרקו את המונה.",
+            "hint_en": "Factor the numerator.",
+            "right_he": "$\\frac{(x-4)(x+4)}{x-4}=x+4$. החור ב-$(4,8)$.",
+            "right_en": "$\\frac{(x-4)(x+4)}{x-4}=x+4$. The hole is at $(4,8)$."
+          },
+          {
+            "prompt_he": "ל-$\\frac{7}{3x-15}$ יש אסימפטוטה אנכית $x=$ ?",
+            "prompt_en": "$\\frac{7}{3x-15}$ has a vertical asymptote $x=$ ?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "מתי המכנה הוא אפס?",
+            "hint_en": "When is the denominator zero?",
+            "right_he": "$3x=15$, $x=5$. המונה הוא $7$ ולא מתאפס.",
+            "right_en": "$3x=15$, $x=5$. The numerator is $7$ and is never zero.",
+            "slips": [
+              {
+                "answer": "15",
+                "say_he": "זה 3x. מהו x?",
+                "say_en": "That is 3x. What is x?"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "before_exam",
-      "title_en": "One page before the exam",
-      "title_he": "דף אחד לפני הבחינה",
-      "body_en_md": "| I see | I think | Result |\n|---|---|---|\n| Stronger denominator | The fraction shrinks | $y=0$ |\n| Equal powers | Coefficients decide | $y=\\dfrac{a}{b}$ |\n| Stronger numerator | It runs away | No horizontal asymptote |\n| A number added outside | The graph moves | It is added to the asymptote |\n| Zero only below | Dividing by something tiny | Vertical asymptote |\n| $\\dfrac00$ | A common factor is hiding | Factor, cancel, check again |\n| $\\dfrac1g$ when $g$ has a minimum below the axis | Flip the height | $\\dfrac1g$ has a maximum there |",
-      "body_he_md": "| מה רואים | מה חושבים | תוצאה |\n|---|---|---|\n| מכנה חזק יותר | השבר מתכווץ | $y=0$ |\n| חזקות שוות | המקדמים קובעים | $y=\\dfrac{a}{b}$ |\n| מונה חזק יותר | הפונקציה בורחת | אין אסימפטוטה אופקית |\n| מספר שמוסיפים בחוץ | הגרף זז | מוסיפים אותו לאסימפטוטה |\n| אפס רק למטה | מחלקים במשהו זעיר | אסימפטוטה אנכית |\n| $\\dfrac00$ | מסתתר גורם משותף | מפרקים, מצמצמים, בודקים שוב |\n| $\\dfrac1g$ כשל-$g$ יש מינימום מתחת לציר | הופכים את הגובה | ל-$\\dfrac1g$ יש שם מקסימום |"
+      "kind": "worked_example",
+      "title_en": "All together, as in the exam",
+      "title_he": "הכול ביחד, כמו בבחינה",
+      "body_en_md": "**Given $f(x)=\\frac{x^2-x-2}{x^2-4}$. Find the domain, the asymptotes perpendicular to the axes, and the holes.**\n\n1. **Domain:** $x^2=4$ is forbidden, so $x\\ne2$ and $x\\ne-2$. Two suspects.\n2. **Factor and cancel:**\n\n$$\\frac{(x-2)(x+1)}{(x-2)(x+2)}=\\frac{x+1}{x+2}$$\n\n3. **$x=2$:** the denominator is no longer zero. **A hole**, at height $\\frac{2+1}{2+2}=\\frac34$.\n4. **$x=-2$:** the denominator is still zero. **A vertical asymptote** $x=-2$.\n5. **The ends:** a draw, $\\frac11$. **A horizontal asymptote** $y=1$.\n\n\"Perpendicular to the axes\" means both kinds: vertical ($x=$ a number) and horizontal ($y=$ a number). Write an **equation**, not only a number.",
+      "body_he_md": "**נתונה $f(x)=\\frac{x^2-x-2}{x^2-4}$. מצאו תחום, אסימפטוטות המאונכות לצירים, וחורים.**\n\n1. **תחום:** $x^2=4$ אסור, ולכן $x\\ne2$ וגם $x\\ne-2$. שני חשודים.\n2. **מפרקים ומצמצמים:**\n\n$$\\frac{(x-2)(x+1)}{(x-2)(x+2)}=\\frac{x+1}{x+2}$$\n\n3. **$x=2$:** המכנה כבר לא אפס. **חור**, בגובה $\\frac{2+1}{2+2}=\\frac34$.\n4. **$x=-2$:** המכנה עדיין אפס. **אסימפטוטה אנכית** $x=-2$.\n5. **הקצוות:** תיקו, $\\frac11$. **אסימפטוטה אופקית** $y=1$.\n\n\"מאונכות לצירים\" פירושו שני הסוגים: אנכית ($x=$ מספר) ואופקית ($y=$ מספר). כותבים **משוואה**, לא רק מספר.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -9,
+              8
+            ],
+            "y": [
+              -5,
+              7
+            ],
+            "curves": [
+              {
+                "f": "(x+1)/(x+2)",
+                "from": -1.82,
+                "to": 7.8
+              },
+              {
+                "f": "(x+1)/(x+2)",
+                "from": -8.8,
+                "to": -2.17
+              },
+              {
+                "f": "1",
+                "dashed": true
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  -2,
+                  -5
+                ],
+                "to": [
+                  -2,
+                  7
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  0.75
+                ],
+                "open": true
+              }
+            ],
+            "xticks": [
+              2
+            ],
+            "yticks": [],
+            "labels": [
+              {
+                "at": [
+                  -4,
+                  -4.2
+                ],
+                "text": "x = -2"
+              },
+              {
+                "at": [
+                  5.6,
+                  1.8
+                ],
+                "text": "y = 1"
+              }
+            ],
+            "caption_he": "קיר אחד, קו אופקי אחד, וחור אחד.",
+            "caption_en": "One wall, one horizontal line, and one hole."
+          }
+        ],
+        "key_he": "תחום, צמצום, חשודים, קצוות.",
+        "key_en": "Domain, cancel, suspects, ends.",
+        "tries": [
+          {
+            "prompt_he": "נתונה $f(x)=\\frac{(x-1)(x+5)}{(x-1)(x-3)}$. מה נכון?",
+            "prompt_en": "Given $f(x)=\\frac{(x-1)(x+5)}{(x-1)(x-3)}$. What is true?",
+            "options_he": [
+              "שתי אסימפטוטות אנכיות: $x=1$ ו-$x=3$",
+              "חור ב-$x=3$ ואסימפטוטה $x=1$",
+              "חור ב-$x=1$ ואסימפטוטה $x=3$"
+            ],
+            "options_en": [
+              "Two vertical asymptotes: $x=1$ and $x=3$",
+              "A hole at $x=3$ and an asymptote $x=1$",
+              "A hole at $x=1$ and an asymptote $x=3$"
+            ],
+            "correct": 2,
+            "hint_he": "איזה גורם מצטמצם?",
+            "hint_en": "Which factor cancels?",
+            "right_he": "$x-1$ מצטמצם, ו-$x-3$ נשאר למטה.",
+            "right_en": "$x-1$ cancels, and $x-3$ stays below."
+          },
+          {
+            "prompt_he": "ומה האסימפטוטה האופקית שלה? $y=$ ?",
+            "prompt_en": "And what is its horizontal asymptote? $y=$ ?",
+            "accept": [
+              "1"
+            ],
+            "hint_he": "אחרי הצמצום נשאר $\\frac{x+5}{x-3}$.",
+            "hint_en": "After cancelling, $\\frac{x+5}{x-3}$ is left.",
+            "right_he": "תיקו: $\\frac11=1$.",
+            "right_en": "A draw: $\\frac11=1$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "From the graph of $f$ to the graph of $\\frac1f$",
+      "title_he": "מהגרף של $f$ לגרף של $\\frac1f$",
+      "body_en_md": "Turn a number over: huge becomes tiny, tiny becomes huge, and the sign stays. That is all we need to draw $\\frac1f$ **without differentiating**.\n\n**Given $g(x)=\\frac1{x^2-2x-3}$. Find the domain, the asymptotes and the extremum.**\n\nThe denominator is a parabola: $f(x)=(x-3)(x+1)$, with vertex $(1,-4)$.\n\n1. **Where is $f=0$?** At $3$ and at $-1$. There $g$ has **walls**: $x=3$, $x=-1$.\n2. **The ends:** $f$ is huge, so $g$ goes to zero: $y=0$.\n3. **The vertex:** $f$ has the minimum $-4$. There $g$ has a **maximum**, at height $\\frac1{-4}$: the point $(1,-\\frac14)$.\n4. **The sign:** between the walls both are negative, and outside both are positive.",
+      "body_he_md": "הופכים מספר: ענק הופך לזעיר, זעיר הופך לענק, והסימן נשאר. זה כל מה שצריך כדי לצייר את $\\frac1f$ **בלי לגזור**.\n\n**נתונה $g(x)=\\frac1{x^2-2x-3}$. מצאו תחום, אסימפטוטות וקיצון.**\n\nהמכנה הוא פרבולה: $f(x)=(x-3)(x+1)$, עם קודקוד $(1,-4)$.\n\n1. **איפה $f=0$?** ב-$3$ וב-$-1$. שם ל-$g$ יש **קירות**: $x=3$, $x=-1$.\n2. **הקצוות:** $f$ ענקית, ולכן $g$ הולכת לאפס: $y=0$.\n3. **הקודקוד:** ל-$f$ מינימום $-4$. ל-$g$ יש שם **מקסימום**, בגובה $\\frac1{-4}$: הנקודה $(1,-\\frac14)$.\n4. **הסימן:** בין הקירות שתיהן שליליות, ובחוץ שתיהן חיוביות.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              6
+            ],
+            "y": [
+              -5,
+              5
+            ],
+            "curves": [
+              {
+                "f": "x^2-2x-3"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  -4
+                ]
+              },
+              {
+                "at": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  3,
+                  0
+                ]
+              }
+            ],
+            "xticks": [
+              -1,
+              3
+            ],
+            "yticks": [
+              -4
+            ],
+            "caption_he": "f: אפסים ב-(1-) וב-3, וקודקוד בגובה (4-).",
+            "caption_en": "f: zeros at -1 and 3, and a vertex at height -4."
+          },
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              6
+            ],
+            "y": [
+              -2.2,
+              2.2
+            ],
+            "curves": [
+              {
+                "f": "1/(x^2-2x-3)",
+                "from": -3.9,
+                "to": -1.11
+              },
+              {
+                "f": "1/(x^2-2x-3)",
+                "from": -0.88,
+                "to": 2.88
+              },
+              {
+                "f": "1/(x^2-2x-3)",
+                "from": 3.11,
+                "to": 5.9
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  -1,
+                  -2.2
+                ],
+                "to": [
+                  -1,
+                  2.2
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  3,
+                  -2.2
+                ],
+                "to": [
+                  3,
+                  2.2
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  -0.25
+                ]
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "labels": [
+              {
+                "at": [
+                  -2.2,
+                  -1.7
+                ],
+                "text": "x = -1"
+              },
+              {
+                "at": [
+                  4.1,
+                  -1.7
+                ],
+                "text": "x = 3"
+              }
+            ],
+            "caption_he": "אחד חלקי f: קיר בכל אפס, ומקסימום מתחת לציר.",
+            "caption_en": "One over f: a wall at each zero, and a maximum below the axis."
+          }
+        ],
+        "key_he": "אפס הופך לקיר, ענק הופך לאפס, מינימום הופך למקסימום.",
+        "key_en": "A zero becomes a wall, huge becomes zero, a minimum becomes a maximum.",
+        "tries": [
+          {
+            "prompt_he": "כמה אסימפטוטות יש ל-$\\frac1{x^2-9}$, כולל האופקית?",
+            "prompt_en": "How many asymptotes does $\\frac1{x^2-9}$ have, counting the horizontal one?",
+            "options_he": [
+              "1",
+              "2",
+              "3"
+            ],
+            "options_en": [
+              "1",
+              "2",
+              "3"
+            ],
+            "correct": 2,
+            "hint_he": "איפה המכנה אפס? ומה קורה בקצוות?",
+            "hint_en": "Where is the denominator zero? And what happens at the ends?",
+            "right_he": "$x=3$, $x=-3$ ו-$y=0$.",
+            "right_en": "$x=3$, $x=-3$ and $y=0$."
+          },
+          {
+            "prompt_he": "ל-$f$ יש מינימום בגובה $5$. באיזה גובה המקסימום של $\\frac1f$ שם? (שבר או מספר עשרוני)",
+            "prompt_en": "$f$ has a minimum at height $5$. At what height is the maximum of $\\frac1f$ there? (a fraction or a decimal)",
+            "accept": [
+              "1/5",
+              "0.2"
+            ],
+            "hint_he": "הפכו את המספר.",
+            "hint_en": "Turn the number over.",
+            "right_he": "$\\frac15$.",
+            "right_en": "$\\frac15$.",
+            "slips": [
+              {
+                "answer": "-5",
+                "say_he": "הופכים את המספר, לא את הסימן.",
+                "say_en": "Turn over the number, not the sign."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "In three sentences",
-      "title_he": "בשלושה משפטים",
-      "body_en_md": "Asymptotes say where the graph is heading. At the ends the stronger term decides, numbers next to it disappear, and a number outside moves the asymptote. Near a forbidden point, factor and cancel first, and only then decide whether it is an asymptote or a hole.",
-      "body_he_md": "האסימפטוטות אומרות לאן הגרף הולך. בקצוות האיבר החזק קובע, מספרים שלידו נעלמים, ומספר שבחוץ מזיז את האסימפטוטה. ליד נקודה אסורה קודם מפרקים ומצמצמים, ורק אז מחליטים אם זו אסימפטוטה או חור."
+      "title_en": "What to remember, and one alone",
+      "title_he": "מה לזכור, ותרגיל לבד",
+      "body_en_md": "1. **Domain.** Which values are forbidden?\n2. **Suspects.** Cancel. Still zero below: a wall. No longer: a hole.\n3. **Ends.** Strong denominator: $0$. A draw: the ratio of the coefficients. Strong numerator: none.\n4. **A number outside?** Add it at the end.\n5. **$\\frac1f$?** A zero becomes a wall, and a minimum becomes a maximum.\n\nCheck on a calculator with $1000$.\n\n**Alone:** $f(x)=\\frac{6x^2-6}{2x^2-2x}$.",
+      "body_he_md": "1. **תחום.** אילו ערכים אסורים?\n2. **חשודים.** מצמצמים. עדיין אפס למטה: קיר. כבר לא: חור.\n3. **קצוות.** מכנה חזק: $0$. תיקו: יחס המקדמים. מונה חזק: אין.\n4. **מספר בחוץ?** מוסיפים בסוף.\n5. **$\\frac1f$?** אפס הופך לקיר, ומינימום הופך למקסימום.\n\nבודקים במחשבון עם $1000$.\n\n**לבד:** $f(x)=\\frac{6x^2-6}{2x^2-2x}$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "אילו ערכים אסורים?",
+            "prompt_en": "Which values are forbidden?",
+            "options_he": [
+              "$x=1,\\ x=-1$",
+              "$x=0,\\ x=1$",
+              "$x=0,\\ x=2$"
+            ],
+            "options_en": [
+              "$x=1,\\ x=-1$",
+              "$x=0,\\ x=1$",
+              "$x=0,\\ x=2$"
+            ],
+            "correct": 1,
+            "hint_he": "פרקו: $2x^2-2x=2x(x-1)$.",
+            "hint_en": "Factor: $2x^2-2x=2x(x-1)$.",
+            "right_he": "$2x(x-1)=0$.",
+            "right_en": "$2x(x-1)=0$."
+          },
+          {
+            "prompt_he": "ב-$x=1$ יש חור. באיזה גובה?",
+            "prompt_en": "At $x=1$ there is a hole. At what height?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "פרקו גם את המונה: $6(x-1)(x+1)$.",
+            "hint_en": "Factor the numerator too: $6(x-1)(x+1)$.",
+            "right_he": "אחרי הצמצום: $\\frac{6(x+1)}{2x}$, וב-$1$ יוצא $\\frac{12}2=6$.",
+            "right_en": "After cancelling: $\\frac{6(x+1)}{2x}$, and at $1$ we get $\\frac{12}2=6$."
+          },
+          {
+            "prompt_he": "מה האסימפטוטה האופקית? $y=$ ?",
+            "prompt_en": "What is the horizontal asymptote? $y=$ ?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "תיקו. מה המקדמים?",
+            "hint_en": "A draw. What are the coefficients?",
+            "right_he": "$\\frac62=3$.",
+            "right_en": "$\\frac62=3$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -1099,7 +1787,7 @@
   ],
   "est_minutes": 40,
   "author": "claude-2026",
-  "version": 2,
+  "version": 5,
   "level_focus": null,
   "skill_atom_bank": [
     "limit_dominant_term",

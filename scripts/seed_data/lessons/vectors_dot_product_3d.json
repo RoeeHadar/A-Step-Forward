@@ -5,1094 +5,1708 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "Vectors in 3D — Dot Product, Projection & Cross Product",
-  "title_he": "וקטורים ב-3D — מכפלה סקלרית, הטלה ומכפלה וקטורית",
-  "summary_en": "The dot product measures how much two vectors align; the cross product produces a perpendicular vector. Together they unlock angles, projections, and triangle areas in 3D.",
-  "summary_he": "המכפלה הסקלרית מודדת כמה שני וקטורים מיושרים; המכפלה הווקטורית מייצרת וקטור מאונך. ביחד הן פותחות זוויות, הטלות ושטחי משולש ב-3D.",
+  "title_en": "Vectors in space: scalar product, line and plane",
+  "title_he": "וקטורים במרחב: מכפלה סקלרית, ישר ומישור",
+  "summary_en": "Three numbers instead of two, angles and perpendiculars, and how a line and a plane meet.",
+  "summary_he": "שלושה מספרים במקום שניים, זווית ומאונכות, ואיך ישר ומישור נפגשים.",
   "sections": [
     {
-      "id": "intro",
       "kind": "intro",
-      "title_en": "From 2D to 3D — why we need new products",
-      "title_he": "מ-2D ל-3D — למה צריך מכפלות חדשות",
-      "body_en_md": "In 2D you already linked angles to $\\cos\\theta$ and used component arithmetic for displacement. In **3D** every vector has a third coordinate — height, depth, or a force along the $z$-axis — and many 2D shortcuts no longer apply. Multiplying matching components term-by-term does not, by itself, yield a scalar that measures alignment or length in a way you can trust on exams.\n\nTwo structured products fill that gap:\n- The **dot product** $\\mathbf{u}\\cdot\\mathbf{v}$ returns a **scalar** that encodes how much one vector points along another (including the perpendicular case $\\mathbf{u}\\cdot\\mathbf{v}=0$).\n- The **cross product** $\\mathbf{u}\\times\\mathbf{v}$ returns a **vector** perpendicular to both inputs; its magnitude equals parallelogram area.\n\nOn Israeli Bagrut 5-unit geometry and in physics (work, torque, normals to planes), these operations appear constantly. This lesson moves you from definitions to angle, projection, and area — always tying algebra to a picture in space.",
-      "body_he_md": "ב-2D כבר קישרתם זוויות ל-$\\cos\\theta$ ועבדתם עם רכיבים. ב-**3D** לכל וקטור יש רכיב שלישי — גובה, עומק, או כוח לאורך ציר $z$ — ורבים מהקיצורים של 2D כבר לא מספיקים. כפל רכיב-ברכיב בלבד לא נותן מספר סקלרי שמודד יישור או אורך בצורה אמינה בבחינה.\n\nשני מוצרים מובנים סוגרים את הפער:\n- **מכפלה סקלרית** $\\mathbf{u}\\cdot\\mathbf{v}$ מחזירה **מספר** שמקודד כמה וקטור אחד מצביע לאורך השני (כולל ניצבות: $\\mathbf{u}\\cdot\\mathbf{v}=0$).\n- **מכפלה וקטורית** $\\mathbf{u}\\times\\mathbf{v}$ מחזירה **וקטור** מאונך לשניהם; גודלה שווה לשטח מקבילית.\n\nבבגרות 5 יחידות ובפיזיקה (עבודה, מומנט, נורמל למישור) הפעולות האלה חוזרות שוב ושוב. השיעור מוביל מהגדרות לזווית, הטלה ושטח — תמיד עם קשר בין אלגברה לתמונה במרחב."
-    },
-    {
-      "id": "definition",
-      "kind": "definition",
-      "title_en": "Dot product and cross product — definitions",
-      "title_he": "מכפלה סקלרית ווקטורית — הגדרות",
-      "body_en_md": "For $\\mathbf{u}=(u_1,u_2,u_3)$ and $\\mathbf{v}=(v_1,v_2,v_3)$ in standard coordinates:\n\n**Dot product (algebraic and geometric):**\n$$\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2+u_3v_3=|\\mathbf{u}||\\mathbf{v}|\\cos\\theta$$\nwhere $\\theta\\in[0°,180°]$ is the angle between the vectors when placed tail-to-tail.\n\n**Cross product (determinant form):**\n$$\\mathbf{u}\\times\\mathbf{v}=\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\u_1&u_2&u_3\\\\v_1&v_2&v_3\\end{vmatrix}$$\nExpand along the first row; the result is a vector. Its magnitude satisfies\n$$|\\mathbf{u}\\times\\mathbf{v}|=|\\mathbf{u}||\\mathbf{v}|\\sin\\theta$$\nwhich equals the **area of the parallelogram** spanned by $\\mathbf{u}$ and $\\mathbf{v}$.\n\n**Vector projection** of $\\mathbf{v}$ onto the line through $\\mathbf{u}$:\n$$\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$$\n\n**Scalar projection** (signed length along $\\mathbf{u}$): $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$.\n\n**Critical distinction:** dot → scalar; cross → vector. Never interchange the formulas.\n\n**Notation reminder:** $\\mathbf{i},\\mathbf{j},\\mathbf{k}$ are unit vectors along the axes. When expanding the cross determinant, the middle $\\mathbf{j}$ term carries a **minus sign** — the most frequent algebra error on Bagrut items.\n\n**Exam habit:** Label each formula as dot, cross, or projection before substituting numbers — graders reward correct setup.",
-      "body_he_md": "עבור $\\mathbf{u}=(u_1,u_2,u_3)$ ו-$\\mathbf{v}=(v_1,v_2,v_3)$ במערכת קואורדינטות סטנדרטית:\n\n**מכפלה סקלרית (אלגברית וגיאומטרית):**\n$$\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2+u_3v_3=|\\mathbf{u}||\\mathbf{v}|\\cos\\theta$$\nכאשר $\\theta\\in[0°,180°]$ היא הזווית בין הוקטורים כשמחברים זנב-לזנב.\n\n**מכפלה וקטורית (צורת דטרמיננטה):**\n$$\\mathbf{u}\\times\\mathbf{v}=\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\u_1&u_2&u_3\\\\v_1&v_2&v_3\\end{vmatrix}$$\nמפתחים לפי השורה הראשונה; התוצאה היא וקטור. הגודל מקיים\n$$|\\mathbf{u}\\times\\mathbf{v}|=|\\mathbf{u}||\\mathbf{v}|\\sin\\theta$$\nוזה שווה ל**שטח המקבילית** ש-$\\mathbf{u}$ ו-$\\mathbf{v}$ span.\n\n**הטלת וקטור** של $\\mathbf{v}$ על הישר שעובר בכיוון $\\mathbf{u}$:\n$$\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$$\n\n**הטלה סקלרית** (אורך חתום לאורך $\\mathbf{u}$): $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$.\n\n**הבחנה חשובה:** סקלרית → מספר; וקטורית → וקטור. אל תחליפו בין הנוסחאות.\n\n**תזכורת סימון:** $\\mathbf{i},\\mathbf{j},\\mathbf{k}$ הם וקטורי יחידה לאורך הצירים. בפתיחת דטרמיננטת המכפלה הווקטורית, האיבר של $\\mathbf{j}$ נושא **סימן מינוס** — השגיאה האלגברית הנפוצה ביותר בבגרות.\n\n**הרגל לבחינה:** סמנו כל נוסחה כסקלרית, וקטורית או הטלה לפני הצבה — בודקים נותנים נקודות על הגדרה נכונה."
-    },
-    {
-      "id": "theory",
-      "kind": "theory",
-      "title_en": "Properties and geometric meaning",
-      "title_he": "תכונות ומשמעות גיאומטרית",
-      "body_en_md": "**Dot product — geometric meaning and properties:**\n- The dot product measures **alignment**: positive when $\\theta<90°$, zero when perpendicular, negative when $\\theta>90°$.\n- $\\mathbf{u}\\cdot\\mathbf{v}=0 \\Leftrightarrow$ the vectors are **perpendicular** (either may be zero).\n- $\\mathbf{u}\\cdot\\mathbf{u}=|\\mathbf{u}|^2$ — the dot of a vector with itself is the squared length.\n- **Commutative:** $\\mathbf{u}\\cdot\\mathbf{v}=\\mathbf{v}\\cdot\\mathbf{u}$. Order does not matter.\n- **Distributive** over addition: $\\mathbf{u}\\cdot(\\mathbf{v}+\\mathbf{w})=\\mathbf{u}\\cdot\\mathbf{v}+\\mathbf{u}\\cdot\\mathbf{w}$.\n\n**Cross product — direction and properties:**\n- $\\mathbf{u}\\times\\mathbf{v}$ is **perpendicular** to both $\\mathbf{u}$ and $\\mathbf{v}$ (verify with dot products $=0$).\n- Direction follows the **right-hand rule**: curl fingers from $\\mathbf{u}$ toward $\\mathbf{v}$; thumb points along $\\mathbf{u}\\times\\mathbf{v}$.\n- **Anti-commutative:** $\\mathbf{u}\\times\\mathbf{v}=-\\mathbf{v}\\times\\mathbf{u}$. Swapping order flips the sign.\n- $\\mathbf{u}\\times\\mathbf{u}=\\mathbf{0}$ and parallel vectors give zero cross product.\n\n**Areas:** Parallelogram area $=|\\mathbf{u}\\times\\mathbf{v}|$. **Triangle area** with sides $\\mathbf{u},\\mathbf{v}$ $= \\frac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$.\n\n**Strategy:** Ask \"Do I need a number (angle, length, perpendicular test) or a perpendicular direction/area?\" — that tells you dot vs cross.\n\n**Bagrut habit:** Write the formula you are using before substituting numbers — partial credit often rewards correct setup even when arithmetic slips at the end.",
-      "body_he_md": "**מכפלה סקלרית — משמעות ותכונות:**\n- המכפלה הסקלרית מודדת **יישור**: חיובית כש-$\\theta<90°$, אפס כשניצבים, שלילית כש-$\\theta>90°$.\n- $\\mathbf{u}\\cdot\\mathbf{v}=0 \\Leftrightarrow$ הוקטורים **ניצבים** (אחד מהם יכול להיות אפס).\n- $\\mathbf{u}\\cdot\\mathbf{u}=|\\mathbf{u}|^2$ — מכפלה של וקטור בעצמו שווה לריבוע האורך.\n- **קומוטטיבית:** $\\mathbf{u}\\cdot\\mathbf{v}=\\mathbf{v}\\cdot\\mathbf{u}$. הסדר לא משנה.\n- **מתחלקת על חיבור:** $\\mathbf{u}\\cdot(\\mathbf{v}+\\mathbf{w})=\\mathbf{u}\\cdot\\mathbf{v}+\\mathbf{u}\\cdot\\mathbf{w}$.\n\n**מכפלה וקטורית — כיוון ותכונות:**\n- $\\mathbf{u}\\times\\mathbf{v}$ **מאונך** ל-$\\mathbf{u}$ ול-$\\mathbf{v}$ (אימות: מכפלה סקלרית עם כל אחד = 0).\n- הכיוון לפי **כלל היד הימנית**: כופפים אצבעות מ-$\\mathbf{u}$ ל-$\\mathbf{v}$; האגודל בכיוון $\\mathbf{u}\\times\\mathbf{v}$.\n- **אנטי-קומוטטיבית:** $\\mathbf{u}\\times\\mathbf{v}=-\\mathbf{v}\\times\\mathbf{u}$. החלפת סדר הופכת סימן.\n- $\\mathbf{u}\\times\\mathbf{u}=\\mathbf{0}$ ווקטורים מקבילים נותנים מכפלה וקטורית אפס.\n\n**שטחים:** שטח מקבילית $=|\\mathbf{u}\\times\\mathbf{v}|$. **שטח משולש** עם צלעות $\\mathbf{u},\\mathbf{v}$ $= \\frac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$.\n\n**אסטרטגיה:** שאלו \"צריך מספר (זווית, אורך, בדיקת ניצבות) או כיוון מאונך/שטח?\" — זה מכריע בין סקלרית לווקטורית.\n\n**הרגל לבגרות:** כתבו את הנוסחה לפני הצבת מספרים — לעיתים יש נקודות על הגדרה נכונה גם כשיש טעות חישוב בסוף."
-    },
-    {
-      "id": "worked_example_1",
-      "kind": "worked_example",
-      "example_number": 1,
-      "difficulty": "easy",
-      "title_en": "Worked Example 1 — dot product and angle",
-      "title_he": "דוגמה פתורה 1 — מכפלה סקלרית וזווית",
-      "body_en_md": "Let $\\mathbf{u}=(2,1,-1)$ and $\\mathbf{v}=(3,0,2)$. Find $\\mathbf{u}\\cdot\\mathbf{v}$ and the angle between them.\n\n### Move 1: Dot product by components\nMultiply matching entries and add:\n$$\\mathbf{u}\\cdot\\mathbf{v}=2\\cdot3+1\\cdot0+(-1)\\cdot2=6+0-2=4$$\n\n### Move 2: Magnitudes\n$$|\\mathbf{u}|=\\sqrt{2^2+1^2+(-1)^2}=\\sqrt{6},\\qquad |\\mathbf{v}|=\\sqrt{3^2+0^2+2^2}=\\sqrt{13}$$\n\n### Move 3: Angle via cosine\n$$\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}=\\frac{4}{\\sqrt{6}\\sqrt{13}}=\\frac{4}{\\sqrt{78}}\\approx 0.453$$\n$$\\theta=\\arccos(0.453)\\approx 63.1°$$\n\n**Why this method:** Component dot product is fast and exact; magnitudes come from $\\mathbf{u}\\cdot\\mathbf{u}$. On exams, keep radicals until the final step unless a decimal is requested.\n\n**Verify:** Both vectors have positive $x$-components but $\\mathbf{u}$ dips in $z$ while $\\mathbf{v}$ rises — an acute angle near $60°$ is plausible.\n\n**Exam note:** Write $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ before substituting decimals; graders often award partial credit for the exact radical form $\\dfrac{4}{\\sqrt{78}}$.\n\n### Move 4: Sanity check\nSince $\\mathbf{u}\\cdot\\mathbf{v}=4>0$, the angle is acute ($<90°$). A negative dot would signal an obtuse angle.\n\n**Answer:** $\\mathbf{u}\\cdot\\mathbf{v}=4$; $\\theta\\approx 63.1°$.",
-      "body_he_md": "נתון $\\mathbf{u}=(2,1,-1)$ ו-$\\mathbf{v}=(3,0,2)$. מצאו $\\mathbf{u}\\cdot\\mathbf{v}$ ואת הזווית ביניהם.\n\n### צעד 1: מכפלה סקלרית לפי רכיבים\nכופלים רכיבים תואמים ומחברים:\n$$\\mathbf{u}\\cdot\\mathbf{v}=2\\cdot3+1\\cdot0+(-1)\\cdot2=6+0-2=4$$\n\n### צעד 2: אורכים\n$$|\\mathbf{u}|=\\sqrt{2^2+1^2+(-1)^2}=\\sqrt{6},\\qquad |\\mathbf{v}|=\\sqrt{3^2+0^2+2^2}=\\sqrt{13}$$\n\n### צעד 3: זווית דרך קוסינוס\n$$\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}=\\frac{4}{\\sqrt{6}\\sqrt{13}}=\\frac{4}{\\sqrt{78}}\\approx 0.453$$\n$$\\theta=\\arccos(0.453)\\approx 63.1°$$\n\n**למה השיטה:** סקלרית ברכיבים מהירה ומדויקת; אורכים מ-$\\mathbf{u}\\cdot\\mathbf{u}$. בבחינה — השאירו שורשים עד הסוף אלא אם נדרש עשרוני.\n\n**אימות:** לשניהם $x$ חיובי, אך $\\mathbf{u}$ יורד ב-$z$ ו-$\\mathbf{v}$ עולה — זווית חדה סביב $60°$ הגיונית.\n\n**הערה לבחינה:** כתבו $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ לפני עשרוני; לעיתים יש נקודות על $\\dfrac{4}{\\sqrt{78}}$.\n\n### צעד 4: בדיקת הגיון\nמכיוון ש-$\\mathbf{u}\\cdot\\mathbf{v}=4>0$, הזווית חדה ($<90°$). סקלרית שלילית הייתה מסמנת זווית קהה.\n\n**תשובה:** $\\mathbf{u}\\cdot\\mathbf{v}=4$; $\\theta\\approx 63.1°$. זווית חדה מתאימה לסקלרית חיובית — בדקו תמיד את הסימן לפני $\\arccos$."
-    },
-    {
-      "id": "checkpoint_1",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Are $\\mathbf{a}=(1,2,-2)$ and $\\mathbf{b}=(2,1,2)$ perpendicular?",
-      "body_he_md": "האם $\\mathbf{a}=(1,2,-2)$ ו-$\\mathbf{b}=(2,1,2)$ ניצבים?",
-      "checkpoint_solution_en": "Perpendicularity is equivalent to a **zero dot product** — no need for angles or magnitudes.\n\n### Step 1: Compute the dot product\n$$\\mathbf{a}\\cdot\\mathbf{b}=1\\cdot2+2\\cdot1+(-2)\\cdot2=2+2-4=0$$\n\n### Step 2: Conclude\nSince $\\mathbf{a}\\cdot\\mathbf{b}=0$, the vectors are **perpendicular** ($\\theta=90°$).\n\n**Common slip:** Checking only two components or forgetting the third term $(-2)\\cdot2=-4$, which balances the sum.\n\n**Verify:** If either vector were scaled, perpendicularity would remain — dot product zero is a robust test.",
-      "checkpoint_solution_he": "ניצבות שקולה ל**מכפלה סקלרית אפס** — אין צורך בזווית או באורכים.\n\n### שלב 1: חישוב הסקלרית\n$$\\mathbf{a}\\cdot\\mathbf{b}=1\\cdot2+2\\cdot1+(-2)\\cdot2=2+2-4=0$$\n\n### שלב 2: מסקנה\nמכיוון ש-$\\mathbf{a}\\cdot\\mathbf{b}=0$, הוקטורים **ניצבים** ($\\theta=90°$).\n\n**טעות נפוצה:** בודקים רק שני רכיבים או שוכחים את $(-2)\\cdot2=-4$ שמאזן את הסכום.\n\n**אימות:** הכפלת וקטור בקבוע לא משנה ניצבות — אפס בסקלרית הוא בדיקה יציבה."
-    },
-    {
-      "id": "worked_example_2",
-      "kind": "worked_example",
-      "example_number": 2,
-      "difficulty": "medium",
-      "title_en": "Worked Example 2 — projection of $\\mathbf{v}$ onto $\\mathbf{u}$",
-      "title_he": "דוגמה פתורה 2 — הטלת $\\mathbf{v}$ על $\\mathbf{u}$",
-      "body_en_md": "Using $\\mathbf{u}=(2,1,-1)$ and $\\mathbf{v}=(3,0,2)$ from Example 1, find the **vector projection** of $\\mathbf{v}$ onto $\\mathbf{u}$ and the **scalar projection** (signed length).\n\n### Move 1: Gather dot product and $|\\mathbf{u}|^2$\nFrom Example 1: $\\mathbf{u}\\cdot\\mathbf{v}=4$. Also $|\\mathbf{u}|^2=2^2+1^2+(-1)^2=6$.\n\n### Move 2: Vector projection\n$$\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}=\\frac{4}{6}\\mathbf{u}=\\frac{2}{3}(2,1,-1)=\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$$\n\n### Move 3: Scalar projection\n$$\\text{comp}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}=\\frac{4}{\\sqrt{6}}=\\frac{2\\sqrt{6}}{3}$$\n\n**Why $|\\mathbf{u}|^2$ in the vector formula:** The projection vector must be parallel to $\\mathbf{u}$; dividing by squared length normalizes the direction while scaling by the dot product.\n\n### Move 4: Verify parallelism\nThe result $\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$ is $\\frac{2}{3}$ times $\\mathbf{u}$ — components share ratio $2:1:(-1)$.\n\n**Common slip:** Using $|\\mathbf{u}|$ instead of $|\\mathbf{u}|^2$ in the vector formula gives $\\frac{4}{\\sqrt{6}}\\mathbf{u}$, which has wrong length.\n\n**Answer:** $\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$; scalar length $\\frac{2\\sqrt{6}}{3}$.\n\n### Move 4: Orthogonality check\nThe remainder $\\mathbf{v}-\\text{proj}_{\\mathbf{u}}\\mathbf{v}$ should be perpendicular to $\\mathbf{u}$. Dot with $\\mathbf{u}$ to confirm zero — a quick self-check on projection problems.\n\n**Exam note:** Vector projection answers must be parallel to $\\mathbf{u}$; scalar projection is a single signed number.",
-      "body_he_md": "עם $\\mathbf{u}=(2,1,-1)$ ו-$\\mathbf{v}=(3,0,2)$ מדוגמה 1, מצאו **הטלת וקטור** של $\\mathbf{v}$ על $\\mathbf{u}$ ואת **ההטלה הסקלרית** (אורך חתום).\n\n### צעד 1: סקלרית ו-$|\\mathbf{u}|^2$\nמדוגמה 1: $\\mathbf{u}\\cdot\\mathbf{v}=4$. גם $|\\mathbf{u}|^2=2^2+1^2+(-1)^2=6$.\n\n### צעד 2: הטלת וקטור\n$$\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}=\\frac{4}{6}\\mathbf{u}=\\frac{2}{3}(2,1,-1)=\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$$\n\n### צעד 3: הטלה סקלרית\n$$\\text{comp}_{\\mathbf{u}}\\mathbf{v}=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}=\\frac{4}{\\sqrt{6}}=\\frac{2\\sqrt{6}}{3}$$\n\n**למה $|\\mathbf{u}|^2$ בנוסחת הוקטור:** ההטלה חייבת להיות מקבילה ל-$\\mathbf{u}$; חילוק בריבוע האורך מנרמל כיוון תוך קנה מידה לפי הסקלרית.\n\n### צעד 4: אימות מקביליות\nהתוצאה $\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$ היא $\\frac{2}{3}$ כפול $\\mathbf{u}$ — יחס רכיבים $2:1:(-1)$.\n\n**טעות נפוצה:** $|\\mathbf{u}|$ במקום $|\\mathbf{u}|^2$ נותן $\\frac{4}{\\sqrt{6}}\\mathbf{u}$ — אורך שגוי.\n\n**תשובה:** $\\text{proj}_{\\mathbf{u}}\\mathbf{v}=\\left(\\frac{4}{3},\\frac{2}{3},-\\frac{2}{3}\\right)$; אורך סקלרי $\\frac{2\\sqrt{6}}{3}$.\n\n### צעד 4: בדיקת ניצבות\nהשארית $\\mathbf{v}-\\text{proj}_{\\mathbf{u}}\\mathbf{v}$ צריכה להיות מאונכת ל-$\\mathbf{u}$. סקלרית עם $\\mathbf{u}$ לאימות אפס — בדיקה עצמית מהירה.\n\n**הערה לבחינה:** תשובת הטלת וקטור חייבת להיות מקבילה ל-$\\mathbf{u}$; הטלה סקלרית היא מספר חתום יחיד."
-    },
-    {
-      "id": "checkpoint_2",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Find $\\text{proj}_{\\mathbf{i}}\\mathbf{v}$ for $\\mathbf{v}=(5,3,-1)$. (Here $\\mathbf{i}=(1,0,0)$.)",
-      "body_he_md": "מצא $\\text{proj}_{\\mathbf{i}}\\mathbf{v}$ עבור $\\mathbf{v}=(5,3,-1)$.",
-      "checkpoint_solution_en": "Projecting onto $\\mathbf{i}=(1,0,0)$ keeps only the $x$-component of $\\mathbf{v}$.\n\n### Step 1: Dot product and squared length\n$$\\mathbf{i}\\cdot\\mathbf{v}=1\\cdot5+0\\cdot3+0\\cdot(-1)=5,\\qquad |\\mathbf{i}|^2=1$$\n\n### Step 2: Apply projection formula\n$$\\text{proj}_{\\mathbf{i}}\\mathbf{v}=\\frac{5}{1}\\mathbf{i}=(5,0,0)$$\n\n**Why this is quick:** Projection onto a coordinate axis zeroes out the other components — here $y=3$ and $z=-1$ disappear.\n\n**Common slip:** Using $|\\mathbf{i}|$ instead of $|\\mathbf{i}|^2$ in the denominator (both equal 1 here, but the habit matters on non-unit axes).\n\n**Verify:** $(5,0,0)\\cdot\\mathbf{v}=25$ and the projection lies on the $x$-axis as expected.",
-      "checkpoint_solution_he": "הטלה על $\\mathbf{i}=(1,0,0)$ משאירה רק את רכיב $x$ של $\\mathbf{v}$.\n\n### שלב 1: סקלרית וריבוע אורך\n$$\\mathbf{i}\\cdot\\mathbf{v}=1\\cdot5+0\\cdot3+0\\cdot(-1)=5,\\qquad |\\mathbf{i}|^2=1$$\n\n### שלב 2: נוסחת הטלה\n$$\\text{proj}_{\\mathbf{i}}\\mathbf{v}=\\frac{5}{1}\\mathbf{i}=(5,0,0)$$\n\n**למה זה מהיר:** הטלה על ציר קואורדינטות מאפסת רכיבים אחרים — כאן $y=3$ ו-$z=-1$ נעלמים.\n\n**טעות נפוצה:** שימוש ב-$|\\mathbf{i}|$ במקום $|\\mathbf{i}|^2$ במכנה (שניהם 1 כאן, אך ההרגל חשוב בצירים אחרים).\n\n**אימות:** $(5,0,0)$ על ציר $x$ — כצפוי."
-    },
-    {
-      "id": "worked_example_3",
-      "kind": "worked_example",
-      "example_number": 3,
-      "difficulty": "hard",
-      "title_en": "Worked Example 3 — triangle area via cross product",
-      "title_he": "דוגמה פתורה 3 — שטח משולש דרך מכפלה וקטורית",
-      "body_en_md": "Triangle with vertices $A=(1,0,0)$, $B=(0,2,0)$, $C=(0,0,3)$. Find its area using the cross product.\n\n### Move 1: Edge vectors from one vertex\n$$\\mathbf{AB}=B-A=(-1,2,0),\\qquad \\mathbf{AC}=C-A=(-1,0,3)$$\n\n### Move 2: Cross product via determinant\n$$\\mathbf{AB}\\times\\mathbf{AC}=\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\-1&2&0\\\\-1&0&3\\end{vmatrix}$$\n$\\mathbf{i}$-component: $(2)(3)-(0)(0)=6$. $\\mathbf{j}$-component: $-((-1)(3)-(0)(-1))=-(-3)=3$. $\\mathbf{k}$-component: $(-1)(0)-(2)(-1)=2$.\nResult: $(6,3,2)$.\n\n### Move 3: Magnitude and triangle area\n$$|\\mathbf{AB}\\times\\mathbf{AC}|=\\sqrt{6^2+3^2+2^2}=\\sqrt{49}=7$$\n$$\\text{Area}=\\frac{1}{2}\\times 7=3.5$$\n\n**Why cross product:** The parallelogram spanned by $\\mathbf{AB}$ and $\\mathbf{AC}$ has area $7$; the triangle is exactly half.\n\n**Verify:** All vertices lie in different coordinate planes — a non-degenerate 3D triangle; area $3.5$ is reasonable.\n\n**Answer:** $3.5$ square units.\n\n**Exam note:** Any pair of edges from the same vertex works — $\\mathbf{BA}\\times\\mathbf{BC}$ gives the same area magnitude.\n\n### Move 4: Triangle vs parallelogram\nExam wording \"triangle area\" always needs the factor $\\frac{1}{2}$ after $|\\mathbf{u}\\times\\mathbf{v}|$. Parallelogram problems omit the half.\n\n**Exam note:** Build $\\mathbf{AB}$ and $\\mathbf{AC}$ from the **same** vertex — mixing different starting points changes the cross product.",
-      "body_he_md": "משולש עם קודקודים $A=(1,0,0)$, $B=(0,2,0)$, $C=(0,0,3)$. מצאו שטח דרך מכפלה וקטורית.\n\n### צעד 1: וקטורי צלע מקודקוד אחד\n$$\\mathbf{AB}=B-A=(-1,2,0),\\qquad \\mathbf{AC}=C-A=(-1,0,3)$$\n\n### צעד 2: מכפלה וקטורית בדטרמיננטה\n$$\\mathbf{AB}\\times\\mathbf{AC}=\\begin{vmatrix}\\mathbf{i}&\\mathbf{j}&\\mathbf{k}\\\\-1&2&0\\\\-1&0&3\\end{vmatrix}$$\nרכיב $\\mathbf{i}$: $(2)(3)-(0)(0)=6$. $\\mathbf{j}$: $-((-1)(3)-(0)(-1))=3$. $\\mathbf{k}$: $(-1)(0)-(2)(-1)=2$.\nתוצאה: $(6,3,2)$.\n\n### צעד 3: גודל ושטח משולש\n$$|\\mathbf{AB}\\times\\mathbf{AC}|=\\sqrt{6^2+3^2+2^2}=\\sqrt{49}=7$$\n$$\\text{area}=\\frac{1}{2}\\times 7=3.5$$\n\n**למה וקטורית:** המקבילית ש-$\\mathbf{AB}$ ו-$\\mathbf{AC}$ פורשים שטחה $7$; המשולש — בדיוק חצי.\n\n### צעד 4: בדיקת $\\mathbf{j}$\nזכרו את **המינוס** על רכיב $\\mathbf{j}$ — טעות נפוצה הופכת $(6,-3,2)$ ומשנה את הגודל.\n\n**אימות:** שלושה קודקודים במישורים שונים — משולש תלת-ממדי לא מנוון; שטח $3.5$ סביר.\n\n**תשובה:** $3.5$ יחידות שטח.\n\n**הערה לבחינה:** כל זוג צלעות מאותו קודקוד — $\\mathbf{BA}\\times\\mathbf{BC}$ נותן אותו גודל שטח.\n\n### צעד 4: משולש מול מקבילית\nניסוח \"שטח משולש\" בבחינה תמיד דורש $\\frac{1}{2}$ אחרי $|\\mathbf{u}\\times\\mathbf{v}|$. בשאלות מקבילית — בלי חצי.\n\n**הערה לבחינה:** בנו $\\mathbf{AB}$ ו-$\\mathbf{AC}$ מאותו קודקוד — קודקוד התחלה שונה משנה את המכפלה הווקטורית."
-    },
-    {
-      "id": "method_guide",
-      "kind": "theory",
-      "title_en": "The Dot Product Measures Alignment — Two Formulas, One Meaning",
-      "title_he": "המכפלה הסקלרית מודדת יישור — שתי נוסחאות, משמעות אחת",
-      "body_en_md": "The dot product turns two vectors into a single number that measures **how much they point the same way**. Its power comes from having *two* equivalent formulas — one algebraic, one geometric — that you match to the question.\n\n### The two faces of the dot product\nGiven $\\vec a=(a_1,a_2,a_3)$ and $\\vec b=(b_1,b_2,b_3)$:\n$$\\vec a\\cdot\\vec b = a_1 b_1 + a_2 b_2 + a_3 b_3 \\qquad(\\text{algebraic}),$$\n$$\\vec a\\cdot\\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta \\qquad(\\text{geometric}).$$\nThe algebraic form is what you *compute*; the geometric form is what it *means*. Setting them equal is how you extract the angle between two vectors — the single most useful move in 3D geometry.\n\n### Reading the sign tells you the geometry\nBecause $|\\vec a|,|\\vec b|>0$, the sign of $\\vec a\\cdot\\vec b$ is the sign of $\\cos\\theta$:\n- **positive** → angle is acute (vectors broadly agree in direction),\n- **zero** → $\\cos 90°=0$, the vectors are **perpendicular**,\n- **negative** → angle is obtuse (they broadly oppose).\n\nSo a zero dot product is the clean, coordinate-free test for perpendicularity — no angle calculation needed.\n\n### Why projection falls out\n'How much of $\\vec a$ points along $\\vec b$?' is the **scalar projection** $\\dfrac{\\vec a\\cdot\\vec b}{|\\vec b|} = |\\vec a|\\cos\\theta$. The dot product is literally 'length of $\\vec a$ times how aligned it is with $\\vec b$'. This is why work in physics is $W=\\vec F\\cdot\\vec d$: only the part of the force along the displacement does work.\n\n### Finding the angle: the master formula\nRearranging the geometric form gives the go-to formula for the angle between two vectors:\n$$\\cos\\theta = \\frac{\\vec a\\cdot\\vec b}{|\\vec a|\\,|\\vec b|}.$$\nCompute the dot product (algebraic), divide by the two magnitudes, take $\\arccos$. Because $|\\cos\\theta|\\le 1$, the result is always a valid angle — a built-in sanity check (if you get $\\cos\\theta>1$, you made an arithmetic error).\n\n### Why it matters\nThe dot product powers angle-finding, perpendicularity tests, projections, the equation of a plane (via its normal vector), and work in physics. Whenever a problem asks 'how aligned?', 'at what angle?', or 'is it perpendicular?', the dot product is the first tool to reach for.",
-      "body_he_md": "המכפלה הסקלרית הופכת שני וקטורים למספר יחיד המודד **כמה הם מצביעים לאותו כיוון**. עוצמתה נובעת מכך שיש לה *שתי* נוסחאות שקולות — אחת אלגברית, אחת גיאומטרית — שאתם מתאימים לשאלה.\n\n### שני פניה של המכפלה הסקלרית\nבהינתן $\\vec a=(a_1,a_2,a_3)$ ו-$\\vec b=(b_1,b_2,b_3)$, הצורה האלגברית היא\n$$\\vec a\\cdot\\vec b = a_1 b_1 + a_2 b_2 + a_3 b_3,$$\nוהצורה הגיאומטרית היא\n$$\\vec a\\cdot\\vec b = |\\vec a|\\,|\\vec b|\\cos\\theta.$$\nהצורה האלגברית היא מה שאתם *מחשבים*; הצורה הגיאומטרית היא מה שהיא *אומרת*. השוואתן היא כיצד מחלצים את הזווית בין שני וקטורים — המהלך השימושי ביותר בגיאומטריה תלת-ממדית.\n\n### קריאת הסימן אומרת לכם את הגיאומטריה\nמכיוון ש-$|\\vec a|,|\\vec b|>0$, הסימן של $\\vec a\\cdot\\vec b$ הוא הסימן של $\\cos\\theta$:\n- **חיובי** → הזווית חדה (הווקטורים מסכימים בגדול בכיוון),\n- **אפס** → $\\cos 90°=0$, הווקטורים **מאונכים**,\n- **שלילי** → הזווית קהה (הם מנוגדים בגדול).\n\nולכן מכפלה סקלרית אפסית היא המבחן הנקי וחסר-הקואורדינטות לניצבות — ללא צורך בחישוב זווית.\n\n### למה היטל נובע\n'כמה מ-$\\vec a$ מצביע לאורך $\\vec b$?' הוא ה**היטל הסקלרי** $\\dfrac{\\vec a\\cdot\\vec b}{|\\vec b|} = |\\vec a|\\cos\\theta$. המכפלה הסקלרית היא ממש 'אורך $\\vec a$ כפול כמה הוא מיושר עם $\\vec b$'. לכן עבודה בפיזיקה היא $W=\\vec F\\cdot\\vec d$: רק החלק של הכוח לאורך ההעתק מבצע עבודה.\n\n### מציאת הזווית: הנוסחה המרכזית\nסידור מחדש של הצורה הגיאומטרית נותן את נוסחת-המחדל לזווית בין שני וקטורים:\n$$\\cos\\theta = \\frac{\\vec a\\cdot\\vec b}{|\\vec a|\\,|\\vec b|}.$$\nחשבו את המכפלה הסקלרית (אלגברית), חלקו בשני הגדלים, קחו $\\arccos$. מכיוון ש-$|\\cos\\theta|\\le 1$, התוצאה תמיד זווית תקפה — בדיקת היגיון מובנית (אם קיבלתם $\\cos\\theta>1$, טעיתם בחשבון).\n\n### למה זה חשוב\nהמכפלה הסקלרית מפעילה מציאת זוויות, מבחני ניצבות, היטלים, את משוואת המישור (דרך וקטור הנורמל שלו), ועבודה בפיזיקה. כשבעיה שואלת 'כמה מיושר?', 'באיזו זווית?', או 'האם ניצב?', המכפלה הסקלרית היא הכלי הראשון שאליו פונים."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Angle Between Two 3D Vectors and a Perpendicularity Check",
-      "title_he": "דוגמה פתורה 4 — זווית בין שני וקטורים תלת-ממדיים ובדיקת ניצבות",
-      "body_en_md": "**Problem.** Let $\\vec a = (1, 2, 2)$ and $\\vec b = (2, 0, -1)$. (a) Find the angle between them. (b) Find a value of $t$ making $\\vec c = (t, 1, 2)$ perpendicular to $\\vec a$.\n\n### Part (a), Step 1: dot product (algebraic form)\n$$\\vec a\\cdot\\vec b = (1)(2) + (2)(0) + (2)(-1) = 2 + 0 - 2 = 0.$$\n\n### Part (a), Step 2: interpret the sign immediately\nThe dot product is **zero**, so $\\cos\\theta = 0$ and $\\theta = 90°$. The vectors are already perpendicular — no magnitude computation was even needed.\n\n(For completeness: $|\\vec a| = \\sqrt{1+4+4} = 3$ and $|\\vec b| = \\sqrt{4+0+1} = \\sqrt5$, so $\\cos\\theta = \\tfrac{0}{3\\sqrt5} = 0$, confirming $\\theta=90°$.)\n\n### Part (b): use the zero-dot-product test\nPerpendicular to $\\vec a$ means $\\vec c\\cdot\\vec a = 0$:\n$$\\vec c\\cdot\\vec a = (t)(1) + (1)(2) + (2)(2) = t + 2 + 4 = t + 6.$$\nSet equal to zero:\n$$t + 6 = 0 \\;\\Longrightarrow\\; t = -6.$$\n\n### Check\nWith $t=-6$: $\\vec c=(-6,1,2)$, and $\\vec c\\cdot\\vec a = -6+2+4 = 0$. ✓ Perpendicular.\n\n**Answer:** (a) $\\theta = 90°$ (the vectors are perpendicular); (b) $t = -6$.\n\n**Meta-comment.** Both parts hinged on the same fact from the theory: a dot product of zero means perpendicular. In part (a) reading the sign short-circuited the whole angle calculation, and in part (b) setting the dot product to zero turned a geometric condition into a one-line equation for $t$.",
-      "body_he_md": "**בעיה.** יהיו $\\vec a = (1, 2, 2)$ ו-$\\vec b = (2, 0, -1)$. (א) מצאו את הזווית ביניהם. (ב) מצאו ערך של $t$ ההופך את $\\vec c = (t, 1, 2)$ לניצב ל-$\\vec a$.\n\n### חלק (א), שלב 1: מכפלה סקלרית (צורה אלגברית)\n$$\\vec a\\cdot\\vec b = (1)(2) + (2)(0) + (2)(-1) = 2 + 0 - 2 = 0.$$\n\n### חלק (א), שלב 2: פרשו את הסימן מיד\nהמכפלה הסקלרית **אפס**, ולכן $\\cos\\theta = 0$ ו-$\\theta = 90°$. הווקטורים כבר ניצבים — לא נדרש אפילו חישוב גדלים.\n\n(לשלמות: $|\\vec a| = \\sqrt{1+4+4} = 3$ ו-$|\\vec b| = \\sqrt{4+0+1} = \\sqrt5$, ולכן $\\cos\\theta = \\tfrac{0}{3\\sqrt5} = 0$, מאשר $\\theta=90°$.)\n\n### חלק (ב): השתמשו במבחן המכפלה-האפסית\nניצב ל-$\\vec a$ פירושו $\\vec c\\cdot\\vec a = 0$:\n$$\\vec c\\cdot\\vec a = (t)(1) + (1)(2) + (2)(2) = t + 2 + 4 = t + 6.$$\nהשוו לאפס:\n$$t + 6 = 0 \\;\\Longrightarrow\\; t = -6.$$\n\n### בדיקה\nעם $t=-6$: $\\vec c=(-6,1,2)$, ו-$\\vec c\\cdot\\vec a = -6+2+4 = 0$. ✓ ניצב.\n\n**תשובה:** (א) $\\theta = 90°$ (הווקטורים ניצבים); (ב) $t = -6$.\n\n**הערת סיכום.** שני החלקים נשענו על אותה עובדה מהתאוריה: מכפלה סקלרית אפס פירושה ניצבות. בחלק (א) קריאת הסימן קיצרה את כל חישוב הזווית, ובחלק (ב) השוואת המכפלה הסקלרית לאפס הפכה תנאי גיאומטרי למשוואה בת שורה אחת עבור $t$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "What does the dot product tell you about the angle?",
-      "title_he": "מה המכפלה הסקלרית מספרת על הזווית?",
-      "body_en_md": "The dot product is a single number, and its sign answers a simple question: **do the two vectors point in roughly the same direction?**\n\nTake $\\vec{a}=(2,1)$ and compute it with three vectors, component times component:\n\n| $\\vec{b}$ | $\\vec{a}\\cdot\\vec{b}$ | The angle |\n|---|---|---|\n| $(1,3)$ | $2\\cdot1+1\\cdot3=5$ | acute, roughly the same direction |\n| $(-1,2)$ | $2\\cdot(-1)+1\\cdot2=0$ | right angle, they are perpendicular |\n| $(-3,1)$ | $2\\cdot(-3)+1\\cdot1=-5$ | obtuse, roughly opposite directions |\n\n**Why does it work?** Because $\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$. Lengths are always positive, so the sign comes only from $\\cos\\theta$: positive for an acute angle, zero at $90^\\circ$, negative for an obtuse one.\n\n**How to use it:** to prove that two non-zero vectors are perpendicular, show that the dot product is $0$. You do not need to find the angle. And when you do compute an angle, the sign is a check: a negative product with an angle of $40^\\circ$ means there is a mistake.",
-      "body_he_md": "המכפלה הסקלרית היא מספר אחד, והסימן שלו עונה על שאלה פשוטה: **האם שני הווקטורים פונים בערך לאותו כיוון?**\n\nניקח $\\vec{a}=(2,1)$ ונחשב מול שלושה וקטורים, רכיבים כפול רכיבים:\n\n| $\\vec{b}$ | $\\vec{a}\\cdot\\vec{b}$ | הזווית |\n|---|---|---|\n| $(1,3)$ | $2\\cdot1+1\\cdot3=5$ | חדה, פונים לאותו כיוון בערך |\n| $(-1,2)$ | $2\\cdot(-1)+1\\cdot2=0$ | ישרה, הם ניצבים |\n| $(-3,1)$ | $2\\cdot(-3)+1\\cdot1=-5$ | קהה, פונים לכיוונים מנוגדים בערך |\n\n**למה זה עובד?** כי $\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$. האורכים תמיד חיוביים, ולכן הסימן בא רק מ-$\\cos\\theta$: חיובי בזווית חדה, אפס ב-$90^\\circ$, ושלילי בזווית קהה.\n\n**איך משתמשים:** כדי להוכיח ששני וקטורים (שונים מאפס) ניצבים, מראים שהמכפלה הסקלרית היא $0$. לא צריך למצוא את הזווית. וכשכן מחשבים זווית, הסימן הוא בדיקה: מכפלה שלילית עם זווית של $40^\\circ$ פירושה שיש טעות."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method guide",
-      "title_he": "מדריך שיטה",
-      "body_en_md": "Use this table as a **decision tree** before substituting numbers.\n\n| Task | Formula | Quick test |\n|---|---|---|\n| Dot product | $\\sum u_i v_i$ | Need one number? |\n| Angle between vectors | $\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ | Have both magnitudes? |\n| Perpendicularity check | $\\mathbf{u}\\cdot\\mathbf{v}=0$? | Yes/no only |\n| Projection vector | $\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$ | Denominator squared |\n| Scalar projection | $\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$ | Length along $\\mathbf{u}$ |\n| Cross product | $3\\times3$ determinant | Need $\\perp$ vector or area? |\n| Parallelogram area | $|\\mathbf{u}\\times\\mathbf{v}|$ | Two side vectors |\n| Triangle area | $\\frac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$ | Remember the half |\n\n**When to use:** Read the problem once, name its type, then open the matching row. If two rows seem possible, list givens before calculating.\n\n**Tip:** Write the formula you use on scratch paper — Bagrut partial credit often rewards correct setup.",
-      "body_he_md": "הטבלה היא **עץ החלטות** לפני הצבת מספרים.\n\n| משימה | נוסחה | בדיקה מהירה |\n|---|---|---|\n| מכפלה סקלרית | $\\sum u_i v_i$ | צריך מספר אחיד? |\n| זווית | $\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ | יש שני אורכים? |\n| ניצבות | $\\mathbf{u}\\cdot\\mathbf{v}=0$? | כן/לא בלבד |\n| הטלת וקטור | $\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$ | מכנה בריבוע |\n| הטלה סקלרית | $\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$ | אורך לאורך $\\mathbf{u}$ |\n| מכפלה וקטורית | דטרמיננטה $3\\times3$ | צריך $\\perp$ או שטח? |\n| שטח מקבילית | $|\\mathbf{u}\\times\\mathbf{v}|$ | שתי צלעות |\n| שטח משולש | $\\frac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$ | אל תשכחו חצי |\n\n**מתי להשתמש:** קראו את השאלה פעם, זהו סוג, ופתחו שורה מתאימה. אם שתי שורות מתאימות — רשמו נתונים לפני חישוב.\n\n**טיפ:** כתבו את הנוסחה על טיוטה — בבגרות לעיתים יש נקודות על הגדרה נכונה."
-    },
-    {
-      "id": "exercise_set",
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "$\\mathbf{u}=(1,0,2)$, $\\mathbf{v}=(3,1,-1)$. Compute $\\mathbf{u}\\cdot\\mathbf{v}$.",
-          "body_he": "$\\mathbf{u}=(1,0,2)$, $\\mathbf{v}=(3,1,-1)$. חשב $\\mathbf{u}\\cdot\\mathbf{v}$.",
-          "solution_en": "**Solution:**\n\n$1\\cdot3+0\\cdot1+2\\cdot(-1)=3+0-2=1$.",
-          "solution_he": "**פתרון:**\n\n$1$.",
-          "points": 5
+      "title_en": "Where is the drone?",
+      "title_he": "איפה הרחפן?",
+      "body_en_md": "To say where a car is parked, two numbers on a map are enough. A drone needs a **third: the height**.\n\nIn space every point is three numbers: $(x,y,z)$. Move the height of the drone and see how only the third number changes.\n\nA **vector** in space is three numbers too, called its **components**: how far we move in each direction. We find it just as in the plane: **end minus start**.\n\nFrom $A(1,2,0)$ to $B(3,5,6)$:\n\n$$\\overrightarrow{AB}=(3-1,\\ 5-2,\\ 6-0)$$\n\n$$\\overrightarrow{AB}=(2,3,6)$$",
+      "body_he_md": "כדי לומר איפה חנה מכונית, מספיקים שני מספרים על מפה. לרחפן צריך **שלישי: הגובה**.\n\nבמרחב כל נקודה היא שלושה מספרים: $(x,y,z)$. הזיזו את הגובה של הרחפן וראו איך רק המספר השלישי משתנה.\n\nגם **וקטור** במרחב הוא שלושה מספרים, ולהם קוראים **רכיבים**: כמה זזים בכל כיוון. מוצאים אותו כמו במישור: **סוף פחות התחלה**.\n\nמ-$A(1,2,0)$ אל $B(3,5,6)$:\n\n$$\\overrightarrow{AB}=(3-1,\\ 5-2,\\ 6-0)$$\n\n$$\\overrightarrow{AB}=(2,3,6)$$",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "start": 2,
+          "label_he": "גובה הרחפן",
+          "label_en": "Height of the drone"
         },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "$\\mathbf{a}=(2,-1,3)$. Compute $|\\mathbf{a}|$.",
-          "body_he": "$\\mathbf{a}=(2,-1,3)$. חשב $|\\mathbf{a}|$.",
-          "solution_en": "**Solution:**\n\n$\\sqrt{4+1+9}=\\sqrt{14}$.",
-          "solution_he": "**פתרון:**\n\n$\\sqrt{14}$.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Find the angle between $\\mathbf{u}=(1,0,0)$ and $\\mathbf{v}=(0,1,0)$.",
-          "body_he": "מצא את הזווית בין $\\mathbf{u}=(1,0,0)$ ל-$\\mathbf{v}=(0,1,0)$.",
-          "solution_en": "**Solution:**\n\n$\\mathbf{u}\\cdot\\mathbf{v}=0$, so $\\theta=90°$.",
-          "solution_he": "**פתרון:**\n\n$\\theta=90°$ (ניצבים).",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Is $(1,1,1)$ perpendicular to $(1,-2,1)$?",
-          "body_he": "האם $(1,1,1)$ ניצב ל-$(1,-2,1)$?",
-          "solution_en": "**Solution:**\n\n$1-2+1=0$. Yes.",
-          "solution_he": "**פתרון:**\n\nכן, ניצבים.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(1,2,2)$, $\\mathbf{v}=(2,1,-2)$. Find the angle.",
-          "body_he": "$\\mathbf{u}=(1,2,2)$, $\\mathbf{v}=(2,1,-2)$. מצא זווית.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\mathbf{u}\\cdot\\mathbf{v}=2+2-4=0$. $\\theta=90°$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\theta=90°$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Find $\\text{proj}_{(1,0,0)}(3,4,5)$.",
-          "body_he": "מצא $\\text{proj}_{(1,0,0)}(3,4,5)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(3,0,0)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$(3,0,0)$.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(1,1,0)$, $\\mathbf{v}=(1,0,1)$. Find $\\text{proj}_{\\mathbf{u}}\\mathbf{v}$.",
-          "body_he": "$\\mathbf{u}=(1,1,0)$, $\\mathbf{v}=(1,0,1)$. מצא $\\text{proj}_{\\mathbf{u}}\\mathbf{v}$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\mathbf{u}\\cdot\\mathbf{v}=1$, $|\\mathbf{u}|^2=2$. $\\text{proj}=\\frac{1}{2}(1,1,0)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\frac{1}{2}(1,1,0)$.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Compute $(1,0,0)\\times(0,1,0)$.",
-          "body_he": "חשב $(1,0,0)\\times(0,1,0)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(0\\cdot0-0\\cdot1, 0\\cdot0-1\\cdot0, 1\\cdot1-0\\cdot0)=(0,0,1)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$(0,0,1)=\\mathbf{k}$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(1,2,0)$, $\\mathbf{v}=(0,1,3)$. Compute $\\mathbf{u}\\times\\mathbf{v}$.",
-          "body_he": "$\\mathbf{u}=(1,2,0)$, $\\mathbf{v}=(0,1,3)$. חשב $\\mathbf{u}\\times\\mathbf{v}$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(2\\cdot3-0\\cdot1, 0\\cdot0-1\\cdot3, 1\\cdot1-2\\cdot0)=(6,-3,1)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$(6,-3,1)$.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Area of triangle with vertices $A=(0,0,0)$, $B=(1,2,0)$, $C=(0,1,3)$.",
-          "body_he": "שטח משולש: $A=(0,0,0)$, $B=(1,2,0)$, $C=(0,1,3)$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$\\mathbf{AB}=(1,2,0)$, $\\mathbf{AC}=(0,1,3)$. $\\mathbf{AB}\\times\\mathbf{AC}=(6,-3,1)$. Area$=\\frac{\\sqrt{46}}{2}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\frac{\\sqrt{46}}{2}$.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "For what $k$ is $(1,k,2)$ perpendicular to $(k,3,-1)$?",
-          "body_he": "לאיזה $k$ הוקטורים $(1,k,2)$ ו-$(k,3,-1)$ ניצבים?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$k+3k-2=0$, $4k=2$, $k=\\frac{1}{2}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$k=\\frac{1}{2}$.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Find a unit vector perpendicular to both $(1,1,0)$ and $(0,1,1)$.",
-          "body_he": "מצא וקטור יחידה מאונך ל-$(1,1,0)$ ול-$(0,1,1)$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nCross product: $(1,-1,1)$. $|(1,-1,1)|=\\sqrt{3}$. Unit: $\\frac{1}{\\sqrt{3}}(1,-1,1)$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\frac{1}{\\sqrt{3}}(1,-1,1)$.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Parallelogram with sides $\\mathbf{u}=(2,1,0)$ and $\\mathbf{v}=(0,3,1)$. Find its area.",
-          "body_he": "מקבילית עם צלעות $\\mathbf{u}=(2,1,0)$ ו-$\\mathbf{v}=(0,3,1)$. מצא שטח.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$\\mathbf{u}\\times\\mathbf{v}=(1,-2,6)$. Area$=\\sqrt{1+4+36}=\\sqrt{41}$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\sqrt{41}$.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": "pitfall",
-      "kind": "pitfall",
-      "title_en": "Common pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "1. **Dot vs cross:** The dot product returns a **scalar** (one number); the cross product returns a **vector** (three components). Mixing them in one expression is a dimension error.\n\n2. **Order matters for cross:** $\\mathbf{u}\\times\\mathbf{v}=-\\mathbf{v}\\times\\mathbf{u}$. Reversing order flips the sign — critical for normals and right-hand-rule direction.\n\n3. **Projection denominator:** Vector projection uses $|\\mathbf{u}|^2$ in the denominator, not $|\\mathbf{u}|$. Scalar projection uses $|\\mathbf{u}|$ without squaring.\n\n4. **Angle formula:** $\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ requires **arccos**; the angle lies in $[0°,180°]$. Forgetting a magnitude produces impossible cosine values.\n\n5. **Triangle vs parallelogram area:** $|\\mathbf{u}\\times\\mathbf{v}|$ is parallelogram area; triangle area needs the extra factor $\\frac{1}{2}$.\n\n6. **Determinant sign on $\\mathbf{j}$:** The middle term of the cross expansion carries a **minus** sign — the most frequent algebra slip in 3D.\n\n**Exam habit:** After computing, ask \"scalar or vector?\" and \"did I halve for a triangle?\"",
-      "body_he_md": "1. **סקלרי מול וקטורי:** מכפלה סקלרית מחזירה **מספר**; וקטורית — **וקטור** (שלושה רכיבים). ערבוב בביטוי אחד = שגיאת ממד.\n\n2. **סדר חשוב בוקטורית:** $\\mathbf{u}\\times\\mathbf{v}=-\\mathbf{v}\\times\\mathbf{u}$. החלפת סדר הופכת סימן — קריטי לנורמלים ולכלל יד ימין.\n\n3. **מכנה בהטלה:** הטלת וקטור משתמשת ב-$|\\mathbf{u}|^2$, לא ב-$|\\mathbf{u}|$. הטלה סקלרית — $|\\mathbf{u}|$ בלי ריבוע.\n\n4. **נוסחת זווית:** $\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$ דורשת **arccos**; הזווית ב-$[0°,180°]$. שכחת אורך נותנת ערכי קוסינוס בלתי אפשריים.\n\n5. **משולש מול מקבילית:** $|\\mathbf{u}\\times\\mathbf{v}|$ = שטח מקבילית; במשולש — $\\frac{1}{2}$.\n\n6. **סימן על $\\mathbf{j}$ בדטרמיננטה:** האיבר האמצעי במכפלה וקטורית עם **מינוס** — הטעות האלגברית הנפוצה ביותר ב-3D.\n\n**הרגל לבחינה:** אחרי חישוב — \"סקלר או וקטור?\" ו\"חילקתי בחצי למשולש?\""
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Dot and cross products are the bridge between **coordinate algebra** and **geometry in space** — not an isolated Bagrut topic.\n\n**Physics connections:** Work $W=\\mathbf{F}\\cdot\\mathbf{d}$ is a dot product; torque $\\boldsymbol{\\tau}=\\mathbf{r}\\times\\mathbf{F}$ is a cross product. A normal vector to a surface often comes from $\\mathbf{u}\\times\\mathbf{v}$.\n\n**Later math:** Multivariable calculus uses dot products for directional derivatives and cross products for surface integrals and curl. Mastering $3\\times3$ determinants here pays off in `concept:determinants_cramer` and vector calculus courses.\n\n**Why it matters for exams:** Bagrut 5-unit items rarely ask only \"compute the dot product\" — they embed it in angle, projection, or area word problems. Recognizing which product fits the wording is worth as much as arithmetic accuracy.",
-      "body_he_md": "מכפלות סקלרית ווקטורית הן הגשר בין **אלגברה בקואורדינטות** ל**גיאומטריה במרחב** — לא נושא מבודד בבגרות.\n\n**קשרים לפיזיקה:** עבודה $W=\\mathbf{F}\\cdot\\mathbf{d}$ היא סקלרית; מומנט $\\boldsymbol{\\tau}=\\mathbf{r}\\times\\mathbf{F}$ — וקטורית. נורמל למשטח לעיתים מ-$\\mathbf{u}\\times\\mathbf{v}$.\n\n**מתמטיקה בהמשך:** חדו\"א משתמש בסקלרית לנגזרות כיווניות ובוקטורית לאינטגרלים על משטחים. שליטה בדטרמיננטה $3\\times3$ כאן משתלמת ב-`concept:determinants_cramer` ובקורסי חשבון וקטורי.\n\n**למה חשוב לבחינות:** שאלות 5 יחידות לעיתים רחוקות מבקשות רק \"חשב סקלרית\" — הן שולבות בזווית, הטלה או שטח. זיהוי המוצר המתאים לניסוח שווה כמו דיוק חישובי."
-    },
-    {
-      "id": "before_exam",
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Quick reference — say each aloud once:**\n\n- $\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2+u_3v_3$; perpendicular $\\Leftrightarrow$ dot $=0$.\n- $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; use $\\arccos$; angle in $[0°,180°]$.\n- Vector projection: $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$ — denominator is **squared** length.\n- Cross product: expand $3\\times3$ determinant; watch the **minus** on the $\\mathbf{j}$ term.\n- $|\\mathbf{u}\\times\\mathbf{v}|=$ parallelogram area; triangle $=\\dfrac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$.\n\n**Last review:** Solve checkpoint 1 (perpendicularity) and checkpoint 2 (projection on $\\mathbf{i}$) without looking at notes. Under 3 minutes total means the formulas are ready. If you hesitate on the cross determinant, redo worked example 3 once. Bring a clean scratch grid for $3\\times3$ expansions.",
-      "body_he_md": "**עזר — אמרו כל נוסחה בקול פעם אחת:**\n\n- $\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2+u_3v_3$; ניצבות $\\Leftrightarrow$ אפס.\n- $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; $\\arccos$; זווית ב-$[0°,180°]$.\n- הטלת וקטור: $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$ — מכנה **בריבוע**.\n- מכפלה וקטורית: דטרמיננטה $3\\times3$; שימו לב ל**מינוס** על $\\mathbf{j}$.\n- $|\\mathbf{u}\\times\\mathbf{v}|$ = שטח מקבילית; משולש $=\\dfrac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$.\n\n**חזרה אחרונה:** פתרו בדיקה 1 (ניצבות) ובדיקה 2 (הטלה על $\\mathbf{i}$) בלי הערות. פחות מ-3 דקות — הנוסחאות מוכנות. אם נתקעים בדטרמיננטה, חזרו על דוגמה 3 פעם אחת."
-    },
-    {
-      "id": "summary",
-      "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Dot product:** scalar sum of matching components; $=0$ means perpendicular; also gives $|\\mathbf{u}|^2=\\mathbf{u}\\cdot\\mathbf{u}$.\n- **Angle:** $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; always in $[0°,180°]$.\n- **Projection:** vector $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$; scalar length $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$.\n- **Cross product:** vector $\\perp$ to both; anti-commutative; magnitude = parallelogram area.\n- **Triangle area:** $\\dfrac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$ from two side vectors.\n\n**Takeaway:** Before calculating, decide \"scalar tool (dot) or vector tool (cross)?\" — that choice should come from the problem wording alone.",
-      "body_he_md": "- **מכפלה סקלרית:** סכום מכפלות רכיבים; $=0$ → ניצבות; גם $|\\mathbf{u}|^2=\\mathbf{u}\\cdot\\mathbf{u}$.\n- **זווית:** $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; תמיד ב-$[0°,180°]$.\n- **הטלה:** וקטור $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|^2}\\mathbf{u}$; אורך סקלרי $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}|}$.\n- **מכפלה וקטורית:** וקטור $\\perp$ לשניהם; אנטי-קומוטטיבית; גודל = שטח מקבילית.\n- **שטח משולש:** $\\dfrac{1}{2}|\\mathbf{u}\\times\\mathbf{v}|$ משתי צלעות.\n\n**מסקנה:** לפני חישוב — \"כלי סקלרי (סקלרית) או וקטורי (וקטורית)?\" — הבחירה צריכה לנבוע מהניסוח בלבד."
-    }
-  ],
-  "agent_hints": {
-    "key_insights": [
-      "Dot product zero means perpendicular — use for angle checks.",
-      "Cross product direction: right-hand rule; magnitude = area.",
-      "Projection formula has $|\\mathbf{u}|^2$ in denominator, not $|\\mathbf{u}|$."
-    ],
-    "skill_atoms_unlocked": [
-      "dot_product",
-      "parallel_vectors",
-      "scalar_multiple",
-      "unit_vector",
-      "vector_addition",
-      "vector_angle",
-      "vector_magnitude",
-      "vector_projection"
-    ],
-    "tutor_pacing_hint": "Start with dot product and perpendicularity. Angle formula follows. Cross product is its own session.",
-    "common_misconceptions": [
-      {
-        "wrong": "A dot product of zero means one vector is zero",
-        "correction": "For vectors that are not zero, it means they are perpendicular.",
-        "detect_phrase_en": "dot product",
-        "detect_phrase_he": "מכפלה סקלרית"
-      },
-      {
-        "wrong": "A negative dot product is a mistake",
-        "correction": "It means the angle is larger than 90 degrees.",
-        "detect_phrase_en": "negative",
-        "detect_phrase_he": "שלילי"
-      },
-      {
-        "wrong": "The angle between a line and a plane comes straight from the normal",
-        "correction": "The normal gives the complement: use sine, or subtract from 90 degrees.",
-        "detect_phrase_en": "angle between",
-        "detect_phrase_he": "הזווית בין"
-      }
-    ]
-  },
-  "questions": [
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the vector $(2,3,6)$?",
-      "stem_he": "מהו האורך של הווקטור $(2,3,6)$?",
-      "explanation_en": "In space the third component joins in: $\\sqrt{2^2+3^2+6^2}=\\sqrt{4+9+36}=\\sqrt{49}=7$.",
-      "explanation_he": "במרחב מוסיפים גם את הרכיב השלישי: $\\sqrt{2^2+3^2+6^2}=\\sqrt{4+9+36}=\\sqrt{49}=7$.",
-      "answer_payload": {
-        "value": 7
-      },
-      "verify": {
-        "expr": "sqrt(2^2+3^2+6^2)",
-        "expected": 7,
-        "tol": 0.00001
-      },
-      "correct_answer": "7"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product $(1,2,3)\\cdot(4,5,6)$?",
-      "stem_he": "מהי המכפלה הסקלרית $(1,2,3)\\cdot(4,5,6)$?",
-      "explanation_en": "Multiply matching components and add: $4+10+18=32$. The result is one number. If you wrote $(4,10,18)$, you forgot to add.",
-      "explanation_he": "כופלים כל רכיב במתאים לו ומחברים: $4+10+18=32$. התוצאה היא מספר אחד. אם רשמתם $(4,10,18)$, שכחתם לחבר.",
-      "answer_payload": {
-        "value": 32
-      },
-      "verify": {
-        "expr": "1*4+2*5+3*6",
-        "expected": 32,
-        "tol": 0.00001
-      },
-      "correct_answer": "32"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_addition"
-      ],
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-component of $(1,2,3)+(4,5,6)$?",
-      "stem_he": "מהו רכיב ה-$x$ של $(1,2,3)+(4,5,6)$?",
-      "explanation_en": "Add the first components: $1+4=5$. The whole sum is $(5,7,9)$.",
-      "explanation_he": "מחברים את הרכיבים הראשונים: $1+4=5$. הסכום כולו הוא $(5,7,9)$.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "1+4",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "scalar_multiple"
-      ],
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $z$-component of $2\\cdot(1,-2,3)$?",
-      "stem_he": "מהו רכיב ה-$z$ של $2\\cdot(1,-2,3)$?",
-      "explanation_en": "Multiply each component by $2$; the third is $2\\cdot3=6$. The whole vector is $(2,-4,6)$.",
-      "explanation_he": "כופלים כל רכיב ב-$2$, והשלישי הוא $2\\cdot3=6$. הווקטור כולו הוא $(2,-4,6)$.",
-      "answer_payload": {
-        "value": 6
-      },
-      "verify": {
-        "expr": "2*3",
-        "expected": 6,
-        "tol": 0.00001
-      },
-      "correct_answer": "6"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the vector $(1,2,2)$?",
-      "stem_he": "מהו האורך של הווקטור $(1,2,2)$?",
-      "explanation_en": "$\\sqrt{1^2+2^2+2^2}=\\sqrt{1+4+4}=\\sqrt9=3$. If you got $5$, you added the components without squares and a root.",
-      "explanation_he": "$\\sqrt{1^2+2^2+2^2}=\\sqrt{1+4+4}=\\sqrt9=3$. אם קיבלתם $5$, חיברתם את הרכיבים בלי ריבוע ושורש.",
-      "answer_payload": {
-        "value": 3
-      },
-      "verify": {
-        "expr": "sqrt(1+4+4)",
-        "expected": 3,
-        "tol": 0.00001
-      },
-      "correct_answer": "3"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product $(2,-1,3)\\cdot(1,4,2)$?",
-      "stem_he": "מהי המכפלה הסקלרית $(2,-1,3)\\cdot(1,4,2)$?",
-      "explanation_en": "$2\\cdot1+(-1)\\cdot4+3\\cdot2=2-4+6=4$. Mind the sign of the middle term.",
-      "explanation_he": "$2\\cdot1+(-1)\\cdot4+3\\cdot2=2-4+6=4$. שימו לב לסימן של האיבר האמצעי.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "2*1+(-1)*4+3*2",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Find the $k$ for which $(1,k,2)$ and $(3,6,1)$ are perpendicular. A fraction or a decimal is fine.",
-      "stem_he": "מצאו את $k$ שעבורו הווקטורים $(1,k,2)$ ו-$(3,6,1)$ מאונכים. אפשר לכתוב שבר או מספר עשרוני.",
-      "explanation_en": "Perpendicular means dot product $0$: $3+6k+2=0$, so $6k=-5$ and $k=-\\frac56\\approx-0.83$.",
-      "explanation_he": "מאונכים פירושו מכפלה סקלרית $0$: $3+6k+2=0$, לכן $6k=-5$ ו-$k=-\\frac56\\approx-0.83$.",
-      "answer_payload": {
-        "value": -0.8333,
-        "tolerance": 0.01
-      },
-      "verify": {
-        "expr": "-(1*3+2*1)/6",
-        "expected": -0.8333333333,
-        "tol": 0.001
-      },
-      "correct_answer": "-0.8333"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "unit_vector"
-      ],
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-component of the unit vector in the direction of $(2,3,6)$? A fraction or a decimal is fine.",
-      "stem_he": "מהו רכיב ה-$x$ של וקטור היחידה בכיוון $(2,3,6)$? אפשר לכתוב שבר או מספר עשרוני.",
-      "explanation_en": "The length is $\\sqrt{4+9+36}=7$. Divide the component by it: $\\frac27\\approx0.286$.",
-      "explanation_he": "אורך הווקטור הוא $\\sqrt{4+9+36}=7$. מחלקים את הרכיב באורך: $\\frac27\\approx0.286$.",
-      "answer_payload": {
-        "value": 0.2857,
-        "tolerance": 0.01
-      },
-      "verify": {
-        "expr": "2/7",
-        "expected": 0.2857142857,
-        "tol": 0.001
-      },
-      "correct_answer": "0.2857"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_projection"
-      ],
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the projection of $(3,4,0)$ on the $x$-axis, the direction $(1,0,0)$?",
-      "stem_he": "מהו אורך ההיטל של $(3,4,0)$ על ציר ה-$x$, כלומר בכיוון $(1,0,0)$?",
-      "explanation_en": "The projection on the $x$-axis is the vector's $x$-component: $3$. As a calculation: $(3,4,0)\\cdot(1,0,0)=3$, and the direction vector has length $1$. $5$ is the length of the whole vector.",
-      "explanation_he": "ההיטל על ציר ה-$x$ הוא רכיב ה-$x$ של הווקטור: $3$. בחישוב: $(3,4,0)\\cdot(1,0,0)=3$, ואורך וקטור הכיוון הוא $1$. $5$ הוא אורך הווקטור כולו.",
-      "answer_payload": {
-        "value": 3
-      },
-      "verify": {
-        "expr": "3",
-        "expected": 3,
-        "tol": 0.00001
-      },
-      "correct_answer": "3"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product of $(2,3,6)$ with itself?",
-      "stem_he": "מהי המכפלה הסקלרית של $(2,3,6)$ בעצמו?",
-      "explanation_en": "$4+9+36=49$, which is the length squared: $7^2$. Hence $|v|=\\sqrt{v\\cdot v}=7$.",
-      "explanation_he": "$4+9+36=49$, וזה האורך בריבוע: $7^2$. מכאן $|v|=\\sqrt{v\\cdot v}=7$.",
-      "answer_payload": {
-        "value": 49
-      },
-      "verify": {
-        "expr": "2*2+3*3+6*6",
-        "expected": 49,
-        "tol": 0.00001
-      },
-      "correct_answer": "49"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_angle"
-      ],
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the cosine of the angle between $(1,0,0)$ and $(1,1,0)$? Round to two decimals.",
-      "stem_he": "מהו קוסינוס הזווית בין $(1,0,0)$ ל-$(1,1,0)$? עגלו לשתי ספרות.",
-      "explanation_en": "The dot product is $1$ and the lengths are $1$ and $\\sqrt2$, so $\\cos\\theta=\\frac{1}{\\sqrt2}\\approx0.71$. The angle is $45^\\circ$: both vectors lie in the $xy$-plane, the second along the diagonal.",
-      "explanation_he": "המכפלה הסקלרית היא $1$ והאורכים $1$ ו-$\\sqrt2$, לכן $\\cos\\theta=\\frac{1}{\\sqrt2}\\approx0.71$. הזווית היא $45^\\circ$: שני הווקטורים במישור $xy$, והשני באלכסון.",
-      "answer_payload": {
-        "value": 0.7071,
-        "tolerance": 0.01
-      },
-      "verify": {
-        "expr": "1/sqrt(2)",
-        "expected": 0.7071067812,
-        "tol": 0.001
-      },
-      "correct_answer": "0.7071"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 12,
-      "kind": "mcq",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the dot product of two perpendicular vectors in space?",
-      "stem_he": "מהי המכפלה הסקלרית של שני וקטורים מאונכים במרחב?",
-      "explanation_en": "In space too $u\\cdot v=|u||v|\\cos\\theta$, and $\\cos90^\\circ=0$. So the product is $0$, which is the easiest test for perpendicular vectors.",
-      "explanation_he": "גם במרחב $u\\cdot v=|u||v|\\cos\\theta$, ו-$\\cos90^\\circ=0$. לכן המכפלה היא $0$, וזו הדרך הנוחה ביותר לבדוק מאונכות.",
-      "answer_payload": {
-        "options_en": [
-          "$0$",
-          "$1$",
-          "$-1$",
-          "undefined"
-        ],
-        "options_he": [
-          "$0$",
-          "$1$",
-          "$-1$",
-          "לא מוגדר"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$0$",
-        "$1$",
-        "$-1$",
-        "undefined"
-      ],
-      "options_he": [
-        "$0$",
-        "$1$",
-        "$-1$",
-        "לא מוגדר"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "parallel_vectors"
-      ],
-      "ord": 13,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which two vectors in space are parallel?",
-      "stem_he": "אילו שני וקטורים במרחב מקבילים?",
-      "explanation_en": "$(2,4,6)=2\\cdot(1,2,3)$: one number multiplies all the components, so they are parallel. In $(1,2,3)$ and $(3,2,1)$ the ratios differ: $3$, $1$ and $\\frac13$.",
-      "explanation_he": "$(2,4,6)=2\\cdot(1,2,3)$, אותו מספר כופל את כל הרכיבים, לכן הם מקבילים. ב-$(1,2,3)$ ו-$(3,2,1)$ היחסים שונים: $3$, $1$ ו-$\\frac13$.",
-      "answer_payload": {
-        "options_en": [
-          "$(2,4,6)$ and $(1,2,3)$",
-          "$(1,0,0)$ and $(0,1,0)$",
-          "$(1,2,3)$ and $(3,2,1)$",
-          "$(1,1,0)$ and $(0,0,1)$"
-        ],
-        "options_he": [
-          "$(2,4,6)$ ו-$(1,2,3)$",
-          "$(1,0,0)$ ו-$(0,1,0)$",
-          "$(1,2,3)$ ו-$(3,2,1)$",
-          "$(1,1,0)$ ו-$(0,0,1)$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$(2,4,6)$ and $(1,2,3)$",
-        "$(1,0,0)$ and $(0,1,0)$",
-        "$(1,2,3)$ and $(3,2,1)$",
-        "$(1,1,0)$ and $(0,0,1)$"
-      ],
-      "options_he": [
-        "$(2,4,6)$ ו-$(1,2,3)$",
-        "$(1,0,0)$ ו-$(0,1,0)$",
-        "$(1,2,3)$ ו-$(3,2,1)$",
-        "$(1,1,0)$ ו-$(0,0,1)$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product",
-        "vector_magnitude",
-        "parallel_vectors"
-      ],
-      "ord": 14,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which are true? (Select all.)",
-      "stem_he": "מה נכון? (בחרו הכול.)",
-      "explanation_en": "Only the fourth is false: for perpendicular vectors $\\cos90^\\circ=0$, so the dot product is $0$, not $1$. Parallel vectors come from each other by multiplying by a number, for example $(2,4)=2\\cdot(1,2)$.",
-      "explanation_he": "רק הרביעית שגויה: כשהווקטורים מאונכים $\\cos90^\\circ=0$, ולכן המכפלה הסקלרית היא $0$ ולא $1$. וקטורים מקבילים מתקבלים זה מזה בכפל במספר, למשל $(2,4)=2\\cdot(1,2)$.",
-      "answer_payload": {
-        "options_en": [
-          "$u\\cdot v=|u||v|\\cos\\theta$",
-          "$|v|^2=v\\cdot v$",
-          "Parallel vectors are scalar multiples",
-          "Perpendicular => dot product $1$"
-        ],
-        "options_he": [
-          "$u\\cdot v=|u||v|\\cos\\theta$",
-          "$|v|^2=v\\cdot v$",
-          "מקבילים = כפולה סקלרית",
-          "מאונכים => מכפלה $1$"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2
-        ]
-      }
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "parallel_vectors"
-      ],
-      "ord": 15,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/False: $(2,4,6)$ and $(1,2,3)$ are parallel.",
-      "stem_he": "נכון/לא נכון: $(2,4,6)$ ו-$(1,2,3)$ מקבילים.",
-      "explanation_en": "True. Each component of the first is $2$ times the matching one of the second: $(2,4,6)=2\\cdot(1,2,3)$. You must check all three components.",
-      "explanation_he": "נכון. כל רכיב של הראשון הוא פי $2$ מהרכיב המתאים בשני: $(2,4,6)=2\\cdot(1,2,3)$. חייבים לבדוק את כל שלושת הרכיבים.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 16,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/false: if $u\\cdot v=0$, then one of the vectors is the zero vector.",
-      "stem_he": "נכון/לא נכון: אם $u\\cdot v=0$, אז אחד הווקטורים הוא וקטור האפס.",
-      "explanation_en": "False. For example $(1,0)\\cdot(0,1)=0$ and neither vector is zero. They are simply perpendicular. This is where the dot product differs from multiplying numbers.",
-      "explanation_he": "לא נכון. למשל $(1,0)\\cdot(0,1)=0$, ושני הווקטורים שונים מאפס. הם פשוט מאונכים. בזה מכפלה סקלרית שונה מכפל של מספרים.",
-      "answer_payload": {
-        "correct": false
-      },
-      "correct_answer": "false"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "unit_vector"
-      ],
-      "ord": 17,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "A vector of length $1$ is called a … vector.",
-      "stem_he": "וקטור באורך $1$ נקרא וקטור …",
-      "explanation_en": "A unit vector. You get it by dividing a vector by its length: the direction stays and the length becomes $1$.",
-      "explanation_he": "וקטור יחידה. מקבלים אותו כשמחלקים וקטור באורך שלו: הכיוון נשאר והאורך הופך ל-$1$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "unit",
-          "unit vector",
-          "יחידה",
-          "וקטור יחידה",
-          "וקטור היחידה"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "unit",
-      "acceptable_answers": [
-        "unit",
-        "unit vector",
-        "יחידה",
-        "וקטור יחידה",
-        "וקטור היחידה"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 18,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "If $u\\cdot v=0$ and both nonzero, the vectors are …",
-      "stem_he": "אם $u\\cdot v=0$ ושניהם שונים מאפס, הווקטורים …",
-      "explanation_en": "They are perpendicular. $u\\cdot v=|u||v|\\cos\\theta$ and the lengths are not zero, so $\\cos\\theta=0$ and $\\theta=90^\\circ$.",
-      "explanation_he": "הם מאונכים. $u\\cdot v=|u||v|\\cos\\theta$, והאורכים אינם אפס, לכן $\\cos\\theta=0$ ו-$\\theta=90^\\circ$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "perpendicular",
-          "orthogonal",
-          "מאונכים",
-          "ניצבים",
-          "מאונכים זה לזה",
-          "ניצבים זה לזה",
-          "אורתוגונליים"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "perpendicular",
-      "acceptable_answers": [
-        "perpendicular",
-        "orthogonal",
-        "מאונכים",
-        "ניצבים",
-        "מאונכים זה לזה",
-        "ניצבים זה לזה",
-        "אורתוגונליים"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 19,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Fill: $u\\cdot v=u_x v_x+u_y v_y+\\underline{\\hspace{1cm}}$.",
-      "stem_he": "השלימו: $u\\cdot v=u_x v_x+u_y v_y+\\underline{\\hspace{1cm}}$.",
-      "explanation_en": "In space there are three components, each with its own product. After $x$ and $y$, the product of the $z$-components is missing: $u_zv_z$.",
-      "explanation_he": "במרחב יש שלושה רכיבים, ולכל אחד מכפלה משלו. אחרי $x$ ו-$y$ חסרה המכפלה של רכיבי ה-$z$: $u_zv_z$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "u_z v_z",
-          "uz*vz"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "u_z v_z"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 20,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Fill: $|v|=\\sqrt{v_x^2+v_y^2+\\underline{\\hspace{1cm}}}$.",
-      "stem_he": "השלימו: $|v|=\\sqrt{v_x^2+v_y^2+\\underline{\\hspace{1cm}}}$.",
-      "explanation_en": "Add the square of the third component, $v_z^2$. This is Pythagoras twice: once in the $xy$-plane, and then with the height $v_z$.",
-      "explanation_he": "מוסיפים את ריבוע הרכיב השלישי, $v_z^2$. זה פיתגורס פעמיים: פעם במישור $xy$, ואחר כך עם הגובה $v_z$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "v_z^2",
-          "vz^2"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "v_z^2"
-    },
-    {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product",
-        "vector_magnitude",
-        "vector_projection",
-        "vector_angle"
-      ],
-      "ord": 21,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "stem_en": "Match what you are looking for to the tool that finds it.",
-      "stem_he": "התאימו לכל דבר שמחפשים את הכלי שמוצא אותו.",
-      "explanation_en": "Find an angle with the dot product, because it contains $\\cos\\theta$. A length is the root of the sum of squared components. The projection says how much of the vector goes in a given direction. Divide a vector by its length to get a unit vector.",
-      "explanation_he": "זווית מוצאים במכפלה סקלרית, כי היא מכילה את $\\cos\\theta$. אורך הוא שורש סכום ריבועי הרכיבים. ההיטל אומר כמה מהווקטור הולך בכיוון נתון. וקטור יחידה מקבלים כשמחלקים את הווקטור באורך שלו.",
-      "answer_payload": {
-        "pairs": [
+        "figures": [
           {
-            "left_en": "Angle between vectors",
-            "left_he": "זווית בין וקטורים",
-            "right_en": "Dot product",
-            "right_he": "מכפלה סקלרית"
-          },
+            "type": "shape",
+            "size": [
+              11,
+              9.5
+            ],
+            "segments": [
+              {
+                "from": [
+                  4,
+                  3
+                ],
+                "to": [
+                  1.5,
+                  1.1
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4,
+                  3
+                ],
+                "to": [
+                  10,
+                  3
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4,
+                  3
+                ],
+                "to": [
+                  4,
+                  9
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  3,
+                  2.24
+                ],
+                "to": [
+                  7,
+                  2.24
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  8,
+                  3
+                ],
+                "to": [
+                  7,
+                  2.24
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  7,
+                  2.24
+                ],
+                "to": [
+                  7,
+                  "3+1*(t)-0.38*(2)"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  7,
+                  "3+1*(t)-0.38*(2)"
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.15,
+                  0.834
+                ],
+                "text": "x"
+              },
+              {
+                "at": [
+                  10.5,
+                  3
+                ],
+                "text": "y"
+              },
+              {
+                "at": [
+                  4,
+                  9.4
+                ],
+                "text": "z"
+              },
+              {
+                "at": [
+                  8.6,
+                  "3+1*(t)-0.38*(2)"
+                ],
+                "text": "(2, 4, {t})"
+              }
+            ],
+            "alt_he": "הרחפן מעל הנקודה (2,4) בגובה {t}.",
+            "alt_en": "The drone above the point (2,4) at height {t}."
+          }
+        ],
+        "tries": [
           {
-            "left_en": "Length",
-            "left_he": "אורך",
-            "right_en": "Root of the sum of squared components",
-            "right_he": "שורש סכום ריבועי הרכיבים"
-          },
-          {
-            "left_en": "The \"shadow\" of a vector on a direction",
-            "left_he": "ה\"צל\" של וקטור על כיוון",
-            "right_en": "Projection",
-            "right_he": "היטל"
-          },
-          {
-            "left_en": "Unit vector in the same direction",
-            "left_he": "וקטור יחידה באותו כיוון",
-            "right_en": "Divide the vector by its length",
-            "right_he": "חלוקת הווקטור באורך שלו"
+            "prompt_he": "$A(5,1,2)$, $B(2,1,6)$. מהו $\\overrightarrow{AB}$?",
+            "prompt_en": "$A(5,1,2)$, $B(2,1,6)$. What is $\\overrightarrow{AB}$?",
+            "options_he": [
+              "$(3,0,-4)$",
+              "$(-3,0,4)$",
+              "$(7,2,8)$"
+            ],
+            "options_en": [
+              "$(3,0,-4)$",
+              "$(-3,0,4)$",
+              "$(7,2,8)$"
+            ],
+            "correct": 1,
+            "hint_he": "סוף פחות התחלה, בכל מקום בנפרד.",
+            "hint_en": "End minus start, in each place separately.",
+            "right_he": "$(2-5,\\,1-1,\\,6-2)$.",
+            "right_en": "$(2-5,\\,1-1,\\,6-2)$."
           }
         ]
       }
     },
     {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "vector_angle"
-      ],
-      "ord": 22,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Order: find angle between two nonzero 3D vectors, starting with the dot product.",
-      "stem_he": "סדרו את השלבים למציאת הזווית בין שני וקטורים במרחב, שונים מאפס. התחילו במכפלה הסקלרית.",
-      "explanation_en": "The formula is $\\cos\\theta=\\frac{u\\cdot v}{|u||v|}$, exactly as in the plane. Work out the top and the lengths, divide, and only at the end find the angle from the cosine.",
-      "explanation_he": "הנוסחה היא $\\cos\\theta=\\frac{u\\cdot v}{|u||v|}$, בדיוק כמו במישור. מחשבים את המונה ואת האורכים, מחלקים, ורק בסוף מוצאים את הזווית מתוך הקוסינוס.",
-      "answer_payload": {
-        "items_en": [
-          "Compute dot product",
-          "Compute both magnitudes",
-          "Form $\\cos\\theta=(u\\cdot v)/(|u||v|)$",
-          "Take arccos if degrees needed"
+      "kind": "worked_example",
+      "title_en": "The length of a vector in space",
+      "title_he": "אורך של וקטור במרחב",
+      "body_en_md": "**How long is $\\overrightarrow{AB}=(2,3,6)$?**\n\nUse Pythagoras **twice**. Think of a box that measures $2$, $3$, $6$:\n\n1. The diagonal of the floor: $\\sqrt{2^2+3^2}=\\sqrt{13}$.\n2. Go up $6$: $\\sqrt{13+6^2}=\\sqrt{49}=7$.\n\nTogether this is one formula:\n\n$$|(x,y,z)|=\\sqrt{x^2+y^2+z^2}$$\n\nAdding, subtracting and multiplying by a number work as in the plane, component by component:\n\n$$2\\cdot(1,0,4)-(3,1,5)=(-1,-1,3)$$",
+      "body_he_md": "**מה האורך של $\\overrightarrow{AB}=(2,3,6)$?**\n\nמשתמשים בפיתגורס **פעמיים**. חשבו על קופסה שמידותיה $2$, $3$, $6$:\n\n1. האלכסון של הרצפה: $\\sqrt{2^2+3^2}=\\sqrt{13}$.\n2. עולים $6$ למעלה: $\\sqrt{13+6^2}=\\sqrt{49}=7$.\n\nביחד זו נוסחה אחת:\n\n$$|(x,y,z)|=\\sqrt{x^2+y^2+z^2}$$\n\nחיבור, חיסור וכפל במספר עובדים כמו במישור, רכיב אחרי רכיב:\n\n$$2\\cdot(1,0,4)-(3,1,5)=(-1,-1,3)$$",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              8.5,
+              8
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    6.4,
+                    2
+                  ],
+                  [
+                    5.6,
+                    1.392
+                  ],
+                  [
+                    3.2,
+                    1.392
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  4,
+                  6.8
+                ],
+                "to": [
+                  6.4,
+                  6.8
+                ]
+              },
+              {
+                "from": [
+                  6.4,
+                  6.8
+                ],
+                "to": [
+                  5.6,
+                  6.192
+                ]
+              },
+              {
+                "from": [
+                  5.6,
+                  6.192
+                ],
+                "to": [
+                  3.2,
+                  6.192
+                ]
+              },
+              {
+                "from": [
+                  3.2,
+                  6.192
+                ],
+                "to": [
+                  4,
+                  6.8
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  2
+                ],
+                "to": [
+                  4,
+                  6.8
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  6.4,
+                  2
+                ],
+                "to": [
+                  6.4,
+                  6.8
+                ]
+              },
+              {
+                "from": [
+                  5.6,
+                  1.392
+                ],
+                "to": [
+                  5.6,
+                  6.192
+                ]
+              },
+              {
+                "from": [
+                  3.2,
+                  1.392
+                ],
+                "to": [
+                  3.2,
+                  6.192
+                ]
+              },
+              {
+                "from": [
+                  4,
+                  2
+                ],
+                "to": [
+                  5.6,
+                  1.392
+                ],
+                "dashed": true,
+                "tone": "warm"
+              },
+              {
+                "from": [
+                  4,
+                  2
+                ],
+                "to": [
+                  5.6,
+                  6.192
+                ],
+                "tone": "accent",
+                "arrow": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  6.1,
+                  4.2
+                ],
+                "text": "6"
+              }
+            ],
+            "caption_he": "אלכסון הרצפה, ואז אלכסון הקופסה.",
+            "caption_en": "The floor diagonal, and then the diagonal of the box."
+          }
         ],
-        "items_he": [
-          "חשבו מכפלה סקלרית",
-          "חשבו גדלים",
-          "כתבו $\\cos\\theta$",
-          "arccos אם צריך"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
+        "key_he": "פיתגורס פעמיים: שורש של סכום הריבועים.",
+        "key_en": "Pythagoras twice: the root of the sum of the squares.",
+        "tries": [
+          {
+            "prompt_he": "מה האורך של $(4,-4,7)$?",
+            "prompt_en": "What is the length of $(4,-4,7)$?",
+            "accept": [
+              "9"
+            ],
+            "hint_he": "שימו לב: ריבוע של מספר שלילי הוא חיובי.",
+            "hint_en": "Notice: the square of a negative number is positive.",
+            "right_he": "$\\sqrt{16+16+49}=\\sqrt{81}=9$.",
+            "right_en": "$\\sqrt{16+16+49}=\\sqrt{81}=9$.",
+            "slips": [
+              {
+                "answer": "7",
+                "say_he": "המינוס נעלם בריבוע. גם 16 השני מתחבר.",
+                "say_en": "The minus disappears in the square. The second 16 is added too."
+              },
+              {
+                "answer": "81",
+                "say_he": "עוד לא הוצאתם שורש.",
+                "say_en": "You have not taken the root yet."
+              }
+            ]
+          }
         ]
       }
     },
     {
-      "points_level_min": "5pt",
+      "kind": "theory",
+      "title_en": "How much do they pull the same way?",
+      "title_he": "כמה הם מושכים לאותו כיוון?",
+      "body_en_md": "The **scalar product**, or **dot product**, is one number that says how much two vectors agree on the direction. There are two ways to work it out:\n\n$$\\underline{u}\\cdot\\underline{v}=x_1x_2+y_1y_2+z_1z_2$$\n\n$$\\underline{u}\\cdot\\underline{v}=|\\underline{u}||\\underline{v}|\\cos\\alpha$$\n\nThe first is for numbers, the second for an angle. For example $(2,1,2)\\cdot(3,0,1)=6+0+2=8$.\n\nThe sign tells the whole story:\n\n- **Positive:** an acute angle.\n- **Zero:** perpendicular.\n- **Negative:** an obtuse angle.",
+      "body_he_md": "**מכפלה סקלרית** היא מספר אחד שאומר כמה שני וקטורים מסכימים על הכיוון. יש שתי דרכים לחשב אותה:\n\n$$\\underline{u}\\cdot\\underline{v}=x_1x_2+y_1y_2+z_1z_2$$\n\n$$\\underline{u}\\cdot\\underline{v}=|\\underline{u}||\\underline{v}|\\cos\\alpha$$\n\nהראשונה בשביל מספרים, השנייה בשביל זווית. למשל $(2,1,2)\\cdot(3,0,1)=6+0+2=8$.\n\nהסימן מספר הכול:\n\n- **חיובי:** זווית חדה.\n- **אפס:** מאונכים.\n- **שלילי:** זווית קהה.",
+      "step": {
+        "key_he": "אפס פירושו מאונכים. זה הכלי החשוב ביותר במרחב.",
+        "key_en": "Zero means perpendicular. This is the most important tool in space.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$(1,2,2)$ עם $(2,2,1)$: $8$, חיובי. עם $(2,-2,1)$: $2-4+2=0$, מאונך. עם $(-1,-2,0)$: $-5$, שלילי.",
+            "body_en": "$(1,2,2)$ with $(2,2,1)$: $8$, positive. With $(2,-2,1)$: $2-4+2=0$, perpendicular. With $(-1,-2,0)$: $-5$, negative."
+          },
+          {
+            "kind": "graph",
+            "body_he": "המכפלה של שני וקטורים באורך 1, לפי הזווית ביניהם. ב-90 מעלות היא חוצה את האפס.",
+            "body_en": "The product of two vectors of length 1, by the angle between them. At 90 degrees it crosses zero.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -8,
+                190
+              ],
+              "y": [
+                -1.35,
+                1.35
+              ],
+              "curves": [
+                {
+                  "f": "cos(x*3.14159265/180)",
+                  "from": 0,
+                  "to": 180
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    90,
+                    0
+                  ]
+                }
+              ],
+              "xticks": [
+                90,
+                180
+              ],
+              "yticks": [
+                -1,
+                1
+              ],
+              "alt_he": "יורדת מ-1 ב-0 מעלות, דרך 0 ב-90, אל מינוס 1 ב-180.",
+              "alt_en": "It falls from 1 at 0 degrees, through 0 at 90, to minus 1 at 180."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "הצל של וקטור אחד על השני. צל ארוך באותו כיוון: חיובי. אין צל: אפס.",
+            "body_en": "The shadow of one vector on the other. A long shadow in the same direction: positive. No shadow: zero.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                10,
+                5.5
+              ],
+              "segments": [
+                {
+                  "from": [
+                    1,
+                    1
+                  ],
+                  "to": [
+                    9,
+                    1
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    1,
+                    1
+                  ],
+                  "to": [
+                    5.5,
+                    4.8
+                  ],
+                  "arrow": true,
+                  "tone": "accent"
+                },
+                {
+                  "from": [
+                    5.5,
+                    4.8
+                  ],
+                  "to": [
+                    5.5,
+                    1
+                  ],
+                  "dashed": true
+                }
+              ],
+              "angles": [
+                {
+                  "at": [
+                    5.5,
+                    1
+                  ],
+                  "from": [
+                    5.5,
+                    4.8
+                  ],
+                  "to": [
+                    9,
+                    1
+                  ],
+                  "right": true
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    3.2,
+                    0.4
+                  ],
+                  "text_he": "הצל",
+                  "text_en": "the shadow"
+                }
+              ],
+              "alt_he": "וקטור נטוי והצל שלו על וקטור אופקי.",
+              "alt_en": "A slanted vector and its shadow on a horizontal one."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "המכפלה שואלת: כמה מהווקטור הזה הולך בכיוון של השני?",
+            "body_en": "The product asks: how much of this vector goes in the direction of the other?"
+          },
+          {
+            "kind": "life",
+            "body_he": "דוחפים עגלה בסופר. דחיפה קדימה עוזרת. דחיפה הצידה לא מקדמת אותה בכלל: אפס. דחיפה אחורה עוצרת אותה.",
+            "body_en": "You push a cart in the shop. Pushing forward helps. Pushing sideways does not move it ahead at all: zero. Pushing back stops it."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה זה $(3,-1,2)\\cdot(1,5,4)$?",
+            "prompt_en": "What is $(3,-1,2)\\cdot(1,5,4)$?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "כפלו זוג זוג, ואז חברו.",
+            "hint_en": "Multiply pair by pair, and then add.",
+            "right_he": "$3-5+8=6$.",
+            "right_en": "$3-5+8=6$.",
+            "slips": [
+              {
+                "answer": "16",
+                "say_he": "שימו לב למינוס של 1-.",
+                "say_en": "Watch the minus of -1."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$\\underline{u}\\cdot\\underline{v}=-7$. הזווית ביניהם:",
+            "prompt_en": "$\\underline{u}\\cdot\\underline{v}=-7$. The angle between them is:",
+            "options_he": [
+              "חדה",
+              "ישרה",
+              "קהה"
+            ],
+            "options_en": [
+              "Acute",
+              "Right",
+              "Obtuse"
+            ],
+            "correct": 2,
+            "hint_he": "מה אומר הסימן?",
+            "hint_en": "What does the sign say?",
+            "right_he": "מכפלה שלילית, זווית קהה.",
+            "right_en": "A negative product, an obtuse angle."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Finding an angle",
+      "title_he": "למצוא זווית",
+      "body_en_md": "**Given $A(2,3,3)$, $B(1,1,1)$, $C(5,1,4)$. Find the angle $\\angle ABC$.**\n\n1. Both vectors **start at the vertex** $B$:\n\n$$\\overrightarrow{BA}=(1,2,2)$$\n\n$$\\overrightarrow{BC}=(4,0,3)$$\n\n2. The product: $4+0+6=10$.\n3. The lengths: $\\sqrt{1+4+4}=3$ and $\\sqrt{16+0+9}=5$.\n4. Isolate the cosine:\n\n$$\\cos\\alpha=\\frac{10}{3\\cdot5}=\\frac23$$\n\n5. $\\alpha\\approx48.2^\\circ$.\n\n**The common mistake:** taking $\\overrightarrow{AB}$ instead of $\\overrightarrow{BA}$. Then you get the angle that completes it to $180^\\circ$.",
+      "body_he_md": "**נתונות $A(2,3,3)$, $B(1,1,1)$, $C(5,1,4)$. מצאו את הזווית $\\angle ABC$.**\n\n1. שני הווקטורים **יוצאים מהקודקוד** $B$:\n\n$$\\overrightarrow{BA}=(1,2,2)$$\n\n$$\\overrightarrow{BC}=(4,0,3)$$\n\n2. מכפלה: $4+0+6=10$.\n3. אורכים: $\\sqrt{1+4+4}=3$ ו-$\\sqrt{16+0+9}=5$.\n4. מבודדים את הקוסינוס:\n\n$$\\cos\\alpha=\\frac{10}{3\\cdot5}=\\frac23$$\n\n5. $\\alpha\\approx48.2^\\circ$.\n\n**הטעות הנפוצה:** לקחת $\\overrightarrow{AB}$ במקום $\\overrightarrow{BA}$. אז מקבלים את הזווית המשלימה ל-$180^\\circ$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              5.6
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  1
+                ],
+                "to": [
+                  5,
+                  4.6
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  1,
+                  1
+                ],
+                "to": [
+                  9,
+                  1.6
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "angles": [
+              {
+                "at": [
+                  1,
+                  1
+                ],
+                "from": [
+                  9,
+                  1.6
+                ],
+                "to": [
+                  5,
+                  4.6
+                ],
+                "text": "α"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  1
+                ],
+                "text": "B"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  5.4,
+                  5
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  9.5,
+                  1.7
+                ],
+                "text": "C"
+              }
+            ],
+            "caption_he": "שני החצים יוצאים מ-B.",
+            "caption_en": "Both arrows start at B."
+          }
+        ],
+        "key_he": "קוסינוס הזווית: המכפלה חלקי האורכים.",
+        "key_en": "The cosine of the angle: the product over the lengths.",
+        "tries": [
+          {
+            "prompt_he": "$\\underline{u}=(2,1,2)$, $\\underline{v}=(0,3,4)$. מהו $\\cos\\alpha$? (שבר או מספר עשרוני, שתי ספרות אחרי הנקודה)",
+            "prompt_en": "$\\underline{u}=(2,1,2)$, $\\underline{v}=(0,3,4)$. What is $\\cos\\alpha$? (a fraction or a decimal, two decimal places)",
+            "accept": [
+              "11/15",
+              "0.73"
+            ],
+            "hint_he": "מכפלה למעלה, אורכים למטה.",
+            "hint_en": "The product on top, the lengths below.",
+            "right_he": "$\\frac{0+3+8}{3\\cdot5}=\\frac{11}{15}\\approx0.73$.",
+            "right_en": "$\\frac{0+3+8}{3\\cdot5}=\\frac{11}{15}\\approx0.73$.",
+            "slips": [
+              {
+                "answer": "11",
+                "say_he": "זו המכפלה. עוד צריך לחלק באורכים.",
+                "say_en": "That is the product. It still has to be divided by the lengths."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Perpendicular? Set it to zero",
+      "title_he": "מאונכים? משווים לאפס",
+      "body_en_md": "**For which $k$ are the vectors $\\underline{u}=(k,2,-1)$ and $\\underline{v}=(3,k,5)$ perpendicular?**\n\n$\\underline{u}\\cdot\\underline{v}=3k+2k-5=0$, so $5k=5$ and $k=1$.\n\n**And when are vectors parallel?** When one is a multiple of the other. $(2,-1,3)$ and $(6,-3,9)$ are parallel, because every component was multiplied by $3$.\n\n**Checking three points:** are $A(1,0,2)$, $B(2,3,3)$, $C(4,9,5)$ on one line?\n\n$\\overrightarrow{AB}=(1,3,1)$ and $\\overrightarrow{AC}=(3,9,3)$. The second is $3$ times the first, and they start at the same point. So **yes**.",
+      "body_he_md": "**לאיזה $k$ הווקטורים $\\underline{u}=(k,2,-1)$ ו-$\\underline{v}=(3,k,5)$ מאונכים?**\n\n$\\underline{u}\\cdot\\underline{v}=3k+2k-5=0$, ולכן $5k=5$ ו-$k=1$.\n\n**ומתי וקטורים מקבילים?** כשאחד הוא כפולה של השני. $(2,-1,3)$ ו-$(6,-3,9)$ מקבילים, כי כל רכיב נכפל ב-$3$.\n\n**בדיקה של שלוש נקודות:** האם $A(1,0,2)$, $B(2,3,3)$, $C(4,9,5)$ על ישר אחד?\n\n$\\overrightarrow{AB}=(1,3,1)$ ו-$\\overrightarrow{AC}=(3,9,3)$. השני הוא פי $3$ מהראשון, והם יוצאים מאותה נקודה. לכן **כן**.",
+      "step": {
+        "key_he": "מאונכים: מכפלה אפס. מקבילים: כפולה.",
+        "key_en": "Perpendicular: a zero product. Parallel: a multiple.",
+        "tries": [
+          {
+            "prompt_he": "$(2,-3,1)$ ו-$(4,k,1)$ מאונכים. מהו $k$?",
+            "prompt_en": "$(2,-3,1)$ and $(4,k,1)$ are perpendicular. What is $k$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "כתבו את המכפלה והשוו לאפס.",
+            "hint_en": "Write the product and set it to zero.",
+            "right_he": "$8-3k+1=0$, $k=3$.",
+            "right_en": "$8-3k+1=0$, $k=3$.",
+            "slips": [
+              {
+                "answer": "-3",
+                "say_he": "בדקו את הסימן: 9 פחות 3k שווה אפס.",
+                "say_en": "Check the sign: 9 minus 3k equals zero."
+              }
+            ]
+          },
+          {
+            "prompt_he": "איזה וקטור מקביל ל-$(1,-2,4)$?",
+            "prompt_en": "Which vector is parallel to $(1,-2,4)$?",
+            "options_he": [
+              "$(-2,4,-8)$",
+              "$(2,-4,6)$",
+              "$(4,2,0)$"
+            ],
+            "options_en": [
+              "$(-2,4,-8)$",
+              "$(2,-4,6)$",
+              "$(4,2,0)$"
+            ],
+            "correct": 0,
+            "hint_he": "כל הרכיבים צריכים להיכפל באותו מספר.",
+            "hint_en": "All the components must be multiplied by the same number.",
+            "right_he": "כפלנו ב-$-2$. הכיוון הפוך, ועדיין מקביל.",
+            "right_en": "We multiplied by $-2$. The direction is opposite, and still parallel."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A line in space: a point and a direction",
+      "title_he": "ישר במרחב: נקודה וכיוון",
+      "body_en_md": "How do we describe a line? Stand **at a point** and walk in a fixed **direction**. $t$ says how many steps.\n\n**Find a parametric form of the line through $A(1,2,0)$ and $B(3,3,2)$.**\n\nThe direction: $\\overrightarrow{AB}=(2,1,2)$. So\n\n$$(1,2,0)+t(2,1,2)$$\n\nThat is $x=1+2t$, $y=2+t$, $z=2t$.\n\nMove $t$: at $0$ we are at $A$, at $1$ we are at $B$.\n\n**Is $C(7,5,6)$ on the line?** From $x$: $1+2t=7$, $t=3$. Check the others: $2+3=5$, $2\\cdot3=6$. Both fit. **Yes**.",
+      "body_he_md": "איך מתארים ישר? עומדים **בנקודה** והולכים **בכיוון** קבוע. $t$ אומר כמה צעדים.\n\n**מצאו הצגה פרמטרית לישר דרך $A(1,2,0)$ ו-$B(3,3,2)$.**\n\nהכיוון: $\\overrightarrow{AB}=(2,1,2)$. לכן\n\n$$(1,2,0)+t(2,1,2)$$\n\nכלומר $x=1+2t$, $y=2+t$, $z=2t$.\n\nהזיזו את $t$: ב-$0$ אנחנו ב-$A$, ב-$1$ אנחנו ב-$B$.\n\n**האם $C(7,5,6)$ על הישר?** מה-$x$: $1+2t=7$, $t=3$. בודקים את השאר: $2+3=5$, $2\\cdot3=6$. שניהם מתאימים. **כן**.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 4,
+          "step": 1,
+          "start": 0,
+          "label_he": "t, מספר הצעדים",
+          "label_en": "t, the number of steps"
+        },
+        "readouts": [
+          {
+            "value": "1+2t",
+            "label_he": "x",
+            "label_en": "x"
+          },
+          {
+            "value": "2+t",
+            "label_he": "y",
+            "label_en": "y"
+          },
+          {
+            "value": "2t",
+            "label_he": "z",
+            "label_en": "z"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              5.5
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.30000000000000004,
+                  0.55
+                ],
+                "to": [
+                  8.25,
+                  4.525
+                ]
+              },
+              {
+                "from": [
+                  1.2,
+                  1
+                ],
+                "to": [
+                  2.7,
+                  1.75
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1.2,
+                  1
+                ]
+              },
+              {
+                "at": [
+                  2.7,
+                  1.75
+                ]
+              },
+              {
+                "at": [
+                  "1.2+1.5*(t)",
+                  "1+0.75*(t)"
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.5,
+                  0.4
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  3,
+                  1.15
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  "1.4+1.35*t",
+                  "1.9+0.75*t"
+                ],
+                "text": "({1+2t}, {2+t}, {2t})"
+              }
+            ],
+            "alt_he": "אחרי {t} צעדים מגיעים ל-({1+2t}, {2+t}, {2t}).",
+            "alt_en": "After {t} steps we reach ({1+2t}, {2+t}, {2t})."
+          }
+        ],
+        "key_he": "נקודה ועוד t פעמים כיוון.",
+        "key_en": "A point plus t times a direction.",
+        "tries": [
+          {
+            "prompt_he": "הכיוון של הישר $(4,0,1)+t(-1,2,5)$ הוא:",
+            "prompt_en": "The direction of the line $(4,0,1)+t(-1,2,5)$ is:",
+            "options_he": [
+              "$(4,0,1)$",
+              "$(3,2,6)$",
+              "$(-1,2,5)$"
+            ],
+            "options_en": [
+              "$(4,0,1)$",
+              "$(3,2,6)$",
+              "$(-1,2,5)$"
+            ],
+            "correct": 2,
+            "hint_he": "מה כופלים ב-t?",
+            "hint_en": "What is multiplied by t?",
+            "right_he": "הכיוון הוא מה שנכפל ב-t. השני הוא נקודה על הישר.",
+            "right_en": "The direction is what is multiplied by t. The other one is a point on the line."
+          },
+          {
+            "prompt_he": "הנקודה $(1,6,k)$ על הישר $(4,0,1)+t(-1,2,5)$. מהו $k$?",
+            "prompt_en": "The point $(1,6,k)$ is on the line $(4,0,1)+t(-1,2,5)$. What is $k$?",
+            "accept": [
+              "16"
+            ],
+            "hint_he": "מצאו את t מה-x.",
+            "hint_en": "Find t from x.",
+            "right_he": "$4-t=1$, $t=3$. לכן $k=1+15=16$.",
+            "right_en": "$4-t=1$, $t=3$. So $k=1+15=16$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "זה t. מהו z?",
+                "say_en": "That is t. What is z?"
+              },
+              {
+                "answer": "15",
+                "say_he": "אל תשכחו את נקודת ההתחלה.",
+                "say_en": "Do not forget the starting point."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A plane: a point and a perpendicular direction",
+      "title_he": "מישור: נקודה וכיוון מאונך",
+      "body_en_md": "A table top is part of a plane. Its leg is **perpendicular** to every line on it. This direction is called the **normal**, and it fixes the plane:\n\n$$ax+by+cz+d=0$$\n\nThe coefficients $(a,b,c)$ are the normal.\n\n**Find the plane through $A(1,0,0)$, $B(0,2,0)$, $C(0,0,3)$.**\n\n1. $\\overrightarrow{AB}=(-1,2,0)$, $\\overrightarrow{AC}=(-1,0,3)$.\n2. The normal $(a,b,c)$ is perpendicular to both:\n\n$$-a+2b=0$$\n\n$$-a+3c=0$$\n\n3. Choose $a=6$: $b=3$, $c=2$.\n4. $6x+3y+2z+d=0$. Put in $A$: $d=-6$.\n\n**Answer:** $6x+3y+2z-6=0$. Check with $B$: $6-6=0$.",
+      "body_he_md": "שולחן הוא חלק ממישור. הרגל שלו **מאונכת** לכל קו עליו. הכיוון הזה נקרא **נורמל**, והוא קובע את המישור:\n\n$$ax+by+cz+d=0$$\n\nהמקדמים $(a,b,c)$ הם הנורמל.\n\n**מצאו את המישור דרך $A(1,0,0)$, $B(0,2,0)$, $C(0,0,3)$.**\n\n1. $\\overrightarrow{AB}=(-1,2,0)$, $\\overrightarrow{AC}=(-1,0,3)$.\n2. הנורמל $(a,b,c)$ מאונך לשניהם:\n\n$$-a+2b=0$$\n\n$$-a+3c=0$$\n\n3. בוחרים $a=6$: $b=3$, $c=2$.\n4. $6x+3y+2z+d=0$. מציבים את $A$: $d=-6$.\n\n**תשובה:** $6x+3y+2z-6=0$. בדיקה עם $B$: $6-6=0$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              6.5
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    7,
+                    1
+                  ],
+                  [
+                    9,
+                    3.4
+                  ],
+                  [
+                    3,
+                    3.4
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  5,
+                  2.2
+                ],
+                "to": [
+                  5,
+                  5.8
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  5,
+                  2.2
+                ],
+                "to": [
+                  7.2,
+                  2.2
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  5,
+                  2.2
+                ],
+                "to": [
+                  3.8,
+                  1.3
+                ],
+                "arrow": true
+              }
+            ],
+            "angles": [
+              {
+                "at": [
+                  5,
+                  2.2
+                ],
+                "from": [
+                  7.2,
+                  2.2
+                ],
+                "to": [
+                  5,
+                  5.8
+                ],
+                "right": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  6.3,
+                  5.6
+                ],
+                "text_he": "נורמל",
+                "text_en": "normal"
+              }
+            ],
+            "caption_he": "הנורמל מאונך לכל וקטור שבמישור.",
+            "caption_en": "The normal is perpendicular to every vector in the plane."
+          }
+        ],
+        "key_he": "הנורמל הוא המקדמים של x, y, z.",
+        "key_en": "The normal is the coefficients of x, y, z.",
+        "tries": [
+          {
+            "prompt_he": "מישור עם נורמל $(1,2,-1)$ עובר ב-$(2,1,3)$. המשוואה היא $x+2y-z+d=0$. מהו $d$?",
+            "prompt_en": "A plane with normal $(1,2,-1)$ passes through $(2,1,3)$. The equation is $x+2y-z+d=0$. What is $d$?",
+            "accept": [
+              "-1"
+            ],
+            "hint_he": "הציבו את הנקודה.",
+            "hint_en": "Put the point in.",
+            "right_he": "$2+2-3+d=0$, $d=-1$.",
+            "right_en": "$2+2-3+d=0$, $d=-1$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "הסכום הוא 1. מה צריך להוסיף כדי לקבל אפס?",
+                "say_en": "The sum is 1. What must be added to get zero?"
+              }
+            ]
+          },
+          {
+            "prompt_he": "איזו נקודה נמצאת במישור $2x-y+z-4=0$?",
+            "prompt_en": "Which point is in the plane $2x-y+z-4=0$?",
+            "options_he": [
+              "$(1,1,1)$",
+              "$(2,1,1)$",
+              "$(0,4,0)$"
+            ],
+            "options_en": [
+              "$(1,1,1)$",
+              "$(2,1,1)$",
+              "$(0,4,0)$"
+            ],
+            "correct": 1,
+            "hint_he": "הציבו וראו מתי יוצא אפס.",
+            "hint_en": "Substitute and see when you get zero.",
+            "right_he": "$4-1+1-4=0$.",
+            "right_en": "$4-1+1-4=0$."
+          }
+        ],
+        "more": {
+          "title_he": "ויש גם הצגה פרמטרית",
+          "title_en": "There is a parametric form too",
+          "body_he": "הולכים מנקודה בשני כיוונים: $(1,0,0)+t(-1,2,0)+s(-1,0,3)$. כל בחירה של $t$ ו-$s$ נותנת נקודה במישור. המשוואה נוחה יותר לבדיקות, וההצגה הפרמטרית נוחה כשנתונים שני כיוונים.",
+          "body_en": "From a point we walk in two directions: $(1,0,0)+t(-1,2,0)+s(-1,0,3)$. Every choice of $t$ and $s$ gives a point in the plane. The equation is handier for checking, and the parametric form is handy when two directions are given."
+        }
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A line meets a plane",
+      "title_he": "ישר פוגש מישור",
+      "body_en_md": "**The line $(1,2,0)+t(2,1,2)$ and the plane $x+2y-z-11=0$. Where do they meet, and at what angle?**\n\n**The meeting point.** Put the line into the plane:\n\n$$(1+2t)+2(2+t)-2t-11=0$$\n\n$2t-6=0$, $t=3$. The point: $(7,5,6)$.\n\n**The angle.** Between the direction $(2,1,2)$ and the normal $(1,2,-1)$ the product is $2$. Our angle is with **the plane**, so we use the **sine**:\n\n$$\\sin\\beta=\\frac{|2|}{3\\cdot\\sqrt6}\\approx0.27$$\n\n$\\beta\\approx15.8^\\circ$.\n\n**And if $t$ disappears?** The product is zero, and the line is parallel to the plane. If we are also left with $0=0$, it lies in it.",
+      "body_he_md": "**הישר $(1,2,0)+t(2,1,2)$ והמישור $x+2y-z-11=0$. איפה הם נפגשים, ובאיזו זווית?**\n\n**נקודת המפגש.** מציבים את הישר במישור:\n\n$$(1+2t)+2(2+t)-2t-11=0$$\n\n$2t-6=0$, $t=3$. הנקודה: $(7,5,6)$.\n\n**הזווית.** בין הכיוון $(2,1,2)$ לנורמל $(1,2,-1)$ המכפלה היא $2$. הזווית שלנו היא עם **המישור**, ולכן משתמשים ב**סינוס**:\n\n$$\\sin\\beta=\\frac{|2|}{3\\cdot\\sqrt6}\\approx0.27$$\n\n$\\beta\\approx15.8^\\circ$.\n\n**ואם $t$ נעלם?** המכפלה אפס, והישר מקביל למישור. אם גם נשאר $0=0$, הוא מוכל בו.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              7
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    1.4
+                  ],
+                  [
+                    7,
+                    1.4
+                  ],
+                  [
+                    9,
+                    3.8
+                  ],
+                  [
+                    3,
+                    3.8
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  5,
+                  2.6
+                ],
+                "to": [
+                  8.6,
+                  5.6
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  5,
+                  2.6
+                ],
+                "to": [
+                  2.8,
+                  0.75
+                ],
+                "dashed": true
+              },
+              {
+                "from": [
+                  5,
+                  2.6
+                ],
+                "to": [
+                  5,
+                  6.4
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  5,
+                  2.6
+                ],
+                "to": [
+                  8,
+                  2.9
+                ],
+                "dashed": true
+              }
+            ],
+            "angles": [
+              {
+                "at": [
+                  5,
+                  2.6
+                ],
+                "from": [
+                  8,
+                  2.9
+                ],
+                "to": [
+                  8.6,
+                  5.6
+                ],
+                "text": "β"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  3.9,
+                  6
+                ],
+                "text_he": "נורמל",
+                "text_en": "normal"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  5,
+                  2.6
+                ]
+              }
+            ],
+            "caption_he": "הזווית עם המישור היא 90 פחות הזווית עם הנורמל.",
+            "caption_en": "The angle with the plane is 90 minus the angle with the normal."
+          }
+        ],
+        "key_he": "מציבים את הישר במישור. לזווית עם מישור: סינוס.",
+        "key_en": "Put the line into the plane. For an angle with a plane: sine.",
+        "tries": [
+          {
+            "prompt_he": "הישר $(0,1,1)+t(1,1,2)$ והמישור $x+y+z-10=0$. מהו $t$ במפגש?",
+            "prompt_en": "The line $(0,1,1)+t(1,1,2)$ and the plane $x+y+z-10=0$. What is $t$ where they meet?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$x=t$, $y=1+t$, $z=1+2t$.",
+            "hint_en": "$x=t$, $y=1+t$, $z=1+2t$.",
+            "right_he": "$4t+2-10=0$, $t=2$. הנקודה $(2,3,5)$.",
+            "right_en": "$4t+2-10=0$, $t=2$. The point is $(2,3,5)$."
+          },
+          {
+            "prompt_he": "ישר בכיוון $(1,1,1)$ ומישור $2x-y-z+3=0$. הישר:",
+            "prompt_en": "A line in the direction $(1,1,1)$ and the plane $2x-y-z+3=0$. The line:",
+            "options_he": [
+              "מאונך למישור",
+              "מקביל למישור או מוכל בו",
+              "חותך בזווית חדה"
+            ],
+            "options_en": [
+              "Is perpendicular to the plane",
+              "Is parallel to the plane or lies in it",
+              "Meets it at an acute angle"
+            ],
+            "correct": 1,
+            "hint_he": "חשבו את המכפלה של הכיוון עם הנורמל.",
+            "hint_en": "Work out the product of the direction and the normal.",
+            "right_he": "$2-1-1=0$.",
+            "right_en": "$2-1-1=0$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Two lines in space",
+      "title_he": "שני ישרים במרחב",
+      "body_en_md": "In the plane, lines that are not parallel meet. **In space not always**: think of a road, and a bridge passing over it. Such lines are called **skew**.\n\n**How do $(1,2,3)+t(1,0,1)$ and $(2,0,5)+s(1,2,0)$ lie?**\n\n1. **The directions:** $(1,0,1)$ is not a multiple of $(1,2,0)$. Not parallel.\n2. **Compare components:** $1+t=2+s$, $\\ 2=2s$, $\\ 3+t=5$.\n3. From the second $s=1$. From the third $t=2$.\n4. **Check in the first:** $1+2=3$ and $2+1=3$. It fits.\n\nThey **meet** at $(3,2,5)$.\n\n**If the check had failed**, the lines would be skew. So never skip step 4.",
+      "body_he_md": "במישור, ישרים שאינם מקבילים נפגשים. **במרחב לא תמיד**: כביש, וגשר שעובר מעליו. כאלה נקראים **מצטלבים**.\n\n**מה המצב של $(1,2,3)+t(1,0,1)$ ו-$(2,0,5)+s(1,2,0)$?**\n\n1. **הכיוונים:** $(1,0,1)$ אינו כפולה של $(1,2,0)$. לא מקבילים.\n2. **משווים רכיבים:** $1+t=2+s$, $\\ 2=2s$, $\\ 3+t=5$.\n3. מהשנייה $s=1$. מהשלישית $t=2$.\n4. **בודקים בראשונה:** $1+2=3$ וגם $2+1=3$. מתאים.\n\nהם **נחתכים** ב-$(3,2,5)$.\n\n**אילו הבדיקה לא הייתה מתאימה**, הישרים היו מצטלבים. לכן אסור לדלג על צעד 4.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              5.5
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  1
+                ],
+                "to": [
+                  9,
+                  1.8
+                ]
+              },
+              {
+                "from": [
+                  2,
+                  4.8
+                ],
+                "to": [
+                  8.4,
+                  3.2
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  5.2,
+                  1.42
+                ],
+                "to": [
+                  5.2,
+                  4
+                ],
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  8.6,
+                  1.1
+                ],
+                "text_he": "כביש",
+                "text_en": "road"
+              },
+              {
+                "at": [
+                  2.6,
+                  5.2
+                ],
+                "text_he": "גשר",
+                "text_en": "bridge"
+              }
+            ],
+            "caption_he": "ישרים מצטלבים: לא מקבילים ולא נפגשים.",
+            "caption_en": "Skew lines: not parallel, and never meeting."
+          }
+        ],
+        "key_he": "שני ערכים ממשוואות, והשלישית היא הבדיקה.",
+        "key_en": "Two values from two equations, and the third one is the check.",
+        "tries": [
+          {
+            "prompt_he": "הישרים $(0,0,1)+t(1,2,3)$ ו-$(5,1,0)+s(-2,-4,-6)$:",
+            "prompt_en": "The lines $(0,0,1)+t(1,2,3)$ and $(5,1,0)+s(-2,-4,-6)$:",
+            "options_he": [
+              "נחתכים",
+              "מצטלבים",
+              "מקבילים"
+            ],
+            "options_en": [
+              "Meet",
+              "Are skew",
+              "Are parallel"
+            ],
+            "correct": 2,
+            "hint_he": "התחילו מהכיוונים.",
+            "hint_en": "Start with the directions.",
+            "right_he": "הכיוון השני הוא $-2$ פעמים הראשון. הנקודה $(5,1,0)$ לא על הישר הראשון, ולכן הם לא אותו ישר.",
+            "right_en": "The second direction is $-2$ times the first. The point $(5,1,0)$ is not on the first line, so they are not the same line."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to remember, and one alone",
+      "title_he": "מה לזכור, ותרגיל לבד",
+      "body_en_md": "1. A vector: end minus start. Length: the root of the sum of the squares.\n2. A zero product: perpendicular. A multiple: parallel.\n3. An angle: the product over the lengths. With a plane: sine.\n4. A line: a point plus $t$ times a direction.\n5. A plane: the coefficients are the normal.\n6. Meeting: put the line in, and check.\n\n**Alone:** $A(2,0,1)$, $B(4,1,3)$, and the plane $2x+y+2z-15=0$.",
+      "body_he_md": "1. וקטור: סוף פחות התחלה. אורך: שורש סכום הריבועים.\n2. מכפלה אפס: מאונכים. כפולה: מקבילים.\n3. זווית: מכפלה חלקי האורכים. עם מישור: סינוס.\n4. ישר: נקודה ועוד $t$ פעמים כיוון.\n5. מישור: המקדמים הם הנורמל.\n6. מפגש: מציבים את הישר, ובודקים.\n\n**לבד:** $A(2,0,1)$, $B(4,1,3)$, והמישור $2x+y+2z-15=0$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה האורך של $AB$?",
+            "prompt_en": "How long is $AB$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$\\overrightarrow{AB}=(2,1,2)$.",
+            "hint_en": "$\\overrightarrow{AB}=(2,1,2)$.",
+            "right_he": "$\\sqrt{4+1+4}=3$.",
+            "right_en": "$\\sqrt{4+1+4}=3$."
+          },
+          {
+            "prompt_he": "הישר $AB$ ביחס למישור:",
+            "prompt_en": "The line $AB$ and the plane:",
+            "options_he": [
+              "מאונך למישור",
+              "מקביל למישור",
+              "מוכל במישור"
+            ],
+            "options_en": [
+              "It is perpendicular to the plane",
+              "It is parallel to the plane",
+              "It lies in the plane"
+            ],
+            "correct": 0,
+            "hint_he": "השוו את הכיוון לנורמל.",
+            "hint_en": "Compare the direction with the normal.",
+            "right_he": "הכיוון $(2,1,2)$ הוא בדיוק הנורמל.",
+            "right_en": "The direction $(2,1,2)$ is exactly the normal."
+          },
+          {
+            "prompt_he": "איזו נקודה נמצאת במישור?",
+            "prompt_en": "Which point is in the plane?",
+            "options_he": [
+              "$A$",
+              "$B$",
+              "אף אחת מהן"
+            ],
+            "options_en": [
+              "$A$",
+              "$B$",
+              "Neither of them"
+            ],
+            "correct": 1,
+            "hint_he": "הציבו כל אחת.",
+            "hint_en": "Substitute each one.",
+            "right_he": "$B$: $8+1+6-15=0$. $A$: $4+0+2-15=-9$.",
+            "right_en": "$B$: $8+1+6-15=0$. $A$: $4+0+2-15=-9$."
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "key_insights": [
+      "A zero scalar product means perpendicular; use it for right angles, for normals and for parallel line and plane.",
+      "A line is a point plus t times a direction.",
+      "The coefficients of x, y, z in the equation of a plane are its normal.",
+      "For two lines, two equations give t and s, and the third is the check."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "A scalar product of zero means one vector is zero",
+        "correction": "Two non-zero perpendicular vectors have product zero.",
+        "detect_phrase_en": "one of them is zero",
+        "detect_phrase_he": "אחד מהם אפס"
+      },
+      {
+        "wrong": "The angle between a line and a plane comes from the cosine",
+        "correction": "The cosine gives the angle with the normal. With the plane use the sine.",
+        "detect_phrase_en": "cosine with the plane",
+        "detect_phrase_he": "קוסינוס עם המישור"
+      },
+      {
+        "wrong": "Lines in space that are not parallel must meet",
+        "correction": "They may be skew. Always check the third equation.",
+        "detect_phrase_en": "not parallel so they meet",
+        "detect_phrase_he": "לא מקבילים אז נחתכים"
+      }
+    ],
+    "skill_atoms_unlocked": [
+      "vector_components",
+      "vector_magnitude",
+      "dot_product",
+      "vector_angle",
+      "line_parametric",
+      "plane_equation",
+      "line_plane_position",
+      "two_lines_position"
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "vectors_2d"
+    ],
+    "tutor_pacing_hint": "Start from the drone and the box. The vector (cross) product is not in the school programme: find a normal from two perpendicularity equations."
+  },
+  "questions": [
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$A(1,4,2)$, $B(3,6,3)$. What is the length of $\\overrightarrow{AB}$?",
+      "stem_he": "$A(1,4,2)$, $B(3,6,3)$. מה האורך של $\\overrightarrow{AB}$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$(2,2,1)$, and the length is $\\sqrt{4+4+1}=3$.",
+      "explanation_he": "$(2,2,1)$, והאורך $\\sqrt{4+4+1}=3$.",
+      "skill_atoms": [
+        "vector_magnitude",
+        "vector_components"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is $3\\cdot(1,-2,0)+(2,5,4)$?",
+      "stem_he": "כמה זה $3\\cdot(1,-2,0)+(2,5,4)$?",
+      "answer_payload": {
+        "options_en": [
+          "$(5,-1,4)$",
+          "$(5,1,4)$",
+          "$(9,9,12)$",
+          "$(6,3,4)$"
+        ],
+        "options_he": [
+          "$(5,-1,4)$",
+          "$(5,1,4)$",
+          "$(9,9,12)$",
+          "$(6,3,4)$"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "$(3,-6,0)+(2,5,4)=(5,-1,4)$.",
+      "explanation_he": "$(3,-6,0)+(2,5,4)=(5,-1,4)$.",
+      "skill_atoms": [
+        "vector_components"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is $(2,5,-1)\\cdot(4,0,3)$?",
+      "stem_he": "כמה זה $(2,5,-1)\\cdot(4,0,3)$?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$8+0-3=5$.",
+      "explanation_he": "$8+0-3=5$.",
+      "skill_atoms": [
+        "dot_product"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: if the scalar product is zero, one of the vectors must be the zero vector.",
+      "stem_he": "נכון או לא נכון: אם המכפלה הסקלרית היא אפס, אחד הווקטורים חייב להיות וקטור האפס.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "No. $(1,0,0)\\cdot(0,1,0)=0$, and both have length $1$. They are perpendicular.",
+      "explanation_he": "לא. $(1,0,0)\\cdot(0,1,0)=0$, ושניהם באורך $1$. הם מאונכים.",
+      "skill_atoms": [
+        "dot_product"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is the normal of the plane $4x-z+7=0$?",
+      "stem_he": "מה הנורמל של המישור $4x-z+7=0$?",
+      "answer_payload": {
+        "options_en": [
+          "$(4,-1,7)$",
+          "$(4,-1,0)$",
+          "$(4,0,-1)$",
+          "$(4,0,7)$"
+        ],
+        "options_he": [
+          "$(4,-1,7)$",
+          "$(4,-1,0)$",
+          "$(4,0,-1)$",
+          "$(4,0,7)$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "There is no $y$, so its coefficient is $0$.",
+      "explanation_he": "אין $y$, ולכן המקדם שלו $0$.",
+      "skill_atoms": [
+        "plane_equation"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The vectors $(k,4,2)$ and $(3,k,-7)$ are perpendicular. What is $k$?",
+      "stem_he": "הווקטורים $(k,4,2)$ ו-$(3,k,-7)$ מאונכים. מהו $k$?",
+      "correct_answer": "2",
+      "answer_payload": {
+        "value": 2
+      },
+      "explanation_en": "$3k+4k-14=0$, $k=2$.",
+      "explanation_he": "$3k+4k-14=0$, $k=2$.",
+      "skill_atoms": [
+        "dot_product"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "What is the angle in degrees between $(1,1,0)$ and $(0,1,1)$?",
+      "stem_he": "מה הזווית במעלות בין $(1,1,0)$ ל-$(0,1,1)$?",
+      "correct_answer": "60",
+      "answer_payload": {
+        "value": 60
+      },
+      "explanation_en": "$\\cos\\alpha=\\frac1{\\sqrt2\\cdot\\sqrt2}=\\frac12$, so $60^\\circ$.",
+      "explanation_he": "$\\cos\\alpha=\\frac1{\\sqrt2\\cdot\\sqrt2}=\\frac12$, ולכן $60^\\circ$.",
       "skill_atoms": [
         "vector_angle"
       ],
-      "ord": 23,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "stem_en": "Find $\\cos\\theta$ between $(1,1,0)$ and $(1,0,1)$; leave exact form in work.",
-      "stem_he": "מצאו $\\cos\\theta$ בין $(1,1,0)$ ל-$(1,0,1)$.",
-      "explanation_en": "**Step 1.** Dot product: $1\\cdot1+1\\cdot0+0\\cdot1=1$.\n\n**Step 2.** Lengths: $\\sqrt{1+1+0}=\\sqrt2$ for both vectors.\n\n**Step 3.** $\\cos\\theta=\\frac{1}{\\sqrt2\\cdot\\sqrt2}=\\frac12$, so $\\theta=60^\\circ$.",
-      "explanation_he": "**שלב 1.** מכפלה סקלרית: $1\\cdot1+1\\cdot0+0\\cdot1=1$.\n\n**שלב 2.** אורכים: $\\sqrt{1+1+0}=\\sqrt2$ לשני הווקטורים.\n\n**שלב 3.** $\\cos\\theta=\\frac{1}{\\sqrt2\\cdot\\sqrt2}=\\frac12$, ולכן $\\theta=60^\\circ$.",
-      "answer_payload": {
-        "steps_en": [
-          "Dot product: $1\\cdot1+1\\cdot0+0\\cdot1=1$.",
-          "Lengths: $\\sqrt{1+1+0}=\\sqrt2$ for both vectors.",
-          "$\\cos\\theta=\\frac{1}{\\sqrt2\\cdot\\sqrt2}=\\frac12$, so $\\theta=60^\\circ$."
-        ],
-        "steps_he": [
-          "מכפלה סקלרית: $1\\cdot1+1\\cdot0+0\\cdot1=1$.",
-          "אורכים: $\\sqrt{1+1+0}=\\sqrt2$ לשני הווקטורים.",
-          "$\\cos\\theta=\\frac{1}{\\sqrt2\\cdot\\sqrt2}=\\frac12$, ולכן $\\theta=60^\\circ$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "ord": 7
     },
     {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Show that $(1,-2,1)$ and $(2,1,0)$ are perpendicular.",
-      "stem_he": "הראו שהווקטורים $(1,-2,1)$ ו-$(2,1,0)$ מאונכים.",
-      "explanation_en": "Work out the dot product: $1\\cdot2+(-2)\\cdot1+1\\cdot0=2-2+0=0$. Neither vector is zero and the product is $0$, so they are perpendicular.",
-      "explanation_he": "מחשבים מכפלה סקלרית: $1\\cdot2+(-2)\\cdot1+1\\cdot0=2-2+0=0$. שני הווקטורים שונים מאפס והמכפלה $0$, לכן הם מאונכים.",
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Which point is on the line $(2,1,-3)+t(1,-1,4)$?",
+      "stem_he": "איזו נקודה נמצאת על הישר $(2,1,-3)+t(1,-1,4)$?",
       "answer_payload": {
-        "steps_en": [
-          "dot=0",
-          "perpendicular"
+        "options_en": [
+          "$(4,-1,4)$",
+          "$(3,0,2)$",
+          "$(1,-1,4)$",
+          "$(4,-1,5)$"
         ],
-        "steps_he": [
-          "0",
-          "מאונכים"
-        ]
+        "options_he": [
+          "$(4,-1,4)$",
+          "$(3,0,2)$",
+          "$(1,-1,4)$",
+          "$(4,-1,5)$"
+        ],
+        "correct_index": 3
       },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "explanation_en": "$t=2$ gives $(4,-1,5)$. In the point $(4,-1,4)$ the $z$ does not fit.",
+      "explanation_he": "$t=2$ נותן $(4,-1,5)$. בנקודה $(4,-1,4)$ ה-$z$ לא מתאים.",
+      "skill_atoms": [
+        "line_parametric"
+      ],
+      "ord": 8
     },
     {
-      "points_level_min": "5pt",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The plane $3x+y-2z+d=0$ passes through the point $(1,2,4)$. What is $d$?",
+      "stem_he": "המישור $3x+y-2z+d=0$ עובר בנקודה $(1,2,4)$. מהו $d$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$3+2-8+d=0$, $d=3$.",
+      "explanation_he": "$3+2-8+d=0$, $d=3$.",
       "skill_atoms": [
-        "vector_projection",
-        "unit_vector"
+        "plane_equation"
       ],
-      "ord": 25,
+      "ord": 9
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "The line $(1,0,2)+t(3,-6,9)$ and the plane $x-2y+3z=5$. The line:",
+      "stem_he": "הישר $(1,0,2)+t(3,-6,9)$ והמישור $x-2y+3z=5$. הישר:",
+      "answer_payload": {
+        "options_en": [
+          "Is parallel to the plane",
+          "Is perpendicular to the plane",
+          "Lies in the plane",
+          "Meets it at an acute angle"
+        ],
+        "options_he": [
+          "מקביל למישור",
+          "מאונך למישור",
+          "מוכל במישור",
+          "חותך אותו בזווית חדה"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The direction is $3$ times the normal $(1,-2,3)$, so the line is perpendicular.",
+      "explanation_he": "הכיוון הוא $3$ פעמים הנורמל $(1,-2,3)$, ולכן הישר מאונך.",
+      "skill_atoms": [
+        "line_plane_position"
+      ],
+      "ord": 10
+    },
+    {
       "kind": "open",
       "difficulty": "medium",
-      "archetypes": [
-        "graphical",
-        "application"
-      ],
-      "stem_en": "Find the unit vector in the direction of $(2,3,6)$, and the length of the projection of $(3,4,0)$ on the $x$-axis.",
-      "stem_he": "מצאו את וקטור היחידה בכיוון $(2,3,6)$, ואת אורך ההיטל של $(3,4,0)$ על ציר ה-$x$.",
-      "explanation_en": "The length of $(2,3,6)$ is $\\sqrt{4+9+36}=7$, so the unit vector is $\\left(\\frac27,\\frac37,\\frac67\\right)$. The projection of $(3,4,0)$ on the $x$-axis is its $x$-component: $3$.",
-      "explanation_he": "אורך $(2,3,6)$ הוא $\\sqrt{4+9+36}=7$, לכן וקטור היחידה הוא $\\left(\\frac27,\\frac37,\\frac67\\right)$. ההיטל של $(3,4,0)$ על ציר ה-$x$ הוא רכיב ה-$x$ שלו: $3$.",
+      "stem_en": "Given $A(2,1,0)$, $B(3,3,2)$, $C(4,0,1)$. (a) Find $\\overrightarrow{AB}$ and $\\overrightarrow{AC}$. (b) Decide whether the angle $\\angle BAC$ is obtuse, acute or right, and explain. (c) Work it out.",
+      "stem_he": "נתונות $A(2,1,0)$, $B(3,3,2)$, $C(4,0,1)$. (א) מצאו את $\\overrightarrow{AB}$ ואת $\\overrightarrow{AC}$. (ב) האם הזווית $\\angle BAC$ חדה, ישרה או קהה? נמקו. (ג) חשבו אותה.",
+      "correct_answer": "$\\angle BAC\\approx74.2^\\circ$",
       "answer_payload": {
-        "steps_en": [
-          "unit 2/7,...",
-          "proj=3"
-        ],
-        "steps_he": [
-          "יחידה",
-          "3"
+        "acceptable_answers": [
+          "$\\angle BAC\\approx74.2^\\circ$"
         ]
       },
+      "explanation_en": "(a) $\\overrightarrow{AB}=(1,2,2)$, $\\overrightarrow{AC}=(2,-1,1)$. (b) $2-2+2=2$, positive, so acute. (c) The lengths are $3$ and $\\sqrt6$. $\\cos\\alpha=\\frac2{3\\sqrt6}\\approx0.272$, $\\alpha\\approx74.2^\\circ$.",
+      "explanation_he": "(א) $\\overrightarrow{AB}=(1,2,2)$, $\\overrightarrow{AC}=(2,-1,1)$. (ב) $2-2+2=2$, חיובי, ולכן חדה. (ג) האורכים $3$ ו-$\\sqrt6$. $\\cos\\alpha=\\frac2{3\\sqrt6}\\approx0.272$, $\\alpha\\approx74.2^\\circ$.",
+      "skill_atoms": [
+        "vector_angle",
+        "dot_product",
+        "vector_components"
+      ],
       "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "ord": 11
     },
     {
-      "points_level_min": "5pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 26,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "stem_en": "Derive $|v|^2=v\\cdot v$ from the component definition in 3D.",
-      "stem_he": "הראו ש-$|v|^2=v\\cdot v$ מהגדרת רכיבים ב-3D.",
-      "explanation_en": "**Step 1.** Dot product by components: $v\\cdot v=v_x^2+v_y^2+v_z^2$.\n\n**Step 2.** Length: $|v|=\\sqrt{v_x^2+v_y^2+v_z^2}$.\n\n**Step 3.** Square it: $|v|^2=v_x^2+v_y^2+v_z^2$, which is exactly $v\\cdot v$.",
-      "explanation_he": "**שלב 1.** מכפלה סקלרית לפי רכיבים: $v\\cdot v=v_x^2+v_y^2+v_z^2$.\n\n**שלב 2.** אורך הווקטור: $|v|=\\sqrt{v_x^2+v_y^2+v_z^2}$.\n\n**שלב 3.** מעלים בריבוע: $|v|^2=v_x^2+v_y^2+v_z^2$, וזה בדיוק $v\\cdot v$.",
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "The line $\\ell$ passes through $A(3,1,2)$ and $B(5,0,5)$. (a) Find a parametric form of $\\ell$. (b) Is $C(9,-2,11)$ on $\\ell$? (c) Find the point where $\\ell$ meets the plane $x+y+z=2$.",
+      "stem_he": "הישר $\\ell$ עובר ב-$A(3,1,2)$ וב-$B(5,0,5)$. (א) מצאו הצגה פרמטרית של $\\ell$. (ב) האם $C(9,-2,11)$ על $\\ell$? (ג) מצאו את נקודת החיתוך של $\\ell$ עם המישור $x+y+z=2$.",
+      "correct_answer": "$(1,2,-1)$",
       "answer_payload": {
-        "steps_en": [
-          "Dot product by components: $v\\cdot v=v_x^2+v_y^2+v_z^2$.",
-          "Length: $|v|=\\sqrt{v_x^2+v_y^2+v_z^2}$.",
-          "Square it: $|v|^2=v_x^2+v_y^2+v_z^2$, which is exactly $v\\cdot v$."
-        ],
-        "steps_he": [
-          "מכפלה סקלרית לפי רכיבים: $v\\cdot v=v_x^2+v_y^2+v_z^2$.",
-          "אורך הווקטור: $|v|=\\sqrt{v_x^2+v_y^2+v_z^2}$.",
-          "מעלים בריבוע: $|v|^2=v_x^2+v_y^2+v_z^2$, וזה בדיוק $v\\cdot v$."
+        "acceptable_answers": [
+          "$(1,2,-1)$"
         ]
       },
+      "explanation_en": "(a) $(3,1,2)+t(2,-1,3)$. (b) $3+2t=9$, $t=3$: $1-3=-2$, $2+9=11$. Yes. (c) $6+4t=2$, $t=-1$: the point $(1,2,-1)$.",
+      "explanation_he": "(א) $(3,1,2)+t(2,-1,3)$. (ב) $3+2t=9$, $t=3$: $1-3=-2$, $2+9=11$. כן. (ג) $6+4t=2$, $t=-1$: הנקודה $(1,2,-1)$.",
+      "skill_atoms": [
+        "line_parametric",
+        "line_plane_position"
+      ],
       "needs_review": true,
-      "rubric_en": "Full marks: clear deductive chain citing definitions/theorems.",
-      "rubric_he": "ניקוד מלא: שרשרת דדוקטיבית עם ציטוט הגדרות/משפטים."
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $A(1,1,1)$, $B(2,3,1)$, $C(1,2,4)$. (a) Find the equation of the plane $ABC$. (b) Find the point where the plane meets the $z$ axis.",
+      "stem_he": "נתונות $A(1,1,1)$, $B(2,3,1)$, $C(1,2,4)$. (א) מצאו את משוואת המישור $ABC$. (ב) מצאו את נקודת החיתוך של המישור עם ציר $z$.",
+      "correct_answer": "$6x-3y+z-4=0$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$6x-3y+z-4=0$"
+        ]
+      },
+      "explanation_en": "(a) $\\overrightarrow{AB}=(1,2,0)$, $\\overrightarrow{AC}=(0,1,3)$. The normal: $a+2b=0$, $b+3c=0$. With $c=1$: $b=-3$, $a=6$. $6x-3y+z+d=0$, and from $A$: $d=-4$. (b) $x=y=0$, $z=4$: $(0,0,4)$.",
+      "explanation_he": "(א) $\\overrightarrow{AB}=(1,2,0)$, $\\overrightarrow{AC}=(0,1,3)$. נורמל: $a+2b=0$, $b+3c=0$. עם $c=1$: $b=-3$, $a=6$. $6x-3y+z+d=0$, ומ-$A$: $d=-4$. (ב) $x=y=0$, $z=4$: $(0,0,4)$.",
+      "skill_atoms": [
+        "plane_equation"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given the lines $\\ell_1:(1,0,2)+t(2,1,1)$ and $\\ell_2:(0,3,k)+s(1,-1,1)$. (a) Explain why they are not parallel. (b) For which $k$ do they meet, and at what point? (c) How do they lie when $k=5$?",
+      "stem_he": "נתונים הישרים $\\ell_1:(1,0,2)+t(2,1,1)$ ו-$\\ell_2:(0,3,k)+s(1,-1,1)$. (א) הסבירו למה הם אינם מקבילים. (ב) לאיזה $k$ הם נחתכים, ובאיזו נקודה? (ג) מה המצב ההדדי שלהם כש-$k=5$?",
+      "correct_answer": "$k=\\frac13$, $\\left(\\frac73,\\frac23,\\frac83\\right)$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$k=\\frac13$, $\\left(\\frac73,\\frac23,\\frac83\\right)$"
+        ]
+      },
+      "explanation_en": "(a) $(2,1,1)$ is not a multiple of $(1,-1,1)$. (b) $1+2t=s$, $t=3-s$. So $1+2(3-s)=s$, $s=\\frac73$, $t=\\frac23$. The point is $\\left(\\frac73,\\frac23,\\frac83\\right)$, and from $z$: $k+\\frac73=\\frac83$, $k=\\frac13$. (c) They are not parallel and do not meet, so they are skew.",
+      "explanation_he": "(א) $(2,1,1)$ אינו כפולה של $(1,-1,1)$. (ב) $1+2t=s$, $t=3-s$. לכן $1+2(3-s)=s$, $s=\\frac73$, $t=\\frac23$. הנקודה $\\left(\\frac73,\\frac23,\\frac83\\right)$, ומה-$z$: $k+\\frac73=\\frac83$, $k=\\frac13$. (ג) הם לא מקבילים ולא נחתכים, ולכן מצטלבים.",
+      "skill_atoms": [
+        "two_lines_position"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "What is the angle in degrees between the line $(0,0,0)+t(1,0,1)$ and the plane $z=3$?",
+      "stem_he": "מה הזווית במעלות בין הישר $(0,0,0)+t(1,0,1)$ לבין המישור $z=3$?",
+      "correct_answer": "45",
+      "answer_payload": {
+        "value": 45
+      },
+      "explanation_en": "The normal is $(0,0,1)$. $\\sin\\beta=\\frac1{\\sqrt2\\cdot1}$, so $45^\\circ$.",
+      "explanation_he": "נורמל $(0,0,1)$. $\\sin\\beta=\\frac1{\\sqrt2\\cdot1}$, ולכן $45^\\circ$.",
+      "skill_atoms": [
+        "line_plane_position",
+        "vector_angle"
+      ],
+      "ord": 15
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "The lines $(1,1,0)+t(1,2,1)$ and $(2,3,4)+s(1,0,-1)$:",
+      "stem_he": "הישרים $(1,1,0)+t(1,2,1)$ ו-$(2,3,4)+s(1,0,-1)$:",
+      "answer_payload": {
+        "options_en": [
+          "Are parallel",
+          "Meet",
+          "Are skew",
+          "Are the same line"
+        ],
+        "options_he": [
+          "מקבילים",
+          "נחתכים",
+          "מצטלבים",
+          "אותו ישר"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The directions are not multiples. From $y$: $1+2t=3$, $t=1$. From $x$: $2=2+s$, $s=0$. But in $z$: $1\\ne4$. So they are skew.",
+      "explanation_he": "הכיוונים אינם כפולות. מה-$y$: $1+2t=3$, $t=1$. מה-$x$: $2=2+s$, $s=0$. אבל ה-$z$: $1\\ne4$. לכן מצטלבים.",
+      "skill_atoms": [
+        "two_lines_position"
+      ],
+      "ord": 16
     }
   ],
-  "est_minutes": 22,
+  "est_minutes": 60,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
-    "core_skill"
+    "vector_components",
+    "vector_magnitude",
+    "dot_product",
+    "vector_angle",
+    "line_parametric",
+    "plane_equation",
+    "line_plane_position",
+    "two_lines_position"
   ]
 }
