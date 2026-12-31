@@ -105,7 +105,8 @@ export function TeacherTestForm({
   const covered = new Set(plan.flatMap((a) => [a.topic, a.also]));
   const left = chosen.filter((t) => !covered.has(t.id));
   /** Pairs the site made, not the teacher. */
-  const paired = plan.filter((a) => a.also && !asked.some((l) => l.topic && l.topic === a.topic));
+  const named = asked.flatMap((l) => Array.from({ length: l.count }, () => l.topic !== null));
+  const paired = plan.filter((a) => a.also && !named[a.slot!]);
   const count = lines.reduce((n, l) => n + l.count, 0);
   const points = lines.reduce((n, l) => n + l.count * l.points, 0);
   const about = lines.reduce((n, l) => n + l.count * KIND_DEFAULTS[l.kind].minutes, 0);

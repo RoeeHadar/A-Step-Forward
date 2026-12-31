@@ -121,15 +121,19 @@ export function slotsOf(setup: Pick<TestSetup, 'lines' | 'topics'>): QuestionAsk
   const asks = (setup.lines ?? [])
     .flatMap(({ count, ...ask }) => Array.from({ length: count }, () => ask))
     .slice(0, MAX_QUESTIONS);
-  // Topics go on from line to line, so that a few lines cover all of them. With
-  // fewer questions than topics, the last ones with parts take two each.
+  // Topics go on from line to line, so that a few lines cover all of them, first
+  // those no line names. With fewer questions than these, the last ones with parts
+  // take two each.
+  const named = new Set(asks.flatMap((a) => [a.topic, a.also]));
+  const alone = setup.topics.filter((t) => !named.has(t));
+  const pool = [...alone, ...setup.topics.filter((t) => named.has(t))];
   const open = asks.filter((a) => !a.topic);
-  const extra = setup.topics.length - open.length;
+  const extra = alone.length - open.length;
   const roomy = open.flatMap((a, i) => (hasParts(a.kind) && !a.also ? [i] : []));
   const two = new Set(extra > 0 ? roomy.slice(-extra) : []);
   let turn = 0;
   let at = 0;
-  const next = () => setup.topics[turn++ % Math.max(1, setup.topics.length)] ?? null;
+  const next = () => pool[turn++ % Math.max(1, pool.length)] ?? null;
   return asks.map((ask, slot) => {
     if (ask.topic) return { ...ask, slot };
     const topic = next();

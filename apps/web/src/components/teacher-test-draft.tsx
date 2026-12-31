@@ -32,6 +32,21 @@ const SAVE_AFTER_MS = 1500;
 /** The free AI plan counts by the minute, so a second try right away would fail too. */
 const RETRY_MS = 25_000;
 
+/**
+ * Drafts as this tab left them, by test. The browser's Back button shows the page
+ * with the data it was first opened with: without this, an old draft would be
+ * written over the newer one. Data that is different comes from the server and wins.
+ */
+const leftDrafts = new Map<
+  string,
+  {
+    from: string;
+    stored: string;
+    head: { title: string; note: string; minutes: number; due_at: string | null };
+    sheets: Sheets;
+  }
+>();
+
 export function TeacherTestDraft({
   test,
   topics,
@@ -46,18 +61,29 @@ export function TeacherTestDraft({
   const router = useRouter();
   const { setup } = test;
   const api = `/api/educator/tests/${test.id}`;
-  const [head, setHead] = useState({
-    title: test.title,
-    note: test.note ?? '',
-    minutes: test.minutes,
-    due_at: test.dueAt,
+  const [start] = useState(() => {
+    const given = {
+      head: {
+        title: test.title,
+        note: test.note ?? '',
+        minutes: test.minutes,
+        due_at: test.dueAt,
+      },
+      sheets: {
+        shared: test.shared,
+        own: setup.perStudent
+          ? Object.fromEntries(test.students.map((s) => [s.studentId, s.questions]))
+          : {},
+      } as Sheets,
+    };
+    const from = JSON.stringify({ ...given.head, ...given.sheets });
+    const left = leftDrafts.get(test.id);
+    return left?.from === from
+      ? { ...left, again: true }
+      : { ...given, from, stored: from, again: false };
   });
-  const [sheets, setSheets] = useState<Sheets>({
-    shared: test.shared,
-    own: setup.perStudent
-      ? Object.fromEntries(test.students.map((s) => [s.studentId, s.questions]))
-      : {},
-  });
+  const [head, setHead] = useState(start.head);
+  const [sheets, setSheets] = useState(start.sheets);
   const [student, setStudent] = useState(setup.perStudent ? test.students[0]!.studentId : null);
   /** The question being swapped, or 'new'. */
   const [writing, setWriting] = useState<string | null>(null);
@@ -83,7 +109,7 @@ export function TeacherTestDraft({
   // Saves one after the other, so an older draft never lands on a newer one.
   const content = JSON.stringify({ ...head, ...sheets });
   const latest = useRef(content);
-  const stored = useRef(content);
+  const stored = useRef(start.stored);
   const queue = useRef<Promise<boolean>>(Promise.resolve(true));
   latest.current = content;
   const save = useCallback(() => {
@@ -95,12 +121,19 @@ export function TeacherTestDraft({
         headers: { 'Content-Type': 'application/json' },
         body,
       }).catch(() => null);
-      if (res?.ok) stored.current = body;
+      if (res?.ok) {
+        stored.current = body;
+        const left = leftDrafts.get(test.id);
+        if (left) left.stored = body;
+      }
       setSaved(!res?.ok ? 'failed' : latest.current === body ? 'yes' : 'waiting');
       return Boolean(res?.ok);
     });
     return queue.current;
-  }, [api]);
+  }, [api, test.id]);
+  useEffect(() => {
+    leftDrafts.set(test.id, { from: start.from, stored: stored.current, head, sheets });
+  }, [test.id, start, head, sheets]);
   useEffect(() => {
     if (content === stored.current) return;
     setSaved('waiting');
@@ -248,7 +281,7 @@ export function TeacherTestDraft({
 
   const filled = useRef(false);
   useEffect(() => {
-    if (!fill || filled.current) return;
+    if (!fill || start.again || filled.current) return;
     filled.current = true;
     window.history.replaceState(null, '', `/educator/tests/${test.id}`);
     // For many students at once this would use up the day's free AI requests.

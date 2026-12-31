@@ -575,6 +575,11 @@ describe('writing a test', () => {
     expect(await write(plain, 'truefalse')).toBeNull();
     const charge = fact('no').replace('גוף נע.', 'מטען $q=2\\,\\mu\\mathrm{C}$ נמשך אליו.');
     expect(await write(charge, 'truefalse')).toBeNull();
+    // A power of ten is data, a fraction in a formula is not.
+    const small = fact('no').replace('גוף נע.', 'המטען $2\\cdot10^{-6}\\,\\mathrm{C}$ נמשך אליו.');
+    expect(await write(small, 'truefalse')).toBeNull();
+    const formula = fact('no').replace('גוף נע.', 'האנרגיה היא $\\frac{1}{2}\\mathrm{m}v^2$.');
+    expect(await write(formula, 'truefalse')).not.toBeNull();
     const words = { stem: 'מדוע נוסע נזרק קדימה?', solution: STEP + STEP };
     expect((await write(inside(words), 'explain'))?.rubric).toBe('- צעד 1 (10)\n- צעד 2 (10)');
     expect(await write(inside({ ...words, stem: 'חשבו את $v$ והסבירו.' }), 'explain')).toBeNull();
@@ -660,6 +665,19 @@ describe('writing a test', () => {
       ['kinematics_1d', undefined],
       ['newton_laws', undefined],
       ['work_energy', 'circular_motion'],
+    ]);
+    // A topic that a line names needs no second question while others have none.
+    const plan = (topics: string[]) =>
+      missingSlots({ topics, lines: [line('long', 1, { topic: 'a' }), line('long', 1)] }, []).map(
+        (a) => [a.topic, a.also],
+      );
+    expect(plan(['a', 'b'])).toEqual([
+      ['a', undefined],
+      ['b', undefined],
+    ]);
+    expect(plan(['a', 'b', 'c'])).toEqual([
+      ['a', undefined],
+      ['b', 'c'],
     ]);
     const part = `<part points="6">${t('task', 'חשבו את $v$.')}${t('solution', STEP)}</part>`;
     const bring = async (parts: number) => {

@@ -143,6 +143,11 @@ export function AskFields({
                 </option>
               ))}
           </select>
+          <span className="mt-1 block font-normal text-muted-foreground">
+            {he
+              ? 'התוצאה של תלמיד בשאלה נזקפת לנושא הראשון.'
+              : 'A student’s result in the question counts for the first topic.'}
+          </span>
         </label>
       ) : null}
       <label className="col-span-2 font-bold sm:col-span-4">
