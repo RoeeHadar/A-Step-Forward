@@ -89,7 +89,7 @@ describe('site header', () => {
 
   it('keeps the teacher menu for teachers', () => {
     Object.assign(state, { signedIn: true, pathname: '/educator' });
-    expect(links(render())).toEqual(['/', '/educator', '/educator/notifications', '/educator/profile']);
+    expect(links(render())).toEqual(['/', '/educator', '/educator/tasks', '/educator/notifications', '/educator/profile']);
   });
 
   it('has a phone menu wherever there is no bottom bar', () => {

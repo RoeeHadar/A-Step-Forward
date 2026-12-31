@@ -4,13 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { useI18n } from '@/providers/i18n-provider';
 
-export function TeacherChip({
-  realName,
-  username,
-}: {
-  realName: string;
-  username: string;
-}) {
+export function TeacherChip({ realName, username }: { realName: string; username: string }) {
   const { locale } = useI18n();
   const isHe = locale === 'he';
   const [busy, setBusy] = useState(false);
@@ -30,18 +24,25 @@ export function TeacherChip({
   }
 
   return (
-    <p>
-      <Link href={`/u/${username}`} className="underline underline-offset-4 hover:text-primary">
-        {isHe ? `מורה: ${realName}` : `Teacher: ${realName}`}
-      </Link>{' '}
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void disconnect()}
-        className="ms-2 text-sm text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50"
-      >
-        {isHe ? 'ניתוק' : 'Disconnect'}
-      </button>
-    </p>
+    <div>
+      <p>
+        <Link href={`/u/${username}`} className="underline underline-offset-4 hover:text-primary">
+          {isHe ? `מורה: ${realName}` : `Teacher: ${realName}`}
+        </Link>{' '}
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void disconnect()}
+          className="ms-2 text-sm text-muted-foreground hover:text-foreground hover:underline disabled:opacity-50"
+        >
+          {isHe ? 'ניתוק' : 'Disconnect'}
+        </button>
+      </p>
+      <p className="text-sm text-muted-foreground">
+        {isHe
+          ? 'המורה רואה את ההתקדמות, המשימות והמבחנים שלך, ולא את השיחות שלך באתר.'
+          : 'Your teacher sees your progress, tasks and tests, not your chats on the site.'}
+      </p>
+    </div>
   );
 }

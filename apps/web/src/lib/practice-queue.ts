@@ -73,6 +73,15 @@ const enoughFor = (bank: Bank, pointsGroup: string | null, items: number) =>
     (level) => bank.questions.filter((q) => usableForPractice(q, level)).length >= items,
   );
 
+/** Whether a teacher can ask for this many questions on a topic at this level. */
+export async function topicHasPractice(
+  conceptId: string,
+  pointsGroup: string | null,
+  items: number,
+): Promise<boolean> {
+  return enoughFor(await loadBank(conceptId, pointsGroup), pointsGroup, items);
+}
+
 /** What the practice page shows. Topics without enough questions are left out. */
 export async function loadPracticeHome(learnerId: string): Promise<{
   picture: StudentPicture;

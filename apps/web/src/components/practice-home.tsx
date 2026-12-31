@@ -125,7 +125,15 @@ export function PracticeHome({
       <header className="band full-bleed -mt-8 lg:-mt-12">
         <div className="grid items-center gap-8 py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12 md:py-12">
           <div>
-            <p className="text-lg">{he ? 'התרגול של היום' : 'Today’s practice'}</p>
+            <p className="text-lg">
+              {offer.taskId
+                ? he
+                  ? 'משימה מהמורה'
+                  : 'A task from your teacher'
+                : he
+                  ? 'התרגול של היום'
+                  : 'Today’s practice'}
+            </p>
             <h1 className="mt-1.5 text-4xl font-bold leading-tight md:text-5xl" dir="auto">
               {say(offer.name)}
             </h1>

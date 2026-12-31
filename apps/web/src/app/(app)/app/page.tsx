@@ -16,6 +16,9 @@ import {
 import { PlanChangeBanner } from '@/components/plan-change-banner';
 import { PlanAdjustmentNotice } from '@/components/plan-adjustment-notice';
 import { getAcceptedTeacherForStudent, maybeNotifyWeeklyGateDue } from '@/lib/social-db';
+import { TeacherTasks } from '@/components/teacher-tasks';
+import { taskRow } from '@/lib/teacher-task-row';
+import { tasksOfStudent } from '@/lib/teacher-tools';
 import { currentActiveWeek } from '@/lib/learning-path-types';
 import { buildWeekTrainingSpec } from '@/lib/week-training-spec';
 
@@ -42,10 +45,8 @@ export default async function DashboardPage() {
     await advanceRollingPlanWindow(auth.learnerId).catch(() => null);
   }
 
-  const [profile, goalStatus, plan, streak, latestPlanChange, teacher] = await Promise.all([
-    dbConfigured
-      ? getLearnerProfile(auth.learnerId).catch(() => null)
-      : Promise.resolve(null),
+  const [profile, goalStatus, plan, streak, latestPlanChange, teacher, tasks] = await Promise.all([
+    dbConfigured ? getLearnerProfile(auth.learnerId).catch(() => null) : Promise.resolve(null),
     dbConfigured
       ? getGoalCompletionStatus(auth.learnerId).catch(() => null)
       : Promise.resolve(null),
@@ -61,6 +62,7 @@ export default async function DashboardPage() {
     dbConfigured
       ? getAcceptedTeacherForStudent(auth.learnerId).catch(() => null)
       : Promise.resolve(null),
+    dbConfigured ? tasksOfStudent(auth.learnerId).catch(() => []) : Promise.resolve([]),
   ]);
 
   const activeWeek = plan ? currentActiveWeek(plan) : undefined;
@@ -93,14 +95,9 @@ export default async function DashboardPage() {
         pointsGroup={profile?.points_group ?? null}
         subjects={profile?.subjects ?? null}
         goal={profile?.goal ?? null}
-        goalKey={
-          (profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null
-        }
-        teacher={
-          teacher
-            ? { real_name: teacher.real_name, username: teacher.username }
-            : null
-        }
+        goalKey={(profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null}
+        teacher={teacher ? { real_name: teacher.real_name, username: teacher.username } : null}
+        teacherTasks={tasks.length > 0 ? <TeacherTasks tasks={tasks.map(taskRow)} /> : null}
         weekSpec={weekSpec}
         hasProfile={Boolean(profile)}
         notices={

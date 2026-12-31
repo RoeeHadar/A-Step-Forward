@@ -4,23 +4,20 @@ import { SiteHeader } from '@/components/site-header';
 import { EducatorStudentWorkspace } from '@/components/educator-student-workspace';
 import { getAuthContext, requireRole } from '@/lib/auth';
 import { ensureIdentityComplete } from '@/lib/identity-gate';
-import {
-  assertTeacherOfStudent,
-  getAppUser,
-  listTeacherNotes,
-} from '@/lib/social-db';
-import {
-  getCurrentPlan,
-  getLearnerMemorySnapshot,
-  getLearnerProfile,
-  getProgressFromNeon,
-} from '@/lib/neon-db';
+import { assertTeacherOfStudent, getAppUser, listTeacherNotes } from '@/lib/social-db';
+import { getCurrentPlan, getLearnerProfile, getProgressFromNeon } from '@/lib/neon-db';
 import { listTestAttempts } from '@/lib/test-attempts';
 import { listPracticeSessionsForLearner } from '@/lib/practice-session';
 import { checkedCount } from '@/lib/practice-arena';
+import { topicNames } from '@/lib/student-picture';
+import { loadStudentPicture } from '@/lib/student-picture-load';
+import { taskRow } from '@/lib/teacher-task-row';
+import { tasksOfTeacher } from '@/lib/teacher-tools';
 import { pickConceptTitle, resolveConceptTitles } from '@/lib/concept-display-names';
 
 export const dynamic = 'force-dynamic';
+
+const share = (recent: boolean[]) => recent.filter(Boolean).length / recent.length;
 
 export default async function EducatorStudentPage({
   params,
@@ -43,15 +40,17 @@ export default async function EducatorStudentPage({
   const student = await getAppUser(studentId);
   if (!student) notFound();
 
-  const [profile, plan, progress, memory, attempts, notes, practiceRows] = await Promise.all([
-    getLearnerProfile(studentId).catch(() => null),
-    getCurrentPlan(studentId).catch(() => null),
-    getProgressFromNeon(studentId).catch(() => null),
-    getLearnerMemorySnapshot(studentId).catch(() => null),
-    listTestAttempts(studentId, 40, { forEducator: true }).catch(() => []),
-    listTeacherNotes(studentId).catch(() => []),
-    listPracticeSessionsForLearner(studentId, 40).catch(() => []),
-  ]);
+  const [profile, plan, progress, picture, attempts, notes, practiceRows, tasks] =
+    await Promise.all([
+      getLearnerProfile(studentId).catch(() => null),
+      getCurrentPlan(studentId).catch(() => null),
+      getProgressFromNeon(studentId).catch(() => null),
+      loadStudentPicture(studentId),
+      listTestAttempts(studentId, 40, { forEducator: true }).catch(() => []),
+      listTeacherNotes(studentId).catch(() => []),
+      listPracticeSessionsForLearner(studentId, 40).catch(() => []),
+      tasksOfTeacher(auth.userId).catch(() => []),
+    ]);
 
   const activeWeek = plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
   const planWeekConcepts = activeWeek?.concepts.map((c) => c.concept_id) ?? [];
@@ -92,35 +91,6 @@ export default async function EducatorStudentPage({
       }
     : null;
 
-  const memoryView = memory
-    ? {
-        persona: memory.persona.text,
-        profile_goal: memory.profile?.goal ?? null,
-        subjects: memory.profile?.subjects ?? [],
-        preferred_style: memory.profile?.preferred_style ?? null,
-        hours_per_week: memory.profile?.hours_per_week ?? null,
-        background_notes: memory.profile?.background_notes ?? null,
-        weak: memory.weakConcepts,
-        strong: memory.strongConcepts,
-        notes_by_agent: Object.entries(memory.notesByAgent).map(([agent, list]) => ({
-          agent,
-          count: list.length,
-          notes: list.slice(0, 12).map((n) => ({
-            content: n.content,
-            kind: n.kind,
-            created_at: n.created_at,
-            importance: n.importance,
-          })),
-        })),
-        recent_chat: memory.recentChatTurns.slice(0, 24).map((t) => ({
-          agent: t.agent,
-          role: t.role,
-          content: t.content,
-          created_at: t.created_at,
-        })),
-      }
-    : null;
-
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
@@ -135,7 +105,19 @@ export default async function EducatorStudentPage({
             planWeeks={planWeeks}
             planWeekConcepts={planWeekConcepts}
             progress={progressView}
-            memory={memoryView}
+            topics={picture.concepts
+              .filter((c) => c.recent.length > 0)
+              .sort((a, b) => share(a.recent) - share(b.recent))
+              .slice(0, 8)
+              .map((c) => ({
+                id: c.conceptId,
+                name: topicNames(c.conceptId),
+                recent: c.recent,
+              }))}
+            tasks={tasks
+              .filter((t) => t.studentId === studentId)
+              .slice(0, 8)
+              .map(taskRow)}
             attempts={attempts.map((a) => ({
               id: a.id,
               kind: a.kind,

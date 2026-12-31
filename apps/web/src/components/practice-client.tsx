@@ -107,7 +107,13 @@ export function PracticeClient({ home }: { home: PracticeHomeData }) {
     try {
       const { ok, data } = await post<PracticeSessionPublic & { error?: string }>(
         'start',
-        offer ? { concept_id: offer.conceptId, items: offer.items } : {},
+        offer
+          ? {
+              concept_id: offer.conceptId,
+              items: offer.items,
+              task_id: offer.taskId,
+            }
+          : {},
       );
       if (!ok || !data.item) return failed(data.error);
       setSession(data);
