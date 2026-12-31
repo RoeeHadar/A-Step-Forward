@@ -1,0 +1,1029 @@
+{
+  "concept_id": "integration_substitution__5pt",
+  "subject": "calculus_1",
+  "level": "high_school",
+  "math_track": [
+    "5pt"
+  ],
+  "title_en": "Integration by substitution: the chain rule backwards",
+  "title_he": "אינטגרל בהצבה: כלל השרשרת לאחור",
+  "summary_en": "How to spot an inside and its derivative, give it a name, and get a simple integral. With limits and with an area too.",
+  "summary_he": "איך מזהים פנים ואת הנגזרת שלו, נותנים לו שם, ומקבלים אינטגרל פשוט. גם עם גבולות וגם עם שטח.",
+  "sections": [
+    {
+      "kind": "intro",
+      "title_en": "Finding the way back",
+      "title_he": "מוצאים את הדרך חזרה",
+      "body_en_md": "We differentiated a function by the chain rule and got:\n\n$$\\left((x^2+1)^4\\right)'=4(x^2+1)^3\\cdot2x$$\n\nNow somebody shows you only the result, and asks: **where did it come from?**\n\nIt is like seeing footprints in the sand. There are two signs:\n\n- There is an expression **inside** a power: $x^2+1$.\n- Next to it, multiplied, is something that looks like **its derivative**: $2x$.\n\nWhen both signs appear together, the chain rule was here, and you can walk back.",
+      "body_he_md": "גזרנו פונקציה לפי כלל השרשרת וקיבלנו:\n\n$$\\left((x^2+1)^4\\right)'=4(x^2+1)^3\\cdot2x$$\n\nעכשיו מישהו מראה לכם רק את התוצאה, ושואל: **מאיפה זה הגיע?**\n\nזה כמו לראות טביעות רגליים בחול. יש שני סימנים:\n\n- יש ביטוי **בתוך** חזקה: $x^2+1$.\n- לידו כפול משהו שנראה כמו **הנגזרת שלו**: $2x$.\n\nכששני הסימנים מופיעים ביחד, כלל השרשרת עבר כאן, ואפשר ללכת אחורה.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              4.4
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.4,
+                    1.4
+                  ],
+                  [
+                    3.8,
+                    1.4
+                  ],
+                  [
+                    3.8,
+                    3
+                  ],
+                  [
+                    0.4,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6.2,
+                    1.4
+                  ],
+                  [
+                    9.6,
+                    1.4
+                  ],
+                  [
+                    9.6,
+                    3
+                  ],
+                  [
+                    6.2,
+                    3
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  4,
+                  2.6
+                ],
+                "to": [
+                  6,
+                  2.6
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  6,
+                  1.8
+                ],
+                "to": [
+                  4,
+                  1.8
+                ],
+                "arrow": true,
+                "dashed": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.1,
+                  2.2
+                ],
+                "text_he": "פונקציה",
+                "text_en": "function"
+              },
+              {
+                "at": [
+                  7.9,
+                  2.2
+                ],
+                "text_he": "נגזרת",
+                "text_en": "derivative"
+              },
+              {
+                "at": [
+                  5,
+                  3.4
+                ],
+                "text_he": "גוזרים",
+                "text_en": "differentiate"
+              },
+              {
+                "at": [
+                  5,
+                  0.9
+                ],
+                "text_he": "אינטגרל",
+                "text_en": "integrate"
+              }
+            ],
+            "alt_he": "חץ מפונקציה אל הנגזרת, וחץ מקווקו בחזרה: האינטגרל.",
+            "alt_en": "An arrow from a function to its derivative, and a dashed arrow back: the integral."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "באיזה ביטוי רואים גם \"פנים\" וגם את הנגזרת של הפנים?",
+            "prompt_en": "In which expression do you see both an \"inside\" and the derivative of the inside?",
+            "options_he": [
+              "$(x^3+2)^5$",
+              "$3x^2(x^3+2)^5$",
+              "$x\\cdot(x^3+2)^5$"
+            ],
+            "options_en": [
+              "$(x^3+2)^5$",
+              "$3x^2(x^3+2)^5$",
+              "$x\\cdot(x^3+2)^5$"
+            ],
+            "correct": 1,
+            "hint_he": "הפנים הוא $x^3+2$. מה הנגזרת שלו?",
+            "hint_en": "The inside is $x^3+2$. What is its derivative?",
+            "right_he": "הנגזרת של $x^3+2$ היא $3x^2$, והיא מופיעה כגורם.",
+            "right_en": "The derivative of $x^3+2$ is $3x^2$, and it appears as a factor."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Give the inside a name: u",
+      "title_he": "קוראים לפנים בשם: u",
+      "body_en_md": "The method is called **substitution**. Give the inside a short name, and the whole integral becomes simple.\n\n$$\\int 2x(x^2+1)^3\\,dx$$\n\n1. **Choose:** $u=x^2+1$.\n2. **Differentiate:** $u'=2x$. So $2x\\,dx$ is exactly $du$.\n3. **Replace everything:** $\\int u^3\\,du$.\n4. **An ordinary integral:** $\\frac{u^4}{4}+C$.\n5. **Bring $x$ back:** $\\frac{(x^2+1)^4}{4}+C$.\n\nAt the end no $u$ is left. It was only a helper.",
+      "body_he_md": "השיטה נקראת **הצבה**. נותנים לפנים שם קצר, וכל האינטגרל נעשה פשוט.\n\n$$\\int 2x(x^2+1)^3\\,dx$$\n\n1. **בוחרים:** $u=x^2+1$.\n2. **גוזרים:** $u'=2x$. לכן $2x\\,dx$ הוא בדיוק $du$.\n3. **מחליפים הכול:** $\\int u^3\\,du$.\n4. **אינטגרל רגיל:** $\\frac{u^4}{4}+C$.\n5. **מחזירים את $x$:** $\\frac{(x^2+1)^4}{4}+C$.\n\nבסוף לא נשארת האות $u$. היא הייתה רק כלי עזר.",
+      "step": {
+        "key_he": "הנגזרת של הפנים \"נבלעת\" בתוך du. היא לא מופיעה בתשובה.",
+        "key_en": "The derivative of the inside is \"swallowed\" by du. It does not appear in the answer.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$\\int_0^1 2x(x^2+1)\\,dx$. בלי הצבה: $\\int_0^1(2x^3+2x)\\,dx=\\frac12+1=1.5$. עם הצבה $u$ הולך מ-$1$ עד $2$: $\\int_1^2u\\,du=2-\\frac12=1.5$. אותו דבר.",
+            "body_en": "$\\int_0^1 2x(x^2+1)\\,dx$. Without substitution: $\\int_0^1(2x^3+2x)\\,dx=\\frac12+1=1.5$. With substitution $u$ goes from $1$ to $2$: $\\int_1^2u\\,du=2-\\frac12=1.5$. The same."
+          },
+          {
+            "kind": "graph",
+            "body_he": "ההצבה מחליפה שטח מסובך בשטח פשוט ששווה לו. כאן: טרפז מתחת לקו ישר, מ-1 עד 2.",
+            "body_en": "The substitution swaps a complicated area for a simple one that is equal to it. Here: a trapezium under a straight line, from 1 to 2.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -0.2,
+                2.8
+              ],
+              "y": [
+                -0.3,
+                2.8
+              ],
+              "curves": [
+                {
+                  "f": "x",
+                  "from": 0,
+                  "to": 2.6
+                }
+              ],
+              "xticks": [
+                1,
+                2
+              ],
+              "yticks": [
+                1,
+                2
+              ],
+              "areas": [
+                {
+                  "f": "x",
+                  "from": 1,
+                  "to": 2
+                }
+              ],
+              "alt_he": "השטח מתחת לישר, מ-1 עד 2, ששווה ל-1.5.",
+              "alt_en": "The area under the line from 1 to 2, equal to 1.5.",
+              "xlabel_he": "u",
+              "xlabel_en": "u"
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "כלל השרשרת כופל בנגזרת של הפנים. לכן כשהולכים אחורה, צריך למצוא אותה באינטגרל, ואז היא נעלמת.",
+            "body_en": "The chain rule multiplies by the derivative of the inside. So on the way back you must find it in the integral, and then it disappears."
+          },
+          {
+            "kind": "life",
+            "body_he": "כמו לפתוח קשר: מי שראה איך קשרו אותו, יודע באיזה חוט למשוך. כלל השרשרת קשר, וההצבה מתירה.",
+            "body_en": "Like untying a knot: whoever saw it tied knows which string to pull. The chain rule tied it, and the substitution unties it."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה כדאי לבחור כ-$u$ ב-$\\int 3x^2(x^3-5)^6\\,dx$?",
+            "prompt_en": "What should $u$ be in $\\int 3x^2(x^3-5)^6\\,dx$?",
+            "options_he": [
+              "$x^3-5$",
+              "$3x^2$",
+              "$(x^3-5)^6$"
+            ],
+            "options_en": [
+              "$x^3-5$",
+              "$3x^2$",
+              "$(x^3-5)^6$"
+            ],
+            "correct": 0,
+            "hint_he": "מה נמצא בתוך החזקה?",
+            "hint_en": "What is inside the power?",
+            "right_he": "$u=x^3-5$, ואז $u'=3x^2$ כבר שם.",
+            "right_en": "$u=x^3-5$, and then $u'=3x^2$ is already there."
+          },
+          {
+            "prompt_he": "ולמה שווה האינטגרל הזה?",
+            "prompt_en": "And what is that integral equal to?",
+            "options_he": [
+              "$6(x^3-5)^5+C$",
+              "$x^3(x^3-5)^7+C$",
+              "$\\frac{(x^3-5)^7}{7}+C$"
+            ],
+            "options_en": [
+              "$6(x^3-5)^5+C$",
+              "$x^3(x^3-5)^7+C$",
+              "$\\frac{(x^3-5)^7}{7}+C$"
+            ],
+            "correct": 2,
+            "hint_he": "$\\int u^6\\,du$",
+            "hint_en": "$\\int u^6\\,du$",
+            "right_he": "$\\frac{u^7}{7}+C$, ומחזירים את $x$.",
+            "right_en": "$\\frac{u^7}{7}+C$, and bring $x$ back."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Three shapes that always come back",
+      "title_he": "שלוש צורות שחוזרות תמיד",
+      "body_en_md": "Almost every substitution exercise is one of these three shapes:\n\n| What you see | What comes out |\n|---|---|\n| $\\int u^n\\cdot u'\\,dx$ | $\\frac{u^{n+1}}{n+1}+C$ |\n| $\\int e^u\\cdot u'\\,dx$ | $e^u+C$ |\n| $\\int \\frac{u'}{u}\\,dx$ | $\\ln\\lvert u\\rvert+C$ |\n\nFor example, in $\\int\\frac{2x}{x^2+5}\\,dx$ the top is exactly the derivative of the bottom. So the answer is $\\ln(x^2+5)+C$.\n\nNo absolute value is needed here, because $x^2+5$ is always positive.",
+      "body_he_md": "כמעט כל תרגיל הצבה הוא אחת משלוש הצורות האלה:\n\n| מה רואים | מה יוצא |\n|---|---|\n| $\\int u^n\\cdot u'\\,dx$ | $\\frac{u^{n+1}}{n+1}+C$ |\n| $\\int e^u\\cdot u'\\,dx$ | $e^u+C$ |\n| $\\int \\frac{u'}{u}\\,dx$ | $\\ln\\lvert u\\rvert+C$ |\n\nלדוגמה, ב-$\\int\\frac{2x}{x^2+5}\\,dx$ למעלה בדיוק הנגזרת של מה שלמטה. לכן התשובה היא $\\ln(x^2+5)+C$.\n\nכאן לא צריך ערך מוחלט, כי $x^2+5$ תמיד חיובי.",
+      "step": {
+        "key_he": "שבר? בדקו קודם אם המונה הוא הנגזרת של המכנה.",
+        "key_en": "A fraction? First check whether the top is the derivative of the bottom.",
+        "tries": [
+          {
+            "prompt_he": "$\\int 2x\\,e^{x^2}\\,dx$",
+            "prompt_en": "$\\int 2x\\,e^{x^2}\\,dx$",
+            "options_he": [
+              "$x^2e^{x^2}+C$",
+              "$e^{x^2}+C$",
+              "$2e^{x^2}+C$"
+            ],
+            "options_en": [
+              "$x^2e^{x^2}+C$",
+              "$e^{x^2}+C$",
+              "$2e^{x^2}+C$"
+            ],
+            "correct": 1,
+            "hint_he": "$u=x^2$, $u'=2x$.",
+            "hint_en": "$u=x^2$, $u'=2x$.",
+            "right_he": "$\\int e^u\\,du=e^u+C$.",
+            "right_en": "$\\int e^u\\,du=e^u+C$."
+          },
+          {
+            "prompt_he": "$\\int\\frac{3x^2+1}{x^3+x}\\,dx$",
+            "prompt_en": "$\\int\\frac{3x^2+1}{x^3+x}\\,dx$",
+            "options_he": [
+              "$\\frac{1}{(x^3+x)^2}+C$",
+              "$\\frac{x^3+x}{3x^2+1}+C$",
+              "$\\ln\\lvert x^3+x\\rvert+C$"
+            ],
+            "options_en": [
+              "$\\frac{1}{(x^3+x)^2}+C$",
+              "$\\frac{x^3+x}{3x^2+1}+C$",
+              "$\\ln\\lvert x^3+x\\rvert+C$"
+            ],
+            "correct": 2,
+            "hint_he": "מה הנגזרת של המכנה?",
+            "hint_en": "What is the derivative of the bottom?",
+            "right_he": "המונה הוא הנגזרת של המכנה, ולכן יוצא $\\ln$.",
+            "right_en": "The top is the derivative of the bottom, so $\\ln$ comes out."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "A number is missing? Fix it",
+      "title_he": "חסר מספר? מתקנים",
+      "body_en_md": "Sometimes the derivative is almost there, but **a number** is missing:\n\n$$\\int x(x^2+3)^4\\,dx$$\n\n$u=x^2+3$, and $u'=2x$. We have $x$, and a factor of $2$ is missing. So multiply by $2$ inside, and balance with $\\frac12$ outside:\n\n$$\\frac12\\int2x(x^2+3)^4\\,dx$$\n\n$$=\\frac12\\cdot\\frac{(x^2+3)^5}{5}+C$$\n\n**This is allowed only with a number.** If an $x$ is missing, the method does not work. In $\\int(x^2+3)^2\\,dx$ there is no $x$ outside, so just expand the brackets.\n\n**And a check:** differentiate your answer. If you are back at the start, you were right.",
+      "body_he_md": "לפעמים הנגזרת כמעט שם, אבל חסר **מספר**:\n\n$$\\int x(x^2+3)^4\\,dx$$\n\n$u=x^2+3$, ו-$u'=2x$. יש לנו $x$, וחסר כפול $2$. לכן כופלים ב-$2$ בפנים, ומאזנים ב-$\\frac12$ מבחוץ:\n\n$$\\frac12\\int2x(x^2+3)^4\\,dx$$\n\n$$=\\frac12\\cdot\\frac{(x^2+3)^5}{5}+C$$\n\n**מותר לעשות זאת רק עם מספר.** אם חסר $x$, השיטה לא עובדת. ב-$\\int(x^2+3)^2\\,dx$ אין $x$ מבחוץ, ולכן פשוט פותחים סוגריים.\n\n**ובדיקה:** גוזרים את התשובה. אם חזרנו להתחלה, צדקנו.",
+      "step": {
+        "key_he": "מספר אפשר להוציא מהאינטגרל. x אי אפשר.",
+        "key_en": "A number can be taken out of the integral. An x cannot.",
+        "tries": [
+          {
+            "prompt_he": "האינטגרל $\\int x^2(x^3+1)^4\\,dx$ שווה ל-$k\\cdot(x^3+1)^5+C$. מהו $k$? (שבר או מספר עשרוני)",
+            "prompt_en": "The integral $\\int x^2(x^3+1)^4\\,dx$ equals $k\\cdot(x^3+1)^5+C$. What is $k$? (a fraction or a decimal)",
+            "accept": [
+              "1/15",
+              "0.0667"
+            ],
+            "hint_he": "$u'=3x^2$: איזה מספר חסר? ואז עוד חלקי $5$ מהחזקה.",
+            "hint_en": "$u'=3x^2$: which number is missing? And then divide by $5$ for the power.",
+            "right_he": "$\\frac13\\cdot\\frac15=\\frac{1}{15}$.",
+            "right_en": "$\\frac13\\cdot\\frac15=\\frac{1}{15}$.",
+            "slips": [
+              {
+                "answer": "1/5",
+                "say_he": "זה מהחזקה. חסר עוד שליש, בגלל הנגזרת של הפנים.",
+                "say_en": "That is from the power. A third is still missing, because of the derivative of the inside."
+              },
+              {
+                "answer": "1/3",
+                "say_he": "זה מהנגזרת של הפנים. עוד צריך לחלק ב-5 בגלל החזקה.",
+                "say_en": "That is from the derivative of the inside. You still need to divide by 5 for the power."
+              }
+            ]
+          },
+          {
+            "prompt_he": "באיזה אינטגרל הצבה **לא** תעזור?",
+            "prompt_en": "In which integral will substitution **not** help?",
+            "options_he": [
+              "$\\int 5x\\,e^{x^2}\\,dx$",
+              "$\\int\\frac{x}{x^2+4}\\,dx$",
+              "$\\int(x^2+4)^2\\,dx$"
+            ],
+            "options_en": [
+              "$\\int 5x\\,e^{x^2}\\,dx$",
+              "$\\int\\frac{x}{x^2+4}\\,dx$",
+              "$\\int(x^2+4)^2\\,dx$"
+            ],
+            "correct": 2,
+            "hint_he": "איפה לא מופיע $x$ מבחוץ?",
+            "hint_en": "Where is there no $x$ outside?",
+            "right_he": "אין שם $x$ שיתאים לנגזרת. פותחים: $x^4+8x^2+16$.",
+            "right_en": "There is no $x$ there to match the derivative. Expand: $x^4+8x^2+16$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Three integrals, the same move",
+      "title_he": "שלושה אינטגרלים, אותו מהלך",
+      "body_en_md": "**Find: (a) $\\int x\\,e^{3x^2}\\,dx$. (b) $\\int\\frac{x^2}{x^3+5}\\,dx$. (c) $\\int\\frac{\\ln x}{x}\\,dx$.**\n\n(a) $u=3x^2$, $u'=6x$. A factor of $6$ is missing:\n\n$$\\frac16\\int6x\\,e^{3x^2}\\,dx=\\frac16e^{3x^2}+C$$\n\n(b) $u=x^3+5$, $u'=3x^2$. A factor of $3$ is missing:\n\n$$\\frac13\\int\\frac{3x^2}{x^3+5}\\,dx=\\frac13\\ln\\lvert x^3+5\\rvert+C$$\n\n(c) Here you need to notice: $\\frac1x$ is the derivative of $\\ln x$. So $u=\\ln x$:\n\n$$\\int u\\,du=\\frac{(\\ln x)^2}{2}+C$$",
+      "body_he_md": "**חשבו: (א) $\\int x\\,e^{3x^2}\\,dx$. (ב) $\\int\\frac{x^2}{x^3+5}\\,dx$. (ג) $\\int\\frac{\\ln x}{x}\\,dx$.**\n\n(א) $u=3x^2$, $u'=6x$. חסר כפול $6$:\n\n$$\\frac16\\int6x\\,e^{3x^2}\\,dx=\\frac16e^{3x^2}+C$$\n\n(ב) $u=x^3+5$, $u'=3x^2$. חסר כפול $3$:\n\n$$\\frac13\\int\\frac{3x^2}{x^3+5}\\,dx=\\frac13\\ln\\lvert x^3+5\\rvert+C$$\n\n(ג) כאן צריך לזהות: $\\frac1x$ הוא הנגזרת של $\\ln x$. לכן $u=\\ln x$:\n\n$$\\int u\\,du=\\frac{(\\ln x)^2}{2}+C$$",
+      "step": {
+        "key_he": "ln x ו-1 חלקי x באותו תרגיל? כמעט תמיד u הוא ln x.",
+        "key_en": "ln x and 1 over x in the same exercise? Almost always u is ln x.",
+        "tries": [
+          {
+            "prompt_he": "האינטגרל $\\int x^3e^{x^4}\\,dx$ שווה ל-$k\\cdot e^{x^4}+C$. מהו $k$? (שבר או מספר עשרוני)",
+            "prompt_en": "The integral $\\int x^3e^{x^4}\\,dx$ equals $k\\cdot e^{x^4}+C$. What is $k$? (a fraction or a decimal)",
+            "accept": [
+              "1/4",
+              "0.25"
+            ],
+            "hint_he": "מה הנגזרת של $x^4$?",
+            "hint_en": "What is the derivative of $x^4$?",
+            "right_he": "$u'=4x^3$. חסר כפול $4$, ולכן $k=\\frac14$.",
+            "right_en": "$u'=4x^3$. A factor of $4$ is missing, so $k=\\frac14$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "מאזנים בחלוקה, לא בכפל. גזרו ובדקו.",
+                "say_en": "Balance by dividing, not by multiplying. Differentiate and check."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$\\int\\frac{(\\ln x)^2}{x}\\,dx$",
+            "prompt_en": "$\\int\\frac{(\\ln x)^2}{x}\\,dx$",
+            "options_he": [
+              "$\\frac{(\\ln x)^3}{3}+C$",
+              "$\\frac{2\\ln x}{x}+C$",
+              "$\\frac{(\\ln x)^3}{3x}+C$"
+            ],
+            "options_en": [
+              "$\\frac{(\\ln x)^3}{3}+C$",
+              "$\\frac{2\\ln x}{x}+C$",
+              "$\\frac{(\\ln x)^3}{3x}+C$"
+            ],
+            "correct": 0,
+            "hint_he": "$u=\\ln x$, ונשאר $\\int u^2\\,du$.",
+            "hint_en": "$u=\\ln x$, and $\\int u^2\\,du$ is left.",
+            "right_he": "ה-$\\frac1x$ נבלע ב-$du$.",
+            "right_en": "The $\\frac1x$ is swallowed by $du$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A definite integral: the limits change too",
+      "title_he": "אינטגרל מסוים: גם הגבולות מתחלפים",
+      "body_en_md": "**Find $\\int_0^1 4x(x^2+1)^3\\,dx$.**\n\n$u=x^2+1$, $u'=2x$, so $4x\\,dx=2\\,du$.\n\nThe limits $0$ and $1$ are values of $x$. We are moving to $u$, so convert them too:\n\n- $x=0$ gives $u=1$.\n- $x=1$ gives $u=2$.\n\n$$\\int_1^2 2u^3\\,du=\\left[\\frac{u^4}{2}\\right]_1^2=8-\\frac12=7.5$$\n\n**A second way:** first find the antiderivative, $\\frac{(x^2+1)^4}{2}$, and put in the original limits of $x$. It gives the same. Just do not mix the two ways.",
+      "body_he_md": "**חשבו: $\\int_0^1 4x(x^2+1)^3\\,dx$.**\n\n$u=x^2+1$, $u'=2x$, ולכן $4x\\,dx=2\\,du$.\n\nהגבולות $0$ ו-$1$ הם ערכים של $x$. עוברים ל-$u$, ולכן ממירים גם אותם:\n\n- $x=0$ נותן $u=1$.\n- $x=1$ נותן $u=2$.\n\n$$\\int_1^2 2u^3\\,du=\\left[\\frac{u^4}{2}\\right]_1^2=8-\\frac12=7.5$$\n\n**דרך שנייה:** מוצאים קודם את הפונקציה הקדומה, $\\frac{(x^2+1)^4}{2}$, ומציבים את גבולות $x$ המקוריים. יוצא אותו דבר. רק לא מערבבים בין הדרכים.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              4
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  3
+                ],
+                "to": [
+                  9,
+                  3
+                ]
+              },
+              {
+                "from": [
+                  1,
+                  1
+                ],
+                "to": [
+                  9,
+                  1
+                ]
+              },
+              {
+                "from": [
+                  2.5,
+                  2.8
+                ],
+                "to": [
+                  2.5,
+                  1.25
+                ],
+                "arrow": true,
+                "dashed": true
+              },
+              {
+                "from": [
+                  7.5,
+                  2.8
+                ],
+                "to": [
+                  7.5,
+                  1.25
+                ],
+                "arrow": true,
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2.5,
+                  3
+                ]
+              },
+              {
+                "at": [
+                  7.5,
+                  3
+                ]
+              },
+              {
+                "at": [
+                  2.5,
+                  1
+                ]
+              },
+              {
+                "at": [
+                  7.5,
+                  1
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.5,
+                  3.5
+                ],
+                "text": "x = 0"
+              },
+              {
+                "at": [
+                  7.5,
+                  3.5
+                ],
+                "text": "x = 1"
+              },
+              {
+                "at": [
+                  2.5,
+                  0.45
+                ],
+                "text": "u = 1"
+              },
+              {
+                "at": [
+                  7.5,
+                  0.45
+                ],
+                "text": "u = 2"
+              }
+            ],
+            "caption_he": "כל גבול עובר דרך u = x² + 1.",
+            "caption_en": "Each limit goes through u = x² + 1."
+          }
+        ],
+        "key_he": "אם כתבתם u בפנים, גם הגבולות צריכים להיות של u.",
+        "key_en": "If you wrote u inside, the limits must be of u as well.",
+        "tries": [
+          {
+            "prompt_he": "ב-$\\int_1^2 2x(x^2-1)^2\\,dx$ בחרנו $u=x^2-1$. מה הגבול העליון החדש?",
+            "prompt_en": "In $\\int_1^2 2x(x^2-1)^2\\,dx$ we chose $u=x^2-1$. What is the new upper limit?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "הציבו $x=2$ ב-$u$.",
+            "hint_en": "Put $x=2$ into $u$.",
+            "right_he": "$2^2-1=3$. הגבול התחתון הוא $0$.",
+            "right_en": "$2^2-1=3$. The lower limit is $0$.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "זה הגבול של $x$. המירו אותו ל-$u$.",
+                "say_en": "That is the limit of $x$. Convert it to $u$."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה ערך האינטגרל הזה?",
+            "prompt_en": "And what is the value of that integral?",
+            "accept": [
+              "9"
+            ],
+            "hint_he": "$\\int_0^3u^2\\,du$",
+            "hint_en": "$\\int_0^3u^2\\,du$",
+            "right_he": "$\\frac{27}{3}=9$.",
+            "right_en": "$\\frac{27}{3}=9$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "An exam question: an area",
+      "title_he": "שאלה מבחינה: שטח",
+      "body_en_md": "**Given $f(x)=\\frac{6x}{x^2+3}$. Find the area between the graph, the $x$ axis and the lines $x=1$, $x=3$.**\n\n1. **Sign:** when $x$ is positive, both the top and the bottom are positive. The graph is above the axis, and the area is the integral itself.\n2. **Substitution:** $u=x^2+3$, $u'=2x$. The top is $3\\cdot2x$.\n3. **Antiderivative:**\n\n$$\\int\\frac{6x}{x^2+3}\\,dx=3\\ln(x^2+3)+C$$\n\n4. **Put in** the limits of $x$:\n\n$$3\\ln12-3\\ln4=3\\ln3\\approx3.3$$\n\nIn the last step: a difference of logarithms is the logarithm of the quotient, $\\frac{12}{4}=3$.",
+      "body_he_md": "**נתונה $f(x)=\\frac{6x}{x^2+3}$. מצאו את השטח שבין הגרף, ציר $x$ והישרים $x=1$, $x=3$.**\n\n1. **סימן:** כש-$x$ חיובי, גם המונה וגם המכנה חיוביים. הגרף מעל הציר, והשטח הוא האינטגרל עצמו.\n2. **הצבה:** $u=x^2+3$, $u'=2x$. המונה הוא $3\\cdot2x$.\n3. **פונקציה קדומה:**\n\n$$\\int\\frac{6x}{x^2+3}\\,dx=3\\ln(x^2+3)+C$$\n\n4. **מציבים** את גבולות $x$:\n\n$$3\\ln12-3\\ln4=3\\ln3\\approx3.3$$\n\nבשלב האחרון: הפרש של לוגריתמים הוא לוגריתם של המנה, $\\frac{12}{4}=3$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1,
+              6
+            ],
+            "y": [
+              -0.8,
+              2.4
+            ],
+            "curves": [
+              {
+                "f": "6x/(x^2+3)"
+              }
+            ],
+            "xticks": [
+              1,
+              3
+            ],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "6x/(x^2+3)",
+                "from": 1,
+                "to": 3
+              }
+            ],
+            "caption_he": "השטח הצבוע הוא 3 כפול ln 3, בערך 3.3.",
+            "caption_en": "The shaded area is 3 times ln 3, about 3.3."
+          }
+        ],
+        "key_he": "לפני שמחשבים שטח, בודקים אם הגרף חוצה את הציר בין הגבולות.",
+        "key_en": "Before finding an area, check whether the graph crosses the axis between the limits.",
+        "tries": [
+          {
+            "prompt_he": "אותה פונקציה, בין $x=-1$ ל-$x=1$. מה ערך **האינטגרל**?",
+            "prompt_en": "The same function, between $x=-1$ and $x=1$. What is the value of **the integral**?",
+            "options_he": [
+              "$3\\ln4$",
+              "$0$",
+              "$6\\ln4$"
+            ],
+            "options_en": [
+              "$3\\ln4$",
+              "$0$",
+              "$6\\ln4$"
+            ],
+            "correct": 1,
+            "hint_he": "הציבו $1$ ו-$-1$ ב-$3\\ln(x^2+3)$.",
+            "hint_en": "Put $1$ and $-1$ into $3\\ln(x^2+3)$.",
+            "right_he": "$3\\ln4-3\\ln4=0$. השטח עצמו לא אפס: חצי ממנו מתחת לציר, ולכן מחשבים כל צד לבד.",
+            "right_en": "$3\\ln4-3\\ln4=0$. The area itself is not zero: half of it is below the axis, so work out each side on its own."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Look for an **inside**, and next to it **its derivative**.\n2. Call the inside $u$. The derivative is swallowed by $du$.\n3. A number is missing? Multiply inside and balance outside. An $x$ is missing? This is not the method.\n4. Three shapes: a power, $e^u$, and a fraction that becomes $\\ln$.\n5. In a definite integral convert the limits too, or go back to $x$.\n6. Check by differentiating.\n\nNow on your own: **$\\int_0^2 x\\,e^{x^2-4}\\,dx$.**",
+      "body_he_md": "1. מחפשים **פנים**, ולידו את **הנגזרת שלו**.\n2. קוראים לפנים $u$. הנגזרת נבלעת ב-$du$.\n3. חסר מספר? כופלים בפנים ומאזנים בחוץ. חסר $x$? זו לא השיטה.\n4. שלוש צורות: חזקה, $e^u$, ושבר שהופך ל-$\\ln$.\n5. באינטגרל מסוים ממירים גם את הגבולות, או חוזרים ל-$x$.\n6. בודקים בגזירה.\n\nעכשיו לבד: **$\\int_0^2 x\\,e^{x^2-4}\\,dx$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "הפונקציה הקדומה היא $k\\cdot e^{x^2-4}$. מהו $k$? (שבר או מספר עשרוני)",
+            "prompt_en": "The antiderivative is $k\\cdot e^{x^2-4}$. What is $k$? (a fraction or a decimal)",
+            "accept": [
+              "1/2",
+              "0.5"
+            ],
+            "hint_he": "איזה מספר חסר כדי לקבל את הנגזרת של הפנים?",
+            "hint_en": "Which number is missing to get the derivative of the inside?",
+            "right_he": "$u'=2x$, ויש רק $x$. לכן $\\frac12$.",
+            "right_en": "$u'=2x$, and there is only $x$. So $\\frac12$."
+          },
+          {
+            "prompt_he": "ומה ערך האינטגרל המסוים?",
+            "prompt_en": "And what is the value of the definite integral?",
+            "options_he": [
+              "$\\frac12$",
+              "$\\frac12e^{-4}$",
+              "$\\frac12(1-e^{-4})$"
+            ],
+            "options_en": [
+              "$\\frac12$",
+              "$\\frac12e^{-4}$",
+              "$\\frac12(1-e^{-4})$"
+            ],
+            "correct": 2,
+            "hint_he": "הציבו את שני הגבולות והחסירו.",
+            "hint_en": "Put in both limits and subtract.",
+            "right_he": "ב-$2$ החזקה היא $0$, ולכן $\\frac12\\cdot1$. ב-$0$ יוצא $\\frac12e^{-4}$. מחסרים.",
+            "right_en": "At $2$ the power is $0$, so $\\frac12\\cdot1$. At $0$ you get $\\frac12e^{-4}$. Subtract."
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "skill_atoms_unlocked": [
+      "u_substitution",
+      "identify_inner",
+      "adjust_constant",
+      "definite_substitution",
+      "check_by_differentiating"
+    ],
+    "key_insights": [
+      "Substitution is the chain rule walked backwards.",
+      "The derivative of the inside must be there, up to a number."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "Balancing a missing x as if it were a number",
+        "correction": "Only a number can be taken out of an integral.",
+        "detect_phrase_en": "I divided by x outside",
+        "detect_phrase_he": "חילקתי ב-x בחוץ"
+      },
+      {
+        "wrong": "Keeping the x limits after moving to u",
+        "correction": "Convert the limits, or go back to x before putting them in.",
+        "detect_phrase_en": "I put 0 and 1 into u",
+        "detect_phrase_he": "הצבתי 0 ו-1 ב-u"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_chain_rule"
+    ],
+    "coach_drill_skills": [
+      "spot_the_inside",
+      "missing_number",
+      "change_the_limits"
+    ],
+    "tutor_pacing_hint": "Have the student say what the inside is and differentiate it before writing anything else."
+  },
+  "questions": [
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What should $u$ be in $\\int 4x^3(x^4+7)^2\\,dx$?",
+      "stem_he": "מה כדאי לבחור כ-$u$ ב-$\\int 4x^3(x^4+7)^2\\,dx$?",
+      "answer_payload": {
+        "options_en": [
+          "$4x^3$",
+          "$x^4+7$",
+          "$(x^4+7)^2$"
+        ],
+        "options_he": [
+          "$4x^3$",
+          "$x^4+7$",
+          "$(x^4+7)^2$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$x^4+7$ is the inside, and its derivative $4x^3$ is already there.",
+      "explanation_he": "$x^4+7$ הוא הפנים, והנגזרת שלו $4x^3$ כבר שם.",
+      "skill_atoms": [
+        "identify_inner"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "$\\int 3x^2e^{x^3}\\,dx$",
+      "stem_he": "$\\int 3x^2e^{x^3}\\,dx$",
+      "answer_payload": {
+        "options_en": [
+          "$e^{x^3}+C$",
+          "$x^3e^{x^3}+C$",
+          "$3e^{x^3}+C$"
+        ],
+        "options_he": [
+          "$e^{x^3}+C$",
+          "$x^3e^{x^3}+C$",
+          "$3e^{x^3}+C$"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "$u=x^3$, and the integral is $\\int e^u\\,du$.",
+      "explanation_he": "$u=x^3$, והאינטגרל הוא $\\int e^u\\,du$.",
+      "skill_atoms": [
+        "u_substitution"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\int\\frac{2x}{x^2+9}\\,dx=\\ln(x^2+9)+C$.",
+      "stem_he": "נכון או לא נכון: $\\int\\frac{2x}{x^2+9}\\,dx=\\ln(x^2+9)+C$.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "Differentiate to check: the top is the derivative of the bottom.",
+      "explanation_he": "בודקים בגזירה: המונה הוא הנגזרת של המכנה.",
+      "skill_atoms": [
+        "u_substitution",
+        "check_by_differentiating"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "Choose $u=x^2+4$ in $\\int_0^3 2x(x^2+4)^2\\,dx$. What is the new upper limit?",
+      "stem_he": "בוחרים $u=x^2+4$ ב-$\\int_0^3 2x(x^2+4)^2\\,dx$. מה הגבול העליון החדש?",
+      "correct_answer": "13",
+      "answer_payload": {
+        "value": 13
+      },
+      "explanation_en": "$3^2+4=13$.",
+      "explanation_he": "$3^2+4=13$.",
+      "skill_atoms": [
+        "definite_substitution"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The integral $\\int x(x^2-2)^3\\,dx$ equals $k(x^2-2)^4+C$. What is $k$? (a fraction or a decimal)",
+      "stem_he": "האינטגרל $\\int x(x^2-2)^3\\,dx$ שווה ל-$k(x^2-2)^4+C$. מהו $k$? (שבר או מספר עשרוני)",
+      "correct_answer": "0.125",
+      "answer_payload": {
+        "value": 0.125
+      },
+      "explanation_en": "$\\frac12\\cdot\\frac14=\\frac18$.",
+      "explanation_he": "$\\frac12\\cdot\\frac14=\\frac18$.",
+      "skill_atoms": [
+        "adjust_constant",
+        "u_substitution"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Find $\\int_0^1 6x^2(x^3+1)^2\\,dx$ (a fraction or a decimal).",
+      "stem_he": "חשבו: $\\int_0^1 6x^2(x^3+1)^2\\,dx$ (שבר או מספר עשרוני).",
+      "correct_answer": "4.6667",
+      "answer_payload": {
+        "value": 4.6667
+      },
+      "explanation_en": "$u=x^3+1$, $\\int_1^22u^2\\,du=\\frac{2\\cdot8}{3}-\\frac23=\\frac{14}{3}$.",
+      "explanation_he": "$u=x^3+1$, $\\int_1^22u^2\\,du=\\frac{2\\cdot8}{3}-\\frac23=\\frac{14}{3}$.",
+      "skill_atoms": [
+        "definite_substitution"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "$\\int\\frac{x}{x^2+1}\\,dx$",
+      "stem_he": "$\\int\\frac{x}{x^2+1}\\,dx$",
+      "answer_payload": {
+        "options_en": [
+          "$\\ln(x^2+1)+C$",
+          "$2\\ln(x^2+1)+C$",
+          "$\\frac12\\ln(x^2+1)+C$"
+        ],
+        "options_he": [
+          "$\\ln(x^2+1)+C$",
+          "$2\\ln(x^2+1)+C$",
+          "$\\frac12\\ln(x^2+1)+C$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The derivative of the bottom is $2x$, and there is only $x$: balance with $\\frac12$.",
+      "explanation_he": "הנגזרת של המכנה $2x$, ויש רק $x$: מאזנים ב-$\\frac12$.",
+      "skill_atoms": [
+        "adjust_constant",
+        "u_substitution"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Find $\\int_1^{e}\\frac{4\\ln x}{x}\\,dx$.",
+      "stem_he": "חשבו: $\\int_1^{e}\\frac{4\\ln x}{x}\\,dx$.",
+      "correct_answer": "2",
+      "answer_payload": {
+        "value": 2
+      },
+      "explanation_en": "$u=\\ln x$ goes from $0$ to $1$: $\\int_0^14u\\,du=2$.",
+      "explanation_he": "$u=\\ln x$ הולך מ-$0$ עד $1$: $\\int_0^14u\\,du=2$.",
+      "skill_atoms": [
+        "definite_substitution",
+        "identify_inner"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "In which integral is it better to expand the brackets than to substitute?",
+      "stem_he": "באיזה אינטגרל עדיף לפתוח סוגריים ולא להציב?",
+      "answer_payload": {
+        "options_en": [
+          "$\\int x(x^2+6)^7\\,dx$",
+          "$\\int(x^3+2)^2\\,dx$",
+          "$\\int x^2(x^3+2)^5\\,dx$"
+        ],
+        "options_he": [
+          "$\\int x(x^2+6)^7\\,dx$",
+          "$\\int(x^3+2)^2\\,dx$",
+          "$\\int x^2(x^3+2)^5\\,dx$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "In $(x^3+2)^2$ there is no $x^2$ outside, so the derivative of the inside is missing.",
+      "explanation_he": "ב-$(x^3+2)^2$ אין מבחוץ $x^2$, ולכן אין נגזרת של הפנים.",
+      "skill_atoms": [
+        "identify_inner"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "(a) Find $\\int 5x^4(x^5-3)^2\\,dx$.\n(b) Find $\\int x^4(x^5-3)^2\\,dx$.\n(c) Differentiate to check your answer to (b).",
+      "stem_he": "(א) חשבו: $\\int 5x^4(x^5-3)^2\\,dx$.\n(ב) חשבו: $\\int x^4(x^5-3)^2\\,dx$.\n(ג) בדקו את התשובה של (ב) בנגזרת.",
+      "correct_answer": "(x^5-3)^3/15",
+      "answer_payload": {
+        "acceptable_answers": [
+          "(x^5-3)^3/15"
+        ]
+      },
+      "explanation_en": "(a) $u=x^5-3$, $u'=5x^4$: $\\frac{(x^5-3)^3}{3}+C$.\n\n(b) A factor of $5$ is missing, so balance with $\\frac15$: $\\frac{(x^5-3)^3}{15}+C$.\n\n(c) $\\frac{3(x^5-3)^2\\cdot5x^4}{15}=x^4(x^5-3)^2$. We are back at the start.",
+      "explanation_he": "(א) $u=x^5-3$, $u'=5x^4$: $\\frac{(x^5-3)^3}{3}+C$.\n\n(ב) חסר כפול $5$, ולכן מאזנים ב-$\\frac15$: $\\frac{(x^5-3)^3}{15}+C$.\n\n(ג) $\\frac{3(x^5-3)^2\\cdot5x^4}{15}=x^4(x^5-3)^2$. חזרנו להתחלה.",
+      "skill_atoms": [
+        "u_substitution",
+        "adjust_constant",
+        "check_by_differentiating"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=x\\,e^{-x^2}$.\n(a) Where does the graph meet the $x$ axis?\n(b) Find $\\int x\\,e^{-x^2}\\,dx$.\n(c) Find the area between the graph, the $x$ axis and the line $x=1$.",
+      "stem_he": "נתונה $f(x)=x\\,e^{-x^2}$.\n(א) היכן הגרף חותך את ציר $x$?\n(ב) מצאו את $\\int x\\,e^{-x^2}\\,dx$.\n(ג) מצאו את השטח שבין הגרף, ציר $x$ והישר $x=1$.",
+      "correct_answer": "0.316",
+      "answer_payload": {
+        "acceptable_answers": [
+          "0.316"
+        ]
+      },
+      "explanation_en": "(a) $e^{-x^2}$ is never zero, so only at $x=0$.\n\n(b) $u=-x^2$, $u'=-2x$. Balance with $-\\frac12$: $-\\frac12e^{-x^2}+C$.\n\n(c) Between $0$ and $1$ the graph is above the axis: $-\\frac12e^{-1}+\\frac12=\\frac12\\left(1-\\frac1e\\right)\\approx0.316$.",
+      "explanation_he": "(א) $e^{-x^2}$ אף פעם לא אפס, ולכן רק ב-$x=0$.\n\n(ב) $u=-x^2$, $u'=-2x$. מאזנים ב-$-\\frac12$: $-\\frac12e^{-x^2}+C$.\n\n(ג) בין $0$ ל-$1$ הגרף מעל הציר: $-\\frac12e^{-1}+\\frac12=\\frac12\\left(1-\\frac1e\\right)\\approx0.316$.",
+      "skill_atoms": [
+        "u_substitution",
+        "definite_substitution",
+        "adjust_constant"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$\\int_0^k 2x\\,e^{x^2}\\,dx=e^9-1$, and $k>0$. Find $k$.",
+      "stem_he": "$\\int_0^k 2x\\,e^{x^2}\\,dx=e^9-1$, ו-$k>0$. מצאו את $k$.",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$e^{k^2}-1=e^9-1$, so $k^2=9$.",
+      "explanation_he": "$e^{k^2}-1=e^9-1$, ולכן $k^2=9$.",
+      "skill_atoms": [
+        "definite_substitution"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f'(x)=\\frac{2x}{x^2+1}$ and $f(0)=5$. Find $f(\\sqrt{e-1})$.",
+      "stem_he": "$f'(x)=\\frac{2x}{x^2+1}$ ו-$f(0)=5$. מצאו את $f(\\sqrt{e-1})$.",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "$f(x)=\\ln(x^2+1)+5$. At $x=\\sqrt{e-1}$: $\\ln e+5=6$.",
+      "explanation_he": "$f(x)=\\ln(x^2+1)+5$. ב-$x=\\sqrt{e-1}$: $\\ln e+5=6$.",
+      "skill_atoms": [
+        "u_substitution"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\frac{\\ln x}{x}$, $x>0$.\n(a) Where does the graph cross the $x$ axis, and what is the sign of $f$ on each side?\n(b) Find an antiderivative.\n(c) Find the area between the graph, the $x$ axis and the line $x=e^2$.\n(d) The line $x=k$ cuts this area into two equal parts. Write an equation for $k$ and solve it.",
+      "stem_he": "נתונה $f(x)=\\frac{\\ln x}{x}$, $x>0$.\n(א) היכן הגרף חותך את ציר $x$, ומה הסימן של $f$ מכל צד?\n(ב) מצאו פונקציה קדומה.\n(ג) מצאו את השטח שבין הגרף, ציר $x$ והישר $x=e^2$.\n(ד) הישר $x=k$ חוצה את השטח הזה לשני חלקים שווים. כתבו משוואה ל-$k$ ופתרו.",
+      "correct_answer": "e^{\\sqrt{2}}",
+      "answer_payload": {
+        "acceptable_answers": [
+          "e^{\\sqrt{2}}"
+        ]
+      },
+      "explanation_en": "(a) $\\ln x=0$ at $x=1$. On the left $f$ is negative, and on the right positive.\n\n(b) $u=\\ln x$: $\\frac{(\\ln x)^2}{2}$.\n\n(c) $\\frac{(\\ln e^2)^2}{2}-0=\\frac42=2$.\n\n(d) $\\frac{(\\ln k)^2}{2}=1$, so $\\ln k=\\sqrt2$ (because $k>1$) and $k=e^{\\sqrt2}\\approx4.11$.",
+      "explanation_he": "(א) $\\ln x=0$ ב-$x=1$. משמאל $f$ שלילית, ומימין חיובית.\n\n(ב) $u=\\ln x$: $\\frac{(\\ln x)^2}{2}$.\n\n(ג) $\\frac{(\\ln e^2)^2}{2}-0=\\frac42=2$.\n\n(ד) $\\frac{(\\ln k)^2}{2}=1$, ולכן $\\ln k=\\sqrt2$ (כי $k>1$) ו-$k=e^{\\sqrt2}\\approx4.11$.",
+      "skill_atoms": [
+        "u_substitution",
+        "definite_substitution"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\frac{e^x}{e^x+1}$.\n(a) Explain why $f$ is defined for every $x$.\n(b) Find $\\int f(x)\\,dx$. What did you choose as $u$?\n(c) Find $\\int_0^{\\ln3}f(x)\\,dx$.",
+      "stem_he": "נתונה $f(x)=\\frac{e^x}{e^x+1}$.\n(א) הסבירו מדוע $f$ מוגדרת לכל $x$.\n(ב) מצאו את $\\int f(x)\\,dx$. מה בחרתם כ-$u$?\n(ג) חשבו את $\\int_0^{\\ln3}f(x)\\,dx$.",
+      "correct_answer": "ln 2",
+      "answer_payload": {
+        "acceptable_answers": [
+          "ln 2"
+        ]
+      },
+      "explanation_en": "(a) $e^x$ is always positive, so the denominator is always greater than $1$ and never zero.\n\n(b) $u=e^x+1$, and $u'=e^x$ is exactly the numerator: $\\ln(e^x+1)+C$.\n\n(c) $\\ln(3+1)-\\ln(1+1)=\\ln4-\\ln2=\\ln2\\approx0.69$.",
+      "explanation_he": "(א) $e^x$ תמיד חיובי, ולכן המכנה תמיד גדול מ-$1$ ואף פעם לא אפס.\n\n(ב) $u=e^x+1$, ו-$u'=e^x$ הוא בדיוק המונה: $\\ln(e^x+1)+C$.\n\n(ג) $\\ln(3+1)-\\ln(1+1)=\\ln4-\\ln2=\\ln2\\approx0.69$.",
+      "skill_atoms": [
+        "u_substitution",
+        "identify_inner",
+        "definite_substitution"
+      ],
+      "needs_review": true,
+      "ord": 15
+    }
+  ],
+  "est_minutes": 40,
+  "author": "cursor-claude-2026",
+  "version": 1,
+  "level_focus": null,
+  "skill_atom_bank": null
+}

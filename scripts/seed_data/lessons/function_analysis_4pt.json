@@ -5,1030 +5,1165 @@
   "math_track": [
     "4pt"
   ],
-  "title_en": "Complete Function Analysis (4pt) — Derivatives, Monotonicity, and Extrema",
-  "title_he": "חקירת פונקציה מלאה (4 יח') — נגזרות, מונוטוניות ונקודות קיצון",
-  "summary_en": "At 4pt level, function analysis uses the derivative f'(x) to determine where a function increases or decreases, and to find local maxima and minima. The sign of f'(x) tells the full story.",
-  "summary_he": "ברמת 4 יח', חקירת פונקציה משתמשת בנגזרת f'(x) לקביעת היכן הפונקציה עולה או יורדת, ולמציאת מקסימום ומינימום מקומיים. סימן f'(x) מספר את כל הסיפור.",
+  "title_en": "Investigating a function, step by step",
+  "title_he": "חקירת פונקציה, שלב אחר שלב",
+  "summary_en": "How to find from a formula where the graph goes up, goes down, and reaches a peak or a valley, and how to draw it: a polynomial, a fraction and a root.",
+  "summary_he": "איך מגלים מנוסחה איפה הגרף עולה, יורד, מגיע לפסגה או לעמק, ואיך מציירים אותו: פולינום, שבר ושורש.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "What Does the Derivative Tell Us?",
-      "title_he": "מה הנגזרת אומרת לנו?",
-      "body_en_md": "The first derivative $f'(x)$ is the **instantaneous rate of change** — it tells you whether the graph rises, falls, or levels off at each point. On the Israeli 4-unit Bagrut track, **חקירת פונקציה** built on $f'$ alone is one of the highest-value question types: a typical paper includes a multi-part investigation worth **12–18 points** covering monotonicity, local extrema, and sometimes absolute extrema on a closed interval.\n\nThe sign of $f'(x)$ encodes everything you need at this level:\n- $f'(x) > 0$: the function is **increasing** (positive slope).\n- $f'(x) < 0$: the function is **decreasing** (negative slope).\n- $f'(x) = 0$: a **critical point** — possibly a local maximum or minimum, but you must verify with a sign chart.\n\nUnlike the 5-unit track, you are not required to use $f''$ for concavity here. The **first derivative test** — watching $f'$ change from $+$ to $-$ or $-$ to $+$ — is your primary classification tool. Master the sign chart workflow in this lesson and every polynomial, product, and simple rational investigation becomes routine.",
-      "body_he_md": "הנגזרת הראשונה $f'(x)$ היא **קצב השינוי המיידי** — היא אומרת האם הגרף עולה, יורד או מתייצב בכל נקודה. במסלול 4 יחידות בבגרות, **חקירת פונקציה** המבוססת על $f'$ בלבד היא אחת משאלות הערך הגבוה: מבחן טיפוסי כולל חקירה רב-חלקית בשווי **12–18 נקודות** — מונוטוניות, קיצון מקומי, ולעיתים קיצון אבסולוטי בקטע סגור.\n\nסימן $f'(x)$ מקודד את כל מה שצריך ברמה זו:\n- $f'(x) > 0$: הפונקציה **עולה** (שיפוע חיובי).\n- $f'(x) < 0$: הפונקציה **יורדת** (שיפוע שלילי).\n- $f'(x) = 0$: **נקודה קריטית** — אולי מקסימום או מינימום מקומי, אך חובה לאמת בטבלת סימנים.\n\nבניגוד ל-5 יחידות, אין חובה להשתמש ב-$f''$ לקמירות. **מבחן הנגזרת הראשונה** — מעקב אחר $f'$ שעוברת מ-$+$ ל-$-$ או מ-$-$ ל-$+$ — הוא כלי הסיווג העיקרי. שלטו בזרימת טבלת הסימנים בשיעור זה, וכל חקירת פולינום, מכפלה או רציונלית פשוטה תהפוך לשגרה."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Key Derivative Rules",
-      "title_he": "כללי נגזרת מרכזיים",
-      "body_en_md": "**Power rule:** $(x^n)' = n x^{n-1}$ for any real exponent $n$ where the expression is defined.\n\n**Sum and difference:** $(f \\pm g)' = f' \\pm g'$ — differentiate term by term.\n\n**Constant multiple:** $(cf)' = c f'$ — pull constants outside the derivative.\n\n**Product rule:** $(fg)' = f'g + fg'$. Identify which factor is $f$ and which is $g$ before applying; a common 4pt pattern is $x^n e^x$.\n\n**Chain rule:** $(f(g(x)))' = f'(g(x)) \\cdot g'(x)$. Essential for $\\ln(g(x))$ and composite powers.\n\n**Standard derivatives to memorize:**\n- $(e^x)' = e^x$\n- $(\\ln x)' = \\dfrac{1}{x}$ for $x > 0$\n- $(\\sin x)' = \\cos x$, $(\\cos x)' = -\\sin x$\n\n**Critical points:** values of $x$ in the domain where $f'(x) = 0$ **or** $f'(x)$ is undefined (e.g., denominator zero in a rational $f'$).\n\n**First derivative test:** at a critical point $x_0$ inside the domain:\n- $f'$ changes from $+$ to $-$: **local maximum** at $(x_0, f(x_0))$.\n- $f'$ changes from $-$ to $+$: **local minimum** at $(x_0, f(x_0))$.\n- No sign change: **not an extremum** (often an inflection-like flat spot at 4pt level).",
-      "body_he_md": "**כלל חזקה:** $(x^n)' = n x^{n-1}$ לכל מעריך ממשי $n$ שבו הביטוי מוגדר.\n\n**סכום והפרש:** $(f \\pm g)' = f' \\pm g'$ — גוזרים איבר-איבר.\n\n**כפל בקבוע:** $(cf)' = c f'$ — מוציאים קבועים מחוץ לנגזרת.\n\n**כלל מכפלה:** $(fg)' = f'g + fg'$. זהו את $f$ ו-$g$ לפני היישום; דפוס נפוץ ב-4 יח' הוא $x^n e^x$.\n\n**כלל שרשרת:** $(f(g(x)))' = f'(g(x)) \\cdot g'(x)$. חיוני ל-$\\ln(g(x))$ ולחזקות מורכבות.\n\n**נגזרות סטנדרטיות לשינון:**\n- $(e^x)' = e^x$\n- $(\\ln x)' = \\dfrac{1}{x}$ עבור $x > 0$\n- $(\\sin x)' = \\cos x$, $(\\cos x)' = -\\sin x$\n\n**נקודות קריטיות:** ערכי $x$ בתחום שבהם $f'(x) = 0$ **או** $f'(x)$ לא מוגדרת (למשל מכנה אפס ב-$f'$ רציונלית).\n\n**מבחן הנגזרת הראשונה:** בנקודה קריטית $x_0$ בתוך התחום:\n- $f'$ עוברת מ-$+$ ל-$-$: **מקסימום מקומי** ב-$(x_0, f(x_0))$.\n- $f'$ עוברת מ-$-$ ל-$+$: **מינימום מקומי** ב-$(x_0, f(x_0))$.\n- אין שינוי סימן: **לא קיצון** (לעיתים נקודה שטוחה דמוית פיתול ברמת 4 יח')."
+      "title_en": "One day on a thermometer",
+      "title_he": "יום אחד במדחום",
+      "body_en_md": "This is a graph of the temperature over one day. Without any calculation you can tell its story:\n\n- Until 4 in the morning it got colder.\n- From 4 to 16 it got warmer.\n- After 16 it got colder again.\n- It was coldest at 4 and warmest at 16.\n\n**Investigating a function** is the same story, only backwards. You are given a formula with no picture, you find out where it goes up and where it goes down, and then you draw it.",
+      "body_he_md": "זה הגרף של הטמפרטורה לאורך יממה. בלי לחשב כלום אתם יכולים לספר עליו:\n\n- עד 4 בבוקר התקרר.\n- מ-4 עד 16 התחמם.\n- אחרי 16 שוב התקרר.\n- הכי קר היה ב-4, והכי חם ב-16.\n\n**חקירת פונקציה** היא אותו סיפור, רק הפוך. נותנים לכם נוסחה בלי ציור, ואתם מגלים איפה היא עולה ואיפה היא יורדת, ואז מציירים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              24
+            ],
+            "y": [
+              5,
+              24
+            ],
+            "curves": [
+              {
+                "f": "15-6cos(pi*(x-4)/12)"
+              }
+            ],
+            "xticks": [
+              4,
+              16,
+              24
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  4,
+                  9
+                ],
+                "text": "(4, 9)"
+              },
+              {
+                "at": [
+                  16,
+                  21
+                ],
+                "text": "(16, 21)"
+              }
+            ],
+            "caption_he": "ירידה, עלייה, ירידה. הנקודות הן המקומות שבהם הכיוון מתחלף.",
+            "caption_en": "Down, up, down. The points are the places where the direction changes.",
+            "xlabel_he": "שעה",
+            "xlabel_en": "Hour",
+            "ylabel_he": "מעלות",
+            "ylabel_en": "Degrees"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה קרה לטמפרטורה בשעה 10?",
+            "prompt_en": "What was the temperature doing at 10 o’clock?",
+            "options_he": [
+              "עלתה",
+              "ירדה",
+              "עמדה במקום"
+            ],
+            "options_en": [
+              "Going up",
+              "Going down",
+              "Standing still"
+            ],
+            "correct": 0,
+            "hint_he": "10 נמצאת בין 4 ל-16.",
+            "hint_en": "10 is between 4 and 16.",
+            "right_he": "בין 4 ל-16 הגרף עולה.",
+            "right_en": "Between 4 and 16 the graph goes up."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Sign Chart of f'(x) — The Core Tool",
-      "title_he": "טבלת סימנים של f'(x) — הכלי המרכזי",
-      "body_en_md": "**Complete function analysis at 4pt level — seven core steps:**\n\n1. **Domain:** State where $f$ is defined. Exclude division by zero and invalid logarithm arguments.\n\n2. **Compute $f'(x)$:** Apply power, product, chain, and standard derivative rules. Simplify and factor when possible — factored $f'$ makes the sign chart faster.\n\n3. **Find critical points:** Solve $f'(x) = 0$ and note where $f'$ is undefined. These $x$-values partition the domain into test intervals.\n\n4. **Build the sign chart of $f'$:** Pick one test point per interval. Record the sign of $f'$ and the arrow behavior of $f$ ($\\nearrow$ increasing, $\\searrow$ decreasing).\n\n5. **Read monotonicity:** Increasing where $f' > 0$; decreasing where $f' < 0$. Write intervals in set notation.\n\n6. **Classify extrema:** At each critical point, read the sign change of $f'$. $+ \\to -$ means local max; $- \\to +$ means local min.\n\n7. **Compute $f(x_0)$ at extrema:** Examiners require the full coordinate $(x_0, f(x_0))$, not just the $x$-value.\n\n**Sign chart template:**\n$$x: \\quad (-\\infty,\\, x_1) \\quad x_1 \\quad (x_1,\\, x_2) \\quad x_2 \\quad (x_2,\\, +\\infty)$$\n$$f': \\quad + \\quad 0 \\quad - \\quad 0 \\quad +$$\n$$f: \\quad \\nearrow \\quad \\max \\quad \\searrow \\quad \\min \\quad \\nearrow$$\n\n**Absolute extrema on $[a,b]$:** After finding local candidates inside $(a,b)$, evaluate $f$ at each critical point **and** at both endpoints $a$ and $b$, then compare all values.",
-      "body_he_md": "**חקירת פונקציה מלאה ברמת 4 יח' — שבעה צעדים מרכזיים:**\n\n1. **תחום:** ציינו היכן $f$ מוגדרת. הוציאו חלוקה באפס וארגומנטים לא חוקיים של לוגריתם.\n\n2. **חשבו $f'(x)$:** יישמו כללי חזקה, מכפלה, שרשרת ונגזרות סטנדרטיות. פשטו ופרקו כשאפשר — $f'$ מפורקת מזרזת את טבלת הסימנים.\n\n3. **מצאו נקודות קריטיות:** פתרו $f'(x) = 0$ וסמנו היכן $f'$ לא מוגדרת. ערכי $x$ אלה מחלקים את התחום לקטעי בדיקה.\n\n4. **בנו טבלת סימנים של $f'$:** בחרו נקודת בדיקה אחת בכל קטע. רשמו סימן $f'$ והתנהגות $f$ ($\\nearrow$ עולה, $\\searrow$ יורדת).\n\n5. **קראו מונוטוניות:** עולה כש-$f' > 0$; יורדת כש-$f' < 0$. כתבו קטעים בסימון קבוצות.\n\n6. **סווגו קיצון:** בכל נקודה קריטית, קראו שינוי סימן $f'$. $+ \\to -$ = מקסימום מקומי; $- \\to +$ = מינימום מקומי.\n\n7. **חשבו $f(x_0)$ בקיצון:** בוחנים דורשים קואורדינטה מלאה $(x_0, f(x_0))$, לא רק $x$.\n\n**תבנית טבלת סימנים:**\n$$x: \\quad (-\\infty,\\, x_1) \\quad x_1 \\quad (x_1,\\, x_2) \\quad x_2 \\quad (x_2,\\, +\\infty)$$\n$$f': \\quad + \\quad 0 \\quad - \\quad 0 \\quad +$$\n$$f: \\quad \\nearrow \\quad \\max \\quad \\searrow \\quad \\min \\quad \\nearrow$$\n\n**קיצון אבסולוטי ב-$[a,b]$:** אחרי מציאת מועמדים מקומיים בתוך $(a,b)$, חשבו $f$ בכל נקודה קריטית **וגם** בקצוות $a$ ו-$b$, והשוו את כל הערכים."
+      "title_en": "The derivative says which way you are going",
+      "title_he": "הנגזרת אומרת לאן הולכים",
+      "body_en_md": "Move the point. The light line is the tangent, and its slope is $f'(x)$.\n\n- A **positive** slope: the function goes up.\n- A **negative** slope: the function goes down.\n- A **zero** slope: the graph is flat for a moment. It may be a peak, or it may be a valley.\n\nA peak is called a **maximum**, and a valley is called a **minimum**. Both are called an **extremum**.",
+      "body_he_md": "הזיזו את הנקודה. הקו הבהיר הוא המשיק, והשיפוע שלו הוא $f'(x)$.\n\n- שיפוע **חיובי**: הפונקציה עולה.\n- שיפוע **שלילי**: הפונקציה יורדת.\n- שיפוע **אפס**: הגרף שטוח לרגע. אולי זו פסגה, ואולי עמק.\n\nפסגה נקראת **מקסימום**, ועמק נקרא **מינימום**. שניהם נקראים **קיצון**.",
+      "step": {
+        "slider": {
+          "min": -2,
+          "max": 2,
+          "step": 0.25,
+          "start": -1.75,
+          "label_he": "x",
+          "label_en": "x"
+        },
+        "readouts": [
+          {
+            "value": "(3t^2-3)",
+            "label_he": "שיפוע המשיק",
+            "label_en": "Slope of the tangent"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.5,
+              2.5
+            ],
+            "y": [
+              -3,
+              7
+            ],
+            "curves": [
+              {
+                "f": "x^3-3x+2"
+              },
+              {
+                "f": "(t^3-3t+2)+(3t^2-3)*(x-t)",
+                "from": "t-0.6",
+                "to": "t+0.6",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "(t^3-3t+2)"
+                ]
+              }
+            ],
+            "alt_he": "הגרף עם המשיק בנקודה x={t}.",
+            "alt_en": "The graph with its tangent at x={t}."
+          }
+        ],
+        "key_he": "פלוס עולה, מינוס יורד, אפס שטוח.",
+        "key_en": "Plus is up, minus is down, zero is flat.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$f(x)=x^3-3x+2$. הנגזרת היא $3x^2-3$. ב-$-2$ היא $9$, ב-$-1$ היא $0$, ב-$0$ היא $-3$, ב-$1$ היא $0$, וב-$2$ היא $9$. עלייה, שטוח, ירידה, שטוח, עלייה.",
+            "body_en": "$f(x)=x^3-3x+2$. The derivative is $3x^2-3$. At $-2$ it is $9$, at $-1$ it is $0$, at $0$ it is $-3$, at $1$ it is $0$, and at $2$ it is $9$. Up, flat, down, flat, up."
+          },
+          {
+            "kind": "graph",
+            "body_he": "הקו הבהיר הוא גרף הנגזרת. כשהוא מעל ציר x, הגרף הכהה עולה. כשהוא מתחת לציר, הכהה יורד.",
+            "body_en": "The light line is the graph of the derivative. When it is above the x axis, the dark graph goes up. When it is below, the dark graph goes down.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -2.4,
+                2.4
+              ],
+              "y": [
+                -4,
+                9
+              ],
+              "curves": [
+                {
+                  "f": "x^3-3x+2"
+                },
+                {
+                  "f": "3x^2-3",
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [
+                -1,
+                1
+              ],
+              "yticks": [],
+              "alt_he": "הפונקציה והנגזרת על אותם צירים.",
+              "alt_en": "The function and its derivative on the same axes."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "חצים לפי הסימן: למעלה, למטה, למעלה. בין שני חצים שונים יש פסגה או עמק.",
+            "body_en": "Arrows by the sign: up, down, up. Between two different arrows there is a peak or a valley.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                9,
+                3.4
+              ],
+              "segments": [
+                {
+                  "from": [
+                    0.5,
+                    0.6
+                  ],
+                  "to": [
+                    2.7,
+                    2.4
+                  ],
+                  "arrow": true,
+                  "tone": "main"
+                },
+                {
+                  "from": [
+                    3.3,
+                    2.4
+                  ],
+                  "to": [
+                    5.7,
+                    0.6
+                  ],
+                  "arrow": true,
+                  "tone": "accent"
+                },
+                {
+                  "from": [
+                    6.3,
+                    0.6
+                  ],
+                  "to": [
+                    8.5,
+                    2.4
+                  ],
+                  "arrow": true,
+                  "tone": "main"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    3,
+                    2.9
+                  ],
+                  "text_he": "פסגה",
+                  "text_en": "peak"
+                },
+                {
+                  "at": [
+                    6,
+                    0.2
+                  ],
+                  "text_he": "עמק",
+                  "text_en": "valley"
+                }
+              ],
+              "alt_he": "שלושה חצים: עולה, יורד, עולה.",
+              "alt_en": "Three arrows: up, down, up."
+            }
+          },
+          {
+            "kind": "life",
+            "body_he": "ברכב שנוסע בכביש הררי: כשהחרטום מופנה למעלה עולים, וכשהוא מופנה למטה יורדים. רגע לפני שהחרטום יורד, הוא ישר. זו הפסגה.",
+            "body_en": "In a car on a mountain road: nose up means you are climbing, nose down means you are going down. Just before the nose drops, it is level. That is the peak."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f'(7)=-4$. מה עושה הפונקציה ב-$x=7$?",
+            "prompt_en": "$f'(7)=-4$. What is the function doing at $x=7$?",
+            "options_he": [
+              "עולה",
+              "יורדת",
+              "שטוחה"
+            ],
+            "options_en": [
+              "Going up",
+              "Going down",
+              "Flat"
+            ],
+            "correct": 1,
+            "hint_he": "מה הסימן של השיפוע?",
+            "hint_en": "What is the sign of the slope?",
+            "right_he": "השיפוע שלילי, ולכן היא יורדת.",
+            "right_en": "The slope is negative, so it goes down."
+          },
+          {
+            "prompt_he": "$f(x)=x^2-8x+1$. באיזה $x$ הגרף שטוח?",
+            "prompt_en": "$f(x)=x^2-8x+1$. At which $x$ is the graph flat?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "גזרו, ומצאו מתי הנגזרת שווה ל-$0$.",
+            "hint_en": "Differentiate, and find when the derivative equals $0$.",
+            "right_he": "$2x-8=0$, ולכן $x=4$.",
+            "right_en": "$2x-8=0$, so $x=4$.",
+            "slips": [
+              {
+                "answer": "8",
+                "say_he": "פתרו $2x-8=0$ עד הסוף, וחלקו ב-$2$.",
+                "say_en": "Solve $2x-8=0$ to the end, and divide by $2$."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "From f' Back to the Shape of f — Graphical Reasoning",
-      "title_he": "מ-f' בחזרה לצורת f — חשיבה גרפית",
-      "body_en_md": "Once you have the sign chart of $f'$, you actually **know the whole shape** of the graph — and 4pt papers love to test this indirectly. Three graphical skills come straight out of the analysis you already did.\n\n### How many solutions does $f(x)=k$ have?\nA horizontal line $y=k$ meets the graph once for every time the curve reaches height $k$. Use the local **max value** $M$ and local **min value** $m$ you computed:\n- $k > M$ or $k < m$: the line clears both bends → for a cubic, **one** solution.\n- $k = M$ or $k = m$: the line is tangent at a turning point → a repeated root (**two** distinct $x$'s, one of them 'double').\n- $m < k < M$: the line cuts through all three branches → **three** solutions.\n\nThis 'count the intersections with $y=k$' question is a classic 4pt item, and it needs no new computation — only the extrema you already have.\n\n### Reading rising/falling from a picture of $f'$\nIf the exam hands you the graph of $f'$ (not $f$), remember: **where $f'$ is above the axis, $f$ rises; where $f'$ is below, $f$ falls; where $f'$ crosses the axis, $f$ has a turning point.** A crossing from $+$ to $-$ is a maximum of $f$; from $-$ to $+$ a minimum. You are reading $f$'s behaviour off $f'$'s *sign*, exactly as in the sign chart.\n\n### Sketching related graphs\n- $y=f(x)+c$ shifts the whole graph up/down by $c$ — extrema keep their $x$, their $y$ moves by $c$.\n- $y=-f(x)$ flips maxima into minima and vice-versa.\n- $y=\\dfrac{1}{f(x)}$ is large where $f$ is near $0$ (vertical asymptotes at the roots of $f$) and small where $f$ is large; a **maximum** of $f$ (with $f>0$) becomes a **minimum** of $1/f$. You do not compute a new derivative — you translate features you already found.\n\nThe theme: the sign chart is not the end of the investigation, it is the key that unlocks every graphical follow-up question.",
-      "body_he_md": "ברגע שיש טבלת סימנים של $f'$, אתם למעשה **יודעים את כל צורת הגרף** — ובבגרות 4 יח' אוהבים לבדוק זאת בעקיפין. שלוש מיומנויות גרפיות נובעות ישירות מהחקירה שכבר עשיתם.\n\n### כמה פתרונות יש ל-$f(x)=k$?\nישר אופקי $y=k$ פוגש את הגרף פעם אחת עבור כל גובה $k$ שהעקומה מגיעה אליו. השתמשו בערך ה**מקסימום** המקומי $M$ ובערך ה**מינימום** המקומי $m$ שחישבתם:\n- $k > M$ או $k < m$: הישר עובר מעל/מתחת שני העיקולים → למעוקבית, **פתרון אחד**.\n- $k = M$ או $k = m$: הישר משיק בנקודת קיצון → שורש כפול (**שני** ערכי $x$ שונים, אחד 'כפול').\n- $m < k < M$: הישר חותך את שלושת הענפים → **שלושה** פתרונות.\n\nשאלת 'ספרו חיתוכים עם $y=k$' היא פריט 4 יח' קלאסי, ואינה דורשת חישוב חדש — רק הקיצון שכבר יש לכם.\n\n### קריאת עלייה/ירידה מתמונה של $f'$\nאם הבחינה נותנת את גרף $f'$ (לא $f$), זכרו: **היכן ש-$f'$ מעל הציר, $f$ עולה; היכן שמתחת, $f$ יורדת; היכן ש-$f'$ חוצה את הציר, ל-$f$ יש נקודת קיצון.** חצייה מ-$+$ ל-$-$ = מקסימום של $f$; מ-$-$ ל-$+$ = מינימום. אתם קוראים את התנהגות $f$ מתוך *סימן* $f'$, בדיוק כמו בטבלת הסימנים.\n\n### שרטוט גרפים נגזרים\n- $y=f(x)+c$ מזיז את כל הגרף מעלה/מטה ב-$c$ — הקיצון שומר על $x$, ה-$y$ זז ב-$c$.\n- $y=-f(x)$ הופך מקסימום למינימום ולהפך.\n- $y=\\dfrac{1}{f(x)}$ גדול היכן ש-$f$ קרוב ל-$0$ (אסימפטוטות אנכיות בשורשי $f$) וקטן היכן ש-$f$ גדול; **מקסימום** של $f$ (עם $f>0$) הופך ל**מינימום** של $1/f$. אינכם גוזרים מחדש — אתם מתרגמים תכונות שכבר מצאתם.\n\nהעיקרון: טבלת הסימנים אינה סוף החקירה, אלא המפתח לכל שאלת המשך גרפית."
+      "title_en": "Peak or valley? Check both sides",
+      "title_he": "פסגה או עמק? בודקים משני הצדדים",
+      "body_en_md": "$f'(x)=0$ is only a **suspect**. To know what is there, put one number from the left and one from the right into the derivative.\n\n$f'(x)=3x^2-3$ is zero at $x=-1$ and at $x=1$.\n\n| $x$ | $f'(x)$ | $f$ |\n|---|---|---|\n| $-2$ | $9$ | up |\n| $-1$ | $0$ | peak |\n| $0$ | $-3$ | down |\n| $1$ | $0$ | valley |\n| $2$ | $9$ | up |\n\n- From plus to minus: a **maximum**.\n- From minus to plus: a **minimum**.\n- The sign did not change: **no extremum**.",
+      "body_he_md": "$f'(x)=0$ הוא רק **חשוד**. כדי לדעת מה יש שם, מציבים בנגזרת מספר אחד משמאל ומספר אחד מימין.\n\n$f'(x)=3x^2-3$ מתאפסת ב-$x=-1$ וב-$x=1$.\n\n| $x$ | $f'(x)$ | $f$ |\n|---|---|---|\n| $-2$ | $9$ | עולה |\n| $-1$ | $0$ | פסגה |\n| $0$ | $-3$ | יורדת |\n| $1$ | $0$ | עמק |\n| $2$ | $9$ | עולה |\n\n- מפלוס למינוס: **מקסימום**.\n- ממינוס לפלוס: **מינימום**.\n- הסימן לא התחלף: **אין קיצון**.",
+      "step": {
+        "figures": [
+          {
+            "type": "line",
+            "from": -3,
+            "to": 3,
+            "ticks": [
+              -2,
+              -1,
+              0,
+              1,
+              2
+            ],
+            "spans": [
+              {
+                "from": -3,
+                "to": -1,
+                "tone": "main",
+                "text_he": "עולה",
+                "text_en": "up"
+              },
+              {
+                "from": -1,
+                "to": 1,
+                "tone": "warm",
+                "text_he": "יורדת",
+                "text_en": "down"
+              },
+              {
+                "from": 1,
+                "to": 3,
+                "tone": "main",
+                "text_he": "עולה",
+                "text_en": "up"
+              }
+            ],
+            "points": [
+              {
+                "at": -1
+              },
+              {
+                "at": 1
+              }
+            ],
+            "caption_he": "שתי נקודות חשודות מחלקות את הציר לשלושה קטעים. בכל קטע מספיק לבדוק מספר אחד.",
+            "caption_en": "Two suspect points cut the axis into three parts. In each part one number is enough."
+          }
+        ],
+        "key_he": "המספרים שבודקים מוצבים בנגזרת, לא בפונקציה.",
+        "key_en": "The numbers you test go into the derivative, not into the function.",
+        "tries": [
+          {
+            "prompt_he": "$f'(3)=0$, $f'(2)=-5$ ו-$f'(4)=6$. מה יש ב-$x=3$?",
+            "prompt_en": "$f'(3)=0$, $f'(2)=-5$ and $f'(4)=6$. What is there at $x=3$?",
+            "options_he": [
+              "מקסימום",
+              "אין קיצון",
+              "מינימום"
+            ],
+            "options_en": [
+              "A maximum",
+              "No extremum",
+              "A minimum"
+            ],
+            "correct": 2,
+            "hint_he": "קודם ירדנו, ואחר כך עלינו.",
+            "hint_en": "First we went down, and then up.",
+            "right_he": "ממינוס לפלוס: עמק, כלומר מינימום.",
+            "right_en": "From minus to plus: a valley, which is a minimum."
+          },
+          {
+            "prompt_he": "$f(x)=x^3$. $f'(0)=0$. מה יש ב-$x=0$?",
+            "prompt_en": "$f(x)=x^3$. $f'(0)=0$. What is there at $x=0$?",
+            "options_he": [
+              "אין קיצון",
+              "מקסימום",
+              "מינימום"
+            ],
+            "options_en": [
+              "No extremum",
+              "A maximum",
+              "A minimum"
+            ],
+            "correct": 0,
+            "hint_he": "$f'(x)=3x^2$. מה הסימן ב-$-1$, ומה ב-$1$?",
+            "hint_en": "$f'(x)=3x^2$. What is the sign at $-1$, and at $1$?",
+            "right_he": "חיובית משני הצדדים. הפונקציה עולה, משתטחת לרגע, וממשיכה לעלות.",
+            "right_en": "Positive on both sides. The function goes up, flattens for a moment, and keeps going up."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Monotone Intervals of a Cubic",
-      "title_he": "דוגמה פתורה 1 — קטעי מונוטוניות של פולינום מדרגה 3",
-      "body_en_md": "**Find the monotone intervals and local extrema of $f(x) = x^3 - 3x^2$.**\n\nThis cubic is the standard 4pt warm-up: one local max and one local min, with a clear factored derivative.\n\n### Move 1: Differentiate and factor\n$$f'(x) = 3x^2 - 6x = 3x(x - 2).$$\nFactoring immediately exposes the roots $x = 0$ and $x = 2$.\n\n### Move 2: Critical points\n$$f'(x) = 0 \\implies 3x(x-2) = 0 \\implies x = 0 \\text{ or } x = 2.$$\nBoth lie in the domain $\\mathbb{R}$.\n\n### Move 3: Sign chart\n\n| Interval | Test | $f'$ | $f$ |\n|----------|------|------|-----|\n| $(-\\infty, 0)$ | $x=-1$ | $3(-1)(-3)=9>0$ | increasing |\n| $(0, 2)$ | $x=1$ | $3(1)(-1)=-3<0$ | decreasing |\n| $(2, +\\infty)$ | $x=3$ | $3(3)(1)=9>0$ | increasing |\n\n### Move 4: Classify and compute values\n- $x=0$: $f'$ changes $+ \\to -$ → **local maximum**. $f(0) = 0$. Point: $(0, 0)$.\n- $x=2$: $f'$ changes $- \\to +$ → **local minimum**. $f(2) = 8-12 = -4$. Point: $(2, -4)$.\n\n**Answer:** Increasing on $(-\\infty, 0) \\cup (2, +\\infty)$; decreasing on $(0, 2)$. Local max $(0,0)$; local min $(2,-4)$.\n\n**Bagrut note:** Always draw the sign chart on your exam paper — graders award method marks even if a final interval is miswritten.",
-      "body_he_md": "**מצאו את קטעי המונוטוניות ונקודות הקיצון המקומיות של $f(x) = x^3 - 3x^2$.**\n\nמעוקבית זו היא חימום סטנדרטי ב-4 יח': מקסימום מקומי אחד ומינימום מקומי אחד, עם נגזרת מפורקת ברורה.\n\n### צעד 1: גזירה ופירוק\n$$f'(x) = 3x^2 - 6x = 3x(x - 2).$$\nהפירוק חושף מיד את השורשים $x = 0$ ו-$x = 2$.\n\n### צעד 2: נקודות קריטיות\n$$f'(x) = 0 \\implies 3x(x-2) = 0 \\implies x = 0 \\text{ or } x = 2.$$\nשניהן בתחום $\\mathbb{R}$.\n\n### צעד 3: טבלת סימנים\n\n| קטע | בדיקה | $f'$ | $f$ |\n|-----|-------|------|-----|\n| $(-\\infty, 0)$ | $x=-1$ | $9>0$ | עולה |\n| $(0, 2)$ | $x=1$ | $-3<0$ | יורדת |\n| $(2, +\\infty)$ | $x=3$ | $9>0$ | עולה |\n\n### צעד 4: סיווג וחישוב ערכים\n- $x=0$: $f'$ עוברת $+ \\to -$ → **מקסימום מקומי**. $f(0) = 0$. נקודה: $(0, 0)$.\n- $x=2$: $f'$ עוברת $- \\to +$ → **מינימום מקומי**. $f(2) = -4$. נקודה: $(2, -4)$.\n\n**תשובה:** עולה ב-$(-\\infty, 0) \\cup (2, +\\infty)$; יורדת ב-$(0, 2)$. מקס $(0,0)$; מין $(2,-4)$.\n\n**הערת בגרות:** תמיד ציירו טבלת סימנים — מעניקים נקודות שיטה גם אם קטע סופי שגוי."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the critical points and classify them for $f(x) = x^3 - 6x + 5$.",
-      "body_he_md": "מצאו את הנקודות הקריטיות וסווגו אותן עבור $f(x) = x^3 - 6x + 5$.",
-      "checkpoint_solution_en": "Differentiate: $f'(x) = 3x^2 - 6 = 3(x^2 - 2)$.\n\nSet $f'(x) = 0$: $x^2 = 2 \\implies x = \\pm\\sqrt{2}$.\n\n**Sign chart:**\n- For $x < -\\sqrt{2}$: pick $x = -2$, $f'(-2) = 12 - 6 = 6 > 0$ (increasing).\n- For $-\\sqrt{2} < x < \\sqrt{2}$: pick $x = 0$, $f'(0) = -6 < 0$ (decreasing).\n- For $x > \\sqrt{2}$: pick $x = 2$, $f'(2) = 6 > 0$ (increasing).\n\n**Classification:**\n- $x = -\\sqrt{2}$: $+ \\to -$ → **local maximum**. $f(-\\sqrt{2}) = -2\\sqrt{2} + 6\\sqrt{2} + 5 = 4\\sqrt{2} + 5$.\n- $x = \\sqrt{2}$: $- \\to +$ → **local minimum**. $f(\\sqrt{2}) = 2\\sqrt{2} - 6\\sqrt{2} + 5 = 5 - 4\\sqrt{2}$.\n\n**Answer:** Local max at $(-\\sqrt{2},\\, 4\\sqrt{2}+5)$; local min at $(\\sqrt{2},\\, 5-4\\sqrt{2})$.",
-      "checkpoint_solution_he": "גזירה: $f'(x) = 3x^2 - 6 = 3(x^2 - 2)$.\n\n$f'(x) = 0$: $x^2 = 2 \\implies x = \\pm\\sqrt{2}$.\n\n**טבלת סימנים:**\n- $x < -\\sqrt{2}$: $x = -2$, $f'(-2) = 6 > 0$ (עולה).\n- $-\\sqrt{2} < x < \\sqrt{2}$: $x = 0$, $f'(0) = -6 < 0$ (יורדת).\n- $x > \\sqrt{2}$: $x = 2$, $f'(2) = 6 > 0$ (עולה).\n\n**סיווג:**\n- $x = -\\sqrt{2}$: $+ \\to -$ → **מקסימום מקומי**. $f(-\\sqrt{2}) = 4\\sqrt{2} + 5$.\n- $x = \\sqrt{2}$: $- \\to +$ → **מינימום מקומי**. $f(\\sqrt{2}) = 5 - 4\\sqrt{2}$.\n\n**תשובה:** מקס ב-$(-\\sqrt{2},\\, 4\\sqrt{2}+5)$; מין ב-$(\\sqrt{2},\\, 5-4\\sqrt{2})$."
+      "title_en": "A whole investigation, step by step",
+      "title_he": "חקירה שלמה, שלב אחר שלב",
+      "body_en_md": "**Investigate $f(x)=x^3-3x+2$ and draw the graph.**\n\n1. **Domain:** every $x$.\n2. **The $y$ axis:** put in $x=0$: $(0,2)$.\n3. **The $x$ axis:** $f(1)=0$ and also $f(-2)=0$: $(1,0)$, $(-2,0)$.\n4. **Differentiate and set equal to zero:** $3x^2-3=0$, so $x=1$, $x=-1$.\n5. **Kind:** by the table, a maximum at $-1$ and a minimum at $1$.\n6. **The height:** put it into the **original** function. $f(-1)=4$ and $f(1)=0$.\n7. **Increasing:** $x<-1$ or $x>1$. **Decreasing:** $-1<x<1$.\n8. **Draw:** mark the points and join them in order: up, down, up.",
+      "body_he_md": "**חקרו את $f(x)=x^3-3x+2$ וציירו את הגרף.**\n\n1. **תחום:** כל $x$.\n2. **ציר $y$:** מציבים $x=0$: $(0,2)$.\n3. **ציר $x$:** $f(1)=0$ וגם $f(-2)=0$: $(1,0)$, $(-2,0)$.\n4. **גוזרים ומשווים לאפס:** $3x^2-3=0$, ולכן $x=1$, $x=-1$.\n5. **סוג:** לפי הטבלה, מקסימום ב-$-1$ ומינימום ב-$1$.\n6. **הגובה:** מציבים בפונקציה **המקורית**. $f(-1)=4$ ו-$f(1)=0$.\n7. **עלייה:** $x<-1$ או $x>1$. **ירידה:** $-1<x<1$.\n8. **מציירים:** מסמנים את הנקודות ומחברים לפי הסדר: עולה, יורדת, עולה.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.5,
+              2.5
+            ],
+            "y": [
+              -3,
+              7
+            ],
+            "curves": [
+              {
+                "f": "x^3-3x+2"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  -1,
+                  4
+                ],
+                "text": "(-1, 4)"
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "(1, 0)"
+              },
+              {
+                "at": [
+                  0,
+                  2
+                ]
+              },
+              {
+                "at": [
+                  -2,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "ארבע נקודות ושלושה כיוונים, וזה כל הציור.",
+            "caption_en": "Four points and three directions, and that is the whole drawing."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^3-12x$. יש לה מקסימום ב-$x=-2$. מה הגובה של המקסימום?",
+            "prompt_en": "$f(x)=x^3-12x$. It has a maximum at $x=-2$. How high is the maximum?",
+            "accept": [
+              "16"
+            ],
+            "hint_he": "מציבים את $-2$ בפונקציה עצמה.",
+            "hint_en": "Put $-2$ into the function itself.",
+            "right_he": "$(-2)^3-12\\cdot(-2)=-8+24=16$.",
+            "right_en": "$(-2)^3-12\\cdot(-2)=-8+24=16$.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "הצבתם בנגזרת. את הגובה מוצאים מ-$f(x)$.",
+                "say_en": "You used the derivative. The height comes from $f(x)$."
+              },
+              {
+                "answer": "-32",
+                "say_he": "שימו לב לסימן: $-12\\cdot(-2)=+24$.",
+                "say_en": "Watch the sign: $-12\\cdot(-2)=+24$."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Local Max/Min of a Degree-4 Polynomial",
-      "title_he": "דוגמה פתורה 2 — מקסימום/מינימום מקומי של פולינום מדרגה 4",
-      "body_en_md": "**Find all local extrema of $f(x) = x^4 - 8x^2$.**\n\nEven-degree polynomials can have multiple extrema. Here the derivative factors cleanly into four linear terms.\n\n### Move 1: Differentiate and factor completely\n$$f'(x) = 4x^3 - 16x = 4x(x^2 - 4) = 4x(x-2)(x+2).$$\nCritical points: $x = -2,\\ 0,\\ 2$.\n\n### Move 2: Sign chart via factor signs\n\n| Interval | $4x$ | $(x-2)$ | $(x+2)$ | $f'$ | $f$ |\n|----------|------|---------|---------|------|-----|\n| $x < -2$ | $-$ | $-$ | $-$ | $-$ | ↘ |\n| $-2 < x < 0$ | $-$ | $-$ | $+$ | $+$ | ↗ |\n| $0 < x < 2$ | $+$ | $-$ | $+$ | $-$ | ↘ |\n| $x > 2$ | $+$ | $+$ | $+$ | $+$ | ↗ |\n\n### Move 3: Classify each critical point\n- $x = -2$: $- \\to +$ → **local minimum**. $f(-2) = 16 - 32 = -16$.\n- $x = 0$: $+ \\to -$ → **local maximum**. $f(0) = 0$.\n- $x = 2$: $- \\to +$ → **local minimum**. $f(2) = -16$.\n\n### Move 4: Symmetry check\n$f(x) = f(-x)$ (even function), so extrema at $\\pm 2$ share the same $y$-value — a quick sanity check.\n\n**Answer:** Local max at $(0, 0)$; local minima at $(-2, -16)$ and $(2, -16)$.\n\n**Bagrut note:** When $f'$ factors into many linear terms, track each factor's sign separately rather than plugging test points blindly.",
-      "body_he_md": "**מצאו את כל נקודות הקיצון המקומיות של $f(x) = x^4 - 8x^2$.**\n\nפולינומים במעלה זוגית יכולים להחזיק מספר קיצונות. כאן הנגזרת מתפרקת לשלושה גורמים לינאריים.\n\n### צעד 1: גזירה ופירוק מלא\n$$f'(x) = 4x^3 - 16x = 4x(x-2)(x+2).$$\nנקודות קריטיות: $x = -2,\\ 0,\\ 2$.\n\n### צעד 2: טבלת סימנים לפי גורמים\n\n| קטע | $4x$ | $(x-2)$ | $(x+2)$ | $f'$ | $f$ |\n|-----|------|---------|---------|------|-----|\n| $x < -2$ | $-$ | $-$ | $-$ | $-$ | ↘ |\n| $-2 < x < 0$ | $-$ | $-$ | $+$ | $+$ | ↗ |\n| $0 < x < 2$ | $+$ | $-$ | $+$ | $-$ | ↘ |\n| $x > 2$ | $+$ | $+$ | $+$ | $+$ | ↗ |\n\n### צעד 3: סיווג כל נקודה קריטית\n- $x = -2$: $- \\to +$ → **מינימום מקומי**. $f(-2) = -16$.\n- $x = 0$: $+ \\to -$ → **מקסימום מקומי**. $f(0) = 0$.\n- $x = 2$: $- \\to +$ → **מינימום מקומי**. $f(2) = -16$.\n\n### צעד 4: בדיקת סימטריה\n$f(x) = f(-x)$ (פונקציה זוגית), לכן קיצון ב-$\\pm 2$ חולק אותו $y$ — בדיקת הגיון מהירה.\n\n**תשובה:** מקס מקומי ב-$(0, 0)$; מינימומים ב-$(-2, -16)$ וב-$(2, -16)$.\n\n**הערת בגרות:** כש-$f'$ מתפרקת לגורמים לינאריים רבים, עקבו אחר סימן כל גורם בנפרד."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find all critical points of $g(x) = x^3 - 3x^2 - 9x + 2$ and classify them.",
-      "body_he_md": "מצאו את כל הנקודות הקריטיות של $g(x) = x^3 - 3x^2 - 9x + 2$ וסווגו אותן.",
-      "checkpoint_solution_en": "Differentiate: $g'(x) = 3x^2 - 6x - 9 = 3(x^2 - 2x - 3) = 3(x-3)(x+1)$.\n\nCritical points: $x = 3$ and $x = -1$.\n\n**Sign chart:**\n- $x < -1$: test $x = -2$, $g'(-2) = 12+12-9 = 15 > 0$ (increasing).\n- $-1 < x < 3$: test $x = 0$, $g'(0) = -9 < 0$ (decreasing).\n- $x > 3$: test $x = 4$, $g'(4) = 48-24-9 = 15 > 0$ (increasing).\n\n**Classification:**\n- $x = -1$: $+ \\to -$ → **local maximum**. $g(-1) = -1 - 3 + 9 + 2 = 7$.\n- $x = 3$: $- \\to +$ → **local minimum**. $g(3) = 27 - 27 - 27 + 2 = -25$.\n\n**Answer:** Local max at $(-1, 7)$; local min at $(3, -25)$.",
-      "checkpoint_solution_he": "גזירה: $g'(x) = 3x^2 - 6x - 9 = 3(x-3)(x+1)$.\n\nנקודות קריטיות: $x = 3$ ו-$x = -1$.\n\n**טבלת סימנים:**\n- $x < -1$: $x = -2$, $g'(-2) = 15 > 0$ (עולה).\n- $-1 < x < 3$: $x = 0$, $g'(0) = -9 < 0$ (יורדת).\n- $x > 3$: $x = 4$, $g'(4) = 15 > 0$ (עולה).\n\n**סיווג:**\n- $x = -1$: $+ \\to -$ → **מקסימום מקומי**. $g(-1) = 7$.\n- $x = 3$: $- \\to +$ → **מינימום מקומי**. $g(3) = -25$.\n\n**תשובה:** מקס ב-$(-1, 7)$; מין ב-$(3, -25)$."
+      "title_en": "When there is an x in the denominator",
+      "title_he": "כשיש איקס במכנה",
+      "body_en_md": "**Investigate $f(x)=x+\\frac{4}{x}$.**\n\n1. **Domain:** you cannot divide by zero, so $x\\ne0$. Near $0$ the graph runs away up or down: there is a **vertical asymptote** there, $x=0$.\n2. **Derivative:**\n\n$$f'(x)=1-\\frac{4}{x^2}$$\n\n3. $f'(x)=0$ when $x^2=4$, that is $x=2$, $x=-2$.\n4. Test every part, and $0$ cuts the axis too: $f'(-3)>0$, $f'(-1)<0$, $f'(1)<0$, $f'(3)>0$.\n5. A **maximum** $(-2,-4)$. A **minimum** $(2,4)$.\n6. **Increasing:** $x<-2$ or $x>2$. **Decreasing:** $-2<x<0$ or $0<x<2$.",
+      "body_he_md": "**חקרו את $f(x)=x+\\frac{4}{x}$.**\n\n1. **תחום:** אסור לחלק באפס, ולכן $x\\ne0$. ליד $0$ הגרף בורח למעלה או למטה: יש שם **אסימפטוטה אנכית**, $x=0$.\n2. **נגזרת:**\n\n$$f'(x)=1-\\frac{4}{x^2}$$\n\n3. $f'(x)=0$ כאשר $x^2=4$, כלומר $x=2$, $x=-2$.\n4. בודקים בכל קטע, וגם $0$ מחלק את הציר: $f'(-3)>0$, $f'(-1)<0$, $f'(1)<0$, $f'(3)>0$.\n5. **מקסימום** $(-2,-4)$. **מינימום** $(2,4)$.\n6. **עלייה:** $x<-2$ או $x>2$. **ירידה:** $-2<x<0$ או $0<x<2$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -7,
+              7
+            ],
+            "y": [
+              -10,
+              10
+            ],
+            "curves": [
+              {
+                "f": "x+4/x",
+                "from": -7,
+                "to": -0.4
+              },
+              {
+                "f": "x+4/x",
+                "from": 0.4,
+                "to": 7
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  -10
+                ],
+                "to": [
+                  0,
+                  10
+                ],
+                "dashed": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  4
+                ],
+                "text": "(2, 4)"
+              },
+              {
+                "at": [
+                  -2,
+                  -4
+                ],
+                "text": "(-2, -4)"
+              }
+            ],
+            "caption_he": "המקסימום נמוך מהמינימום! זה בסדר: כל אחד מהם הוא פסגה או עמק רק בסביבה שלו.",
+            "caption_en": "The maximum is lower than the minimum! That is fine: each is a peak or a valley only in its own neighbourhood."
+          }
+        ],
+        "key_he": "נקודה שאסור להציב נכנסת לטבלה, בדיוק כמו החשודות.",
+        "key_en": "A point you may not put in goes into the table, just like the suspects.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x+\\frac{9}{x}$. באיזה $x$ חיובי יש קיצון?",
+            "prompt_en": "$f(x)=x+\\frac{9}{x}$. At which positive $x$ is there an extremum?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$1-\\frac{9}{x^2}=0$",
+            "hint_en": "$1-\\frac{9}{x^2}=0$",
+            "right_he": "$x^2=9$, והחיובי הוא $3$.",
+            "right_en": "$x^2=9$, and the positive one is $3$.",
+            "slips": [
+              {
+                "answer": "9",
+                "say_he": "$x^2=9$. עוד לא הוצאתם שורש.",
+                "say_en": "$x^2=9$. You have not taken the root yet."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה תחום ההגדרה של $\\frac{5}{x-6}$?",
+            "prompt_en": "What is the domain of $\\frac{5}{x-6}$?",
+            "options_he": [
+              "$x>6$",
+              "$x\\ne6$",
+              "$x\\ne0$"
+            ],
+            "options_en": [
+              "$x>6$",
+              "$x\\ne6$",
+              "$x\\ne0$"
+            ],
+            "correct": 1,
+            "hint_he": "מתי המכנה הוא אפס?",
+            "hint_en": "When is the denominator zero?",
+            "right_he": "$x-6=0$ רק ב-$x=6$. כל השאר מותר.",
+            "right_en": "$x-6=0$ only at $x=6$. Everything else is allowed."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Analysis of f(x) = xe^x",
-      "title_he": "דוגמה פתורה 3 — חקירת f(x) = xe^x",
-      "body_en_md": "**Analyze $f(x) = xe^x$: find the unique critical point, classify it, and state monotone intervals.**\n\nProduct-rule problems with exponentials appear on nearly every 4pt Bagrut. The key insight: $e^x > 0$ always, so only the bracket factor sets the sign of $f'$.\n\n### Move 1: Product rule\n$$f'(x) = (x)' \\cdot e^x + x \\cdot (e^x)' = e^x + xe^x = e^x(1 + x).$$\n\n### Move 2: Critical points\n$$f'(x) = 0 \\implies e^x(1+x) = 0.$$\nSince $e^x > 0$ for all $x$, we need $1 + x = 0 \\implies x = -1$ — the **only** critical point.\n\n### Move 3: Sign analysis without a full chart\nBecause $e^x > 0$, the sign of $f'(x)$ matches the sign of $(1+x)$:\n- $x < -1$: $1+x < 0$ → $f' < 0$ → **decreasing**.\n- $x > -1$: $1+x > 0$ → $f' > 0$ → **increasing**.\n\n### Move 4: Classify and evaluate\n$f'$ changes $- \\to +$ at $x = -1$: **local (and global) minimum**.\n$$f(-1) = (-1) \\cdot e^{-1} = -\\frac{1}{e} \\approx -0.368.$$\n\n**Answer:** Unique critical point $x = -1$ (local min at $(-1, -1/e)$). Decreasing on $(-\\infty, -1)$; increasing on $(-1, +\\infty)$.\n\n**Bagrut note:** State explicitly that $e^x > 0$ when you cancel it — examiners expect this justification.",
-      "body_he_md": "**חקירו $f(x) = xe^x$: מצאו את הנקודה הקריטית היחידה, סווגו אותה וציינו קטעי מונוטוניות.**\n\nבעיות כלל מכפלה עם אקספוננט מופיעות בכמעט כל בגרות 4 יח'. התובנה: $e^x > 0$ תמיד, ולכן רק גורם הסוגריים קובע סימן $f'$.\n\n### צעד 1: כלל מכפלה\n$$f'(x) = e^x + xe^x = e^x(1 + x).$$\n\n### צעד 2: נקודות קריטיות\n$$f'(x) = 0 \\implies e^x(1+x) = 0.$$\nמאחר ש-$e^x > 0$ לכל $x$, נדרש $1 + x = 0 \\implies x = -1$ — הנקודה הקריטית **היחידה**.\n\n### צעד 3: ניתוח סימן בלי טבלה מלאה\nמכיוון $e^x > 0$, סימן $f'(x)$ = סימן $(1+x)$:\n- $x < -1$: $f' < 0$ → **יורדת**.\n- $x > -1$: $f' > 0$ → **עולה**.\n\n### צעד 4: סיווג וחישוב\n$f'$ עוברת $- \\to +$ ב-$x = -1$: **מינימום מקומי (וגם גלובלי)**.\n$$f(-1) = -\\frac{1}{e} \\approx -0.368.$$\n\n**תשובה:** נקודה קריטית יחידה $x = -1$ (מין ב-$(-1, -1/e)$). יורדת ב-$(-\\infty, -1)$; עולה ב-$(-1, +\\infty)$.\n\n**הערת בגרות:** ציינו במפורש ש-$e^x > 0$ כשמבטלים אותו — בוחנים מצפים לנימוק."
+      "title_en": "When there is a root: mind the end",
+      "title_he": "כשיש שורש: שמים לב לקצה",
+      "body_en_md": "**Investigate $f(x)=x-4\\sqrt x$.**\n\n1. **Domain:** no minus is allowed under the root, so $x\\ge0$. The graph has an **end** at $(0,0)$.\n2. **The $x$ axis:** $x=4\\sqrt x$, so $x=0$ or $\\sqrt x=4$, that is $x=16$.\n3. **Derivative:**\n\n$$f'(x)=1-\\frac{2}{\\sqrt x}$$\n\n4. $f'(x)=0$ when $\\sqrt x=2$, so $x=4$.\n5. $f'(1)=-1$ and $f'(9)=\\frac13$. Down and then up: a **minimum** $(4,-4)$.\n6. At the end: from $(0,0)$ we start going down, so there is an **end maximum** there.",
+      "body_he_md": "**חקרו את $f(x)=x-4\\sqrt x$.**\n\n1. **תחום:** מתחת לשורש אסור מינוס, ולכן $x\\ge0$. לגרף יש **קצה** ב-$(0,0)$.\n2. **ציר $x$:** $x=4\\sqrt x$, ולכן $x=0$ או $\\sqrt x=4$, כלומר $x=16$.\n3. **נגזרת:**\n\n$$f'(x)=1-\\frac{2}{\\sqrt x}$$\n\n4. $f'(x)=0$ כאשר $\\sqrt x=2$, ולכן $x=4$.\n5. $f'(1)=-1$ ו-$f'(9)=\\frac13$. ירידה ואז עלייה: **מינימום** $(4,-4)$.\n6. בקצה: מ-$(0,0)$ מתחילים לרדת, ולכן שם יש **מקסימום בקצה**.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1,
+              20
+            ],
+            "y": [
+              -6,
+              4
+            ],
+            "curves": [
+              {
+                "f": "x-4sqrt(x)",
+                "from": 0,
+                "to": 20
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "text_he": "קצה",
+                "text_en": "end"
+              },
+              {
+                "at": [
+                  4,
+                  -4
+                ],
+                "text": "(4, -4)"
+              },
+              {
+                "at": [
+                  16,
+                  0
+                ],
+                "text": "16"
+              }
+            ],
+            "caption_he": "הגרף מתחיל בנקודה, ולא נמשך שמאלה.",
+            "caption_en": "The graph starts at a point, and does not go on to the left."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה ה-$x$ הקטן ביותר שמותר להציב ב-$\\sqrt{x-5}$?",
+            "prompt_en": "What is the smallest $x$ you may put into $\\sqrt{x-5}$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "$x-5\\ge0$",
+            "hint_en": "$x-5\\ge0$",
+            "right_he": "$x\\ge5$, ולכן הקטן ביותר הוא $5$. שם השורש הוא $0$, וזה מותר.",
+            "right_en": "$x\\ge5$, so the smallest is $5$. The root is $0$ there, and that is allowed.",
+            "slips": [
+              {
+                "answer": "6",
+                "say_he": "גם $\\sqrt0$ מותר.",
+                "say_en": "$\\sqrt0$ is allowed too."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$f(x)=x-6\\sqrt x$. באיזה $x$ מתקיים $f'(x)=0$?",
+            "prompt_en": "$f(x)=x-6\\sqrt x$. At which $x$ is $f'(x)=0$?",
+            "accept": [
+              "9"
+            ],
+            "hint_he": "$1-\\frac{3}{\\sqrt x}=0$",
+            "hint_en": "$1-\\frac{3}{\\sqrt x}=0$",
+            "right_he": "$\\sqrt x=3$, ולכן $x=9$.",
+            "right_en": "$\\sqrt x=3$, so $x=9$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "זה $\\sqrt x$. עוד צריך להעלות בריבוע.",
+                "say_en": "That is $\\sqrt x$. You still need to square it."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — How Many Solutions Does f(x)=k Have? (Graphical)",
-      "title_he": "דוגמה פתורה 4 — כמה פתרונות יש ל-f(x)=k? (גרפי)",
-      "body_en_md": "**For $f(x) = x^3 - 3x$, determine the number of solutions of $f(x) = k$ for every value of the parameter $k$.**\n\nThis is a parametric/graphical question: no single answer, but a full case-split driven by the extrema of $f$. It relies entirely on the sign-chart analysis — no new machinery.\n\n### Move 1: Find the extrema (the 'heights' the graph reaches)\n$$f'(x) = 3x^2 - 3 = 3(x-1)(x+1).$$\nCritical points $x = -1$ and $x = 1$.\n- $x=-1$: $f'$ changes $+\\to-$ → **local maximum**, $f(-1) = -1+3 = 2$.\n- $x=1$: $f'$ changes $-\\to+$ → **local minimum**, $f(1) = 1-3 = -2$.\n\nSo the curve rises to height $M=2$, dips to $m=-2$, then rises again.\n\n### Move 2: Slide the horizontal line $y=k$ and count crossings\n| Value of $k$ | Line position | # solutions |\n|---|---|---|\n| $k > 2$ | above the max | **1** |\n| $k = 2$ | touches the max | **2** (one double at $x=-1$) |\n| $-2 < k < 2$ | between min and max | **3** |\n| $k = -2$ | touches the min | **2** (one double at $x=1$) |\n| $k < -2$ | below the min | **1** |\n\n### Move 3: State the conclusion\n$$\\#\\{x : f(x)=k\\} = \\begin{cases} 1 & |k|>2 \\\\ 2 & |k|=2 \\\\ 3 & |k|<2 \\end{cases}$$\n\n**Answer:** three solutions for $-2<k<2$, exactly two when $k=\\pm 2$, one otherwise.\n\n**Bagrut note:** The whole question is answered by the two extreme values $\\pm 2$. Compute the extrema, then just slide the line — this is a guaranteed-marks pattern once you see it.",
-      "body_he_md": "**עבור $f(x) = x^3 - 3x$, קבעו את מספר הפתרונות של $f(x) = k$ עבור כל ערך של הפרמטר $k$.**\n\nזו שאלה פרמטרית/גרפית: אין תשובה יחידה, אלא פיצול-מקרים מלא המונע מנקודות הקיצון של $f$. היא נשענת כולה על ניתוח טבלת הסימנים — בלי מנגנון חדש.\n\n### צעד 1: מצאו את הקיצון (ה'גבהים' שהגרף מגיע אליהם)\n$$f'(x) = 3x^2 - 3 = 3(x-1)(x+1).$$\nנקודות קריטיות $x = -1$ ו-$x = 1$.\n- $x=-1$: $f'$ עוברת $+\\to-$ → **מקסימום מקומי**, $f(-1) = 2$.\n- $x=1$: $f'$ עוברת $-\\to+$ → **מינימום מקומי**, $f(1) = -2$.\n\nלכן העקומה עולה עד גובה $M=2$, יורדת עד $m=-2$, ואז עולה שוב.\n\n### צעד 2: הזיזו את הישר האופקי $y=k$ וספרו חיתוכים\n| ערך $k$ | מיקום הישר | מס' פתרונות |\n|---|---|---|\n| $k > 2$ | מעל המקסימום | **1** |\n| $k = 2$ | נוגע במקסימום | **2** (כפול ב-$x=-1$) |\n| $-2 < k < 2$ | בין מין למקס | **3** |\n| $k = -2$ | נוגע במינימום | **2** (כפול ב-$x=1$) |\n| $k < -2$ | מתחת למינימום | **1** |\n\n### צעד 3: נסחו מסקנה\n$$\\#\\{x : f(x)=k\\} = \\begin{cases} 1 & |k|>2 \\\\ 2 & |k|=2 \\\\ 3 & |k|<2 \\end{cases}$$\n\n**תשובה:** שלושה פתרונות עבור $-2<k<2$, בדיוק שניים כאשר $k=\\pm 2$, ואחד אחרת.\n\n**הערת בגרות:** כל השאלה נענית על ידי שני ערכי הקיצון $\\pm 2$. חשבו את הקיצון, ואז פשוט הזיזו את הישר — זה דפוס מובטח-נקודות ברגע שמזהים אותו."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Complete Function Analysis",
-      "title_he": "מדריך שיטה — חקירת פונקציה מלאה",
-      "body_en_md": "| Step | Action | Exam marks |\n|------|--------|------------|\n| 1 | State domain | 1 pt |\n| 2 | Compute and simplify $f'(x)$ | 2 pts |\n| 3 | Solve $f'(x)=0$; note undefined points | 2 pts |\n| 4 | Build sign chart of $f'$ | 3 pts |\n| 5 | Write increasing/decreasing intervals | 2 pts |\n| 6 | Classify each critical point (max/min) | 2 pts |\n| 7 | Compute $f(x_0)$ at extrema | 2 pts |\n| 8 | For $[a,b]$: compare critical + endpoint values | 2 pts |\n\n**Derivative shortcuts:**\n- $(x^n)' = nx^{n-1}$\n- $(e^x)' = e^x$; $(\\ln x)' = 1/x$\n- Product: $(fg)' = f'g + fg'$\n- Chain: outer derivative $\\times$ inner derivative\n\n**Decision workflow:** (1) Differentiate and factor $f'$. (2) Find critical points. (3) One test point per interval. (4) Read sign changes for extrema. (5) Never skip computing $f(x_0)$.\n\n**Exam tip:** Label your sign chart rows as $x$, $f'$, $f$ — graders look for this structure before reading your conclusions.",
-      "body_he_md": "| שלב | פעולה | נקודות |\n|-----|-------|--------|\n| 1 | ציינו תחום | 1 נק' |\n| 2 | חשבו ופשטו $f'(x)$ | 2 נק' |\n| 3 | פתרו $f'(x)=0$; סמנו לא מוגדר | 2 נק' |\n| 4 | בנו טבלת סימנים של $f'$ | 3 נק' |\n| 5 | כתבו קטעי עלייה/ירידה | 2 נק' |\n| 6 | סווגו כל נקודה קריטית | 2 נק' |\n| 7 | חשבו $f(x_0)$ בקיצון | 2 נק' |\n| 8 | ב-$[a,b]$: השוו קריטיות + קצוות | 2 נק' |\n\n**קיצורי נגזרת:**\n- $(x^n)' = nx^{n-1}$\n- $(e^x)' = e^x$; $(\\ln x)' = 1/x$\n- מכפלה: $(fg)' = f'g + fg'$\n- שרשרת: נגזרת חיצונית $\\times$ פנימית\n\n**זרימת עבודה:** (1) גזרו ופרקו $f'$. (2) מצאו קריטיות. (3) נקודת בדיקה בכל קטע. (4) קראו שינויי סימן. (5) אל תדלגו על $f(x_0)$.\n\n**טיפ לבחינה:** סמנו שורות טבלה $x$, $f'$, $f$ — בוחנים מחפשים מבנה זה לפני המסקנות."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Find $f'(x)$ for $f(x) = 3x^4 - 2x^3 + x - 5$.",
-          "body_he": "מצאו $f'(x)$ עבור $f(x) = 3x^4 - 2x^3 + x - 5$.",
-          "solution_en": "f'(x) = 12x³ − 6x² + 1.",
-          "solution_he": "f'(x) = 12x³ − 6x² + 1.",
-          "points": 4
+      "kind": "theory",
+      "title_en": "Questions you answer from the graph",
+      "title_he": "שאלות שעונים עליהן מהגרף",
+      "body_en_md": "Once you have drawn it, many questions become easy.\n\n**How many solutions does $f(x)=k$ have?** Draw a horizontal line at height $k$, and count how many times it meets the graph. Move the line.\n\nFor $f(x)=x^3-3x+2$ the peak is at height $4$ and the valley at height $0$:\n\n- $0<k<4$: **three** solutions.\n- $k=0$ or $k=4$: **two**. The line touches an extremum.\n- $k<0$ or $k>4$: **one**.\n\n**Where is the function positive?** Where the graph is above the $x$ axis. Here: $x>-2$, except $x=1$.",
+      "body_he_md": "אחרי שציירתם, הרבה שאלות נעשות קלות.\n\n**כמה פתרונות יש ל-$f(x)=k$?** מציירים קו אופקי בגובה $k$, וסופרים בכמה נקודות הוא פוגש את הגרף. הזיזו את הקו.\n\nב-$f(x)=x^3-3x+2$ הפסגה בגובה $4$ והעמק בגובה $0$:\n\n- $0<k<4$: **שלושה** פתרונות.\n- $k=0$ או $k=4$: **שניים**. הקו נוגע בקיצון.\n- $k<0$ או $k>4$: **אחד**.\n\n**איפה הפונקציה חיובית?** איפה שהגרף מעל ציר $x$. כאן: $x>-2$, חוץ מ-$x=1$.",
+      "step": {
+        "slider": {
+          "min": -1,
+          "max": 6,
+          "step": 1,
+          "start": 2,
+          "label_he": "k, הגובה של הקו",
+          "label_en": "k, the height of the line"
         },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find all critical points of $f(x) = x^3 - 12x$.",
-          "body_he": "מצאו את כל הנקודות הקריטיות של $f(x) = x^3 - 12x$.",
-          "solution_en": "f'(x) = 3x²−12 = 3(x²−4) = 0 → x = ±2.",
-          "solution_he": "f'(x) = 3x²−12 = 3(x²−4) = 0 → x = ±2.",
-          "points": 4
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Find $f'(x)$ for $f(x) = x^2 e^x$ using the product rule.",
-          "body_he": "מצאו $f'(x)$ עבור $f(x) = x^2 e^x$ בכלל מכפלה.",
-          "solution_en": "f'(x) = 2xe^x + x²e^x = xe^x(2+x).",
-          "solution_he": "f'(x) = 2xe^x + x²e^x = xe^x(2+x).",
-          "points": 4
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Determine if $f(x) = x^2 + 4x$ is increasing or decreasing at $x = 1$ and $x = -3$.",
-          "body_he": "קבעו האם $f(x) = x^2 + 4x$ עולה או יורדת ב-$x = 1$ וב-$x = -3$.",
-          "solution_en": "f'(x) = 2x+4. f'(1) = 6 > 0 → increasing. f'(−3) = −2 < 0 → decreasing.",
-          "solution_he": "f'(x) = 2x+4. f'(1) = 6 > 0 → עולה. f'(−3) = −2 < 0 → יורדת.",
-          "points": 4
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Find all local extrema of $f(x) = 2x^3 - 9x^2 + 12x - 3$.",
-          "body_he": "מצאו את כל נקודות הקיצון המקומיות של $f(x) = 2x^3 - 9x^2 + 12x - 3$.",
-          "solution_en": "f'(x) = 6x²−18x+12 = 6(x²−3x+2) = 6(x−1)(x−2) = 0 → x=1, x=2. f' changes +→− at x=1: local max, f(1)=2. f' changes −→+ at x=2: local min, f(2)=1.",
-          "solution_he": "f'(x) = 6(x−1)(x−2) = 0 → x=1, x=2. מקסימום מקומי ב-x=1: f(1)=2. מינימום מקומי ב-x=2: f(2)=1.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Find the monotone intervals and local extrema of $f(x) = \\frac{x^3}{3} - 2x^2 + 3x + 1$.",
-          "body_he": "מצאו את קטעי המונוטוניות ונקודות הקיצון המקומיות של $f(x) = \\frac{x^3}{3} - 2x^2 + 3x + 1$.",
-          "solution_en": "f'(x) = x²−4x+3 = (x−1)(x−3) = 0 → x=1, x=3. Increasing: (−∞,1) and (3,+∞). Decreasing: (1,3). Local max at x=1: f(1)=1/3−2+3+1=7/3. Local min at x=3: f(3)=9−18+9+1=1.",
-          "solution_he": "f'(x) = (x−1)(x−3) = 0 → x=1, x=3. עולה: (−∞,1) ו-(3,+∞). יורדת: (1,3). מקסימום ב-x=1: f(1)=7/3. מינימום ב-x=3: f(3)=1.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find and classify all critical points of $f(x) = x + \\frac{4}{x}$ (for $x \\ne 0$).",
-          "body_he": "מצאו וסווגו את כל הנקודות הקריטיות של $f(x) = x + \\frac{4}{x}$ (עבור $x \\ne 0$).",
-          "solution_en": "f'(x) = 1 − 4/x² = (x²−4)/x² = 0 → x = ±2. For x > 0: x=2 is local (global) min, f(2)=4. For x < 0: x=−2 is local (global) max, f(−2)=−4.",
-          "solution_he": "f'(x) = (x²−4)/x² = 0 → x = ±2. x=2: מינימום מקומי, f(2)=4. x=−2: מקסימום מקומי, f(−2)=−4.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Find the absolute maximum of $f(x) = -x^2 + 6x - 5$ on $[0, 5]$.",
-          "body_he": "מצאו את המקסימום האבסולוטי של $f(x) = -x^2 + 6x - 5$ בקטע $[0, 5]$.",
-          "solution_en": "f'(x) = −2x+6 = 0 → x=3. f(0)=−5, f(3)=−9+18−5=4, f(5)=−25+30−5=0. Maximum = 4 at x=3.",
-          "solution_he": "f'(x) = −2x+6 = 0 → x=3. f(0)=−5, f(3)=4, f(5)=0. מקסימום = 4 ב-x=3.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Find $f'(x)$ for $f(x) = \\ln(x^2 + 1)$ using the chain rule.",
-          "body_he": "מצאו $f'(x)$ עבור $f(x) = \\ln(x^2 + 1)$ בכלל שרשרת.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nf'(x) = 1/(x²+1) · 2x = 2x/(x²+1).",
-          "solution_he": "f'(x) = 1/(x²+1) · 2x = 2x/(x²+1).",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Perform a complete analysis of $f(x) = x^3 - 6x^2 + 9x + 1$: domain, monotone intervals, extrema with coordinates, y-intercept.",
-          "body_he": "בצעו חקירה מלאה של $f(x) = x^3 - 6x^2 + 9x + 1$: תחום, קטעי מונוטוניות, קיצון עם קואורדינטות, חיתוך $y$.",
-          "solution_en": "Domain: all reals. f'(x) = 3x²−12x+9 = 3(x−1)(x−3). Critical: x=1, x=3. Increasing: (−∞,1) and (3,+∞). Decreasing: (1,3). Local max at (1, f(1)=5). Local min at (3, f(3)=1). y-intercept: f(0)=1.",
-          "solution_he": "תחום: כל הממשיים. f'(x) = 3(x−1)(x−3). קריטי: x=1, x=3. עולה: (−∞,1) ו-(3,+∞). יורדת: (1,3). מקסימום מקומי ב-(1,5). מינימום מקומי ב-(3,1). חיתוך y: (0,1).",
-          "points": 12
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Show that $f(x) = x^5 + 3x$ is strictly increasing on all of ℝ.",
-          "body_he": "הוכיחו ש-$f(x) = x^5 + 3x$ עולה ממש על כל ℝ.",
-          "solution_he": "f'(x) = 5x⁴ + 3. מאחר ש-5x⁴ ≥ 0 לכל x, אז f'(x) ≥ 3 > 0 לכל x. לכן f עולה ממש על כל ℝ.",
-          "solution_en": "f'(x) = 5x⁴ + 3. Since 5x⁴ ≥ 0 for all x, f'(x) ≥ 3 > 0 for all x. So f is strictly increasing on all of ℝ.",
-          "points": 12
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A rectangle is inscribed in the region below $f(x) = 4 - x^2$ (above the x-axis). Find the dimensions that maximize area.",
-          "body_he": "מלבן חסום בתחום מתחת ל-$f(x) = 4 - x^2$ (מעל ציר x). מצאו את המידות המקסימיזות את השטח.",
-          "solution_en": "Let base go from −x to x (width=2x), height = 4−x². Area A(x) = 2x(4−x²) = 8x−2x³. A'(x) = 8−6x² = 0 → x²=4/3 → x=2/√3. Width=4/√3, height=4−4/3=8/3. Max area = (4/√3)(8/3) = 32/(3√3) = 32√3/9.",
-          "solution_he": "בסיס מ-−x עד x (רוחב=2x), גובה = 4−x². שטח A(x) = 2x(4−x²) = 8x−2x³. A'(x) = 8−6x² = 0 → x=2/√3. רוחב=4/√3, גובה=8/3. שטח מקסימלי = 32√3/9.",
-          "points": 12
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "For $f(x) = \\frac{x}{x^2+1}$: find all extrema and prove $|f(x)| \\le \\frac{1}{2}$ for all $x$.",
-          "body_he": "עבור $f(x) = \\frac{x}{x^2+1}$: מצאו את כל הקיצון והוכיחו ש-$|f(x)| \\le \\frac{1}{2}$ לכל $x$.",
-          "solution_en": "f'(x) = [(x²+1)−x·2x]/(x²+1)² = (1−x²)/(x²+1)². f'=0 at x=±1. Local max f(1)=1/2; local min f(−1)=−1/2. Since max is 1/2 and min is −1/2, |f(x)|≤1/2 for all x.",
-          "solution_he": "f'(x) = (1−x²)/(x²+1)². f'=0 ב-x=±1. מקסימום מקומי f(1)=1/2; מינימום מקומי f(−1)=−1/2. מאחר שהמקסימום הוא 1/2 והמינימום −1/2, |f(x)|≤1/2 לכל x.",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Treating every critical point as an extremum.**\nWhen $f'(x_0) = 0$, the tangent is horizontal, but without a sign change there is no local max or min. Example: $f(x) = x^3$ has $f'(0) = 0$ but no extremum at $x = 0$.\n\n**Mistake 2 — Skipping the sign chart.**\nListing critical points without interval testing loses most method marks. Always pick one test value per interval and record $f'$ sign explicitly.\n\n**Mistake 3 — Reporting only the $x$-coordinate of an extremum.**\nBagrut questions ask for the **point** $(x_0, f(x_0))$. Computing $f(x_0)$ is a separate scoring step.\n\n**Mistake 4 — Sign errors with negative test points.**\nWhen testing $x = -1$ in $f'(x) = 3x(x-2)$, compute carefully: $3(-1)(-3) = 9 > 0$, not negative.\n\n**Mistake 5 — Forgetting endpoints on closed intervals.**\nAbsolute max/min on $[a,b]$ requires evaluating $f(a)$ and $f(b)$ in addition to interior critical points.",
-      "body_he_md": "**טעות 1 — סיווג כל נקודה קריטית כקיצון.**\nכש-$f'(x_0) = 0$, המשיק אופקי, אך בלי שינוי סימן אין מקסימום או מינימום. דוגמה: $f(x) = x^3$ עם $f'(0) = 0$ אך ללא קיצון ב-$x = 0$.\n\n**טעות 2 — דילוג על טבלת סימנים.**\nרשימת קריטיות בלי בדיקת קטעים מאבדת רוב נקודות השיטה. תמיד בחרו ערך בדיקה בכל קטע ורשמו סימן $f'$ במפורש.\n\n**טעות 3 — דיווח רק על קואורדינטת $x$.**\nשאלות בגרות מבקשות **נקודה** $(x_0, f(x_0))$. חישוב $f(x_0)$ הוא שלב ניקוד נפרד.\n\n**טעות 4 — טעויות סימן בנקודות בדיקה שליליות.**\nבבדיקת $x = -1$ ב-$f'(x) = 3x(x-2)$: $3(-1)(-3) = 9 > 0$, לא שלילי.\n\n**טעות 5 — שכחת קצוות בקטע סגור.**\nקיצון אבסולוטי ב-$[a,b]$ דורש חישוב $f(a)$ ו-$f(b)$ בנוסף לקריטיות פנימיות."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Function analysis via $f'$ is the operational heart of differential calculus at 4 units. Every optimization word problem, every graph-sketching task, and every \"find the maximum area\" question reduces to: differentiate, find where the derivative vanishes, and classify with a sign chart.\n\n**Recommended next topics:**\n- `concept:optimization_word_problems` — modeling real scenarios then applying the same $f'$ workflow\n- `concept:integrals_applications` — areas under curves whose shape you determined here\n\n**Why it matters for exams:** Bagrut 4pt papers typically dedicate 12–18 points to monotonicity and extrema. Partial credit flows from labeled steps — a perfect derivative with a missing sign chart still loses 3–4 marks.",
-      "body_he_md": "חקירת פונקציה דרך $f'$ היא לב החשבון הדיפרנציאלי ב-4 יחידות. כל בעיית אופטימיזציה מילולית, כל שרטוט גרף, וכל \"מצא שטח מקסימלי\" מתמצים ל: גזור, מצא היכן הנגזרת מתאפסת, וסווג בטבלת סימנים.\n\n**נושאים מומלצים להמשך:**\n- `concept:optimization_word_problems` — מידול תרחישים ויישום אותה זרימת $f'$\n- `concept:integrals_applications` — שטחים מתחת לעקומות שצורתן נקבעה כאן\n\n**למה זה חשוב לבחינות:** בבגרות 4 יח' מוקדשות בדרך כלל 12–18 נקודות למונוטוניות וקיצון. נקודות חלקיות זורמות משלבים מתויגים — נגזרת מושלמת בלי טבלת סימנים עדיין מאבדת 3–4 נקודות."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Derivative rules (must be automatic):**\n- Power: $(x^n)' = nx^{n-1}$\n- Product: $(fg)' = f'g + fg'$\n- Chain: $(f(g))' = f'(g) \\cdot g'$\n- $(e^x)' = e^x$; $(\\ln x)' = 1/x$\n\n**Analysis checklist:** Find $f'$ → solve $f'=0$ → sign chart → classify → compute $f$-values.\n\n**Typical Bagrut 4pt patterns:**\n1. Find and classify all local extrema with coordinates. (5–6 marks)\n2. Determine intervals of increase/decrease. (3 marks)\n3. Absolute max/min on a closed interval $[a,b]$. (4 marks)\n4. Optimize a word problem using derivatives. (6–8 marks)\n\n**Marking tips:** Show each derivative rule used. Draw the sign chart with three rows ($x$, $f'$, $f$). State conclusions in words: \"$f$ is increasing on $(-\\infty, 0)$.\" ",
-      "body_he_md": "**כללי נגזרת (חייבים להיות אוטומטיים):**\n- חזקה: $(x^n)' = nx^{n-1}$\n- מכפלה: $(fg)' = f'g + fg'$\n- שרשרת: $(f(g))' = f'(g) \\cdot g'$\n- $(e^x)' = e^x$; $(\\ln x)' = 1/x$\n\n**רשימת חקירה:** מצאו $f'$ → פתרו $f'=0$ → טבלת סימנים → סיווג → ערכי $f$.\n\n**דפוסי בגרות 4 יח' טיפוסיים:**\n1. מציאת וסיווג כל הקיצון עם קואורדינטות. (5–6 נק')\n2. קביעת קטעי עלייה/ירידה. (3 נק')\n3. מקס/מין אבסולוטי בקטע סגור $[a,b]$. (4 נק')\n4. אופטימיזציה של בעיית מילים. (6–8 נק')\n\n**טיפים לניקוד:** הראו כל כלל נגזרת. ציירו טבלת סימנים עם שלוש שורות ($x$, $f'$, $f$). נסחו מסקנות במילים: \"f עולה ב-$(-\\infty, 0)$.\" "
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.5,
+              2.5
+            ],
+            "y": [
+              -3,
+              7
+            ],
+            "curves": [
+              {
+                "f": "x^3-3x+2"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  -2.5,
+                  "t"
+                ],
+                "to": [
+                  2.5,
+                  "t"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "alt_he": "הגרף עם קו אופקי בגובה {t}.",
+            "alt_en": "The graph with a horizontal line at height {t}."
+          }
+        ],
+        "key_he": "מספר הפתרונות מתחלף רק בגבהים של נקודות הקיצון.",
+        "key_en": "The number of solutions changes only at the heights of the extrema.",
+        "tries": [
+          {
+            "prompt_he": "לפונקציה מהצורה הזו (עולה, יורדת, עולה) יש מקסימום $(1,7)$ ומינימום $(3,-1)$. כמה פתרונות יש ל-$f(x)=5$?",
+            "prompt_en": "A function of this shape (up, down, up) has a maximum $(1,7)$ and a minimum $(3,-1)$. It is defined for every $x$ and has no highest or lowest value. How many solutions does $f(x)=5$ have?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "האם 5 נמצא בין גובה העמק לגובה הפסגה?",
+            "hint_en": "Is 5 between the height of the valley and the height of the peak?",
+            "right_he": "$-1<5<7$, ולכן שלושה.",
+            "right_en": "$-1<5<7$, so three."
+          },
+          {
+            "prompt_he": "ולאותה פונקציה, כמה פתרונות יש ל-$f(x)=7$?",
+            "prompt_en": "And for the same function, how many solutions does $f(x)=7$ have?",
+            "options_he": [
+              "1",
+              "2",
+              "3"
+            ],
+            "options_en": [
+              "1",
+              "2",
+              "3"
+            ],
+            "correct": 1,
+            "hint_he": "הקו עובר בדיוק בפסגה.",
+            "hint_en": "The line passes exactly through the peak.",
+            "right_he": "נגיעה אחת בפסגה, ועוד חיתוך אחד בחלק שעולה בסוף.",
+            "right_en": "One touch at the peak, and one more crossing on the part that goes up at the end."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "**Core workflow:** Differentiate → find critical points → sign chart → classify extrema → compute $f(x_0)$.\n\n- $f' > 0$: increasing; $f' < 0$: decreasing; $f' = 0$: critical point (verify sign change).\n- $+ \\to -$: local maximum; $- \\to +$: local minimum; no change: not an extremum.\n- Always state extrema as full coordinates $(x_0, f(x_0))$.\n- On $[a,b]$: compare $f$ at critical points **and** endpoints for absolute extrema.\n- For $e^x$ factors: factor out the positive exponential before sign analysis.\n\n**Before submitting:** Re-read your sign chart — one wrong interval sign cascades into wrong monotonicity and wrong extrema classification.",
-      "body_he_md": "**זרימה מרכזית:** גזירה → נקודות קריטיות → טבלת סימנים → סיווג קיצון → חישוב $f(x_0)$.\n\n- $f' > 0$: עולה; $f' < 0$: יורדת; $f' = 0$: נקודה קריטית (אמתו שינוי סימן).\n- $+ \\to -$: מקסימום מקומי; $- \\to +$: מינימום מקומי; ללא שינוי: לא קיצון.\n- תמיד ציינו קיצון כקואורדינטות $(x_0, f(x_0))$.\n- ב-$[a,b]$: השוו $f$ בקריטיות **ובקצוות** לקיצון אבסולוטי.\n- בגורמי $e^x$: הוציאו את האקספוננט החיובי לפני ניתוח סימן.\n\n**לפני הגשה:** קראו שוב טבלת סימנים — סימן שגוי בקטע אחד גורם למונוטוניות וסיווג שגויים."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "**The fixed order:**\n\n1. Domain: the denominator is not zero, and under a root it is not negative.\n2. Where it meets the axes.\n3. Derivative equals zero: these are the suspects.\n4. Table: one number from each part, inside the derivative.\n5. Height: put it into the original function.\n6. Draw, and answer the rest from the drawing.\n\nNow on your own: **investigate $f(x)=x^3-6x^2+5$.**",
+      "body_he_md": "**הסדר הקבוע:**\n\n1. תחום: מכנה לא אפס, מתחת לשורש לא שלילי.\n2. חיתוך עם הצירים.\n3. נגזרת שווה לאפס: אלה החשודות.\n4. טבלה: מספר אחד מכל קטע, בתוך הנגזרת.\n5. גובה: מציבים בפונקציה המקורית.\n6. מציירים, ועונים על השאר מהציור.\n\nעכשיו לבד: **חקרו את $f(x)=x^3-6x^2+5$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "באיזה $x$ יש מינימום?",
+            "prompt_en": "At which $x$ is there a minimum?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "מצאו את שתי הנקודות החשודות, ובדקו סימנים.",
+            "hint_en": "Find the two suspects, and test the signs.",
+            "right_he": "$3x^2-12x=0$ ב-$0$ וב-$4$. הסימן עובר ממינוס לפלוס ב-$4$.",
+            "right_en": "$3x^2-12x=0$ at $0$ and $4$. The sign goes from minus to plus at $4$.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "ב-$0$ הסימן עובר מפלוס למינוס. זה מקסימום.",
+                "say_en": "At $0$ the sign goes from plus to minus. That is a maximum."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה הגובה של המינימום?",
+            "prompt_en": "How high is the minimum?",
+            "accept": [
+              "-27"
+            ],
+            "hint_he": "הציבו בפונקציה המקורית.",
+            "hint_en": "Put it into the original function.",
+            "right_he": "$64-96+5=-27$.",
+            "right_en": "$64-96+5=-27$."
+          },
+          {
+            "prompt_he": "לכמה מספרים שלמים $k$ יש למשוואה $f(x)=k$ בדיוק שני פתרונות?",
+            "prompt_en": "For how many whole numbers $k$ does $f(x)=k$ have exactly two solutions?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "חשבו על קו אופקי. מתי הוא רק נוגע?",
+            "hint_en": "Think of a horizontal line. When does it only touch?",
+            "right_he": "רק בגבהים של הקיצון: $5$ ו-$-27$.",
+            "right_en": "Only at the heights of the extrema: $5$ and $-27$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
+    "skill_atoms_unlocked": [
+      "monotonicity",
+      "critical_points",
+      "extremum_classification",
+      "tangent_line",
+      "derivative",
+      "function_value"
+    ],
     "key_insights": [
-      "At 4pt the sign of f'(x) tells the whole story: + means rising, - means falling, 0 marks a critical point that MUST be verified with a sign change.",
-      "Concavity and inflection points (f'') are 5pt material — a 4pt investigation classifies extrema with the FIRST-derivative test only.",
-      "For factors like e^x that are always positive, the sign of f' is decided entirely by the remaining bracket.",
-      "Graphical reasoning — how many solutions f(x)=k has, or sketching y=1/f(x) — reduces to the monotonicity/extrema you already found."
+      "The sign of the derivative says up or down.",
+      "A zero derivative is only a suspect. Test one number on each side."
     ],
     "common_misconceptions": [
-      "Treating every f'(x0)=0 as an extremum (x^3 at 0 has none).",
-      "Reporting only the x-coordinate instead of the full point (x0, f(x0)).",
-      "Sign-arithmetic slips when testing negative x-values in a factored f'."
+      {
+        "wrong": "Finding the height from the derivative",
+        "correction": "The height comes from the original function.",
+        "detect_phrase_en": "I put x into f prime and got y = 0",
+        "detect_phrase_he": "הצבתי בנגזרת ויצא y=0"
+      },
+      {
+        "wrong": "Every zero of the derivative is an extremum",
+        "correction": "The sign must change.",
+        "detect_phrase_en": "f prime is zero so it is a maximum",
+        "detect_phrase_he": "הנגזרת אפס אז זה מקסימום"
+      }
     ],
-    "socratic_prompt": "Before classifying, ask the learner: what is the sign of f' just to the LEFT and just to the RIGHT of this critical point? Let the sign change decide max vs min.",
-    "pacing": "Polynomial f' and the sign chart should be quick; spend time on the graphical/parametric parts (how many solutions f(x)=k, sketching 1/f).",
-    "skill_atoms_unlocked": [
-      "critical_points",
-      "derivative",
-      "extremum_classification",
-      "function_value",
-      "monotonicity",
-      "power_rule",
-      "slope_of_curve",
-      "tangent_line",
-      "vertex"
-    ]
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_rules"
+    ],
+    "coach_drill_skills": [
+      "find_the_suspects",
+      "sign_table",
+      "count_solutions"
+    ],
+    "tutor_pacing_hint": "Ask for the story of the graph in words before any drawing."
   },
   "questions": [
     {
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Given $f(x) = x^{3} - 6 x^{2} + 9 x$, compute $f'(0)$.",
-      "stem_he": "בהינתן $f(x) = x^{3} - 6 x^{2} + 9 x$, חשבו את $f'(0)$.",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**Step 2 — Substitute $x = 0$.** $f'(0) = 9$.\n\n**Answer:** $f'(0) = 9$.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**שלב 2 — הצבת $x = 0$.** $f'(0) = 9$.\n\n**תשובה:** $f'(0) = 9$.",
-      "skill_atoms": [
-        "slope_of_curve"
-      ],
-      "answer_payload": {
-        "value": 9
-      },
-      "source_item_id": "8076b879-b37c-5bde-bf83-a0ba5f27bbf9",
-      "points_level_min": "4pt",
-      "correct_answer": "9"
-    },
-    {
-      "ord": 2,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "stem_en": "Differentiate $f(x) = x^{3} - 6 x^{2} + 9 x$.",
-      "stem_he": "גזרו את $f(x) = x^{3} - 6 x^{2} + 9 x$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Differentiate term by term with the power rule.\n\n**Step 2 — Differentiate.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**Answer:** $f'(x) = 3 x^{2} - 12 x + 9$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** גוזרים איבר-איבר לפי כלל החזקה.\n\n**שלב 2 — גזירה.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**תשובה:** $f'(x) = 3 x^{2} - 12 x + 9$.",
-      "skill_atoms": [
-        "derivative",
-        "power_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "3*x**2 - 12*x + 9",
-          "3*x**2 - 12*x + 9",
-          "3 x^{2} - 12 x + 9",
-          "3 x^{2} - 12 x + 9"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "34884a7a-f475-58ba-8244-64c4f1d63d06",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "3*x**2 - 12*x + 9",
-        "3*x**2 - 12*x + 9",
-        "3 x^{2} - 12 x + 9",
-        "3 x^{2} - 12 x + 9"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "3*x**2 - 12*x + 9"
-    },
-    {
-      "ord": 3,
       "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "How many critical points does $f(x) = x^3 - 6x^2 + 9x$ have?",
-      "stem_he": "כמה נקודות קיצון יש ל-$f(x) = x^3 - 6x^2 + 9x$?",
-      "explanation_en": "**$f'(x) = 3(x-1)(x-3) = 0$** has two roots $x = 1, 3$.\n\n**Answer:** $2$.",
-      "explanation_he": "**$f'(x) = 3(x-1)(x-3) = 0$** בעל שני שורשים $x = 1, 3$.\n\n**תשובה:** $2$.",
-      "skill_atoms": [
-        "critical_points"
-      ],
+      "difficulty": "easy",
+      "stem_en": "$f'(x)>0$ for every $x$ between $2$ and $5$. What does $f$ do there?",
+      "stem_he": "$f'(x)>0$ לכל $x$ בין $2$ ל-$5$. מה עושה $f$ שם?",
       "answer_payload": {
         "options_en": [
-          "$2$",
-          "$1$",
-          "$3$",
-          "$0$"
+          "It goes down",
+          "It goes up",
+          "It is above the x axis"
         ],
         "options_he": [
-          "$2$",
-          "$1$",
-          "$3$",
-          "$0$"
+          "יורדת",
+          "עולה",
+          "נמצאת מעל ציר x"
         ],
-        "correct_index": 0
+        "correct_index": 1
       },
-      "source_item_id": "4bbfd3f0-6a81-5155-9bd6-e6bf2e21e4fb",
-      "points_level_min": "4pt",
-      "options_en": [
-        "$2$",
-        "$1$",
-        "$3$",
-        "$0$"
-      ],
-      "options_he": [
-        "$2$",
-        "$1$",
-        "$3$",
-        "$0$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "ord": 4,
-      "kind": "open",
-      "difficulty": "medium",
-      "needs_review": true,
-      "stem_en": "Find the equation of the tangent line to $f(x) = x^{3} - 6 x^{2} + 9 x$ at $x = 0$.",
-      "stem_he": "מצאו את משוואת המשיק ל-$f(x) = x^{3} - 6 x^{2} + 9 x$ בנקודה $x = 0$.",
-      "explanation_en": "**Step 1 — Slope from the derivative.** $f'(x) = 3 x^{2} - 12 x + 9$, so the slope is $m = f'(0) = 9$.\n\n**Step 2 — Point of tangency.** $f(0) = 0$, giving the point $(0, 0)$.\n\n**Step 3 — Point-slope form.** $y - 0 = 9\\,(x - 0)$.\n\n**Answer:** $y = 9 x$.",
-      "explanation_he": "**שלב 1 — שיפוע מהנגזרת.** $f'(x) = 3 x^{2} - 12 x + 9$, ולכן השיפוע הוא $m = f'(0) = 9$.\n\n**שלב 2 — נקודת ההשקה.** $f(0) = 0$, כלומר הנקודה $(0, 0)$.\n\n**שלב 3 — צורת נקודה-שיפוע.** $y - 0 = 9\\,(x - 0)$.\n\n**תשובה:** $y = 9 x$.",
-      "skill_atoms": [
-        "tangent_line"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Slope from the derivative.** $f'(x) = 3 x^{2} - 12 x + 9$, so the slope is $m = f'(0) = 9$.",
-          "**Step 2 — Point of tangency.** $f(0) = 0$, giving the point $(0, 0)$.",
-          "**Step 3 — Point-slope form.** $y - 0 = 9\\,(x - 0)$.",
-          "**Answer:** $y = 9 x$."
-        ],
-        "steps_he": [
-          "**שלב 1 — שיפוע מהנגזרת.** $f'(x) = 3 x^{2} - 12 x + 9$, ולכן השיפוע הוא $m = f'(0) = 9$.",
-          "**שלב 2 — נקודת ההשקה.** $f(0) = 0$, כלומר הנקודה $(0, 0)$.",
-          "**שלב 3 — צורת נקודה-שיפוע.** $y - 0 = 9\\,(x - 0)$.",
-          "**תשובה:** $y = 9 x$."
-        ]
-      },
-      "source_item_id": "dc0454e0-6eb8-5211-8d73-735b75b25240",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 5,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: $f(x) = x^{3} - 6 x^{2} + 9 x$ is increasing near $x = 0$.",
-      "stem_he": "נכון או לא נכון: $f(x) = x^{3} - 6 x^{2} + 9 x$ עולה בסביבת $x = 0$.",
-      "explanation_en": "**Step 1 — Sign of the first derivative.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**Step 2 — Test at $x = 0$.** $f'(0) = 9$.\n\n**Conclusion:** $f'(x) > 0$ there, so $f$ is increasing — the statement is true.",
-      "explanation_he": "**שלב 1 — סימן הנגזרת הראשונה.** $f'(x) = 3 x^{2} - 12 x + 9$.\n\n**שלב 2 — בדיקה ב-$x = 0$.** $f'(0) = 9$.\n\n**מסקנה:** $f'(x) > 0$ שם, ולכן $f$ עולה — ההיגד נכון.",
-      "skill_atoms": [
-        "monotonicity"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "601c9ab6-a396-5fb2-9e8e-10fa6ab7128e",
-      "points_level_min": "4pt",
-      "correct_bool": true
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "For $f(x) = x^3 - 6x^2 + 9x$, compute $f(2)$.",
-      "stem_he": "עבור $f(x) = x^3 - 6x^2 + 9x$, חשבו את $f(2)$.",
-      "explanation_en": "**Step 1 — Substitute $x=2$ into $f$.** $f(2) = 2^3 - 6\\cdot 2^2 + 9\\cdot 2 = 8 - 24 + 18$.\n\n**Step 2 — Add carefully.** $8 - 24 + 18 = 2$.\n\n**Answer:** $f(2) = 2$. Notice this is the local-minimum-side value that helps you place the graph on a sketch.",
-      "explanation_he": "**שלב 1 — הצבת $x=2$ ב-$f$.** $f(2) = 8 - 24 + 18$.\n\n**שלב 2 — חיבור זהיר.** $8 - 24 + 18 = 2$.\n\n**תשובה:** $f(2) = 2$. שימו לב שערך זה עוזר למקם את הגרף בשרטוט.",
-      "skill_atoms": [
-        "function_value"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "6c419cfd-68e9-56de-a6a5-cb9f6bccef03",
-      "points_level_min": "4pt",
-      "correct_answer": "2"
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^3 - 6x^2 + 9x$, find the smaller $x$-coordinate where $f'(x) = 0$.",
-      "stem_he": "עבור $f(x) = x^3 - 6x^2 + 9x$, מצאו את שיעור ה-$x$ הקטן בו $f'(x) = 0$.",
-      "explanation_en": "**Differentiate.** $f'(x) = 3x^2 - 12x + 9 = 3(x-1)(x-3)$.\n\n**Set $f' = 0$.** $x = 1$ or $x = 3$; the smaller is $1$.\n\n**Answer:** $x = 1$.",
-      "explanation_he": "**גזירה.** $f'(x) = 3(x-1)(x-3)$.\n\n**$f' = 0$.** $x = 1$ או $x = 3$; הקטן הוא $1$.\n\n**תשובה:** $x = 1$.",
-      "skill_atoms": [
-        "critical_points"
-      ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "7306b817-41ef-57d9-9c72-d9ef0469cac7",
-      "points_level_min": "4pt",
-      "correct_answer": "1"
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^3 - 6x^2 + 9x$, find the local-maximum $y$-value.",
-      "stem_he": "עבור $f(x) = x^3 - 6x^2 + 9x$, מצאו את ערך ה-$y$ של המקסימום המקומי.",
-      "explanation_en": "**Critical points $x = 1, 3$.** With $f''(x) = 6x - 12$, $f''(1) = -6 < 0$ (max).\n\n**Value.** $f(1) = 1 - 6 + 9 = 4$.\n\n**Answer:** $4$.",
-      "explanation_he": "**נקודות קריטיות $x = 1, 3$.** עם $f''(x) = 6x - 12$, $f''(1) = -6 < 0$ (מקסימום).\n\n**ערך.** $f(1) = 4$.\n\n**תשובה:** $4$.",
-      "skill_atoms": [
-        "extremum_classification"
-      ],
-      "answer_payload": {
-        "value": 4
-      },
-      "source_item_id": "9bf5adde-0016-5c8d-87e2-d271a1c527b1",
-      "points_level_min": "4pt",
-      "correct_answer": "4"
-    },
-    {
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^3 - 6x^2 + 9x$, find the local-minimum $y$-value.",
-      "stem_he": "עבור $f(x) = x^3 - 6x^2 + 9x$, מצאו את ערך ה-$y$ של המינימום המקומי.",
-      "explanation_en": "**At $x = 3$, $f''(3) = 6 > 0$ (min).**\n\n**Value.** $f(3) = 27 - 54 + 27 = 0$.\n\n**Answer:** $0$.",
-      "explanation_he": "**ב-$x = 3$, $f''(3) = 6 > 0$ (מינימום).**\n\n**ערך.** $f(3) = 0$.\n\n**תשובה:** $0$.",
-      "skill_atoms": [
-        "extremum_classification"
-      ],
-      "answer_payload": {
-        "value": 0
-      },
-      "source_item_id": "7f3f8351-acd4-5bab-8749-576aab1e100e",
-      "points_level_min": "4pt",
-      "correct_answer": "0"
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "The parabola $g(x) = x^2 - 4x + 3$ has its vertex at which $x$?",
-      "stem_he": "לפרבולה $g(x) = x^2 - 4x + 3$ קודקוד באיזה $x$?",
-      "explanation_en": "**Step 1 — Identify $a$ and $b$.** Here $a=1$ and $b=-4$.\n\n**Step 2 — Apply the vertex formula.** $x = -\\tfrac{b}{2a} = -\\tfrac{-4}{2} = \\tfrac{4}{2} = 2$.\n\n**Check via calculus.** $g'(x)=2x-4=0$ gives the same $x=2$, confirming the vertex is where the derivative vanishes.\n\n**Answer:** $x = 2$.",
-      "explanation_he": "**שלב 1 — זיהוי $a$ ו-$b$.** כאן $a=1$ ו-$b=-4$.\n\n**שלב 2 — נוסחת הקודקוד.** $x = -\\tfrac{b}{2a} = \\tfrac{4}{2} = 2$.\n\n**בדיקה בעזרת גזירה.** $g'(x)=2x-4=0$ נותן אותו $x=2$, ומאשר שהקודקוד הוא היכן שהנגזרת מתאפסת.\n\n**תשובה:** $x = 2$.",
-      "skill_atoms": [
-        "vertex"
-      ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "7740fa1f-5ccd-5d0f-a875-52330d23687c",
-      "points_level_min": "4pt",
-      "correct_answer": "2"
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the minimum value of $g(x) = x^2 - 4x + 3$.",
-      "stem_he": "מצאו את הערך המינימלי של $g(x) = x^2 - 4x + 3$.",
-      "explanation_en": "**Step 1 — The minimum sits at the vertex $x = 2$** (found in the previous item).\n\n**Step 2 — Substitute back.** $g(2) = 2^2 - 4\\cdot 2 + 3 = 4 - 8 + 3 = -1$.\n\n**Answer:** the minimum value is $-1$. Because $a=1>0$ the parabola opens upward, so this vertex value is indeed the global minimum.",
-      "explanation_he": "**שלב 1 — המינימום בקודקוד $x = 2$** (מהפריט הקודם).\n\n**שלב 2 — הצבה חזרה.** $g(2) = 4 - 8 + 3 = -1$.\n\n**תשובה:** הערך המינימלי הוא $-1$. מאחר ש-$a=1>0$ הפרבולה נפתחת כלפי מעלה, ולכן ערך הקודקוד הוא המינימום הגלובלי.",
-      "skill_atoms": [
-        "extremum_classification"
-      ],
-      "answer_payload": {
-        "value": -1
-      },
-      "source_item_id": "cb74129d-6ac8-5348-941c-b75fcfccd121",
-      "points_level_min": "4pt",
-      "correct_answer": "-1"
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "graphical",
-        "parametric"
-      ],
-      "stem_en": "$f(x) = x^{3} - 6 x^{2} + 9 x$ has local max value $4$ (at $x=1$) and local min value $0$ (at $x=3$). For how many values of $x$ does $f(x) = 2$?",
-      "stem_he": "ל-$f(x) = x^{3} - 6 x^{2} + 9 x$ מקסימום מקומי בערך $4$ (ב-$x=1$) ומינימום מקומי בערך $0$ (ב-$x=3$). עבור כמה ערכי $x$ מתקיים $f(x) = 2$?",
-      "explanation_en": "**Step 1 — Locate $k$ relative to the extremes.** The horizontal line $y=2$ sits **between** the local min value $0$ and the local max value $4$: $0 < 2 < 4$.\n\n**Step 2 — Count crossings.** A cubic with a max above and a min below the line is cut three times when the line passes strictly between the two extreme values.\n\n**Answer:** $3$ solutions. (If instead $k>4$ or $k<0$ there would be one; at $k=0$ or $k=4$ exactly two.)",
-      "explanation_he": "**שלב 1 — מיקום $k$ ביחס לקיצון.** הישר האופקי $y=2$ נמצא **בין** ערך המינימום $0$ לערך המקסימום $4$: $0 < 2 < 4$.\n\n**שלב 2 — ספירת חיתוכים.** מעוקבית עם מקסימום מעל ומינימום מתחת לישר נחתכת שלוש פעמים כשהישר עובר ממש בין שני ערכי הקיצון.\n\n**תשובה:** $3$ פתרונות. (אם $k>4$ או $k<0$ יהיה אחד; ב-$k=0$ או $k=4$ בדיוק שניים.)",
-      "skill_atoms": [
-        "extremum_classification",
-        "monotonicity"
-      ],
-      "answer_payload": {
-        "value": 3
-      },
-      "points_level_min": "4pt",
-      "correct_answer": "3"
-    },
-    {
-      "ord": 13,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: $f(x) = x^{2} - 4 x + 3$ is increasing near $x = 3$.",
-      "stem_he": "נכון או לא נכון: $f(x) = x^{2} - 4 x + 3$ עולה בסביבת $x = 3$.",
-      "explanation_en": "**Step 1 — Sign of the first derivative.** $f'(x) = 2 x - 4$.\n\n**Step 2 — Test at $x = 3$.** $f'(3) = 2$.\n\n**Conclusion:** $f'(x) > 0$ there, so $f$ is increasing — the statement is true.",
-      "explanation_he": "**שלב 1 — סימן הנגזרת הראשונה.** $f'(x) = 2 x - 4$.\n\n**שלב 2 — בדיקה ב-$x = 3$.** $f'(3) = 2$.\n\n**מסקנה:** $f'(x) > 0$ שם, ולכן $f$ עולה — ההיגד נכון.",
-      "skill_atoms": [
-        "monotonicity"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "4643c29c-449e-5779-87b6-66cf2dfa6624",
-      "points_level_min": "4pt",
-      "correct_bool": true
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "A ball's height is $h(t) = -5t^2 + 20t + 1$ (metres, $t$ seconds). Its velocity is $h'(t)$. At what time $t$ (seconds) does the ball reach its maximum height?",
-      "stem_he": "גובה כדור הוא $h(t) = -5t^2 + 20t + 1$ (מטרים, $t$ שניות). מהירותו היא $h'(t)$. באיזה זמן $t$ (שניות) הכדור מגיע לגובהו המרבי?",
-      "explanation_en": "**Step 1 — Maximum height occurs where the velocity is zero.** $h'(t) = -10t + 20$.\n\n**Step 2 — Solve $h'(t)=0$.** $-10t+20=0 \\Rightarrow t = 2$.\n\n**Step 3 — Confirm it is a maximum.** $h'$ changes from $+$ (before $t=2$) to $-$ (after), so $t=2$ is the peak.\n\n**Answer:** $t = 2$ s.",
-      "explanation_he": "**שלב 1 — הגובה המרבי כאשר המהירות מתאפסת.** $h'(t) = -10t + 20$.\n\n**שלב 2 — פתרון $h'(t)=0$.** $-10t+20=0 \\Rightarrow t = 2$.\n\n**שלב 3 — אימות מקסימום.** $h'$ עוברת מ-$+$ (לפני $t=2$) ל-$-$ (אחרי), ולכן $t=2$ הוא השיא.\n\n**תשובה:** $t = 2$ שניות.",
-      "skill_atoms": [
-        "critical_points",
-        "extremum_classification"
-      ],
-      "verify": {
-        "expr": "20/10",
-        "expected": 2
-      },
-      "answer_payload": {
-        "value": 2
-      },
-      "points_level_min": "4pt",
-      "correct_answer": "2"
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Using $h(t) = -5t^2 + 20t + 1$ from the previous item, find the ball's maximum height (in metres).",
-      "stem_he": "בעזרת $h(t) = -5t^2 + 20t + 1$ מהפריט הקודם, מצאו את הגובה המרבי של הכדור (במטרים).",
-      "explanation_en": "**Step 1 — The maximum is at $t=2$** (where $h'(t)=0$).\n\n**Step 2 — Substitute back into $h$.** $h(2) = -5(4) + 20(2) + 1 = -20 + 40 + 1 = 21$.\n\n**Answer:** $21$ metres. Note the workflow: differentiate to find *where*, substitute into the original to find *how high*.",
-      "explanation_he": "**שלב 1 — המקסימום ב-$t=2$** (שם $h'(t)=0$).\n\n**שלב 2 — הצבה חזרה ב-$h$.** $h(2) = -5(4) + 20(2) + 1 = -20 + 40 + 1 = 21$.\n\n**תשובה:** $21$ מטרים. שימו לב לזרימה: גוזרים כדי למצוא *היכן*, מציבים במקור כדי למצוא *כמה גבוה*.",
-      "skill_atoms": [
-        "extremum_classification",
-        "function_value"
-      ],
-      "verify": {
-        "expr": "-5*2^2 + 20*2 + 1",
-        "expected": 21
-      },
-      "answer_payload": {
-        "value": 21
-      },
-      "points_level_min": "4pt",
-      "correct_answer": "21"
-    },
-    {
-      "ord": 16,
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "For a differentiable $f$, select **all** statements that correctly describe behaviour from $f'$.",
-      "stem_he": "עבור $f$ גזירה, סמנו את **כל** ההיגדים שמתארים נכון התנהגות מתוך $f'$.",
-      "explanation_en": "- $f'(x)>0$ on an interval ⇒ $f$ increasing there. ✓\n- $f'(x_0)=0$ with $f'$ changing $+\\to-$ ⇒ local maximum at $x_0$. ✓\n- $f'(x_0)=0$ always means an extremum. ✗ (e.g. $x^3$ at $0$ — no sign change).\n- $f'(x)<0$ on an interval ⇒ $f$ decreasing there. ✓\n- If $f'$ changes $-\\to+$ then $x_0$ is a local maximum. ✗ (that is a **minimum**).\n\n**Correct:** the 1st, 2nd, and 4th statements.",
-      "explanation_he": "- $f'(x)>0$ בקטע ⇐ $f$ עולה שם. ✓\n- $f'(x_0)=0$ עם $f'$ שעוברת $+\\to-$ ⇐ מקסימום מקומי ב-$x_0$. ✓\n- $f'(x_0)=0$ תמיד אומר קיצון. ✗ (למשל $x^3$ ב-$0$ — אין שינוי סימן).\n- $f'(x)<0$ בקטע ⇐ $f$ יורדת שם. ✓\n- אם $f'$ עוברת $-\\to+$ אז $x_0$ מקסימום מקומי. ✗ (זה **מינימום**).\n\n**נכונים:** ההיגד הראשון, השני והרביעי.",
-      "skill_atoms": [
-        "monotonicity",
-        "extremum_classification"
-      ],
-      "options_en": [
-        "$f'(x)>0$ on an interval means $f$ is increasing there",
-        "$f'$ changing from $+$ to $-$ at $x_0$ means a local maximum",
-        "$f'(x_0)=0$ always means $x_0$ is an extremum",
-        "$f'(x)<0$ on an interval means $f$ is decreasing there",
-        "$f'$ changing from $-$ to $+$ means a local maximum"
-      ],
-      "options_he": [
-        "$f'(x)>0$ בקטע פירושו ש-$f$ עולה שם",
-        "$f'$ שעוברת מ-$+$ ל-$-$ ב-$x_0$ פירושו מקסימום מקומי",
-        "$f'(x_0)=0$ תמיד פירושו ש-$x_0$ נקודת קיצון",
-        "$f'(x)<0$ בקטע פירושו ש-$f$ יורדת שם",
-        "$f'$ שעוברת מ-$-$ ל-$+$ פירושו מקסימום מקומי"
-      ],
-      "correct_indices": [
-        0,
-        1,
-        3
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$f'(x)>0$ on an interval means $f$ is increasing there",
-          "$f'$ changing from $+$ to $-$ at $x_0$ means a local maximum",
-          "$f'(x_0)=0$ always means $x_0$ is an extremum",
-          "$f'(x)<0$ on an interval means $f$ is decreasing there",
-          "$f'$ changing from $-$ to $+$ means a local maximum"
-        ],
-        "options_he": [
-          "$f'(x)>0$ בקטע פירושו ש-$f$ עולה שם",
-          "$f'$ שעוברת מ-$+$ ל-$-$ ב-$x_0$ פירושו מקסימום מקומי",
-          "$f'(x_0)=0$ תמיד פירושו ש-$x_0$ נקודת קיצון",
-          "$f'(x)<0$ בקטע פירושו ש-$f$ יורדת שם",
-          "$f'$ שעוברת מ-$-$ ל-$+$ פירושו מקסימום מקומי"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          3
-        ]
-      },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 17,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "For $f(x)=x^2-6x+4$, the function is decreasing for all $x$ less than ____. (Enter the number.)",
-      "stem_he": "עבור $f(x)=x^2-6x+4$, הפונקציה יורדת עבור כל $x$ הקטן מ-____. (הזינו את המספר.)",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x) = 2x-6$.\n\n**Step 2 — Decreasing where $f'<0$.** $2x-6<0 \\Rightarrow x<3$.\n\n**Answer:** $3$. The parabola falls to its vertex at $x=3$, then rises.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x) = 2x-6$.\n\n**שלב 2 — יורדת היכן ש-$f'<0$.** $2x-6<0 \\Rightarrow x<3$.\n\n**תשובה:** $3$. הפרבולה יורדת עד הקודקוד ב-$x=3$, ואז עולה.",
-      "skill_atoms": [
-        "monotonicity",
-        "vertex"
-      ],
-      "answer_payload": {
-        "value": "3"
-      },
-      "correct_answer": "3",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 18,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Order the steps of a complete 4pt function analysis (finding and classifying extrema).",
-      "stem_he": "סדרו את שלבי חקירת פונקציה מלאה ב-4 יח' (מציאת וסיווג קיצון).",
-      "explanation_en": "The 4pt workflow is: differentiate → solve $f'=0$ → sign chart → classify by sign change → compute the $y$-value.\n\n1. Compute and factor $f'(x)$.\n2. Solve $f'(x)=0$ to get the critical points.\n3. Build the sign chart of $f'$ with a test point in each interval.\n4. Classify each critical point by the sign change ($+\\to-$ max, $-\\to+$ min).\n5. Compute $f(x_0)$ to give the full coordinate.",
-      "explanation_he": "זרימת 4 יח': גזירה → פתרון $f'=0$ → טבלת סימנים → סיווג לפי שינוי סימן → חישוב ערך ה-$y$.\n\n1. חשבו ופרקו את $f'(x)$.\n2. פתרו $f'(x)=0$ לקבלת נקודות קריטיות.\n3. בנו טבלת סימנים של $f'$ עם נקודת בדיקה בכל קטע.\n4. סווגו כל נקודה קריטית לפי שינוי הסימן ($+\\to-$ מקס, $-\\to+$ מין).\n5. חשבו $f(x_0)$ לקבלת הקואורדינטה המלאה.",
-      "skill_atoms": [
-        "critical_points",
-        "extremum_classification"
-      ],
-      "steps_en": [
-        "Compute and factor $f'(x)$.",
-        "Solve $f'(x)=0$ for the critical points.",
-        "Build the sign chart of $f'$ (a test point per interval).",
-        "Classify each critical point by the sign change.",
-        "Compute $f(x_0)$ for the full coordinate."
-      ],
-      "steps_he": [
-        "חשבו ופרקו את $f'(x)$.",
-        "פתרו $f'(x)=0$ לנקודות הקריטיות.",
-        "בנו טבלת סימנים של $f'$ (נקודת בדיקה בכל קטע).",
-        "סווגו כל נקודה קריטית לפי שינוי הסימן.",
-        "חשבו $f(x_0)$ לקואורדינטה המלאה."
-      ],
-      "correct_order": [
-        0,
-        1,
-        2,
-        3,
-        4
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "Compute and factor $f'(x)$.",
-          "Solve $f'(x)=0$ for the critical points.",
-          "Build the sign chart of $f'$ (a test point per interval).",
-          "Classify each critical point by the sign change.",
-          "Compute $f(x_0)$ for the full coordinate."
-        ],
-        "steps_he": [
-          "חשבו ופרקו את $f'(x)$.",
-          "פתרו $f'(x)=0$ לנקודות הקריטיות.",
-          "בנו טבלת סימנים של $f'$ (נקודת בדיקה בכל קטע).",
-          "סווגו כל נקודה קריטית לפי שינוי הסימן.",
-          "חשבו $f(x_0)$ לקואורדינטה המלאה."
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ]
-      },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 19,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Match each derivative fact to what it tells you about $f$ at that point.",
-      "stem_he": "התאימו כל עובדת נגזרת למה שהיא מספרת על $f$ באותה נקודה.",
-      "explanation_en": "- $f'(x_0)>0$ → the graph is **rising** at $x_0$.\n- $f'(x_0)<0$ → the graph is **falling** at $x_0$.\n- $f'$ changes $+\\to-$ at $x_0$ → **local maximum**.\n- $f'$ changes $-\\to+$ at $x_0$ → **local minimum**.\n\nEach fact about the sign (or sign change) of $f'$ translates directly into the shape of $f$.",
-      "explanation_he": "- $f'(x_0)>0$ → הגרף **עולה** ב-$x_0$.\n- $f'(x_0)<0$ → הגרף **יורד** ב-$x_0$.\n- $f'$ עוברת $+\\to-$ ב-$x_0$ → **מקסימום מקומי**.\n- $f'$ עוברת $-\\to+$ ב-$x_0$ → **מינימום מקומי**.\n\nכל עובדה על סימן (או שינוי סימן) של $f'$ מיתרגמת ישירות לצורת $f$.",
-      "skill_atoms": [
-        "monotonicity",
-        "extremum_classification"
-      ],
-      "left_en": [
-        "$f'(x_0)>0$",
-        "$f'(x_0)<0$",
-        "$f'$ changes $+\\to-$",
-        "$f'$ changes $-\\to+$"
-      ],
-      "left_he": [
-        "$f'(x_0)>0$",
-        "$f'(x_0)<0$",
-        "$f'$ עוברת $+\\to-$",
-        "$f'$ עוברת $-\\to+$"
-      ],
-      "right_en": [
-        "Graph rising",
-        "Graph falling",
-        "Local maximum",
-        "Local minimum"
-      ],
-      "right_he": [
-        "הגרף עולה",
-        "הגרף יורד",
-        "מקסימום מקומי",
-        "מינימום מקומי"
-      ],
-      "correct_pairs": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "answer_payload": {
-        "left_en": [
-          "$f'(x_0)>0$",
-          "$f'(x_0)<0$",
-          "$f'$ changes $+\\to-$",
-          "$f'$ changes $-\\to+$"
-        ],
-        "left_he": [
-          "$f'(x_0)>0$",
-          "$f'(x_0)<0$",
-          "$f'$ עוברת $+\\to-$",
-          "$f'$ עוברת $-\\to+$"
-        ],
-        "right_en": [
-          "Graph rising",
-          "Graph falling",
-          "Local maximum",
-          "Local minimum"
-        ],
-        "right_he": [
-          "הגרף עולה",
-          "הגרף יורד",
-          "מקסימום מקומי",
-          "מינימום מקומי"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 20,
-      "kind": "open",
-      "difficulty": "medium",
-      "archetypes": [
-        "error_analysis"
-      ],
-      "needs_review": true,
-      "stem_en": "A student writes: \"For $f(x)=x^3$, $f'(0)=0$, so $f$ has a local minimum at $x=0$.\" Identify the mistake and give the correct conclusion.",
-      "stem_he": "תלמיד כותב: \"עבור $f(x)=x^3$, $f'(0)=0$, ולכן ל-$f$ יש מינימום מקומי ב-$x=0$.\" זהו את הטעות ותנו את המסקנה הנכונה.",
-      "explanation_en": "**The mistake:** the student assumed that $f'(x_0)=0$ automatically gives an extremum. A critical point is only an extremum if $f'$ **changes sign** there.\n\n**Check the sign of $f'$.** $f'(x)=3x^2$, which is $\\ge 0$ everywhere: positive for $x<0$ and positive for $x>0$. There is **no sign change** at $x=0$.\n\n**Correct conclusion:** $x=0$ is a critical point (horizontal tangent) but **not** a local extremum; $f(x)=x^3$ is increasing on all of $\\mathbb{R}$. The tangent is flat for an instant, then the curve keeps rising.",
-      "explanation_he": "**הטעות:** התלמיד הניח ש-$f'(x_0)=0$ נותן אוטומטית קיצון. נקודה קריטית היא קיצון רק אם $f'$ **מחליפה סימן** שם.\n\n**בדקו את סימן $f'$.** $f'(x)=3x^2$, שהוא $\\ge 0$ בכל מקום: חיובי עבור $x<0$ וגם עבור $x>0$. **אין שינוי סימן** ב-$x=0$.\n\n**מסקנה נכונה:** $x=0$ נקודה קריטית (משיק אופקי) אך **לא** קיצון מקומי; $f(x)=x^3$ עולה על כל $\\mathbb{R}$. המשיק שטוח לרגע, ואז העקומה ממשיכה לעלות.",
-      "skill_atoms": [
-        "critical_points",
-        "extremum_classification"
-      ],
-      "rubric_en": "Full credit: identifies that no sign change occurs, and concludes x=0 is a non-extremum critical point (f increasing on all of R).",
-      "rubric_he": "ניקוד מלא: מזהה שאין שינוי סימן, ומסיק ש-x=0 נקודה קריטית שאינה קיצון (f עולה על כל R).",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 21,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "reverse",
-        "parametric"
-      ],
-      "stem_en": "The function $f(x)=x^2+bx+7$ has a critical point (vertex) at $x=3$. Find $b$.",
-      "stem_he": "לפונקציה $f(x)=x^2+bx+7$ יש נקודה קריטית (קודקוד) ב-$x=3$. מצאו את $b$.",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x)=2x+b$.\n\n**Step 2 — Critical point condition.** $f'(3)=0 \\Rightarrow 2(3)+b=0 \\Rightarrow 6+b=0$.\n\n**Step 3 — Solve.** $b=-6$.\n\n**Answer:** $b=-6$. Working from a known extremum location back to a coefficient is a standard reverse task.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x)=2x+b$.\n\n**שלב 2 — תנאי נקודה קריטית.** $f'(3)=0 \\Rightarrow 6+b=0$.\n\n**שלב 3 — פתרון.** $b=-6$.\n\n**תשובה:** $b=-6$. עבודה ממיקום קיצון ידוע אל מקדם היא משימה הפוכה סטנדרטית.",
-      "skill_atoms": [
-        "critical_points",
-        "vertex"
-      ],
-      "verify": {
-        "expr": "-2*3",
-        "expected": -6
-      },
-      "answer_payload": {
-        "value": -6
-      },
-      "correct_answer": "-6",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 22,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "parametric",
-        "graphical"
-      ],
-      "stem_en": "For which value of $k$ is the line $y=k$ tangent to the graph of $f(x)=x^3-3x$ at its local minimum? (Enter $k$.)",
-      "stem_he": "עבור איזה ערך של $k$ הישר $y=k$ משיק לגרף $f(x)=x^3-3x$ במינימום המקומי שלו? (הזינו $k$.)",
-      "explanation_en": "**Step 1 — Find the local minimum.** $f'(x)=3x^2-3=3(x-1)(x+1)$; at $x=1$, $f'$ changes $-\\to+$, a local minimum.\n\n**Step 2 — Its height is the tangent line's $k$.** $f(1)=1-3=-2$.\n\n**Answer:** $k=-2$. The horizontal line $y=-2$ just touches the graph at the bottom of the dip (a double root there).",
-      "explanation_he": "**שלב 1 — מצאו את המינימום המקומי.** $f'(x)=3(x-1)(x+1)$; ב-$x=1$, $f'$ עוברת $-\\to+$, מינימום מקומי.\n\n**שלב 2 — גובהו הוא ה-$k$ של הישר המשיק.** $f(1)=-2$.\n\n**תשובה:** $k=-2$. הישר האופקי $y=-2$ נוגע בגרף בתחתית השקע (שורש כפול שם).",
-      "skill_atoms": [
-        "extremum_classification",
-        "function_value"
-      ],
-      "verify": {
-        "expr": "1^3 - 3*1",
-        "expected": -2
-      },
-      "answer_payload": {
-        "value": -2
-      },
-      "correct_answer": "-2",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 23,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "stem_en": "Prove that $f(x)=x^3+6x-1$ is strictly increasing on all of $\\mathbb{R}$ (so it has no local extrema).",
-      "stem_he": "הוכיחו ש-$f(x)=x^3+6x-1$ עולה ממש על כל $\\mathbb{R}$ (ולכן אין לה קיצון מקומי).",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x)=3x^2+6$.\n\n**Step 2 — Show $f'>0$ everywhere.** For every real $x$, $x^2\\ge 0$, so $3x^2\\ge 0$ and therefore $f'(x)=3x^2+6\\ge 6>0$.\n\n**Step 3 — Conclude.** Since $f'(x)>0$ for all $x$, $f$ is strictly increasing on all of $\\mathbb{R}$.\n\n**Step 4 — No extrema.** $f'$ is never zero (it is always $\\ge 6$), so there are no critical points and hence no local maxima or minima. $\\blacksquare$",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x)=3x^2+6$.\n\n**שלב 2 — הראו $f'>0$ בכל מקום.** לכל $x$ ממשי, $x^2\\ge 0$, ולכן $3x^2\\ge 0$ ומכאן $f'(x)=3x^2+6\\ge 6>0$.\n\n**שלב 3 — מסקנה.** מאחר ש-$f'(x)>0$ לכל $x$, $f$ עולה ממש על כל $\\mathbb{R}$.\n\n**שלב 4 — אין קיצון.** $f'$ לעולם אינה אפס (תמיד $\\ge 6$), ולכן אין נקודות קריטיות ואין קיצון מקומי. $\\blacksquare$",
+      "explanation_en": "A positive derivative means going up. It says nothing about the height.",
+      "explanation_he": "נגזרת חיובית אומרת עלייה. היא לא אומרת כלום על הגובה.",
       "skill_atoms": [
         "monotonicity",
         "derivative"
       ],
-      "answer_payload": {
-        "expected_steps": [
-          "f'(x) = 3x^2 + 6",
-          "x^2 >= 0 so 3x^2 + 6 >= 6 > 0 for all x",
-          "f' > 0 everywhere => f strictly increasing",
-          "f' never 0 => no critical points => no extrema"
-        ]
-      },
-      "expected_steps": [
-        "f'(x) = 3x^2 + 6",
-        "x^2 >= 0 so 3x^2 + 6 >= 6 > 0 for all x",
-        "f' > 0 everywhere => f strictly increasing",
-        "f' never 0 => no critical points => no extrema"
-      ],
-      "rubric_en": "Full credit: correct f', argument that 3x^2+6>0 for all x, conclusion strictly increasing, and no-extrema statement.",
-      "rubric_he": "ניקוד מלא: f' נכון, נימוק ש-3x^2+6>0 לכל x, מסקנת עלייה ממש, וטענת אי-קיום קיצון.",
-      "points_level_min": "4pt"
+      "ord": 1
     },
     {
-      "ord": 24,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Give the interval(s) on which $f(x)=x^3-12x$ is decreasing.",
-      "stem_he": "ציינו את הקטע/ים שבהם $f(x)=x^3-12x$ יורדת.",
-      "explanation_en": "**Step 1 — Differentiate and factor.** $f'(x)=3x^2-12=3(x-2)(x+2)$.\n\n**Step 2 — Decreasing where $f'<0$.** The product $(x-2)(x+2)<0$ between the roots, i.e. for $-2<x<2$.\n\n**Answer:** $f$ is decreasing on $(-2, 2)$.",
-      "explanation_he": "**שלב 1 — גזירה ופירוק.** $f'(x)=3(x-2)(x+2)$.\n\n**שלב 2 — יורדת היכן ש-$f'<0$.** המכפלה $(x-2)(x+2)<0$ בין השורשים, כלומר $-2<x<2$.\n\n**תשובה:** $f$ יורדת ב-$(-2, 2)$.",
-      "skill_atoms": [
-        "monotonicity"
-      ],
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=x^2-10x+3$. At which $x$ is $f'(x)=0$?",
+      "stem_he": "$f(x)=x^2-10x+3$. באיזה $x$ מתקיים $f'(x)=0$?",
+      "correct_answer": "5",
       "answer_payload": {
-        "acceptable_answers": [
-          "(-2, 2)",
-          "(-2,2)",
-          "-2 < x < 2",
-          "-2<x<2"
-        ],
-        "case_sensitive": false
+        "value": 5
       },
-      "acceptable_answers": [
-        "(-2, 2)",
-        "(-2,2)",
-        "-2 < x < 2",
-        "-2<x<2"
+      "explanation_en": "$2x-10=0$, so $x=5$.",
+      "explanation_he": "$2x-10=0$, ולכן $x=5$.",
+      "skill_atoms": [
+        "critical_points"
       ],
-      "case_sensitive": false,
-      "correct_answer": "(-2, 2)",
-      "points_level_min": "4pt"
+      "ord": 2
     },
     {
-      "ord": 25,
-      "kind": "mcq",
-      "difficulty": "hard",
-      "archetypes": [
-        "graphical",
-        "conceptual"
-      ],
-      "stem_en": "The graph of $f'$ (the derivative) is positive on $(-\\infty,2)$, zero at $x=2$, and negative on $(2,\\infty)$. What happens to $f$ at $x=2$?",
-      "stem_he": "גרף $f'$ (הנגזרת) חיובי ב-$(-\\infty,2)$, אפס ב-$x=2$, ושלילי ב-$(2,\\infty)$. מה קורה ל-$f$ ב-$x=2$?",
-      "explanation_en": "**Read $f$ from the sign of $f'$.** $f'>0$ before $x=2$ means $f$ rises up to $x=2$; $f'<0$ after means $f$ falls afterwards. Rising-then-falling with $f'=0$ in between is exactly a **local maximum**.\n\n**Answer:** $f$ has a local maximum at $x=2$. (Option 'minimum' reverses the sign change; 'inflection' would need no sign change.)",
-      "explanation_he": "**קראו את $f$ מסימן $f'$.** $f'>0$ לפני $x=2$ פירושו ש-$f$ עולה עד $x=2$; $f'<0$ אחרי פירושו ש-$f$ יורדת. עולה-ואז-יורדת עם $f'=0$ באמצע היא בדיוק **מקסימום מקומי**.\n\n**תשובה:** ל-$f$ יש מקסימום מקומי ב-$x=2$. (האפשרות 'מינימום' הופכת את שינוי הסימן; 'פיתול' היה דורש היעדר שינוי סימן.)",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=x^3-3x+7$. Work out $f(-1)$.",
+      "stem_he": "$f(x)=x^3-3x+7$. חשבו את $f(-1)$.",
+      "correct_answer": "9",
+      "answer_payload": {
+        "value": 9
+      },
+      "explanation_en": "$-1+3+7=9$.",
+      "explanation_he": "$-1+3+7=9$.",
       "skill_atoms": [
-        "monotonicity",
+        "function_value"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: if $f'(a)=0$, there is always an extremum at $x=a$.",
+      "stem_he": "נכון או לא נכון: אם $f'(a)=0$, בטוח יש קיצון ב-$x=a$.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "The sign of $f'$ must change. For $x^3$, for example, $f'(0)=0$ and there is no extremum.",
+      "explanation_he": "צריך שהסימן של $f'$ יתחלף. ב-$x^3$, למשל, $f'(0)=0$ ואין קיצון.",
+      "skill_atoms": [
         "extremum_classification"
       ],
-      "options_en": [
-        "Local maximum",
-        "Local minimum",
-        "Inflection point with no extremum",
-        "Nothing special — $f$ keeps increasing"
-      ],
-      "options_he": [
-        "מקסימום מקומי",
-        "מינימום מקומי",
-        "נקודת פיתול ללא קיצון",
-        "שום דבר מיוחד — $f$ ממשיכה לעלות"
-      ],
-      "correct_index": 0,
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "$f'(1)=0$, $f'(0)=4$ and $f'(2)=-4$, and $f'$ has no other zeros. What is there at $x=1$?",
+      "stem_he": "$f'(1)=0$, $f'(0)=4$ ו-$f'(2)=-4$, ואין נקודות נוספות שבהן $f'$ מתאפסת. מה יש ב-$x=1$?",
       "answer_payload": {
         "options_en": [
-          "Local maximum",
-          "Local minimum",
-          "Inflection point with no extremum",
-          "Nothing special — $f$ keeps increasing"
+          "A maximum",
+          "A minimum",
+          "No extremum"
         ],
         "options_he": [
-          "מקסימום מקומי",
-          "מינימום מקומי",
-          "נקודת פיתול ללא קיצון",
-          "שום דבר מיוחד — $f$ ממשיכה לעלות"
+          "מקסימום",
+          "מינימום",
+          "אין קיצון"
         ],
         "correct_index": 0
       },
-      "points_level_min": "4pt"
+      "explanation_en": "First up and then down: a peak.",
+      "explanation_he": "קודם עולה ואחר כך יורדת: פסגה.",
+      "skill_atoms": [
+        "extremum_classification"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=2x^3-6x$. Find the height of the maximum.",
+      "stem_he": "$f(x)=2x^3-6x$. מצאו את הגובה של המקסימום.",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "$6x^2-6=0$ at $\\pm1$. The maximum is at $x=-1$, and $f(-1)=-2+6=4$.",
+      "explanation_he": "$6x^2-6=0$ ב-$\\pm1$. המקסימום ב-$x=-1$, ו-$f(-1)=-2+6=4$.",
+      "skill_atoms": [
+        "extremum_classification",
+        "function_value"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=x+\\frac{25}{x}$. At which positive $x$ is there a minimum?",
+      "stem_he": "$f(x)=x+\\frac{25}{x}$. באיזה $x$ חיובי יש מינימום?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$1-\\frac{25}{x^2}=0$, so $x^2=25$ and $x=5$. Before it the derivative is negative and after it positive.",
+      "explanation_he": "$1-\\frac{25}{x^2}=0$, ולכן $x^2=25$ ו-$x=5$. לפניו הנגזרת שלילית ואחריו חיובית.",
+      "skill_atoms": [
+        "critical_points",
+        "extremum_classification"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "From the graph, the function goes up to $(0,3)$, down to $(4,-1)$, and then up without end. How many solutions does $f(x)=-1$ have? (On the left the graph comes from below, without end.)",
+      "stem_he": "לפי הגרף, הפונקציה עולה עד $(0,3)$, יורדת עד $(4,-1)$ ואז עולה בלי סוף. כמה פתרונות יש ל-$f(x)=-1$? (משמאל הגרף מגיע מלמטה, בלי סוף.)",
+      "answer_payload": {
+        "options_en": [
+          "1",
+          "2",
+          "3"
+        ],
+        "options_he": [
+          "1",
+          "2",
+          "3"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The line $y=-1$ touches the valley, and crosses the left part once.",
+      "explanation_he": "הקו $y=-1$ נוגע בעמק, וחותך פעם אחת את החלק השמאלי.",
+      "skill_atoms": [
+        "function_value"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=x^3-3x+2$. What is the slope of the tangent at $x=3$?",
+      "stem_he": "$f(x)=x^3-3x+2$. מה השיפוע של המשיק ב-$x=3$?",
+      "correct_answer": "24",
+      "answer_payload": {
+        "value": 24
+      },
+      "explanation_en": "$3\\cdot9-3=24$.",
+      "explanation_he": "$3\\cdot9-3=24$.",
+      "skill_atoms": [
+        "tangent_line",
+        "derivative"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=x^3-3x^2-9x+1$.\n(a) Find the extrema and say what kind they are.\n(b) Find where the function increases and where it decreases.\n(c) How many solutions does $f(x)=0$ have?",
+      "stem_he": "נתונה $f(x)=x^3-3x^2-9x+1$.\n(א) מצאו את נקודות הקיצון וקבעו את סוגן.\n(ב) מצאו את תחומי העלייה והירידה.\n(ג) כמה פתרונות יש ל-$f(x)=0$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=3x^2-6x-9=0$, so $x=-1$, $x=3$. $f'(-2)=15$, $f'(0)=-9$, $f'(4)=15$. A maximum $(-1,6)$, a minimum $(3,-26)$.\n\n(b) Increasing for $x<-1$ and for $x>3$. Decreasing for $-1<x<3$.\n\n(c) $0$ is between $-26$ and $6$, so three solutions.",
+      "explanation_he": "(א) $f'(x)=3x^2-6x-9=0$, ולכן $x=-1$, $x=3$. $f'(-2)=15$, $f'(0)=-9$, $f'(4)=15$. מקסימום $(-1,6)$, מינימום $(3,-26)$.\n\n(ב) עולה ב-$x<-1$ וב-$x>3$. יורדת ב-$-1<x<3$.\n\n(ג) $0$ נמצא בין $-26$ ל-$6$, ולכן שלושה פתרונות.",
+      "skill_atoms": [
+        "extremum_classification",
+        "monotonicity"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=2x+\\frac{18}{x}$.\n(a) What is the domain, and what is the vertical asymptote?\n(b) Find the extrema and say what kind they are.\n(c) Does the graph cross the $x$ axis? Explain.",
+      "stem_he": "נתונה $f(x)=2x+\\frac{18}{x}$.\n(א) מה תחום ההגדרה, ומה האסימפטוטה האנכית?\n(ב) מצאו את נקודות הקיצון וקבעו את סוגן.\n(ג) האם הגרף חותך את ציר $x$? הסבירו.",
+      "correct_answer": "(3,12)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "(3,12)"
+        ]
+      },
+      "explanation_en": "(a) $x\\ne0$. The asymptote is $x=0$.\n\n(b) $f'(x)=2-\\frac{18}{x^2}=0$, so $x^2=9$. $f'(-4)>0$, $f'(-1)<0$, $f'(1)<0$, $f'(4)>0$. A maximum $(-3,-12)$, a minimum $(3,12)$.\n\n(c) No. $2x+\\frac{18}{x}=0$ gives $x^2=-9$, and there is no such number.",
+      "explanation_he": "(א) $x\\ne0$. האסימפטוטה היא $x=0$.\n\n(ב) $f'(x)=2-\\frac{18}{x^2}=0$, ולכן $x^2=9$. $f'(-4)>0$, $f'(-1)<0$, $f'(1)<0$, $f'(4)>0$. מקסימום $(-3,-12)$, מינימום $(3,12)$.\n\n(ג) לא. $2x+\\frac{18}{x}=0$ נותן $x^2=-9$, ואין מספר כזה.",
+      "skill_atoms": [
+        "extremum_classification",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The function $f(x)=x^3-kx$ has an extremum at $x=2$. Find $k$.",
+      "stem_he": "לפונקציה $f(x)=x^3-kx$ יש קיצון ב-$x=2$. מצאו את $k$.",
+      "correct_answer": "12",
+      "answer_payload": {
+        "value": 12
+      },
+      "explanation_en": "$f'(2)=12-k=0$, so $k=12$.",
+      "explanation_he": "$f'(2)=12-k=0$, ולכן $k=12$.",
+      "skill_atoms": [
+        "critical_points"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "$f(x)=x+\\frac{4}{x}$. For which values of $k$ does $f(x)=k$ have no solution?",
+      "stem_he": "$f(x)=x+\\frac{4}{x}$. לאילו ערכים של $k$ אין פתרון ל-$f(x)=k$?",
+      "answer_payload": {
+        "options_en": [
+          "$k>4$",
+          "$k<-4$",
+          "$-4<k<4$"
+        ],
+        "options_he": [
+          "$k>4$",
+          "$k<-4$",
+          "$-4<k<4$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The maximum is at height $-4$ and the minimum at height $4$. Between them there is no graph.",
+      "explanation_he": "המקסימום בגובה $-4$ והמינימום בגובה $4$. ביניהם אין גרף.",
+      "skill_atoms": [
+        "extremum_classification",
+        "function_value"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=8\\sqrt x-x$.\n(a) What is the domain?\n(b) Find where the graph meets the $x$ axis.\n(c) Find all the extrema, including at the end.\n(d) For which values of $k$ does $f(x)=k$ have two solutions?",
+      "stem_he": "נתונה $f(x)=8\\sqrt x-x$.\n(א) מה תחום ההגדרה?\n(ב) מצאו את נקודות החיתוך עם ציר $x$.\n(ג) מצאו את כל נקודות הקיצון, כולל בקצה.\n(ד) לאילו ערכים של $k$ יש ל-$f(x)=k$ שני פתרונות?",
+      "correct_answer": "(16,16)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "(16,16)"
+        ]
+      },
+      "explanation_en": "(a) $x\\ge0$.\n\n(b) $8\\sqrt x=x$, so $x=0$ or $\\sqrt x=8$: $(0,0)$ and $(64,0)$.\n\n(c) $f'(x)=\\frac{4}{\\sqrt x}-1=0$, so $\\sqrt x=4$ and $x=16$. $f'(1)=3$, $f'(25)=-\\frac15$: a maximum $(16,16)$. At the end $(0,0)$ it starts going up, so there is an end minimum there.\n\n(d) The line crosses twice from the height of the end up to just below the peak: $0\\le k<16$.",
+      "explanation_he": "(א) $x\\ge0$.\n\n(ב) $8\\sqrt x=x$, ולכן $x=0$ או $\\sqrt x=8$: $(0,0)$ ו-$(64,0)$.\n\n(ג) $f'(x)=\\frac{4}{\\sqrt x}-1=0$, ולכן $\\sqrt x=4$ ו-$x=16$. $f'(1)=3$, $f'(25)=-\\frac15$: מקסימום $(16,16)$. בקצה $(0,0)$ מתחילה עלייה, ולכן שם מינימום בקצה.\n\n(ד) הקו חותך פעמיים מגובה הקצה ועד מתחת לפסגה: $0\\le k<16$.",
+      "skill_atoms": [
+        "extremum_classification",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=x^4-8x^2$.\n(a) Find the extrema and say what kind they are.\n(b) Find the equation of the tangent at $x=1$.\n(c) For which values of $k$ does $f(x)=k$ have four solutions?",
+      "stem_he": "נתונה $f(x)=x^4-8x^2$.\n(א) מצאו את נקודות הקיצון וקבעו את סוגן.\n(ב) מצאו את משוואת המשיק ב-$x=1$.\n(ג) לאילו ערכים של $k$ יש ל-$f(x)=k$ ארבעה פתרונות?",
+      "correct_answer": "-16<k<0",
+      "answer_payload": {
+        "acceptable_answers": [
+          "-16<k<0"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=4x^3-16x=4x(x^2-4)=0$: $x=0$, $x=2$, $x=-2$. $f'(-3)<0$, $f'(-1)>0$, $f'(1)<0$, $f'(3)>0$. Minimum $(-2,-16)$ and $(2,-16)$, maximum $(0,0)$.\n\n(b) $f(1)=-7$, $f'(1)=-12$. $y+7=-12(x-1)$, which is $y=-12x+5$.\n\n(c) Between the valleys and the peak: $-16<k<0$.",
+      "explanation_he": "(א) $f'(x)=4x^3-16x=4x(x^2-4)=0$: $x=0$, $x=2$, $x=-2$. $f'(-3)<0$, $f'(-1)>0$, $f'(1)<0$, $f'(3)>0$. מינימום $(-2,-16)$ ו-$(2,-16)$, מקסימום $(0,0)$.\n\n(ב) $f(1)=-7$, $f'(1)=-12$. $y+7=-12(x-1)$, כלומר $y=-12x+5$.\n\n(ג) בין העמקים לפסגה: $-16<k<0$.",
+      "skill_atoms": [
+        "extremum_classification",
+        "tangent_line"
+      ],
+      "needs_review": true,
+      "ord": 15
     }
   ],
-  "est_minutes": 80,
+  "est_minutes": 45,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
     "derivative_rules",
