@@ -13,6 +13,29 @@ const FORM: Record<Way, string> = {
   words: 'plain words first, little calculation, then let them say the rule',
 };
 
+const FORMS =
+  '(?:graph|visual|diagram|drawing|picture|sketch|real[- ]?(?:life|world)|analog|relational|verbal|words|number|numeric|גרפ|גרף|חזותי|ויזואלי|ציור|תרשים|חיי היום|מהחיים|יחסי|מילולי|מילים|מספר)';
+const HE_START = '(?<![א-ת])[בלהמושכ]{0,2}';
+/** "prefers graphs", "learns best with drawings", "a visual learner". Not "confused by graphs". */
+const HOW_THEY_LEARN = [
+  `\\b(?:prefer|like|enjoy|respond|favou?r)\\w*\\b.{0,40}\\b${FORMS}`,
+  `\\b(?:learn|understand|understood|grasp|got it|think|work|help|click)\\w*\\b.{0,30}\\b(?:best|better|well|more|through|via|with|using|when|from|by|in)\\b.{0,30}\\b${FORMS}`,
+  `\\b${FORMS}\\w*\\b.{0,30}\\b(?:learner|thinker|style|explanation|work|help|click)`,
+  `(?:מעדיפ|מעדיף|אוהב|לומד|מבינ|מבין|הבינ|קולט|חושב).{0,40}${HE_START}${FORMS}`,
+  `${FORMS}.{0,30}(?:עוזר|עובד|מתאים|מתאימ|הסבר)`,
+  `(?:הסבר|לומד|סגנון).{0,15}${FORMS}`,
+].map((p) => new RegExp(p, 'i'));
+
+/**
+ * Whether a note says which form of explanation suits this student. Students can
+ * read their notes, so such a note is not saved unless they brought it up.
+ */
+export function tellsHowTheyLearn(text: string): boolean {
+  return HOW_THEY_LEARN.some((re) => re.test(text));
+}
+const FORM_WORD = new RegExp(FORMS, 'i');
+export const mentionsForm = (text: string): boolean => FORM_WORD.test(text);
+
 /** The block for the system prompt, or '' when there is no guess yet. */
 export function buildWaysBlock(ways: StudentWays): string {
   const main = leadingWay(ways);

@@ -403,7 +403,10 @@ async function saveAssistantTurn(
   const toStore = postHit ? refusalFor(postHit, undefined, locale) : cleaned;
   if (!postHit) {
     try {
-      await applyMemoryTagsFromAssistant(userId, agent, content, { childMode });
+      await applyMemoryTagsFromAssistant(userId, agent, content, {
+        childMode,
+        userMessage: userMessageForVerify,
+      });
     } catch (err) {
       logger.warn('[ASF_MEMORY_WRITE_FAIL] applyMemoryTagsFromAssistant failed', {
         agent,

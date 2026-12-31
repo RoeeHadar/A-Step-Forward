@@ -154,7 +154,8 @@ export function FirstQuestions() {
   const all = SOLVE_FROM + SOLVE_QUESTIONS.length;
   useEffect(() => {
     if (step > 0) heading.current?.focus();
-  }, [step]);
+    // The pressed button is gone, so the keyboard and a screen reader go to the new heading.
+  }, [step, state]);
 
   const run = async (work: () => Promise<void>) => {
     retry.current = () => void run(work);
@@ -286,7 +287,6 @@ export function FirstQuestions() {
       <h2
         ref={heading}
         tabIndex={-1}
-        role={state === 'ready' ? undefined : 'status'}
         className="mb-4 mt-8 text-balance text-2xl font-bold leading-snug outline-none"
       >
         <MathText text={title} dir={lessonTextDir(lang)} />

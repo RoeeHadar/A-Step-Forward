@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { cn } from '@asf/ui';
 import { MarkdownMath } from '@/components/markdown-math';
 import { MathText } from '@/components/lesson-reader';
 import { LessonFigureView } from '@/components/lesson-figure';
+import { firstAnswers } from '@/lib/first-answer';
 import { lessonTextDir } from '@/lib/lesson-locale';
 import {
   checkTry,
@@ -230,11 +231,12 @@ function Caption({
 function Screen({
   section,
   lang,
-  onFirstAnswer,
+  onAnswer,
 }: {
   section: LessonSection;
   lang: Lang;
-  onFirstAnswer: (view: ViewKind, right: boolean) => void;
+  /** `view`: how they picked to see the idea, if they did. */
+  onAnswer: (view: ViewKind | null, right: boolean) => void;
 }) {
   const dir = lessonTextDir(lang);
   const step = section.step ?? {};
@@ -243,11 +245,6 @@ function Screen({
   const id = useId();
   // The first view is open without a choice, so only a press counts as picking it.
   const view = useRef<ViewKind | null>(null);
-  const answered = useRef(false);
-  const onAnswer = (right: boolean) => {
-    if (!answered.current && view.current) onFirstAnswer(view.current, right);
-    answered.current = true;
-  };
   const pick = (he?: string, en?: string) => (lang === 'he' ? he : en) ?? '';
   const key = pick(step.key_he, step.key_en);
 
@@ -307,7 +304,7 @@ function Screen({
         </div>
       ) : null}
       {views?.length ? <Views views={views} lang={lang} onPick={(kind) => (view.current = kind)} /> : null}
-      {tries?.map((item, i) => <TryIt key={i} item={item} lang={lang} onAnswer={onAnswer} />)}
+      {tries?.map((item, i) => <TryIt key={i} item={item} lang={lang} onAnswer={(right) => onAnswer(view.current, right)} />)}
       {more ? (
         <details className="mt-7 border-t border-border pt-2">
           <summary className="cursor-pointer py-2.5 font-bold text-primary">
@@ -351,6 +348,10 @@ export function LessonSteps({
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = STR[lang];
+  const answer = useMemo(
+    () => firstAnswers((screen, view, right) => sendFirstAnswer(lessonId, screen, view, right)),
+    [lessonId],
+  );
   const section = sections[current];
   if (!section) return null;
 
@@ -379,7 +380,7 @@ export function LessonSteps({
           key={`${lessonId}-${current}-${lang}`}
           section={section}
           lang={lang}
-          onFirstAnswer={(view, right) => sendFirstAnswer(lessonId, current, view, right)}
+          onAnswer={(view, right) => answer(current, view, right)}
         />
       </section>
       <nav aria-label={t.steps} className="mt-10 flex justify-between gap-3">

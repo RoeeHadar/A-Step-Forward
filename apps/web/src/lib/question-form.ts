@@ -19,7 +19,7 @@ const GEOMETRY =
 /** Topics on how one thing changes with another. */
 const CHANGE = /^(derivatives|function_analysis|optimization)/;
 /** Using a derivative rule is algebra. It does not show that the change was understood. */
-const RULE = /\b(differentiate|complete|chain rule|product rule|quotient rule)\b|\\frac\{d\}\{dx\}|\\dfrac\{d\}|f'\(|גזרו|גזור|כלל השרשרת|כלל המכפלה|כלל המנה/i;
+const RULE = /\b(differentiate|complete|chain rule|product rule|quotient rule|derivatives? of)\b|\\frac\{d\}\{dx\}|\\dfrac\{d\}|[a-z]'\(|נגזרתה?(?: השנייה)? (?:של|לפי)|גזרו|גזור|כלל השרשרת|כלל המכפלה|כלל המנה/i;
 
 const GRAPH =
   /\b(graphs?|curve|sketch|slopes?|steep|tangent line|increasing|decreasing|rises?|falls?|asymptotes?)\b|גרף|הגרפ|סקיצ|סרטט|שרטט|שיפוע|משיק|תלול|(?:פונקציה|פונקציות|מתי|היכן) (?:עולה|יורדת?|עולות|יורדות)|אסימפטוט/i;

@@ -45,6 +45,30 @@ describe('applyMemoryTagsFromAssistant', () => {
     });
   });
 
+  it.each([
+    'Understands best through graphs.',
+    'Prefers visual explanations',
+    'A verbal learner',
+    'Drawings help a lot here',
+    'מבין הכי טוב דרך גרפים',
+    'מעדיפה הסברים במילים',
+    'הסבר חזותי עובד טוב',
+  ])('does not save how they learn, which they could read: %s', async (note) => {
+    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }))).toBe(0);
+    const asked = { userMessage: 'תראה לי את זה בגרף' };
+    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }), asked)).toBe(1);
+  });
+
+  it.each([
+    'Does not understand graphs of parabolas yet.',
+    'Confuses the slope of a graph with its height.',
+    'Forgets to change the sign with negative numbers.',
+    'לא מבחינה בין שיפוע לגובה של גרף',
+    'Solved three word problems alone.',
+  ])('still saves a mistake or a win: %s', async (note) => {
+    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }))).toBe(1);
+  });
+
   it('drops a tag with malformed JSON — no throw', async () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const content = '[[ASF_MEMORY_NOTE:{bad json}]]';

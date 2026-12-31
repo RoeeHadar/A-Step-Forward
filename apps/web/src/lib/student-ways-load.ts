@@ -208,7 +208,8 @@ export async function loadStudentWays(ids: string[]): Promise<Map<string, Studen
 
       const understand = rankWays(evidence, 'understand');
       const chosen = teachers.find((t) => t.learner === id);
-      const clear = understand.sure === 'likely' || understand.sure === 'known';
+      // The best of five often looks a bit better by chance. That must not contradict a teacher.
+      const clear = understand.sure === 'known';
       return [
         id,
         {

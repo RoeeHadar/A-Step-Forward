@@ -23,6 +23,8 @@ describe('questionForm', () => {
     ['a university topic', 'uni_limits', 'Explain in words what a limit is.'],
     ['two signs at once', 'quadrilaterals', 'Explain why the diagonals of a rhombus are perpendicular.'],
     ['using a derivative rule', 'derivatives_intro', "Differentiate $x^3$."],
+    ['a plain derivative', 'derivatives_intro', 'What is the derivative of $x^3$?'],
+    ['a plain derivative in Hebrew', 'derivatives_intro', 'מצאו את הנגזרת של $x^3$'],
     ['a common ratio that is a number', 'sequences_geometric', 'Find the ratio $q$ when $a_1=5$ and $q=3$.'],
     ['an ordinary equation in x', 'equations_linear', 'Solve $2x+3=11$.'],
     ['nothing written', 'limits', ' '],
@@ -51,8 +53,6 @@ describe('questionForm', () => {
     });
     const placed = pairs.filter((p) => p.en || p.he);
     const opposite = placed.filter((p) => p.en && p.he && p.en !== p.he);
-    if (process.env.SHOW)
-      fs.writeFileSync('/tmp/w/he.txt', JSON.stringify({ all: pairs.length, placed: placed.length, same: placed.filter((p) => p.en === p.he).length, diff: placed.filter((p) => p.en !== p.he) }, null, 1));
     expect(placed.length).toBeGreaterThan(400);
     expect(opposite.length / placed.length).toBeLessThan(0.03);
     expect(placed.filter((p) => p.en === p.he).length / placed.length).toBeGreaterThan(0.85);

@@ -45,7 +45,7 @@ export interface TeacherWay {
   way: Way;
   reason: string;
   at: string;
-  /** Whether the answers agree. Null while they say too little. */
+  /** Whether the answers agree. Null until they are clear (`known`). */
   agrees: boolean | null;
 }
 
@@ -103,7 +103,7 @@ export function rankWays(evidence: WayEvidence[], about: WayEvidence['about']): 
   const z = lead(main, { n: answers.length - main.n, right: right - main.right });
   return {
     // The best of five always looks a little better than the rest, so the bar is high.
-    sure: z >= 2.5 && main.n >= 8 ? 'known' : z >= 1.2 ? 'likely' : 'guess',
+    sure: z >= 2.5 && main.n >= 8 ? 'known' : z >= 1.9 ? 'likely' : 'guess',
     main: main.way,
     second: second?.way ?? null,
     byWay,

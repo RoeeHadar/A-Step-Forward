@@ -76,6 +76,7 @@ describe('rankWays', () => {
     const run = (answers: number, chance: (w: Way) => number) => {
       let found = 0;
       let known = 0;
+      let likely = 0;
       for (let i = 0; i < 300; i++) {
         const r = rankWays(
           Array.from({ length: answers }, () => {
@@ -86,16 +87,18 @@ describe('rankWays', () => {
         );
         if (r.main === 'drawing') found++;
         if (r.sure === 'known') known++;
+        if (r.sure === 'likely') likely++;
       }
-      return { found: found / 300, known: known / 300 };
+      return { found: found / 300, known: known / 300, likely: likely / 300 };
     };
     const real = (w: Way) => (w === 'drawing' ? 0.85 : 0.55);
     const [few, some, lots] = [10, 50, 200].map((n) => run(n, real));
-    if (process.env.SHOW) console.log(few, some, lots, run(200, () => 0.6), run(50, () => 0.6));
     expect(some!.found).toBeGreaterThan(few!.found + 0.1);
     expect(lots!.found).toBeGreaterThan(0.95);
     expect(lots!.known).toBeGreaterThan(0.7);
-    expect(run(200, () => 0.6).known).toBeLessThan(0.07);
+    const same = run(200, () => 0.6);
+    expect(same.known).toBeLessThan(0.07);
+    expect(same.likely).toBeLessThan(0.2);
   });
 });
 
