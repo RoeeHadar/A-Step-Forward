@@ -40,7 +40,8 @@ const RETRY_MS = 25_000;
 const leftDrafts = new Map<
   string,
   {
-    from: string;
+    /** Everything a visit started from: each stays in the browser's history. */
+    seen: Set<string>;
     stored: string;
     head: { title: string; note: string; minutes: number; due_at: string | null };
     sheets: Sheets;
@@ -78,9 +79,9 @@ export function TeacherTestDraft({
     };
     const from = JSON.stringify({ ...given.head, ...given.sheets });
     const left = leftDrafts.get(test.id);
-    return left?.from === from
+    return left?.seen.has(from)
       ? { ...left, again: true }
-      : { ...given, from, stored: from, again: false };
+      : { ...given, seen: new Set(left?.seen).add(from), stored: from, again: false };
   });
   const [head, setHead] = useState(start.head);
   const [sheets, setSheets] = useState(start.sheets);
@@ -132,7 +133,7 @@ export function TeacherTestDraft({
     return queue.current;
   }, [api, test.id]);
   useEffect(() => {
-    leftDrafts.set(test.id, { from: start.from, stored: stored.current, head, sheets });
+    leftDrafts.set(test.id, { seen: start.seen, stored: stored.current, head, sheets });
   }, [test.id, start, head, sheets]);
   useEffect(() => {
     if (content === stored.current) return;
