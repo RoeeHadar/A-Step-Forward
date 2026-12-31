@@ -187,13 +187,11 @@ const minutesAgo = (who: string, n: number) =>
      WHERE test_id = $2 AND student_id = $3`,
     [n, id, who],
   );
-const graded = (points: number) => ({
-  points_earned: points,
-  strengths: 'good',
-  steps_skipped: 'missing',
-  logic: 'why',
-  next_fix: 'next',
-});
+/** A marked answer as the model sends it: the share of each section that is right. */
+const graded = (...shares: Array<number | string>) =>
+  shares
+    .map((x, i) => `<section label="(${'אב'[i]})"><own>1</own><share>${x}</share></section>`)
+    .join('\n') + '<good>good</good><missing>missing</missing><why>why</why><next>next</next>';
 
 beforeAll(async () => {
   h.pg = new PGlite();
@@ -706,23 +704,27 @@ describe('checking a test', () => {
     expect((await step({ action: 'suggest', student_id: 'dan', question_id: 'q1' })).status).toBe(
       404,
     );
-    h.model = [graded(21.3)];
+    h.model = [graded(0.5, 0.82)];
     const { body } = await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
     expect(body.suggestion).toEqual({
+      // Half of 10, and 0.82 of 20 to the half point.
       points: 21.5,
+      parts: [
+        { label: 'א', points: 5 },
+        { label: 'ב', points: 16.5 },
+      ],
       good: 'good',
       missing: 'missing',
       why: 'why',
       next: 'next',
     });
     expect(JSON.parse(h.asked[0]!)).toMatchObject({
-      part_points: [
+      student_answer: '(א)\na=1\n\n(ב)\nb=2',
+      official_solution: 'SECRET-SOLUTION',
+      sections: [
         { label: 'א', points: 10 },
         { label: 'ב', points: 20 },
       ],
-      learner_response: '(א)\na=1\n\n(ב)\nb=2',
-      model_answer: 'SECRET-SOLUTION',
-      points_available: 30,
     });
     await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
     // An empty answer needs no model.
@@ -735,38 +737,22 @@ describe('checking a test', () => {
     });
   });
 
-  it('adds up the points by section, each within what it is worth', async () => {
+  it('suggests nothing when a section came back without its share', async () => {
     await handedIn();
-    h.model = [
-      {
-        ...graded(28),
-        parts: [
-          { label: '(א)', points: 14 },
-          { label: 'ב', points: 7.3 },
-        ],
-      },
-    ];
-    const { body } = await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
-    expect(body.suggestion).toMatchObject({
-      points: 17.5,
-      parts: [
-        { label: 'א', points: 10 },
-        { label: 'ב', points: 7.5 },
-      ],
-    });
+    const ask = async (reply: string) => {
+      h.model = [reply];
+      return (await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' })).body
+        .suggestion;
+    };
+    for (const bad of [graded(1), graded(1, ''), graded(1, 1.4), graded(1, -1), graded(1, 'all')]) {
+      expect(await ask(bad), bad).toMatchObject({ failed: true });
+    }
+    expect(await ask(graded(1, 1))).toMatchObject({ points: 30 });
   });
 
   it('never suggests more than a section with quarter points is worth', () => {
     const parts = [{ label: 'א', body: 'x', points: 7.25 }, Q[0]!.parts[1]!];
-    h.model = [
-      {
-        ...graded(27),
-        parts: [
-          { label: 'א', points: 7.25 },
-          { label: 'ב', points: 20 },
-        ],
-      },
-    ];
+    h.model = [graded(1, 1)];
     return expect(
       suggestPoints({ ...Q[0]!, parts }, { q1: { א: 'a', ב: 'b' } }, 'he'),
     ).resolves.toMatchObject({ points: 27.25, parts: [{ points: 7.25 }, { points: 20 }] });
@@ -816,7 +802,7 @@ describe('checking a test', () => {
     await handedIn();
     const ask = () => step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
     expect((await ask()).body.suggestion).toMatchObject({ failed: true });
-    h.model = [graded(30)];
+    h.model = [graded(1, 1)];
     expect((await ask()).body.suggestion).not.toHaveProperty('failed');
   });
 

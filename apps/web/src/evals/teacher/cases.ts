@@ -411,6 +411,7 @@ const FORCE = site('exam_phys_force_01'); // 8, 7, 9
 const MOTION = site('exam_phys_mech_01'); // 8, 8, 8
 const CIRCUIT = site('exam_phys_elec_01'); // 8, 7, 9
 const FIELD = site('exam_phys_field_01'); // 8, 6, 10
+const CARTS = site(`${M}mechanics_mock_1_q5`, 32); // 8 each
 /** Its rubric still counts 22 points. */
 const CINEMA_33 = site('exam_3pt_linear_01', 33); // 9, 14, 10 or so
 
@@ -577,6 +578,50 @@ export const MARK_CASES: MarkCase[] = [
     question: DROP,
     answers: { א: '4 שניות' },
     fair: [[6, 9]],
+  },
+  // Added after the first run took every later point for one mistake, so that the
+  // fix is tried on new ones too.
+  {
+    id: 'wrong sign in the momentum, then carried on correctly',
+    question: CARTS,
+    answers: {
+      א: '2*4+3*1=5v, v=11/5=2.2 m/s ימינה',
+      ב: 'לפני 0.5*2*16+0.5*3*1=17.5J אחרי 0.5*5*2.2^2=12.1J אבד 5.4J',
+      ג: 'vA=-2 vB=3',
+      ד: 'תנע 2*(-2)+3*3=5 וגם 2*4-3=5. אנרגיה 4+13.5=17.5 כמו לפני',
+    },
+    fair: [
+      [2, 5.5],
+      [7, 8],
+      [5, 8],
+      [7, 8],
+    ],
+  },
+  {
+    id: 'forgot the half in the distance, then carried on correctly',
+    question: MOTION,
+    answers: { א: 'v=20 מ/ש, s=2.5*64=160 מ', ב: '160+20*12=400 מ', ג: '400/20=20 מ/ש' },
+    fair: [
+      [4, 6],
+      [7, 8],
+      [7, 8],
+    ],
+  },
+  {
+    id: 'right method, forgot the square root',
+    question: DROP,
+    answers: { א: '80=0.5*10*t^2, t^2=16, t=16 שניות' },
+    fair: [[6, 8.5]],
+  },
+  {
+    id: 'only talk',
+    question: CIRCUIT,
+    answers: { א: 'צריך להשתמש בנוסחה', ב: 'חוק אוהם', ג: 'לא הספקתי' },
+    fair: [
+      [0, 1],
+      [0, 1.5],
+      [0, 0],
+    ],
   },
 ];
 

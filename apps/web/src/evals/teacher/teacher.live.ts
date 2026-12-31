@@ -96,11 +96,12 @@ it('teacher tests with the real model', async () => {
     lines.push(`- ${ok ? 'ok' : 'WRONG'}: ${text}`);
   };
 
+  const only = (process.env.TEACHER_EVAL_ONLY ?? '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean);
+
   if (part === 'write') {
-    const only = (process.env.TEACHER_EVAL_ONLY ?? '')
-      .split(',')
-      .map((x) => x.trim())
-      .filter(Boolean);
     const unknown = only.filter((x) => !WRITE_CASES.some((c) => c.id === x));
     if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
     for (const c of WRITE_CASES.filter((x) => only.length === 0 || only.includes(x.id))) {
@@ -158,7 +159,10 @@ it('teacher tests with the real model', async () => {
   }
 
   if (part === 'marks') {
-    for (const c of MARK_CASES) {
+    // Their names are sentences, so a few are picked by number, from 1.
+    const some = only.length > 0 ? only.map((n) => MARK_CASES[Number(n) - 1]) : MARK_CASES;
+    if (some.includes(undefined)) throw new Error(`No such case among: ${only.join(', ')}`);
+    for (const c of some as typeof MARK_CASES) {
       const s = await suggestPoints(c.question, answersOf(c), 'he');
       const points = c.fair.length > 1 ? s.parts?.map((p) => p.points) : [s.points];
       const fair =
