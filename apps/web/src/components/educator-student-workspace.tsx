@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
+import { AnswerDots } from '@/components/answer-dots';
 import { MarkdownMath } from '@/components/markdown-math';
+import type { TaskRow } from '@/lib/teacher-task-row';
+import { progressText } from '@/lib/teacher-text';
 import { useI18n } from '@/providers/i18n-provider';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
@@ -14,7 +17,11 @@ interface PlanWeekView {
   week_number: number;
   status: string;
   quiz_due_at: string | null;
-  concepts: Array<{ concept_id: string; name: string; mastery?: number | null }>;
+  concepts: Array<{
+    concept_id: string;
+    name: string;
+    mastery?: number | null;
+  }>;
 }
 
 interface ProgressView {
@@ -29,21 +36,10 @@ interface ProgressView {
   daily_activity: Array<{ date: string; count: number }>;
 }
 
-interface MemoryView {
-  persona: string | null;
-  profile_goal: string | null;
-  subjects: string[];
-  preferred_style?: string | null;
-  hours_per_week?: number | null;
-  background_notes?: string | null;
-  weak: Array<{ concept_id: string; score: number; recent: number; right: number }>;
-  strong: Array<{ concept_id: string; score: number; recent: number; right: number }>;
-  notes_by_agent: Array<{
-    agent: string;
-    count: number;
-    notes: Array<{ content: string; kind: string; created_at: string; importance: number }>;
-  }>;
-  recent_chat: Array<{ agent: string; role: string; content: string; created_at: string }>;
+export interface TopicView {
+  id: string;
+  name: { en: string; he: string };
+  recent: boolean[];
 }
 
 interface AttemptRow {
@@ -114,10 +110,18 @@ interface Props {
   planWeeks: PlanWeekView[];
   planWeekConcepts: string[];
   progress: ProgressView | null;
-  memory: MemoryView | null;
+  /** Topics with recorded answers, weakest first. */
+  topics: TopicView[];
+  /** Null when they could not be read. */
+  tasks: TaskRow[] | null;
   attempts: AttemptRow[];
   practiceSessions: PracticeSessionRow[];
-  notes: Array<{ id: string; kind: string; content: string; created_at: string }>;
+  notes: Array<{
+    id: string;
+    kind: string;
+    content: string;
+    created_at: string;
+  }>;
 }
 
 const TAB_IDS: TabId[] = ['overview', 'plan', 'progress', 'tests', 'practice', 'memory'];
@@ -136,7 +140,8 @@ export function EducatorStudentWorkspace({
   planWeeks,
   planWeekConcepts,
   progress,
-  memory,
+  topics,
+  tasks,
   attempts,
   practiceSessions,
   notes,
@@ -173,7 +178,6 @@ export function EducatorStudentWorkspace({
   const [reviewLoading, setReviewLoading] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [itemEdits, setItemEdits] = useState<Record<string, ItemEdit>>({});
-  const [expandedAgent, setExpandedAgent] = useState<string | null>(null);
 
   const activeWeek =
     planWeeks.find((w) => w.status === 'active') ?? planWeeks[0] ?? null;
@@ -373,7 +377,7 @@ export function EducatorStudentWorkspace({
     { id: 'progress' as const, label: isHe ? 'התקדמות' : 'Progress' },
     { id: 'tests' as const, label: isHe ? 'מבחנים' : 'Tests' },
     { id: 'practice' as const, label: isHe ? 'תרגול' : 'Practice' },
-    { id: 'memory' as const, label: isHe ? 'זיכרון' : 'Memory' },
+    { id: 'memory' as const, label: isHe ? 'הערות' : 'Notes' },
   ];
 
   const maxHeat = Math.max(1, ...(progress?.daily_activity.map((d) => d.count) ?? [1]));
@@ -409,9 +413,16 @@ export function EducatorStudentWorkspace({
           <h1 className="mt-2 font-display text-2xl font-bold">{studentName}</h1>
           <p className="font-mono text-sm text-muted-foreground">@{username}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
-          {isHe ? 'נתק חיבור' : 'Disconnect'}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button asChild>
+            <Link href={`/educator/tasks/new?students=${encodeURIComponent(studentId)}`}>
+              {isHe ? 'לתת משימה' : 'Give a task'}
+            </Link>
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
+            {isHe ? 'נתק חיבור' : 'Disconnect'}
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 border-b border-border pb-2">
@@ -438,6 +449,52 @@ export function EducatorStudentWorkspace({
 
       {tab === 'overview' ? (
         <div className="grid gap-4 lg:grid-cols-2">
+          <section className="rounded-xl border border-border bg-card p-4">
+            <h2 className="font-semibold">
+              {isHe ? 'חמש התשובות האחרונות בכל נושא' : 'The last five answers on each topic'}
+            </h2>
+            {topics.length === 0 ? (
+              <p className="mt-2 text-muted-foreground">
+                {isHe ? 'עוד אין תשובות.' : 'No answers yet.'}
+              </p>
+            ) : (
+              <ul className="mt-2">
+                {topics.map((topic) => (
+                  <li key={topic.id} className="flex items-center justify-between gap-4 py-2">
+                    <span dir="auto">{topic.name[isHe ? 'he' : 'en']}</span>
+                    <AnswerDots recent={topic.recent} he={isHe} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="rounded-xl border border-border bg-card p-4">
+            <h2 className="font-semibold">{isHe ? 'משימות' : 'Tasks'}</h2>
+            {!tasks ? (
+              <p role="alert" className="mt-2">
+                {isHe
+                  ? 'המשימות לא נטענו. כדאי לרענן את הדף.'
+                  : 'The tasks did not load. Please refresh the page.'}
+              </p>
+            ) : tasks.length === 0 ? (
+              <p className="mt-2 text-muted-foreground">
+                {isHe ? 'עוד אין משימות.' : 'No tasks yet.'}
+              </p>
+            ) : (
+              <ul className="mt-2">
+                {tasks.map((task) => (
+                  <li key={task.id} className="py-2">
+                    <Link href={`/educator/tasks/${task.id}`} className="text-link" dir="auto">
+                      {task.name[isHe ? 'he' : 'en']}
+                    </Link>
+                    <p className="text-sm text-muted-foreground">
+                      {progressText(task.kind, task.items, task.progress, isHe)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <section className="rounded-xl border border-border p-4">
             <h2 className="font-semibold">{isHe ? 'מצב כללי' : 'At a glance'}</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
@@ -1113,158 +1170,8 @@ export function EducatorStudentWorkspace({
 
       {tab === 'memory' ? (
         <section className="space-y-4">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-xl border border-border p-4">
-              <h2 className="font-semibold">{isHe ? 'פרסונה משותפת' : 'Shared persona'}</h2>
-              <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-surface-1/50 p-3 text-xs leading-relaxed">
-                {memory?.persona?.trim() || (isHe ? 'אין פרסונה עדיין' : 'No persona yet')}
-              </pre>
-            </div>
-            <div className="rounded-xl border border-border p-4">
-              <h2 className="font-semibold">{isHe ? 'פרופיל' : 'Profile'}</h2>
-              <dl className="mt-3 space-y-2 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{isHe ? 'מטרה' : 'Goal'}</dt>
-                  <dd>{memory?.profile_goal || goal || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{isHe ? 'מקצועות' : 'Subjects'}</dt>
-                  <dd>{(memory?.subjects ?? []).join(', ') || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{isHe ? 'סגנון' : 'Style'}</dt>
-                  <dd>{memory?.preferred_style || '—'}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{isHe ? 'שעות/שבוע' : 'Hours/week'}</dt>
-                  <dd>{memory?.hours_per_week ?? hoursPerWeek ?? '—'}</dd>
-                </div>
-                {memory?.background_notes ? (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">
-                      {isHe ? 'הערות רקע' : 'Background'}
-                    </dt>
-                    <dd className="whitespace-pre-wrap text-muted-foreground">
-                      {memory.background_notes}
-                    </dd>
-                  </div>
-                ) : null}
-              </dl>
-              <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                <div>
-                  <p className="font-medium text-muted-foreground">{isHe ? 'חלש' : 'Weak'}</p>
-                  <ul className="mt-1 space-y-1">
-                    {(memory?.weak ?? []).slice(0, 8).map((c) => (
-                      <li key={c.concept_id} className="font-mono">
-                        {c.concept_id} · {c.recent > 0 ? `${c.right}/${c.recent}` : `${Math.round(c.score * 100)}%`}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <p className="font-medium text-muted-foreground">{isHe ? 'חזק' : 'Strong'}</p>
-                  <ul className="mt-1 space-y-1">
-                    {(memory?.strong ?? []).slice(0, 8).map((c) => (
-                      <li key={c.concept_id} className="font-mono">
-                        {c.concept_id} · {c.recent > 0 ? `${c.right}/${c.recent}` : `${Math.round(c.score * 100)}%`}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-border p-4">
-            <h2 className="font-semibold">{isHe ? 'הערות סוכנים (קריאה)' : 'Agent notes (read-only)'}</h2>
-            <ul className="mt-3 space-y-2">
-              {(memory?.notes_by_agent ?? []).map((n) => {
-                const open = expandedAgent === n.agent;
-                return (
-                  <li key={n.agent} className="rounded-lg border border-border/60">
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-sm"
-                      onClick={() => setExpandedAgent(open ? null : n.agent)}
-                    >
-                      <span>
-                        <span className="font-medium capitalize">{n.agent}</span>
-                        <span className="ms-2 text-xs text-muted-foreground">({n.count})</span>
-                      </span>
-                      <span className="text-xs text-muted-foreground">{open ? '−' : '+'}</span>
-                    </button>
-                    {open ? (
-                      <ul className="space-y-2 border-t border-border/50 px-3 py-2">
-                        {n.notes.length === 0 ? (
-                          <li className="text-xs text-muted-foreground">
-                            {isHe ? 'אין הערות' : 'No notes'}
-                          </li>
-                        ) : (
-                          n.notes.map((noteItem, i) => (
-                            <li
-                              key={`${n.agent}-${i}-${noteItem.created_at}`}
-                              className="rounded bg-surface-1/40 px-2 py-1.5 text-xs"
-                            >
-                              <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                                <span>{noteItem.kind}</span>
-                                <span>
-                                  {new Date(noteItem.created_at).toLocaleString(
-                                    isHe ? 'he-IL' : 'en-US',
-                                  )}
-                                </span>
-                                <span>imp {noteItem.importance}</span>
-                              </div>
-                              <p className="mt-1 whitespace-pre-wrap">{noteItem.content}</p>
-                            </li>
-                          ))
-                        )}
-                      </ul>
-                    ) : n.notes[0] ? (
-                      <p className="border-t border-border/40 px-3 pb-2 text-xs text-muted-foreground line-clamp-2">
-                        {n.notes[0].content}
-                      </p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-
-          <div className="rounded-xl border border-border p-4">
-            <h2 className="font-semibold">{isHe ? 'צ׳אט אחרון' : 'Recent chat'}</h2>
-            <ul className="mt-3 max-h-80 space-y-2 overflow-auto">
-              {(memory?.recent_chat ?? []).length === 0 ? (
-                <li className="text-sm text-muted-foreground">
-                  {isHe ? 'אין הודעות אחרונות.' : 'No recent turns.'}
-                </li>
-              ) : (
-                (memory?.recent_chat ?? []).map((c, i) => (
-                  <li
-                    key={`${c.created_at}-${i}`}
-                    className="rounded-lg bg-surface-1/40 px-3 py-2 text-xs"
-                  >
-                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                      <span className="font-medium text-foreground">
-                        {c.agent}/{c.role}
-                      </span>
-                      <span>
-                        {new Date(c.created_at).toLocaleString(isHe ? 'he-IL' : 'en-US')}
-                      </span>
-                    </div>
-                    <p className="mt-1 whitespace-pre-wrap leading-relaxed">{c.content}</p>
-                  </li>
-                ))
-              )}
-            </ul>
-          </div>
-
           <div className="space-y-3 rounded-xl border border-border p-4">
             <h2 className="font-semibold">{isHe ? 'הערות מורה' : 'Teacher notes'}</h2>
-            <p className="text-xs text-muted-foreground">
-              {isHe
-                ? 'ניתן לכתוב הערות או חששות בלבד — לא לערוך פרסונה או הערות סוכנים.'
-                : 'Write notes or concerns only — persona and agent notes are read-only.'}
-            </p>
             <ul className="space-y-2 text-sm">
               {notes.length === 0 ? (
                 <li className="text-muted-foreground">{isHe ? 'אין הערות עדיין.' : 'No notes yet.'}</li>

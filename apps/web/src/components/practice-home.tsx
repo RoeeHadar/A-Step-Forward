@@ -60,8 +60,8 @@ export function PracticeHome({
   const { main, others } = data;
   const amount = (o: PracticeOffer) =>
     he
-      ? `${o.items} שאלות, בערך ${o.minutes} דקות.`
-      : `${o.items} questions, about ${o.minutes} minutes.`;
+      ? `${o.items === 1 ? 'שאלה אחת' : `${o.items} שאלות`}, בערך ${o.minutes} דקות.`
+      : `${o.items} ${o.items === 1 ? 'question' : 'questions'}, about ${o.minutes} minutes.`;
   const spinner = busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null;
   const problem = error ? (
     <p role="alert" className="mt-4 rounded-md bg-card px-4 py-3 font-semibold text-destructive">
@@ -125,7 +125,15 @@ export function PracticeHome({
       <header className="band full-bleed -mt-8 lg:-mt-12">
         <div className="grid items-center gap-8 py-9 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-12 md:py-12">
           <div>
-            <p className="text-lg">{he ? 'התרגול של היום' : 'Today’s practice'}</p>
+            <p className="text-lg">
+              {offer.taskId
+                ? he
+                  ? 'משימה מהמורה'
+                  : 'A task from your teacher'
+                : he
+                  ? 'התרגול של היום'
+                  : 'Today’s practice'}
+            </p>
             <h1 className="mt-1.5 text-4xl font-bold leading-tight md:text-5xl" dir="auto">
               {say(offer.name)}
             </h1>
@@ -181,7 +189,7 @@ export function PracticeHome({
               </ul>
             ) : null}
           </div>
-          <PracticePath labels={stepsFor(offer.items).map((s) => say(STEP_NAMES[s]))} rtl={he} />
+          <PracticePath labels={stepsFor(offer.items).slice(0, offer.items).map((s) => say(STEP_NAMES[s]))} rtl={he} />
         </div>
       </header>
 

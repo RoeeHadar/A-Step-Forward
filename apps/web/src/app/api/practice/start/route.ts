@@ -1,7 +1,8 @@
 /**
  * POST /api/practice/start — open a session and its first question.
  *
- * Body: `{ concept_id?, items? }`. Without a topic the site chooses one, or
+ * Body: `{ concept_id?, items?, task_id? }`. A teacher's task brings its own topic
+ * and goes on from the questions already answered. Without a topic the site chooses one, or
  * asks a new student four questions. There is no list to pick from (ADR-0013 v3).
  */
 import { auth } from '@clerk/nextjs/server';
@@ -9,6 +10,7 @@ import { isConceptInLessonIndex } from '@/lib/lesson-index';
 import { resolveLessonConceptId } from '@/lib/lesson-concept-resolve';
 import { CHECK_ITEMS, minutesFor } from '@/lib/practice-plan';
 import { loadPracticeHome, servePracticeItem } from '@/lib/practice-queue';
+import { linkPractice, tasksOfStudent } from '@/lib/teacher-tools';
 import {
   createPracticeSession,
   toPracticeSessionPublic,
@@ -26,6 +28,17 @@ export async function POST(req: Request) {
   let conceptId = typeof body.concept_id === 'string' ? body.concept_id.trim() : '';
   let items = [3, 6, 8].includes(body.items as number) ? (body.items as number) : 6;
   let check = false;
+
+  const taskId = typeof body.task_id === 'string' ? body.task_id : '';
+  if (taskId) {
+    const task = (await tasksOfStudent(userId, taskId))[0];
+    if (task?.kind !== 'practice' || !task.conceptId) {
+      return Response.json({ error: 'unknown_task' }, { status: 404 });
+    }
+    conceptId = task.conceptId;
+    // Finished already: the same amount again, as extra practice.
+    items = task.items! - task.progress.answered || task.items!;
+  }
 
   if (conceptId) {
     if (!isConceptInLessonIndex(resolveLessonConceptId(conceptId))) {
@@ -65,5 +78,6 @@ export async function POST(req: Request) {
     return Response.json({ error: 'no_questions' }, { status: 503 });
   }
   if (served === 'conflict') return Response.json({ error: 'session_conflict' }, { status: 409 });
+  if (taskId) await linkPractice(userId, taskId, session.id);
   return Response.json(toPracticeSessionPublic(served));
 }

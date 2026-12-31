@@ -22,6 +22,7 @@ const messages = {
       notifications: 'Notifications',
       friends: 'Friends',
       roster: 'Students',
+      tasks: 'Tasks',
       profile: 'Profile',
     },
     landing: {
@@ -480,6 +481,7 @@ const messages = {
       notifications: 'התראות',
       friends: 'חברים',
       roster: 'תלמידים',
+      tasks: 'משימות',
       profile: 'פרופיל',
     },
     landing: {

@@ -70,7 +70,16 @@ export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   let links: NavLinkItem[];
   if (isEducatorShell) {
     links = [
-      { href: '/educator', label: nav.roster, active: pathname === '/educator' },
+      {
+        href: '/educator',
+        label: nav.roster,
+        active: pathname === '/educator' || under('/educator/students'),
+      },
+      {
+        href: '/educator/tasks',
+        label: nav.tasks,
+        active: under('/educator/tasks'),
+      },
       {
         href: '/educator/notifications',
         label: nav.notifications,
