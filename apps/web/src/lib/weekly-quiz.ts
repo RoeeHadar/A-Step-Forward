@@ -13,7 +13,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import {
   advanceRollingPlanWindow,
   appendLearnerPersonaLine,
-  fetchOpenLessonQuestions,
+  fetchLessonQuestions,
   getLearnerProfile,
 } from './neon-db';
 import { countGateAttempts, GATE_PASS_THRESHOLD } from './test-attempts';
@@ -690,7 +690,7 @@ export async function generateWeeklyQuizForUser(
   if (selectedConcepts.length === 0) return openSaved();
 
   const [lessonQuestions, picture, asked] = await Promise.all([
-    fetchOpenLessonQuestions(selectedConcepts, track.pointsGroup).catch((err) => {
+    fetchLessonQuestions(selectedConcepts, track.pointsGroup).catch((err) => {
       logger.warn('weekly test: lesson questions could not be read', { err: loggableError(err) });
       return [];
     }),

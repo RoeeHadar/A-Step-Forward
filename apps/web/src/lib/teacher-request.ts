@@ -1,7 +1,7 @@
 /** Checks what a teacher's forms send. Pure. */
 import { z } from 'zod';
 import { storableJson } from '@/lib/storable';
-import { MAX_QUESTIONS } from '@/lib/teacher-test';
+import { ASKS_AT_ONCE, MAX_QUESTIONS, QUESTION_KINDS } from '@/lib/teacher-test';
 
 const ids = z.array(z.string().min(1).max(200)).max(200);
 const text = (max: number) => z.string().trim().max(max);
@@ -36,6 +36,20 @@ export const answerRequest = z.object({ text: text(8000).min(1) });
 
 const minutes = z.number().int().min(5).max(240);
 
+const ask = z.object({
+  kind: z.enum(QUESTION_KINDS),
+  topic: text(200).min(1).nullable(),
+  level: z.enum(['easy', 'exam', 'hard']),
+  points: z.number().int().min(1).max(100),
+  focus: text(300),
+  slot: z
+    .number()
+    .int()
+    .min(0)
+    .max(MAX_QUESTIONS - 1)
+    .optional(),
+});
+
 const question = z.object({
   id: text(100).min(1),
   topic: text(200).nullable(),
@@ -53,8 +67,12 @@ const question = z.object({
     .refine((ps) => new Set(ps.map((p) => p.label)).size === ps.length, 'labels'),
   solution: text(12_000),
   rubric: text(6000),
-  source: z.enum(['site', 'ai', 'own']),
+  options: z.array(text(1000)).min(2).max(6).optional(),
+  correct: z.number().int().min(0).max(5).optional(),
+  source: z.enum(['site', 'lesson', 'ai', 'own']),
   checked: z.boolean().nullable(),
+  approved: z.boolean().optional(),
+  ask: ask.optional(),
 });
 const questions = z
   .array(question)
@@ -69,8 +87,12 @@ export const testRequest = z
     per_student: z.boolean(),
     topics: z.array(text(200).min(1)).max(200),
     material: text(20_000).default(''),
-    level: z.enum(['easy', 'exam', 'hard']),
     group: text(40).nullable(),
+    lines: z
+      .array(ask.omit({ slot: true }).extend({ count: z.number().int().min(1).max(MAX_QUESTIONS) }))
+      .min(1)
+      .max(MAX_QUESTIONS)
+      .refine((ls) => ls.reduce((n, l) => n + l.count, 0) <= MAX_QUESTIONS, 'count'),
     lang: z.enum(['he', 'en']),
     minutes,
     due_at: z.string().datetime().nullable(),
@@ -90,12 +112,17 @@ export const draftRequest = z.object({
 /** Everything else a teacher does with one test. */
 export const testAction = z.discriminatedUnion('action', [
   z.object({
-    action: z.literal('question'),
+    action: z.literal('questions'),
     student_id: z.string().max(200).nullable(),
+    asks: z
+      .array(ask)
+      .min(1)
+      .max(ASKS_AT_ONCE)
+      .refine((as) => as.length === 1 || as.every((a) => a.kind !== 'full'), 'one full'),
     /** In the test, or swapped away. */
-    known: z.array(z.object({ id: text(100), stem: text(6000) })).max(60),
+    known: z.array(z.object({ id: text(100), stem: text(6000) })).max(80),
   }),
-  z.object({ action: z.literal('verify'), question }),
+  z.object({ action: z.literal('verify'), questions: z.array(question).min(1).max(ASKS_AT_ONCE) }),
   z.object({ action: z.literal('send') }),
   z.object({ action: z.literal('due'), due_at: z.string().datetime().nullable() }),
   z.object({

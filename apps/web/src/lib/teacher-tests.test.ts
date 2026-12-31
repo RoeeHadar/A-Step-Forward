@@ -53,7 +53,16 @@ import { listExamStyleItems } from './exam-style-corpus';
 import { storable } from './storable';
 import { ensureSocialTables } from './social-db';
 import { loadStudentPicture } from './student-picture-load';
-import { forStudent, questionPoints, type TestQuestion } from './teacher-test';
+import {
+  forStudent,
+  missingSlots,
+  questionPoints,
+  questionProblem,
+  type QuestionAsk,
+  type QuestionKind,
+  type TestLine,
+  type TestQuestion,
+} from './teacher-test';
 import { testOfStudent, testOfTeacher, testsOfStudent, testsOfTeacher } from './teacher-tests';
 import { ensureTestAttemptsTable, getTestAttempt } from './test-attempts';
 
@@ -72,6 +81,17 @@ const request = (body: unknown) =>
   new Request('http://test', { method: 'POST', body: JSON.stringify(body) });
 const at = (testId: string) => ({ params: Promise.resolve({ testId }) });
 
+const line = (kind: QuestionKind, count: number, extra: Partial<TestLine> = {}): TestLine => ({
+  kind,
+  count,
+  topic: null,
+  level: 'exam',
+  points: 20,
+  focus: '',
+  ...extra,
+});
+const ASK: QuestionAsk = { kind: 'full', topic: null, level: 'exam', points: 20, focus: '' };
+
 let id = '';
 async function draft(extra: object = {}) {
   as('teacher');
@@ -82,8 +102,8 @@ async function draft(extra: object = {}) {
       student_ids: ['noa', 'dan'],
       per_student: false,
       topics: ['derivatives_applications', 'logarithms'],
-      level: 'exam',
       group: '5pt',
+      lines: [line('full', 2)],
       lang: 'he',
       minutes: 45,
       due_at: null,
@@ -166,6 +186,22 @@ beforeAll(async () => {
       personality_profile jsonb, lessons_completed_count int, updated_at timestamptz);
     INSERT INTO learner_profiles (learner_id, points_group, subjects) VALUES
       ('noa', '5pt', '{math}'), ('dan', '5pt', '{math}');
+    CREATE TABLE lessons (id text PRIMARY KEY, concept_id text);
+    CREATE TABLE lesson_questions (id text PRIMARY KEY, lesson_id text, ord int, kind text, difficulty text,
+      stem_en text, stem_he text, rubric_en text, rubric_he text, explanation_en text, explanation_he text,
+      skill_atoms text[], points_level_min text, options_en text[], options_he text[], correct_index int,
+      correct_answer text, answer_payload jsonb);
+    INSERT INTO lessons VALUES ('l1', 'newton_laws');
+    INSERT INTO lesson_questions (id, lesson_id, ord, kind, difficulty, stem_en, stem_he, explanation_en,
+      explanation_he, options_en, options_he, correct_index, answer_payload) VALUES
+      ('m', 'l1', 1, 'mcq', 'easy', 'Newton''s second law states:', 'החוק השני של ניוטון קובע:', '', '',
+       '{F=ma,F=mv,F=m/a}', '{F=ma,F=mv,F=m/a}', 0, NULL),
+      ('t', 'l1', 2, 'true_false', 'easy', 'A body in equilibrium has zero net force.',
+       'נכון או לא נכון: גוף בשיווי משקל נמצא תחת כוח שקול אפס.', '', '', NULL, NULL, NULL,
+       '{"correct_bool": true}'),
+      ('f', 'l1', 3, 'true_false', 'easy', 'If the net force is zero, the body must be at rest.',
+       'נכון/לא: אם הכוח השקול אפס, הגוף חייב להיות במנוחה.', '', '', NULL, NULL, NULL,
+       '{"correct_bool": false}');
   `);
   await ensureSocialTables();
   await ensureTestAttemptsTable();
@@ -222,8 +258,8 @@ describe('writing a test', () => {
         student_ids: ['noa'],
         per_student: false,
         topics: ['logarithms'],
-        level: 'exam',
         group: '5pt',
+        lines: [line('full', 1)],
         lang: 'he',
         minutes: 45,
         due_at: null,
@@ -240,22 +276,23 @@ describe('writing a test', () => {
       [JSON.stringify([{ id: 'another-id', stem: `${first[0]!.stem}\n\n**(א)** ...` }])],
     );
     const { body } = await step({
-      action: 'question',
+      action: 'questions',
       student_id: null,
+      asks: [{ ...ASK, topic: 'derivatives_applications' }],
       known: [{ id: first[1]!.id, stem: '' }],
     });
-    const next = body.question as TestQuestion;
+    const [next] = body.questions as [TestQuestion];
     expect(next.source).toBe('site');
     expect(first.map((q) => q.id)).not.toContain(next.id);
   });
 
   it('does not repeat questions from a test they were sent and still have no result for', async () => {
     const topics = ['logarithms'];
-    await draft({ topics, minutes: 20 });
+    await draft({ topics, lines: [line('full', 1)] });
     const first = (await teacherView()).shared.map((q) => q.id);
     expect(first.length).toBeGreaterThan(0);
     await step({ action: 'send' });
-    await draft({ topics, minutes: 20, student_ids: ['noa'] });
+    await draft({ topics, lines: [line('full', 1)], student_ids: ['noa'] });
     const second = (await teacherView()).shared.map((q) => q.id);
     expect(second.length).toBeGreaterThan(0);
     expect(second.filter((q) => first.includes(q))).toEqual([]);
@@ -297,13 +334,17 @@ describe('writing a test', () => {
       );
     await attempt('noa', 0);
     await attempt('dan', 1);
-    await draft({ per_student: true, topics: ['functions_quadratic'], minutes: 20 });
+    await draft({
+      per_student: true,
+      topics: ['functions_quadratic'],
+      lines: [line('full', 1)],
+    });
     const test = await teacherView();
     expect(test.shared).toEqual([]);
     const [noa, dan] = [(await sheet('noa')).questions, (await sheet('dan')).questions];
     expect([noa.length, dan.length]).toEqual([1, 1]);
     const item = (qs: TestQuestion[]) => listExamStyleItems().find((it) => it.id === qs[0]!.id)!;
-    expect(item(noa).parts.length === 1 || item(noa).difficulty === 'medium').toBe(true);
+    expect(item(noa).difficulty).toMatch(/easy|medium/);
     expect(item(dan).parts.length).toBeGreaterThan(1);
     expect(item(dan).difficulty).toMatch(/hard/);
   });
@@ -312,36 +353,123 @@ describe('writing a test', () => {
     const material = 'The rule of the green triangle says that a + b = 180. '.repeat(3);
     await draft({ topics: [], material });
     expect((await teacherView()).shared).toEqual([]);
-    h.model = [
-      {
-        topic: 'made_up_topic',
-        stem: 'S',
-        parts: [{ body: 'P', points: 7.6 }],
-        solution: 'x=1',
-        rubric: 'r',
-      },
+    const asks = [
+      { ...ASK, slot: 0 },
+      { ...ASK, points: 5, kind: 'choice', slot: 1 },
     ];
-    const { body } = await step({ action: 'question', student_id: null, known: [] });
-    expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
-    const q = body.question as TestQuestion;
-    // A topic the site does not have must not reach the student's picture.
-    expect(q).toMatchObject({ topic: null, source: 'ai', checked: null });
-    expect(q.parts).toEqual([{ label: 'א', body: 'P', points: 8 }]);
-
-    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
-    const verify = async (...model: unknown[]) => {
-      h.model = model;
-      return (await step({ action: 'verify', question: q })).body.checked;
+    // A full question is written in a request of its own.
+    expect((await step({ action: 'questions', student_id: null, asks, known: [] })).status).toBe(
+      400,
+    );
+    const bring = async (n: number, raw: object) => {
+      h.model = [{ questions: [raw] }];
+      const r = await step({ action: 'questions', student_id: null, asks: [asks[n]], known: [] });
+      return (r.body.questions as TestQuestion[])[0]!;
     };
-    expect(await verify(solved, { questions: [{ q: 1, match: true }] })).toBe(true);
-    expect(await verify(solved, { questions: [{ q: 1, match: false }] })).toBe(false);
-    expect(await verify()).toBe(null);
+    const q = await bring(0, {
+      n: 1,
+      topic: 'made_up_topic',
+      stem: 'נתון משולש ירוק.',
+      parts: [
+        { body: 'חשבו את $a$.', points: 3 },
+        { body: 'א. חשבו את $b$.', points: 6 },
+      ],
+      solution: 'x=1',
+      rubric: 'r',
+    });
+    expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
+    // A topic the site does not have must not reach the student's picture.
+    expect(q).toMatchObject({ topic: null, source: 'ai', checked: null, ask: asks[0] });
+    // The points add up to what the teacher asked for.
+    expect(q.parts).toEqual([
+      { label: 'א', body: 'חשבו את $a$.', points: 7 },
+      { label: 'ב', body: 'חשבו את $b$.', points: 13 },
+    ]);
+
+    const verify = async (x: TestQuestion, ...model: unknown[]) => {
+      h.model = model;
+      return (await step({ action: 'verify', questions: [x] })).body.checked;
+    };
+    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
+    expect(await verify(q, solved, { questions: [{ q: 1, match: true }] })).toEqual([true]);
+    expect(await verify(q, solved, { questions: [{ q: 1, match: false }] })).toEqual([false]);
+    expect(await verify(q)).toEqual([null]);
+
+    const c = await bring(1, {
+      n: 1,
+      stem: 'מה הסכום?',
+      solution: 'לפי הכלל',
+      answer: '180',
+      wrong: ['90', '270', '360'],
+    });
+    expect(c.options![c.correct!]).toBe('180');
+    const asked = h.asked.length;
+    // Code compares the choice, and the model is not told which one is marked right.
+    expect(await verify(c, { questions: [{ q: 1, answer: c.correct! + 1 }] })).toEqual([true]);
+    expect(await verify(c, { questions: [{ q: 1, answer: 0 }] })).toEqual([false]);
+    expect(await verify(c, { questions: [{ q: 1, answer: ((c.correct! + 1) % 4) + 1 }] })).toEqual([
+      false,
+    ]);
+    expect(h.asked[asked]).not.toContain('לפי הכלל');
+    expect(h.asked[asked]).not.toContain('correct');
   });
 
-  it('says so when the model wrote nothing usable', async () => {
+  it('refuses what the model wrote when students could not answer it', async () => {
     await draft({ topics: [], material: 'x'.repeat(60) });
-    h.model = [{ stem: 'No parts and no solution' }];
-    expect((await step({ action: 'question', student_id: null, known: [] })).status).toBe(503);
+    const good = { n: 1, stem: 'כמה זה $1+1$?', solution: '$1+1=2$', result: '$2$', rubric: '' };
+    const write = async (raw: object, kind: QuestionKind = 'short') => {
+      h.model = [{ questions: [raw] }];
+      return (
+        await step({
+          action: 'questions',
+          student_id: null,
+          asks: [{ ...ASK, kind }],
+          known: [],
+        })
+      ).status;
+    };
+    expect(await write(good)).toBe(200);
+    for (const bad of [
+      { stem: 'No solution' },
+      { ...good, stem: 'סרטטו את הגרף של $y=x$' },
+      { ...good, stem: 'חשבו לפי התרשים הבא את $x$' },
+      { ...good, stem: 'Compute $1+1$.' },
+      { ...good, stem: 'כמה זה $1+1?' },
+      { ...good, solution: '$1+1=3$, wait, $2$' },
+    ]) {
+      expect(await write(bad), JSON.stringify(bad)).toBe(503);
+    }
+    const twice = { n: 1, stem: 'כמה?', solution: 's', answer: '$2$', wrong: ['2', '3', '4'] };
+    expect(await write(twice, 'choice')).toBe(503);
+  });
+
+  it('follows the teacher’s plan: types, topics, points and order', async () => {
+    await draft({
+      group: 'hs_physics',
+      topics: ['kinematics_1d', 'electric_circuits'],
+      lines: [
+        line('choice', 1, { topic: 'newton_laws', level: 'easy', points: 4 }),
+        line('truefalse', 1, { topic: 'newton_laws', level: 'easy', points: 3 }),
+        line('full', 2, { points: 30 }),
+        line('short', 1, { focus: 'two blocks' }),
+      ],
+    });
+    const test = await teacherView();
+    // The database holds one lesson question of each sort. The last one is for the model.
+    expect(test.shared.map((q) => [q.source, q.topic, questionPoints(q), q.ask?.slot])).toEqual([
+      ['lesson', 'newton_laws', 4, 0],
+      ['lesson', 'newton_laws', 3, 1],
+      ['site', 'kinematics_1d', 30, 2],
+      ['site', 'electric_circuits', 30, 3],
+    ]);
+    const [left] = missingSlots(test.setup, test.shared);
+    expect(left).toMatchObject({ slot: 4, kind: 'short', topic: 'kinematics_1d' });
+    h.model = [{ questions: [] }];
+    await step({ action: 'questions', student_id: null, asks: [left], known: [] });
+    expect(JSON.parse(h.asked[0]!)).toMatchObject({
+      students: expect.stringContaining('physics'),
+      write: [{ kind: 'short', exactly: 'two blocks', points: 20 }],
+    });
   });
 
   it('is sent only when every question can be marked, and cannot change afterwards', async () => {
@@ -350,6 +478,10 @@ describe('writing a test', () => {
     expect((await step({ action: 'send' })).body).toEqual({ error: 'not_ready' });
     await save([]);
     expect((await step({ action: 'send' })).status).toBe(409);
+    const ai: TestQuestion = { ...Q[1]!, source: 'ai', checked: false };
+    await save([ai]);
+    expect((await step({ action: 'send' })).status).toBe(409);
+    expect(questionProblem({ ...ai, approved: true })).toBe(null);
     expect(await testsOfStudent('noa')).toEqual([]);
 
     await save(Q);
@@ -481,6 +613,10 @@ describe('checking a test', () => {
       next: 'next',
     });
     expect(JSON.parse(h.asked[0]!)).toMatchObject({
+      part_points: [
+        { label: 'א', points: 10 },
+        { label: 'ב', points: 20 },
+      ],
       learner_response: '(א)\na=1\n\n(ב)\nb=2',
       model_answer: 'SECRET-SOLUTION',
       points_available: 30,
@@ -494,6 +630,67 @@ describe('checking a test', () => {
       test: expect.objectContaining({ state: 'sent', attemptId: null }),
       open: null,
     });
+  });
+
+  it('adds up the points by section, each within what it is worth', async () => {
+    await handedIn();
+    h.model = [
+      {
+        ...graded(28),
+        parts: [
+          { label: '(א)', points: 14 },
+          { label: 'ב', points: 7.3 },
+        ],
+      },
+    ];
+    const { body } = await step({ action: 'suggest', student_id: 'noa', question_id: 'q1' });
+    expect(body.suggestion).toMatchObject({
+      points: 17.5,
+      parts: [
+        { label: 'א', points: 10 },
+        { label: 'ב', points: 7.5 },
+      ],
+    });
+  });
+
+  it('marks a chosen answer without the model, and never shows which is right before', async () => {
+    await draft();
+    const pickOne = (qid: string): TestQuestion => ({
+      ...Q[1]!,
+      id: qid,
+      options: ['one', 'RIGHT', 'three'],
+      correct: 1,
+      solution: '',
+    });
+    expect((await save([pickOne('c1'), pickOne('c2')])).status).toBe(200);
+    expect((await step({ action: 'send' })).status).toBe(200);
+    await student('noa', { action: 'start' });
+    const open = (await testOfStudent('noa', id))!.open!;
+    expect(open.questions[0]).toEqual({
+      id: 'c1',
+      stem: 'Solve it.',
+      parts: Q[1]!.parts,
+      options: ['one', 'RIGHT', 'three'],
+    });
+    // Only the number of an answer is kept.
+    await student('noa', { action: 'save', answers: { c1: { א: '7' }, c2: { א: 'free text' } } });
+    expect((await testOfStudent('noa', id))!.open!.answers).toEqual({ c1: {}, c2: {} });
+    await student('noa', { action: 'submit', answers: { c1: { א: '1' }, c2: { א: '0' } } });
+    const suggest = async (question_id: string) =>
+      (await step({ action: 'suggest', student_id: 'noa', question_id })).body.suggestion;
+    expect(await suggest('c1')).toMatchObject({ points: 10 });
+    expect(await suggest('c2')).toMatchObject({ points: 0 });
+    expect(h.asked).toEqual([]);
+    const all = { c1: { points: 10, note: '' }, c2: { points: 0, note: '' } };
+    await step({ action: 'marks', student_id: 'noa', marks: all });
+    await step({ action: 'release' });
+    const [test] = await testsOfStudent('noa');
+    const attempt = (await getTestAttempt('noa', test!.attemptId!))!;
+    expect(attempt.questions[1]).toMatchObject({
+      stem: expect.stringContaining('ג. three'),
+      model_answer: 'התשובה הנכונה: ב. RIGHT',
+    });
+    expect(attempt.answers[1]).toMatchObject({ chosen: 'א. one' });
   });
 
   it('says when a check did not work, and can try again', async () => {

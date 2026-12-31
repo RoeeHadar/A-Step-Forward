@@ -1,14 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@asf/ui';
 import { DueField } from '@/components/due-field';
 import { Pick } from '@/components/teacher-task-form';
+import { AskFields } from '@/components/teacher-test-ask';
 import { readFileText } from '@/lib/read-file-text';
-import type { TestLevel } from '@/lib/teacher-test';
-import type { TopicChoice } from '@/lib/teacher-test-students';
+import { KIND_DEFAULTS, MAX_QUESTIONS, type QuestionKind, type TestLine } from '@/lib/teacher-test';
+import type { Course } from '@/lib/teacher-test-students';
 import type { TeacherClass } from '@/lib/teacher-tools';
 import { useI18n } from '@/providers/i18n-provider';
 
@@ -16,22 +17,33 @@ const field = 'mt-2 block min-h-12 w-full rounded-md border border-border-bright
 const MATERIAL_MAX = 20_000;
 const MATERIAL_MIN = 40;
 
-const GROUPS: Record<string, { he: string; en: string }> = {
-  '3pt': { he: '3 יחידות', en: '3 units' },
-  '4pt': { he: '4 יחידות', en: '4 units' },
-  '5pt': { he: '5 יחידות', en: '5 units' },
-  hs_physics: { he: 'בגרות בפיזיקה', en: 'Physics Bagrut' },
+const COURSES: Record<string, { he: string; en: string }> = {
+  '3pt': { he: 'מתמטיקה, 3 יחידות', en: 'Maths, 3 units' },
+  '4pt': { he: 'מתמטיקה, 4 יחידות', en: 'Maths, 4 units' },
+  '5pt': { he: 'מתמטיקה, 5 יחידות', en: 'Maths, 5 units' },
+  hs_physics: { he: 'פיזיקה, בגרות', en: 'Physics, Bagrut' },
+  calc1: { he: 'חדו״א 1', en: 'Calculus 1' },
+  la: { he: 'אלגברה לינארית', en: 'Linear algebra' },
 };
+
+const newLine = (kind: QuestionKind, count: number): TestLine => ({
+  kind,
+  count,
+  topic: null,
+  level: 'exam',
+  points: KIND_DEFAULTS[kind].points,
+  focus: '',
+});
 
 export function TeacherTestForm({
   students,
   classes,
-  topics,
+  courses,
   start,
 }: {
   students: Array<{ id: string; name: string; group: string | null }>;
   classes: TeacherClass[];
-  topics: TopicChoice[];
+  courses: Course[];
   start: { students: string[]; concept: string };
 }) {
   const he = useI18n().locale === 'he';
@@ -42,27 +54,52 @@ export function TeacherTestForm({
   const [picked, setPicked] = useState(new Set(start.concept ? [start.concept] : []));
   const [material, setMaterial] = useState('');
   const [file, setFile] = useState<'idle' | 'reading' | 'unreadable' | 'cut' | 'read'>('idle');
-  const [minutes, setMinutes] = useState(45);
-  const [level, setLevel] = useState<TestLevel>('exam');
+  const [find, setFind] = useState('');
+  // Keys, so that removing a line keeps the others' fields in place.
+  const [lines, setLines] = useState([{ key: 0, ...newLine('full', 2) }]);
+  const nextKey = useRef(1);
+  const [ownMinutes, setOwnMinutes] = useState<number | null>(null);
   const [groupPick, setGroup] = useState<string | null>(null);
   const [due, setDue] = useState<string | null>(null);
   const [id] = useState(() => crypto.randomUUID());
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
 
   const same = (ids: string[]) => ids.length === who.size && ids.every((s) => who.has(s));
-  const fitting = topics.filter((t) => who.size === 0 || t.students.some((s) => who.has(s)));
-  const chosen = fitting.filter((t) => picked.has(t.id));
-  const outside = [...who].filter((s) => chosen.some((t) => !t.students.includes(s))).length;
-  // The level most of the chosen students study at, unless the teacher picks another.
+  // The course most of the chosen students take, unless the teacher picks another.
   const counts = new Map<string, number>();
   for (const s of students) {
     if (who.has(s.id) && s.group) counts.set(s.group, (counts.get(s.group) ?? 0) + 1);
   }
-  const groups = [...counts].sort((a, b) => b[1] - a[1]).map(([g]) => g);
-  const group = groupPick && counts.has(groupPick) ? groupPick : (groups[0] ?? null);
+  const usual = [...counts].sort((a, b) => b[1] - a[1]).map(([g]) => g);
+  const course =
+    courses.find((c) => c.group === groupPick) ??
+    courses.find((c) => c.topics.some((t) => t.id === start.concept) && c.group === usual[0]) ??
+    courses.find((c) => c.topics.some((t) => t.id === start.concept)) ??
+    courses.find((c) => c.group === usual[0]) ??
+    courses[0]!;
+  const chosen = course.topics.filter((t) => picked.has(t.id));
+  const shown = course.topics.filter(
+    (t) =>
+      picked.has(t.id) ||
+      t.name[he ? 'he' : 'en'].toLowerCase().includes(find.trim().toLowerCase()),
+  );
+  const outside = [...who].filter((s) => chosen.some((t) => !t.students.includes(s))).length;
   const versions = perStudent && source === 'site' && who.size > 1;
+  const asked = lines.map((l) => ({
+    ...l,
+    topic: source === 'site' && picked.has(l.topic ?? '') ? l.topic : null,
+  }));
+  const count = lines.reduce((n, l) => n + l.count, 0);
+  const points = lines.reduce((n, l) => n + l.count * l.points, 0);
+  const about = lines.reduce((n, l) => n + l.count * KIND_DEFAULTS[l.kind].minutes, 0);
+  const minutes = ownMinutes ?? Math.max(5, Math.min(240, Math.ceil(about / 5) * 5));
   const ready =
     who.size > 0 &&
+    count > 0 &&
+    count <= MAX_QUESTIONS &&
+    lines.every((l) => l.count > 0 && l.points > 0) &&
+    minutes >= 5 &&
+    minutes <= 240 &&
     (source === 'site' ? chosen.length > 0 : material.trim().length >= MATERIAL_MIN);
 
   const attach = async (f: File | undefined) => {
@@ -86,8 +123,8 @@ export function TeacherTestForm({
         per_student: versions,
         topics: source === 'site' ? chosen.map((t) => t.id) : [],
         material: source === 'own' ? material : '',
-        level,
-        group,
+        group: course.group,
+        lines: asked.map((l) => ({ ...l, key: undefined })),
         lang: he ? 'he' : 'en',
         minutes,
         due_at: due,
@@ -146,6 +183,17 @@ export function TeacherTestForm({
         </fieldset>
 
         <fieldset>
+          <legend className="text-lg font-bold">{he ? 'קורס' : 'Course'}</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {courses.map((c) => (
+              <Pick key={c.group} on={c === course} onClick={() => setGroup(c.group)}>
+                {COURSES[c.group]?.[he ? 'he' : 'en'] ?? c.group}
+              </Pick>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
           <legend className="text-lg font-bold">{he ? 'על איזה חומר' : 'What it covers'}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             <Pick on={source === 'site'} onClick={() => setSource('site')}>
@@ -157,19 +205,29 @@ export function TeacherTestForm({
           </div>
           {source === 'site' ? (
             <>
-              {fitting.length === 0 ? (
-                <p className="mt-3">
-                  {he
-                    ? 'למי שנבחר עוד אין יעד באתר, ולכן אין נושאים. אפשר לכתוב מבחן מחומר שלך.'
-                    : 'Those chosen have no goal on the site yet, so there are no topics. You can use your own material.'}
+              <label htmlFor="find" className="mt-3 block">
+                {he ? 'לחפש נושא' : 'Find a topic'}
+              </label>
+              <input
+                id="find"
+                type="search"
+                dir="auto"
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                // Enter here looks for a topic, it does not make the test.
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+                className={cn(field, 'max-w-sm')}
+              />
+              <Checks
+                items={shown.map((t) => ({ id: t.id, name: t.name[he ? 'he' : 'en'] }))}
+                picked={picked}
+                onChange={setPicked}
+              />
+              {shown.length === 0 ? (
+                <p className="mt-2">
+                  {he ? 'אין נושא כזה בקורס.' : 'This course has no such topic.'}
                 </p>
-              ) : (
-                <Checks
-                  items={fitting.map((t) => ({ id: t.id, name: t.name[he ? 'he' : 'en'] }))}
-                  picked={picked}
-                  onChange={setPicked}
-                />
-              )}
+              ) : null}
               {outside > 0 ? (
                 <p className="mt-2" role="note">
                   {he
@@ -244,58 +302,108 @@ export function TeacherTestForm({
             {perStudent ? (
               <p className="mt-2 text-muted-foreground">
                 {he
-                  ? 'השאלות והרמה נבחרות לפי התשובות של כל תלמיד באתר.'
-                  : 'Questions and difficulty follow each student’s answers on the site.'}
+                  ? 'אותם סוגים ונושאים לכולם. השאלות עצמן והרמה שלהן נבחרות לפי התשובות של כל תלמיד באתר.'
+                  : 'The same types and topics for all. The questions and their difficulty follow each student’s answers on the site.'}
               </p>
             ) : null}
           </fieldset>
         ) : null}
 
         <fieldset>
-          <legend className="text-lg font-bold">{he ? 'אורך ורמה' : 'Length and level'}</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {(
-              [
-                [20, he ? '20 דקות' : '20 minutes'],
-                [45, he ? '45 דקות' : '45 minutes'],
-                [90, he ? '90 דקות' : '90 minutes'],
-              ] as const
-            ).map(([n, label]) => (
-              <Pick key={n} on={minutes === n} onClick={() => setMinutes(n)}>
-                {label}
-              </Pick>
-            ))}
-          </div>
-          {versions ? null : (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {(
-                [
-                  ['easy', he ? 'קל' : 'Easy'],
-                  ['exam', he ? 'כמו בבחינה' : 'Like the exam'],
-                  ['hard', he ? 'מאתגר' : 'Challenging'],
-                ] as const
-              ).map(([value, label]) => (
-                <Pick key={value} on={level === value} onClick={() => setLevel(value)}>
-                  {label}
-                </Pick>
-              ))}
-            </div>
-          )}
-          {groups.length > 1 && !versions ? (
-            <div className="mt-2">
-              <p>
-                {he
-                  ? 'התלמידים לומדים ברמות שונות. לפי איזו?'
-                  : 'These students study at different levels. Which one?'}
-              </p>
-              <div className="mt-1 flex flex-wrap gap-2">
-                {groups.map((g) => (
-                  <Pick key={g} on={group === g} onClick={() => setGroup(g)}>
-                    {GROUPS[g]?.[he ? 'he' : 'en'] ?? (he ? 'אוניברסיטה' : 'University')}
-                  </Pick>
-                ))}
-              </div>
-            </div>
+          <legend className="text-lg font-bold">{he ? 'אילו שאלות' : 'Which questions'}</legend>
+          <ul className="mt-2 space-y-4">
+            {lines.map((line, i) => {
+              const set = (patch: Partial<TestLine>) =>
+                setLines((ls) => ls.map((l) => (l.key === line.key ? { ...l, ...patch } : l)));
+              return (
+                <li key={line.key} className="rounded-lg bg-card p-4">
+                  <AskFields
+                    he={he}
+                    value={asked[i]!}
+                    onChange={set}
+                    topics={source === 'site' ? chosen : []}
+                    mixed
+                    withLevel={!versions}
+                  >
+                    <label className="font-bold">
+                      {he ? 'כמה שאלות' : 'How many'}
+                      <input
+                        type="number"
+                        min={1}
+                        max={MAX_QUESTIONS}
+                        value={line.count || ''}
+                        onChange={(e) =>
+                          set({ count: Math.max(0, Math.round(Number(e.target.value))) })
+                        }
+                        className="mt-1 block min-h-11 w-full rounded-md border border-border-bright bg-card px-3 py-2 font-normal"
+                      />
+                    </label>
+                  </AskFields>
+                  {lines.length > 1 ? (
+                    <button
+                      type="button"
+                      className="mt-2 min-h-11 text-destructive underline underline-offset-4"
+                      onClick={() => setLines((ls) => ls.filter((l) => l.key !== line.key))}
+                    >
+                      {he ? 'להסיר' : 'Remove'}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          <button
+            type="button"
+            className="text-link mt-2 min-h-11"
+            onClick={() =>
+              setLines((ls) => {
+                const used = new Set(ls.map((l) => l.kind));
+                const kind = (['choice', 'short', 'truefalse', 'explain'] as const).find(
+                  (k) => !used.has(k),
+                );
+                return [
+                  ...ls,
+                  { key: nextKey.current++, ...newLine(kind ?? 'full', kind ? 4 : 1) },
+                ];
+              })
+            }
+          >
+            {he ? 'להוסיף עוד סוג של שאלות' : 'Add another type of question'}
+          </button>
+          <p className="mt-2 text-lg font-bold" role="status">
+            {he
+              ? `${count === 1 ? 'שאלה אחת' : `${count} שאלות`}, ${points} נקודות`
+              : `${count} ${count === 1 ? 'question' : 'questions'}, ${points} points`}
+          </p>
+          {count > MAX_QUESTIONS ? (
+            <p role="alert" className="font-semibold text-destructive">
+              {he
+                ? `במבחן אחד יש מקום ל-${MAX_QUESTIONS} שאלות.`
+                : `One test holds up to ${MAX_QUESTIONS} questions.`}
+            </p>
+          ) : null}
+          <p className="mt-1 text-muted-foreground">
+            {he
+              ? 'שאלות אמריקאיות ונכון או לא נכון נבדקות לבד. לשאר יש הצעה לניקוד, וההחלטה שלך.'
+              : 'Multiple choice and true or false are marked automatically. For the rest you get suggested points, and you decide.'}
+          </p>
+          <label className="mt-4 block font-bold">
+            {he ? 'כמה דקות' : 'Minutes'}
+            <input
+              type="number"
+              min={5}
+              max={240}
+              value={minutes || ''}
+              onChange={(e) => setOwnMinutes(Math.round(Number(e.target.value)))}
+              className={cn(field, 'max-w-32 font-normal')}
+            />
+          </label>
+          {ownMinutes === null ? (
+            <p className="mt-1 text-muted-foreground">
+              {he
+                ? 'הערכה לפי השאלות. אפשר לשנות.'
+                : 'An estimate from the questions. You can change it.'}
+            </p>
           ) : null}
         </fieldset>
 

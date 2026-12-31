@@ -3421,13 +3421,15 @@ export async function fetchLessonByConceptId(
 }
 
 /**
- * Open questions with a worked solution from the lessons of these topics. Each
- * comes back under the topic that was asked for, also when that is an alias.
+ * Questions from the lessons of these topics, open ones unless `kinds` says
+ * otherwise. Each comes back under the topic that was asked for, also when that
+ * is an alias.
  */
-export async function fetchOpenLessonQuestions(
+export async function fetchLessonQuestions(
   conceptIds: string[],
   /** Their own level's lesson is asked first, as on the lesson page. */
   level: string | null,
+  kinds: LessonQuestionKind[] = ['open', 'derivation'],
 ): Promise<Array<LessonQuestionRow & { concept_id: string }>> {
   if (!sql || conceptIds.length === 0) return [];
   const lessonsOf = new Map(
@@ -3436,11 +3438,12 @@ export async function fetchOpenLessonQuestions(
   const rows = (await sql`
     SELECT l.concept_id, q.id::text AS id, q.lesson_id, q.ord, q.kind, q.difficulty,
            q.stem_en, q.stem_he, q.rubric_en, q.rubric_he,
-           q.explanation_en, q.explanation_he, q.skill_atoms, q.points_level_min
+           q.explanation_en, q.explanation_he, q.skill_atoms, q.points_level_min,
+           q.options_en, q.options_he, q.correct_index, q.correct_answer, q.answer_payload
     FROM lesson_questions q
     JOIN lessons l ON l.id = q.lesson_id
     WHERE l.concept_id = ANY(${[...new Set([...lessonsOf.values()].flat())]}::text[])
-      AND q.kind IN ('open', 'derivation')
+      AND q.kind = ANY(${kinds}::text[])
     ORDER BY l.concept_id, q.ord
   `) as Array<LessonQuestionRow & { concept_id: string }>;
   return questionsByTopic(rows, lessonsOf);

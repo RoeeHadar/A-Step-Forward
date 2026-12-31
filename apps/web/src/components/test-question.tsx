@@ -1,7 +1,7 @@
 'use client';
 
 import { MarkdownMath } from '@/components/markdown-math';
-import { questionPoints, type OpenQuestion } from '@/lib/teacher-test';
+import { partLabel, questionPoints, type OpenQuestion } from '@/lib/teacher-test';
 
 const pointsText = (n: number, he: boolean) =>
   he ? (n === 1 ? 'נקודה אחת' : `${n} נקודות`) : `${n} ${n === 1 ? 'point' : 'points'}`;
@@ -42,6 +42,75 @@ export function TestQuestionText({
           ) : null}
           {after?.(p.label)}
         </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The answers to choose from. With `onPick` a student chooses; without it the
+ * teacher sees which is right and, when checking, which was chosen.
+ */
+export function TestOptions({
+  options,
+  name,
+  he,
+  chosen,
+  correct,
+  disabled,
+  onPick,
+}: {
+  options: string[];
+  name: string;
+  he: boolean;
+  chosen?: string;
+  correct?: number;
+  disabled?: boolean;
+  onPick?: (value: string) => void;
+}) {
+  const label = (i: number) => partLabel(i, he ? 'he' : 'en');
+  if (!onPick) {
+    return (
+      <ul className="mt-3 space-y-1">
+        {options.map((o, i) => (
+          <li key={i} className={`flex gap-3 ${i === correct ? 'font-bold' : ''}`}>
+            <span>{label(i)}.</span>
+            <div dir="auto" className="min-w-0 flex-1">
+              <MarkdownMath>{o}</MarkdownMath>
+            </div>
+            <span className="shrink-0 text-sm">
+              {[
+                i === correct ? (he ? 'התשובה הנכונה' : 'Right answer') : '',
+                chosen === String(i) ? (he ? 'נבחרה' : 'Chosen') : '',
+              ]
+                .filter(Boolean)
+                .join(', ')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <div role="radiogroup" aria-label={he ? 'תשובות' : 'Answers'} className="mt-3 space-y-2">
+      {options.map((o, i) => (
+        <label
+          key={i}
+          className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-border-bright bg-card px-4 py-2 has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary"
+        >
+          <input
+            type="radio"
+            name={name}
+            disabled={disabled}
+            checked={chosen === String(i)}
+            onChange={() => onPick(String(i))}
+            className="h-5 w-5 shrink-0 accent-[hsl(var(--primary))]"
+          />
+          <span>{label(i)}.</span>
+          <div dir="auto" className="min-w-0 flex-1">
+            <MarkdownMath>{o}</MarkdownMath>
+          </div>
+        </label>
       ))}
     </div>
   );

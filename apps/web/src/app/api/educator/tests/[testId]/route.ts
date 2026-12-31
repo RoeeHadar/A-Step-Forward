@@ -6,13 +6,22 @@ import { loadClassPictures } from '@/lib/student-picture-load';
 import { draftRequest, readBody, testAction } from '@/lib/teacher-request';
 import {
   answerText,
+  choiceSuggestion,
   questionPoints,
   questionProblem,
   questionText,
   type Suggestion,
+  type TestQuestion,
 } from '@/lib/teacher-test';
-import { questionsTaken, standingOn, topicChoices } from '@/lib/teacher-test-students';
-import { pickSiteQuestions, verifyQuestion, writeQuestion } from '@/lib/teacher-test-writer';
+import { bankQuestion } from '@/lib/teacher-test-bank';
+import {
+  courseChoices,
+  lessonQuestionsFor,
+  levelFor,
+  questionsTaken,
+  standingOn,
+} from '@/lib/teacher-test-students';
+import { verifyQuestions, writeQuestions } from '@/lib/teacher-test-writer';
 import {
   cancelTest,
   moveDue,
@@ -61,36 +70,56 @@ export async function POST(req: Request, { params }: Context) {
   if (!test) return no('not_found', 404);
 
   switch (body.action) {
-    case 'question': {
+    case 'questions': {
       if (test.sentAt) return no('sent', 409);
-      const one = test.setup.perStudent ? body.student_id : null;
+      const { setup } = test;
+      const one = setup.perStudent ? body.student_id : null;
       const students = test.students.map((s) => s.studentId).filter((s) => !one || s === one);
       if (students.length === 0) return no('not_found', 404);
-      const [taken, pictures] = await Promise.all([
+      const topics = body.asks.flatMap((a) => a.topic ?? []);
+      const [taken, pictures, lessons] = await Promise.all([
         questionsTaken(students),
-        loadClassPictures(students),
+        one ? loadClassPictures([one]) : null,
+        lessonQuestionsFor(topics, setup.group),
       ]);
-      const picture = one ? pictures.get(one)?.picture : undefined;
-      const group = picture?.pointsGroup ?? test.setup.group;
-      const [found] = pickSiteQuestions({
-        setup: test.setup,
-        count: 1,
-        known: [...body.known, ...[...taken.values()].flat()],
-        ...(one ? { standing: standingOn(picture), group } : {}),
-        seed: `${test.id}${one ?? ''}${body.known.length}`,
+      const standing = one ? standingOn(pictures?.get(one)?.picture) : null;
+      // In a student's own version the level comes from their answers.
+      const asks = body.asks.map((a) =>
+        standing && a.slot !== undefined ? { ...a, level: levelFor(standing, a.topic) } : a,
+      );
+      const { lang, group, material } = setup;
+      const shared = { lang, group, lessons };
+      const known = [...body.known];
+      const seeds = asks.map((a, i) => `${test.id}${one ?? ''}${a.slot ?? ''}${known.length + i}`);
+      const questions: Array<TestQuestion | null> = asks.map((ask, i) => {
+        const q = bankQuestion({
+          ...shared,
+          ask,
+          known: [...known, ...[...taken.values()].flat()],
+          seed: seeds[i]!,
+        });
+        if (q) known.push(q);
+        return q;
       });
-      const question =
-        found ??
-        (await writeQuestion(
-          { ...test.setup, group },
-          body.known,
-          topicChoices(pictures).map((t) => t.id),
-        ));
-      return question ? Response.json({ question }) : no('not_written', 503);
+      const missing = asks.flatMap((_, i) => (questions[i] ? [] : [i]));
+      if (missing.length > 0) {
+        const course = courseChoices(new Map()).find((c) => c.group === group);
+        const written = await writeQuestions({
+          ...shared,
+          material,
+          asks: missing.map((i) => asks[i]!),
+          seeds: missing.map((i) => seeds[i]!),
+          known,
+          topicIds: (course?.topics ?? []).map((t) => t.id),
+        });
+        missing.forEach((i, n) => (questions[i] = written[n] ?? null));
+      }
+      const got = questions.filter((q) => q !== null);
+      return got.length > 0 ? Response.json({ questions: got }) : no('not_written', 503);
     }
     case 'verify':
       if (test.sentAt) return no('sent', 409);
-      return Response.json({ checked: await verifyQuestion(body.question) });
+      return Response.json({ checked: await verifyQuestions(body.questions) });
     case 'send': {
       if (test.sentAt) return Response.json({ ok: true });
       const ready = test.students.every(
@@ -112,6 +141,11 @@ export async function POST(req: Request, { params }: Context) {
       const before = student.suggestions[q.id];
       if (before && !before.failed) return Response.json({ suggestion: before });
       const { lang } = test.setup;
+      const choice = choiceSuggestion(q, student.answers, lang);
+      if (choice) {
+        await saveSuggestion(userId, test.id, student.studentId, q.id, choice);
+        return Response.json({ suggestion: choice });
+      }
       const graded = await withGradingSlot(() =>
         gradeOpenItemProcess({
           item_id: q.id,
@@ -121,6 +155,7 @@ export async function POST(req: Request, { params }: Context) {
           model_answer: q.solution,
           concept_id: q.topic,
           points_available: questionPoints(q),
+          ...(q.parts.length > 1 ? { part_points: q.parts } : {}),
           locale: lang,
         }),
       );
@@ -131,6 +166,7 @@ export async function POST(req: Request, { params }: Context) {
         missing: graded.steps_skipped,
         why: graded.logic,
         next: graded.next_fix,
+        ...(graded.parts ? { parts: graded.parts } : {}),
         ...(graded.status === 'graded' ? {} : { failed: true }),
       };
       await saveSuggestion(userId, test.id, student.studentId, q.id, suggestion);

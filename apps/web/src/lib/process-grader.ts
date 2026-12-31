@@ -32,6 +32,8 @@ export interface ProcessFeedback {
   points_available: number;
   process_score: number;
   next_fix: string;
+  /** Points by section, when `part_points` was given and every section came back. */
+  parts?: Array<{ label: string; points: number }>;
   graded_at?: string;
 }
 
@@ -45,6 +47,8 @@ export interface GradeOpenItemInput {
   subject?: string | null;
   skill_atoms?: string[];
   points_available?: number;
+  /** The most each section can earn. */
+  part_points?: Array<{ label: string; points: number }>;
   locale?: 'he' | 'en';
   prior_retries?: number;
 }
@@ -98,6 +102,23 @@ function emptyFeedback(
     process_score: 0,
     next_fix: '',
   };
+}
+
+/** Each section's points, to the half point and within what it is worth. Null if one is missing. */
+function partGrades(
+  raw: unknown,
+  worth: Array<{ label: string; points: number }>,
+): Array<{ label: string; points: number }> | null {
+  if (!Array.isArray(raw)) return null;
+  const clean = (label: unknown) => String(label ?? '').replace(/[^\p{L}\d]/gu, '');
+  const given = raw as Array<{ label?: unknown; points?: unknown } | null>;
+  const out = worth.map(({ label, points }) => {
+    const p = given.find((g) => clean(g?.label) === clean(label))?.points;
+    return typeof p === 'number' && Number.isFinite(p)
+      ? { label, points: Math.round(Math.max(0, Math.min(points, p)) * 2) / 2 }
+      : null;
+  });
+  return out.every((p) => p !== null) ? out : null;
 }
 
 /**
@@ -164,7 +185,12 @@ Rules:
 - The model answer can contain mistakes. Where it disagrees with your own checked result, trust the mathematics, and never deduct points for differing from it.
 - A correct method that differs from the model answer earns the same points as the model's method.
 - "parts" has one entry per part of the question (one entry if it has no parts). points_earned is their sum.
-- If the stem asks for a single numeric / short final result and the learner's final result MATCHES the model answer (allowing equivalent forms like $13$, 13, or "תשובה: 13"), award at least 70% of points_available even when the write-up is brief. Only withhold that floor when the final result is wrong or missing.`;
+- If the stem asks for a single numeric / short final result and the learner's final result MATCHES the model answer (allowing equivalent forms like $13$, 13, or "תשובה: 13"), award at least 70% of points_available even when the write-up is brief. Only withhold that floor when the final result is wrong or missing.${
+    input.part_points
+      ? `
+- "part_points" is the most each part can earn. Grade each part against its own points, with the same labels. If a later part uses a wrong result from an earlier part correctly, it still earns its points.`
+      : ''
+  }`;
 
 
   const user = JSON.stringify({
@@ -173,6 +199,9 @@ Rules:
     subject: input.subject ?? null,
     skill_atoms: input.skill_atoms ?? [],
     points_available: pointsAvailable,
+    ...(input.part_points
+      ? { part_points: input.part_points.map(({ label, points }) => ({ label, points })) }
+      : {}),
     stem: input.stem.slice(0, 3000),
     rubric: (input.rubric ?? '').slice(0, 1500),
     model_answer: (input.model_answer ?? '').slice(0, 3000),
@@ -185,6 +214,7 @@ Rules:
     steps_skipped?: unknown;
     logic?: unknown;
     material_anchoring?: unknown;
+    parts?: unknown;
     points_earned?: unknown;
     next_fix?: unknown;
   }>({
@@ -208,6 +238,8 @@ Rules:
     typeof j.points_earned === 'number' && Number.isFinite(j.points_earned)
       ? j.points_earned
       : 0;
+  const parts = input.part_points ? partGrades(j.parts, input.part_points) : null;
+  if (parts) earned = parts.reduce((sum, p) => sum + p.points, 0);
   earned = Math.max(0, Math.min(pointsAvailable, earned));
   const processScore =
     pointsAvailable > 0 ? Math.round((earned / pointsAvailable) * 10_000) / 10_000 : 0;
@@ -225,6 +257,7 @@ Rules:
     points_available: pointsAvailable,
     process_score: processScore,
     next_fix: str(j.next_fix),
+    ...(parts ? { parts } : {}),
     graded_at: new Date().toISOString(),
   };
 }

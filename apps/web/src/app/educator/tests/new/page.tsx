@@ -6,7 +6,7 @@ import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { requireTeacher } from '@/lib/require-teacher';
 import { listTeacherStudents } from '@/lib/social-db';
 import { loadClassPictures } from '@/lib/student-picture-load';
-import { topicChoices } from '@/lib/teacher-test-students';
+import { courseChoices } from '@/lib/teacher-test-students';
 import { listClasses } from '@/lib/teacher-tools';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export default async function NewTestPage({
     listClasses(teacherId),
   ]);
   const pictures = await loadClassPictures(students.map((s) => s.clerk_user_id));
-  const topics = topicChoices(pictures);
+  const courses = courseChoices(pictures);
   const names = tellApart(
     students.map((s) => ({ id: s.clerk_user_id, name: s.real_name, username: s.username })),
   );
@@ -40,11 +40,13 @@ export default async function NewTestPage({
           group: pictures.get(s.clerk_user_id)?.picture.pointsGroup ?? null,
         }))}
         classes={classes}
-        topics={topics}
+        courses={courses}
         start={{
           students:
             asked.length > 0 ? asked : (classes.find((c) => c.id === sp.class)?.studentIds ?? []),
-          concept: topics.find((t) => catalogDedupeKey(t.id) === wanted)?.id ?? '',
+          concept:
+            courses.flatMap((c) => c.topics).find((t) => catalogDedupeKey(t.id) === wanted)?.id ??
+            '',
         }}
       />
     </TeacherShell>

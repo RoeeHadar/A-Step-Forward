@@ -141,6 +141,14 @@ const ABOVE_SCHOOL = [
 const wrongTopic = (q: LessonBankQuestion) =>
   q.concept_id === 'sequences_geometric' && q.stem_he.includes('סדרה חשבונית');
 
+/** Whether a lesson's question can stand in a test, away from its lesson. */
+export const standsInTest = (
+  q: Pick<LessonBankQuestion, 'stem_he' | 'stem_en'>,
+  forSchool: boolean,
+): boolean =>
+  !NOT_FOR_A_TEST.some((re) => re.test(q.stem_he) || re.test(q.stem_en)) &&
+  !(forSchool && ABOVE_SCHOOL.some((re) => re.test(q.stem_he)));
+
 function usableLessonQuestion(
   q: LessonBankQuestion,
   pointsGroup: string | null,
@@ -152,8 +160,7 @@ function usableLessonQuestion(
     q.difficulty !== 'easy' &&
     Boolean(q.stem_he?.trim() && q.stem_en?.trim()) &&
     Boolean(q.explanation_he?.trim() && q.explanation_en?.trim()) &&
-    !NOT_FOR_A_TEST.some((re) => re.test(q.stem_he) || re.test(q.stem_en)) &&
-    !(forSchool && ABOVE_SCHOOL.some((re) => re.test(q.stem_he))) &&
+    standsInTest(q, forSchool) &&
     !wrongTopic(q) &&
     questionFitsLevel(q.points_level_min, pointsGroup, universityTopic)
   );

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { TestQuestionText } from '@/components/test-question';
+import { TestOptions, TestQuestionText } from '@/components/test-question';
 import { ANSWER_CHARS, type OpenQuestion, type TestAnswers } from '@/lib/teacher-test';
 import type { StudentTest } from '@/lib/teacher-tests';
 import { when } from '@/lib/teacher-text';
@@ -228,11 +228,13 @@ function Solve({
                 : 'Not saved. Check your internet connection'}
         </span>
       </div>
-      <p className="mt-4 text-muted-foreground">
-        {he
-          ? 'כותבים גם את הדרך, לא רק את התוצאה. אפשר לכתוב במקלדת: x^2, sqrt(x), 3/4.'
-          : 'Write your steps, not only the result. You can type things like x^2, sqrt(x), 3/4.'}
-      </p>
+      {open.questions.some((q) => !q.options) ? (
+        <p className="mt-4 text-muted-foreground">
+          {he
+            ? 'כותבים גם את הדרך, לא רק את התוצאה. אפשר לכתוב במקלדת: x^2, sqrt(x), 3/4.'
+            : 'Write your steps, not only the result. You can type things like x^2, sqrt(x), 3/4.'}
+        </p>
+      ) : null}
       <ol className="mt-4 space-y-10">
         {open.questions.map((q, i) => (
           <li key={q.id}>
@@ -240,26 +242,37 @@ function Solve({
               n={i + 1}
               q={q}
               he={he}
-              after={(label) => (
-                <textarea
-                  dir="auto"
-                  rows={5}
-                  disabled={closed}
-                  maxLength={Math.floor(ANSWER_CHARS / q.parts.length)}
-                  aria-label={
-                    he
-                      ? `תשובה לשאלה ${i + 1}${q.parts.length > 1 ? `, סעיף ${label}` : ''}`
-                      : `Answer to question ${i + 1}${q.parts.length > 1 ? `, part ${label}` : ''}`
-                  }
-                  value={answers[q.id]?.[label] ?? ''}
-                  onChange={(e) => {
-                    const text = e.target.value;
-                    setPhase('open');
-                    setAnswers((a) => ({ ...a, [q.id]: { ...a[q.id], [label]: text } }));
-                  }}
-                  className="mt-3 block w-full rounded-md border border-border-bright bg-card px-4 py-3"
-                />
-              )}
+              after={(label) => {
+                const write = (text: string) => {
+                  setPhase('open');
+                  setAnswers((a) => ({ ...a, [q.id]: { ...a[q.id], [label]: text } }));
+                };
+                return q.options ? (
+                  <TestOptions
+                    options={q.options}
+                    name={q.id}
+                    he={he}
+                    chosen={answers[q.id]?.[label]}
+                    disabled={closed}
+                    onPick={write}
+                  />
+                ) : (
+                  <textarea
+                    dir="auto"
+                    rows={5}
+                    disabled={closed}
+                    maxLength={Math.floor(ANSWER_CHARS / q.parts.length)}
+                    aria-label={
+                      he
+                        ? `תשובה לשאלה ${i + 1}${q.parts.length > 1 ? `, סעיף ${label}` : ''}`
+                        : `Answer to question ${i + 1}${q.parts.length > 1 ? `, part ${label}` : ''}`
+                    }
+                    value={answers[q.id]?.[label] ?? ''}
+                    onChange={(e) => write(e.target.value)}
+                    className="mt-3 block w-full rounded-md border border-border-bright bg-card px-4 py-3"
+                  />
+                );
+              }}
             />
           </li>
         ))}
@@ -288,7 +301,7 @@ function Solve({
         <p role="status" className={phase === 'failed' ? 'font-semibold text-destructive' : ''}>
           {phase === 'confirm'
             ? he
-              ? `${empty > 0 ? `${empty === 1 ? 'סעיף אחד ריק' : `${empty} סעיפים ריקים`}. ` : ''}אחרי ההגשה אי אפשר לשנות.`
+              ? `${empty > 0 ? `${empty === 1 ? 'חסרה תשובה אחת' : `חסרות ${empty} תשובות`}. ` : ''}אחרי ההגשה אי אפשר לשנות.`
               : `${empty > 0 ? `${empty} left empty. ` : ''}You cannot change anything after that.`
             : phase === 'failed'
               ? he

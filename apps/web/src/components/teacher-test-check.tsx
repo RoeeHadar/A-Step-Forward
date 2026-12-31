@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { DueField } from '@/components/due-field';
 import { MarkdownMath } from '@/components/markdown-math';
 import { Pick } from '@/components/teacher-task-form';
-import { TestQuestionText } from '@/components/test-question';
+import { TestOptions, TestQuestionText } from '@/components/test-question';
 import {
   questionPoints,
   testPoints,
@@ -234,6 +234,22 @@ export function TeacherTestCheck({ test, start }: { test: TeacherTest; start: st
                   q={q}
                   he={he}
                   after={(label) => {
+                    if (q.options) {
+                      return (
+                        <>
+                          <TestOptions
+                            options={q.options}
+                            name={q.id}
+                            he={he}
+                            chosen={student.answers[q.id]?.[label]}
+                            correct={q.correct}
+                          />
+                          {student.answers[q.id]?.[label] ? null : (
+                            <p className="mt-2">{he ? 'לא נבחרה תשובה' : 'No answer was chosen'}</p>
+                          )}
+                        </>
+                      );
+                    }
                     const text = student.answers[q.id]?.[label]?.trim();
                     return (
                       <div className="mt-2 rounded-md bg-background p-3">
@@ -447,6 +463,11 @@ function Hint({
       <strong>
         {he ? `הצעה לבדיקה: ${hint.points} מתוך ${max}` : `Suggestion: ${hint.points} of ${max}`}
       </strong>
+      {hint.parts ? (
+        <span className="ms-3">
+          ({hint.parts.map((p) => `${p.label}: ${p.points}`).join(', ')})
+        </span>
+      ) : null}
       {lines.map(([label, text]) => (
         <div key={label} dir="auto" className="mt-1">
           <span className="text-sm text-muted-foreground">{label}</span>
