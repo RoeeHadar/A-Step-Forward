@@ -95,8 +95,9 @@ const lessonPage = async (server, webDir, id) => {
   const res = await fetch(`${server.base}/learn/calculus_1/concept/${id}`);
   const html = normalise(await res.text(), webDir);
   const lines = payload(html);
-  if (versioned.has(id)) lines.forEach((l, i) => { lines[i] = l.replace(/"variantTracks":\[[^\]]*\]/, '"variantTracks":"CHANGED"'); });
-  return { status: res.status, visible: withoutNewTitles(visible(html)), payload: withoutNewTitles(lines.join('\n')).split('\n').sort(), size: html.length };
+  if (versioned.has(general(id))) lines.forEach((l, i) => { lines[i] = l.replace(/"variantTracks":\[[^\]]*\]/, '"variantTracks":"CHANGED"'); });
+  const shown = versioned.has(general(id)) ? visible(html).replace(/<nav\b[^>]*aria-label="(?:רמת השיעור|Lesson level)"[^>]*>[\s\S]*?<\/nav>/, '') : visible(html);
+  return { status: res.status, visible: withoutNewTitles(shown), payload: withoutNewTitles(lines.join('\n')).split('\n').sort(), size: html.length };
 };
 const same = (a, b) => a.status === b.status && a.visible === b.visible && a.payload.join('\n') === b.payload.join('\n');
 
@@ -141,9 +142,11 @@ if (only.includes('content')) {
       const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
       const titles = [id, general(id)].filter((k) => rewritten.has(k)).map((k) => JSON.stringify(authoredAfter[k]?.lesson?.title_he ?? '').slice(1, -1)).filter(Boolean);
       const page = b.payload.join('\n');
+      // With the whole database there, it shows the old copy unchanged, the new lesson, or the old
+      // text with the new questions when there are more of them (mergeLessonWithBundle).
+      const newQuestions = [id, general(id)].some((k) => rewritten.has(k) && page.includes(`"id":"${k}-q1"`));
       if (b.status !== 200 || b.size < 5000) broken.push(id);
-      // With the whole database there, it shows either the old copy unchanged or the new lesson.
-      else if (db === 'same' && !same(a, b) && !titles.some((title) => page.includes(`"title_he":"${title}"`))) bad.push(`${id}: neither the old lesson nor the new one: ${firstDiff(a.payload, b.payload)}`);
+      else if (db === 'same' && !same(a, b) && !newQuestions && !titles.some((title) => page.includes(`"title_he":"${title}"`))) bad.push(`${id}: neither the old lesson nor the new one: ${firstDiff(a.payload, b.payload)}`);
     }
     if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
     say(`- database ${db}: ${ids.length - bad.filter((x) => !x.includes(': neither the old')).length - broken.filter((id) => !onPurpose(id)).length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
