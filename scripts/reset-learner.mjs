@@ -79,6 +79,7 @@ for (const [name, fn] of [
   ],
   ['chat_turns', () => s`DELETE FROM chat_turns WHERE learner_id = ${learnerId}`],
   ['learner_agent_notes', () => s`DELETE FROM learner_agent_notes WHERE learner_id = ${learnerId}`],
+  ['learner_way_events', () => s`DELETE FROM learner_way_events WHERE learner_id = ${learnerId}`],
   ['concept_mastery', () => s`DELETE FROM concept_mastery WHERE learner_id = ${learnerId}`],
   ['skill_practice', () => s`DELETE FROM skill_practice WHERE learner_id = ${learnerId}`],
   [
