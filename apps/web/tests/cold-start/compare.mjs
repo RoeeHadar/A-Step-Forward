@@ -5,7 +5,7 @@
  * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical;
  *    only a passage that showed a broken formula before may differ, and must show none now,
  *    the list of versions of a lesson that gained or lost one, and the text of a link to a
- *    lesson that got a new title. A rewritten lesson must open without an error
+ *    lesson that got a new title, or that title in the text. A rewritten lesson must open without an error
  * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
  * 3. CPU: per cold request (alternating builds) and per repeat visit
  */
@@ -32,16 +32,22 @@ const versioned = new Set(rows.ids.filter((id) => versionsOf(authoredBefore, id)
 // Lessons with a new title. Links to them show the title, so the text of those links is left out.
 const renamed = rows.ids.filter((id) => ['title_he', 'title_en'].some((k) => authoredBefore[id]?.lesson?.[k] !== authoredAfter[id]?.lesson?.[k]));
 // A level's page can show the general lesson of its topic, which may be the rewritten one.
-const general = (id) => id.replace(/__\dpt$/, '');
+const general = (id) => id.replace(/__(?:\dpt|uni)$/, '');
 const onPurpose = (id) => rewritten.has(id) || rewritten.has(general(id));
 const linkTo = `concept/(${renamed.join('|')})`;
 const RENAMED_MD = new RegExp(`\\[[^\\[\\]\\n]*\\]\\((/learn/\\w+/${linkTo})\\)`, 'g');
 const RENAMED_HTML = new RegExp(`(<a\\b[^>]*/learn/\\w+/${linkTo}"[^>]*>)[\\s\\S]*?</a>`, 'g');
 const RENAMED_REF = new RegExp(`("href":"/learn/\\w+/${linkTo}"[^{}]*"children":)"(?:[^"\\\\]|\\\\.)*"`, 'g');
+// A mention of a lesson outside the page's subject is its title as plain text, without a link.
+// The title fields stay: they show below whether a page has the old lesson or the new one.
+const plain = (t) => [JSON.stringify(t).slice(1, -1), t.replaceAll('&', '&amp;')];
+const oldAndNew = [...new Set(renamed.flatMap((id) => [authoredBefore, authoredAfter].flatMap((l) => ['title_he', 'title_en'].map((k) => l[id]?.lesson?.[k]))).filter(Boolean).flatMap(plain))]
+  .sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+const RENAMED_TEXT = new RegExp(`(?<!"title_(?:he|en)":")(?:${oldAndNew.join('|')})`, 'g');
 /** Longer link text also changes the length that the page writes in front of a passage. */
 const withoutNewTitles = (text) => {
   if (!renamed.length) return text;
-  const masked = text.replace(RENAMED_MD, '[TITLE]($1)').replace(RENAMED_HTML, '$1TITLE</a>').replace(RENAMED_REF, '$1"TITLE"');
+  const masked = text.replace(RENAMED_MD, '[TITLE]($1)').replace(RENAMED_HTML, '$1TITLE</a>').replace(RENAMED_REF, '$1"TITLE"').replace(RENAMED_TEXT, 'TITLE');
   return masked === text ? text : masked.replace(/:T[0-9a-f]+,/g, ':T,');
 };
 const out = [];
@@ -112,7 +118,7 @@ if (only.includes('content')) {
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
   if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; shown as before or in the new version`);
   if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
-  if (renamed.length) say(`- new title on purpose: ${renamed.join(', ')}; the text of links to them is left out of the comparison`);
+  if (renamed.length) say(`- new title on purpose: ${renamed.join(', ')}; these titles are left out of the comparison`);
   for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
     const ids = sampled.filter((id) => !onPurpose(id));
     const bad = [];
