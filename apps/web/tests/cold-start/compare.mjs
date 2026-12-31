@@ -4,7 +4,8 @@
  *
  * 1. content: every lesson page, and the prompts sent by tutor and quiz, must be identical;
  *    only a passage that showed a broken formula before may differ, and must show none now,
- *    and the list of versions of a lesson that gained or lost one
+ *    the list of versions of a lesson that gained or lost one, and the text of a link to a
+ *    lesson that got a new title. A rewritten lesson must open without an error
  * 2. entries: how many pages and routes load the lesson bundle when their code is loaded
  * 3. CPU: per cold request (alternating builds) and per repeat visit
  */
@@ -28,6 +29,18 @@ const rewritten = new Set(rows.ids.filter((id) => JSON.stringify(authoredBefore[
 // one list is meant to differ. Everything else on the page must still be the same.
 const versionsOf = (lessons, id) => Object.keys(lessons).filter((k) => k.startsWith(`${id}__`)).sort().join();
 const versioned = new Set(rows.ids.filter((id) => versionsOf(authoredBefore, id) !== versionsOf(authoredAfter, id)));
+// Lessons with a new title. Links to them show the title, so the text of those links is left out.
+const renamed = rows.ids.filter((id) => ['title_he', 'title_en'].some((k) => authoredBefore[id]?.lesson?.[k] !== authoredAfter[id]?.lesson?.[k]));
+const linkTo = `concept/(${renamed.join('|')})`;
+const RENAMED_MD = new RegExp(`\\[[^\\[\\]\\n]*\\]\\((/learn/\\w+/${linkTo})\\)`, 'g');
+const RENAMED_HTML = new RegExp(`(<a\\b[^>]*/learn/\\w+/${linkTo}"[^>]*>)[\\s\\S]*?</a>`, 'g');
+const RENAMED_REF = new RegExp(`("href":"/learn/\\w+/${linkTo}"[^{}]*"children":)"(?:[^"\\\\]|\\\\.)*"`, 'g');
+/** Longer link text also changes the length that the page writes in front of a passage. */
+const withoutNewTitles = (text) => {
+  if (!renamed.length) return text;
+  const masked = text.replace(RENAMED_MD, '[TITLE]($1)').replace(RENAMED_HTML, '$1TITLE</a>').replace(RENAMED_REF, '$1"TITLE"');
+  return masked === text ? text : masked.replace(/:T[0-9a-f]+,/g, ':T,');
+};
 const out = [];
 const say = (line = '') => { console.log(line); out.push(line); };
 const only = (process.env.COMPARE_ONLY ?? 'content,entries,cold,repeat').split(',');
@@ -72,7 +85,7 @@ const lessonPage = async (server, webDir, id) => {
   const html = normalise(await res.text(), webDir);
   const lines = payload(html);
   if (versioned.has(id)) lines.forEach((l, i) => { lines[i] = l.replace(/"variantTracks":\[[^\]]*\]/, '"variantTracks":"CHANGED"'); });
-  return { status: res.status, visible: visible(html), payload: lines, size: html.length };
+  return { status: res.status, visible: withoutNewTitles(visible(html)), payload: withoutNewTitles(lines.join('\n')).split('\n').sort(), size: html.length };
 };
 const same = (a, b) => a.status === b.status && a.visible === b.visible && a.payload.join('\n') === b.payload.join('\n');
 
@@ -93,10 +106,13 @@ if (only.includes('content')) {
   for (const id of sample) if (!same(await lessonPage(servers.before, before, id), await lessonPage(servers.after, after, id))) caught += 1;
   if (noise || caught !== sample.length) failed = true;
   say(`- the comparison itself: same build twice differs on ${noise} of ${sample.length} pages, one edited word is noticed on ${caught} of ${sample.length}`);
-  if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; compared only with the database as source`);
+  if (rewritten.size) say(`- lesson text or answers changed on purpose: ${[...rewritten].join(', ')}; shown as before or in the new version`);
   if (versioned.size) say(`- versions per level changed on purpose: ${[...versioned].join(', ')}; the list of versions is left out of the comparison`);
+  if (renamed.length) say(`- new title on purpose: ${renamed.join(', ')}; the text of links to them is left out of the comparison`);
   for (const [db, sampled] of [['same', rows.ids], ['thin', each(8, 0)], ['missing', each(8, 1)], ['down', each(8, 2)]]) {
-    const ids = db === 'same' ? sampled : sampled.filter((id) => !rewritten.has(id));
+    // Without the database, a level's page can fall back to the general lesson of its topic.
+    const onPurpose = (id) => rewritten.has(id) || (db !== 'same' && rewritten.has(id.replace(/__\dpt$/, '')));
+    const ids = sampled.filter((id) => !onPurpose(id));
     const bad = [];
     const broken = []; // error page on the after-build: fails the check
     const fixed = []; // error page on the before-build only
@@ -110,8 +126,16 @@ if (only.includes('content')) {
       else if (a.status !== 200 || a.size < 5000 || !same(a, b)) bad.push(`${id} (${a.status}/${b.status}${a.visible !== b.visible ? ', visible part' : ''}): ${firstDiff(a.payload, b.payload)}`);
     }
     const loaded = (await servers.after.probe()).big.length > 0;
+    // After the question above: a rewritten lesson that is newer than the database loads the bundle.
+    for (const id of sampled.filter(onPurpose)) {
+      const [a, b] = await Promise.all([lessonPage(servers.before, before, id), lessonPage(servers.after, after, id)]);
+      const title = JSON.stringify(authoredAfter[id]?.lesson?.title_he ?? '').slice(1, -1);
+      if (b.status !== 200 || b.size < 5000) broken.push(id);
+      // With the whole database there, it shows either the old copy unchanged or the new lesson.
+      else if (db === 'same' && !same(a, b) && !(title && b.payload.join('\n').includes(`"title_he":"${title}"`))) bad.push(`${id}: neither the old lesson nor the new one: ${firstDiff(a.payload, b.payload)}`);
+    }
     if (bad.length || broken.length || (db === 'same' && loaded)) failed = true;
-    say(`- database ${db}: ${ids.length - bad.length - broken.length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
+    say(`- database ${db}: ${ids.length - bad.filter((x) => !x.includes(': neither the old')).length - broken.filter((id) => !onPurpose(id)).length - fixed.length - repaired.length} of ${ids.length} lesson pages identical, ${bad.length} differ, ${broken.length} answer with an error on the after-build, ${fixed.length} on the before-build only; after-build has loaded the bundle by now: ${loaded}`);
     if (broken.length) say(`  - error on the after-build: ${broken.join(', ')}`);
     if (fixed.length) say(`  - fixed: ${fixed.join(', ')}`);
     if (repaired.length) say(`  - only broken formulas repaired (${repaired.length}): ${repaired.join(', ')}`);

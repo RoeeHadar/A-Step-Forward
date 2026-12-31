@@ -5,256 +5,613 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Descriptive Statistics — Mean, Median, Mode, and Standard Deviation",
-  "title_he": "סטטיסטיקה תיאורית — ממוצע, חציון, שכיח וסטיית תקן",
-  "summary_en": "Descriptive statistics summarize data with measures of center (mean, median, mode) and spread (range, variance, standard deviation). Understanding these measures is essential for reading data in the real world.",
-  "summary_he": "סטטיסטיקה תיאורית מסכמת נתונים עם מדדי מרכז (ממוצע, חציון, שכיח) ומדדי פיזור (טווח, שונות, סטיית תקן). הבנת מדדים אלה חיונית לקריאת נתונים בעולם האמיתי.",
+  "title_en": "Mean, median, mode and standard deviation",
+  "title_he": "ממוצע, חציון, שכיח וסטיית תקן",
+  "summary_en": "How to describe many numbers with just a few, and what each one tells you.",
+  "summary_he": "איך מתארים הרבה מספרים בכמה מספרים בודדים, ומה כל אחד מהם מספר.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Why Do We Summarize Data?",
-      "title_he": "למה אנחנו מסכמים נתונים?",
-      "body_en_md": "A class of 30 students just took a test. The teacher has 30 numbers spread across a page — how does she describe the results in one sentence? She needs a **summary**, not another list.\n\n**Descriptive statistics** compresses raw data into a few numbers that answer two questions:\n- **Centre:** What is typical? (mean, median, mode)\n- **Spread:** How scattered are the values? (range, variance, standard deviation)\n\nReal-life uses appear daily in Israeli news and science:\n- **Average salary** headlines often hide skew — the median worker earns far less than the mean suggests when a few executives earn millions.\n- **Medical norms:** body temperature 37°C is the centre; deviation from it signals illness.\n- **Sports analytics:** comparing players by average points *and* consistency (standard deviation).\n\nOn Bagrut math (3 units), you will compute these measures from raw lists and frequency tables, interpret which centre measure fits skewed data, and compare groups with the same mean but different spread. These tools reappear in probability and statistical inference later in your path.",
-      "body_he_md": "כיתה של 30 תלמידים זה עתה כתבה מבחן. למורה יש 30 מספרים על הדף — איך היא מתארת את התוצאות במשפט אחד? היא צריכה **סיכום**, לא רשימה נוספת.\n\n**סטטיסטיקה תיאורית** דוחסת נתונים גולמיים לכמה מספרים שעונים על שתי שאלות:\n- **מרכז:** מה אופייני? (ממוצע, חציון, שכיח)\n- **פיזור:** עד כמה הערכים מפוזרים? (טווח, שונות, סטיית תקן)\n\nשימושים מהחיים מופיעים יומיומית בחדשות ובמדע:\n- **כותרות משכורת ממוצעת** מסתירות לעיתים הטיה — העובד החציוני מרוויח הרבה פחות ממה שהממוצע מרמז כשמעט מנהלים מרוויחים מיליונים.\n- **נורמות רפואיות:** טמפרטורת גוף 37°C היא המרכז; סטייה ממנה מסמנת מחלה.\n- **ניתוח ספורט:** השוואת שחקנים לפי ממוצע נקודות *וגם* עקביות (סטיית תקן).\n\nבבגרות (3 יחידות) תחשבו מדדים אלה מרשימות ומטבלאות שכיחות, תפרשו איזה מדד מרכז מתאים לנתונים מוטים, ותשוו קבוצות עם אותו ממוצע אך פיזור שונה. הכלים חוזרים בהסתברות ובהסקה סטטיסטית בהמשך המסלול."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Measures of Center and Spread",
-      "title_he": "מדדי מרכז ופיזור",
-      "body_en_md": "Let a dataset contain $n$ values $x_1, x_2, \\ldots, x_n$.\n\n**Mean (average):** $\\bar{x} = \\frac{\\sum x_i}{n}$ — uses every observation; sensitive to outliers.\n\n**Median:** Sort ascending. Odd $n$: middle value at position $(n+1)/2$. Even $n$: average the two middle values.\n\n**Mode:** The value(s) appearing most often; a set may have no mode, one mode, or several (bimodal).\n\n**Range:** $R = x_{\\max} - x_{\\min}$ — simplest spread; depends only on two extremes.\n\n**Variance:** $\\sigma^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$ — average squared deviation. On Bagrut 3pt, divide by $n$ (population formula) unless the stem says *sample*.\n\n**Standard deviation:** $\\sigma = \\sqrt{\\sigma^2}$ — spread in the **same units** as the data.\n\n**Weighted mean (frequency tables):** $\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}$ where $f_i$ is how often score $x_i$ appears.\n\nInterpretation: $\\sigma$ measures typical distance from the mean. Small $\\sigma$ = tightly clustered; large $\\sigma$ = widely spread.",
-      "body_he_md": "יהיו $n$ ערכים $x_1, x_2, \\ldots, x_n$.\n\n**ממוצע:** $\\bar{x} = \\frac{\\sum x_i}{n}$ — משתמש בכל תצפית; רגיש לחריגים.\n\n**חציון:** מיון עולה. $n$ אי-זוגי: ערך אמצעי במיקום $(n+1)/2$. $n$ זוגי: ממוצע שני ערכים אמצעיים.\n\n**שכיח:** הערך (או הערכים) הכי תכופים; ייתכן שאין שכיח, שכיח אחד או כמה (דו-שכיח).\n\n**טווח:** $R = x_{\\max} - x_{\\min}$ — פיזור פשוט; תלוי רק בשני קיצוניים.\n\n**שונות:** $\\sigma^2 = \\frac{\\sum (x_i - \\bar{x})^2}{n}$ — ממוצע סטיות ריבועיות. בבגרות 3 יח' — חלוקה ב-$n$ (נוסחת אוכלוסייה) אלא אם כתוב *מדגם*.\n\n**סטיית תקן:** $\\sigma = \\sqrt{\\sigma^2}$ — פיזור ב**אותן יחידות** כמו הנתון.\n\n**ממוצע משוקלל (טבלאות):** $\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}$ כאשר $f_i$ — תדירות הציון $x_i$.\n\nפירוש: $\\sigma$ מודד מרחק טיפוסי מהממוצע. $\\sigma$ קטן = ריכוז; $\\sigma$ גדול = פיזור רחב."
+      "title_en": "How long does it take to get to school?",
+      "title_he": "כמה זמן לוקח להגיע לבית הספר?",
+      "body_en_md": "Five friends checked how many minutes their trip takes: 10, 10, 15, 20, 45.\n\nHow do you describe all of them with one number? One way: share the time out **equally**. Together it is 100 minutes, and there are 5 friends. Each gets 20 minutes. That is the **mean**, or average.",
+      "body_he_md": "חמישה חברים בדקו כמה דקות לוקחת להם הדרך: 10, 10, 15, 20, 45.\n\nאיך מתארים את כולם במספר אחד? אפשרות אחת: מחלקים את הזמן **שווה בשווה**. ביחד יש 100 דקות, ויש 5 חברים. לכל אחד יוצאות 20 דקות. זה **הממוצע**.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "max": 50,
+            "bars": [
+              {
+                "value": 10,
+                "text_he": "דנה",
+                "text_en": "Dana"
+              },
+              {
+                "value": 10,
+                "text_he": "יואב",
+                "text_en": "Yoav"
+              },
+              {
+                "value": 15,
+                "text_he": "נועה",
+                "text_en": "Noa"
+              },
+              {
+                "value": 20,
+                "text_he": "עומר",
+                "text_en": "Omer"
+              },
+              {
+                "value": 45,
+                "tone": "accent",
+                "text_he": "תמר",
+                "text_en": "Tamar"
+              }
+            ],
+            "caption_he": "הממוצע הוא 20 דקות, אף שרק לעומר לוקח בדיוק 20.",
+            "caption_en": "The mean is 20 minutes, although only Omer takes exactly 20."
+          }
+        ],
+        "key_he": "ממוצע: מחברים הכול ומחלקים במספר הנתונים.",
+        "key_en": "Mean: add everything up and divide by how many numbers there are.",
+        "tries": [
+          {
+            "prompt_he": "מה הממוצע של 4, 6 ו-11?",
+            "prompt_en": "What is the mean of 4, 6 and 11?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "כמה הם ביחד? לכמה מספרים מחלקים?",
+            "hint_en": "What is the total? How many numbers share it?",
+            "right_he": "הסכום הוא $21$, ויש 3 מספרים: $21:3=7$.",
+            "right_en": "The total is $21$, and there are 3 numbers: $21\\div 3=7$.",
+            "slips": [
+              {
+                "answer": "21",
+                "say_he": "זה הסכום. נשאר לחלק במספר הנתונים.",
+                "say_en": "That is the total. Now divide by how many numbers there are."
+              },
+              {
+                "answer": "6",
+                "say_he": "6 הוא המספר שבאמצע. לממוצע צריך לחבר ולחלק.",
+                "say_en": "6 is the number in the middle. For the mean, add and divide."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Mean vs. Median — When to Use Which?",
-      "title_he": "ממוצע לעומת חציון — מתי להשתמש במה?",
-      "body_en_md": "**Mean vs median — choosing the right centre:**\nUse the **mean** when data are roughly symmetric and free of extreme outliers — it uses every value and works well in algebra (finding a missing score). Use the **median** when the distribution is **skewed** (salaries, house prices) or when a few extreme values would distort the average.\n\n**Example — salary skew:** Ten workers earn 4000₪/month; the CEO earns 100,000₪.\n- Mean: $(10 \\times 4000 + 100000)/11 \\approx 12{,}727$₪ — pulled up by one outlier.\n- Median: 4000₪ — half the workers earn at most this; far more representative.\n\n**Standard deviation in context:**\nClass A scores: 70, 70, 70, 70, 70 — mean = 70, $\\sigma = 0$ (no spread).\nClass B scores: 10, 40, 70, 100, 130 — mean = 70, $\\sigma$ is large.\nSame mean, opposite stories about consistency.\n\n**Scaling rules (exam favourites):**\n- Adding constant $c$ to every value: new mean $=\\bar{x}+c$; $\\sigma$ unchanged.\n- Multiplying by constant $k$: new mean $=k\\bar{x}$; new $\\sigma = |k|\\sigma$.\n\n**Mode** suits categorical data or discrete values with clear peaks — e.g., most common shoe size sold.",
-      "body_he_md": "**ממוצע מול חציון — בחירת מרכז:**\nהשתמשו ב**ממוצע** כשהנתונים סימטריים בערך וללא חריגים קיצוניים — הוא משתמש בכל ערך ומתאים לאלגברה (מציאת ציון חסר). השתמשו ב**חציון** כשההתפלגות **מוטה** (משכורות, מחירי דירות) או כשכמה ערכים קיצוניים מעוותים את הממוצע.\n\n**דוגמה — הטיית משכורות:** עשרה עובדים 4000₪; מנכ\"ל 100,000₪.\n- ממוצע: $\\approx 12{,}727$₪ — נמשך על ידי חריג אחד.\n- חציון: 4000₪ — חצי העובדים מרוויחים לכל היותר זאת; הרבה יותר מייצג.\n\n**סטיית תקן בהקשר:**\nכיתה א: 70, 70, 70, 70, 70 — ממוצע 70, $\\sigma = 0$ (אין פיזור).\nכיתה ב: 10, 40, 70, 100, 130 — ממוצע 70, $\\sigma$ גדול.\nאותו ממוצע, סיפורים הפוכים על עקביות.\n\n**כללי קנה מידה (אהובים בבחינה):**\n- הוספת קבוע $c$: ממוצע חדש $=\\bar{x}+c$; $\\sigma$ לא משתנה.\n- הכפלה ב-$k$: ממוצע חדש $=k\\bar{x}$; $\\sigma$ חדש $= |k|\\sigma$.\n\n**שכיח** מתאים לנתונים קטגוריים או בדידים עם שיא ברור — למשל מידת נעל הנמכרת ביותר."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Mean and Median of a Dataset",
-      "title_he": "דוגמה פתורה 1 — ממוצע וחציון של קבוצת נתונים",
-      "body_en_md": "**Dataset:** $\\{3, 7, 8, 2, 9, 5\\}$\n\n**Find:** mean and median.\n\n### Move 1 — Compute the mean.\nAdd all six values: $3+7+8+2+9+5=34$. Divide by $n=6$:\n$$\\bar{x} = \\frac{34}{6} \\approx 5.67$$\n\n### Move 2 — Sort the data ascending.\nMedian requires sorted order — never skip this step:\n$$2, 3, 5, 7, 8, 9$$\n\n### Move 3 — Find the median ($n=6$, even).\nWith even count, average the two middle values at positions 3 and 4:\n$$\\text{Median} = \\frac{5 + 7}{2} = 6$$\n\n**Answer:** Mean $\\approx 5.67$, Median $= 6$.\n\n**Exam habit:** Write \"positions 3 and 4\" before averaging — graders award the even-$n$ rule separately from the final number.\n\n**Sanity check:** Median 6 is close to mean 5.67 for this fairly symmetric set; a large gap would signal skew or an outlier worth investigating.\n\n**Transfer:** The same sort-then-locate workflow applies to quartiles and frequency-table medians later in this lesson.",
-      "body_he_md": "**קבוצת נתונים:** $\\{3, 7, 8, 2, 9, 5\\}$\n\n**מצאו:** ממוצע וחציון.\n\n### צעד 1 — חישוב ממוצע.\nסכום שש הערכים: $3+7+8+2+9+5=34$. חלוקה ב-$n=6$:\n$$\\bar{x} = \\frac{34}{6} \\approx 5.67$$\n\n### צעד 2 — מיון עולה.\nחציון דורש סדר — לעולם אל תדלגו על מיון:\n$$2, 3, 5, 7, 8, 9$$\n\n### צעד 3 — חציון ($n=6$, זוגי).\nבספירה זוגית, ממוצע שני ערכים אמצעיים במיקומים 3 ו-4:\n$$\\text{median} = \\frac{5 + 7}{2} = 6$$\n\n**תשובה:** ממוצע $\\approx 5.67$, חציון $= 6$.\n\n**הרגל לבחינה:** כתבו \"מיקומים 3 ו-4\" לפני הממוצע — המעריך מעניק נקודות על כלל $n$ הזוגי, לא רק על המספר הסופי.\n\n**בדיקה:** חציון 6 קרוב לממוצע 5.67 — קבוצה סימטרית בערך; פער גדול היה מרמז על הטיה או על ערך חריג.\n\n**העברה:** אותו סדר מיון-ואיתור חל על רבעונים וחציון מטבלת שכיחויות בהמשך השיעור."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the mean, median, mode, and range of: $\\{4, 8, 6, 8, 3, 7, 8, 2\\}$.",
-      "body_he_md": "מצאו ממוצע, חציון, שכיח וטווח של: $\\{4, 8, 6, 8, 3, 7, 8, 2\\}$.",
-      "checkpoint_solution_en": "**Step 1 — Mean.** Sum all eight values: $4+8+6+8+3+7+8+2=46$. Mean $=46/8=5.75$.\n\n**Step 2 — Sort ascending.** Median and mode both require ordered data: $2,3,4,6,7,8,8,8$.\n\n**Step 3 — Median.** Even $n=8$: average the values at positions 4 and 5: $(6+7)/2=6.5$.\n\n**Step 4 — Mode.** Tally frequencies: 8 appears three times; every other value appears once. Mode $=8$ (most frequent).\n\n**Step 5 — Range.** $R=x_{\\max}-x_{\\min}=8-2=6$.\n\n**Check:** Mean 5.75, median 6.5, and mode 8 differ slightly — normal when one value repeats. Range 6 matches the spread from 2 to 8.",
-      "checkpoint_solution_he": "**שלב 1 — ממוצע.** סכום שמונה ערכים: $4+8+6+8+3+7+8+2=46$. ממוצע $=46/8=5.75$.\n\n**שלב 2 — מיון עולה.** חציון ושכיח דורשים סדר: $2,3,4,6,7,8,8,8$.\n\n**שלב 3 — חציון.** $n=8$ זוגי: ממוצע ערכים במיקומים 4 ו-5: $(6+7)/2=6.5$.\n\n**שלב 4 — שכיח.** ספירת תדירויות: 8 מופיע שלוש פעמים; שאר הערכים פעם אחת. שכיח $=8$.\n\n**שלב 5 — טווח.** $R=8-2=6$.\n\n**בדיקה:** ממוצע 5.75, חציון 6.5 ושכיח 8 שונים מעט — תקין כשערך חוזר. טווח 6 תואם את המרחק מ-2 עד 8."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Mean from a Frequency Table",
-      "title_he": "דוגמה פתורה 2 — ממוצע מטבלת שכיחויות",
-      "body_en_md": "**Frequency table of test scores:**\n\n| Score | Frequency |\n|-------|-----------|\n| 60 | 3 |\n| 70 | 8 |\n| 80 | 12 |\n| 90 | 5 |\n| 100 | 2 |\n\n**Find:** mean score.\n\n### Move 1 — Compute each product $f_i \\cdot x_i$.\n$$60 \\times 3 = 180,\\quad 70 \\times 8 = 560,\\quad 80 \\times 12 = 960,\\quad 90 \\times 5 = 450,\\quad 100 \\times 2 = 200$$\nWeighted sum: $\\sum f_i x_i = 180 + 560 + 960 + 450 + 200 = 2350$.\n\n### Move 2 — Total number of students $n$.\n$$n = 3 + 8 + 12 + 5 + 2 = 30$$\n\n### Move 3 — Apply the weighted mean formula.\n$$\\bar{x} = \\frac{\\sum f_i x_i}{n} = \\frac{2350}{30} \\approx 78.3$$\n\n**Answer:** Mean score $\\approx 78.3$.\n\n**Why not average the score column?** $(60+70+80+90+100)/5=80$ ignores that 80 was earned by 12 students — weighting is essential.\n\n**Exam tip:** Show the $\\sum f_ix_i$ line before dividing — one sign error here is the most common lost mark on frequency-table questions.\n\n**Transfer:** The same table supports finding the median via cumulative counts in the next checkpoint.",
-      "body_he_md": "**טבלת שכיחויות של ציוני מבחן:**\n\n| ציון | שכיחות |\n|------|--------|\n| 60 | 3 |\n| 70 | 8 |\n| 80 | 12 |\n| 90 | 5 |\n| 100 | 2 |\n\n**מצאו:** ממוצע.\n\n### צעד 1 — חישוב כל מכפלה $f_i \\cdot x_i$.\n$$60 \\times 3 = 180,\\quad 70 \\times 8 = 560,\\quad 80 \\times 12 = 960,\\quad 90 \\times 5 = 450,\\quad 100 \\times 2 = 200$$\nסכום משוקלל: $\\sum f_i x_i = 2350$.\n\n### צעד 2 — מספר תלמידים $n=30$.\n\n### צעד 3 — נוסחת ממוצע משוקלל.\n$$\\bar{x} = \\frac{2350}{30} \\approx 78.3$$\n\n**תשובה:** ממוצע $\\approx 78.3$.\n\n**למה לא ממוצע עמודת הציונים?** $(60+70+80+90+100)/5=80$ מתעלם מ-12 תלמידים שקיבלו 80 — משקל חובה.\n\n**טיפ לבחינה:** הציגו את $\\sum f_ix_i$ לפני החלוקה — שגיאת סימן כאן היא איבוד נקודות נפוץ בבחינות בגרות.\n\n**העברה:** אותה טבלה תומכת בחציון דרך ספירה מצטברת של תדירויות בתרגיל הבא."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "From the frequency table above, find the median score.",
-      "body_he_md": "מהטבלה לעיל, מצאו את החציון.",
-      "checkpoint_solution_en": "**Step 1 — Total count.** $n=3+8+12+5+2=30$ students.\n\n**Step 2 — Median positions.** For even $n=30$, the median uses the average of the 15th and 16th values when all scores are listed in order.\n\n**Step 3 — Cumulative frequencies.** Score 60 → 3 students; 70 → $3+8=11$; 80 → $11+12=23$. Both the 15th and 16th students scored 80.\n\n**Answer:** Median $=80$.\n\n**Check:** Twelve of thirty students (40%) scored exactly 80 — the median landing in that group matches the bulk of the class.",
-      "checkpoint_solution_he": "**שלב 1 — ספירה.** $n=3+8+12+5+2=30$ תלמידים.\n\n**שלב 2 — מיקומי חציון.** ב-$n=30$ (זוגי), החציון הוא ממוצע הערך ה-15 וה-16 ברשימה ממוינת.\n\n**שלב 3 — שכיחויות מצטברות.** ציון 60 → 3; 70 → 11; 80 → 23. התלמידים במקומות 15 ו-16 קיבלו 80.\n\n**תשובה:** חציון $=80$.\n\n**בדיקה:** 12 מתוך 30 (40%) קיבלו בדיוק 80 — החציון בקבוצה זו תואם את רוב הכיתה."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Standard Deviation and Comparing Classes",
-      "title_he": "דוגמה פתורה 3 — סטיית תקן והשוואת כיתות",
-      "body_en_md": "**Two classes, both with mean = 70:**\n- Class A: $\\{65, 68, 70, 72, 75\\}$ — tightly clustered around 70.\n- Class B: $\\{50, 60, 70, 80, 90\\}$ — evenly spread from 50 to 90.\n\n**Question:** Which class has the larger standard deviation?\n\n### Move 1 — Class A: compute variance step by step.\nDeviations from 70: $-5,-2,0,2,5$. Squared: $25,4,0,4,25$. Sum $=58$.\n$$\\sigma_A^2 = \\frac{58}{5} = 11.6, \\quad \\sigma_A = \\sqrt{11.6} \\approx 3.4$$\n\n### Move 2 — Class B: same procedure.\nDeviations: $-20,-10,0,10,20$. Squared: $400,100,0,100,400$. Sum $=1000$.\n$$\\sigma_B^2 = \\frac{1000}{5} = 200, \\quad \\sigma_B = \\sqrt{200} \\approx 14.1$$\n\n**Conclusion:** Class B has roughly **four times** the standard deviation despite the identical mean.\n\n**Interpretation:** In Class A, most students scored within a few points of 70; in Class B, scores span 40 points — high performers and strugglers coexist.\n\n**Exam tip:** Always compute $\\sigma$ for both groups before comparing — never judge spread by eye or range alone when sample sizes differ.",
-      "body_he_md": "**שתי כיתות, שתיהן עם ממוצע 70:**\n- כיתה א: $\\{65, 68, 70, 72, 75\\}$ — צפופות סביב 70.\n- כיתה ב: $\\{50, 60, 70, 80, 90\\}$ — פרוסות מ-50 עד 90.\n\n**שאלה:** לאיזו כיתה סטיית תקן גדולה יותר?\n\n### צעד 1 — כיתה א: חישוב שונות שלב-שלב.\nסטיות מ-70: $-5,-2,0,2,5$. בריבוע: $25,4,0,4,25$. סכום $=58$.\n$$\\sigma_A^2 = \\frac{58}{5} = 11.6, \\quad \\sigma_A \\approx 3.4$$\n\n### צעד 2 — כיתה ב: אותה שיטה.\nסטיות: $-20,-10,0,10,20$. בריבוע: $400,100,0,100,400$. סכום $=1000$.\n$$\\sigma_B^2 = 200, \\quad \\sigma_B \\approx 14.1$$\n\n**מסקנה:** לכיתה ב סטיית תקן גדולה פי **~4** למרות ממוצע זהה.\n\n**פירוש:** בכיתה א רוב התלמידים בתוך כמה נקודות מ-70; בכיתה ב הציונים נפרשים על 40 נקודות — מצטיינים ומתקשים יחד.\n\n**טיפ לבחינה:** חשבו $\\sigma$ לשתי הקבוצות לפני השוואה — אל תשפטו בעין או לפי טווח בלבד."
+      "title_en": "One number can pull the mean",
+      "title_he": "מספר אחד יכול למשוך את הממוצע",
+      "body_en_md": "Say Tamar moves house and her trip gets longer. The other four did not change anything. What happens to the mean of all of them?\n\nMove it and see.",
+      "body_he_md": "נניח שתמר עוברת דירה, והדרך שלה מתארכת. ארבעת האחרים לא שינו כלום. מה קורה לממוצע של כולם?\n\nהזיזו ובדקו.",
+      "step": {
+        "slider": {
+          "min": 20,
+          "max": 95,
+          "step": 5,
+          "start": 45,
+          "label_he": "הדרך של תמר, בדקות",
+          "label_en": "Tamar's trip, in minutes"
+        },
+        "readouts": [
+          {
+            "value": "(55+t)/5",
+            "label_he": "הממוצע של החמישה",
+            "label_en": "The mean of the five"
+          }
+        ],
+        "figures": [
+          {
+            "type": "bars",
+            "max": 100,
+            "bars": [
+              {
+                "value": 10,
+                "text_he": "דנה",
+                "text_en": "Dana"
+              },
+              {
+                "value": 10,
+                "text_he": "יואב",
+                "text_en": "Yoav"
+              },
+              {
+                "value": 15,
+                "text_he": "נועה",
+                "text_en": "Noa"
+              },
+              {
+                "value": 20,
+                "text_he": "עומר",
+                "text_en": "Omer"
+              },
+              {
+                "value": "t",
+                "tone": "accent",
+                "text_he": "תמר",
+                "text_en": "Tamar"
+              }
+            ],
+            "alt_he": "חמש עמודות: 10, 10, 15, 20, ואצל תמר {t}.",
+            "alt_en": "Five bars: 10, 10, 15, 20, and {t} for Tamar."
+          }
+        ],
+        "key_he": "מספר אחד חריג מושך אליו את הממוצע.",
+        "key_en": "One unusual number pulls the mean towards it.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "עם 45 דקות: $\\frac{10+10+15+20+45}{5}=20$.\n\nעם 95 דקות: $\\frac{10+10+15+20+95}{5}=30$.\n\nרק מספר אחד השתנה, והממוצע קפץ ב-10.",
+            "body_en": "With 45 minutes: $\\frac{10+10+15+20+45}{5}=20$.\n\nWith 95 minutes: $\\frac{10+10+15+20+95}{5}=30$.\n\nOnly one number changed, and the mean jumped by 10."
+          },
+          {
+            "kind": "graph",
+            "body_he": "דמיינו שמיישרים את העמודות: לוקחים מהגבוהות ומוסיפים לנמוכות, עד שכולן שוות. הגובה המשותף הוא הממוצע.",
+            "body_en": "Imagine levelling the bars: take from the tall ones and add to the short ones until all are equal. The shared height is the mean.",
+            "figure": {
+              "type": "bars",
+              "max": 50,
+              "bars": [
+                {
+                  "value": 20,
+                  "text_he": "דנה",
+                  "text_en": "Dana"
+                },
+                {
+                  "value": 20,
+                  "text_he": "יואב",
+                  "text_en": "Yoav"
+                },
+                {
+                  "value": 20,
+                  "text_he": "נועה",
+                  "text_en": "Noa"
+                },
+                {
+                  "value": 20,
+                  "text_he": "עומר",
+                  "text_en": "Omer"
+                },
+                {
+                  "value": 20,
+                  "text_he": "תמר",
+                  "text_en": "Tamar"
+                }
+              ],
+              "alt_he": "חמש עמודות שוות בגובה 20.",
+              "alt_en": "Five equal bars of height 20."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "חשבו על נדנדה עם משקולות במקומות 10, 10, 15, 20 ו-45. הממוצע הוא הנקודה שבה היא מאוזנת. משקולת רחוקה מזיזה את הנקודה הרבה.",
+            "body_en": "Think of a seesaw with weights at 10, 10, 15, 20 and 45. The mean is the point where it balances. A weight far away moves that point a lot.",
+            "figure": {
+              "type": "line",
+              "from": 0,
+              "to": 50,
+              "ticks": [
+                0,
+                10,
+                20,
+                45
+              ],
+              "points": [
+                {
+                  "at": 10
+                },
+                {
+                  "at": 15
+                },
+                {
+                  "at": 20,
+                  "text_he": "ממוצע",
+                  "text_en": "Mean"
+                },
+                {
+                  "at": 45
+                }
+              ],
+              "alt_he": "ציר עם הנתונים, והממוצע ב-20.",
+              "alt_en": "A line with the numbers, and the mean at 20."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "הממוצע עונה על השאלה \"כמה היה לכל אחד, אילו כולם היו שווים?\". הוא לא אומר שיש מישהו כזה.\n\nנסו להסביר לחבר למה ממוצע של 20 לא אומר שלרוב האנשים לוקח 20 דקות.",
+            "body_en": "The mean answers \"how much would each one have if all were equal?\". It does not say that such a person exists.\n\nTry explaining to a friend why a mean of 20 does not say that most people take 20 minutes."
+          },
+          {
+            "kind": "life",
+            "body_he": "בחנות קטנה עובדים ארבעה מוכרים שמרוויחים 8,000 ₪ ומנהל שמרוויח 33,000 ₪. השכר הממוצע הוא 13,000 ₪, אבל אף מוכר לא מרוויח כך.",
+            "body_en": "A small shop has four sellers who earn ₪8,000 and a manager who earns ₪33,000. The mean pay is ₪13,000, but no seller earns that."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "הדרך של תמר התארכה מ-45 ל-70 דקות. מה הממוצע החדש?",
+            "prompt_en": "Tamar's trip grew from 45 to 70 minutes. What is the new mean?",
+            "accept": [
+              "25"
+            ],
+            "hint_he": "הסכום הישן היה 100. בכמה הוא גדל?",
+            "hint_en": "The old total was 100. By how much did it grow?",
+            "right_he": "הסכום גדל ב-25 ל-125, ולכן $125:5=25$.",
+            "right_en": "The total grew by 25 to 125, so $125\\div 5=25$.",
+            "slips": [
+              {
+                "answer": "45",
+                "say_he": "הוספתם 25 לממוצע. ה-25 מתחלק בין חמישה.",
+                "say_en": "You added 25 to the mean. The 25 is shared by five."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Skew, Quartiles, and Why the Median Survives Outliers",
-      "title_he": "אסימטריה, רבעונים, ולמה החציון שורד חריגים",
-      "body_en_md": "Beyond mean and standard deviation, real data has a **shape**, and the way center-measures respond to that shape is what makes them useful — or misleading.\n\n### Resistance: why the median is 'robust'\nA statistic is **robust** if a few extreme values barely move it. The median is robust because it only cares about the *middle position*, not the actual sizes of the extremes. Change the top salary in a company from \\$200k to \\$200 million and the median salary doesn't budge — but the mean explodes. The mean uses every value's magnitude, so a single outlier can hijack it. This is why incomes, house prices, and other skewed quantities are almost always reported by **median**.\n\n### Skew: reading the mean–median gap\n- **Symmetric** data: mean $\\approx$ median.\n- **Right-skewed** (a long tail of high values): mean $>$ median — the tail pulls the mean up.\n- **Left-skewed** (a long tail of low values): mean $<$ median.\n\nSo comparing the mean and median is a free skewness detector, no graph required.\n\n### Quartiles and the IQR\nSorting the data and splitting it into four equal parts gives the quartiles $Q_1, Q_2(=\\text{median}), Q_3$. The **interquartile range**\n$$\\text{IQR} = Q_3 - Q_1$$\nis the spread of the *middle 50%* of the data. Like the median, it ignores the extreme tails, so it's a robust companion to standard deviation. A common outlier rule flags any value below $Q_1 - 1.5\\,\\text{IQR}$ or above $Q_3 + 1.5\\,\\text{IQR}$.\n\n### Choosing the right pair\n- Roughly symmetric, no wild outliers → **mean + standard deviation**.\n- Skewed or outlier-prone → **median + IQR**.\n\nMatching the summary to the shape of the data is the core judgement of descriptive statistics.",
-      "body_he_md": "מעבר לממוצע ולסטיית התקן, לנתונים אמיתיים יש **צורה**, והאופן שבו מדדי-המרכז מגיבים לצורה הזו הוא מה שהופך אותם לשימושיים — או מטעים.\n\n### עמידוּת: למה החציון 'חסין'\nמדד הוא **חסין** אם ערכים קיצוניים בודדים בקושי מזיזים אותו. החציון חסין כי אכפת לו רק מה*מיקום האמצעי*, לא מהגדלים בפועל של הקצוות. שנו את השכר הגבוה בחברה מ-\\$200k ל-\\$200 מיליון והחציון לא זז — אך הממוצע מתפוצץ. הממוצע משתמש בגודל של כל ערך, ולכן חריג יחיד יכול לחטוף אותו. לכן הכנסות, מחירי דירות וכמויות מוטות אחרות מדווחים כמעט תמיד לפי **חציון**.\n\n### אסימטריה: קריאת הפער ממוצע–חציון\n- נתונים **סימטריים**: ממוצע $\\approx$ חציון.\n- **מוטים ימינה** (זנב ארוך של ערכים גבוהים): ממוצע $>$ חציון — הזנב מושך את הממוצע למעלה.\n- **מוטים שמאלה** (זנב ארוך של ערכים נמוכים): ממוצע $<$ חציון.\n\nולכן השוואת הממוצע והחציון היא גלאי-אסימטריה חינמי, ללא צורך בגרף.\n\n### רבעונים וה-IQR\nמיון הנתונים וחלוקתם לארבעה חלקים שווים נותנים את הרבעונים $Q_1, Q_2(=\\text{median}), Q_3$. ה**טווח הבין-רבעוני**\n$$\\text{IQR} = Q_3 - Q_1$$\nהוא הפיזור של ה*50% האמצעיים* של הנתונים. כמו החציון, הוא מתעלם מהזנבות הקיצוניים, ולכן הוא בן-לוויה חסין לסטיית התקן. כלל חריגים נפוץ מסמן כל ערך מתחת ל-$Q_1 - 1.5\\,\\text{IQR}$ או מעל $Q_3 + 1.5\\,\\text{IQR}$.\n\n### בחירת הזוג הנכון\n- סימטרי בקירוב, ללא חריגים פראיים ← **ממוצע + סטיית תקן**.\n- מוטה או נוטה-לחריגים ← **חציון + IQR**.\n\nהתאמת הסיכום לצורת הנתונים היא שיקול-הדעת המרכזי של סטטיסטיקה תיאורית.",
-      "level_min": 4
+      "title_en": "The median: who stands in the middle?",
+      "title_he": "החציון: מי עומד באמצע?",
+      "body_en_md": "Put the numbers in order from small to large and take the middle one:\n\n$$10,\\ 10,\\ \\mathbf{15},\\ 20,\\ 45$$\n\nThe **median** is 15. Half of the friends take that time or less, and half take that time or more.\n\nAn even number of values? Then two stand in the middle, and the median is their mean. For example in $2, 4, 6, 9$ the median is $\\frac{4+6}{2}=5$.",
+      "body_he_md": "מסדרים את הנתונים מהקטן לגדול ולוקחים את האמצעי:\n\n$$10,\\ 10,\\ \\mathbf{15},\\ 20,\\ 45$$\n\n**החציון** הוא 15. חצי מהחברים מגיעים בזמן הזה או פחות, וחצי בזמן הזה או יותר.\n\nיש מספר זוגי של נתונים? אז שניים עומדים באמצע, והחציון הוא הממוצע שלהם. למשל ב-$2, 4, 6, 9$ החציון הוא $\\frac{4+6}{2}=5$.",
+      "step": {
+        "key_he": "קודם מסדרים, ורק אז מחפשים את האמצע.",
+        "key_en": "Put them in order first, and only then look for the middle.",
+        "tries": [
+          {
+            "prompt_he": "מה החציון של 8, 3, 12, 5?",
+            "prompt_en": "What is the median of 8, 3, 12, 5?",
+            "accept": [
+              "6.5",
+              "13/2"
+            ],
+            "hint_he": "סדרו מהקטן לגדול. מי שני המספרים שבאמצע?",
+            "hint_en": "Put them in order. Which two are in the middle?",
+            "right_he": "לפי הסדר: $3, 5, 8, 12$. באמצע 5 ו-8, ולכן $\\frac{5+8}{2}=6.5$.",
+            "right_en": "In order: $3, 5, 8, 12$. In the middle are 5 and 8, so $\\frac{5+8}{2}=6.5$.",
+            "slips": [
+              {
+                "answer": "7.5",
+                "say_he": "לקחתם את האמצע בלי לסדר. קודם מסדרים מהקטן לגדול.",
+                "say_en": "You took the middle without ordering. First go from small to large."
+              },
+              {
+                "answer": "7",
+                "say_he": "זה הממוצע. לחציון מסתכלים רק על מי שבאמצע.",
+                "say_en": "That is the mean. For the median, look only at the middle."
+              }
+            ]
+          },
+          {
+            "prompt_he": "הדרך של תמר מתארכת מ-45 ל-95. מה קורה לחציון של החמישה?",
+            "prompt_en": "Tamar's trip grows from 45 to 95. What happens to the median of the five?",
+            "options_he": [
+              "גדל ב-10",
+              "לא משתנה",
+              "גדל ב-50"
+            ],
+            "options_en": [
+              "It grows by 10",
+              "It stays the same",
+              "It grows by 50"
+            ],
+            "correct": 1,
+            "hint_he": "מי עומד עכשיו באמצע?",
+            "hint_en": "Who stands in the middle now?",
+            "right_he": "החציון נשאר 15. תמר עדיין אחרונה בסדר, ולא חשוב כמה רחוק.",
+            "right_en": "The median stays 15. Tamar is still last in line, no matter how far."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The mode and the range",
+      "title_he": "השכיח והטווח",
+      "body_en_md": "Today a shop sold shoes in sizes $38, 39, 39, 39, 40, 42$.\n\nThe **mode** is what appears most often: 39. That is what the shop should order.\n\nThe **range** is the distance from the smallest to the largest: $42-38=4$. It tells you how spread out the numbers are.",
+      "body_he_md": "חנות מכרה היום נעליים במידות $38, 39, 39, 39, 40, 42$.\n\n**השכיח** הוא מה שמופיע הכי הרבה פעמים: 39. זה מה שהחנות צריכה להזמין.\n\n**הטווח** הוא המרחק בין הגדול לקטן: $42-38=4$. הוא אומר כמה הנתונים מפוזרים.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "max": 4,
+            "bars": [
+              {
+                "value": 1,
+                "text": "38"
+              },
+              {
+                "value": 3,
+                "tone": "accent",
+                "text": "39"
+              },
+              {
+                "value": 1,
+                "text": "40"
+              },
+              {
+                "value": 1,
+                "text": "42"
+              }
+            ],
+            "caption_he": "העמודה הגבוהה ביותר מראה את השכיח.",
+            "caption_en": "The tallest bar shows the mode."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה השכיח של 5, 7, 7, 8, 5, 7?",
+            "prompt_en": "What is the mode of 5, 7, 7, 8, 5, 7?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "איזה מספר מופיע הכי הרבה פעמים?",
+            "hint_en": "Which number appears most often?",
+            "right_he": "7 מופיע 3 פעמים, יותר מכל מספר אחר.",
+            "right_en": "7 appears 3 times, more than any other number.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "3 הוא מספר הפעמים. השכיח הוא המספר עצמו.",
+                "say_en": "3 is how many times. The mode is the number itself."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה הטווח של אותם מספרים?",
+            "prompt_en": "And what is the range of the same numbers?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "הגדול פחות הקטן.",
+            "hint_en": "The largest minus the smallest.",
+            "right_he": "$8-5=3$.",
+            "right_en": "$8-5=3$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Quartiles, IQR, and Spotting an Outlier",
-      "title_he": "דוגמה פתורה 4 — רבעונים, IQR, וזיהוי חריג",
-      "body_en_md": "**Problem.** A shop records daily sales (in units): $\\{4, 6, 7, 8, 9, 10, 40\\}$. Find the median, $Q_1$, $Q_3$, the IQR, and test whether $40$ is an outlier by the $1.5\\,\\text{IQR}$ rule. Compare the mean and median.\n\n### Step 1: Sort (already sorted) and find the median\nThere are $n=7$ values; the median is the $4$th value: $Q_2 = 8$.\n\n### Step 2: Quartiles\nLower half (below the median): $\\{4,6,7\\}$ → $Q_1 = 6$ (its middle). Upper half: $\\{9,10,40\\}$ → $Q_3 = 10$.\n\n### Step 3: IQR\n$$\\text{IQR} = Q_3 - Q_1 = 10 - 6 = 4.$$\n\n### Step 4: Outlier test\nUpper fence $= Q_3 + 1.5\\,\\text{IQR} = 10 + 1.5(4) = 10 + 6 = 16.$ Since $40 > 16$, the value $40$ **is an outlier**.\n\n### Step 5: Mean vs median\n$$\\bar{x} = \\frac{4+6+7+8+9+10+40}{7} = \\frac{84}{7} = 12.$$\nThe mean ($12$) sits well above the median ($8$) — the single big day drags the mean up, the classic signature of a right-skewed set with a high outlier.\n\n**Answer:** median $=8$, $Q_1=6$, $Q_3=10$, $\\text{IQR}=4$; $40$ is an outlier; mean $=12 >$ median $=8$, so report the **median** here — it describes a typical day, while the mean is inflated by one exceptional day.",
-      "body_he_md": "**בעיה.** חנות רושמת מכירות יומיות (ביחידות): $\\{4, 6, 7, 8, 9, 10, 40\\}$. מצאו את החציון, $Q_1$, $Q_3$, ה-IQR, ובדקו אם $40$ הוא חריג לפי כלל $1.5\\,\\text{IQR}$. השוו ממוצע וחציון.\n\n### שלב 1: מיון (כבר ממוין) ומציאת החציון\nיש $n=7$ ערכים; החציון הוא הערך ה-$4$: $Q_2 = 8$.\n\n### שלב 2: רבעונים\nחצי תחתון (מתחת לחציון): $\\{4,6,7\\}$ ← $Q_1 = 6$ (האמצע שלו). חצי עליון: $\\{9,10,40\\}$ ← $Q_3 = 10$.\n\n### שלב 3: IQR\n$$\\text{IQR} = Q_3 - Q_1 = 10 - 6 = 4.$$\n\n### שלב 4: מבחן חריג\nגדר עליונה $= Q_3 + 1.5\\,\\text{IQR} = 10 + 1.5(4) = 10 + 6 = 16.$ מכיוון ש-$40 > 16$, הערך $40$ **הוא חריג**.\n\n### שלב 5: ממוצע מול חציון\n$$\\bar{x} = \\frac{4+6+7+8+9+10+40}{7} = \\frac{84}{7} = 12.$$\nהממוצע ($12$) יושב הרבה מעל החציון ($8$) — היום הגדול היחיד גורר את הממוצע למעלה, החתימה הקלאסית של מערך מוטה-ימינה עם חריג גבוה.\n\n**תשובה:** חציון $=8$, $Q_1=6$, $Q_3=10$, $\\text{IQR}=4$; $40$ הוא חריג; ממוצע $=12 >$ חציון $=8$, ולכן דווחו כאן את ה**חציון** — הוא מתאר יום טיפוסי, בעוד הממוצע מנופח בגלל יום חריג אחד.",
-      "level_min": 4
+      "title_en": "When the numbers are in a table",
+      "title_he": "כשהנתונים בטבלה",
+      "body_en_md": "**These are the marks in a class of 10 students. What are the mean and the median?**\n\n| Mark | 60 | 70 | 80 | 90 |\n|---|---|---|---|---|\n| How many students | 2 | 3 | 4 | 1 |\n\n**Mean.** Each mark counts as many times as it appears:\n\n$$60\\cdot2+70\\cdot3+80\\cdot4+90\\cdot1=740$$\n\nThere are 10 students, so $740\\div 10=74$.\n\n**Median.** The fifth and sixth students are in the middle. The first two got 60 and the next three 70. So the fifth got 70 and the sixth 80. The median is $\\frac{70+80}{2}=75$.",
+      "body_he_md": "**בכיתה של 10 תלמידים אלה הציונים. מה הממוצע ומה החציון?**\n\n| ציון | 60 | 70 | 80 | 90 |\n|---|---|---|---|---|\n| כמה תלמידים | 2 | 3 | 4 | 1 |\n\n**ממוצע.** כל ציון נספר כמה פעמים שהוא מופיע:\n\n$$60\\cdot2+70\\cdot3+80\\cdot4+90\\cdot1=740$$\n\nיש 10 תלמידים, ולכן $740:10=74$.\n\n**חציון.** התלמידים החמישי והשישי באמצע. שני הראשונים קיבלו 60, ושלושת הבאים 70. לכן החמישי קיבל 70 והשישי 80. החציון הוא $\\frac{70+80}{2}=75$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "ל-3 ילדים אין אחים, ל-5 יש אח אחד ול-2 יש שני אחים. מה ממוצע האחים?",
+            "prompt_en": "3 children have no siblings, 5 have one and 2 have two. What is the mean number of siblings?",
+            "accept": [
+              "0.9",
+              "9/10"
+            ],
+            "hint_he": "כמה אחים יש בסך הכול? כמה ילדים?",
+            "hint_en": "How many siblings are there in all? How many children?",
+            "right_he": "$0\\cdot3+1\\cdot5+2\\cdot2=9$ אחים, ויש 10 ילדים: $0.9$.",
+            "right_en": "$0\\cdot3+1\\cdot5+2\\cdot2=9$ siblings, and there are 10 children: $0.9$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "נראה שחישבתם את הממוצע של 0, 1 ו-2. צריך לספור גם כמה ילדים יש בכל עמודה.",
+                "say_en": "It looks like you took the mean of 0, 1 and 2. You also need how many children are in each column."
+              },
+              {
+                "answer": "3",
+                "say_he": "חילקתם ב-3. מחלקים במספר הילדים.",
+                "say_en": "You divided by 3. Divide by the number of children."
+              },
+              {
+                "answer": "9/7",
+                "say_he": "לא לשכוח את שלושת הילדים בלי אחים: בסך הכול יש 10 ילדים.",
+                "say_en": "Remember the children with no siblings: there are 10 children in all."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Step-by-Step Statistics",
-      "title_he": "מדריך שיטה — סטטיסטיקה שלב-שלב",
-      "body_en_md": "| Measure | Steps | When to use |\n|---------|-------|-------------|\n| Mean | Sum all values ÷ $n$ | Symmetric data, no outliers |\n| Median | Sort → middle (or avg of two middles) | Skewed data, outliers present |\n| Mode | Tally frequencies → highest count | Discrete / categorical peaks |\n| Range | $\\max - \\min$ | Quick two-extreme spread |\n| Variance | Mean → deviations → square → average | Formal spread calculation |\n| Std dev | $\\sqrt{\\text{variance}}$ | Same units as data |\n| Weighted mean | $\\bar{x} = \\frac{\\sum f_i x_i}{\\sum f_i}$ | Frequency tables |\n\n**Workflow checklist:** (1) Read the stem — raw list or table? (2) Sort if median needed. (3) Compute $\\bar{x}$. (4) Pick centre measure by data shape. (5) For spread: range for a glance, $\\sigma$ for precision. (6) Interpret in context — state units and which measure is more representative.\n\n**Comparison problems:** Same mean but different $\\sigma$ → smaller $\\sigma$ means more consistent performance.",
-      "body_he_md": "| מדד | שלבים | מתי? |\n|-----|-------|------|\n| ממוצע | סכום ÷ $n$ | נתונים סימטריים |\n| חציון | מיון → אמצע | נתונים מוטים/חריגים |\n| שכיח | ספירת תדירויות | שיאים בדידים |\n| טווח | $\\max - \\min$ | פיזור מהיר |\n| שונות | ממוצע → סטיות → ריבוע → ממוצע | חישוב פורמלי |\n| סטיית תקן | $\\sqrt{\\text{variance}}$ | יחידות כמו הנתון |\n| ממוצע משוקלל | $\\frac{\\sum f_i x_i}{\\sum f_i}$ | טבלאות |\n\n**רשימת בדיקה:** (1) קראו — רשימה או טבלה? (2) מיינו אם צריך חציון. (3) חשבו $\\bar{x}$. (4) בחרו מדד מרכז לפי צורת הנתונים. (5) לפיזור: טווח או $\\sigma$. (6) פרשו בהקשר — ציינו יחידות ואיזה מדד מייצג יותר.\n\n**השוואה:** אותו ממוצע, $\\sigma$ שונה → $\\sigma$ קטן = ביצועים עקביים יותר."
+      "kind": "theory",
+      "title_en": "Same mean, different story",
+      "title_he": "אותו ממוצע, סיפור אחר",
+      "body_en_md": "In two groups the mean mark is 70:\n\n- Group A: $65, 70, 75$\n- Group B: $40, 70, 100$\n\nIn group A everyone is similar. In group B the gaps are large. The mean does not tell you that, so you need another number: the **standard deviation**. It says roughly how far the numbers are from the mean.",
+      "body_he_md": "בשתי קבוצות הציון הממוצע הוא 70:\n\n- קבוצה א: $65, 70, 75$\n- קבוצה ב: $40, 70, 100$\n\nבקבוצה א כולם דומים. בקבוצה ב יש פערים גדולים. הממוצע לא מספר את זה, ולכן צריך מספר נוסף: **סטיית התקן**. היא אומרת כמה הנתונים רחוקים מהממוצע, בערך.",
+      "step": {
+        "figures": [
+          {
+            "type": "line",
+            "from": 30,
+            "to": 110,
+            "ticks": [
+              40,
+              70,
+              100
+            ],
+            "points": [
+              {
+                "at": 65
+              },
+              {
+                "at": 70,
+                "text_he": "קבוצה א",
+                "text_en": "Group A"
+              },
+              {
+                "at": 75
+              }
+            ],
+            "alt_he": "קבוצה א: שלוש נקודות צמודות סביב 70.",
+            "alt_en": "Group A: three points close to 70."
+          },
+          {
+            "type": "line",
+            "from": 30,
+            "to": 110,
+            "ticks": [
+              40,
+              70,
+              100
+            ],
+            "points": [
+              {
+                "at": 40
+              },
+              {
+                "at": 70,
+                "text_he": "קבוצה ב",
+                "text_en": "Group B"
+              },
+              {
+                "at": 100
+              }
+            ],
+            "alt_he": "קבוצה ב: נקודות ב-40, ב-70 וב-100.",
+            "alt_en": "Group B: points at 40, 70 and 100."
+          }
+        ],
+        "key_he": "סטיית תקן קטנה: כולם קרובים לממוצע. גדולה: הנתונים מפוזרים.",
+        "key_en": "A small standard deviation: everyone is near the mean. A large one: the numbers are spread out.",
+        "tries": [
+          {
+            "prompt_he": "לאיזו קבוצה סטיית תקן 0?",
+            "prompt_en": "Which group has a standard deviation of 0?",
+            "options_he": [
+              "$60, 70, 80$",
+              "$70, 70, 70$",
+              "$0, 0, 210$"
+            ],
+            "options_en": [
+              "$60, 70, 80$",
+              "$70, 70, 70$",
+              "$0, 0, 210$"
+            ],
+            "correct": 1,
+            "hint_he": "באיזו קבוצה אף אחד לא רחוק מהממוצע?",
+            "hint_en": "In which group is nobody away from the mean?",
+            "right_he": "כשכולם שווים, אין שום מרחק מהממוצע.",
+            "right_en": "When all are equal, nobody is any distance from the mean."
+          }
+        ]
+      }
     },
     {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Find the mean, median, and mode of $\\{5, 3, 8, 3, 9, 3, 7\\}$.",
-          "body_he": "מצאו ממוצע, חציון ושכיח של $\\{5, 3, 8, 3, 9, 3, 7\\}$.",
-          "solution_en": "Sum=38, Mean=38/7≈5.43. Sorted: 3,3,3,5,7,8,9. Median=5 (4th value). Mode=3.",
-          "solution_he": "סכום=38, ממוצע=38/7≈5.43. ממוין: 3,3,3,5,7,8,9. חציון=5 (ערך 4). שכיח=3.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find the range and median of $\\{12, 4, 17, 9, 6, 14, 8\\}$.",
-          "body_he": "מצאו טווח וחציון של $\\{12, 4, 17, 9, 6, 14, 8\\}$.",
-          "solution_en": "Sorted: 4,6,8,9,12,14,17. Range=17−4=13. Median=9 (middle value, n=7).",
-          "solution_he": "ממוין: 4,6,8,9,12,14,17. טווח=17−4=13. חציון=9 (ערך אמצע, n=7).",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "A dataset has 5 values: 4, 6, 8, x, 10. The mean is 7. Find x.",
-          "body_he": "קבוצת נתונים עם 5 ערכים: 4, 6, 8, x, 10. הממוצע הוא 7. מצאו x.",
-          "solution_en": "(4+6+8+x+10)/5 = 7 → 28+x = 35 → x = 7.",
-          "solution_he": "(4+6+8+x+10)/5 = 7 → 28+x = 35 → x = 7.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Find the variance of $\\{2, 4, 6\\}$.",
-          "body_he": "מצאו את השונות של $\\{2, 4, 6\\}$.",
-          "solution_en": "Mean = 4. Deviations: −2, 0, 2. Squared: 4, 0, 4. Variance = (4+0+4)/3 = 8/3 ≈ 2.67.",
-          "solution_he": "ממוצע = 4. סטיות: −2, 0, 2. בריבוע: 4, 0, 4. שונות = (4+0+4)/3 = 8/3 ≈ 2.67.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "From the frequency table: score 50 (f=2), 60 (f=5), 70 (f=8), 80 (f=3), 90 (f=2). Find mean and median.",
-          "body_he": "מטבלת שכיחות: ציון 50 (f=2), 60 (f=5), 70 (f=8), 80 (f=3), 90 (f=2). מצאו ממוצע וחציון.",
-          "solution_en": "n=20. Σfx = 100+300+560+240+180 = 1380. Mean = 1380/20 = 69. Cumulative: 50→2, 60→7, 70→15. 10th and 11th values both in 70 group. Median = 70.",
-          "solution_he": "n=20. Σfx = 100+300+560+240+180 = 1380. ממוצע = 1380/20 = 69. מצטבר: 50→2, 60→7, 70→15. ערכים 10 ו-11 בקבוצת 70. חציון = 70.",
-          "points": 7
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Compute the standard deviation of $\\{10, 20, 30, 40, 50\\}$.",
-          "body_he": "חשבו את סטיית התקן של $\\{10, 20, 30, 40, 50\\}$.",
-          "solution_en": "Mean = 30. Deviations: −20,−10,0,10,20. Squared: 400,100,0,100,400. Variance = 1000/5 = 200. σ = √200 = 10√2 ≈ 14.14.",
-          "solution_he": "ממוצע = 30. סטיות: −20,−10,0,10,20. בריבוע: 400,100,0,100,400. שונות = 1000/5 = 200. σ = √200 ≈ 14.14.",
-          "points": 7
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "A student scored 70, 85, 90, 65, 80 on five tests. (a) Find mean and median. (b) If a 6th test gives 95, how does the mean change?",
-          "body_he": "תלמיד קיבל 70, 85, 90, 65, 80 בחמישה מבחנים. (א) מצאו ממוצע וחציון. (ב) אם מבחן 6 נותן 95, איך הממוצע משתנה?",
-          "solution_en": "(a) Sum=390, Mean=78. Sorted: 65,70,80,85,90. Median=80. (b) New sum=485, New mean=485/6≈80.83.",
-          "solution_he": "(א) סכום=390, ממוצע=78. ממוין: 65,70,80,85,90. חציון=80. (ב) סכום חדש=485, ממוצע חדש=485/6≈80.83.",
-          "points": 7
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Heights of 6 people (cm): 160, 165, 170, 170, 175, 180. Find mean, median, mode, and std dev.",
-          "body_he": "גבהים של 6 אנשים (ס\"מ): 160, 165, 170, 170, 175, 180. מצאו ממוצע, חציון, שכיח וסטיית תקן.",
-          "solution_en": "Mean=170. Median=(170+170)/2=170. Mode=170. Variance=250/6≈41.67. σ≈6.45.",
-          "solution_he": "ממוצע: $(160+165+170+170+175+180)/6=1020/6=170$. $n=6$ זוגי — חציון $=(170+170)/2=170$. שכיח $=170$ (מופיע פעמיים). סטיות מ-170: $-10,-5,0,0,5,10$; בריבוע: $100,25,0,0,25,100$; סכום $=250$. שונות $=250/6\\approx41.67$, $\\sigma\\approx6.45$ ס\"מ.",
-          "points": 7
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Explain in words why adding 10 to every data value changes the mean by 10 but does not change the standard deviation.",
-          "body_he": "הסביר במילים למה הוספת 10 לכל ערך משנה את הממוצע ב-10 אבל לא משנה את סטיית התקן.",
-          "solution_en": "Adding 10 to every value shifts the whole dataset by 10, so the mean shifts too. But standard deviation measures spread (distances between values), and those distances don't change when all values shift by the same amount.",
-          "solution_he": "הוספת 10 לכל ערך מזיזה את כל קבוצת הנתונים ב-10, לכן הממוצע מוזז גם. אבל סטיית התקן מודדת פיזור (מרחקים בין ערכים), ומרחקים אלה לא משתנים כאשר כל הערכים מוזזים באותה כמות.",
-          "points": 7
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Two classes have the same mean of 75. Class A has σ = 5; Class B has σ = 15. (a) Which class is more consistent? (b) If a student scored 85, is it more impressive in class A or B?",
-          "body_he": "לשתי כיתות אותו ממוצע של 75. לכיתה א σ = 5; לכיתה ב σ = 15. (א) איזה כיתה יותר עקבית? (ב) אם תלמיד קיבל 85, האם זה יותר מרשים בכיתה א או ב?",
-          "solution_en": "(a) Class A is more consistent (smaller σ). (b) Score 85 is (85−75)/5=2 standard deviations above the mean in class A (impressive), but only (85−75)/15≈0.67 standard deviations in class B (less impressive). More impressive in class A.",
-          "solution_he": "(א) כיתה א יותר עקבית (σ קטן יותר). (ב) ציון 85 הוא (85−75)/5=2 סטיות תקן מעל הממוצע בכיתה א (מרשים), אבל רק (85−75)/15≈0.67 סטיות תקן בכיתה ב (פחות מרשים). יותר מרשים בכיתה א.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "A dataset of 8 values has mean 6 and std dev 2. All values are multiplied by 3. Find the new mean and new std dev.",
-          "body_he": "קבוצת נתונים של 8 ערכים עם ממוצע 6 וסטיית תקן 2. כל הערכים מוכפלים ב-3. מצאו הממוצע וסטיית התקן החדשים.",
-          "solution_en": "New mean = 3×6 = 18. New std dev = 3×2 = 6. (Multiplying all values by a constant multiplies both mean and std dev by that constant.)",
-          "solution_he": "ממוצע חדש = 3×6 = 18. סטיית תקן חדשה = 3×2 = 6. (כפל כל הערכים בקבוע מכפיל גם ממוצע וגם סטיית תקן באותו קבוע.)",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Monthly salaries in a company (₪): 5000, 5000, 6000, 7000, 8000, 50000. Find (a) mean, (b) median. Which better represents the typical salary? Why?",
-          "body_he": "משכורות חודשיות בחברה (₪): 5000, 5000, 6000, 7000, 8000, 50000. מצאו (א) ממוצע, (ב) חציון. מה מייצג טוב יותר את המשכורת הטיפוסית? למה?",
-          "solution_en": "(a) Mean = 81000/6 = 13500₪. (b) Median = (6000+7000)/2 = 6500₪. The median is more representative because the outlier (50000₪) inflates the mean, making it higher than 5 out of 6 salaries.",
-          "solution_he": "(א) ממוצע = 81000/6 = 13500₪. (ב) חציון = (6000+7000)/2 = 6500₪. החציון מייצג יותר טוב כי הערך הקיצוני (50000₪) מנפח את הממוצע, מה שהופך אותו לגבוה מ-5 מתוך 6 משכורות.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Data set: $\\{a, 2, 5, 7, b\\}$ (sorted). Mean = 5, range = 8. Find $a$ and $b$ and compute the variance.",
-          "body_he": "קבוצת נתונים: $\\{a, 2, 5, 7, b\\}$ (ממויינת). ממוצע = 5, טווח = 8. מצאו $a$ ו-$b$ וחשבו את השונות.",
-          "solution_en": "Sum=25: a+2+5+7+b=25 → a+b=11. Range: b−a=8. Solving: b=9.5, a=1.5. Variance: ((1.5−5)²+(2−5)²+(5−5)²+(7−5)²+(9.5−5)²)/5 = (12.25+9+0+4+20.25)/5 = 45.5/5 = 9.1.",
-          "solution_he": "סכום=25: a+2+5+7+b=25 → a+b=11. טווח: b−a=8. פתרון: b=9.5, a=1.5. שונות: ((1.5−5)²+(2−5)²+(5−5)²+(7−5)²+(9.5−5)²)/5 = 45.5/5 = 9.1.",
-          "points": 10
+      "kind": "worked_example",
+      "title_en": "Working out a standard deviation together",
+      "title_he": "מחשבים סטיית תקן ביחד",
+      "body_en_md": "**What is the standard deviation of $1, 7, 7, 9$?**\n\n**1. The mean:** $\\frac{1+7+7+9}{4}=6$.\n\n**2. How far each one is from the mean, squared:**\n\n| Number | 1 | 7 | 7 | 9 |\n|---|---|---|---|---|\n| Distance | $-5$ | $1$ | $1$ | $3$ |\n| Squared | $25$ | $1$ | $1$ | $9$ |\n\n**3. The mean of the squares:** $\\frac{25+1+1+9}{4}=9$.\n\n**4. Square root:** $\\sqrt{9}=3$. The standard deviation is 3.",
+      "body_he_md": "**מה סטיית התקן של $1, 7, 7, 9$?**\n\n**1. הממוצע:** $\\frac{1+7+7+9}{4}=6$.\n\n**2. כמה כל אחד רחוק מהממוצע, בריבוע:**\n\n| נתון | 1 | 7 | 7 | 9 |\n|---|---|---|---|---|\n| מרחק | $-5$ | $1$ | $1$ | $3$ |\n| בריבוע | $25$ | $1$ | $1$ | $9$ |\n\n**3. הממוצע של הריבועים:** $\\frac{25+1+1+9}{4}=9$.\n\n**4. שורש:** $\\sqrt{9}=3$. סטיית התקן היא 3.",
+      "step": {
+        "key_he": "ממוצע, מרחקים בריבוע, ממוצע שלהם, שורש.",
+        "key_en": "Mean, squared distances, their mean, square root.",
+        "tries": [
+          {
+            "prompt_he": "מה סטיית התקן של 4, 4, 8, 8?",
+            "prompt_en": "What is the standard deviation of 4, 4, 8, 8?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "הממוצע הוא 6. כמה כל מספר רחוק ממנו?",
+            "hint_en": "The mean is 6. How far is each number from it?",
+            "right_he": "כל המרחקים הם 2, ובריבוע 4. הממוצע של הריבועים הוא 4, והשורש 2.",
+            "right_en": "All the distances are 2, and squared 4. The mean of the squares is 4, and its square root is 2.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "נשאר צעד אחד: להוציא שורש.",
+                "say_en": "One step is left: take the square root."
+              },
+              {
+                "answer": "0",
+                "say_he": "המרחקים השליליים והחיוביים ביטלו זה את זה. לכן מעלים בריבוע לפני שמחברים.",
+                "say_en": "The negative and positive distances cancelled. That is why you square before you add."
+              }
+            ]
+          }
+        ],
+        "more": {
+          "title_he": "למה מעלים בריבוע?",
+          "title_en": "Why square?",
+          "body_he": "מי שמתחת לממוצע מקבל מרחק שלילי, ומי שמעליו חיובי. אם נחבר אותם יצא תמיד 0. אחרי העלאה בריבוע הכול חיובי, ושום דבר לא מתבטל. השורש בסוף מחזיר אותנו ליחידות המקוריות, למשל דקות.",
+          "body_en": "Numbers below the mean get a negative distance, and numbers above it a positive one. Added together they always give 0. After squaring, everything is positive and nothing cancels. The square root at the end takes us back to the original units, such as minutes."
         }
-      ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Forgetting to sort before finding the median.**\nThe median is the middle value of **sorted** data. With unsorted input $\\{9,2,7,3,5\\}$, the middle listed value 7 is wrong; sorted $\\{2,3,5,7,9\\}$ gives median 5.\n\n**Mistake 2 — Squaring the deviations incorrectly in variance.**\nVariance = average of $(x_i - \\bar{x})^2$. Square **each** deviation first, then average. Wrong: $\\bigl(\\frac{\\sum(x_i-\\bar{x})}{n}\\bigr)^2 = 0$. Right: $\\frac{\\sum(x_i-\\bar{x})^2}{n}$.\n\n**Mistake 3 — Confusing mean with median on skewed data.**\nOne CEO salary can double the mean while the median stays at the typical worker wage. Always ask: \"Are there extreme values?\" If yes, report the median for \"typical\" and the mean only with caution.\n\n**Mistake 4 — Averaging scores in a frequency table instead of weighting.**\n$(50+60+70)/3=60$ ignores that 70 might appear eight times. Use $\\sum f_ix_i / n$.",
-      "body_he_md": "**טעות 1 — שכחת מיון לפני חציון.**\nהחציון הוא ערך אמצעי של נתונים **ממוינים**. בקלט לא ממוין $\\{9,2,7,3,5\\}$, הערך 7 שגוי; ממוין $\\{2,3,5,7,9\\}$ נותן חציון 5.\n\n**טעות 2 — ריבוע סטיות שגוי בשונות.**\nשונות = ממוצע $(x_i - \\bar{x})^2$. הרביעו **כל** סטייה, ואז ממוצע. שגוי: $\\bigl(\\frac{\\sum(x_i-\\bar{x})}{n}\\bigr)^2 = 0$. נכון: $\\frac{\\sum(x_i-\\bar{x})^2}{n}$.\n\n**טעות 3 — בלבול ממוצע וחציון בנתונים מוטים.**\nמשכורת מנכ\"ל אחת יכולה לכפות את הממוצע בעוד החציון נשאר על שכר עובד טיפוסי. שאלו: \"יש ערכים קיצוניים?\" — אם כן, דווחו חציון ל\"טיפוסי\".\n\n**טעות 4 — ממוצע ציונים בטבלה במקום משקל.**\n$(50+60+70)/3=60$ מתעלם מ-70 שמופיע שמונה פעמים. השתמשו ב-$\\sum f_ix_i / n$."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Descriptive statistics is the language of data across science, economics, and everyday decision-making. Every news graph, medical chart, and sports ranking you read uses mean, median, or standard deviation — misreading them leads to bad conclusions (e.g., trusting a mean salary that one billionaire inflates).\n\n**Why it matters for exams:** Bagrut 3pt regularly allocates 8–12 marks to computing and interpreting these measures from raw data and frequency tables. University courses in psychology, biology, and social sciences assume you can read a mean±SD line in a paper.\n\n**Cross-subject links:** Physics labs report average measurement and spread; chemistry uses mean reaction times. This lesson feeds directly into **probability distributions** and **normal distribution** — where $\\mu$ and $\\sigma$ describe entire populations.",
-      "body_he_md": "סטטיסטיקה תיאורית היא שפת הנתונים במדע, בכלכלה ובקבלת החלטות יומיומית. כל גרף בחדשות, תרשים רפואי ודירוג ספורט משתמש בממוצע, חציון או סטיית תקן — קריאה שגויה מובילה למסקנות רעות (למשל אמון במשכורת ממוצעת שמיליארדר אחד מנפח).\n\n**למה זה חשוב לבחינות:** בבגרות 3 יח' מקצים 8–12 נקודות לחישוב ופרשנות מדדים מנתונים גולמיים ומטבלאות. קורסים באוניברסיטה בפסיכולוגיה, ביולוגיה ומדעי החברה מניחים שאתם קוראים שורת ממוצע±סט\"ת.\n\n**קשרים בין-מקצועיים:** מעבדות פיזיקה מדווחות ממוצע מדידה ופיזור; כימיה — זמני תגובה ממוצעים. שיעור זה מזין ישירות **התפלגויות הסתברות** ו**התפלגות נורמלית** — שם $\\mu$ ו-$\\sigma$ מתארים אוכלוסיות שלמות."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas (memorise these):**\n- Mean: $\\bar{x} = \\dfrac{\\sum x_i}{n}$\n- Weighted mean: $\\bar{x} = \\dfrac{\\sum f_i x_i}{\\sum f_i}$\n- Variance: $\\sigma^2 = \\dfrac{\\sum (x_i - \\bar{x})^2}{n}$\n- Std dev: $\\sigma = \\sqrt{\\sigma^2}$\n- Range: $x_{\\max} - x_{\\min}$\n\n**Typical Bagrut 3pt patterns:**\n1. Find mean, median, mode from raw data (3–4 marks) — show sort step for median.\n2. Find mean and median from a frequency table (4–5 marks) — weighted sum + cumulative counts.\n3. Compute standard deviation and interpret spread (4–5 marks) — show deviation table.\n4. Compare two groups with same mean but different $\\sigma$ (2–3 marks) — explain in words.\n\n**Marking tips:** Always sort before median. Show each $(x_i - \\bar{x})^2$ in variance. State units in context questions. For skewed data, justify why median beats mean.",
-      "body_he_md": "**נוסחאות מרכזיות (לשנן):**\n- ממוצע: $\\bar{x} = \\dfrac{\\sum x_i}{n}$\n- ממוצע משוקלל: $\\bar{x} = \\dfrac{\\sum f_i x_i}{\\sum f_i}$\n- שונות: $\\sigma^2 = \\dfrac{\\sum (x_i - \\bar{x})^2}{n}$\n- סטיית תקן: $\\sigma = \\sqrt{\\sigma^2}$\n- טווח: $x_{\\max} - x_{\\min}$\n\n**דפוסי שאלות טיפוסיים בבגרות 3 יח':**\n1. ממוצע, חציון, שכיח מנתונים גולמיים (3–4 נק') — הציגו מיון לחציון.\n2. ממוצע וחציון מטבלת שכיחות (4–5 נק') — סכום משוקלל + ספירה מצטברת.\n3. סטיית תקן ופרשנות פיזור (4–5 נק') — טבלת סטיות.\n4. השוואת קבוצות עם אותו ממוצע ו-$\\sigma$ שונה (2–3 נק') — הסבר במילים.\n\n**טיפים לניקוד:** מיינו לפני חציון. הציגו $(x_i - \\bar{x})^2$ בחישוב שונות. ציינו יחידות בשאלות הקשר. בנתונים מוטים — הצדיקו למה חציון עדיף על ממוצע."
+      "kind": "worked_example",
+      "title_en": "A question like in the exam",
+      "title_he": "שאלה כמו בבחינה",
+      "body_en_md": "**Daniel has three marks: 70, 80, 90. What mark is needed in the fourth exam for a mean of 85?**\n\nA mean of 85 over four exams means the total is $85\\cdot4=340$.\n\nSo far there is $70+80+90=240$.\n\nMissing: $340-240=100$ points. The fourth mark must be 100.",
+      "body_he_md": "**לדניאל שלושה ציונים: 70, 80, 90. איזה ציון צריך בבחינה הרביעית כדי שהממוצע יהיה 85?**\n\nממוצע 85 בארבע בחינות אומר שהסכום הוא $85\\cdot4=340$.\n\nעד עכשיו יש $70+80+90=240$.\n\nחסרות $340-240=100$ נקודות. צריך 100 בבחינה הרביעית.",
+      "step": {
+        "key_he": "יודעים את הממוצע? כפלו במספר הנתונים וקיבלתם את הסכום.",
+        "key_en": "Know the mean? Multiply by how many numbers there are and you have the total.",
+        "tries": [
+          {
+            "prompt_he": "הממוצע של 4 מספרים הוא 10. שלושה מהם הם 8, 9 ו-12. מה הרביעי?",
+            "prompt_en": "The mean of 4 numbers is 10. Three of them are 8, 9 and 12. What is the fourth?",
+            "accept": [
+              "11"
+            ],
+            "hint_he": "מה הסכום של ארבעתם?",
+            "hint_en": "What do the four add up to?",
+            "right_he": "הסכום הוא $40$, ועד עכשיו יש $29$. חסר $11$.",
+            "right_en": "The total is $40$, and so far there is $29$. Missing: $11$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "נראה שהסכום שלקחתם הוא 30. יש 4 מספרים, לא 3.",
+                "say_en": "It looks like you used a total of 30. There are 4 numbers, not 3."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- Mean: sum of all values ÷ number of values. Sensitive to outliers.\n- Median: middle value after sorting. Robust to outliers.\n- Mode: most frequent value.\n- Range: max − min.\n- Variance: average squared deviation from the mean.\n- Standard deviation: square root of variance — same units as the data.\n- Larger σ = more spread; smaller σ = more consistent.\n- For frequency tables: use weighted mean formula $\\bar{x} = \\sum f_i x_i / n$.",
-      "body_he_md": "- ממוצע: סכום כל הערכים ÷ מספר הערכים. רגיש לערכים קיצוניים.\n- חציון: ערך אמצעי לאחר מיון. עמיד בפני ערכים קיצוניים.\n- שכיח: הערך המופיע הכי הרבה.\n- טווח: מקסימום − מינימום.\n- שונות: ממוצע הסטיות הריבועיות מהממוצע.\n- סטיית תקן: שורש ריבועי של השונות — אותן יחידות כמו הנתונים.\n- σ גדול יותר = יותר פרוש; σ קטן יותר = יותר עקבי.\n- לטבלאות שכיחות: השתמשו בנוסחת ממוצע משוקלל $\\bar{x} = \\sum f_i x_i / n$."
+      "title_en": "What to take from here",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. **Mean**: the total divided by how many numbers. An unusual number pulls it.\n2. **Median**: the middle one, after ordering.\n3. **Mode**: what appears most often.\n4. **Range**: the largest minus the smallest.\n5. **Standard deviation**: roughly how far from the mean.\n\nNow on your own.",
+      "body_he_md": "1. **ממוצע**: הסכום חלקי מספר הנתונים. חריג מושך אותו.\n2. **חציון**: האמצעי, אחרי שמסדרים.\n3. **שכיח**: מה שמופיע הכי הרבה.\n4. **טווח**: הגדול פחות הקטן.\n5. **סטיית תקן**: כמה רחוקים מהממוצע, בערך.\n\nעכשיו לבד.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "הציונים של שישה תלמידים: 60, 90, 70, 70, 100, 90. מה הממוצע?",
+            "prompt_en": "The marks of six students: 60, 90, 70, 70, 100, 90. What is the mean?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "חברו את כולם וחלקו ב-6.",
+            "hint_en": "Add them all and divide by 6.",
+            "right_he": "הסכום הוא $480$, ו-$480:6=80$.",
+            "right_en": "The total is $480$, and $480\\div 6=80$."
+          },
+          {
+            "prompt_he": "ומה החציון שלהם?",
+            "prompt_en": "And what is their median?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "סדרו קודם. מי השלישי ומי הרביעי?",
+            "hint_en": "Order them first. Which are third and fourth?",
+            "right_he": "לפי הסדר: $60, 70, 70, 90, 90, 100$. באמצע 70 ו-90, ולכן $80$.",
+            "right_en": "In order: $60, 70, 70, 90, 90, 100$. In the middle are 70 and 90, so $80$.",
+            "slips": [
+              {
+                "answer": "70",
+                "say_he": "70 הוא רק אחד משני האמצעיים. לוקחים את הממוצע שלו ושל 90.",
+                "say_en": "70 is only one of the two in the middle. Take the mean of it and 90."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -266,777 +623,321 @@
       "weighted_average"
     ],
     "key_insights": [
-      "The mean is the balance point of the data; an extreme value pulls it.",
-      "The median is the middle of the sorted data and barely moves.",
-      "Standard deviation says how far, typically, the values are from the mean."
+      "The mean is the equal share. The median is the one in the middle after ordering.",
+      "One unusual number moves the mean, and hardly moves the median."
     ],
     "common_misconceptions": [
       {
-        "wrong": "The median is the middle of the list as written",
-        "correction": "Sort first.",
-        "detect_phrase_en": "median",
-        "detect_phrase_he": "חציון"
+        "wrong": "Taking the middle of a list that is not ordered",
+        "correction": "Order the numbers first.",
+        "detect_phrase_en": "the middle one is",
+        "detect_phrase_he": "באמצע נמצא"
       },
       {
-        "wrong": "Average the deviations from the mean",
-        "correction": "They always cancel to zero. Square each one first.",
-        "detect_phrase_en": "deviation",
-        "detect_phrase_he": "סטיית תקן"
-      },
-      {
-        "wrong": "A larger mean means a larger spread",
-        "correction": "They are separate: {1,9} and {5,5} have the same mean.",
-        "detect_phrase_en": "spread",
-        "detect_phrase_he": "פיזור"
+        "wrong": "In a table, averaging the values without how many times each appears",
+        "correction": "Multiply each value by how many times it appears, and divide by the number of people.",
+        "detect_phrase_en": "divided by the number of columns",
+        "detect_phrase_he": "חילקתי במספר העמודות"
       }
     ],
-    "tutor_pacing_hint": "Compare two short lists with the same mean, and ask which class you would rather teach."
+    "prerequisites_to_check_before_teaching": [
+      "fractions_decimals_percent"
+    ],
+    "coach_drill_skills": [
+      "mean_from_table",
+      "median_even_count"
+    ],
+    "tutor_pacing_hint": "Start from sharing equally. Do the standard deviation as four small steps, never as one formula."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
       "stem_en": "Find the mean of $2, 4, 6, 8, 10$.",
       "stem_he": "מצאו את הממוצע של $2, 4, 6, 8, 10$.",
-      "explanation_en": "Add and divide by how many there are: $\\frac{2+4+6+8+10}{5}=\\frac{30}{5}=6$. When the numbers are evenly spaced, the mean is the middle one.",
-      "explanation_he": "מחברים ומחלקים במספר הנתונים: $\\frac{2+4+6+8+10}{5}=\\frac{30}{5}=6$. כשהמספרים במרווחים שווים, הממוצע הוא האמצעי.",
-      "skill_atoms": [
-        "mean"
-      ],
+      "correct_answer": "6",
       "answer_payload": {
         "value": 6
       },
-      "source_item_id": "72373274-3419-55e3-8df2-1e340d7872b3",
-      "points_level_min": "3pt",
-      "correct_answer": "6",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
-      ],
-      "verify": {
-        "expr": "6",
-        "expected": 6
-      }
-    },
-    {
-      "ord": 2,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "stem_en": "True or False: the median of $1, 2, 3, 4, 5$ is $3$.",
-      "stem_he": "נכון או לא נכון: החציון של $1, 2, 3, 4, 5$ הוא $3$.",
-      "explanation_en": "**Already sorted; middle value is $3$** — **true**.",
-      "explanation_he": "**כבר ממוין; הערך האמצעי הוא $3$** — **נכון**.",
-      "skill_atoms": [
-        "median"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "76f31eca-a4c5-5d51-b55c-362d8f9bca99",
-      "points_level_min": "3pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "Three test scores are $70, 80, 90$. A fourth test score $x$ makes the mean $85$. Find $x$.",
-      "stem_he": "שלושה ציוני מבחן הם $70, 80, 90$. ציון רביעי $x$ הופך את הממוצע ל-$85$. מצאו את $x$.",
-      "explanation_en": "**Step 1 — Required total.** mean $85$ over $4$ scores $\\Rightarrow$ sum $= 85\\cdot 4 = 340$.\n\n**Step 2 — Known sum.** $70 + 80 + 90 = 240$.\n\n**Step 3 — Solve.** $x = 340 - 240 = 100$.\n\n**Answer:** $x = 100$.",
-      "explanation_he": "**שלב 1 — סכום נדרש.** ממוצע $85$ על $4$ ציונים $\\Rightarrow$ סכום $= 340$.\n\n**שלב 2 — סכום ידוע.** $240$.\n\n**שלב 3 — פתרון.** $x = 100$.\n\n**תשובה:** $x = 100$.",
+      "explanation_en": "The total is $30$, and there are 5 numbers: $30\\div5=6$.",
+      "explanation_he": "הסכום הוא $30$, ויש 5 מספרים: $30:5=6$.",
       "skill_atoms": [
         "mean"
       ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Required total.** mean $85$ over $4$ scores $\\Rightarrow$ sum $= 85\\cdot 4 = 340$.",
-          "**Step 2 — Known sum.** $70 + 80 + 90 = 240$.",
-          "**Step 3 — Solve.** $x = 340 - 240 = 100$.",
-          "**Answer:** $x = 100$."
-        ],
-        "steps_he": [
-          "**שלב 1 — סכום נדרש.** ממוצע $85$ על $4$ ציונים $\\Rightarrow$ סכום $= 340$.",
-          "**שלב 2 — סכום ידוע.** $240$.",
-          "**שלב 3 — פתרון.** $x = 100$.",
-          "**תשובה:** $x = 100$."
-        ]
-      },
-      "source_item_id": "aa9e5d73-4ed2-5d57-8acb-8967a5b146f3",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "3pt",
-      "archetypes": [
-        "conceptual"
-      ],
-      "needs_review": true
+      "ord": 1
     },
     {
-      "ord": 4,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "What is the mode of $1, 2, 2, 3, 4, 4, 4$?",
-      "stem_he": "מהו השכיח של $1, 2, 2, 3, 4, 4, 4$?",
-      "explanation_en": "**Count frequencies.** $4$ appears three times — the most.\n\n**Answer:** $4$.",
-      "explanation_he": "**ספירת שכיחויות.** $4$ מופיע שלוש פעמים — הכי הרבה.\n\n**תשובה:** $4$.",
-      "skill_atoms": [
-        "mode"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$4$",
-          "$2$",
-          "$3$",
-          "$1$"
-        ],
-        "options_he": [
-          "$4$",
-          "$2$",
-          "$3$",
-          "$1$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "0b9738b1-dbce-5f1f-8867-9aa726c79275",
-      "points_level_min": "3pt",
-      "options_en": [
-        "$4$",
-        "$2$",
-        "$3$",
-        "$1$"
-      ],
-      "options_he": [
-        "$4$",
-        "$2$",
-        "$3$",
-        "$1$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
       "kind": "numeric",
       "difficulty": "easy",
       "stem_en": "Find the median of $3, 7, 5, 9, 1$.",
       "stem_he": "מצאו את החציון של $3, 7, 5, 9, 1$.",
-      "explanation_en": "**Sort.** $1, 3, 5, 7, 9$.\n\n**Middle value** (3rd of 5) is $5$.\n\n**Answer:** $5$.",
-      "explanation_he": "**מיון.** $1, 3, 5, 7, 9$.\n\n**הערך האמצעי** (השלישי מתוך $5$) הוא $5$.\n\n**תשובה:** $5$.",
-      "skill_atoms": [
-        "median"
-      ],
+      "correct_answer": "5",
       "answer_payload": {
         "value": 5
       },
-      "source_item_id": "a4b01fb9-4428-5002-ac75-3f0c59142382",
-      "points_level_min": "3pt",
-      "correct_answer": "5",
-      "archetypes": [
-        "procedural"
+      "explanation_en": "In order: $1, 3, 5, 7, 9$. The middle one is 5.",
+      "explanation_he": "לפי הסדר: $1, 3, 5, 7, 9$. באמצע עומד 5.",
+      "skill_atoms": [
+        "median"
       ],
-      "verify": {
-        "expr": "5",
-        "expected": 5
-      }
+      "ord": 2
     },
     {
-      "ord": 6,
       "kind": "numeric",
       "difficulty": "easy",
       "stem_en": "Find the mode of $2, 3, 3, 5, 7$.",
       "stem_he": "מצאו את השכיח של $2, 3, 3, 5, 7$.",
-      "explanation_en": "**Mode = most frequent value.** $3$ appears twice.\n\n**Answer:** $3$.",
-      "explanation_he": "**שכיח = הערך הנפוץ ביותר.** $3$ מופיע פעמיים.\n\n**תשובה:** $3$.",
-      "skill_atoms": [
-        "mode"
-      ],
+      "correct_answer": "3",
       "answer_payload": {
         "value": 3
       },
-      "source_item_id": "65816731-d912-5abe-9001-9be84023cb09",
-      "points_level_min": "3pt",
-      "correct_answer": "3",
-      "archetypes": [
-        "procedural"
+      "explanation_en": "3 appears twice, and all the others once.",
+      "explanation_he": "3 מופיע פעמיים, וכל השאר פעם אחת.",
+      "skill_atoms": [
+        "mode"
       ],
-      "verify": {
-        "expr": "3",
-        "expected": 3
-      }
+      "ord": 3
     },
     {
-      "ord": 7,
       "kind": "numeric",
       "difficulty": "easy",
       "stem_en": "Find the range of $4, 9, 2, 15, 6$.",
       "stem_he": "מצאו את הטווח של $4, 9, 2, 15, 6$.",
-      "explanation_en": "**Range = max − min.** $15 - 2$.\n\n**Answer:** $13$.",
-      "explanation_he": "**טווח = מקסימום − מינימום.** $15 - 2$.\n\n**תשובה:** $13$.",
-      "skill_atoms": [
-        "range"
-      ],
+      "correct_answer": "13",
       "answer_payload": {
         "value": 13
       },
-      "source_item_id": "2bf20ee6-d082-5ace-9d71-c1ed6ade033c",
-      "points_level_min": "3pt",
-      "correct_answer": "13",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "13",
-        "expected": 13
-      }
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the mean of $10, 20, 30, 40$.",
-      "stem_he": "מצאו את הממוצע של $10, 20, 30, 40$.",
-      "explanation_en": "**Mean.** $\\dfrac{100}{4} = 25$.\n\n**Answer:** $25$.",
-      "explanation_he": "**ממוצע.** $\\dfrac{100}{4} = 25$.\n\n**תשובה:** $25$.",
-      "skill_atoms": [
-        "mean"
-      ],
-      "answer_payload": {
-        "value": 25
-      },
-      "source_item_id": "f6aa6ef6-7f14-5dd0-a379-d255ff0c9cd3",
-      "points_level_min": "3pt",
-      "correct_answer": "25",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "verify": {
-        "expr": "25",
-        "expected": 25
-      }
-    },
-    {
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the median of $4, 8, 6, 2$.",
-      "stem_he": "מצאו את החציון של $4, 8, 6, 2$.",
-      "explanation_en": "**Sort.** $2, 4, 6, 8$ (even count).\n\n**Average the two middle values.** $\\dfrac{4+6}{2} = 5$.\n\n**Answer:** $5$.",
-      "explanation_he": "**מיון.** $2, 4, 6, 8$ (מספר זוגי).\n\n**ממצעים את שני האמצעיים.** $\\dfrac{4+6}{2} = 5$.\n\n**תשובה:** $5$.",
-      "skill_atoms": [
-        "median"
-      ],
-      "answer_payload": {
-        "value": 5
-      },
-      "source_item_id": "904350ed-a03e-50b2-8eab-54cc586f820b",
-      "points_level_min": "3pt",
-      "correct_answer": "5",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "5",
-        "expected": 5
-      }
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the mean of $5, 5, 5, 10, 15$.",
-      "stem_he": "מצאו את הממוצע של $5, 5, 5, 10, 15$.",
-      "explanation_en": "**Mean.** $\\dfrac{40}{5} = 8$.\n\n**Answer:** $8$.",
-      "explanation_he": "**ממוצע.** $\\dfrac{40}{5} = 8$.\n\n**תשובה:** $8$.",
-      "skill_atoms": [
-        "mean"
-      ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "756097d2-1b3f-563b-86db-52506ab2fbc1",
-      "points_level_min": "3pt",
-      "correct_answer": "8",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "8",
-        "expected": 8
-      }
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A data set of $4$ values has mean $10$. Three values are $8, 10, 12$. Find the fourth.",
-      "stem_he": "למערך של $4$ ערכים ממוצע $10$. שלושה מהערכים הם $8, 10, 12$. מצאו את הרביעי.",
-      "explanation_en": "**Total must be** $10\\cdot 4 = 40$.\n\n**Subtract the known sum.** $40 - 30 = 10$.\n\n**Answer:** $10$.",
-      "explanation_he": "**הסכום חייב להיות** $10\\cdot 4 = 40$.\n\n**החסירו את הסכום הידוע.** $40 - 30 = 10$.\n\n**תשובה:** $10$.",
-      "skill_atoms": [
-        "mean"
-      ],
-      "answer_payload": {
-        "value": 10
-      },
-      "source_item_id": "bac73a68-3188-5052-b054-f79a6a36f011",
-      "points_level_min": "3pt",
-      "correct_answer": "10",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "10",
-        "expected": 10
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the mean of $12, 15, 18, 21, 24$.",
-      "stem_he": "מצאו את הממוצע של $12, 15, 18, 21, 24$.",
-      "explanation_en": "**Mean.** $\\dfrac{90}{5} = 18$.\n\n**Answer:** $18$.",
-      "explanation_he": "**ממוצע.** $\\dfrac{90}{5} = 18$.\n\n**תשובה:** $18$.",
-      "skill_atoms": [
-        "mean"
-      ],
-      "answer_payload": {
-        "value": 18
-      },
-      "source_item_id": "5dfd9a31-ccf1-569a-8d34-7b8d9a73e62b",
-      "points_level_min": "3pt",
-      "correct_answer": "18",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "verify": {
-        "expr": "18",
-        "expected": 18
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the range of $100, 45, 78, 30$.",
-      "stem_he": "מצאו את הטווח של $100, 45, 78, 30$.",
-      "explanation_en": "**Range = max − min.** $100 - 30$.\n\n**Answer:** $70$.",
-      "explanation_he": "**טווח = מקסימום − מינימום.** $100 - 30$.\n\n**תשובה:** $70$.",
+      "explanation_en": "The largest minus the smallest: $15-2=13$.",
+      "explanation_he": "הגדול פחות הקטן: $15-2=13$.",
       "skill_atoms": [
         "range"
       ],
-      "answer_payload": {
-        "value": 70
-      },
-      "source_item_id": "a168fe0f-bfa7-507d-b1a9-8c4966fcdcd8",
-      "points_level_min": "3pt",
-      "correct_answer": "70",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "70",
-        "expected": 70
-      }
+      "ord": 4
     },
     {
-      "ord": 14,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "A class wants to know which pizza to order for everyone. What helps most?",
+      "stem_he": "בכיתה רוצים לדעת איזו פיצה להזמין לכולם. מה הכי עוזר?",
+      "answer_payload": {
+        "options_en": [
+          "The range",
+          "The mean",
+          "The mode",
+          "The standard deviation"
+        ],
+        "options_he": [
+          "הטווח",
+          "הממוצע",
+          "השכיח",
+          "סטיית התקן"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The mode is what most students chose. Kinds of pizza have no mean.",
+      "explanation_he": "השכיח הוא מה שהכי הרבה תלמידים בחרו. לסוגי פיצה אין ממוצע.",
+      "skill_atoms": [
+        "mode"
+      ],
+      "ord": 5
+    },
+    {
       "kind": "numeric",
       "difficulty": "medium",
       "stem_en": "Find the median of $5, 3, 8, 1, 9, 7$.",
       "stem_he": "מצאו את החציון של $5, 3, 8, 1, 9, 7$.",
-      "explanation_en": "**Sort.** $1, 3, 5, 7, 8, 9$ (even count).\n\n**Average the two middle values.** $\\dfrac{5+7}{2} = 6$.\n\n**Answer:** $6$.",
-      "explanation_he": "**מיון.** $1, 3, 5, 7, 8, 9$ (מספר זוגי).\n\n**ממצעים את שני האמצעיים.** $\\dfrac{5+7}{2} = 6$.\n\n**תשובה:** $6$.",
-      "skill_atoms": [
-        "median"
-      ],
+      "correct_answer": "6",
       "answer_payload": {
         "value": 6
       },
-      "source_item_id": "5611cda1-b3dc-5d0f-8c0f-3b447e3c5d55",
-      "points_level_min": "3pt",
-      "correct_answer": "6",
-      "archetypes": [
-        "procedural",
-        "error_analysis"
-      ],
-      "verify": {
-        "expr": "6",
-        "expected": 6
-      }
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "A student scores $80$ on a test worth weight $2$ and $90$ on a test worth weight $3$. Find the weighted average.",
-      "stem_he": "תלמיד מקבל $80$ במבחן במשקל $2$ ו-$90$ במבחן במשקל $3$. מצאו את הממוצע המשוקלל.",
-      "explanation_en": "**Weighted mean.** $\\dfrac{80\\cdot 2 + 90\\cdot 3}{2 + 3} = \\dfrac{160 + 270}{5}$.\n\n**Compute.** $\\dfrac{430}{5} = 86$.\n\n**Answer:** $86$.",
-      "explanation_he": "**ממוצע משוקלל.** $\\dfrac{160 + 270}{5}$.\n\n**חישוב.** $= 86$.\n\n**תשובה:** $86$.",
+      "explanation_en": "In order: $1, 3, 5, 7, 8, 9$. In the middle are 5 and 7, so $\\frac{5+7}{2}=6$.",
+      "explanation_he": "לפי הסדר: $1, 3, 5, 7, 8, 9$. באמצע 5 ו-7, ולכן $\\frac{5+7}{2}=6$.",
       "skill_atoms": [
-        "weighted_average"
-      ],
-      "answer_payload": {
-        "value": 86
-      },
-      "source_item_id": "81c75b4a-8919-5238-8272-4d049f69a89f",
-      "points_level_min": "3pt",
-      "correct_answer": "86",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "verify": {
-        "expr": "86",
-        "expected": 86
-      }
-    },
-    {
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "What measure of center is the sum of values divided by the count?",
-      "stem_he": "איזה מדד מרכז הוא סכום הערכים חלקי מספרם?",
-      "explanation_en": "**Step 1.** That quotient is the arithmetic mean.\n\n**Step 2.** Median is the middle after sorting.\n\n**Step 3.** Mode is the most frequent value.",
-      "explanation_he": "**שלב 1.** זה הממוצע החשבוני.\n\n**שלב 2.** חציון הוא האמצע אחרי מיון.\n\n**שלב 3.** שכיח הוא הנפוץ ביותר.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "mean",
-          "average",
-          "arithmetic mean",
-          "ממוצע"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "mean",
-        "average",
-        "arithmetic mean",
-        "ממוצע"
-      ],
-      "correct_answer": "mean",
-      "ord": 16
-    },
-    {
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "Fill: range = maximum - ___.",
-      "stem_he": "השלימו: טווח = מקסימום - ___.",
-      "explanation_en": "**Step 1.** Range is max minus min.\n\n**Step 2.** Blank is the minimum.\n\n**Step 3.** Range measures spread, not center.",
-      "explanation_he": "**שלב 1.** טווח = מקס פחות מינ.\n\n**שלב 2.** הריק הוא המינימום.\n\n**שלב 3.** טווח מודד פיזור לא מרכז.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "minimum",
-          "min",
-          "מינימום",
-          "המינימום"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "minimum",
-      "ord": 17
-    },
-    {
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "mean",
         "median"
       ],
-      "stem_en": "Which statements are true? (Select all.)",
-      "stem_he": "אילו טענות נכונות? (בחרו הכול.)",
-      "explanation_en": "**Step 1.** A and B are correct center facts.\n\n**Step 2.** C confuses mode with median.\n\n**Step 3.** D is false: mean is sensitive to outliers.",
-      "explanation_he": "**שלב 1.** A ו-B נכונים.\n\n**שלב 2.** C מבלבל שכיח עם חציון.\n\n**שלב 3.** D שגוי: ממוצע רגיש לחריגים.",
-      "answer_payload": {
-        "options_en": [
-          "Median uses the middle after sorting",
-          "Mean can be pulled by extreme outliers",
-          "Mode is always the middle value",
-          "Mean is unaffected by outliers"
-        ],
-        "options_he": [
-          "חציון משתמש באמצע אחרי מיון",
-          "ממוצע יכול להימשך ע\"י חריגים",
-          "שכיח תמיד הוא הערך האמצעי",
-          "ממוצע לא מושפע מחריגים"
-        ],
-        "correct_indices": [
-          0,
-          1
-        ]
-      },
-      "correct_indices": [
-        0,
-        1
-      ],
-      "ord": 18
-    },
-    {
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "mean",
-        "median"
-      ],
-      "stem_en": "Match each situation to the best tool.",
-      "stem_he": "התאימו כל מצב לכלי המתאים.",
-      "explanation_en": "**Step 1.** Symmetric numeric data → mean.\n\n**Step 2.** Skewed prices → median.\n\n**Step 3.** Categorical popularity → mode.",
-      "explanation_he": "**שלב 1.** סימטרי → ממוצע.\n\n**שלב 2.** מוטה → חציון.\n\n**שלב 3.** שכיחות קטגורית → שכיח.",
-      "answer_payload": {
-        "left_en": [
-          "Typical height in a symmetric class",
-          "House prices with a few mansions",
-          "Most popular shoe size"
-        ],
-        "left_he": [
-          "גובה טיפוסי בכיתה סימטרית",
-          "מחירי דירות עם כמה וילות",
-          "מידת נעל הכי נפוצה"
-        ],
-        "right_en": [
-          "Mean",
-          "Median",
-          "Mode"
-        ],
-        "right_he": [
-          "ממוצע",
-          "חציון",
-          "שכיח"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "ord": 19
-    },
-    {
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "Order steps to find the median of an odd-sized list.",
-      "stem_he": "סדרו צעדים למציאת חציון ברשימה באורך אי-זוגי.",
-      "explanation_en": "**Step 1.** Never pick the middle of an unsorted list.\n\n**Step 2.** Sorting is mandatory.",
-      "explanation_he": "**שלב 1.** לעולם לא אמצע בלי מיון.\n\n**שלב 2.** מיון חובה.",
-      "answer_payload": {
-        "steps_en": [
-          "Sort the data ascending",
-          "Count n (odd)",
-          "Find position (n+1)/2",
-          "Read that ordered value"
-        ],
-        "steps_he": [
-          "מיינו עולה",
-          "ספרו n אי-זוגי",
-          "מצאו מיקום (n+1)/2",
-          "קראו את הערך הממוין"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "ord": 20
-    },
-    {
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "Show that the deviations from the mean sum to zero: sum(x_i - x̄)=0.",
-      "stem_he": "הראו שסכום הסטיות מהממוצע הוא אפס: sum(x_i - x̄)=0.",
-      "explanation_en": "**Step 1.** Expand sum(x_i - x̄) = sum x_i - n x̄.\n\n**Step 2.** By definition n x̄ = sum x_i.\n\n**Step 3.** Difference is 0 — the mean is the balance point.",
-      "explanation_he": "**שלב 1.** פותחים לסכום x פחות n כפול הממוצע.\n\n**שלב 2.** לפי הגדרה n x̄ שווה לסכום.\n\n**שלב 3.** ההפרש 0 — הממוצע הוא נקודת שיווי משקל.",
-      "answer_payload": {
-        "steps_en": [
-          "Expand sum",
-          "Use mean definition",
-          "Cancel to 0"
-        ],
-        "steps_he": [
-          "פתיחה",
-          "הגדרת ממוצע",
-          "ביטול ל-0"
-        ]
-      },
-      "ord": 21
-    },
-    {
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "What is the mean of $2, 4, 6, 8$?",
-      "stem_he": "מהו הממוצע של $2, 4, 6, 8$?",
-      "explanation_en": "Add and divide by how many there are: $\\frac{2+4+6+8}{4}=\\frac{20}{4}=5$. The mean does not have to be one of the data values.",
-      "explanation_he": "מחברים ומחלקים במספר הנתונים: $\\frac{2+4+6+8}{4}=\\frac{20}{4}=5$. הממוצע לא חייב להיות אחד הנתונים.",
-      "answer_payload": {
-        "value": 5,
-        "tolerance": 0
-      },
-      "correct_answer": "5",
-      "verify": {
-        "expr": "(2+4+6+8)/4",
-        "expected": 5
-      },
-      "ord": 22
-    },
-    {
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "Data: 3,7,7,10. Range?",
-      "stem_he": "נתונים: 3,7,7,10. טווח?",
-      "explanation_en": "**Step 1.** Max 10, min 3.\n\n**Step 2.** Range 7.\n\n**Step 3.** Duplicates do not change range.",
-      "explanation_he": "**שלב 1.** מקס 10, מינ 3.\n\n**שלב 2.** טווח 7.\n\n**שלב 3.** כפילויות לא משנות טווח.",
-      "answer_payload": {
-        "value": 7,
-        "tolerance": 0
-      },
-      "correct_answer": "7",
-      "verify": {
-        "expr": "10-3",
-        "expected": 7
-      },
-      "ord": 23
-    },
-    {
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "mean",
-        "median"
-      ],
-      "stem_en": "For data 1,2,2,9 explain which is larger, mean or median, and why an outlier matters.",
-      "stem_he": "לנתונים 1,2,2,9 הסבירו מי גדול יותר, ממוצע או חציון, ולמה חריג משנה.",
-      "explanation_en": "**Step 1.** The data is already sorted and has $4$ values, so the median is the average of the middle two: $\\frac{2+2}{2}=2$.\n\n**Step 2.** The mean: $\\frac{1+2+2+9}{4}=\\frac{14}{4}=3.5$.\n\n**Step 3.** The mean is larger, because the $9$ pulls it up. The median depends only on the middle position, so it hardly changes.",
-      "explanation_he": "**שלב 1.** הנתונים כבר מסודרים ויש $4$, לכן החציון הוא ממוצע שני האמצעיים: $\\frac{2+2}{2}=2$.\n\n**שלב 2.** הממוצע: $\\frac{1+2+2+9}{4}=\\frac{14}{4}=3.5$.\n\n**שלב 3.** הממוצע גדול יותר, כי ה-$9$ מושך אותו למעלה. החציון תלוי רק במקום באמצע, ולכן כמעט לא מושפע.",
-      "answer_payload": {
-        "steps_en": [
-          "Median 2",
-          "Mean 3.5",
-          "Outlier pulls mean"
-        ],
-        "steps_he": [
-          "חציון 2",
-          "ממוצע 3.5",
-          "חריג מושך ממוצע"
-        ]
-      },
-      "rubric_en": "Compares mean>median and mentions outlier 9.",
-      "rubric_he": "משווה ממוצע>חציון ומזכיר את 9.",
-      "ord": 24
-    },
-    {
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "True or False: The mode is the value that appears most frequently.",
-      "stem_he": "נכון/לא נכון: השכיח הוא הערך שמופיע בתדירות הגבוהה ביותר.",
-      "explanation_en": "True, that is the definition. There can also be two modes, if two values appear equally often. Note that the mode is the value itself, not how many times it appears.",
-      "explanation_he": "נכון, זו ההגדרה. יכולים להיות גם שני שכיחים, אם שני ערכים מופיעים אותו מספר פעמים. שימו לב שהשכיח הוא הערך עצמו ולא מספר הפעמים שהוא מופיע.",
-      "answer_payload": {
-        "value": true
-      },
-      "correct_answer": "true",
-      "ord": 25
+      "ord": 6
     },
     {
       "kind": "mcq",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "mean"
-      ],
-      "stem_en": "Data 4,4,5,7. Mode?",
-      "stem_he": "נתונים 4,4,5,7. שכיח?",
-      "explanation_en": "**Step 1.** 4 appears twice; others once.\n\n**Step 2.** Mode is 4.\n\n**Step 3.** Not the mean.",
-      "explanation_he": "**שלב 1.** 4 מופיע פעמיים.\n\n**שלב 2.** השכיח 4.\n\n**שלב 3.** לא הממוצע.",
+      "stem_en": "In a small company the manager earns far more than everyone else. What describes the pay of an ordinary worker better?",
+      "stem_he": "בחברה קטנה המנהלת מרוויחה הרבה יותר מכל השאר. מה מתאר טוב יותר שכר של עובד רגיל?",
       "answer_payload": {
         "options_en": [
-          "4",
-          "5",
-          "7",
-          "4.5"
+          "The median",
+          "The mean",
+          "The range",
+          "The manager's pay"
         ],
         "options_he": [
-          "4",
-          "5",
-          "7",
-          "4.5"
+          "החציון",
+          "הממוצע",
+          "הטווח",
+          "השכר של המנהלת"
         ],
         "correct_index": 0
       },
-      "correct_answer": "0",
-      "ord": 26
+      "explanation_en": "The high pay pulls the mean up. It hardly changes the median.",
+      "explanation_he": "השכר הגבוה מושך את הממוצע למעלה. את החציון הוא כמעט לא משנה.",
+      "skill_atoms": [
+        "mean",
+        "median"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "5 students got 80 and 3 students got 100. What is the mean?",
+      "stem_he": "5 תלמידים קיבלו 80 ו-3 תלמידים קיבלו 100. מה הממוצע?",
+      "correct_answer": "87.5",
+      "answer_payload": {
+        "value": 87.5
+      },
+      "explanation_en": "$\\frac{80\\cdot5+100\\cdot3}{8}=\\frac{700}{8}=87.5$. Divide by the 8 students.",
+      "explanation_he": "$\\frac{80\\cdot5+100\\cdot3}{8}=\\frac{700}{8}=87.5$. מחלקים ב-8 תלמידים.",
+      "skill_atoms": [
+        "weighted_average"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "medium",
+      "stem_en": "True or false: if you add 5 to every number, the mean grows by 5.",
+      "stem_he": "נכון או לא נכון: אם מוסיפים 5 לכל אחד מהמספרים, הממוצע גדל ב-5.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "Everyone got 5 more, so the equal share also grows by 5.",
+      "explanation_he": "כל אחד קיבל עוד 5, ולכן גם החלק השווה גדל ב-5.",
+      "skill_atoms": [
+        "mean"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The mean of 5 numbers is $12$. What do they add up to?",
+      "stem_he": "הממוצע של 5 מספרים הוא $12$. מה הסכום שלהם?",
+      "correct_answer": "60",
+      "answer_payload": {
+        "value": 60
+      },
+      "explanation_en": "$12\\cdot5=60$.",
+      "explanation_he": "$12\\cdot5=60$.",
+      "skill_atoms": [
+        "mean"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Two groups have the same mean. Group A has the larger standard deviation. What does that tell you?",
+      "stem_he": "לשתי קבוצות אותו ממוצע. סטיית התקן של קבוצה א גדולה יותר. מה זה אומר?",
+      "answer_payload": {
+        "options_en": [
+          "Group A has more people",
+          "The marks in group A are higher",
+          "Group A has the larger median",
+          "The numbers in group A are more spread out"
+        ],
+        "options_he": [
+          "בקבוצה א יש יותר אנשים",
+          "הציונים בקבוצה א גבוהים יותר",
+          "החציון של קבוצה א גדול יותר",
+          "הנתונים בקבוצה א מפוזרים יותר"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "The standard deviation measures how far the numbers are from the mean, not how large they are.",
+      "explanation_he": "סטיית התקן מודדת כמה הנתונים רחוקים מהממוצע, ולא כמה הם גדולים.",
+      "skill_atoms": [
+        "range"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_he": "אלה הציונים של 10 תלמידים: 2 תלמידים קיבלו 60, 4 קיבלו 70, 3 קיבלו 80 ותלמיד אחד קיבל 100.\n(א) מצאו את הממוצע.\n(ב) מצאו את החציון ואת השכיח.",
+      "stem_en": "These are the marks of 10 students: 2 got 60, 4 got 70, 3 got 80 and one got 100.\n(a) Find the mean.\n(b) Find the median and the mode.",
+      "explanation_he": "(א) $\\frac{60\\cdot2+70\\cdot4+80\\cdot3+100\\cdot1}{10}=\\frac{740}{10}=74$.\n\n(ב) התלמידים החמישי והשישי בסדר קיבלו 70, ולכן החציון הוא 70. גם השכיח הוא 70, כי ארבעה תלמידים קיבלו אותו.",
+      "explanation_en": "(a) $\\frac{60\\cdot2+70\\cdot4+80\\cdot3+100\\cdot1}{10}=\\frac{740}{10}=74$.\n\n(b) The fifth and sixth students in order got 70, so the median is 70. The mode is also 70, because four students got it.",
+      "skill_atoms": [
+        "mean"
+      ],
+      "needs_review": true,
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The exam counts twice and the project once. You got 80 in the exam and 95 in the project. What is the final mark?",
+      "stem_he": "ציון המבחן נספר פעמיים וציון העבודה פעם אחת. במבחן קיבלתם 80 ובעבודה 95. מה הציון הסופי?",
+      "correct_answer": "85",
+      "answer_payload": {
+        "value": 85
+      },
+      "explanation_en": "$\\frac{80\\cdot2+95\\cdot1}{3}=\\frac{255}{3}=85$. Divide by 3, because three marks were counted.",
+      "explanation_he": "$\\frac{80\\cdot2+95\\cdot1}{3}=\\frac{255}{3}=85$. מחלקים ב-3, כי נספרו שלושה ציונים.",
+      "skill_atoms": [
+        "weighted_average"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Find the standard deviation of $3, 5, 5, 7, 10$. Round to two decimal places.",
+      "stem_he": "מצאו את סטיית התקן של $3, 5, 5, 7, 10$. עגלו לשתי ספרות אחרי הנקודה.",
+      "correct_answer": "2.37",
+      "answer_payload": {
+        "value": 2.37
+      },
+      "explanation_en": "The mean is $6$. The squared distances are $9, 1, 1, 1, 16$, and their mean is $\\frac{28}{5}=5.6$. The square root is about $2.37$.",
+      "explanation_he": "הממוצע הוא $6$. ריבועי המרחקים: $9, 1, 1, 1, 16$, והממוצע שלהם $\\frac{28}{5}=5.6$. השורש הוא בערך $2.37$.",
+      "skill_atoms": [
+        "mean"
+      ],
+      "ord": 14
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Four friends have a mean of 10 shekels. A fifth friend joins, and the mean goes up to 12. How much money does the fifth friend have?",
+      "stem_he": "הממוצע של 4 חברים הוא 10 שקלים. מצטרף חבר חמישי, והממוצע עולה ל-12. כמה כסף יש לחבר החמישי?",
+      "correct_answer": "20",
+      "answer_payload": {
+        "value": 20
+      },
+      "explanation_en": "Before there were $4\\cdot10=40$ shekels, and now $5\\cdot12=60$. The fifth has $60-40=20$.",
+      "explanation_he": "קודם היו $4\\cdot10=40$ שקלים, ועכשיו $5\\cdot12=60$. לחמישי יש $60-40=20$.",
+      "skill_atoms": [
+        "mean"
+      ],
+      "ord": 15
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_he": "שלושה ציוני מבחן הם $70, 80, 90$. ציון רביעי $x$ מעלה את הממוצע ל-$82$.\n(א) מצאו את $x$.\n(ב) מצאו את החציון של ארבעת הציונים.",
+      "stem_en": "Three exam marks are $70, 80, 90$. A fourth mark $x$ raises the mean to $82$.\n(a) Find $x$.\n(b) Find the median of the four marks.",
+      "explanation_he": "(א) הסכום של ארבעה ציונים הוא $82\\cdot4=328$. עד עכשיו יש $240$, ולכן $x=88$.\n\n(ב) לפי הסדר: $70, 80, 88, 90$. החציון הוא $\\frac{80+88}{2}=84$.",
+      "explanation_en": "(a) The total of four marks is $82\\cdot4=328$. So far there is $240$, so $x=88$.\n\n(b) In order: $70, 80, 88, 90$. The median is $\\frac{80+88}{2}=84$.",
+      "skill_atoms": [
+        "median"
+      ],
+      "needs_review": true,
+      "ord": 16
     }
   ],
-  "est_minutes": 55,
+  "est_minutes": 30,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 2,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

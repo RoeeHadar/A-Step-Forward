@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import bundle from './lessons-bundle.generated.json';
 import kg from './kg-data.json';
 import { listExamStyleItems } from './exam-style-corpus';
-import { resolveConceptAlias } from './concept-aliases';
+import { questionsByTopic, resolveLessonConceptId, resolveVariantLessonId } from './lesson-concept-resolve';
 import { sanitizeConceptIds } from './plan-catalog';
 import { getFrontier } from './plan-pacing';
 import { buildFastPlanConceptOrder } from './plan-worklist';
@@ -24,13 +24,16 @@ const lessons = bundle as unknown as Record<
   string,
   { questions: Omit<LessonBankQuestion, 'concept_id'>[] }
 >;
-const questionsFor = (ids: string[]): LessonBankQuestion[] =>
-  ids.flatMap((id) =>
-    ((lessons[id] ?? lessons[resolveConceptAlias(id)])?.questions ?? []).map((q) => ({
-      ...q,
-      concept_id: id,
-    })),
+/** As the site reads them: the lesson of the learner's level first, then the general one. */
+const questionsFor = (ids: string[], level: string | null): LessonBankQuestion[] => {
+  const lessonsOf = new Map(ids.map((id) => [id, [resolveVariantLessonId(id, level), resolveLessonConceptId(id)]]));
+  const rows = [...new Set([...lessonsOf.values()].flat())].flatMap((id) =>
+    (lessons[id]?.questions ?? [])
+      .filter((q) => q.kind === 'open' || q.kind === 'derivation')
+      .map((q) => ({ ...q, concept_id: id })),
   );
+  return questionsByTopic(rows, lessonsOf);
+};
 
 /** Every open question in these lessons is a university method, so AI is asked. */
 const ONLY_ABOVE_SCHOOL = ['sequences_limits', 'volumes_of_revolution'];
@@ -44,7 +47,7 @@ function pick(conceptIds: string[], over: Partial<PickAuthoredInput> = {}) {
     goalKeys: ['bagrut_math_5'],
     pointsGroup: '5pt',
     examItems: listExamStyleItems(),
-    lessonQuestions: questionsFor(conceptIds),
+    lessonQuestions: questionsFor(conceptIds, over.pointsGroup === undefined ? '5pt' : over.pointsGroup),
     count: 4,
     asked: new Map(),
     standingOf: () => 'unknown',
@@ -76,6 +79,36 @@ describe('pickAuthoredQuestions on the real question bank', () => {
     expect(topics.length).toBeGreaterThan(20);
     const empty = topics.filter((id) => pick([id], { goalKeys: [goalKey], pointsGroup: level }).length === 0);
     expect(empty.filter((id) => !ONLY_ABOVE_SCHOOL.includes(id))).toEqual([]);
+  });
+
+  it('takes the questions of the lesson for their level', () => {
+    const own = new Set(lessons.integrals_intro__4pt!.questions.map((q) => q.id));
+    const picks = pick(['integrals_intro'], { count: 50, examItems: [] });
+    expect(picks.length).toBeGreaterThan(1);
+    expect(picks.filter((p) => !own.has(p.item.id))).toEqual([]);
+  });
+
+  it('leaves out questions about a graph that is not shown', () => {
+    const picks = pick(['functions_quadratic'], { count: 50, examItems: [] });
+    expect(picks.length).toBeGreaterThan(1);
+    const all = lessons.functions_quadratic__5pt!.questions.filter((q) => /מגרף נתון|מהגרף של/.test(q.stem_he));
+    expect(all.length).toBeGreaterThan(0);
+    for (const q of all) {
+      // Everything else was asked before, so this one would come first if it were allowed.
+      const next = pick(['functions_quadratic'], { count: 1, examItems: [], asked: allBut(q.id) });
+      expect(next[0]?.item.id).not.toBe(q.id);
+    }
+  });
+
+  it('never asks the same question twice when two topics share a lesson text', () => {
+    const picks = pick(['statistics_descriptive', 'descriptive_stats'], {
+      count: 50,
+      examItems: [],
+      pointsGroup: '3pt',
+    });
+    const stems = picks.map((p) => p.item.stem_he);
+    expect(stems.length).toBeGreaterThan(1);
+    expect(new Set(stems).size).toBe(stems.length);
   });
 
   it('asks only about topics of the week, and about each of them', () => {

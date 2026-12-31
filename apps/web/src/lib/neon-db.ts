@@ -100,7 +100,7 @@ import {
 } from './wellbeing-plan-bias';
 import { conceptMatchesSubjects } from './concept-scope';
 import { resolveConceptAlias } from './concept-aliases';
-import { resolveLessonConceptId } from './lesson-concept-resolve';
+import { questionsByTopic, resolveLessonConceptId, resolveVariantLessonId } from './lesson-concept-resolve';
 import { bundledLessonId, lessonNeedsBundle } from './lesson-bundle-digest';
 import { hasMeaningfulAgentHints } from './lesson-content-score';
 import {
@@ -3426,24 +3426,24 @@ export async function fetchLessonByConceptId(
  */
 export async function fetchOpenLessonQuestions(
   conceptIds: string[],
+  /** Their own level's lesson is asked first, as on the lesson page. */
+  level: string | null,
 ): Promise<Array<LessonQuestionRow & { concept_id: string }>> {
   if (!sql || conceptIds.length === 0) return [];
-  const topicByLesson = new Map<string, string>();
-  for (const id of conceptIds) {
-    const lessonId = bundledLessonId(id) ?? id;
-    if (!topicByLesson.has(lessonId)) topicByLesson.set(lessonId, id);
-  }
+  const lessonsOf = new Map(
+    conceptIds.map((id) => [id, [resolveVariantLessonId(id, level), bundledLessonId(id) ?? id]]),
+  );
   const rows = (await sql`
     SELECT l.concept_id, q.id::text AS id, q.lesson_id, q.ord, q.kind, q.difficulty,
            q.stem_en, q.stem_he, q.rubric_en, q.rubric_he,
            q.explanation_en, q.explanation_he, q.skill_atoms, q.points_level_min
     FROM lesson_questions q
     JOIN lessons l ON l.id = q.lesson_id
-    WHERE l.concept_id = ANY(${[...topicByLesson.keys()]}::text[])
+    WHERE l.concept_id = ANY(${[...new Set([...lessonsOf.values()].flat())]}::text[])
       AND q.kind IN ('open', 'derivation')
     ORDER BY l.concept_id, q.ord
   `) as Array<LessonQuestionRow & { concept_id: string }>;
-  return rows.map((r) => ({ ...r, concept_id: topicByLesson.get(r.concept_id) ?? r.concept_id }));
+  return questionsByTopic(rows, lessonsOf);
 }
 
 /**

@@ -127,7 +127,7 @@ const NOT_FOR_A_TEST = [
   // Only makes sense next to the lesson's own text or data.
   /לפני חיבור רצועות|^גזרו אחוז בין|^הסבירו איך מגיעים ל-/,
   // Talks about a drawing that is not shown.
-  /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
+  /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות|מגרף נתון|מהגרף של \$y=f/,
 ];
 
 /** University methods inside school topics. */
@@ -198,9 +198,11 @@ export function pickAuthoredQuestions(input: PickAuthoredInput): AuthoredPick[] 
       (q) =>
         q.concept_id === conceptId &&
         !placed.has(q.id) &&
+        // Topics the plans hold twice have the same lesson, with other question ids.
+        !placed.has(q.stem_he) &&
         usableLessonQuestion(q, pointsGroup, input.isUniversityTopic(conceptId)),
     );
-    for (const x of [...exam, ...lesson]) placed.add(x.id);
+    for (const x of [...exam, ...lesson]) placed.add(x.id).add(x.stem_he);
     const byOrder = (a: { id: string }, b: { id: string }) =>
       order(a.id).localeCompare(order(b.id));
     // Their own level first. Then the easier question while a topic is weak or
