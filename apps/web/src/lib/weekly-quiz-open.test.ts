@@ -9,6 +9,7 @@ type Row = Record<string, unknown>;
 const lessons = bundle as unknown as Record<string, { questions: Row[] }>;
 const db = vi.hoisted(() => ({
   concepts: [] as string[],
+  earlier: [] as string[][],
   profile: {} as Record<string, unknown>,
   saved: null as null | { id: string; questions: Array<Record<string, unknown>> },
   attempts: 0,
@@ -24,7 +25,10 @@ vi.mock('@neondatabase/serverless', () => ({
   neon: () => async (parts: TemplateStringsArray, ...values: unknown[]) => {
     const q = parts.join('?').replace(/\s+/g, ' ').trim();
     if (q.includes('FROM learner_profiles')) return [db.profile];
-    if (q.startsWith('SELECT pw.concepts')) return [{ concepts: db.concepts }];
+    if (q.startsWith('SELECT pw.concepts')) {
+      const week = values[2] as number;
+      return [db.concepts, ...db.earlier].map((concepts, i) => ({ concepts, week_number: week - i }));
+    }
     if (q.startsWith('SELECT id::text, questions, submitted_at')) return db.saved ? [db.saved] : [];
     if (q.startsWith('INSERT INTO test_attempts')) db.attemptsSaved += 1;
     if (q.startsWith('SELECT COUNT(*)::int AS n FROM test_attempts')) return [{ n: db.attempts }];
@@ -64,6 +68,7 @@ const open = (locale: 'he' | 'en' = 'he') => generateWeeklyQuizForUser('u1', 'pl
 
 beforeEach(() => {
   db.concepts = ['logarithms', 'sequences_geometric', 'derivatives_rules'];
+  db.earlier = [];
   // As onboarding stores it: the goal is display text, the key sits elsewhere.
   db.profile = {
     learner_id: 'u1', goal: 'Pass Bagrut — Math 5pt', points_group: '5pt', subjects: ['math'],
@@ -162,6 +167,45 @@ describe('opening the weekly test', () => {
     db.concepts = ['areas_between_curves'];
     const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 9, 'he');
     expect(quiz!.questions.map((q) => q.topic)).toContain('areas_between_curves');
+  });
+
+  const learner = (units: 3 | 4 | 5) =>
+    Object.assign(db.profile, {
+      goal: `Pass Bagrut — Math ${units}pt`, points_group: `${units}pt`,
+      personality_profile: { goal_key: `bagrut_math_${units}` },
+    });
+
+  it('asks 4-unit learners about logarithms, which only the level’s page lists', async () => {
+    learner(4);
+    db.concepts = ['circles', 'logarithms'];
+    expect((await open())!.questions.map((q) => q.topic)).toContain('logarithms');
+  });
+
+  it.each([
+    [3, 'fractions_algebraic'],
+    [4, 'combinatorics'],
+    [5, 'normal_distribution_basics'],
+  ] as const)('never asks %s-unit learners about %s, which is outside their exams', async (units, outside) => {
+    learner(units);
+    const topics = async (concepts: string[], earlier: string[][] = []) => {
+      Object.assign(db, { saved: null, concepts, earlier });
+      const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 5, 'he');
+      return quiz!.questions.map((q) => q.topic);
+    };
+    expect(new Set(await topics([outside, 'equations_quadratic']))).toEqual(new Set(['equations_quadratic']));
+    // Nothing else in the week: the weeks before it, or else the start of the course.
+    expect(new Set(await topics([outside], [[outside], ['equations_quadratic']]))).toEqual(new Set(['equations_quadratic']));
+    const start = await topics([outside]);
+    expect(start.length).toBeGreaterThan(1);
+    expect(start).not.toContain(outside);
+    expect(model.reply).not.toHaveBeenCalled();
+  });
+
+  it('does not reach back to the integrals an older 4-unit plan put in week 1', async () => {
+    learner(4);
+    Object.assign(db, { concepts: ['combinatorics'], earlier: [['arithmetic', 'integrals_applications']] });
+    const quiz = await generateWeeklyQuizForUser('u1', 'plan-1', 2, 'he');
+    expect(new Set(quiz!.questions.map((q) => q.topic))).toEqual(new Set(['arithmetic']));
   });
 
   it('gives a shorter test to someone who concentrates for 20 minutes', async () => {
