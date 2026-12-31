@@ -11,6 +11,8 @@ export const classRequest = z.object({
 
 export const taskRequest = z
   .object({
+    /** Made by the form, so that sending again after a lost answer gives one task. */
+    id: z.string().uuid().optional(),
     student_ids: ids.min(1),
     kind: z.enum(['lesson', 'practice', 'own']),
     concept_id: text(200).optional(),
@@ -24,6 +26,8 @@ export const taskRequest = z
 
 export const replyRequest = z.object({
   student_id: z.string().min(1).max(200),
+  /** The answer the teacher read. The student may have corrected it since. */
+  answer: z.string().max(8000),
   text: text(4000).min(1),
 });
 export const answerRequest = z.object({ text: text(8000).min(1) });

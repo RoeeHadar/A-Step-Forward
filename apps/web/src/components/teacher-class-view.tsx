@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@asf/ui';
@@ -49,6 +49,7 @@ export function TeacherClassView({
   current,
   topics,
   waiting,
+  waitingFailed,
 }: {
   everyone: Person[];
   students: Person[];
@@ -56,6 +57,8 @@ export function TeacherClassView({
   current: TeacherClass | null;
   topics: ClassTopic[];
   waiting: Waiting[];
+  /** Part of the list could not be read. */
+  waitingFailed: boolean;
 }) {
   const he = useI18n().locale === 'he';
   const [form, setForm] = useState<'new' | 'edit' | null>(null);
@@ -136,12 +139,22 @@ export function TeacherClassView({
               </Link>
             ) : null}
             {everyone.length > 0 ? (
-              <button type="button" className={bandLink} onClick={() => setForm('new')}>
+              <button
+                type="button"
+                className={bandLink}
+                aria-expanded={form === 'new'}
+                onClick={() => setForm('new')}
+              >
                 {he ? 'כיתה חדשה' : 'New class'}
               </button>
             ) : null}
             {current ? (
-              <button type="button" className={bandLink} onClick={() => setForm('edit')}>
+              <button
+                type="button"
+                className={bandLink}
+                aria-expanded={form === 'edit'}
+                onClick={() => setForm('edit')}
+              >
                 {he ? 'לערוך את הכיתה' : 'Edit this class'}
               </button>
             ) : null}
@@ -248,7 +261,14 @@ export function TeacherClassView({
 
         <section>
           <h2 className="mb-3 text-2xl font-bold">{he ? 'מחכה לך' : 'Waiting for you'}</h2>
-          {waiting.length === 0 ? (
+          {waitingFailed ? (
+            <p role="alert" className="mb-3">
+              {he
+                ? 'חלק מהרשימה לא נטען. כדאי לרענן את הדף.'
+                : 'Part of this list did not load. Please refresh the page.'}
+            </p>
+          ) : null}
+          {waiting.length === 0 && waitingFailed ? null : waiting.length === 0 ? (
             <p className="text-muted-foreground">
               {he ? 'אין כרגע שום דבר שמחכה.' : 'Nothing is waiting right now.'}
             </p>
@@ -296,6 +316,8 @@ function ClassForm({
   onClose: () => void;
 }) {
   const router = useRouter();
+  const nameField = useRef<HTMLInputElement>(null);
+  useEffect(() => nameField.current?.focus(), []);
   const [name, setName] = useState(current?.name ?? '');
   const [picked, setPicked] = useState(new Set(current?.studentIds ?? []));
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'confirm'>('idle');
@@ -327,6 +349,7 @@ function ClassForm({
       </label>
       <input
         id="class-name"
+        ref={nameField}
         dir="auto"
         maxLength={80}
         value={name}

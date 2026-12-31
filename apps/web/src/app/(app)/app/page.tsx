@@ -62,7 +62,7 @@ export default async function DashboardPage() {
     dbConfigured
       ? getAcceptedTeacherForStudent(auth.learnerId).catch(() => null)
       : Promise.resolve(null),
-    dbConfigured ? tasksOfStudent(auth.learnerId).catch(() => []) : Promise.resolve([]),
+    dbConfigured ? tasksOfStudent(auth.learnerId).catch(() => null) : Promise.resolve([]),
   ]);
 
   const activeWeek = plan ? currentActiveWeek(plan) : undefined;
@@ -97,7 +97,9 @@ export default async function DashboardPage() {
         goal={profile?.goal ?? null}
         goalKey={(profile?.personality_profile as { goal_key?: string } | null)?.goal_key ?? null}
         teacher={teacher ? { real_name: teacher.real_name, username: teacher.username } : null}
-        teacherTasks={tasks.length > 0 ? <TeacherTasks tasks={tasks.map(taskRow)} /> : null}
+        teacherTasks={!tasks && !teacher ? null : !tasks || tasks.length > 0 ? (
+            <TeacherTasks tasks={tasks?.map(taskRow) ?? null} />
+          ) : null}
         weekSpec={weekSpec}
         hasProfile={Boolean(profile)}
         notices={

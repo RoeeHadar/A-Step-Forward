@@ -1,12 +1,12 @@
 /** Kept apart from teacher-tools.ts so that marking a lesson as read stays a light call. */
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
-import { resolveLessonConceptId } from '@/lib/lesson-concept-resolve';
+import { catalogDedupeKey } from '@/lib/lesson-concept-resolve';
 
 neonConfig.fetchConnectionCache = true;
 
-/** `limits__5pt` is the 5-unit lesson of `limits`. */
-const topicOf = (id: string) => resolveLessonConceptId(id.trim().replace(/__\w+$/, ''));
+/** `limits__5pt` and `limits_5pt` are lessons of `limits`. */
+const topicOf = (id: string) => catalogDedupeKey(id.trim());
 
 /** A lesson the student marked as read finishes the tasks that asked for it. */
 export async function finishLessonTasks(studentId: string, conceptId: string): Promise<void> {

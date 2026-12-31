@@ -49,7 +49,7 @@ export default async function EducatorStudentPage({
       listTestAttempts(studentId, 40, { forEducator: true }).catch(() => []),
       listTeacherNotes(studentId).catch(() => []),
       listPracticeSessionsForLearner(studentId, 40).catch(() => []),
-      tasksOfTeacher(auth.userId).catch(() => []),
+      tasksOfTeacher(auth.userId).catch(() => null),
     ]);
 
   const activeWeek = plan?.weeks.find((w) => w.status === 'active') ?? plan?.weeks[0];
@@ -114,10 +114,12 @@ export default async function EducatorStudentPage({
                 name: topicNames(c.conceptId),
                 recent: c.recent,
               }))}
-            tasks={tasks
-              .filter((t) => t.studentId === studentId)
-              .slice(0, 8)
-              .map(taskRow)}
+            tasks={
+              tasks
+                ?.filter((t) => t.studentId === studentId)
+                .slice(0, 8)
+                .map(taskRow) ?? null
+            }
             attempts={attempts.map((a) => ({
               id: a.id,
               kind: a.kind,

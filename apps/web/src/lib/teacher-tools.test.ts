@@ -188,6 +188,23 @@ describe('giving a task', () => {
     expect(await tasksOfTeacher('teacher')).toEqual([]);
   });
 
+  it("is given once when the form is sent twice, and never under another teacher's id", async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const twice = [
+      await give({ kind: 'own', title: 'x', id }),
+      await give({ kind: 'own', title: 'x', id }),
+    ];
+    expect(twice.map((r) => r.body)).toEqual([
+      { id, students: 2 },
+      { id, students: 2 },
+    ]);
+    expect(await tasksOfTeacher('teacher')).toHaveLength(2);
+    expect((await h.pg.query('SELECT 1 FROM notifications')).rows).toHaveLength(2);
+    as('other-teacher');
+    const res = await postTask(json({ student_ids: ['stranger'], kind: 'own', title: 'y', id }));
+    expect(res.status).toBe(403);
+  });
+
   it('disappears for both when the student disconnects, and for all when taken back', async () => {
     const { body } = await give({ kind: 'own', title: 'x' });
     await disconnectTeacherStudent({
@@ -232,6 +249,12 @@ describe('practice as a task', () => {
     expect(await of('dan')).toMatchObject({ state: 'new', answered: 0 });
   });
 
+  it('asks only for the one question that is left', async () => {
+    await practise('noa', practiceId, answers(true, true, true, false, true));
+    expect((await practise('noa', practiceId, answers(true))).goal_items).toBe(1);
+    expect((await of('noa')).state).toBe('done');
+  });
+
   it('cannot be started by someone it was not given to', async () => {
     as('stranger');
     expect((await startPractice(json({ task_id: practiceId }))).status).toBe(404);
@@ -252,11 +275,18 @@ it("finishes a lesson task when that lesson is marked as read, also the level's 
   expect(await state('dan')).toBe('new');
 });
 
+it("finishes the task on limits with the catalogue's own lesson of it", async () => {
+  await give({ kind: 'lesson', concept_id: 'limits' });
+  as('noa');
+  await completeLesson(json({ concept_id: 'limits_5pt' }));
+  expect((await tasksOfStudent('noa'))[0]!.progress.state).toBe('done');
+});
+
 it('passes an own-words answer to the teacher and the reply back, then locks the answer', async () => {
   const { body } = await give({ kind: 'own', title: 'page 12' });
   const send = (text: string) => postAnswer(json({ text }), params('taskId', body.id));
-  const reply = (student_id: string) =>
-    postReply(json({ student_id, text: 'nice' }), params('taskId', body.id));
+  const reply = (student_id: string, seen = 'x=4') =>
+    postReply(json({ student_id, text: 'nice', answer: seen }), params('taskId', body.id));
   as('stranger');
   expect((await send('hi')).status).toBe(404);
   as('teacher');
@@ -270,6 +300,7 @@ it('passes an own-words answer to the teacher and the reply back, then locks the
   as('other-teacher');
   expect((await reply('noa')).status).toBe(404);
   as('teacher');
+  expect((await reply('noa', 'x=3')).status).toBe(404); // Corrected since the teacher read it.
   expect((await reply('noa')).status).toBe(200);
   as('noa');
   expect((await send('x=5')).status).toBe(404);
@@ -308,6 +339,16 @@ it('shows the class what each student sees about themselves', async () => {
       (await loadStudentPicture(id, { plan: null })).concepts,
     );
   }
+  // A test that waits for its check, or an answer to a task, is activity too.
+  const today = (iso: string | null) => Date.now() - Date.parse(iso ?? '') < 60_000;
+  await h.pg.exec(`UPDATE practice_sessions SET created_at = NOW() - INTERVAL '9 days';
+    UPDATE test_attempts SET created_at = NOW() - INTERVAL '9 days' WHERE grading_status = 'complete'`);
+  const { body } = await give({ kind: 'own', title: 'x' }, ['noa']);
+  expect(today((await loadClassPictures(['noa'])).get('noa')!.lastActive)).toBe(false);
+  as('noa');
+  await postAnswer(json({ text: 'x=1' }), params('taskId', body.id));
+  const after = await loadClassPictures(LINKED);
+  expect(LINKED.map((s) => today(after.get(s)!.lastActive))).toEqual([true, true]);
   const topics = classTopics(new Map([...pictures].map(([id, p]) => [id, p.picture])));
   // One answer is too few to call Dan strong, and a sealed result stays sealed.
   expect(topics).toMatchObject([

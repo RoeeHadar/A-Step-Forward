@@ -95,7 +95,7 @@ function OwnAnswer({
 }) {
   const router = useRouter();
   const [text, setText] = useState(answer ?? '');
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'failed' | 'changed'>('idle');
   if (locked) {
     return (
       <section className="mt-6">
@@ -108,16 +108,16 @@ function OwnAnswer({
   }
   const send = async () => {
     setState('sending');
-    const ok = await fetch(`/api/learner/tasks/${id}`, {
+    const status = await fetch(`/api/learner/tasks/${id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text }),
     }).then(
-      (r) => r.ok,
-      () => false,
+      (r) => r.status,
+      () => 0,
     );
-    setState(ok ? 'sent' : 'failed');
-    if (ok) router.refresh();
+    setState(status === 200 ? 'sent' : status === 404 ? 'changed' : 'failed');
+    if (status === 200) router.refresh();
   };
   return (
     <form
@@ -150,7 +150,12 @@ function OwnAnswer({
         >
           {answer ? (he ? 'לשלוח תיקון' : 'Send the change') : he ? 'לשלוח למורה' : 'Send'}
         </button>
-        <p role="status" className={state === 'failed' ? 'font-semibold text-destructive' : ''}>
+        <p
+          role="status"
+          className={
+            state === 'failed' || state === 'changed' ? 'font-semibold text-destructive' : ''
+          }
+        >
           {state === 'sent'
             ? he
               ? 'נשלח למורה.'
@@ -159,7 +164,11 @@ function OwnAnswer({
               ? he
                 ? 'השליחה לא הצליחה, והתשובה עדיין כאן. אפשר לנסות שוב.'
                 : 'That was not sent. Your answer is still here, please try again.'
-              : ''}
+              : state === 'changed'
+                ? he
+                  ? 'התשובה לא נשלחה, כי כבר יש תגובה מהמורה או שהמשימה בוטלה. כדאי להעתיק אותה ולרענן את הדף.'
+                  : 'This was not sent: the teacher has already replied or took the task back. Copy your text and refresh the page.'
+                : ''}
         </p>
       </div>
     </form>

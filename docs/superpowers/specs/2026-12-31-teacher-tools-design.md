@@ -27,4 +27,4 @@ A draft written from site topics or the teacher's material, edited and approved 
 
 ## Data
 
-`teacher_classes`, `teacher_class_members`, `teacher_tasks`, `teacher_task_students` (migration 0026). `teacher_task_students.session_ids` points at `practice_sessions`, which is not changed. Until the migration has run, reads return nothing and writes fail with a clear message.
+`teacher_classes`, `teacher_class_members`, `teacher_tasks`, `teacher_task_students` (migration 0026). `teacher_task_students.session_ids` points at `practice_sessions`, which is not changed. Until the migration has run, reads return nothing and writes fail and the page says nothing was sent.

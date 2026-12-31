@@ -22,7 +22,7 @@ export function progressText(kind: TaskKind, items: number | null, p: TaskProgre
   const score =
     p.checked > 0
       ? he
-        ? `${p.right} נכונות מתוך ${p.checked}`
+        ? `נכונות: ${p.right} מתוך ${p.checked}`
         : `${p.right} right out of ${p.checked}`
       : '';
   switch (p.state) {

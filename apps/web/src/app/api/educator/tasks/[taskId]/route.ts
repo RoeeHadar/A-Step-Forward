@@ -13,7 +13,13 @@ export async function POST(req: Request, { params }: Ctx) {
   if (!userId) return Response.json({ error: 'Unauthorized' }, { status: 401 });
   const body = await readBody(req, replyRequest);
   if (!body) return Response.json({ error: 'bad_request' }, { status: 400 });
-  const ok = await replyToTask(userId, (await params).taskId, body.student_id, body.text);
+  const ok = await replyToTask(
+    userId,
+    (await params).taskId,
+    body.student_id,
+    body.text,
+    body.answer,
+  );
   return ok ? Response.json({ ok }) : Response.json({ error: 'not_found' }, { status: 404 });
 }
 

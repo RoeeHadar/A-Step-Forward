@@ -44,3 +44,17 @@ export function classTopics(pictures: Map<string, StudentPicture>, limit = COLUM
     .sort((a, b) => b.weak.length - a.weak.length || known(b) - known(a))
     .slice(0, limit);
 }
+
+/** Names to show. Two students with the same name get their usernames too. */
+export function tellApart(
+  students: Array<{ id: string; name: string; username: string }>,
+): Map<string, string> {
+  const byName = new Map<string, Set<string>>();
+  for (const s of students) byName.set(s.name, (byName.get(s.name) ?? new Set()).add(s.id));
+  return new Map(
+    students.map((s) => [
+      s.id,
+      byName.get(s.name)!.size > 1 ? `${s.name} (@${s.username})` : s.name,
+    ]),
+  );
+}

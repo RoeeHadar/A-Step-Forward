@@ -60,8 +60,8 @@ export function PracticeHome({
   const { main, others } = data;
   const amount = (o: PracticeOffer) =>
     he
-      ? `${o.items} שאלות, בערך ${o.minutes} דקות.`
-      : `${o.items} questions, about ${o.minutes} minutes.`;
+      ? `${o.items === 1 ? 'שאלה אחת' : `${o.items} שאלות`}, בערך ${o.minutes} דקות.`
+      : `${o.items} ${o.items === 1 ? 'question' : 'questions'}, about ${o.minutes} minutes.`;
   const spinner = busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : null;
   const problem = error ? (
     <p role="alert" className="mt-4 rounded-md bg-card px-4 py-3 font-semibold text-destructive">

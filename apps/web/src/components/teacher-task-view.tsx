@@ -106,17 +106,17 @@ export function TeacherTaskView({ task, students }: { task: TaskRow; students: S
 function Reply({ taskId, student, he }: { taskId: string; student: StudentRow; he: boolean }) {
   const router = useRouter();
   const [text, setText] = useState(student.reply ?? '');
-  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'changed'>('idle');
   const id = `reply-${student.id}`;
   const send = async () => {
     setState('busy');
     const res = await fetch(`/api/educator/tasks/${taskId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ student_id: student.id, text }),
+      body: JSON.stringify({ student_id: student.id, text, answer: student.answer }),
     }).catch(() => null);
-    setState(res?.ok ? 'idle' : 'failed');
-    if (res?.ok) router.refresh();
+    setState(res?.ok ? 'idle' : res?.status === 404 ? 'changed' : 'failed');
+    if (res?.ok || res?.status === 404) router.refresh();
   };
   return (
     <form
@@ -145,6 +145,13 @@ function Reply({ taskId, student, he }: { taskId: string; student: StudentRow; h
       >
         {student.reply ? (he ? 'לעדכן' : 'Update') : he ? 'לשלוח תגובה' : 'Send reply'}
       </button>
+      {state === 'changed' ? (
+        <p role="alert" className="mt-2 font-semibold text-destructive">
+          {he
+            ? 'התגובה לא נשלחה, כי התשובה השתנתה בינתיים. התשובה החדשה מופיעה למעלה.'
+            : 'This was not sent, because the answer changed. The new answer is shown above.'}
+        </p>
+      ) : null}
       {state === 'failed' ? (
         <p role="alert" className="mt-2 font-semibold text-destructive">
           {he ? 'השליחה לא הצליחה. אפשר לנסות שוב.' : 'That was not sent. Please try again.'}

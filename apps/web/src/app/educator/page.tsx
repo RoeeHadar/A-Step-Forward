@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { TeacherClassView } from '@/components/teacher-class-view';
 import { TeacherInvites } from '@/components/teacher-invites';
 import { TeacherShell } from '@/components/teacher-shell';
-import { classTopics } from '@/lib/class-overview';
+import { classTopics, tellApart } from '@/lib/class-overview';
 import { requireTeacher } from '@/lib/require-teacher';
 import { getAppUser, listEducatorNeedsAttention, listTeacherStudents } from '@/lib/social-db';
 import { loadClassPictures } from '@/lib/student-picture-load';
@@ -25,15 +25,18 @@ export default async function EducatorHomePage({
   const [all, classes, attention, tasks] = await Promise.all([
     listTeacherStudents(teacherId),
     listClasses(teacherId),
-    listEducatorNeedsAttention(teacherId).catch(() => []),
-    tasksOfTeacher(teacherId).catch(() => []),
+    listEducatorNeedsAttention(teacherId).catch(() => null),
+    tasksOfTeacher(teacherId).catch(() => null),
   ]);
+  const names = tellApart(
+    all.map((s) => ({ id: s.clerk_user_id, name: s.real_name, username: s.username })),
+  );
   const current = classes.find((c) => c.id === wanted) ?? null;
   const shown = current ? all.filter((s) => current.studentIds.includes(s.clerk_user_id)) : all;
   const pictures = await loadClassPictures(shown.map((s) => s.clerk_user_id));
   const students = shown.map((s) => ({
     id: s.clerk_user_id,
-    name: s.real_name,
+    name: names.get(s.clerk_user_id)!,
     lastActive: pictures.get(s.clerk_user_id)?.lastActive ?? null,
   }));
 
@@ -41,12 +44,13 @@ export default async function EducatorHomePage({
     <TeacherShell>
       <TeacherClassView
         key={current?.id ?? 'all'}
-        everyone={all.map((s) => ({ id: s.clerk_user_id, name: s.real_name }))}
+        everyone={all.map((s) => ({ id: s.clerk_user_id, name: names.get(s.clerk_user_id)! }))}
         students={students}
         classes={classes}
         current={current}
         topics={classTopics(new Map([...pictures].map(([id, p]) => [id, p.picture])))}
-        waiting={waitingFor({ tasks, attention, students })}
+        waiting={waitingFor({ tasks: tasks ?? [], attention: attention ?? [], students })}
+        waitingFailed={!tasks || !attention}
       />
       <div className="mt-14">
         <TeacherInvites aboutMe={me.about_me} />

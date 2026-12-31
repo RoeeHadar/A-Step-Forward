@@ -8,8 +8,10 @@
 import 'server-only';
 import { neon, neonConfig } from '@neondatabase/serverless';
 import { createNotification } from '@/lib/social-db';
+import { tellApart } from '@/lib/class-overview';
 import { topicNames } from '@/lib/student-picture';
 import {
+  TASK_LIMIT,
   taskProgress,
   type TaskAnswer,
   type TaskKind,
@@ -109,16 +111,18 @@ export async function createTask(
   teacherId: string,
   studentIds: string[],
   task: NewTask,
+  wantedId?: string,
 ): Promise<{ id: string; studentIds: string[] } | null> {
   const rows = (await requireSql()`
     WITH who AS (
       SELECT DISTINCT student_id FROM teacher_student_links
       WHERE teacher_id = ${teacherId} AND status = 'accepted' AND student_id = ANY(${studentIds}::text[])
     ), task AS (
-      INSERT INTO teacher_tasks (teacher_id, kind, concept_id, items, title, note, due_at)
-      SELECT ${teacherId}, ${task.kind}, ${task.conceptId}, ${task.items}::int, ${task.title},
+      INSERT INTO teacher_tasks (id, teacher_id, kind, concept_id, items, title, note, due_at)
+      SELECT COALESCE(${wantedId ?? null}::uuid, gen_random_uuid()), ${teacherId}, ${task.kind}, ${task.conceptId}, ${task.items}::int, ${task.title},
              ${task.note}, ${task.dueAt}::timestamptz
       WHERE EXISTS (SELECT 1 FROM who)
+      ON CONFLICT (id) DO NOTHING
       RETURNING id
     )
     INSERT INTO teacher_task_students (task_id, student_id)
@@ -126,7 +130,11 @@ export async function createTask(
     RETURNING task_id::text AS id, student_id
   `) as Array<{ id: string; student_id: string }>;
   const id = rows[0]?.id;
-  if (!id) return null;
+  if (!id) {
+    // Sent again after the first answer was lost: the task is already there.
+    const before = wantedId ? await tasksOfTeacher(teacherId, wantedId) : [];
+    return before[0] ? { id: before[0].id, studentIds: before.map((t) => t.studentId) } : null;
+  }
   const given = rows.map((r) => r.student_id);
   const what = task.title ?? topicNames(task.conceptId ?? '').he;
   // The task is saved. A notice that fails must not make the teacher send it twice.
@@ -156,6 +164,7 @@ export interface StudentTask extends NewTask {
 }
 
 interface Row extends Omit<StudentTask, 'progress'> {
+  username: string;
   doneAt: string | null;
   repliedAt: string | null;
   answers: TaskAnswer[] | null;
@@ -171,26 +180,42 @@ async function readTasks(where: {
   const rows = (await sql`
     SELECT t.id::text AS id, t.kind, t.concept_id AS "conceptId", t.items, t.title, t.note,
            t.due_at AS "dueAt", t.created_at AS "createdAt",
-           ts.student_id AS "studentId", u.real_name AS "studentName",
+           ts.student_id AS "studentId", u.real_name AS "studentName", u.username,
            ts.answer, ts.reply, ts.done_at AS "doneAt", ts.replied_at AS "repliedAt"
-    FROM teacher_tasks t
+    FROM (
+      SELECT * FROM teacher_tasks x
+      WHERE x.cancelled_at IS NULL
+        AND (${where.teacherId ?? null}::text IS NULL OR x.teacher_id = ${where.teacherId ?? null})
+        AND (${where.taskId ?? null}::uuid IS NULL OR x.id = ${where.taskId ?? null}::uuid)
+        AND EXISTS (
+          SELECT 1 FROM teacher_task_students s JOIN teacher_student_links k
+            ON k.teacher_id = x.teacher_id AND k.student_id = s.student_id AND k.status = 'accepted'
+          WHERE s.task_id = x.id
+            AND (${where.studentId ?? null}::text IS NULL OR s.student_id = ${where.studentId ?? null})
+        )
+      ORDER BY x.created_at DESC LIMIT ${TASK_LIMIT}
+    ) t
     JOIN teacher_task_students ts ON ts.task_id = t.id
     JOIN teacher_student_links l
       ON l.teacher_id = t.teacher_id AND l.student_id = ts.student_id AND l.status = 'accepted'
     JOIN app_users u ON u.clerk_user_id = ts.student_id
-    WHERE t.cancelled_at IS NULL
-      AND (${where.teacherId ?? null}::text IS NULL OR t.teacher_id = ${where.teacherId ?? null})
-      AND (${where.studentId ?? null}::text IS NULL OR ts.student_id = ${where.studentId ?? null})
-      AND (${where.taskId ?? null}::uuid IS NULL OR t.id = ${where.taskId ?? null}::uuid)
+    WHERE ${where.studentId ?? null}::text IS NULL OR ts.student_id = ${where.studentId ?? null}
     ORDER BY t.created_at DESC, u.real_name
-    LIMIT 2000
   `.catch(noTable)) as Row[];
   const practice = rows.some((r) => r.kind === 'practice')
     ? await readPractice([...new Set(rows.filter((r) => r.kind === 'practice').map((r) => r.id))])
     : new Map<string, TaskAnswer[]>();
   const iso = (v: string | null) => (v ? new Date(v).toISOString() : null);
+  const names = tellApart(
+    rows.map((r) => ({ id: r.studentId, name: r.studentName, username: r.username })),
+  );
   return rows.map(({ doneAt, repliedAt, ...r }) => {
-    const task = { ...r, dueAt: iso(r.dueAt), createdAt: iso(r.createdAt)! };
+    const task = {
+      ...r,
+      studentName: names.get(r.studentId)!,
+      dueAt: iso(r.dueAt),
+      createdAt: iso(r.createdAt)!,
+    };
     return {
       ...task,
       progress: taskProgress(task, {
@@ -272,12 +297,15 @@ export async function replyToTask(
   taskId: string,
   studentId: string,
   text: string,
+  /** The answer the teacher read. A newer one is not replied to unseen. */
+  seen: string,
 ): Promise<boolean> {
   if (!isUuid(taskId)) return false;
   const rows = await requireSql()`
     UPDATE teacher_task_students ts SET reply = ${text}, replied_at = NOW()
     FROM teacher_tasks t, teacher_student_links l
     WHERE ts.task_id = ${taskId}::uuid AND ts.student_id = ${studentId} AND ts.done_at IS NOT NULL
+      AND ts.answer = ${seen}
       AND t.id = ts.task_id AND t.teacher_id = ${teacherId} AND t.kind = 'own'
       AND t.cancelled_at IS NULL
       AND l.teacher_id = t.teacher_id AND l.student_id = ts.student_id AND l.status = 'accepted'

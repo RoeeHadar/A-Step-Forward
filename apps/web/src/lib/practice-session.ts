@@ -198,7 +198,8 @@ export async function createPracticeSession(opts: {
   await ensurePracticeTables();
   const goalItems = Math.min(
     40,
-    Math.max(3, opts.goalItems ?? PRACTICE_DEFAULT_GOAL_ITEMS),
+    // One or two are left when a teacher's task goes on from an earlier sitting.
+    Math.max(1, opts.goalItems ?? PRACTICE_DEFAULT_GOAL_ITEMS),
   );
   const goalMinutes = Math.min(
     90,

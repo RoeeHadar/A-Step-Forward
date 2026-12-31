@@ -272,7 +272,8 @@ export interface ClassPicture {
 export async function loadClassPictures(learnerIds: string[]): Promise<Map<string, ClassPicture>> {
   if (!sql || learnerIds.length === 0) return new Map();
   type Of<T> = T & { learner: string };
-  const [profiles, mastery, practice, tests] = await Promise.all([
+  type Time = { learner: string; at: string };
+  const [profiles, mastery, practice, tests, submitted, sent] = await Promise.all([
     sql`
       SELECT * FROM learner_profiles WHERE learner_id = ANY(${learnerIds}::text[])
     `.catch(emptyWithoutTable) as Promise<LearnerProfileRow[]>,
@@ -297,6 +298,15 @@ export async function loadClassPictures(learnerIds: string[]): Promise<Map<strin
         WHERE learner_id = ANY(${learnerIds}::text[]) AND grading_status = 'complete'
       ) t WHERE latest <= ${TESTS} ORDER BY created_at DESC
     `.catch(emptyWithoutTable) as Promise<Of<TestRow>[]>,
+    // Only when: a test that still waits for its check, and tasks from the teacher.
+    sql`
+      SELECT learner_id AS learner, max(created_at)::text AS at FROM test_attempts
+      WHERE learner_id = ANY(${learnerIds}::text[]) GROUP BY learner_id
+    `.catch(emptyWithoutTable) as Promise<Time[]>,
+    sql`
+      SELECT student_id AS learner, max(done_at)::text AS at FROM teacher_task_students
+      WHERE student_id = ANY(${learnerIds}::text[]) AND done_at IS NOT NULL GROUP BY student_id
+    `.catch(emptyWithoutTable) as Promise<Time[]>,
   ]);
   const mine = <T extends { learner: string }>(rows: T[], id: string) =>
     rows.filter((r) => r.learner === id);
@@ -309,7 +319,7 @@ export async function loadClassPictures(learnerIds: string[]): Promise<Map<strin
       };
       const times = [
         ...own.mastery.map((m) => m.lastActivity),
-        ...[...own.practice, ...own.tests].map((r) => r.at),
+        ...[...own.practice, ...mine(submitted, id), ...mine(sent, id)].map((r) => r.at),
       ].flatMap((t) => (t ? [Date.parse(t)] : []));
       return [
         id,

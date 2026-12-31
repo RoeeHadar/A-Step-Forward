@@ -34,14 +34,19 @@ export async function POST(req: Request) {
     if (ok.includes(false)) return Response.json({ error: 'no_questions' }, { status: 409 });
   }
 
-  const made = await createTask(userId, students, {
-    kind: body.kind,
-    conceptId,
-    items: body.kind === 'practice' ? body.items! : null,
-    title: own ? body.title! : null,
-    note: body.note || null,
-    dueAt: body.due_at ?? null,
-  });
+  const made = await createTask(
+    userId,
+    students,
+    {
+      kind: body.kind,
+      conceptId,
+      items: body.kind === 'practice' ? body.items! : null,
+      title: own ? body.title! : null,
+      note: body.note || null,
+      dueAt: body.due_at ?? null,
+    },
+    body.id,
+  );
   if (!made) return Response.json({ error: 'no_students' }, { status: 403 });
   return Response.json({ id: made.id, students: made.studentIds.length });
 }

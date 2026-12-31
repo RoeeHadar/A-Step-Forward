@@ -1,6 +1,9 @@
 /** Where a teacher's task stands for one student. Pure, so pages and tests share it. */
 import { plannedCount, type PracticeStep } from '@/lib/practice-plan';
 
+/** The newest tasks that are read at once. */
+export const TASK_LIMIT = 200;
+
 export type TaskKind = 'lesson' | 'practice' | 'own';
 /** `sent`: an own-words answer waits for the teacher. `answered`: they replied. */
 export type TaskState = 'new' | 'started' | 'done' | 'sent' | 'answered';

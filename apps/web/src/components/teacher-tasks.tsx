@@ -7,8 +7,17 @@ import { kindText, progressText, when } from '@/lib/teacher-text';
 import { useI18n } from '@/providers/i18n-provider';
 
 /** The student's tasks: what is still open, then the last few that are finished. */
-export function TeacherTasks({ tasks }: { tasks: TaskRow[] }) {
+export function TeacherTasks({ tasks }: { tasks: TaskRow[] | null }) {
   const he = useI18n().locale === 'he';
+  if (!tasks) {
+    return (
+      <p role="alert">
+        {he
+          ? 'המשימות מהמורה לא נטענו. כדאי לרענן את הדף.'
+          : 'The tasks from your teacher did not load. Please refresh the page.'}
+      </p>
+    );
+  }
   const open = tasks
     .filter((t) => isOpen(t.progress))
     .sort((a, b) => (a.dueAt ?? '9').localeCompare(b.dueAt ?? '9'));

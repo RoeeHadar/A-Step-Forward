@@ -64,6 +64,7 @@ export function TeacherTaskForm({
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [due, setDue] = useState('');
+  const [id] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,6 +81,7 @@ export function TeacherTaskForm({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        id,
         student_ids: [...who],
         kind,
         ...(kind === 'own' ? { title } : { concept_id: concept }),

@@ -64,8 +64,8 @@ export function waitingFor(input: {
               key: `away:${s.id}`,
               title: both(s.name),
               detail: {
-                en: `No activity for ${days} days`,
-                he: `אין פעילות כבר ${days} ימים`,
+                en: `No new answers for ${days} days`,
+                he: `אין תשובות חדשות כבר ${days} ימים`,
               },
               href: `/educator/students/${s.id}`,
             },

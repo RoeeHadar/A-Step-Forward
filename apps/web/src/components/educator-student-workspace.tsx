@@ -112,7 +112,8 @@ interface Props {
   progress: ProgressView | null;
   /** Topics with recorded answers, weakest first. */
   topics: TopicView[];
-  tasks: TaskRow[];
+  /** Null when they could not be read. */
+  tasks: TaskRow[] | null;
   attempts: AttemptRow[];
   practiceSessions: PracticeSessionRow[];
   notes: Array<{
@@ -469,7 +470,13 @@ export function EducatorStudentWorkspace({
           </section>
           <section className="rounded-xl border border-border bg-card p-4">
             <h2 className="font-semibold">{isHe ? 'משימות' : 'Tasks'}</h2>
-            {tasks.length === 0 ? (
+            {!tasks ? (
+              <p role="alert" className="mt-2">
+                {isHe
+                  ? 'המשימות לא נטענו. כדאי לרענן את הדף.'
+                  : 'The tasks did not load. Please refresh the page.'}
+              </p>
+            ) : tasks.length === 0 ? (
               <p className="mt-2 text-muted-foreground">
                 {isHe ? 'עוד אין משימות.' : 'No tasks yet.'}
               </p>

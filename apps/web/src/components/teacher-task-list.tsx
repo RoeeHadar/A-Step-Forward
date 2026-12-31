@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { TaskKind } from '@/lib/teacher-task-state';
+import { TASK_LIMIT, type TaskKind } from '@/lib/teacher-task-state';
 import { kindText, when } from '@/lib/teacher-text';
 import { useI18n } from '@/providers/i18n-provider';
 
@@ -68,6 +68,11 @@ export function TeacherTaskList({ tasks }: { tasks: GivenTask[] }) {
           ))}
         </ul>
       )}
+      {tasks.length === TASK_LIMIT ? (
+        <p className="mt-4 text-muted-foreground">
+          {he ? `מוצגות ${TASK_LIMIT} המשימות האחרונות.` : `Showing the last ${TASK_LIMIT} tasks.`}
+        </p>
+      ) : null}
     </div>
   );
 }

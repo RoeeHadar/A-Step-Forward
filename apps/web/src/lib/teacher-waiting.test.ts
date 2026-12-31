@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { tellApart } from './class-overview';
 import type { StudentTask } from './teacher-tools';
 import { waitingFor } from './teacher-waiting';
 
@@ -30,5 +31,12 @@ it('lists answers to read first, then late tasks and students who are away, in t
     ],
   });
   expect(list.map((w) => w.key)).toEqual(['task:t:noa', 'task:t:dan', 'away:dan']);
-  expect(list.at(-1)!.detail.en).toBe('No activity for 9 days');
+  expect(list.at(-1)!.detail.en).toBe('No new answers for 9 days');
+});
+
+it('adds usernames only to students who share a name', () => {
+  const s = (id: string, name: string) => ({ id, name, username: `u-${id}` });
+  // The same student listed twice is not two students.
+  const names = tellApart([s('1', 'Noa'), s('2', 'Noa'), s('3', 'Dan'), s('3', 'Dan')]);
+  expect([...names.values()]).toEqual(['Noa (@u-1)', 'Noa (@u-2)', 'Dan']);
 });
