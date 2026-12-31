@@ -60,12 +60,14 @@ const PLAIN_WORDS: Array<[RegExp, string]> = [
   [/(?<!\p{L})[הבל]?גבול(?:ות)?(?!\p{L})/u, 'limits_intro'],
 ];
 
-function topicsOf(message: string, subjects: string[]): string[] {
+export function topicsOf(message: string, subjects: string[]): string[] {
   const text = message.slice(0, READ_CHARS);
   const found = resolveConceptsTiered(text, subjects).concepts.map((c) => c.id);
   if (found.length === 0 && (subjects.length === 0 || subjects.includes('math')))
     found.push(...PLAIN_WORDS.filter(([re]) => re.test(text)).map(([, id]) => id));
-  return found.slice(0, TOPICS_PER_MESSAGE);
+  // Two ids can be one topic, such as its school and university entries. Count it once.
+  const byTopic = new Map(found.map((id) => [catalogDedupeKey(id), id] as const).reverse());
+  return found.filter((id) => byTopic.get(catalogDedupeKey(id)) === id).slice(0, TOPICS_PER_MESSAGE);
 }
 
 const time = (iso: string) => Date.parse(iso) || 0;
@@ -123,10 +125,18 @@ export function buildChatMemory(messages: PastMessage[], subjects: string[] = []
 /**
  * Topics they said they did not understand at least twice, unless they have
  * answered well on the topic since: a right answer weighs more than a remark.
+ * The picture never shows a topic that does not belong to them, so later answers
+ * on it cannot be seen and nothing is claimed about it.
  */
-export function stillUnclear(memory: ChatMemory, picture: StudentPicture | null): ChatTopic[] {
-  const byTopic = new Map(picture?.concepts.map((c) => [catalogDedupeKey(c.conceptId), c]));
+export function stillUnclear(
+  memory: ChatMemory,
+  picture: StudentPicture,
+  belongs: (conceptId: string) => boolean,
+): ChatTopic[] {
+  const byTopic = new Map(picture.concepts.map((c) => [catalogDedupeKey(c.conceptId), c]));
   return memory.topics.filter((t) => {
+    // Either name of one topic will do: "integrals" finds its university entry first.
+    if (![t.conceptId, catalogDedupeKey(t.conceptId)].some(belongs)) return false;
     if (t.notUnderstood < MIN_NOT_UNDERSTOOD || !t.lastNotUnderstoodAt) return false;
     const c = byTopic.get(catalogDedupeKey(t.conceptId));
     const answeredSince = c?.lastAnswerAt && time(c.lastAnswerAt) > time(t.lastNotUnderstoodAt);
@@ -142,13 +152,20 @@ function ago(iso: string, now: number): string {
 /** The block for the system prompt, or '' when earlier chats had no topic. */
 export function buildChatMemoryBlock(
   memory: ChatMemory,
-  opts: { picture: StudentPicture | null; locale: 'he' | 'en'; now?: Date },
+  opts: {
+    picture: StudentPicture | null;
+    belongs: (conceptId: string) => boolean;
+    locale: 'he' | 'en';
+    now?: Date;
+  },
 ): string {
   if (!memory.lastChat) return '';
   const now = (opts.now ?? new Date()).getTime();
   const name = (id: string) => topicNames(id)[opts.locale];
   // Without the answers there is no telling whether it is still unclear.
-  const unclear = opts.picture ? stillUnclear(memory, opts.picture).slice(0, MAX_STUCK_TOPICS) : [];
+  const unclear = opts.picture
+    ? stillUnclear(memory, opts.picture, opts.belongs).slice(0, MAX_STUCK_TOPICS)
+    : [];
   return [
     '## From earlier chats (counted from their own messages)',
     `- Last chat with a topic, ${ago(memory.lastChat.at, now)}: ${memory.lastChat.conceptIds.map(name).join('; ')}.`,

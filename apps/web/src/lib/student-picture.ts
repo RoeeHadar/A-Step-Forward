@@ -309,9 +309,8 @@ function nextExam(profile: LearnerProfileRow | null, now: number): string | null
   return dates.filter((d): d is string => d != null && d >= today).sort()[0] ?? null;
 }
 
-export function buildStudentPicture(input: StudentPictureInput): StudentPicture {
-  const { profile } = input;
-  const now = (input.now ?? new Date()).getTime();
+/** The student's own topics. The picture can only ever show answers on a topic that `belongs`. */
+export function learnerTopics(profile: LearnerProfileRow | null) {
   const goalKey = learnerTrack(profile).goalKeys.find(hasFrontier) ?? null;
   const scope = resolveScope(profile, goalKey);
   const scopeKeys = new Set(scope.map(catalogDedupeKey));
@@ -327,6 +326,13 @@ export function buildStudentPicture(input: StudentPictureInput): StudentPicture 
     // A university id for such a topic, like `uni_integration_techniques`.
     !isHeldOut(canonicalConceptId(id) ?? id, examTrack) &&
     (scopeKeys.has(catalogDedupeKey(id)) || onTrack(id, pointsGroup, subjects));
+  return { goalKey, scope, pointsGroup, examTrack, belongs };
+}
+
+export function buildStudentPicture(input: StudentPictureInput): StudentPicture {
+  const { profile } = input;
+  const now = (input.now ?? new Date()).getTime();
+  const { goalKey, scope, pointsGroup, examTrack, belongs } = learnerTopics(profile);
   const thisWeek = uniqueByTopic(
     schoolTopicsOfWeek(input.activeWeekConceptIds, examTrack, input.activeWeekNumber ?? null),
   ).filter(belongs);
