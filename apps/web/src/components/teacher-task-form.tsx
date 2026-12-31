@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { cn } from '@asf/ui';
@@ -64,9 +64,19 @@ export function TeacherTaskForm({
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
   const [due, setDue] = useState('');
-  const [id] = useState(() => crypto.randomUUID());
+  const [id, setId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // After a lost reply the same task is sent under the same id, so it is given once.
+  // A changed form is a new task.
+  const unsure = useRef(false);
+  const content = JSON.stringify([[...who], kind, concept, items, title, note, due]);
+  useEffect(() => {
+    if (!unsure.current) return;
+    unsure.current = false;
+    setId(crypto.randomUUID());
+  }, [content]);
 
   const same = (ids: string[]) => ids.length === who.size && ids.every((id) => who.has(id));
   const fitting = topics.filter((t) => who.size === 0 || t.students.some((s) => who.has(s)));
@@ -96,14 +106,19 @@ export function TeacherTaskForm({
     } | null;
     if (res?.ok && data?.id) return router.push(`/educator/tasks/${data.id}`);
     setBusy(false);
+    unsure.current = !res;
     setError(
       data?.error === 'no_questions'
         ? he
           ? 'אין באתר מספיק שאלות בנושא הזה לרמה של כל מי שנבחר. אפשר לבחור פחות שאלות או נושא אחר.'
           : 'The site does not have enough questions on this topic for everyone’s level. Try fewer questions or another topic.'
-        : he
-          ? 'השליחה לא הצליחה, ומה שכתבת עדיין כאן. אפשר לנסות שוב.'
-          : 'That was not sent. What you wrote is still here, please try again.',
+        : !res
+          ? he
+            ? 'לא הגיעה תשובה מהאתר, ולא ברור אם המשימה נשלחה. אפשר לשלוח שוב בלי לשנות כלום, והיא תינתן פעם אחת. אם משנים משהו, כדאי לבדוק קודם ברשימת המשימות.'
+            : 'The site did not answer, so we cannot tell if this was sent. Send it again unchanged and it is given only once. Before changing anything, check your list of tasks.'
+          : he
+            ? 'השליחה לא הצליחה, ומה שכתבת עדיין כאן. אפשר לנסות שוב.'
+            : 'That was not sent. What you wrote is still here, please try again.',
     );
   };
 

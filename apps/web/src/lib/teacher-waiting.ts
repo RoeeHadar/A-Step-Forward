@@ -25,13 +25,14 @@ export function waitingFor(input: {
   now?: Date;
 }): Waiting[] {
   const now = (input.now ?? new Date()).getTime();
-  const ids = new Set(input.students.map((s) => s.id));
-  const mine = input.tasks.filter((t) => ids.has(t.studentId));
+  // These names already tell two students with the same name apart.
+  const names = new Map(input.students.map((s) => [s.id, s.name]));
+  const mine = input.tasks.filter((t) => names.has(t.studentId));
   const task = (t: StudentTask, en: string, he: string): Waiting => {
     const name = taskName(t);
     return {
       key: `task:${t.id}:${t.studentId}`,
-      title: both(t.studentName),
+      title: both(names.get(t.studentId)!),
       detail: { en: `${en}: ${name.en}`, he: `${he}: ${name.he}` },
       href: `/educator/tasks/${t.id}`,
     };
@@ -41,10 +42,10 @@ export function waitingFor(input: {
       .filter((t) => t.progress.state === 'sent')
       .map((t) => task(t, 'Sent an answer', 'נשלחה תשובה')),
     ...input.attention
-      .filter((a) => ids.has(a.student_id))
+      .filter((a) => names.has(a.student_id))
       .map((a) => ({
         key: a.id,
-        title: both(a.student_name),
+        title: both(names.get(a.student_id)!),
         detail: a.preview
           ? {
               en: `${DETAIL[a.type].en}: ${a.preview}`,

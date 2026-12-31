@@ -31,6 +31,7 @@ it('lists answers to read first, then late tasks and students who are away, in t
     ],
   });
   expect(list.map((w) => w.key)).toEqual(['task:t:noa', 'task:t:dan', 'away:dan']);
+  expect(list[0]!.title.en).toBe('noa');
   expect(list.at(-1)!.detail.en).toBe('No new answers for 9 days');
 });
 

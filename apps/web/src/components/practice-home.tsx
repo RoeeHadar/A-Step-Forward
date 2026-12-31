@@ -189,7 +189,7 @@ export function PracticeHome({
               </ul>
             ) : null}
           </div>
-          <PracticePath labels={stepsFor(offer.items).map((s) => say(STEP_NAMES[s]))} rtl={he} />
+          <PracticePath labels={stepsFor(offer.items).slice(0, offer.items).map((s) => say(STEP_NAMES[s]))} rtl={he} />
         </div>
       </header>
 
