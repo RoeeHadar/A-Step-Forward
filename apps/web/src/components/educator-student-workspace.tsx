@@ -7,6 +7,7 @@ import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { AnswerDots } from '@/components/answer-dots';
 import { MarkdownMath } from '@/components/markdown-math';
+import { PASS_MARK } from '@/lib/teacher-test';
 import type { TaskRow } from '@/lib/teacher-task-row';
 import { progressText } from '@/lib/teacher-text';
 import { useI18n } from '@/providers/i18n-provider';
@@ -52,6 +53,7 @@ interface AttemptRow {
 }
 
 interface AttemptDetail {
+  kind?: string;
   grading_status?: string;
   score?: number | null;
   passed?: boolean | null;
@@ -78,6 +80,8 @@ interface AttemptDetail {
       steps_present?: string;
       steps_skipped?: string;
       material_anchoring?: string;
+      points_available?: number;
+      teacher_note?: string;
     }
   >;
   item_scores?: Record<string, number>;
@@ -88,6 +92,8 @@ interface ItemEdit {
   next_fix: string;
   logic: string;
   process_score: string;
+  /** Only on a test the teacher marked. */
+  teacher_note?: string;
 }
 
 interface PracticeSessionRow {
@@ -234,6 +240,7 @@ export function EducatorStudentWorkspace({
             logic: fb?.logic ?? '',
             process_score:
               typeof scored === 'number' && Number.isFinite(scored) ? String(scored) : '',
+            teacher_note: fb?.teacher_note,
           };
         }
         setItemEdits(edits);
@@ -310,6 +317,24 @@ export function EducatorStudentWorkspace({
     if (res.ok) setNote('');
   }
 
+  /** On a test the teacher wrote, the result follows the points of its questions. */
+  function changeItemScore(id: string, edit: ItemEdit, value: string) {
+    const next = { ...itemEdits, [id]: { ...edit, process_score: value } };
+    setItemEdits(next);
+    if (review?.kind !== 'teacher_test') return;
+    const worth = (q: string) => review.item_feedback?.[q]?.points_available ?? 0;
+    const ids = Object.keys(review.item_feedback ?? {});
+    const total = ids.reduce((sum, q) => sum + worth(q), 0);
+    const earned = ids.reduce(
+      (sum, q) => sum + worth(q) * Math.min(1, Math.max(0, Number(next[q]?.process_score) || 0)),
+      0,
+    );
+    if (total === 0) return;
+    const share = Math.round((earned / total) * 100) / 100;
+    setScore(String(share));
+    setPassed(share >= PASS_MARK);
+  }
+
   async function gradeTest() {
     setMsg(null);
     const item_feedback: Record<
@@ -320,6 +345,7 @@ export function EducatorStudentWorkspace({
         logic?: string;
         process_score?: number;
         status: string;
+        teacher_note?: string;
       }
     > = {};
     const item_scores: Record<string, number> = {};
@@ -336,6 +362,7 @@ export function EducatorStudentWorkspace({
             ? Math.min(1, Math.max(0, processScore))
             : undefined,
         status: 'graded',
+        teacher_note: edit.teacher_note?.trim(),
       };
       if (typeof processScore === 'number' && Number.isFinite(processScore)) {
         item_scores[id] = Math.min(1, Math.max(0, processScore));
@@ -403,6 +430,9 @@ export function EducatorStudentWorkspace({
     }
   };
 
+  const kindName = (kind: string) =>
+    kind === 'teacher_test' ? (isHe ? 'מבחן שלי' : 'My test') : kind;
+
   return (
     <div className="space-y-6" dir={isHe ? 'rtl' : 'ltr'}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -417,6 +447,11 @@ export function EducatorStudentWorkspace({
           <Button asChild>
             <Link href={`/educator/tasks/new?students=${encodeURIComponent(studentId)}`}>
               {isHe ? 'לתת משימה' : 'Give a task'}
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={`/educator/tests/new?students=${encodeURIComponent(studentId)}`}>
+              {isHe ? 'לכתוב מבחן' : 'Write a test'}
             </Link>
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={() => void disconnect()}>
@@ -570,7 +605,7 @@ export function EducatorStudentWorkspace({
                       className="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg border border-accent-amber/30 bg-accent-amber/5 px-3 py-2 text-start text-sm hover:border-accent-amber/50"
                     >
                       <span>
-                        {a.kind} ·{' '}
+                        {kindName(a.kind)} ·{' '}
                         {new Date(a.created_at).toLocaleDateString(isHe ? 'he-IL' : 'en-US')}
                       </span>
                       <span className="text-accent-amber">
@@ -794,7 +829,7 @@ export function EducatorStudentWorkspace({
                             : 'hover:bg-surface-2'
                         }`}
                       >
-                        <span className="block font-medium">{a.kind}</span>
+                        <span className="block font-medium">{kindName(a.kind)}</span>
                         <span
                           className={`mt-0.5 block text-xs ${
                             selected ? 'text-primary-foreground/80' : 'text-muted-foreground'
@@ -999,19 +1034,41 @@ export function EducatorStudentWorkspace({
                               <Input
                                 className="h-8"
                                 value={edit.process_score}
-                                onChange={(e) =>
-                                  setItemEdits((prev) => ({
-                                    ...prev,
-                                    [q.id]: { ...edit, process_score: e.target.value },
-                                  }))
-                                }
+                                onChange={(e) => changeItemScore(q.id, edit, e.target.value)}
                                 type="number"
                                 step="0.01"
                                 min={0}
                                 max={1}
                                 disabled={reopen}
                               />
+                              {fb?.points_available ? (
+                                <span className="block text-muted-foreground">
+                                  {isHe
+                                    ? `${Math.round(Number(edit.process_score) * fb.points_available * 2) / 2} מתוך ${fb.points_available} נקודות`
+                                    : `${Math.round(Number(edit.process_score) * fb.points_available * 2) / 2} of ${fb.points_available} points`}
+                                </span>
+                              ) : null}
                             </label>
+                            {edit.teacher_note !== undefined ? (
+                              <label className="block space-y-1 text-xs">
+                                <span className="text-muted-foreground">
+                                  {isHe ? 'ההערה שלי לתלמיד' : 'My note to the student'}
+                                </span>
+                                <textarea
+                                  dir="auto"
+                                  className="w-full rounded-lg border border-border bg-card px-2 py-1.5 text-sm"
+                                  rows={2}
+                                  maxLength={4000}
+                                  value={edit.teacher_note}
+                                  onChange={(e) =>
+                                    setItemEdits((prev) => ({
+                                      ...prev,
+                                      [q.id]: { ...edit, teacher_note: e.target.value },
+                                    }))
+                                  }
+                                />
+                              </label>
+                            ) : null}
                             <label className="block space-y-1 text-xs">
                               <span className="text-muted-foreground">
                                 {isHe ? 'חוזקות' : 'Strengths'}

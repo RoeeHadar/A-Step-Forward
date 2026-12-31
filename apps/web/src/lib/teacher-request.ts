@@ -1,5 +1,7 @@
 /** Checks what a teacher's forms send. Pure. */
 import { z } from 'zod';
+import { storableJson } from '@/lib/storable';
+import { MAX_QUESTIONS } from '@/lib/teacher-test';
 
 const ids = z.array(z.string().min(1).max(200)).max(200);
 const text = (max: number) => z.string().trim().max(max);
@@ -32,11 +34,99 @@ export const replyRequest = z.object({
 });
 export const answerRequest = z.object({ text: text(8000).min(1) });
 
+const minutes = z.number().int().min(5).max(240);
+
+const question = z.object({
+  id: text(100).min(1),
+  topic: text(200).nullable(),
+  stem: text(6000),
+  parts: z
+    .array(
+      z.object({
+        label: text(4).min(1),
+        body: text(4000),
+        points: z.number().min(0).max(100),
+      }),
+    )
+    .min(1)
+    .max(8)
+    .refine((ps) => new Set(ps.map((p) => p.label)).size === ps.length, 'labels'),
+  solution: text(12_000),
+  rubric: text(6000),
+  source: z.enum(['site', 'ai', 'own']),
+  checked: z.boolean().nullable(),
+});
+const questions = z
+  .array(question)
+  .max(MAX_QUESTIONS)
+  .refine((qs) => new Set(qs.map((q) => q.id)).size === qs.length, 'ids');
+
+export const testRequest = z
+  .object({
+    /** Made by the form, so that sending again after a lost answer gives one draft. */
+    id: z.string().uuid(),
+    student_ids: ids.min(1),
+    per_student: z.boolean(),
+    topics: z.array(text(200).min(1)).max(200),
+    material: text(20_000).default(''),
+    level: z.enum(['easy', 'exam', 'hard']),
+    group: text(40).nullable(),
+    lang: z.enum(['he', 'en']),
+    minutes,
+    due_at: z.string().datetime().nullable(),
+    note: text(2000).default(''),
+  })
+  .refine((t) => t.topics.length > 0 || t.material.length >= 40, 'topics or material');
+
+export const draftRequest = z.object({
+  title: text(200).min(1),
+  note: text(2000),
+  minutes,
+  due_at: z.string().datetime().nullable(),
+  shared: questions,
+  own: z.record(z.string().max(200), questions),
+});
+
+/** Everything else a teacher does with one test. */
+export const testAction = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('question'),
+    student_id: z.string().max(200).nullable(),
+    /** In the test, or swapped away. */
+    known: z.array(z.object({ id: text(100), stem: text(6000) })).max(60),
+  }),
+  z.object({ action: z.literal('verify'), question }),
+  z.object({ action: z.literal('send') }),
+  z.object({ action: z.literal('due'), due_at: z.string().datetime().nullable() }),
+  z.object({
+    action: z.literal('suggest'),
+    student_id: z.string().max(200),
+    question_id: text(100),
+  }),
+  z.object({
+    action: z.literal('marks'),
+    student_id: z.string().max(200),
+    marks: z.record(
+      z.string().max(100),
+      z.object({ points: z.number().min(0).max(1000), note: text(4000) }),
+    ),
+  }),
+  z.object({ action: z.literal('release') }),
+]);
+
+export const solveRequest = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('start') }),
+  z.object({
+    action: z.enum(['save', 'submit']),
+    answers: z.record(z.string().max(100), z.record(z.string().max(4), z.string().max(8000))),
+  }),
+]);
+
 /** The body when it fits, or null. */
 export async function readBody<T extends z.ZodTypeAny>(
   req: Request,
   schema: T,
 ): Promise<z.infer<T> | null> {
-  const parsed = schema.safeParse(await req.json().catch(() => null));
+  const parsed = schema.safeParse(storableJson(await req.json().catch(() => null)));
   return parsed.success ? parsed.data : null;
 }

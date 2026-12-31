@@ -65,8 +65,8 @@ export function TeacherClassView({
   const [allWaiting, setAllWaiting] = useState(false);
   const say = (b: { he: string; en: string }) => (he ? b.he : b.en);
   const hardest = topics[0] && topics[0].weak.length > 0 ? topics[0] : null;
-  const newTask = (extra: Record<string, string> = {}) =>
-    `/educator/tasks/new?${new URLSearchParams({
+  const newTask = (extra: Record<string, string> = {}, what = 'tasks') =>
+    `/educator/${what}/new?${new URLSearchParams({
       ...(current ? { class: current.id } : {}),
       ...extra,
     })}`;
@@ -123,6 +123,11 @@ export function TeacherClassView({
                 className="inline-flex min-h-12 items-center rounded-md bg-mark px-6 font-bold text-mark-foreground hover:brightness-105"
               >
                 {he ? 'לתת משימה' : 'Give a task'}
+              </Link>
+            ) : null}
+            {students.length > 0 ? (
+              <Link href={newTask({}, 'tests')} className={bandLink}>
+                {he ? 'לכתוב מבחן' : 'Write a test'}
               </Link>
             ) : null}
             {hardest ? (

@@ -7,6 +7,7 @@ import { classTopics, tellApart } from '@/lib/class-overview';
 import { requireTeacher } from '@/lib/require-teacher';
 import { getAppUser, listEducatorNeedsAttention, listTeacherStudents } from '@/lib/social-db';
 import { loadClassPictures } from '@/lib/student-picture-load';
+import { testsOfTeacher } from '@/lib/teacher-tests';
 import { listClasses, tasksOfTeacher } from '@/lib/teacher-tools';
 import { waitingFor } from '@/lib/teacher-waiting';
 
@@ -22,11 +23,12 @@ export default async function EducatorHomePage({
   if (!me || me.role !== 'educator') redirect('/identity');
 
   const wanted = (await searchParams).class;
-  const [all, classes, attention, tasks] = await Promise.all([
+  const [all, classes, attention, tasks, tests] = await Promise.all([
     listTeacherStudents(teacherId),
     listClasses(teacherId),
     listEducatorNeedsAttention(teacherId).catch(() => null),
     tasksOfTeacher(teacherId).catch(() => null),
+    testsOfTeacher(teacherId).catch(() => null),
   ]);
   const names = tellApart(
     all.map((s) => ({ id: s.clerk_user_id, name: s.real_name, username: s.username })),
@@ -49,8 +51,13 @@ export default async function EducatorHomePage({
         classes={classes}
         current={current}
         topics={classTopics(new Map([...pictures].map(([id, p]) => [id, p.picture])))}
-        waiting={waitingFor({ tasks: tasks ?? [], attention: attention ?? [], students })}
-        waitingFailed={!tasks || !attention}
+        waiting={waitingFor({
+          tasks: tasks ?? [],
+          tests: tests ?? [],
+          attention: attention ?? [],
+          students,
+        })}
+        waitingFailed={!tasks || !tests || !attention}
       />
       <div className="mt-14">
         <TeacherInvites aboutMe={me.about_me} />

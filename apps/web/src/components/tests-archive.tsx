@@ -22,6 +22,7 @@ const STR = {
     week: (n: number | null) => (n == null ? 'מבחן' : `שבוע ${n}`),
     kind_mock: 'סימולציה מלאה',
     kind_milestone: 'מבחן ביניים',
+    kind_teacher: 'מבחן מהמורה',
     kind_generic: 'מבחן',
     open_pending: 'ממתין למשוב מורה',
     open_failed: 'הבדיקה נכשלה — נסו שוב בהמשך',
@@ -53,6 +54,7 @@ const STR = {
     week: (n: number | null) => (n == null ? 'Test' : `Week ${n}`),
     kind_mock: 'Full mock exam',
     kind_milestone: 'Milestone test',
+    kind_teacher: 'Test from your teacher',
     kind_generic: 'Test',
     open_pending: 'Awaiting teacher feedback',
     open_failed: 'Grading failed — try again later',
@@ -103,6 +105,7 @@ function attemptLabel(
 ): string {
   if (kind === 'mock_exam') return t.kind_mock;
   if (kind === 'milestone' || kind === 'milestone_test' || kind === 'unit_test') return t.kind_milestone;
+  if (kind === 'teacher_test') return t.kind_teacher;
   if (kind === 'weekly_gate') return t.week(weekNum);
   return weekNum == null ? t.kind_generic : t.week(weekNum);
 }
@@ -175,7 +178,7 @@ function TeacherFeedbackBlock({
   const graded = fb?.status === 'graded';
   const hasText =
     graded &&
-    Boolean(fb?.strengths || fb?.next_fix || fb?.steps_skipped || fb?.steps_present || fb?.logic);
+    Boolean(fb?.strengths || fb?.next_fix || fb?.steps_skipped || fb?.steps_present || fb?.logic || fb?.teacher_note);
   if (!hasText && !(showSample && modelAnswer)) return null;
 
   return (
@@ -190,6 +193,9 @@ function TeacherFeedbackBlock({
             ? ` (${Math.round(fb.process_score * 100)}%)`
             : ''}
         </p>
+      ) : null}
+      {fb?.teacher_note ? (
+        <MarkdownMath dir={isHe ? 'rtl' : 'ltr'}>{fb.teacher_note}</MarkdownMath>
       ) : null}
       {fb?.strengths ? (
         <p dir="auto">
@@ -298,7 +304,9 @@ export function TestAttemptView({ attempt }: { attempt: TestAttemptDetail }) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-3xl font-bold">
-            {attemptLabel(attempt.kind, attempt.week_num, t)}
+            {typeof attempt.feedback?.test_title === 'string'
+              ? attempt.feedback.test_title
+              : attemptLabel(attempt.kind, attempt.week_num, t)}
           </h1>
           <p className="text-xs text-muted-foreground">{fmtDate(attempt.created_at, lang)}</p>
         </div>

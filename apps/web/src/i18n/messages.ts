@@ -23,6 +23,7 @@ const messages = {
       friends: 'Friends',
       roster: 'Students',
       tasks: 'Tasks',
+      teacherTests: 'Tests',
       profile: 'Profile',
     },
     landing: {
@@ -482,6 +483,7 @@ const messages = {
       friends: 'חברים',
       roster: 'תלמידים',
       tasks: 'משימות',
+      teacherTests: 'מבחנים',
       profile: 'פרופיל',
     },
     landing: {
