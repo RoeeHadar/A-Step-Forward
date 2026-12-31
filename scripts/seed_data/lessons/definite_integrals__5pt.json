@@ -378,7 +378,27 @@
           "title_en": "Why does it work for any graph, even a curved one?",
           "body_he": "הסתכלו על רגע קצר מאוד. בזמן כל כך קצר הקצב כמעט לא מספיק להשתנות, ולכן המים שנכנסו הם פס צר: הקצב כפול הזמן. כל השטח בנוי מפסים צרים כאלה, אחד ליד השני. לכן השטח תמיד גדל בקצב שהוא בדיוק גובה הגרף.",
           "body_en": "Look at a very short moment. In such a short time the rate hardly changes, so the water that ran in is a thin strip: the rate times the time. The whole area is made of thin strips like this, side by side. So the area always grows at a rate that is exactly the height of the graph."
-        }
+        },
+        "tries": [
+          {
+            "prompt_he": "מים נכנסים לבריכה בקצב $3x^2$ ליטר בדקה. הכמות היא $x^3$, כי הנגזרת של $x^3$ היא $3x^2$. כמה ליטרים יהיו אחרי 2 דקות?",
+            "prompt_en": "Water runs into a pool at a rate of $3x^2$ litres a minute. The amount is $x^3$, because the derivative of $x^3$ is $3x^2$. How many litres will there be after 2 minutes?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "שואלים על הכמות, לא על הקצב.",
+            "hint_en": "The question is about the amount, not the rate.",
+            "right_he": "$2^3=8$ ליטר.",
+            "right_en": "$2^3=8$ litres.",
+            "slips": [
+              {
+                "answer": "12",
+                "say_he": "זה הקצב בדקה 2: $3\\cdot2^2=12$. הכמות היא $x^3$.",
+                "say_en": "That is the rate at minute 2: $3\\cdot2^2=12$. The amount is $x^3$."
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -1003,11 +1023,39 @@
       ],
       "needs_review": true,
       "ord": 15
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_he": "נתונה הפונקציה $f(x)=4-x^2$.\n(א) מצאו את נקודות החיתוך עם ציר $x$.\n(ב) מצאו את השטח שבין הגרף לציר $x$.\n(ג) איזה חלק מהשטח נמצא מימין לציר $y$? הסבירו בלי לחשב שוב.",
+      "stem_en": "Given $f(x)=4-x^2$.\n(a) Find where it meets the $x$ axis.\n(b) Find the area between the graph and the $x$ axis.\n(c) What part of the area is to the right of the $y$ axis? Explain without calculating again.",
+      "explanation_he": "(א) $x^2=4$, ולכן $(-2,0)$ ו-$(2,0)$.\n\n(ב) $F(x)=4x-\\frac{x^3}{3}$. $F(2)=8-\\frac83=\\frac{16}{3}$ ו-$F(-2)=-\\frac{16}{3}$. השטח: $\\frac{32}{3}$.\n\n(ג) חצי, $\\frac{16}{3}$. הגרף סימטרי סביב ציר $y$, ולכן שני הצדדים שווים.",
+      "explanation_en": "(a) $x^2=4$, so $(-2,0)$ and $(2,0)$.\n\n(b) $F(x)=4x-\\frac{x^3}{3}$. $F(2)=8-\\frac83=\\frac{16}{3}$ and $F(-2)=-\\frac{16}{3}$. The area: $\\frac{32}{3}$.\n\n(c) Half, $\\frac{16}{3}$. The graph is symmetric about the $y$ axis, so the two sides are equal.",
+      "skill_atoms": [
+        "definite_integral",
+        "fundamental_theorem"
+      ],
+      "needs_review": true,
+      "ord": 16
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_he": "רכבת צעצוע יוצאת לדרך ממצב עמידה. המהירות שלה אחרי $x$ שניות היא $f(x)=6x-3x^2$ סנטימטרים בשנייה, עד שהיא נעצרת שוב.\n(א) אחרי כמה שניות היא נעצרת?\n(ב) איזה מרחק היא עברה עד העצירה?\n(ג) איזה מרחק היא עברה במחצית הראשונה של הזמן? השוו לסעיף ב.",
+      "stem_en": "A toy train starts from rest. Its speed after $x$ seconds is $f(x)=6x-3x^2$ centimetres a second, until it stops again.\n(a) After how many seconds does it stop?\n(b) What distance does it travel until it stops?\n(c) What distance does it travel in the first half of the time? Compare with part (b).",
+      "explanation_he": "(א) $6x-3x^2=3x(2-x)=0$. $x=0$ הוא רגע היציאה, ולכן היא נעצרת אחרי 2 שניות.\n\n(ב) $F(x)=3x^2-x^3$. $F(2)-F(0)=12-8=4$ ס\"מ.\n\n(ג) $F(1)-F(0)=3-1=2$ ס\"מ. זה בדיוק חצי, כי גרף המהירות סימטרי סביב $x=1$.",
+      "explanation_en": "(a) $6x-3x^2=3x(2-x)=0$. $x=0$ is the moment it starts, so it stops after 2 seconds.\n\n(b) $F(x)=3x^2-x^3$. $F(2)-F(0)=12-8=4$ cm.\n\n(c) $F(1)-F(0)=3-1=2$ cm. This is exactly half, because the graph of the speed is symmetric about $x=1$.",
+      "skill_atoms": [
+        "definite_integral",
+        "fundamental_theorem"
+      ],
+      "needs_review": true,
+      "ord": 17
     }
   ],
   "est_minutes": 25,
   "author": "cursor-claude-2026",
-  "version": 3,
+  "version": 5,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

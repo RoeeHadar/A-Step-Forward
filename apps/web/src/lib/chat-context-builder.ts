@@ -18,6 +18,7 @@ export const CHAT_SECTION_PRIORITY = {
   language: 95,
   student: 89,
   howToTeach: 88,
+  waysToExplain: 87,
   profile: 72,
   statusPack: 80,
   bilingualBriefing: 78,
@@ -125,6 +126,7 @@ export function filterNotesByRelevance<
 /** Map known ## headers → section ids for whole-section budgeting. */
 const HEADER_SECTION_MAP: Array<{ match: RegExp; id: keyof typeof CHAT_SECTION_PRIORITY }> = [
   { match: /^## This student/i, id: 'student' },
+  { match: /^## Form of explanation/i, id: 'waysToExplain' },
   { match: /^## How to teach this learner/i, id: 'howToTeach' },
   { match: /^## What I know about this learner/i, id: 'durableMemory' },
   { match: /^## My private notes/i, id: 'durableMemory' },

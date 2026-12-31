@@ -1,10 +1,11 @@
 'use client';
 
-import { useId, useRef, useState, type FormEvent, type RefObject } from 'react';
+import { useId, useMemo, useRef, useState, type FormEvent, type RefObject } from 'react';
 import { cn } from '@asf/ui';
 import { MarkdownMath } from '@/components/markdown-math';
 import { MathText } from '@/components/lesson-reader';
 import { LessonFigureView } from '@/components/lesson-figure';
+import { firstAnswers } from '@/lib/first-answer';
 import { lessonTextDir } from '@/lib/lesson-locale';
 import {
   checkTry,
@@ -64,7 +65,15 @@ const QUIET =
   'min-h-11 rounded-md border-2 border-primary px-4 font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground';
 const PICKED = 'bg-primary text-primary-foreground';
 
-function TryIt({ item, lang }: { item: LessonTry; lang: Lang }) {
+function TryIt({
+  item,
+  lang,
+  onAnswer,
+}: {
+  item: LessonTry;
+  lang: Lang;
+  onAnswer: (right: boolean) => void;
+}) {
   const t = STR[lang];
   const dir = lessonTextDir(lang);
   const id = useId();
@@ -79,6 +88,7 @@ function TryIt({ item, lang }: { item: LessonTry; lang: Lang }) {
   const options = pick(item.options_he, item.options_en);
 
   const judge = (good: boolean, wrongText = hint) => {
+    onAnswer(good);
     if (!good) setMisses((m) => m + 1);
     setSaid(good ? { good, lead: t.correct, text: right } : { good, lead: t.notYet, text: wrongText });
   };
@@ -155,7 +165,15 @@ function TryIt({ item, lang }: { item: LessonTry; lang: Lang }) {
   );
 }
 
-function Views({ views, lang }: { views: NonNullable<LessonStep['views']>; lang: Lang }) {
+function Views({
+  views,
+  lang,
+  onPick,
+}: {
+  views: NonNullable<LessonStep['views']>;
+  lang: Lang;
+  onPick: (kind: ViewKind) => void;
+}) {
   const dir = lessonTextDir(lang);
   const [open, setOpen] = useState(0);
   const id = useId();
@@ -171,7 +189,10 @@ function Views({ views, lang }: { views: NonNullable<LessonStep['views']>; lang:
             key={v.kind}
             type="button"
             aria-pressed={i === open}
-            onClick={() => setOpen(i)}
+            onClick={() => {
+              setOpen(i);
+              onPick(v.kind);
+            }}
             className={cn(QUIET, i === open && PICKED)}
           >
             {VIEW_NAME[v.kind][lang]}
@@ -207,12 +228,23 @@ function Caption({
   return text ? <MathText text={fillValues(text, t)} dir={lessonTextDir(lang)} /> : null;
 }
 
-function Screen({ section, lang }: { section: LessonSection; lang: Lang }) {
+function Screen({
+  section,
+  lang,
+  onAnswer,
+}: {
+  section: LessonSection;
+  lang: Lang;
+  /** `view`: how they picked to see the idea, if they did. */
+  onAnswer: (view: ViewKind | null, right: boolean) => void;
+}) {
   const dir = lessonTextDir(lang);
   const step = section.step ?? {};
   const { slider, readouts, figures, views, tries, more } = step;
   const [value, setValue] = useState(slider?.start ?? 0);
   const id = useId();
+  // The first view is open without a choice, so only a press counts as picking it.
+  const view = useRef<ViewKind | null>(null);
   const pick = (he?: string, en?: string) => (lang === 'he' ? he : en) ?? '';
   const key = pick(step.key_he, step.key_en);
 
@@ -271,8 +303,8 @@ function Screen({ section, lang }: { section: LessonSection; lang: Lang }) {
           <MarkdownMath dir={dir}>{key}</MarkdownMath>
         </div>
       ) : null}
-      {views?.length ? <Views views={views} lang={lang} /> : null}
-      {tries?.map((item, i) => <TryIt key={i} item={item} lang={lang} />)}
+      {views?.length ? <Views views={views} lang={lang} onPick={(kind) => (view.current = kind)} /> : null}
+      {tries?.map((item, i) => <TryIt key={i} item={item} lang={lang} onAnswer={(right) => onAnswer(view.current, right)} />)}
       {more ? (
         <details className="mt-7 border-t border-border pt-2">
           <summary className="cursor-pointer py-2.5 font-bold text-primary">
@@ -284,6 +316,16 @@ function Screen({ section, lang }: { section: LessonSection; lang: Lang }) {
       ) : null}
     </>
   );
+}
+
+/** Helps the site explain better next time. The lesson works the same without it. */
+function sendFirstAnswer(lesson_id: string, screen: number, view: ViewKind, right: boolean) {
+  void fetch('/api/lessons/answer', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lesson_id, screen, view, right }),
+    keepalive: true,
+  }).catch(() => undefined);
 }
 
 /** A lesson read one screen at a time. */
@@ -306,6 +348,10 @@ export function LessonSteps({
   heading: RefObject<HTMLHeadingElement | null>;
 }) {
   const t = STR[lang];
+  const answer = useMemo(
+    () => firstAnswers((screen, view, right) => sendFirstAnswer(lessonId, screen, view, right)),
+    [lessonId],
+  );
   const section = sections[current];
   if (!section) return null;
 
@@ -330,7 +376,12 @@ export function LessonSteps({
           <MathText text={titles[current] ?? ''} dir={lessonTextDir(lang)} />
         </h2>
         {/* Answers and sliders belong to one screen in one language. */}
-        <Screen key={`${lessonId}-${current}-${lang}`} section={section} lang={lang} />
+        <Screen
+          key={`${lessonId}-${current}-${lang}`}
+          section={section}
+          lang={lang}
+          onAnswer={(view, right) => answer(current, view, right)}
+        />
       </section>
       <nav aria-label={t.steps} className="mt-10 flex justify-between gap-3">
         {current > 0 ? (

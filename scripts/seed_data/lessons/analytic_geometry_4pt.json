@@ -5,1078 +5,1407 @@
   "math_track": [
     "4pt"
   ],
-  "title_en": "Analytic Geometry (4pt) — Circle, Line-Circle Intersection, and Tangent Lines",
-  "title_he": "גאומטריה אנליטית (4 יח') — מעגל, חיתוך קו-מעגל ומשיקים",
-  "summary_en": "The circle (x−a)²+(y−b)²=r² has center (a,b) and radius r. A line can intersect, be tangent to, or miss a circle entirely. The tangent from an external point touches the circle at exactly one point.",
-  "summary_he": "המעגל (x−a)²+(y−b)²=r² בעל מרכז (a,b) ורדיוס r. קו יכול לחתוך, להיות משיק, או לא להגיע למעגל כלל. המשיק מנקודה חיצונית נוגע במעגל בנקודה אחת בדיוק.",
+  "title_en": "The circle on the axes",
+  "title_he": "המעגל על מערכת הצירים",
+  "summary_en": "The equation of a circle, a point inside or outside, crossing a line and a tangent, step by step.",
+  "summary_he": "משוואת מעגל, נקודה בפנים או בחוץ, חיתוך עם ישר ומשיק, צעד אחרי צעד.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Circles and Lines — The Analytic View",
-      "title_he": "מעגלים וקווים — המבט האנליטי",
-      "body_en_md": "A circle drawn with a compass is a set of points equidistant from a center — in analytic geometry, that condition becomes an **equation**. Every point on a circle with center $(a,b)$ and radius $r$ satisfies:\n$$(x-a)^2 + (y-b)^2 = r^2$$\n\nAt the **4-unit Bagrut** level, circle problems routinely combine with lines: finding intersection points (0, 1, or 2), deciding whether a line is a secant or tangent using perpendicular distance, and constructing tangent lines from an external point. These skills build directly on `concept:analytic_geometry_basic` (distance, slope, line equations) and prepare you for `concept:analytic_geometry_5pt` (conic sections).\n\n**What you will master:**\n- Write and read circle equations in standard and general form\n- Substitute a line into a circle to find intersection points\n- Use the discriminant or distance formula to classify line-circle contact\n- Find tangents at a point on the circle and from an external point\n\nApplications appear in optics (focal mirrors), GPS trilateration, and architectural arches — anywhere curved and straight geometry meet.",
-      "body_he_md": "מעגל שמציירים במחוגה הוא קבוצת נקודות במרחק קבוע ממרכז — בגאומטריה אנליטית התנאי הופך ל**משוואה**. כל נקודה על מעגל עם מרכז $(a,b)$ ורדיוס $r$ מקיימת:\n$$(x-a)^2 + (y-b)^2 = r^2$$\n\nברמת **בגרות 4 יחידות**, בעיות מעגל משולבות עם קווים: מציאת נקודות חיתוך (0, 1 או 2), קביעה אם קו חותך או משיק באמצעות מרחק ניצב, ובניית משיקים מנקודה חיצונית. המיומנויות בנויות על `concept:analytic_geometry_basic` (מרחק, שיפוע, משוואות ישר) ומכינות ל-`concept:analytic_geometry_5pt` (חתכי חרוט).\n\n**מה תשלטו:**\n- כתיבה וקריאה של משוואות מעגל בצורה סטנדרטית וכללית\n- הצבת קו במעגל למציאת נקודות חיתוך\n- שימוש בדיסקרימיננטה או נוסחת מרחק לסיווג מגע קו-מעגל\n- משיקים בנקודה על המעגל ומנקודה חיצונית\n\nיישומים מופיעים באופטיקה, GPS וקשתות אדריכליות — בכל מקום שבו גיאומטריה מעוגלת וישרה נפגשות."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Circle Equation and Key Concepts",
-      "title_he": "משוואת מעגל ומושגי מפתח",
-      "body_en_md": "**Standard form of a circle:**\n$$(x-a)^2 + (y-b)^2 = r^2$$\n- **Center:** $(a, b)$ — read the opposite sign from each binomial\n- **Radius:** $r > 0$ — take the square root of the right-hand side\n\n**General form:** $x^2 + y^2 + Dx + Ey + F = 0$. Complete the square in $x$ and $y$ separately to convert to standard form. If the completed equation has $r^2 < 0$, no real circle exists.\n\n**Distance from center $(a,b)$ to line** $\\ell: Ax + By + C = 0$:\n$$d = \\frac{|Aa + Bb + C|}{\\sqrt{A^2 + B^2}}$$\nThis perpendicular distance determines how the line relates to the circle.\n\n**Line-circle classification:**\n- $d < r$: line **intersects** at 2 points (secant / chord)\n- $d = r$: line is **tangent** (exactly 1 contact point)\n- $d > r$: line **misses** the circle entirely\n\n**Tangent at $(x_0, y_0)$ on** $x^2+y^2=r^2$ **(center at origin):**\n$$x \\cdot x_0 + y \\cdot y_0 = r^2$$\nThe radius to the touch point is perpendicular to this tangent line.",
-      "body_he_md": "**צורה סטנדרטית של מעגל:**\n$$(x-a)^2 + (y-b)^2 = r^2$$\n- **מרכז:** $(a, b)$ — קוראים סימן הפוך מכל סוגריים; $(y+3)^2$ פירושו $b=-3$\n- **רדיוס:** $r > 0$ — שורש של צד ימין; $r^2=16$ נותן $r=4$, לא $16$\n\n**צורה כללית:** $x^2 + y^2 + Dx + Ey + F = 0$. משלימים לריבוע ב-$x$ וב-$y$ בנפרד: ל-$x^2+Dx$ מוסיפים $(D/2)^2$, ואותו קבוע גם לצד ימין. אם $r^2 < 0$ אחרי ההשלמה — אין מעגל ממשי (שלוש נקודות על קו).\n\n**מרחק ממרכז $(a,b)$ לקו** $\\ell: Ax + By + C = 0$:\n$$d = \\frac{|Aa + Bb + C|}{\\sqrt{A^2 + B^2}}$$\nמרחק ניצב זה — לא אורך הקטע — קובע את יחס הקו למעגל. כתבו את הקו בצורה $Ax+By+C=0$ לפני ההצבה.\n\n**סיווג קו-מעגל:**\n- $d < r$: **חיתוך** ב-2 נקודות (חותך / מיתר)\n- $d = r$: **משיק** (נקודת מגע אחת)\n- $d > r$: הקו **לא מגיע** למעגל\n\n**משיק ב-$(x_0, y_0)$ על** $x^2+y^2=r^2$ **(מרכז בראשית):**\n$$x \\cdot x_0 + y \\cdot y_0 = r^2$$\nהרדיוס לנקודת המגע ניצב לקו המשיק — שיפוע הרדיוס כפול שיפוע המשיק $=-1$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Finding Intersection Points and Tangent Lines",
-      "title_he": "מציאת נקודות חיתוך ומשיקים",
-      "body_en_md": "**Method 1 — Substitution for intersection points:**\n1. Express $y$ (or $x$) from the line equation.\n2. Substitute into the circle equation.\n3. Solve the resulting quadratic for $x$ (or $y$).\n4. Back-substitute to find the other coordinate.\nThe **discriminant** $\\Delta$ of the quadratic tells you how many intersections: $\\Delta > 0$ → two points; $\\Delta = 0$ → tangent; $\\Delta < 0$ → no real intersection.\n\n**Method 2 — Distance for classification only:**\nWhen asked \"how many intersections?\" without coordinates, compare $d$ (center to line) with $r$. This avoids solving a quadratic entirely.\n\n**Tangent from external point $(x_1, y_1)$ to** $x^2+y^2=r^2$:\n1. Write lines through $(x_1,y_1)$ with slope $m$: $y-y_1=m(x-x_1)$, i.e. $mx-y+(y_1-mx_1)=0$.\n2. Set distance from $(0,0)$ to the line equal to $r$.\n3. Solve for $m$ — typically two values (two tangent lines).\n4. **Check separately:** is the vertical line $x=x_1$ also tangent? (Only if $|x_1|=r$.)\n\n**Key geometric property:** The radius to the point of tangency is **perpendicular** to the tangent line. Use this to verify answers or find tangents via slope reciprocals.",
-      "body_he_md": "**שיטה 1 — הצבה לנקודות חיתוך:**\n1. מבטאים $y$ (או $x$) ממשוואת הקו.\n2. מציבים במשוואת המעגל.\n3. פותרים את הריבועית לפי $x$ (או $y$).\n4. מציבים חזרה לקואורדינטה השנייה.\nה**דיסקרימיננטה** $\\Delta$ מגלה כמה חיתוכים: $\\Delta > 0$ → שתיים; $\\Delta = 0$ → משיק; $\\Delta < 0$ → אין חיתוך ממשי.\n\n**שיטה 2 — מרחק לסיווג בלבד:**\nכששואלים \"כמה חיתוכים?\" בלי קואורדינטות, משווים $d$ (מרכז לקו) ל-$r$. חוסך פתרון ריבועית.\n\n**משיק מנקודה חיצונית $(x_1, y_1)$ ל-** $x^2+y^2=r^2$:\n1. קווים דרך $(x_1,y_1)$ עם שיפוע $m$: $y-y_1=m(x-x_1)$.\n2. מרחק מ-$(0,0)$ לקו = $r$.\n3. פותרים לפי $m$ — בדרך כלל שני ערכים (שני משיקים).\n4. **בדקו בנפרד:** האם הקו האנכי $x=x_1$ גם משיק? (רק אם $|x_1|=r$.)\n\n**תכונה גיאומטרית:** הרדיוס לנקודת המגע **ניצב** למשיק. השתמשו בזה לאימות או למציאת משיקים דרך שיפועים הופכיים."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Writing the Circle Equation",
-      "title_he": "דוגמה פתורה 1 — כתיבת משוואת המעגל",
-      "body_en_md": "**Write the equation of the circle with center $(2, -1)$ and radius $3$.**\n\nWe need the standard form directly from center-radius data — no completing the square required. This is the most common opening sub-question on Bagrut circle problems.\n\n### Move 1: Write the template\n$$(x - a)^2 + (y - b)^2 = r^2$$\nSubstitute $a=2$, $b=-1$, $r=3$. Watch the sign on $b$: center $y=-1$ means $(y-(-1))^2=(y+1)^2$:\n$$(x - 2)^2 + (y + 1)^2 = 9$$\n\n### Move 2: Expand to general form (often requested next)\n$$x^2 - 4x + 4 + y^2 + 2y + 1 = 9 \\Rightarrow x^2 + y^2 - 4x + 2y - 4 = 0$$\n\n### Move 3: Verify with boundary points\nHorizontal: $(2+3,-1)=(5,-1)$ gives $(5-2)^2+0=9$ ✓. Vertical: $(2,-1+3)=(2,2)$ gives $0+(2+1)^2=9$ ✓.\n\n### Move 4: Read back center and radius\nFrom $(x-2)^2+(y+1)^2=9$: center $(2,-1)$, $r=3$ — matches the givens ✓.\n\n**Why this method:** Center-radius problems are one-step substitution. Always verify with two boundary points (one horizontal, one vertical offset) to catch sign errors.\n\n**Answer:** $(x-2)^2 + (y+1)^2 = 9$.",
-      "body_he_md": "**כתבו משוואת מעגל עם מרכז $(2, -1)$ ורדיוס $3$.**\n\nצריך צורה סטנדרטית ישירות מנתוני מרכז-רדיוס — בלי השלמה לריבוע. זה סעיף פתיחה נפוץ בשאלות מעגל בבגרות.\n\n### צעד 1: כתיבת התבנית\n$$(x - a)^2 + (y - b)^2 = r^2$$\nמציבים $a=2$, $b=-1$, $r=3$. שימו לב לסימן: מרכז $y=-1$ אומר $(y+1)^2$:\n$$(x - 2)^2 + (y + 1)^2 = 9$$\n\n### צעד 2: פיתוח לצורה כללית (לעיתים נדרש)\n$$x^2 + y^2 - 4x + 2y - 4 = 0$$\n\n### צעד 3: אימות עם נקודות גבול\nאופקית: $(5,-1)$ נותן $(5-2)^2+0=9$ ✓. אנכית: $(2,2)$ נותן $0+(2+1)^2=9$ ✓.\n\n### צעד 4: קריאה חזרה\nמ-$(x-2)^2+(y+1)^2=9$: מרכז $(2,-1)$, $r=3$ — תואם ✓.\n\n**למה השיטה:** בעיות מרכז-רדיוס הן הצבה בשלב אחד. אמתו עם שתי נקודות גבול (אופקית ואנכית) לתפיסת שגיאות סימן. בבגרות, צורה סטנדרטית מספיקה אלא אם מבקשים במפורש צורה כללית.\n\n**תשובה:** $(x-2)^2 + (y+1)^2 = 9$."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Write the equation of the circle with center $(-3, 4)$ and radius $5$. Does the point $(0, 8)$ lie on this circle?",
-      "body_he_md": "כתבו משוואת המעגל עם מרכז $(-3, 4)$ ורדיוס $5$. האם הנקודה $(0, 8)$ נמצאת על מעגל זה?",
-      "checkpoint_solution_en": "We need the circle equation and a membership test for $(0,8)$.\n\n**Step 1 — Write standard form:**\nCenter $(-3, 4)$, radius $5$. Negative $x$-center means $(x-(-3))^2=(x+3)^2$:\n$$(x + 3)^2 + (y - 4)^2 = 25$$\n\n**Step 2 — Check point $(0, 8)$:**\nSubstitute into the left side:\n$(0+3)^2 + (8-4)^2 = 9 + 16 = 25$\nThe left side equals $r^2=25$, so the point satisfies the equation.\n\n**Conclusion:** $(0,8)$ lies **on** the circle (not inside or outside).\n\n**Independent verification:** Distance from $(0,8)$ to center $(-3,4)$:\n$d=\\sqrt{(0-(-3))^2+(8-4)^2}=\\sqrt{9+16}=5=r$ ✓.\nBoth methods agree — full confidence in the answer. On Bagrut, showing either substitution or distance earns partial credit.",
-      "checkpoint_solution_he": "צריך משוואת מעגל ובדיקת שייכות של $(0,8)$.\n\n**שלב 1 — צורה סטנדרטית:**\nמרכז $(-3, 4)$, רדיוס $5$. מרכז $x$ שלילי אומר $(x+3)^2$:\n$$(x + 3)^2 + (y - 4)^2 = 25$$\n\n**שלב 2 — בדיקת $(0, 8)$:**\nהצבה בצד שמאל:\n$(0+3)^2 + (8-4)^2 = 9 + 16 = 25$\nצד שמאל שווה ל-$r^2=25$, כלומר הנקודה מקיימת את המשוואה.\n\n**מסקנה:** $(0,8)$ **על** המעגל (לא בפנים ולא בחוץ).\n\n**אימות עצמאי:** מרחק מ-$(0,8)$ למרכז $(-3,4)$:\n$d=\\sqrt{9+16}=5=r$ ✓. שתי השיטות מסכימות. בבגרות, הצגת הצבה או מרחק מרוויחה נקודות חלקיות."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Line-Circle Intersection",
-      "title_he": "דוגמה פתורה 2 — חיתוך קו-מעגל",
-      "body_en_md": "**Find all intersection points of $y = 2x - 3$ and $x^2 + y^2 = 25$.**\n\nSubstitute the line into the circle — this always produces a quadratic in one variable. The circle has center $(0,0)$ and radius $5$.\n\n### Move 1: Substitute $y = 2x - 3$ into the circle\n$$x^2 + (2x-3)^2 = 25$$\nExpand the squared binomial carefully: $(2x-3)^2 = 4x^2 - 12x + 9$.\n$$x^2 + 4x^2 - 12x + 9 = 25 \\Rightarrow 5x^2 - 12x - 16 = 0$$\n\n### Move 2: Discriminant before full solution\n$$\\Delta = (-12)^2 - 4(5)(-16) = 144 + 320 = 464 > 0$$\nTwo distinct intersection points exist — the line is a secant.\n\n### Move 3: Quadratic formula\n$$x = \\frac{12 \\pm \\sqrt{464}}{10} = \\frac{12 \\pm 4\\sqrt{29}}{10} = \\frac{6 \\pm 2\\sqrt{29}}{5}$$\n\n### Move 4: Back-substitute for $y$\nUsing $y = 2x - 3$ for each $x$:\n$$y_1 = 2\\cdot\\frac{6+2\\sqrt{29}}{5}-3 = \\frac{12\\sqrt{29}-3}{5}, \\quad y_2 = \\frac{-12\\sqrt{29}-3}{5}$$\n\n### Move 5: Sanity check one point\nFor $x=\\frac{6+2\\sqrt{29}}{5}$, verify $x^2+y^2=25$ using the line relation.\n\n**Answer:** $\\left(\\frac{6+2\\sqrt{29}}{5},\\ \\frac{12\\sqrt{29}-3}{5}\\right)$ and $\\left(\\frac{6-2\\sqrt{29}}{5},\\ \\frac{-12\\sqrt{29}-3}{5}\\right)$.\n\n**Why $\\Delta > 0$ first:** Confirming two roots before the quadratic formula saves time if the question only asks \"how many intersections.\" On Bagrut, write $\\Delta$ explicitly even when full coordinates are required.",
-      "body_he_md": "**מצאו את כל נקודות החיתוך של $y = 2x - 3$ ו-$x^2 + y^2 = 25$.**\n\nמציבים את הקו במעגל — תמיד מתקבלת ריבועית במשתנה אחד. המעגל מרכז $(0,0)$, רדיוס $5$.\n\n### צעד 1: הצבת $y = 2x - 3$ במעגל\n$$x^2 + (2x-3)^2 = 25$$\nפיתוח: $(2x-3)^2 = 4x^2 - 12x + 9$.\n$$5x^2 - 12x - 16 = 0$$\n\n### צעד 2: דיסקרימיננטה לפני פתרון מלא\n$$\\Delta = 144 + 320 = 464 > 0$$\nשתי נקודות חיתוך — הקו חותך.\n\n### צעד 3: נוסחת השורשים\n$$x = \\frac{6 \\pm 2\\sqrt{29}}{5}$$\n\n### צעד 4: הצבה חזרה ל-$y$\nמ-$y = 2x - 3$:\n$$y_1 = \\frac{12\\sqrt{29}-3}{5}, \\quad y_2 = \\frac{-12\\sqrt{29}-3}{5}$$\n\n### צעד 5: בדיקת הגיון\nאמתו נקודה אחת: $x^2+y^2=25$ עם יחס הקו. אם התוצאה לא 25, חזרו לפיתוח $(2x-3)^2$.\n\n**תשובה:** $\\left(\\frac{6+2\\sqrt{29}}{5},\\ \\frac{12\\sqrt{29}-3}{5}\\right)$ ו- $\\left(\\frac{6-2\\sqrt{29}}{5},\\ \\frac{-12\\sqrt{29}-3}{5}\\right)$.\n\n**למה $\\Delta > 0$ קודם:** מאשר שתי שורשים לפני נוסחת שורשים — חוסך זמן אם שואלים רק \"כמה חיתוכים\". בבגרות, כתבו $\\Delta$ במפורש גם כשנדרשות קואורדינטות מלאות."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find how many intersection points $y = x + 1$ has with $x^2 + y^2 = 8$.",
-      "body_he_md": "מצאו כמה נקודות חיתוך יש ל-$y = x + 1$ עם $x^2 + y^2 = 8$.",
-      "checkpoint_solution_en": "The question asks **how many** intersection points — not the coordinates themselves.\n\n**Step 1 — Substitute** $y = x + 1$ into $x^2 + y^2 = 8$:\n$$x^2 + (x+1)^2 = 8$$\n$$x^2 + x^2 + 2x + 1 = 8 \\Rightarrow 2x^2 + 2x - 7 = 0$$\n\n**Step 2 — Compute the discriminant:**\nFor $ax^2+bx+c=0$ with $a=2$, $b=2$, $c=-7$:\n$$\\Delta = b^2 - 4ac = 4 - 4(2)(-7) = 4 + 56 = 60 > 0$$\n\n**Step 3 — Interpret:**\n$\\Delta > 0$ means two distinct real roots → the line cuts the circle at **two points**. The line is a **secant**.\n\n**Optional verification via distance:** Center $(0,0)$, radius $\\sqrt{8}=2\\sqrt{2}\\approx 2.83$. Line $x-y+1=0$: $d=1/\\sqrt{2}\\approx 0.71 < r$ ✓ — confirms secant without solving for $x$.\n\n**Answer:** Two intersection points. If coordinates were needed: $x=\\frac{-1\\pm\\sqrt{15}}{2}$.",
-      "checkpoint_solution_he": "השאלה שואלת **כמה** נקודות חיתוך — לא את הקואורדינטות.\n\n**שלב 1 — הצבה** $y = x + 1$ ב-$x^2 + y^2 = 8$:\n$$x^2 + (x+1)^2 = 8 \\Rightarrow 2x^2 + 2x - 7 = 0$$\n\n**שלב 2 — דיסקרימיננטה:**\nעבור $a=2$, $b=2$, $c=-7$:\n$$\\Delta = 4 + 56 = 60 > 0$$\n\n**שלב 3 — פרשנות:**\n$\\Delta > 0$ → שני שורשים ממשיים → הקו חותך ב**שתי** נקודות. הקו **חותך**.\n\n**אימות אופציונלי במרחק:** מרכז $(0,0)$, $r=\\sqrt{8}\\approx 2.83$. קו $x-y+1=0$: $d=1/\\sqrt{2}\\approx 0.71 < r$ ✓ — מאשר חותך בלי לפתור לפי $x$.\n\n**תשובה:** שתי נקודות חיתוך. אם נדרשות קואורדינטות: $x=\\frac{-1\\pm\\sqrt{15}}{2}$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Tangent Lines from an External Point",
-      "title_he": "דוגמה פתורה 3 — משיקים ממנקודה חיצונית",
-      "body_en_md": "**Find the tangent lines from $(7, 0)$ to the circle $x^2 + y^2 = 25$.**\n\nThis is a classic 5–6 mark Bagrut problem. First confirm the point is outside the circle.\n\n### Move 1: Outside-point check\n$7^2 + 0^2 = 49 > 25 = r^2$ ✓ — tangents exist (two of them, symmetric about the $x$-axis).\n\n### Move 2: Parametrize lines through $(7,0)$ with slope $m$\n$$y = m(x - 7) \\quad \\Rightarrow \\quad mx - y - 7m = 0$$\nRewrite in $Ax+By+C=0$ form before applying the distance formula.\n\n### Move 3: Set distance from $(0,0)$ equal to $r=5$\n$$d = \\frac{|m(0) - 0 - 7m|}{\\sqrt{m^2 + 1}} = \\frac{7|m|}{\\sqrt{m^2+1}} = 5$$\n\n### Move 4: Square and solve for $m$\n$$49m^2 = 25(m^2 + 1) \\Rightarrow 24m^2 = 25 \\Rightarrow m = \\pm \\frac{5\\sqrt{6}}{12}$$\n\n### Move 5: Write both tangent equations\n$$y = \\frac{5\\sqrt{6}}{12}(x - 7) \\quad \\text{and} \\quad y = -\\frac{5\\sqrt{6}}{12}(x - 7)$$\n\n### Move 6: Check vertical line $x=7$ separately\nDistance from $(0,0)$ to $x=7$ is 7 > 5 — not tangent ✓.\n\n**Why distance works:** A tangent touches at exactly one point, so the perpendicular from center to line equals $r$. The length of tangent from $(7,0)$ is $\\sqrt{49-25}=2\\sqrt{6}$.\n\n**Answer:** $y = \\pm \\dfrac{5\\sqrt{6}}{12}(x - 7)$.",
-      "body_he_md": "**מצאו את המשיקים מ-$(7, 0)$ למעגל $x^2 + y^2 = 25$.**\n\nבעיה קלאסית 5–6 נקודות בבגרות. קודם מאשרים שהנקודה חיצונית.\n\n### צעד 1: בדיקת נקודה חיצונית\n$49 > 25$ ✓ — קיימים שני משיקים, סימטריים לציר $x$.\n\n### צעד 2: פרמטריזציה קווים דרך $(7,0)$ עם שיפוע $m$\n$$y = m(x - 7) \\Rightarrow mx - y - 7m = 0$$\nכתבו בצורה $Ax+By+C=0$ לפני נוסחת המרחק.\n\n### צעד 3: מרחק מ-$(0,0)$ = $r=5$\n$$\\frac{7|m|}{\\sqrt{m^2+1}} = 5$$\n\n### צעד 4: ריבוע ופתרון\n$$49m^2 = 25(m^2 + 1) \\Rightarrow m = \\pm \\frac{5\\sqrt{6}}{12}$$\n\n### צעד 5: שתי משוואות משיק\n$$y = \\pm \\frac{5\\sqrt{6}}{12}(x - 7)$$\n\n### צעד 6: בדיקת קו אנכי $x=7$\nמרחק 7 > 5 — לא משיק ✓.\n\n**למה מרחק עובד:** משיק נוגע בנקודה אחת, הניצב ממרכז = $r$. אורך משיק מ-$(7,0)$ הוא $\\sqrt{49-25}=2\\sqrt{6}$. בבגרות, הציגו בדיקת נקודה חיצונית לפני חישוב $m$.\n\n**תשובה:** $y = \\pm \\dfrac{5\\sqrt{6}}{12}(x - 7)$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "A Tangent Line Meets a Circle Exactly Once — and Is Perpendicular to the Radius",
-      "title_he": "משיק פוגש מעגל בדיוק פעם אחת — והוא ניצב לרדיוס",
-      "body_en_md": "At the 4-point level, analytic geometry of the circle rests on one clean geometric fact translated into algebra: **the tangent at a point is perpendicular to the radius drawn to that point.** Almost every circle-and-line problem is this idea in disguise.\n\n### The circle in coordinates\nThe circle of centre $(a,b)$ and radius $r$ is the set of points at distance $r$ from the centre:\n$$(x-a)^2 + (y-b)^2 = r^2.$$\nThis is just the distance formula squared — every circle equation is a distance statement.\n\n### Line–circle intersection: count the solutions\nTo find where a line meets a circle, substitute the line into the circle equation and get a **quadratic** in one variable. Its discriminant $\\Delta$ decides the geometry:\n- $\\Delta > 0$: two intersection points — the line is a **secant**,\n- $\\Delta = 0$: exactly one point — the line is a **tangent**,\n- $\\Delta < 0$: no real points — the line **misses** the circle.\n\nSo 'tangent' has a precise algebraic signature: a repeated root, $\\Delta = 0$. This is one reliable way to impose tangency.\n\n### The radius–tangent perpendicularity (the shortcut)\nThe faster route uses geometry: at the point of tangency, the radius and the tangent line meet at $90°$. Two consequences you will use constantly:\n1. The **slope** of the tangent is the negative reciprocal of the radius's slope ($m_{\\text{tan}}\\cdot m_{\\text{rad}} = -1$).\n2. The **distance from the centre to a tangent line equals $r$**. This distance-to-line test is often the cleanest way to find a tangent or check tangency — no quadratic needed.\n\n### Distance from a point to a line\nThat perpendicular distance from centre $(a,b)$ to a line $Ax+By+C=0$ is\n$$d = \\frac{|Aa + Bb + C|}{\\sqrt{A^2+B^2}}.$$\nA line is tangent exactly when $d = r$, a secant when $d < r$, and misses when $d > r$. This single formula replaces a lot of quadratic work.\n\n### The strategy\nGiven a tangent problem, choose your weapon: use $\\Delta = 0$ when the line is given in $y=mx+c$ form and you want the condition on $m$ or $c$; use the distance-equals-$r$ test when you have the centre and a line; use radius–tangent perpendicularity when you know the point of contact. All three are the same geometric truth from different angles.",
-      "body_he_md": "ברמת 4 יחידות, הגיאומטריה האנליטית של המעגל נשענת על עובדה גיאומטרית נקייה אחת המתורגמת לאלגברה: **המשיק בנקודה ניצב לרדיוס המשורטט לאותה נקודה.** כמעט כל בעיית מעגל-וישר היא הרעיון הזה בתחפושת.\n\n### המעגל בקואורדינטות\nהמעגל שמרכזו $(a,b)$ ורדיוסו $r$ הוא קבוצת הנקודות במרחק $r$ מהמרכז:\n$$(x-a)^2 + (y-b)^2 = r^2.$$\nזו פשוט נוסחת המרחק בריבוע — כל משוואת מעגל היא אמירת מרחק.\n\n### חיתוך ישר–מעגל: ספרו את הפתרונות\nכדי למצוא היכן ישר פוגש מעגל, הציבו את הישר במשוואת המעגל וקבלו **משוואה ריבועית** במשתנה אחד. הדיסקרימיננטה $\\Delta$ שלה מכריעה את הגיאומטריה:\n- $\\Delta > 0$: שתי נקודות חיתוך — הישר **חותך**,\n- $\\Delta = 0$: נקודה אחת בדיוק — הישר **משיק**,\n- $\\Delta < 0$: אין נקודות ממשיות — הישר **מפספס** את המעגל.\n\nולכן ל'משיק' יש חתימה אלגברית מדויקת: שורש כפול, $\\Delta = 0$. זו דרך אמינה אחת לכפות משיקות.\n\n### ניצבות רדיוס–משיק (הקיצור)\nהדרך המהירה משתמשת בגיאומטריה: בנקודת ההשקה, הרדיוס והמשיק נפגשים ב-$90°$. שתי תוצאות שתשתמשו בהן כל הזמן:\n1. **השיפוע** של המשיק הוא הנגדי-ההופכי של שיפוע הרדיוס ($m_{\\text{tan}}\\cdot m_{\\text{rad}} = -1$).\n2. ה**מרחק מהמרכז לישר משיק שווה ל-$r$**. מבחן מרחק-לישר זה הוא לרוב הדרך הנקייה ביותר למצוא משיק או לבדוק משיקות — ללא צורך במשוואה ריבועית.\n\n### מרחק מנקודה לישר\nהמרחק המאונך הזה ממרכז $(a,b)$ לישר $Ax+By+C=0$ הוא\n$$d = \\frac{|Aa + Bb + C|}{\\sqrt{A^2+B^2}}.$$\nישר משיק בדיוק כאשר $d = r$, חותך כאשר $d < r$, ומפספס כאשר $d > r$. נוסחה יחידה זו מחליפה הרבה עבודה ריבועית.\n\n### האסטרטגיה\nבהינתן בעיית משיק, בחרו את כלי הנשק: השתמשו ב-$\\Delta = 0$ כשהישר נתון בצורת $y=mx+c$ ורוצים תנאי על $m$ או $c$; השתמשו במבחן מרחק-שווה-$r$ כשיש לכם את המרכז וישר; השתמשו בניצבות רדיוס–משיק כשיודעים את נקודת המגע. שלושתם אותה אמת גיאומטרית מזוויות שונות."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Tangent to a Circle at a Given Point",
-      "title_he": "דוגמה פתורה 4 — משיק למעגל בנקודה נתונה",
-      "body_en_md": "**Problem.** The circle is $x^2 + y^2 = 25$ (centre $O=(0,0)$, radius $5$). Find the equation of the tangent line at the point $P=(3,4)$, which lies on the circle.\n\n### Step 1: Confirm P is on the circle\n$3^2 + 4^2 = 9 + 16 = 25$. ✓ So $P$ is genuinely a point of tangency.\n\n### Step 2: Slope of the radius OP\nThe radius runs from $O=(0,0)$ to $P=(3,4)$:\n$$m_{\\text{rad}} = \\frac{4-0}{3-0} = \\frac{4}{3}.$$\n\n### Step 3: Use radius–tangent perpendicularity\nThe tangent is perpendicular to the radius, so its slope is the negative reciprocal:\n$$m_{\\text{tan}} = -\\frac{1}{m_{\\text{rad}}} = -\\frac{3}{4}.$$\n\n### Step 4: Point-slope form through P(3,4)\n$$y - 4 = -\\tfrac34(x - 3).$$\nMultiply out: $y - 4 = -\\tfrac34 x + \\tfrac94$, so $y = -\\tfrac34 x + \\tfrac{25}{4}$, or cleanly $3x + 4y = 25$.\n\n### Step 5: Verify by the distance test\nDistance from centre $(0,0)$ to $3x+4y-25=0$: $d = \\dfrac{|3(0)+4(0)-25|}{\\sqrt{3^2+4^2}} = \\dfrac{25}{5} = 5 = r$. ✓ The line touches the circle exactly once.\n\n**Answer:** the tangent at $(3,4)$ is $3x + 4y = 25$.\n\n**Meta-comment.** Two independent theory tools agreed: perpendicularity gave the slope quickly, and the distance-equals-$r$ test confirmed tangency. Notice the tidy result $3x+4y=25$ — for a circle $x^2+y^2=r^2$, the tangent at $(x_0,y_0)$ is always $x_0 x + y_0 y = r^2$, exactly what we got.",
-      "body_he_md": "**בעיה.** המעגל הוא $x^2 + y^2 = 25$ (מרכז $O=(0,0)$, רדיוס $5$). מצאו את משוואת המשיק בנקודה $P=(3,4)$, הנמצאת על המעגל.\n\n### שלב 1: אשרו ש-P על המעגל\n$3^2 + 4^2 = 9 + 16 = 25$. ✓ ולכן $P$ אכן נקודת השקה.\n\n### שלב 2: שיפוע הרדיוס OP\nהרדיוס עובר מ-$O=(0,0)$ ל-$P=(3,4)$:\n$$m_{\\text{rad}} = \\frac{4-0}{3-0} = \\frac{4}{3}.$$\n\n### שלב 3: השתמשו בניצבות רדיוס–משיק\nהמשיק ניצב לרדיוס, ולכן שיפועו הוא הנגדי-ההופכי:\n$$m_{\\text{tan}} = -\\frac{1}{m_{\\text{rad}}} = -\\frac{3}{4}.$$\n\n### שלב 4: צורת נקודה-שיפוע דרך P(3,4)\n$$y - 4 = -\\tfrac34(x - 3).$$\nפתחו: $y - 4 = -\\tfrac34 x + \\tfrac94$, ולכן $y = -\\tfrac34 x + \\tfrac{25}{4}$, או בצורה נקייה $3x + 4y = 25$.\n\n### שלב 5: אמתו במבחן המרחק\nמרחק מהמרכז $(0,0)$ לישר $3x+4y-25=0$: $d = \\dfrac{|3(0)+4(0)-25|}{\\sqrt{3^2+4^2}} = \\dfrac{25}{5} = 5 = r$. ✓ הישר נוגע במעגל בדיוק פעם אחת.\n\n**תשובה:** המשיק ב-$(3,4)$ הוא $3x + 4y = 25$.\n\n**הערת סיכום.** שני כלי תאוריה בלתי-תלויים הסכימו: הניצבות נתנה את השיפוע במהירות, ומבחן מרחק-שווה-$r$ אישר משיקות. שימו לב לתוצאה המסודרת $3x+4y=25$ — עבור מעגל $x^2+y^2=r^2$, המשיק ב-$(x_0,y_0)$ הוא תמיד $x_0 x + y_0 y = r^2$, בדיוק מה שקיבלנו."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Tangent to a circle: two ways to the same line",
-      "title_he": "משיק למעגל: שתי דרכים לאותו ישר",
-      "body_en_md": "A tangent touches the circle at one point, and at that point it is **perpendicular to the radius**. Everything comes from this fact.\n\n**Find the tangent to the circle $x^2+y^2=25$ at the point $(3,4)$.**\n\n**Way 1: perpendicular lines.** The radius goes from $(0,0)$ to $(3,4)$ and its slope is $\\dfrac43$. The tangent is perpendicular to it, so its slope is $-\\dfrac34$:\n$$\ny-4=-\\frac34(x-3)\\quad\\Rightarrow\\quad 3x+4y=25\n$$\n\n**Way 2: check by distance.** A line is tangent to a circle exactly when its distance from the centre equals the radius:\n$$\n\\frac{|3\\cdot0+4\\cdot0-25|}{\\sqrt{3^2+4^2}}=\\frac{25}{5}=5\n$$\nThe distance is $5$ and the radius is $5$. The line is indeed a tangent.\n\n**When to use which?** If the point of tangency is given, start from the radius (way 1). If you are given a line with a parameter and asked when it is tangent, the distance way is shorter. If the distance is less than the radius the line cuts the circle at two points, and if it is more they do not meet.",
-      "body_he_md": "משיק נוגע במעגל בנקודה אחת, ובנקודה הזו הוא **ניצב לרדיוס**. מהעובדה הזו מגיע הכול.\n\n**מצאו את המשיק למעגל $x^2+y^2=25$ בנקודה $(3,4)$.**\n\n**דרך 1: ניצבות.** הרדיוס יוצא מ-$(0,0)$ אל $(3,4)$, והשיפוע שלו $\\dfrac43$. המשיק ניצב לו, ולכן השיפוע שלו $-\\dfrac34$:\n$$\ny-4=-\\frac34(x-3)\\quad\\Rightarrow\\quad 3x+4y=25\n$$\n\n**דרך 2: בדיקה לפי מרחק.** ישר משיק למעגל בדיוק כשהמרחק מהמרכז אליו שווה לרדיוס:\n$$\n\\frac{|3\\cdot0+4\\cdot0-25|}{\\sqrt{3^2+4^2}}=\\frac{25}{5}=5\n$$\nהמרחק הוא $5$ וגם הרדיוס $5$. הישר אכן משיק.\n\n**מתי כל דרך?** אם נתונה נקודת ההשקה, מתחילים מהרדיוס (דרך 1). אם נתון ישר עם פרמטר ושואלים מתי הוא משיק, דרך המרחק קצרה יותר. אם המרחק קטן מהרדיוס הישר חותך את המעגל בשתי נקודות, ואם הוא גדול ממנו הם לא נפגשים."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Analytic Geometry of Circles",
-      "title_he": "מדריך שיטה — גאומטריה אנליטית של מעגלים",
-      "body_en_md": "Use this decision table before starting algebra:\n\n| Task | Method |\n|------|--------|\n| Write circle equation | $(x-a)^2+(y-b)^2=r^2$ from center + radius |\n| Read center and radius | Match to standard form; flip signs for center |\n| General → standard | Complete the square in $x$ and $y$ separately |\n| Point on circle? | Substitute; compare $x^2+y^2$ to $r^2$ |\n| Line-circle intersections | Substitute line into circle → quadratic |\n| Count intersections only | Compare $d$ (center to line) with $r$ |\n| Tangent from external point | Set $d(center, line)=r$; solve for $m$; check $x=x_0$ |\n| Tangent at $(x_0,y_0)$ on $x^2+y^2=r^2$ | $xx_0+yy_0=r^2$ |\n| Circle through 3 points | General form + 3 substitutions for $D,E,F$ |\n\n**When to use which:** If the question asks for coordinates, substitute. If it only asks secant/tangent/misses, use distance. If it asks for tangent from a point, distance-to-line with unknown slope is standard.",
-      "body_he_md": "טבלת החלטות לפני שמתחילים אלגברה:\n\n| משימה | שיטה |\n|-------|------|\n| כתיבת משוואת מעגל | $(x-a)^2+(y-b)^2=r^2$ ממרכז + רדיוס |\n| קריאת מרכז ורדיוס | התאמה לצורה סטנדרטית; היפוך סימנים |\n| כללית → סטנדרטית | השלמה לריבוע ב-$x$ וב-$y$ |\n| נקודה על מעגל? | הצבה; השוואת $x^2+y^2$ ל-$r^2$ |\n| חיתוכי קו-מעגל | הצבת קו במעגל → ריבועית |\n| ספירת חיתוכים בלבד | השוואת $d$ ל-$r$ |\n| משיק מנקודה חיצונית | $d(\\text{center},\\text{line})=r$; פתרון $m$; בדיקת $x=x_0$ |\n| משיק ב-$(x_0,y_0)$ על $x^2+y^2=r^2$ | $xx_0+yy_0=r^2$ |\n| מעגל דרך 3 נקודות | צורה כללית + 3 הצבות ל-$D,E,F$ |\n\n**מתי מה:** אם שואלים קואורדינטות — הצבה. אם רק חותך/משיק/לא נוגע — מרחק. משיק מנקודה — מרחק לקו עם שיפוע לא ידוע."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Write the equation of a circle with center $(0, 0)$ and radius $7$.",
-          "body_he": "כתבו משוואת מעגל עם מרכז $(0, 0)$ ורדיוס $7$.",
-          "solution_en": "**Solution:**\n\nx²+y²=49.",
-          "solution_he": "**פתרון:**\n\nx²+y²=49.",
-          "points": 4
+      "title_en": "How far does the signal reach?",
+      "title_he": "עד לאן מגיע האות?",
+      "body_en_md": "A wireless router is at the point $(0,0)$ on the map, and its signal reaches $5$ metres in every direction.\n\nWhere exactly does the signal end? At all the points whose distance from the router is $5$. Together they make **a circle**.\n\nMove the point around the circle. The place changes, and the distance stays $5$.\n\nThe point $(3,4)$, for example, is on the circle. By Pythagoras:\n\n$$\\sqrt{3^2+4^2}=\\sqrt{25}=5$$",
+      "body_he_md": "נתב אלחוטי נמצא בנקודה $(0,0)$ על המפה, והאות שלו מגיע למרחק של $5$ מטר, לכל כיוון.\n\nאיפה בדיוק נגמר האות? בכל הנקודות שמרחקן מהנתב הוא $5$. ביחד הן יוצרות **מעגל**.\n\nהזיזו את הנקודה על המעגל. המקום משתנה, והמרחק נשאר $5$.\n\nהנקודה $(3,4)$, למשל, נמצאת על המעגל. לפי פיתגורס:\n\n$$\\sqrt{3^2+4^2}=\\sqrt{25}=5$$",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 350,
+          "step": 10,
+          "start": 50,
+          "label_he": "הכיוון, במעלות",
+          "label_en": "Direction, in degrees"
         },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find the center and radius of $(x-4)^2+(y+3)^2=16$.",
-          "body_he": "מצאו את המרכז והרדיוס של $(x-4)^2+(y+3)^2=16$.",
-          "solution_en": "Center (4, −3), radius 4.",
-          "solution_he": "מרכז (4, −3), רדיוס 4.",
-          "points": 4
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Does $(3, 4)$ lie on, inside, or outside the circle $x^2+y^2=25$?",
-          "body_he": "האם $(3, 4)$ נמצאת על, בתוך, או מחוץ למעגל $x^2+y^2=25$?",
-          "solution_en": "**Solution:**\n\n3²+4²=25. On the circle.",
-          "solution_he": "**פתרון:**\n\n3²+4²=25. על המעגל.",
-          "points": 4
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Convert $x^2+y^2-6x+4y-3=0$ to standard form. State center and radius.",
-          "body_he": "המירו $x^2+y^2-6x+4y-3=0$ לצורה סטנדרטית. ציינו מרכז ורדיוס.",
-          "solution_en": "(x²−6x+9)+(y²+4y+4)=3+9+4=16. (x−3)²+(y+2)²=16. Center (3,−2), radius 4.",
-          "solution_he": "(x−3)²+(y+2)²=16. מרכז (3,−2), רדיוס 4.",
-          "points": 4
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Find the intersection points of $y = x$ and $x^2+y^2=18$.",
-          "body_he": "מצאו נקודות חיתוך של $y = x$ ו-$x^2+y^2=18$.",
-          "solution_en": "Sub: x²+x²=18 → 2x²=18 → x²=9 → x=±3. Points: (3,3) and (−3,−3).",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nהצבה: 2x²=18 → x=±3. נקודות: (3,3) ו-(−3,−3).",
-          "points": 7
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Determine whether the line $y = 3x + 1$ is a secant, tangent, or misses the circle $x^2+y^2=9$.",
-          "body_he": "קבעו האם הקו $y = 3x + 1$ חותך, משיק, או לא נוגע במעגל $x^2+y^2=9$.",
-          "solution_en": "Distance from (0,0) to line 3x−y+1=0: d=|1|/√10 = 1/√10 ≈ 0.316. Since d<3=r, the line is a secant (2 intersection points).",
-          "solution_he": "מרחק מ-(0,0) לקו 3x−y+1=0: d=1/√10 ≈ 0.316 < 3 = r. הקו הוא חותך (2 נקודות חיתוך).",
-          "points": 7
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find the tangent to $x^2+y^2=25$ at the point $(3, 4)$.",
-          "body_he": "מצאו את המשיק ל-$x^2+y^2=25$ בנקודה $(3, 4)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nTangent at (x₀,y₀): x·x₀+y·y₀=r². So 3x+4y=25.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nמשיק ב-(x₀,y₀): x·x₀+y·y₀=r². לכן 3x+4y=25.",
-          "points": 7
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "A circle passes through $(0,0)$, $(4,0)$, and $(0,3)$. Find its equation.",
-          "body_he": "מעגל עובר דרך $(0,0)$, $(4,0)$ ו-$(0,3)$. מצאו את משוואתו.",
-          "solution_en": "General: x²+y²+Dx+Ey+F=0. (0,0): F=0. (4,0): 16+4D=0→D=−4. (0,3): 9+3E=0→E=−3. Equation: x²+y²−4x−3y=0 → (x−2)²+(y−3/2)²=25/4.",
-          "solution_he": "כללי: x²+y²+Dx+Ey+F=0. (0,0): F=0. (4,0): D=−4. (0,3): E=−3. (x−2)²+(y−3/2)²=25/4.",
-          "points": 7
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "For what value of $k$ is the line $y = kx - 3$ tangent to the circle $x^2+y^2=9$?",
-          "body_he": "עבור איזה ערך של $k$ הקו $y = kx - 3$ משיק למעגל $x^2+y^2=9$?",
-          "solution_en": "Line: kx−y−3=0. Distance from (0,0): |−3|/√(k²+1)=3 → 9=9(k²+1) → k²=0 → k=0. Tangent line: y=−3.",
-          "solution_he": "מרחק: 3/√(k²+1)=3 → k²+1=1 → k=0. משיק: y=−3.",
-          "points": 7
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Find the tangent lines from $(0, 5)$ to the circle $x^2+y^2=9$.",
-          "body_he": "מצאו את המשיקים מ-$(0, 5)$ למעגל $x^2+y^2=9$.",
-          "solution_en": "Line: y=mx+5 (or x=0 — check: distance=0<3, no). mx−y+5=0. Distance from (0,0): |5|/√(m²+1)=3 → 25=9(m²+1) → m²=16/9 → m=±4/3. Lines: y=(4/3)x+5 and y=−(4/3)x+5.",
-          "solution_he": "קו: y=mx+5. מרחק: 5/√(m²+1)=3 → m²=16/9 → m=±4/3. משיקים: y=(4/3)x+5 ו-y=−(4/3)x+5.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Find the length of the chord of $x^2+y^2=25$ cut by the line $3x+4y=0$.",
-          "body_he": "מצאו את אורך המיתר של $x^2+y^2=25$ שנחתך על ידי הקו $3x+4y=0$.",
-          "solution_en": "Distance from center to line: d=|0|/5=0. The line passes through the center! So the chord is a diameter. Length = 2r = 10.",
-          "solution_he": "מרחק מהמרכז לקו: d=0. הקו עובר דרך המרכז! לכן המיתר הוא קוטר. אורך = 2r = 10.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Two circles: $C_1: x^2+y^2=4$ and $C_2: (x-3)^2+y^2=1$. Find the distance between their centers and determine if they intersect, are tangent, or separated.",
-          "body_he": "שני מעגלים: $C_1: x^2+y^2=4$ ו-$C_2: (x-3)^2+y^2=1$. מצאו את המרחק בין מרכזיהם וקבעו האם הם חותכים, משיקים, או מופרדים.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nC₁: center (0,0), r₁=2. C₂: center (3,0), r₂=1. Distance d=3. r₁+r₂=3=d, so they are externally tangent.",
-          "solution_he": "C₁: מרכז (0,0), r₁=2. C₂: מרכז (3,0), r₂=1. מרחק d=3. r₁+r₂=3=d, לכן הם משיקים חיצונית.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Find the area of the triangle formed by the two tangent lines from $(7,0)$ to $x^2+y^2=25$ and the chord connecting the two points of tangency.",
-          "body_he": "מצאו את שטח המשולש שנוצר משני המשיקים מ-$(7,0)$ ל-$x^2+y^2=25$ והמיתר המחבר את שתי נקודות המגע.",
-          "solution_en": "Distance from external point to center = 7. Tangent length = √(7²−5²)=√24=2√6. The chord (polar line) of (7,0) w.r.t. x²+y²=25 is 7x=25→x=25/7. This chord has half-length = √(25−(25/7)²) = √(25·(1−25/49)) = 5√(24/49)=10√6/7. Chord length = 20√6/7. Triangle area = (1/2)·(chord)·(distance from (7,0) to chord) = (1/2)·(20√6/7)·(7−25/7) = (1/2)·(20√6/7)·(24/7) = 240√6/49.",
-          "solution_he": "מרחק מנקודה חיצונית למרכז = 7. אורך משיק = √(49−25)=2√6. שטח משולש = (1/2)·(מיתר)·(מרחק) = 240√6/49.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Sign error when reading center from standard form.**\n$(x - 2)^2 + (y + 3)^2 = r^2$ has center $(2, -3)$ — not $(2, +3)$. Always rewrite $(y+3)^2$ as $(y-(-3))^2$ before reading $b$.\n\n**Mistake 2 — Substituting the circle into the line instead of line into circle.**\nSubstituting $x^2+y^2=25$ into $y=2x-3$ creates a mess. Always isolate one variable from the **line** and plug into the **circle**.\n\n**Mistake 3 — Forgetting the vertical tangent case.**\nUsing $y=m(x-x_0)$ misses the line $x=x_0$. Check: if $|x_0|=r$ for a circle at the origin, the vertical line through $(x_0,0)$ is also tangent.\n\n**Mistake 4 — Comparing $d$ to $r^2$ instead of $r$.**\nThe distance formula gives $d$, the radius is $r$. Compare $d$ with $r$, not with $r^2$.",
-      "body_he_md": "**טעות 1 — שגיאת סימן בקריאת מרכז.**\n$(x - 2)^2 + (y + 3)^2 = r^2$ מרכז $(2, -3)$ — לא $(2, +3)$. כתבו $(y+3)^2=(y-(-3))^2$ לפני קריאת $b$.\n\n**טעות 2 — הצבת המעגל בקו במקום הקו במעגל.**\nהצבת $x^2+y^2=25$ ב-$y=2x-3$ יוצרת בלגן. תמיד בודדו משתנה מה**קו** והציבו ב**מעגל**.\n\n**טעות 3 — שכחת משיק אנכי.**\n$y=m(x-x_0)$ מפספס $x=x_0$. בדקו: אם $|x_0|=r$ למעגל בראשית, הקו האנכי דרך $(x_0,0)$ גם משיק.\n\n**טעות 4 — השוואת $d$ ל-$r^2$ במקום ל-$r$.**\nנוסחת המרחק נותנת $d$, הרדיוס הוא $r$. משווים $d$ עם $r$, לא עם $r^2$."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Circle-line geometry is a **capstone** of 4-unit analytic geometry and appears on nearly every Bagrut exam in some form — often as a multi-part question combining equation writing, intersection, and tangent construction in one scenario.\n\n**You will use this to unlock:**\n- `concept:analytic_geometry_5pt` — ellipses, parabolas, and hyperbolas extend the same distance and tangent ideas to general conic sections\n- `concept:optimization_problems` — tangent lines define boundary constraints in max/min setups\n- Engineering and physics: satellite dishes (parabolic), GPS trilateration (circles)\n\n**Why exams care:** 4-unit questions worth 5–8 marks combine circle equations with line intersection or tangent construction. Examiners reward showing the discriminant or distance formula explicitly before computing coordinates — method marks are substantial.",
-      "body_he_md": "גאומטריה של מעגל-קו היא **שיא** הגאומטריה האנליטית ב-4 יחידות ומופיעה בכמעט כל בחינת בגרות — לעיתים כשאלה רב-סעיפית שמשלבת כתיבת משוואה, חיתוך ובניית משיקים.\n\n**תשתמשו בזה להמשך:**\n- `concept:analytic_geometry_5pt` — אליפסות, פרבולות והיפרבולות מרחיבות רעיונות מרחק ומשיק\n- `concept:optimization_problems` — משיקים מגדירים אילוצי גבול באופטימיזציה\n- הנדסה ופיזיקה: צלחות לוויין, GPS (trilateration)\n\n**למה בחינות אכפת:** שאלות 4 יח' בשווי 5–8 נקודות משלבות משוואות מעגל עם חיתוך או משיקים. בוחנים מעריכים הצגת דיסקרימיננטה או נוסחת מרחק לפני קואורדינטות — נקודות שיטה משמעותיות."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas:**\n- Circle: $(x-a)^2+(y-b)^2=r^2$, center $(a,b)$, radius $r$\n- Distance from $(a,b)$ to line $Ax+By+C=0$: $d=\\frac{|Aa+Bb+C|}{\\sqrt{A^2+B^2}}$\n- Tangent at $(x_0,y_0)$ on $x^2+y^2=r^2$: $xx_0+yy_0=r^2$\n- $d<r$: secant; $d=r$: tangent; $d>r$: no intersection\n\n**Typical Bagrut 4pt patterns:**\n1. Write circle equation; check if point is on circle. (3 marks)\n2. Find intersection points of line and circle. (4–5 marks)\n3. Find tangent lines from external point. (5–6 marks)\n\n**Marking tips:** Always verify the external point is outside ($x_1^2+y_1^2>r^2$). Show discriminant or distance formula before coordinates. Check the vertical line case when finding tangents from a point.",
-      "body_he_md": "**נוסחאות מרכזיות:**\n- מעגל: $(x-a)^2+(y-b)^2=r^2$, מרכז $(a,b)$, רדיוס $r$\n- מרחק מ-$(a,b)$ לקו $Ax+By+C=0$: $d=\\frac{|Aa+Bb+C|}{\\sqrt{A^2+B^2}}$\n- משיק ב-$(x_0,y_0)$ על $x^2+y^2=r^2$: $xx_0+yy_0=r^2$\n- $d<r$: חותך; $d=r$: משיק; $d>r$: ללא חיתוך\n\n**דפוסי שאלות טיפוסיות בבגרות 4 יח':**\n1. כתיבת משוואת מעגל; בדיקה אם נקודה על מעגל. (3 נקודות)\n2. מציאת נקודות חיתוך קו ומעגל. (4–5 נקודות)\n3. מציאת משיקים מנקודה חיצונית. (5–6 נקודות)\n\n**טיפים לניקוד:** וודאו שהנקודה החיצונית באמת חיצונית ($x_1^2+y_1^2>r^2$). הציגו דיסקרימיננטה או נוסחת מרחק לפני קואורדינטות. בדקו משיק אנכי במציאת משיקים מנקודה."
-    },
-    {
-      "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- Circle equation: $(x-a)^2+(y-b)^2=r^2$; center $(a,b)$, radius $r$ — signs flip when reading center.\n- Convert general form $x^2+y^2+Dx+Ey+F=0$ by completing the square in $x$ and $y$.\n- Line-circle intersection: substitute line into circle, solve quadratic; use $\\Delta$ to count roots.\n- Faster classification: compare perpendicular distance $d$ from center to line with $r$.\n- Tangent at $(x_0,y_0)$ on $x^2+y^2=r^2$: $xx_0+yy_0=r^2$.\n- Tangent from external point: set $d=r$, solve for slope $m$; check vertical line $x=x_0$ separately.\n- Radius to point of tangency is perpendicular to the tangent — use for verification.",
-      "body_he_md": "- משוואת מעגל: $(x-a)^2+(y-b)^2=r^2$; מרכז $(a,b)$, רדיוס $r$ — סימנים מתהפכים בקריאה.\n- המרת צורה כללית $x^2+y^2+Dx+Ey+F=0$ בהשלמה לריבוע ב-$x$ וב-$y$.\n- חיתוך קו-מעגל: הצבת קו במעגל, פתרון ריבועית; $\\Delta$ לספירת שורשים.\n- סיווג מהיר: השוואת מרחק ניצב $d$ ממרכז לקו עם $r$.\n- משיק ב-$(x_0,y_0)$ על $x^2+y^2=r^2$: $xx_0+yy_0=r^2$.\n- משיק מנקודה חיצונית: $d=r$, פתרון $m$; בדיקת קו אנכי $x=x_0$ בנפרד.\n- רדיוס לנקודת מגע ניצב למשיק — לאימות."
-    }
-  ],
-  "agent_hints": {
-    "skill_atoms_unlocked": [
-      "circle_area",
-      "circle_equation",
-      "distance_formula",
-      "line_circle_intersection",
-      "point_line_distance",
-      "tangent_length"
-    ],
-    "key_insights": [
-      "A circle is all the points at one distance from the centre, so its equation is Pythagoras.",
-      "Where a line meets a circle, both equations are true: substitute the line into the circle.",
-      "A tangent touches once and is perpendicular to the radius at that point."
-    ],
-    "common_misconceptions": [
-      {
-        "wrong": "(x-2)^2+(y+3)^2 has centre (2,3)",
-        "correction": "Each bracket is zero at the centre: x=2 and y=-3.",
-        "detect_phrase_en": "center",
-        "detect_phrase_he": "מרכז המעגל"
-      },
-      {
-        "wrong": "The number on the right is the radius",
-        "correction": "It is the radius squared: 25 means a radius of 5.",
-        "detect_phrase_en": "the radius is",
-        "detect_phrase_he": "רדיוס"
-      },
-      {
-        "wrong": "Every tangent has the form y=mx+b",
-        "correction": "A vertical tangent x=c has no slope, so check it separately.",
-        "detect_phrase_en": "tangent",
-        "detect_phrase_he": "משיק"
-      }
-    ],
-    "tutor_pacing_hint": "Ask for a rough drawing before any algebra. Most questions become short once the radius to the tangent point is drawn."
-  },
-  "questions": [
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the radius of the circle $x^2+y^2=25$?",
-      "stem_he": "מהו הרדיוס של המעגל $x^2+y^2=25$?",
-      "explanation_en": "In a circle's equation the right side is $r^2$, not $r$. So $r^2=25$ and $r=5$.",
-      "explanation_he": "במשוואת מעגל כתוב באגף ימין $r^2$ ולא $r$. לכן $r^2=25$ ו-$r=5$.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "sqrt(25)",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the radius of the circle $(x-2)^2+(y+3)^2=16$?",
-      "stem_he": "מהו הרדיוס של המעגל $(x-2)^2+(y+3)^2=16$?",
-      "explanation_en": "The number on the right is $r^2$: $r^2=16$, so $r=4$. What is inside the brackets only sets the center, $(2,-3)$.",
-      "explanation_he": "המספר באגף ימין הוא $r^2$: $r^2=16$, לכן $r=4$. מה שבתוך הסוגריים קובע רק את המרכז, $(2,-3)$.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "sqrt(16)",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "point_line_distance"
-      ],
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance from the origin to the line $3x+4y-10=0$?",
-      "stem_he": "מהו המרחק של ראשית הצירים מהישר $3x+4y-10=0$?",
-      "explanation_en": "Put $(0,0)$ in the point-to-line distance formula: $\\frac{|3\\cdot0+4\\cdot0-10|}{\\sqrt{3^2+4^2}}=\\frac{10}{5}=2$. The absolute value matters because a distance is never negative.",
-      "explanation_he": "מציבים $(0,0)$ בנוסחת המרחק של נקודה מישר: $\\frac{|3\\cdot0+4\\cdot0-10|}{\\sqrt{3^2+4^2}}=\\frac{10}{5}=2$. הערך המוחלט חשוב, כי מרחק אינו שלילי.",
-      "answer_payload": {
-        "value": 2
-      },
-      "verify": {
-        "expr": "abs(-10)/sqrt(3^2+4^2)",
-        "expected": 2,
-        "tol": 0.00001
-      },
-      "correct_answer": "2"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "tangent_length"
-      ],
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "A tangent is drawn from $(5,0)$ to the circle $x^2+y^2=9$. How long is it up to the point of tangency?",
-      "stem_he": "מהנקודה $(5,0)$ יוצא משיק למעגל $x^2+y^2=9$. מהו אורך המשיק עד נקודת ההשקה?",
-      "explanation_en": "The radius is perpendicular to the tangent, so there is a right triangle: the hypotenuse is the distance from the center, $5$, and one leg is the radius, $3$. So $L=\\sqrt{5^2-3^2}=\\sqrt{16}=4$.",
-      "explanation_he": "הרדיוס מאונך למשיק, ונוצר משולש ישר זווית: היתר הוא המרחק מהמרכז, $5$, וניצב אחד הוא הרדיוס, $3$. לכן $L=\\sqrt{5^2-3^2}=\\sqrt{16}=4$.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "sqrt(5^2-3^2)",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "You check whether $(3,4)$ lies on the circle $x^2+y^2=25$. What is $3^2+4^2$?",
-      "stem_he": "בודקים אם הנקודה $(3,4)$ נמצאת על המעגל $x^2+y^2=25$. כמה הוא $3^2+4^2$?",
-      "explanation_en": "$3^2+4^2=9+16=25$. This is exactly the right side, so the point is on the circle. A result below $25$ would put it inside the circle, and above $25$ outside.",
-      "explanation_he": "$3^2+4^2=9+16=25$. קיבלנו בדיוק את אגף ימין, לכן הנקודה על המעגל. תוצאה קטנה מ-$25$ הייתה אומרת שהנקודה בתוך המעגל, וגדולה מ-$25$ שהיא מחוצה לו.",
-      "answer_payload": {
-        "value": 25
-      },
-      "verify": {
-        "expr": "3^2+4^2",
-        "expected": 25,
-        "tol": 0.00001
-      },
-      "correct_answer": "25"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "line_circle_intersection"
-      ],
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The line $y=x$ cuts the circle $x^2+y^2=8$ at two points. What is the positive $x$-coordinate?",
-      "stem_he": "הישר $y=x$ חותך את המעגל $x^2+y^2=8$ בשתי נקודות. מהו שיעור ה-$x$ החיובי?",
-      "explanation_en": "Put $x$ in place of $y$ in the circle's equation: $x^2+x^2=8$, so $2x^2=8$ and $x^2=4$. Then $x=\\pm2$, and the positive one is $2$.",
-      "explanation_he": "מציבים $x$ במקום $y$ במשוואת המעגל: $x^2+x^2=8$, כלומר $2x^2=8$ ו-$x^2=4$. לכן $x=\\pm2$, והחיובי הוא $2$.",
-      "answer_payload": {
-        "value": 2
-      },
-      "verify": {
-        "expr": "sqrt(8/2)",
-        "expected": 2,
-        "tol": 0.00001
-      },
-      "correct_answer": "2"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "distance_formula"
-      ],
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between the centers of two circles, if the centers are $(0,0)$ and $(5,0)$?",
-      "stem_he": "מהו המרחק בין מרכזי שני מעגלים, אם המרכזים הם $(0,0)$ ו-$(5,0)$?",
-      "explanation_en": "Both points have the same $y$, so the distance is the difference in $x$: $5-0=5$.",
-      "explanation_he": "לשתי הנקודות אותו שיעור $y$, לכן המרחק הוא ההפרש בשיעורי ה-$x$: $5-0=5$.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "5",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_area"
-      ],
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The area of a circle with radius $5$ is $\\pi$ times a number. What is the number?",
-      "stem_he": "שטח של עיגול שרדיוסו $5$ הוא $\\pi$ כפול מספר. מהו המספר?",
-      "explanation_en": "A circle's area is $\\pi r^2$, so $5^2=25$ and the area is $25\\pi$. If you got $10$, you used $2r$, which belongs to the circumference.",
-      "explanation_he": "שטח עיגול הוא $\\pi r^2$, ולכן $5^2=25$ והשטח הוא $25\\pi$. אם קיבלתם $10$, חישבתם $2r$, ששייך להיקף.",
-      "answer_payload": {
-        "value": 25
-      },
-      "verify": {
-        "expr": "5^2",
-        "expected": 25,
-        "tol": 0.00001
-      },
-      "correct_answer": "25"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The circumference of $x^2+y^2=49$ is $\\pi$ times a number. What is the number?",
-      "stem_he": "היקף המעגל $x^2+y^2=49$ הוא $\\pi$ כפול מספר. מהו המספר?",
-      "explanation_en": "First the radius: $r^2=49$, so $r=7$. The circumference is $2\\pi r=14\\pi$, and the number is $14$.",
-      "explanation_he": "קודם הרדיוס: $r^2=49$, לכן $r=7$. ההיקף הוא $2\\pi r=14\\pi$, והמספר הוא $14$.",
-      "answer_payload": {
-        "value": 14
-      },
-      "verify": {
-        "expr": "2*7",
-        "expected": 14,
-        "tol": 0.00001
-      },
-      "correct_answer": "14"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_area"
-      ],
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "A circle has center $(2,3)$ and radius $5$. Its area is $\\pi$ times a number. What is the number?",
-      "stem_he": "מרכז המעגל $(2,3)$ ורדיוסו $5$. שטח העיגול הוא $\\pi$ כפול מספר. מהו המספר?",
-      "explanation_en": "The area depends only on the radius: $\\pi r^2=25\\pi$. The position of the center does not matter, because moving a circle does not change its size.",
-      "explanation_he": "השטח תלוי רק ברדיוס: $\\pi r^2=25\\pi$. מיקום המרכז לא משנה, כי הזזה של עיגול לא משנה את גודלו.",
-      "answer_payload": {
-        "value": 25
-      },
-      "verify": {
-        "expr": "5^2",
-        "expected": 25,
-        "tol": 0.00001
-      },
-      "correct_answer": "25"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "tangent_length"
-      ],
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "A tangent is drawn from $(8,0)$ to the circle $x^2+y^2=16$. How long is it? Round to two decimals.",
-      "stem_he": "מהנקודה $(8,0)$ יוצא משיק למעגל $x^2+y^2=16$. מהו אורך המשיק? עגלו לשתי ספרות.",
-      "explanation_en": "The radius is $4$ and the point is $8$ from the center. The radius is perpendicular to the tangent, so by Pythagoras $L=\\sqrt{8^2-4^2}=\\sqrt{48}\\approx6.93$. Note that $16$ is already $r^2$, so do not square it again.",
-      "explanation_he": "הרדיוס הוא $4$ והמרחק של הנקודה מהמרכז הוא $8$. הרדיוס מאונך למשיק, לכן לפי פיתגורס $L=\\sqrt{8^2-4^2}=\\sqrt{48}\\approx6.93$. שימו לב: $16$ הוא $r^2$, ולכן לא מעלים אותו שוב בריבוע.",
-      "answer_payload": {
-        "value": 6.9282,
-        "tolerance": 0.01
-      },
-      "verify": {
-        "expr": "sqrt(64-16)",
-        "expected": 6.92820323,
-        "tol": 0.001
-      },
-      "correct_answer": "6.9282"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 12,
-      "kind": "mcq",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the center of $(x-1)^2+(y-2)^2=9$?",
-      "stem_he": "מהו מרכז המעגל $(x-1)^2+(y-2)^2=9$?",
-      "explanation_en": "The center is the point that makes both brackets zero: $x=1$ and $y=2$. That is why the signs flip: $x-1$ gives $1$, not $-1$.",
-      "explanation_he": "המרכז הוא הנקודה שמאפסת את שני הסוגריים: $x=1$ ו-$y=2$. לכן הסימנים מתהפכים: $x-1$ נותן $1$ ולא $-1$.",
-      "answer_payload": {
-        "options_en": [
-          "$(1,2)$",
-          "$(-1,-2)$",
-          "$(1,-2)$",
-          "$(0,0)$"
-        ],
-        "options_he": [
-          "$(1,2)$",
-          "$(-1,-2)$",
-          "$(1,-2)$",
-          "$(0,0)$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$(1,2)$",
-        "$(-1,-2)$",
-        "$(1,-2)$",
-        "$(0,0)$"
-      ],
-      "options_he": [
-        "$(1,2)$",
-        "$(-1,-2)$",
-        "$(1,-2)$",
-        "$(0,0)$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 13,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the equation of the circle centered at the origin with radius $7$?",
-      "stem_he": "מהי משוואת המעגל שמרכזו בראשית ורדיוסו $7$?",
-      "explanation_en": "The right side is the radius squared: $7^2=49$, so $x^2+y^2=49$. In $x^2+y^2=7$ the radius is $\\sqrt7$.",
-      "explanation_he": "באגף ימין כותבים את הרדיוס בריבוע: $7^2=49$, לכן $x^2+y^2=49$. במשוואה $x^2+y^2=7$ הרדיוס הוא $\\sqrt7$.",
-      "answer_payload": {
-        "options_en": [
-          "$x^2+y^2=49$",
-          "$x^2+y^2=7$",
-          "$(x-7)^2+y^2=0$",
-          "$x+y=7$"
-        ],
-        "options_he": [
-          "$x^2+y^2=49$",
-          "$x^2+y^2=7$",
-          "$(x-7)^2+y^2=0$",
-          "$x+y=7$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$x^2+y^2=49$",
-        "$x^2+y^2=7$",
-        "$(x-7)^2+y^2=0$",
-        "$x+y=7$"
-      ],
-      "options_he": [
-        "$x^2+y^2=49$",
-        "$x^2+y^2=7$",
-        "$(x-7)^2+y^2=0$",
-        "$x+y=7$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation",
-        "tangent_length",
-        "point_line_distance"
-      ],
-      "ord": 14,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which are true? (Select all.)",
-      "stem_he": "מה נכון? (בחרו הכול.)",
-      "explanation_en": "Only the fourth is false: a line can also miss the circle or touch it at one point (a tangent). The tangent length is $\\sqrt{OP^2-r^2}$ by Pythagoras. The point-line distance has an absolute value, because a distance cannot be negative. Completing the square gives the form that shows the center.",
-      "explanation_he": "רק הרביעית שגויה: ישר יכול גם לא לפגוש את המעגל, או לגעת בו בנקודה אחת (משיק). אורך המשיק הוא $\\sqrt{OP^2-r^2}$ לפי פיתגורס. במרחק נקודה מישר יש ערך מוחלט, כי מרחק לא יכול להיות שלילי. השלמה לריבוע מביאה את המעגל לצורה שרואים בה את המרכז.",
-      "answer_payload": {
-        "options_en": [
-          "Tangent length $\\sqrt{OP^2-r^2}$",
-          "Point-line distance uses $|ax+by+c|/\\sqrt{a^2+b^2}$",
-          "Completing the square finds the center",
-          "Every line meets every circle twice"
-        ],
-        "options_he": [
-          "אורך משיק $\\sqrt{OP^2-r^2}$",
-          "מרחק נקודה-ישר עם ערך מוחלט",
-          "השלמה לריבוע מוצאת מרכז",
-          "כל ישר חותך כל מעגל פעמיים"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2
-        ]
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 15,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/False: $(x-1)^2+(y+2)^2=0$ is a positive-radius circle.",
-      "stem_he": "נכון/לא נכון: $(x-1)^2+(y+2)^2=0$ מעגל ברדיוס חיובי.",
-      "explanation_en": "False. $r^2=0$, so the radius is $0$. A sum of two squares is zero only when both are zero, so the equation describes a single point, $(1,-2)$.",
-      "explanation_he": "לא נכון. $r^2=0$, לכן הרדיוס הוא $0$. סכום של שני ריבועים הוא אפס רק כששניהם אפס, ולכן המשוואה מתארת נקודה אחת, $(1,-2)$.",
-      "answer_payload": {
-        "correct": false
-      },
-      "correct_answer": "false"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "tangent_length"
-      ],
-      "ord": 16,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/false: $O$ is the center and $r$ the radius. If $OP=r$, the tangent length from $P$ is $0$.",
-      "stem_he": "נכון/לא נכון: $O$ מרכז המעגל ו-$r$ הרדיוס. אם $OP=r$, אורך המשיק מ-$P$ הוא $0$.",
-      "explanation_en": "True. When $OP=r$ the point $P$ is on the circle itself, so it is already the point of tangency. The formula agrees: $\\sqrt{OP^2-r^2}=\\sqrt0=0$.",
-      "explanation_he": "נכון. כאשר $OP=r$ הנקודה $P$ נמצאת על המעגל עצמו, כלומר היא כבר נקודת ההשקה. גם הנוסחה מראה זאת: $\\sqrt{OP^2-r^2}=\\sqrt0=0$.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 17,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Completing the square in a circle's equation gives the … and the radius of the circle.",
-      "stem_he": "השלמה לריבוע במשוואת מעגל עוזרת למצוא את ה… ואת הרדיוס של המעגל.",
-      "explanation_en": "Completing the square brings the equation to $(x-a)^2+(y-b)^2=r^2$. From it you read the center $(a,b)$ and the radius at once.",
-      "explanation_he": "השלמה לריבוע מביאה את המשוואה לצורה $(x-a)^2+(y-b)^2=r^2$. ממנה קוראים מיד את המרכז $(a,b)$ ואת הרדיוס.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "center",
-          "centre",
-          "center and radius",
-          "מרכז",
-          "מרכז המעגל",
-          "מרכז ורדיוס",
-          "מרכז ואת הרדיוס"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "center",
-      "acceptable_answers": [
-        "center",
-        "centre",
-        "center and radius",
-        "מרכז",
-        "מרכז המעגל",
-        "מרכז ורדיוס",
-        "מרכז ואת הרדיוס"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "line_circle_intersection"
-      ],
-      "ord": 18,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "You substitute the line's equation into the circle's equation. What type of equation do you get?",
-      "stem_he": "מציבים את משוואת הישר במשוואת המעגל. איזה סוג של משוואה מתקבל?",
-      "explanation_en": "The circle contains $x^2$ and $y^2$, so after substituting there is still an $x^2$ and the equation is quadratic. Its number of solutions is the number of intersection points: two, one or none.",
-      "explanation_he": "במעגל מופיעים $x^2$ ו-$y^2$, ולכן אחרי ההצבה נשאר $x^2$ והמשוואה ריבועית. מספר הפתרונות שלה הוא מספר נקודות החיתוך: שתיים, אחת או אפס.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "quadratic",
-          "quadratic equation",
-          "ריבועית",
-          "משוואה ריבועית",
-          "ממעלה שנייה"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "quadratic",
-      "acceptable_answers": [
-        "quadratic",
-        "quadratic equation",
-        "ריבועית",
-        "משוואה ריבועית",
-        "ממעלה שנייה"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "point_line_distance"
-      ],
-      "ord": 19,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete: the distance from a point to the line $ax+by+c=0$ is $\\frac{|ax_0+by_0+c|}{\\underline{\\hspace{1cm}}}$.",
-      "stem_he": "השלימו: המרחק של נקודה מהישר $ax+by+c=0$ הוא $\\frac{|ax_0+by_0+c|}{\\underline{\\hspace{1cm}}}$.",
-      "explanation_en": "The denominator is $\\sqrt{a^2+b^2}$, from the coefficients of $x$ and $y$ in the line. The constant $c$ does not go under the root. Example: for $3x+4y-10=0$ the denominator is $\\sqrt{9+16}=5$.",
-      "explanation_he": "במכנה כותבים $\\sqrt{a^2+b^2}$, לפי המקדמים של $x$ ו-$y$ במשוואת הישר. המספר החופשי $c$ לא נכנס לשורש. דוגמה: לישר $3x+4y-10=0$ המכנה הוא $\\sqrt{9+16}=5$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "sqrt(a^2+b^2)",
-          "\\sqrt{a^2+b^2}"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "sqrt(a^2+b^2)"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "tangent_length"
-      ],
-      "ord": 20,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete the tangent length formula from a point $P$: $L=\\sqrt{OP^2-\\underline{\\hspace{1cm}}}$.",
-      "stem_he": "השלימו את נוסחת אורך המשיק מנקודה $P$: $L=\\sqrt{OP^2-\\underline{\\hspace{1cm}}}$.",
-      "explanation_en": "The radius is perpendicular to the tangent, so $OP$ is the hypotenuse of a right triangle: $OP^2=L^2+r^2$. Rearranging gives $L^2=OP^2-r^2$.",
-      "explanation_he": "הרדיוס מאונך למשיק, לכן $OP$ הוא היתר במשולש ישר זווית: $OP^2=L^2+r^2$. מעבירים אגף ומקבלים $L^2=OP^2-r^2$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "r^2",
-          "r^{2}"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "r^2"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation",
-        "point_line_distance",
-        "tangent_length",
-        "line_circle_intersection"
-      ],
-      "ord": 21,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "stem_en": "Match task to tool.",
-      "stem_he": "התאימו משימה לכלי.",
-      "explanation_en": "Choose the tool by what you are looking for: a center from the general form by completing the square, a distance to a line with the distance formula, and a tangent from an outside point with Pythagoras, because the radius is perpendicular to it.",
-      "explanation_he": "בוחרים את הכלי לפי מה שמחפשים: מרכז מתוך צורה כללית מוצאים בהשלמה לריבוע, מרחק מישר בנוסחת המרחק, ומשיק מנקודה חיצונית בפיתגורס, כי הרדיוס מאונך למשיק.",
-      "answer_payload": {
-        "pairs": [
+        "readouts": [
           {
-            "left_en": "General form to center",
-            "left_he": "צורה כללית למרכז",
-            "right_en": "Complete the square",
-            "right_he": "השלמה לריבוע"
-          },
+            "value": "5",
+            "label_he": "המרחק מהנתב",
+            "label_en": "Distance from the router"
+          }
+        ],
+        "figures": [
           {
-            "left_en": "Point to line",
-            "left_he": "נקודה לישר",
-            "right_en": "Point-line formula",
-            "right_he": "נוסחת מרחק מישר"
-          },
+            "type": "plot",
+            "x": [
+              -6.5,
+              6.5
+            ],
+            "y": [
+              -6,
+              6
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 5
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  "5*cos(t*pi/180)",
+                  "5*sin(t*pi/180)"
+                ]
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  0
+                ],
+                "to": [
+                  "5*cos(t*pi/180)",
+                  "5*sin(t*pi/180)"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "מעגל ברדיוס 5 ונקודה עליו בכיוון {t} מעלות.",
+            "alt_en": "A circle of radius 5 and a point on it at {t} degrees."
+          }
+        ],
+        "tries": [
           {
-            "left_en": "External point",
-            "left_he": "נקודה חיצונית",
-            "right_en": "Tangent length",
-            "right_he": "אורך משיק"
-          },
-          {
-            "left_en": "Intersection count",
-            "left_he": "מספר חיתוכים",
-            "right_en": "Discriminant",
-            "right_he": "דיסקרימיננט"
+            "prompt_he": "הטלפון נמצא ב-$(4,4)$. האם יש לו אות?",
+            "prompt_en": "The phone is at $(4,4)$. Does it have a signal?",
+            "options_he": [
+              "כן, הוא בפנים",
+              "כן, בדיוק על הקצה",
+              "לא, הוא בחוץ"
+            ],
+            "options_en": [
+              "Yes, it is inside",
+              "Yes, exactly at the edge",
+              "No, it is outside"
+            ],
+            "correct": 2,
+            "hint_he": "מה המרחק שלו מהנתב?",
+            "hint_en": "How far is it from the router?",
+            "right_he": "$\\sqrt{16+16}=\\sqrt{32}\\approx5.7$, יותר מ-$5$.",
+            "right_en": "$\\sqrt{16+16}=\\sqrt{32}\\approx5.7$, more than $5$."
           }
         ]
       }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle_equation"
-      ],
-      "ord": 22,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Order: identify circle from general form.",
-      "stem_he": "סדרו את השלבים לזיהוי מעגל מתוך הצורה הכללית.",
-      "explanation_en": "You cannot complete the square before grouping the $x$ terms and the $y$ terms. Only after completing it can you see the center and radius, and only then can you sketch.",
-      "explanation_he": "אי אפשר להשלים לריבוע לפני שמקבצים את איברי ה-$x$ יחד ואת איברי ה-$y$ יחד. רק אחרי ההשלמה רואים את המרכז ואת הרדיוס, ורק אז אפשר לשרטט.",
-      "answer_payload": {
-        "items_en": [
-          "Group $x$ and $y$ terms",
-          "Complete the square",
-          "Read $(h,k)$ and $r$",
-          "Sketch roughly"
+      "kind": "theory",
+      "title_en": "An equation that says \"a fixed distance\"",
+      "title_he": "משוואה שאומרת \"מרחק קבוע\"",
+      "body_en_md": "Every point $(x,y)$ on the circle is at distance $r$ from the centre $(a,b)$. Write it without a root:\n\n$$(x-a)^2+(y-b)^2=r^2$$\n\nIt is simply Pythagoras: how far right, how far up, and the radius is the hypotenuse.\n\n**Reading from the equation:** $(x-3)^2+(y+2)^2=16$.\n\n- The centre: $(3,-2)$. **The signs flip.** $y+2$ is $y-(-2)$.\n- The radius: $\\sqrt{16}=4$. The right side holds the radius **squared**.\n\nWhen the centre is at the origin, only $x^2+y^2=r^2$ is left.",
+      "body_he_md": "כל נקודה $(x,y)$ על המעגל נמצאת במרחק $r$ מהמרכז $(a,b)$. כותבים את זה בלי שורש:\n\n$$(x-a)^2+(y-b)^2=r^2$$\n\nזה פשוט פיתגורס: כמה ימינה, כמה למעלה, והרדיוס הוא היתר.\n\n**קוראים מהמשוואה:** $(x-3)^2+(y+2)^2=16$.\n\n- המרכז: $(3,-2)$. **הסימנים מתהפכים.** $y+2$ הוא $y-(-2)$.\n- הרדיוס: $\\sqrt{16}=4$. בצד ימין כתוב הרדיוס **בריבוע**.\n\nכשהמרכז בראשית הצירים נשאר רק $x^2+y^2=r^2$.",
+      "step": {
+        "key_he": "המרכז: הסימנים מתהפכים. הרדיוס: שורש של צד ימין.",
+        "key_en": "The centre: flip the signs. The radius: the root of the right side.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "ב-$(x-3)^2+(y+2)^2=16$ מציבים את $(7,-2)$: $4^2+0^2=16$. נכון, ולכן הנקודה על המעגל.",
+            "body_en": "In $(x-3)^2+(y+2)^2=16$ put $(7,-2)$: $4^2+0^2=16$. True, so the point is on the circle."
+          },
+          {
+            "kind": "graph",
+            "body_he": "מסמנים את המרכז, והולכים 4 לכל אחד מארבעת הכיוונים. דרך ארבע הנקודות עובר המעגל.",
+            "body_en": "Mark the centre, and go 4 in each of the four directions. The circle passes through the four points.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -2.5,
+                8.5
+              ],
+              "y": [
+                -7.5,
+                3.5
+              ],
+              "square": true,
+              "circles": [
+                {
+                  "at": [
+                    3,
+                    -2
+                  ],
+                  "r": 4
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    3,
+                    -2
+                  ],
+                  "text": "(3, −2)"
+                },
+                {
+                  "at": [
+                    7,
+                    -2
+                  ]
+                },
+                {
+                  "at": [
+                    -1,
+                    -2
+                  ]
+                },
+                {
+                  "at": [
+                    3,
+                    2
+                  ]
+                },
+                {
+                  "at": [
+                    3,
+                    -6
+                  ]
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "מעגל שמרכזו (3,-2) ורדיוסו 4, עם ארבע נקודות עליו.",
+              "alt_en": "A circle with centre (3,-2) and radius 4, with four points on it."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "משולש ישר זווית בתוך המעגל: צלע אחת ימינה, אחת למעלה, והיתר הוא הרדיוס.",
+            "body_en": "A right-angled triangle inside the circle: one side to the right, one up, and the hypotenuse is the radius.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -6,
+                6
+              ],
+              "y": [
+                -6,
+                6
+              ],
+              "square": true,
+              "circles": [
+                {
+                  "at": [
+                    0,
+                    0
+                  ],
+                  "r": 5
+                }
+              ],
+              "segments": [
+                {
+                  "from": [
+                    0,
+                    0
+                  ],
+                  "to": [
+                    4,
+                    0
+                  ]
+                },
+                {
+                  "from": [
+                    4,
+                    0
+                  ],
+                  "to": [
+                    4,
+                    3
+                  ]
+                },
+                {
+                  "from": [
+                    0,
+                    0
+                  ],
+                  "to": [
+                    4,
+                    3
+                  ],
+                  "tone": "accent"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    2,
+                    -0.6
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    4.45,
+                    1.5
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    1.7,
+                    2
+                  ],
+                  "text": "5"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "משולש 3, 4, 5 במעגל ברדיוס 5.",
+              "alt_en": "A 3, 4, 5 triangle in a circle of radius 5."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "כל מי שגר בדיוק במרחק הזה מהמרכז נמצא על המעגל. המשוואה בודקת את המרחק של כל נקודה.",
+            "body_en": "Everyone who lives exactly at this distance from the centre is on the circle. The equation checks the distance of each point."
+          },
+          {
+            "kind": "life",
+            "body_he": "כלב קשור לעמוד בחבל של 5 מטר. כשהחבל מתוח, הכלב נמצא על מעגל.",
+            "body_en": "A dog is tied to a post with a 5 metre rope. When the rope is tight, the dog is on a circle."
+          }
         ],
-        "items_he": [
-          "קבצו איברים",
-          "השלימו לריבוע",
-          "קראו $(h,k)$ ו-$r$",
-          "שרטטו"
+        "tries": [
+          {
+            "prompt_he": "מה הרדיוס של $(x+1)^2+(y-5)^2=49$?",
+            "prompt_en": "What is the radius of $(x+1)^2+(y-5)^2=49$?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "בצד ימין כתוב הרדיוס בריבוע.",
+            "hint_en": "The right side holds the radius squared.",
+            "right_he": "$\\sqrt{49}=7$.",
+            "right_en": "$\\sqrt{49}=7$.",
+            "slips": [
+              {
+                "answer": "49",
+                "say_he": "זה הרדיוס בריבוע.",
+                "say_en": "That is the radius squared."
+              },
+              {
+                "answer": "24.5",
+                "say_he": "צריך שורש, לא חצי.",
+                "say_en": "You need a root, not a half."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה המרכז של אותו מעגל?",
+            "prompt_en": "And what is the centre of that circle?",
+            "options_he": [
+              "$(1,-5)$",
+              "$(-1,5)$",
+              "$(1,5)$"
+            ],
+            "options_en": [
+              "$(1,-5)$",
+              "$(-1,5)$",
+              "$(1,5)$"
+            ],
+            "correct": 1,
+            "hint_he": "הסימנים מתהפכים.",
+            "hint_en": "The signs flip.",
+            "right_he": "$x+1=x-(-1)$, ולכן $(-1,5)$.",
+            "right_en": "$x+1=x-(-1)$, so $(-1,5)$."
+          }
         ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
+        "more": {
+          "title_he": "ומה אם הסוגריים כבר פתוחים?",
+          "title_en": "And if the brackets are already open?",
+          "body_he": "לפעמים המשוואה כתובה בלי סוגריים: $x^2+y^2-6x-8y=0$. מחזירים את הסוגריים, כל אות לבד. $x^2-6x$ הוא $(x-3)^2-9$, ו-$y^2-8y$ הוא $(y-4)^2-16$. מתקבל $(x-3)^2+(y-4)^2=25$: מרכז $(3,4)$ ורדיוס $5$.",
+          "body_en": "Sometimes the equation is written without brackets: $x^2+y^2-6x-8y=0$. Put the brackets back, one letter at a time. $x^2-6x$ is $(x-3)^2-9$, and $y^2-8y$ is $(y-4)^2-16$. You get $(x-3)^2+(y-4)^2=25$: centre $(3,4)$ and radius $5$."
+        }
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Inside, outside or exactly on it",
+      "title_he": "בפנים, בחוץ או בדיוק עליו",
+      "body_en_md": "How do you know where a point is? Put it into the left side, and compare with $r^2$.\n\nLet us check with $(x-2)^2+(y+1)^2=25$:\n\n- $(5,3)$: $\\ 3^2+4^2=25$. Equal, so it is **on** the circle.\n- $(6,1)$: $\\ 4^2+2^2=20$. Less than $25$, so it is **inside** the circle.\n- $(-3,2)$: $\\ (-5)^2+3^2=34$. More than $25$, so it is **outside** the circle.\n\nIt makes sense: the left side is the distance from the centre, squared.",
+      "body_he_md": "איך יודעים איפה נקודה נמצאת? מציבים אותה בצד שמאל, ומשווים ל-$r^2$.\n\nנבדוק עם $(x-2)^2+(y+1)^2=25$:\n\n- $(5,3)$: $\\ 3^2+4^2=25$. שווה, ולכן **על** המעגל.\n- $(6,1)$: $\\ 4^2+2^2=20$. קטן מ-$25$, ולכן **בתוך** המעגל.\n- $(-3,2)$: $\\ (-5)^2+3^2=34$. גדול מ-$25$, ולכן **מחוץ** למעגל.\n\nזה הגיוני: צד שמאל הוא המרחק מהמרכז, בריבוע.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -5,
+              8.5
+            ],
+            "y": [
+              -7,
+              5
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  2,
+                  -1
+                ],
+                "r": 5
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  -1
+                ],
+                "text_he": "מרכז",
+                "text_en": "centre"
+              },
+              {
+                "at": [
+                  5,
+                  3
+                ],
+                "text": "(5, 3)"
+              },
+              {
+                "at": [
+                  6,
+                  1
+                ],
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  -3,
+                  2
+                ],
+                "text": "(−3, 2)"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  4.7,
+                  0.7
+                ],
+                "text": "(6, 1)"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "נקודה אחת על המעגל, אחת בתוכו ואחת מחוצה לו.",
+            "caption_en": "One point on the circle, one inside it and one outside it."
+          }
+        ],
+        "key_he": "מציבים. קטן מ-r²: בפנים. שווה: עליו. גדול: בחוץ.",
+        "key_en": "Put it in. Less than r²: inside. Equal: on it. More: outside.",
+        "tries": [
+          {
+            "prompt_he": "איפה $(1,6)$ ביחס ל-$(x-4)^2+(y-2)^2=25$?",
+            "prompt_en": "Where is $(1,6)$ compared with $(x-4)^2+(y-2)^2=25$?",
+            "options_he": [
+              "בפנים",
+              "על המעגל",
+              "בחוץ"
+            ],
+            "options_en": [
+              "Inside",
+              "On the circle",
+              "Outside"
+            ],
+            "correct": 1,
+            "hint_he": "כמה הם $1-4$ ו-$6-2$, בריבוע?",
+            "hint_en": "What are $1-4$ and $6-2$, squared?",
+            "right_he": "$9+16=25$.",
+            "right_en": "$9+16=25$."
+          }
         ]
       }
     },
     {
-      "points_level_min": "4pt",
+      "kind": "worked_example",
+      "title_en": "A diameter is given: what is the equation?",
+      "title_he": "קוטר נתון: מה המשוואה?",
+      "body_en_md": "**$A(1,2)$ and $B(7,10)$ are the ends of a diameter of a circle. Find the equation of the circle.**\n\nAn equation needs only two things: a centre and a radius.\n\n1. **The centre** is the middle of the diameter:\n\n$$\\left(\\frac{1+7}{2},\\ \\frac{2+10}{2}\\right)=(4,6)$$\n\n2. **The radius** is the distance from the centre to $A$:\n\n$$r^2=(1-4)^2+(2-6)^2=25$$\n\n3. **The equation:**\n\n$$(x-4)^2+(y-6)^2=25$$\n\n4. **Check** with $B$: $3^2+4^2=25$. Correct.",
+      "body_he_md": "**$A(1,2)$ ו-$B(7,10)$ הם קצות קוטר של מעגל. מצאו את משוואת המעגל.**\n\nלמשוואה צריך רק שני דברים: מרכז ורדיוס.\n\n1. **המרכז** הוא אמצע הקוטר:\n\n$$\\left(\\frac{1+7}{2},\\ \\frac{2+10}{2}\\right)=(4,6)$$\n\n2. **הרדיוס** הוא המרחק מהמרכז ל-$A$:\n\n$$r^2=(1-4)^2+(2-6)^2=25$$\n\n3. **המשוואה:**\n\n$$(x-4)^2+(y-6)^2=25$$\n\n4. **בדיקה** עם $B$: $3^2+4^2=25$. נכון.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.5,
+              10.5
+            ],
+            "y": [
+              -0.5,
+              12.5
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  4,
+                  6
+                ],
+                "r": 5
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  2
+                ],
+                "to": [
+                  7,
+                  10
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "at": [
+                  7,
+                  10
+                ],
+                "text": "B"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.4,
+                  1.4
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  5,
+                  5.6
+                ],
+                "text": "(4, 6)"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "המרכז הוא אמצע הקוטר.",
+            "caption_en": "The centre is the middle of the diameter."
+          }
+        ],
+        "key_he": "קודם מרכז, אחר כך רדיוס, ואז המשוואה.",
+        "key_en": "First the centre, then the radius, and then the equation.",
+        "tries": [
+          {
+            "prompt_he": "מרכז המעגל $(2,1)$ והוא עובר ב-$(8,9)$. מהו $r^2$?",
+            "prompt_en": "The centre of a circle is $(2,1)$ and it passes through $(8,9)$. What is $r^2$?",
+            "accept": [
+              "100"
+            ],
+            "hint_he": "כמה ימינה וכמה למעלה מהמרכז לנקודה?",
+            "hint_en": "How far right and how far up from the centre to the point?",
+            "right_he": "$6^2+8^2=100$, והרדיוס $10$.",
+            "right_en": "$6^2+8^2=100$, and the radius is $10$.",
+            "slips": [
+              {
+                "answer": "10",
+                "say_he": "זה הרדיוס. שאלו על הריבוע שלו.",
+                "say_en": "That is the radius. The question is about its square."
+              },
+              {
+                "answer": "14",
+                "say_he": "מחברים את הריבועים, לא את הצלעות.",
+                "say_en": "Add the squares, not the sides."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$(0,3)$ ו-$(6,11)$ הם קצות קוטר. מה הרדיוס?",
+            "prompt_en": "$(0,3)$ and $(6,11)$ are the ends of a diameter. What is the radius?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "מה אורך הקוטר?",
+            "hint_en": "How long is the diameter?",
+            "right_he": "הקוטר $\\sqrt{36+64}=10$, והרדיוס חצי: $5$.",
+            "right_en": "The diameter is $\\sqrt{36+64}=10$, and the radius is half: $5$.",
+            "slips": [
+              {
+                "answer": "10",
+                "say_he": "זה הקוטר.",
+                "say_en": "That is the diameter."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Where does the circle cross the axes?",
+      "title_he": "היכן המעגל חותך את הצירים?",
+      "body_en_md": "**Given $(x-4)^2+(y-6)^2=25$. Where does it cross the $y$ axis? And the $x$ axis?**\n\n**The $y$ axis:** there $x=0$.\n\n1. $(0-4)^2+(y-6)^2=25$, so $(y-6)^2=9$.\n2. Two numbers squared give $9$: $y-6=3$ or $y-6=-3$.\n3. $y=9$ or $y=3$. The points are $(0,9)$ and $(0,3)$.\n\n**The $x$ axis:** there $y=0$.\n\n1. $(x-4)^2+36=25$, so $(x-4)^2=-11$.\n2. A square cannot be negative. There is no crossing.\n\nThis fits the picture: the centre is at height $6$, and the radius is only $5$.",
+      "body_he_md": "**נתון $(x-4)^2+(y-6)^2=25$. היכן הוא חותך את ציר $y$? ואת ציר $x$?**\n\n**ציר $y$:** שם $x=0$.\n\n1. $(0-4)^2+(y-6)^2=25$, כלומר $(y-6)^2=9$.\n2. שני מספרים בריבוע נותנים $9$: $y-6=3$ או $y-6=-3$.\n3. $y=9$ או $y=3$. הנקודות $(0,9)$ ו-$(0,3)$.\n\n**ציר $x$:** שם $y=0$.\n\n1. $(x-4)^2+36=25$, כלומר $(x-4)^2=-11$.\n2. ריבוע לא יכול להיות שלילי. אין חיתוך.\n\nזה מתאים לציור: המרכז בגובה $6$, והרדיוס רק $5$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.5,
+              10.5
+            ],
+            "y": [
+              -1.5,
+              12
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  4,
+                  6
+                ],
+                "r": 5
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  4,
+                  6
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  9
+                ],
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0,
+                  3
+                ],
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -1,
+                  9.2
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  -1,
+                  2.8
+                ],
+                "text": "3"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "שני חיתוכים עם ציר y, ואף חיתוך עם ציר x.",
+            "caption_en": "Two crossings with the y axis, and none with the x axis."
+          }
+        ],
+        "key_he": "ציר y: x=0. ציר x: y=0. ואז שורש, עם פלוס ומינוס.",
+        "key_en": "The y axis: x=0. The x axis: y=0. Then a root, with plus and minus.",
+        "tries": [
+          {
+            "prompt_he": "$(x-1)^2+(y-3)^2=25$ חותך את ציר $x$ בשתי נקודות. מה ה-$x$ הגדול?",
+            "prompt_en": "$(x-1)^2+(y-3)^2=25$ crosses the $x$ axis at two points. What is the larger $x$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "הציבו $y=0$.",
+            "hint_en": "Put in $y=0$.",
+            "right_he": "$(x-1)^2=16$, $x=5$ או $x=-3$.",
+            "right_en": "$(x-1)^2=16$, $x=5$ or $x=-3$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה $x-1$. מהו $x$?",
+                "say_en": "That is $x-1$. What is $x$?"
+              },
+              {
+                "answer": "17",
+                "say_he": "צריך להוציא שורש.",
+                "say_en": "You need to take a root."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מעגל שמרכזו $(3,4)$ רק נוגע בציר $x$. מה הרדיוס?",
+            "prompt_en": "A circle with centre $(3,4)$ only touches the $x$ axis. What is the radius?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "מה המרחק מהמרכז לציר $x$?",
+            "hint_en": "How far is the centre from the $x$ axis?",
+            "right_he": "המרכז בגובה $4$, ולכן הרדיוס $4$.",
+            "right_en": "The centre is at height $4$, so the radius is $4$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "זה המרחק לציר $y$.",
+                "say_en": "That is the distance to the $y$ axis."
+              },
+              {
+                "answer": "5",
+                "say_he": "זה המרחק לראשית.",
+                "say_en": "That is the distance to the origin."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A line meets a circle",
+      "title_he": "ישר פוגש מעגל",
+      "body_en_md": "**Where does the line $y=x+6$ cross the circle $x^2+y^2=50$?**\n\n1. At a crossing point both equations are true. Put the line into the circle:\n\n$$x^2+(x+6)^2=50$$\n\n2. Expand: $x^2+x^2+12x+36=50$, and after tidying $x^2+6x-7=0$.\n3. $x=1$ or $x=-7$.\n4. Go back **to the line**: $y=7$ or $y=-1$.\n\nThe points: $(1,7)$ and $(-7,-1)$.\n\n**And if it comes out differently?** Move the line. Two solutions: it crosses. One solution, at $10$: **a tangent**, it only touches. No solution: they do not meet.",
+      "body_he_md": "**היכן הישר $y=x+6$ חותך את המעגל $x^2+y^2=50$?**\n\n1. בנקודת חיתוך שתי המשוואות נכונות. מציבים את הישר במעגל:\n\n$$x^2+(x+6)^2=50$$\n\n2. פותחים: $x^2+x^2+12x+36=50$, ואחרי סידור $x^2+6x-7=0$.\n3. $x=1$ או $x=-7$.\n4. חוזרים **לישר**: $y=7$ או $y=-1$.\n\nהנקודות: $(1,7)$ ו-$(-7,-1)$.\n\n**ואם יוצא אחרת?** הזיזו את הישר. שני פתרונות: חותך. פתרון אחד, ב-$10$: **משיק**, רק נוגע. אין פתרון: לא נפגשים.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 12,
+          "step": 1,
+          "start": 6,
+          "label_he": "כמה הישר עולה",
+          "label_en": "How far the line is raised"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -10.5,
+              10.5
+            ],
+            "y": [
+              -8,
+              12
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 7.0710678118654755
+              }
+            ],
+            "curves": [
+              {
+                "f": "x+t",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "מעגל ברדיוס שורש 50 והישר y=x+{t}.",
+            "alt_en": "A circle whose radius is the square root of 50 and the line y=x+{t}."
+          }
+        ],
+        "key_he": "מציבים את הישר במעגל, ומקבלים משוואה ריבועית.",
+        "key_en": "Put the line into the circle, and you get a quadratic equation.",
+        "tries": [
+          {
+            "prompt_he": "הישר $y=x$ חותך את $x^2+y^2=18$. מה ה-$x$ החיובי?",
+            "prompt_en": "The line $y=x$ crosses $x^2+y^2=18$. What is the positive $x$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "כתבו $x$ במקום $y$.",
+            "hint_en": "Write $x$ in place of $y$.",
+            "right_he": "$2x^2=18$, $x^2=9$, $x=3$.",
+            "right_en": "$2x^2=18$, $x^2=9$, $x=3$.",
+            "slips": [
+              {
+                "answer": "9",
+                "say_he": "צריך עוד שורש.",
+                "say_en": "You still need a root."
+              }
+            ]
+          },
+          {
+            "prompt_he": "אחרי הצבה קיבלתם $x^2-6x+9=0$. מה זה אומר על הישר והמעגל?",
+            "prompt_en": "After putting the line in you got $x^2-6x+9=0$. What does it say about the line and the circle?",
+            "options_he": [
+              "נחתכים בשתי נקודות",
+              "הישר משיק",
+              "לא נפגשים"
+            ],
+            "options_en": [
+              "They cross at two points",
+              "The line is a tangent",
+              "They do not meet"
+            ],
+            "correct": 1,
+            "hint_he": "כמה פתרונות יש למשוואה?",
+            "hint_en": "How many solutions does the equation have?",
+            "right_he": "$(x-3)^2=0$: פתרון אחד, נקודת מגע אחת.",
+            "right_en": "$(x-3)^2=0$: one solution, one touching point."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A tangent at a point on the circle",
+      "title_he": "משיק בנקודה שעל המעגל",
+      "body_en_md": "A wheel touches the road at one point. The radius to that point goes straight down, at a right angle to the road. It is always so: **the tangent is perpendicular to the radius**.\n\n**Find the tangent to the circle $(x-1)^2+(y-2)^2=25$ at the point $A(4,6)$.**\n\n1. The centre is $M(1,2)$. The slope of the radius: $\\frac{6-2}{4-1}=\\frac43$.\n2. The tangent is perpendicular. Flip and change the sign: $-\\frac34$.\n3. $y=-\\frac34x+b$ passes through $A$: $6=-3+b$, so $b=9$.\n\n$$y=-\\frac34x+9$$",
+      "body_he_md": "גלגל נוגע בכביש בנקודה אחת. הרדיוס לנקודה הזאת יורד ישר למטה, בזווית ישרה לכביש. כך תמיד: **המשיק מאונך לרדיוס**.\n\n**מצאו את המשיק למעגל $(x-1)^2+(y-2)^2=25$ בנקודה $A(4,6)$.**\n\n1. המרכז $M(1,2)$. שיפוע הרדיוס: $\\frac{6-2}{4-1}=\\frac43$.\n2. המשיק מאונך. הופכים ומחליפים סימן: $-\\frac34$.\n3. $y=-\\frac34x+b$ עובר ב-$A$: $6=-3+b$, ולכן $b=9$.\n\n$$y=-\\frac34x+9$$",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -5,
+              10
+            ],
+            "y": [
+              -4,
+              11
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  1,
+                  2
+                ],
+                "r": 5
+              }
+            ],
+            "curves": [
+              {
+                "f": "-0.75x+9",
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  2
+                ],
+                "to": [
+                  4,
+                  6
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "at": [
+                  4,
+                  6
+                ],
+                "text": "A"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.3,
+                  1.3
+                ],
+                "text": "M"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "המשיק נוגע ב-A, בזווית ישרה לרדיוס.",
+            "caption_en": "The tangent touches at A, at a right angle to the radius."
+          }
+        ],
+        "key_he": "שיפוע הרדיוס, הופכים ומחליפים סימן, ומציבים את נקודת המגע.",
+        "key_en": "The slope of the radius, flip and change the sign, and put in the touching point.",
+        "tries": [
+          {
+            "prompt_he": "מה השיפוע של המשיק ל-$x^2+y^2=20$ בנקודה $(4,2)$?",
+            "prompt_en": "What is the slope of the tangent to $x^2+y^2=20$ at the point $(4,2)$?",
+            "accept": [
+              "-2"
+            ],
+            "hint_he": "קודם שיפוע הרדיוס מהראשית.",
+            "hint_en": "First the slope of the radius from the origin.",
+            "right_he": "הרדיוס $\\frac24=\\frac12$, המשיק $-2$.",
+            "right_en": "The radius $\\frac24=\\frac12$, the tangent $-2$.",
+            "slips": [
+              {
+                "answer": "0.5",
+                "say_he": "זה הרדיוס.",
+                "say_en": "That is the radius."
+              },
+              {
+                "answer": "2",
+                "say_he": "ומה עם הסימן?",
+                "say_en": "And what about the sign?"
+              },
+              {
+                "answer": "-0.5",
+                "say_he": "החלפתם סימן. צריך גם להפוך.",
+                "say_en": "You changed the sign. You also need to flip."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ובאיזה גובה המשיק הזה חותך את ציר $y$?",
+            "prompt_en": "And at what height does this tangent cross the $y$ axis?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$y=-2x+b$, ועובר ב-$(4,2)$.",
+            "hint_en": "$y=-2x+b$, and it passes through $(4,2)$.",
+            "right_he": "$2=-8+b$, $b=10$.",
+            "right_en": "$2=-8+b$, $b=10$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "An exam question: circle, tangent and triangle",
+      "title_he": "שאלה מבחינה: מעגל, משיק ומשולש",
+      "body_en_md": "**A circle with centre $M(2,3)$ passes through $A(6,6)$. (a) Find the equation of the circle. (b) Find the tangent at $A$. (c) The tangent crosses the $x$ axis at $B$. Find the area of the triangle $MAB$.**\n\n(a) $r^2=4^2+3^2=25$, so $(x-2)^2+(y-3)^2=25$.\n\n(b) The slope of $MA$ is $\\frac34$. The slope of the tangent is $-\\frac43$. Put it in: $6=-8+b$, so $y=-\\frac43x+14$.\n\n(c)\n1. At $B$: $-\\frac43x+14=0$, $x=10.5$.\n2. The angle at $A$ is a right angle, so $MA$ and $AB$ are the legs.\n3. $MA=5$, and $AB=\\sqrt{4.5^2+6^2}=7.5$.\n4. The area: $\\frac{5\\cdot7.5}{2}=18.75$.",
+      "body_he_md": "**מעגל שמרכזו $M(2,3)$ עובר בנקודה $A(6,6)$. (א) מצאו את משוואת המעגל. (ב) מצאו את המשיק ב-$A$. (ג) המשיק חותך את ציר $x$ ב-$B$. מצאו את שטח המשולש $MAB$.**\n\n(א) $r^2=4^2+3^2=25$, ולכן $(x-2)^2+(y-3)^2=25$.\n\n(ב) שיפוע $MA$ הוא $\\frac34$. שיפוע המשיק $-\\frac43$. מציבים: $6=-8+b$, ולכן $y=-\\frac43x+14$.\n\n(ג)\n1. ב-$B$: $-\\frac43x+14=0$, $x=10.5$.\n2. הזווית ב-$A$ ישרה, ולכן $MA$ ו-$AB$ הם הניצבים.\n3. $MA=5$, ו-$AB=\\sqrt{4.5^2+6^2}=7.5$.\n4. השטח: $\\frac{5\\cdot7.5}{2}=18.75$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              12
+            ],
+            "y": [
+              -3,
+              9.5
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  2,
+                  3
+                ],
+                "r": 5
+              }
+            ],
+            "curves": [
+              {
+                "f": "-4/3*x+14",
+                "from": 3.5,
+                "to": 12,
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  3
+                ],
+                "to": [
+                  6,
+                  6
+                ]
+              },
+              {
+                "from": [
+                  2,
+                  3
+                ],
+                "to": [
+                  10.5,
+                  0
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  3
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  6
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  10.5,
+                  0
+                ],
+                "text": "B"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.3,
+                  2.5
+                ],
+                "text": "M"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "הזווית הישרה ב-A נותנת את השטח בקלות.",
+            "caption_en": "The right angle at A makes the area easy."
+          }
+        ],
+        "key_he": "משיק ורדיוס: מיד יש משולש ישר זווית.",
+        "key_en": "A tangent and a radius: at once you have a right-angled triangle.",
+        "tries": [
+          {
+            "prompt_he": "באותו ציור: מה אורך הקטע $MB$, בריבוע?",
+            "prompt_en": "In the same picture: what is the length of $MB$, squared?",
+            "accept": [
+              "81.25"
+            ],
+            "hint_he": "פיתגורס במשולש $MAB$.",
+            "hint_en": "Pythagoras in the triangle $MAB$.",
+            "right_he": "$25+56.25=81.25$. וגם $8.5^2+3^2=81.25$.",
+            "right_en": "$25+56.25=81.25$. Also $8.5^2+3^2=81.25$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. $(x-a)^2+(y-b)^2=r^2$: centre $(a,b)$ and radius $r$.\n2. A point: put it in and compare with $r^2$.\n3. A diameter is given: the centre is in the middle.\n4. Axes: $x=0$ or $y=0$. A line: put it into the circle.\n5. A tangent is perpendicular to the radius, and that gives its slope.\n\nNow on your own: **given the circle $(x-5)^2+(y-4)^2=25$.**",
+      "body_he_md": "1. $(x-a)^2+(y-b)^2=r^2$: מרכז $(a,b)$ ורדיוס $r$.\n2. נקודה: מציבים ומשווים ל-$r^2$.\n3. קוטר נתון: המרכז באמצע.\n4. צירים: $x=0$ או $y=0$. ישר: מציבים אותו במעגל.\n5. משיק מאונך לרדיוס, ומכאן השיפוע שלו.\n\nעכשיו לבד: **נתון המעגל $(x-5)^2+(y-4)^2=25$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "הוא חותך את ציר $x$ בשתי נקודות. מה המרחק ביניהן?",
+            "prompt_en": "It crosses the $x$ axis at two points. How far apart are they?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "הציבו $y=0$ ומצאו את שתי הנקודות.",
+            "hint_en": "Put in $y=0$ and find both points.",
+            "right_he": "$(x-5)^2=9$: $x=8$ ו-$x=2$.",
+            "right_en": "$(x-5)^2=9$: $x=8$ and $x=2$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "זה חצי מהמרחק.",
+                "say_en": "That is half the distance."
+              },
+              {
+                "answer": "8",
+                "say_he": "זו נקודה אחת מהשתיים.",
+                "say_en": "That is one of the two points."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה השיפוע של המשיק בנקודה $(8,8)$? (שבר או מספר עשרוני)",
+            "prompt_en": "What is the slope of the tangent at $(8,8)$? (a fraction or a decimal)",
+            "accept": [
+              "-3/4",
+              "-0.75"
+            ],
+            "hint_he": "קודם הרדיוס מהמרכז לנקודה.",
+            "hint_en": "First the radius from the centre to the point.",
+            "right_he": "הרדיוס $\\frac43$, המשיק $-\\frac34$.",
+            "right_en": "The radius $\\frac43$, the tangent $-\\frac34$.",
+            "slips": [
+              {
+                "answer": "4/3",
+                "say_he": "זה הרדיוס.",
+                "say_en": "That is the radius."
+              },
+              {
+                "answer": "3/4",
+                "say_he": "ומה עם הסימן?",
+                "say_en": "And what about the sign?"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "skill_atoms_unlocked": [
+      "circle_equation",
+      "point_and_circle",
+      "circle_axis_intersection",
+      "line_circle_intersection",
+      "tangent_to_circle",
+      "distance_formula"
+    ],
+    "key_insights": [
+      "The circle equation is Pythagoras: distance from the centre, squared.",
+      "Signs flip when you read the centre; the right side is the radius squared.",
+      "Tangent perpendicular to radius gives the slope at once."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "Reading the centre of (x-3)^2+(y+2)^2=16 as (-3,2)",
+        "correction": "The signs flip: (3,-2).",
+        "detect_phrase_en": "the centre is (-3, 2)",
+        "detect_phrase_he": "המרכז הוא (-3, 2)"
+      },
+      {
+        "wrong": "Taking the right side as the radius",
+        "correction": "It is the radius squared. Take the root.",
+        "detect_phrase_en": "the radius is 16",
+        "detect_phrase_he": "הרדיוס הוא 16"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "analytic_geometry_basic",
+      "equations_quadratic"
+    ],
+    "tutor_pacing_hint": "Ask what the distance from the centre is before writing any equation."
+  },
+  "questions": [
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is the centre of $(x-7)^2+(y+4)^2=36$?",
+      "stem_he": "מה המרכז של $(x-7)^2+(y+4)^2=36$?",
+      "answer_payload": {
+        "options_en": [
+          "$(7,4)$",
+          "$(-7,4)$",
+          "$(7,-4)$",
+          "$(-7,-4)$"
+        ],
+        "options_he": [
+          "$(7,4)$",
+          "$(-7,4)$",
+          "$(7,-4)$",
+          "$(-7,-4)$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The signs flip: $(7,-4)$.",
+      "explanation_he": "הסימנים מתהפכים: $(7,-4)$.",
       "skill_atoms": [
         "circle_equation"
       ],
-      "ord": 23,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "stem_en": "Find center and radius of $x^2+y^2-6x-8y=0$.",
-      "stem_he": "מצאו מרכז ורדיוס של $x^2+y^2-6x-8y=0$.",
-      "explanation_en": "**Step 1.** Group by variable: $(x^2-6x)+(y^2-8y)=0$.\n\n**Step 2.** Complete the squares, adding the same numbers to both sides: $(x-3)^2+(y-4)^2=9+16=25$.\n\n**Step 3.** Read off: center $(3,4)$, radius $\\sqrt{25}=5$.",
-      "explanation_he": "**שלב 1.** מסדרים לפי משתנים: $(x^2-6x)+(y^2-8y)=0$.\n\n**שלב 2.** משלימים לריבוע ומוסיפים אותם מספרים לשני האגפים: $(x-3)^2+(y-4)^2=9+16=25$.\n\n**שלב 3.** קוראים: המרכז $(3,4)$ והרדיוס $\\sqrt{25}=5$.",
-      "answer_payload": {
-        "steps_en": [
-          "Group by variable: $(x^2-6x)+(y^2-8y)=0$.",
-          "Complete the squares, adding the same numbers to both sides: $(x-3)^2+(y-4)^2=9+16=25$.",
-          "Read off: center $(3,4)$, radius $\\sqrt{25}=5$."
-        ],
-        "steps_he": [
-          "מסדרים לפי משתנים: $(x^2-6x)+(y^2-8y)=0$.",
-          "משלימים לריבוע ומוסיפים אותם מספרים לשני האגפים: $(x-3)^2+(y-4)^2=9+16=25$.",
-          "קוראים: המרכז $(3,4)$ והרדיוס $\\sqrt{25}=5$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "ord": 1
     },
     {
-      "points_level_min": "4pt",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is the radius of $x^2+(y-1)^2=81$?",
+      "stem_he": "מה הרדיוס של $x^2+(y-1)^2=81$?",
+      "correct_answer": "9",
+      "answer_payload": {
+        "value": 9
+      },
+      "explanation_en": "$\\sqrt{81}=9$.",
+      "explanation_he": "$\\sqrt{81}=9$.",
       "skill_atoms": [
-        "tangent_length"
+        "circle_equation"
       ],
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "From $P(8,0)$ to $x^2+y^2=16$, find tangent length and explain the right triangle.",
-      "stem_he": "מ-$P(8,0)$ ל-$x^2+y^2=16$, מצאו אורך משיק והסבירו משולש.",
-      "explanation_en": "**Step 1.** The center is $O(0,0)$, the radius is $r=4$ and $OP=8$.\n\n**Step 2.** The radius to the point of tangency $T$ is perpendicular to the tangent, so triangle $OTP$ is right-angled with hypotenuse $OP$.\n\n**Step 3.** Pythagoras: $L=\\sqrt{8^2-4^2}=\\sqrt{48}=4\\sqrt3$.",
-      "explanation_he": "**שלב 1.** המרכז הוא $O(0,0)$, הרדיוס $r=4$ והמרחק $OP=8$.\n\n**שלב 2.** הרדיוס לנקודת ההשקה $T$ מאונך למשיק, לכן המשולש $OTP$ ישר-זווית והיתר שלו הוא $OP$.\n\n**שלב 3.** פיתגורס: $L=\\sqrt{8^2-4^2}=\\sqrt{48}=4\\sqrt3$.",
-      "answer_payload": {
-        "steps_en": [
-          "The center is $O(0,0)$, the radius is $r=4$ and $OP=8$.",
-          "The radius to the point of tangency $T$ is perpendicular to the tangent, so triangle $OTP$ is right-angled with hypotenuse $OP$.",
-          "Pythagoras: $L=\\sqrt{8^2-4^2}=\\sqrt{48}=4\\sqrt3$."
-        ],
-        "steps_he": [
-          "המרכז הוא $O(0,0)$, הרדיוס $r=4$ והמרחק $OP=8$.",
-          "הרדיוס לנקודת ההשקה $T$ מאונך למשיק, לכן המשולש $OTP$ ישר-זווית והיתר שלו הוא $OP$.",
-          "פיתגורס: $L=\\sqrt{8^2-4^2}=\\sqrt{48}=4\\sqrt3$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "ord": 2
     },
     {
-      "points_level_min": "4pt",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "What is the distance between $(1,1)$ and $(6,13)$?",
+      "stem_he": "מה המרחק בין $(1,1)$ ל-$(6,13)$?",
+      "correct_answer": "13",
+      "answer_payload": {
+        "value": 13
+      },
+      "explanation_en": "$\\sqrt{25+144}=13$.",
+      "explanation_he": "$\\sqrt{25+144}=13$.",
+      "skill_atoms": [
+        "distance_formula"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: the point $(3,1)$ is inside the circle $x^2+y^2=16$.",
+      "stem_he": "נכון או לא נכון: הנקודה $(3,1)$ נמצאת בתוך המעגל $x^2+y^2=16$.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "$9+1=10<16$.",
+      "explanation_he": "$9+1=10<16$.",
+      "skill_atoms": [
+        "point_and_circle"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is the equation of the circle with centre $(-2,3)$ and radius $6$?",
+      "stem_he": "מה משוואת המעגל שמרכזו $(-2,3)$ ורדיוסו $6$?",
+      "answer_payload": {
+        "options_en": [
+          "$(x-2)^2+(y+3)^2=36$",
+          "$(x+2)^2+(y-3)^2=36$",
+          "$(x+2)^2+(y-3)^2=6$",
+          "$(x+2)^2+(y-3)^2=12$"
+        ],
+        "options_he": [
+          "$(x-2)^2+(y+3)^2=36$",
+          "$(x+2)^2+(y-3)^2=36$",
+          "$(x+2)^2+(y-3)^2=6$",
+          "$(x+2)^2+(y-3)^2=12$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$x-(-2)=x+2$, and on the right $6^2$.",
+      "explanation_he": "$x-(-2)=x+2$, ובצד ימין $6^2$.",
+      "skill_atoms": [
+        "circle_equation"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$(2,-1)$ and $(10,5)$ are the ends of a diameter. What is the radius?",
+      "stem_he": "$(2,-1)$ ו-$(10,5)$ הם קצות קוטר. מה הרדיוס?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "The diameter is $\\sqrt{64+36}=10$.",
+      "explanation_he": "הקוטר $\\sqrt{64+36}=10$.",
+      "skill_atoms": [
+        "circle_equation",
+        "distance_formula"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The circle $(x-6)^2+(y-2)^2=100$ crosses the $y$ axis at two points. What is the larger $y$?",
+      "stem_he": "המעגל $(x-6)^2+(y-2)^2=100$ חותך את ציר $y$ בשתי נקודות. מה ה-$y$ הגדול?",
+      "correct_answer": "10",
+      "answer_payload": {
+        "value": 10
+      },
+      "explanation_en": "$36+(y-2)^2=100$, $(y-2)^2=64$, $y=10$ or $y=-6$.",
+      "explanation_he": "$36+(y-2)^2=100$, $(y-2)^2=64$, $y=10$ או $y=-6$.",
+      "skill_atoms": [
+        "circle_axis_intersection"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The line $y=2x$ crosses $x^2+y^2=45$. What is the positive $x$ of the crossing point?",
+      "stem_he": "הישר $y=2x$ חותך את $x^2+y^2=45$. מה ה-$x$ החיובי של נקודת החיתוך?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$x^2+4x^2=45$, $x^2=9$.",
+      "explanation_he": "$x^2+4x^2=45$, $x^2=9$.",
       "skill_atoms": [
         "line_circle_intersection"
       ],
-      "ord": 25,
-      "kind": "open",
-      "difficulty": "medium",
-      "archetypes": [
-        "graphical",
-        "application"
-      ],
-      "stem_en": "How does the discriminant after substituting a line into a circle classify intersections?",
-      "stem_he": "כיצד הדיסקרימיננט אחרי הצבת ישר במעגל מסווג חיתוכים?",
-      "explanation_en": "Substituting gives a quadratic equation, and each solution is an intersection point. If $D>0$ there are two points and the line cuts the circle, if $D=0$ there is one and the line is tangent, and if $D<0$ they do not meet.",
-      "explanation_he": "אחרי ההצבה מתקבלת משוואה ריבועית, וכל פתרון שלה הוא נקודת חיתוך. אם $D>0$ יש שתי נקודות והישר חותך את המעגל, אם $D=0$ יש נקודה אחת והישר משיק, ואם $D<0$ אין נקודות משותפות.",
-      "answer_payload": {
-        "steps_en": [
-          "substitute",
-          "read D",
-          "classify"
-        ],
-        "steps_he": [
-          "הצבה",
-          "D",
-          "סיווג"
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      "ord": 8
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "tangent_length"
-      ],
-      "ord": 26,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "stem_en": "Derive $L=\\sqrt{OP^2-r^2}$ for a tangent from external point $P$.",
-      "stem_he": "הראו מדוע $L=\\sqrt{OP^2-r^2}$ למשיק מנקודה חיצונית.",
-      "explanation_en": "**Step 1.** The radius to the point of tangency is perpendicular to the tangent, so there is a right triangle with hypotenuse $OP$.\n\n**Step 2.** Pythagoras: $r^2+L^2=OP^2$.\n\n**Step 3.** Isolate: $L^2=OP^2-r^2$, so $L=\\sqrt{OP^2-r^2}$.",
-      "explanation_he": "**שלב 1.** הרדיוס לנקודת ההשקה מאונך למשיק, לכן נוצר משולש ישר-זווית. היתר שלו הוא $OP$.\n\n**שלב 2.** פיתגורס: $r^2+L^2=OP^2$.\n\n**שלב 3.** מבודדים: $L^2=OP^2-r^2$, ולכן $L=\\sqrt{OP^2-r^2}$.",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "What is the slope of the tangent to $x^2+y^2=10$ at the point $(3,1)$?",
+      "stem_he": "מה השיפוע של המשיק ל-$x^2+y^2=10$ בנקודה $(3,1)$?",
+      "correct_answer": "-3",
       "answer_payload": {
-        "steps_en": [
-          "The radius to the point of tangency is perpendicular to the tangent, so there is a right triangle with hypotenuse $OP$.",
-          "Pythagoras: $r^2+L^2=OP^2$.",
-          "Isolate: $L^2=OP^2-r^2$, so $L=\\sqrt{OP^2-r^2}$."
+        "value": -3
+      },
+      "explanation_en": "The slope of the radius is $\\frac13$, so $-3$.",
+      "explanation_he": "שיפוע הרדיוס $\\frac13$, ולכן $-3$.",
+      "skill_atoms": [
+        "tangent_to_circle"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is the tangent to the circle $x^2+y^2=49$ at the point $(0,7)$?",
+      "stem_he": "מהו המשיק למעגל $x^2+y^2=49$ בנקודה $(0,7)$?",
+      "answer_payload": {
+        "options_en": [
+          "$y=7$",
+          "$x=7$",
+          "$y=x+7$",
+          "$y=7x$"
         ],
-        "steps_he": [
-          "הרדיוס לנקודת ההשקה מאונך למשיק, לכן נוצר משולש ישר-זווית. היתר שלו הוא $OP$.",
-          "פיתגורס: $r^2+L^2=OP^2$.",
-          "מבודדים: $L^2=OP^2-r^2$, ולכן $L=\\sqrt{OP^2-r^2}$."
+        "options_he": [
+          "$y=7$",
+          "$x=7$",
+          "$y=x+7$",
+          "$y=7x$"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "The radius is vertical, so the tangent is horizontal.",
+      "explanation_he": "הרדיוס אנכי, ולכן המשיק אופקי.",
+      "skill_atoms": [
+        "tangent_to_circle"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given the circle $(x-3)^2+(y-4)^2=25$.\n(a) Show that the circle passes through the origin.\n(b) Find the other points where it crosses the axes.\n(c) Find the area of the triangle that the three points make.",
+      "stem_he": "נתון המעגל $(x-3)^2+(y-4)^2=25$.\n(א) הראו שהמעגל עובר בראשית הצירים.\n(ב) מצאו את שאר נקודות החיתוך עם הצירים.\n(ג) מצאו את שטח המשולש ששלוש הנקודות יוצרות.",
+      "correct_answer": "$24$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$24$"
         ]
       },
+      "explanation_en": "(a) $9+16=25$.\n\n(b) $y=0$: $(x-3)^2=9$, $x=6$ (or $0$). $x=0$: $(y-4)^2=16$, $y=8$ (or $0$). The points are $(6,0)$ and $(0,8)$.\n\n(c) The legs are $6$ and $8$: $\\frac{6\\cdot8}{2}=24$.",
+      "explanation_he": "(א) $9+16=25$.\n\n(ב) $y=0$: $(x-3)^2=9$, $x=6$ (או $0$). $x=0$: $(y-4)^2=16$, $y=8$ (או $0$). הנקודות $(6,0)$ ו-$(0,8)$.\n\n(ג) הניצבים $6$ ו-$8$: $\\frac{6\\cdot8}{2}=24$.",
+      "skill_atoms": [
+        "point_and_circle",
+        "circle_axis_intersection"
+      ],
       "needs_review": true,
-      "rubric_en": "Full marks: clear deductive chain citing definitions/theorems.",
-      "rubric_he": "ניקוד מלא: שרשרת דדוקטיבית עם ציטוט הגדרות/משפטים."
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "$A(-1,1)$ and $B(5,9)$ are the ends of a diameter of a circle.\n(a) Find the equation of the circle.\n(b) Is the point $C(6,2)$ on the circle, inside it or outside it?\n(c) Find the equation of the tangent to the circle at $B$.",
+      "stem_he": "$A(-1,1)$ ו-$B(5,9)$ הם קצות קוטר של מעגל.\n(א) מצאו את משוואת המעגל.\n(ב) האם הנקודה $C(6,2)$ על המעגל, בתוכו או מחוצה לו?\n(ג) מצאו את משוואת המשיק למעגל בנקודה $B$.",
+      "correct_answer": "$y=-\\frac34x+\\frac{51}{4}$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$y=-\\frac34x+\\frac{51}{4}$"
+        ]
+      },
+      "explanation_en": "(a) The centre is $(2,5)$, $r^2=3^2+4^2=25$: $(x-2)^2+(y-5)^2=25$.\n\n(b) $4^2+(-3)^2=25$. On the circle.\n\n(c) The slope of the radius is $\\frac43$, and of the tangent $-\\frac34$. $9=-\\frac{15}{4}+b$, $b=\\frac{51}{4}$: $y=-\\frac34x+\\frac{51}{4}$.",
+      "explanation_he": "(א) המרכז $(2,5)$, $r^2=3^2+4^2=25$: $(x-2)^2+(y-5)^2=25$.\n\n(ב) $4^2+(-3)^2=25$. על המעגל.\n\n(ג) שיפוע הרדיוס $\\frac43$, שיפוע המשיק $-\\frac34$. $9=-\\frac{15}{4}+b$, $b=\\frac{51}{4}$: $y=-\\frac34x+\\frac{51}{4}$.",
+      "skill_atoms": [
+        "circle_equation",
+        "point_and_circle",
+        "tangent_to_circle"
+      ],
+      "needs_review": true,
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The point $(k,5)$ is on the circle $(x-1)^2+(y-2)^2=25$, and $k$ is positive. What is $k$?",
+      "stem_he": "הנקודה $(k,5)$ נמצאת על המעגל $(x-1)^2+(y-2)^2=25$, ו-$k$ חיובי. מהו $k$?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$(k-1)^2+9=25$, $k-1=4$ or $k-1=-4$. The positive one: $5$.",
+      "explanation_he": "$(k-1)^2+9=25$, $k-1=4$ או $k-1=-4$. החיובי: $5$.",
+      "skill_atoms": [
+        "point_and_circle"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given the circle $x^2+y^2=32$ and the line $y=x-8$.\n(a) Show that the line is a tangent to the circle, and find the touching point.\n(b) Show that the radius to this point is perpendicular to the line.\n(c) Find the area of the triangle that the line makes with the axes.",
+      "stem_he": "נתונים המעגל $x^2+y^2=32$ והישר $y=x-8$.\n(א) הראו שהישר משיק למעגל, ומצאו את נקודת ההשקה.\n(ב) הראו שהרדיוס לנקודה זו מאונך לישר.\n(ג) מצאו את שטח המשולש שהישר יוצר עם הצירים.",
+      "correct_answer": "$32$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$32$"
+        ]
+      },
+      "explanation_en": "(a) $x^2+(x-8)^2=32$, $2x^2-16x+32=0$, $x^2-8x+16=0$, $(x-4)^2=0$. One solution: $(4,-4)$.\n\n(b) The slope of the radius is $\\frac{-4}{4}=-1$, and of the line $1$. The product is $-1$.\n\n(c) It crosses at $(8,0)$ and at $(0,-8)$: $\\frac{8\\cdot8}{2}=32$.",
+      "explanation_he": "(א) $x^2+(x-8)^2=32$, $2x^2-16x+32=0$, $x^2-8x+16=0$, $(x-4)^2=0$. פתרון אחד: $(4,-4)$.\n\n(ב) שיפוע הרדיוס $\\frac{-4}{4}=-1$, שיפוע הישר $1$. המכפלה $-1$.\n\n(ג) חיתוכים ב-$(8,0)$ וב-$(0,-8)$: $\\frac{8\\cdot8}{2}=32$.",
+      "skill_atoms": [
+        "line_circle_intersection",
+        "tangent_to_circle"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A circle with centre $M(4,3)$ passes through the origin $O$.\n(a) Find the equation of the circle.\n(b) The circle also crosses the $x$ axis at a point $A$. Find it.\n(c) Find the equation of the tangent at $A$.\n(d) The tangent at $A$ crosses the $y$ axis at $B$. Find the area of the triangle $OAB$.",
+      "stem_he": "מעגל שמרכזו $M(4,3)$ עובר בראשית הצירים $O$.\n(א) מצאו את משוואת המעגל.\n(ב) המעגל חותך את ציר $x$ גם בנקודה $A$. מצאו אותה.\n(ג) מצאו את משוואת המשיק ב-$A$.\n(ד) המשיק ב-$A$ חותך את ציר $y$ ב-$B$. מצאו את שטח המשולש $OAB$.",
+      "correct_answer": "$\\frac{128}{3}$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$\\frac{128}{3}$"
+        ]
+      },
+      "explanation_en": "(a) $r^2=16+9=25$: $(x-4)^2+(y-3)^2=25$.\n\n(b) $(x-4)^2=16$, $x=8$: $A(8,0)$.\n\n(c) The slope of $MA$: $\\frac{0-3}{8-4}=-\\frac34$. The slope of the tangent is $\\frac43$: $y=\\frac43x-\\frac{32}{3}$.\n\n(d) $B\\left(0,-\\frac{32}{3}\\right)$. The area is $\\frac{8\\cdot\\frac{32}{3}}{2}=\\frac{128}{3}\\approx42.7$.",
+      "explanation_he": "(א) $r^2=16+9=25$: $(x-4)^2+(y-3)^2=25$.\n\n(ב) $(x-4)^2=16$, $x=8$: $A(8,0)$.\n\n(ג) שיפוע $MA$: $\\frac{0-3}{8-4}=-\\frac34$. שיפוע המשיק $\\frac43$: $y=\\frac43x-\\frac{32}{3}$.\n\n(ד) $B\\left(0,-\\frac{32}{3}\\right)$. השטח $\\frac{8\\cdot\\frac{32}{3}}{2}=\\frac{128}{3}\\approx42.7$.",
+      "skill_atoms": [
+        "circle_equation",
+        "circle_axis_intersection",
+        "tangent_to_circle"
+      ],
+      "needs_review": true,
+      "ord": 15
     }
   ],
-  "est_minutes": 60,
+  "est_minutes": 40,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 4,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

@@ -1,0 +1,929 @@
+{
+  "concept_id": "derivatives_intro__5pt",
+  "subject": "calculus_1",
+  "level": "high_school",
+  "math_track": [
+    "5pt"
+  ],
+  "title_en": "The derivative: how fast is it changing now",
+  "title_he": "הנגזרת: כמה מהר זה משתנה עכשיו",
+  "summary_en": "From the speedometer to the tangent: what the derivative says, how to work it out and how to see it on a graph.",
+  "summary_he": "ממד המהירות אל המשיק: מה הנגזרת אומרת, איך מחשבים אותה ואיך רואים אותה בגרף.",
+  "sections": [
+    {
+      "kind": "intro",
+      "title_en": "What does the speedometer show?",
+      "title_he": "מה מראה מד המהירות?",
+      "body_en_md": "A cyclist sets off and speeds up. After $x$ seconds they have covered $x^2$ metres. How fast are they going **exactly at second 3**?\n\nIn a single instant they cover no distance, so you cannot simply divide. But you can check a short stretch of time that starts at second 3:\n\n- From 3 to 4: covered $16-9=7$ metres in one second.\n- From 3 to 3.1: covered $9.61-9=0.61$ metres in 0.1 seconds. That is $6.1$ metres a second.\n\nMove the slider and shorten the stretch. Which number does the speed get close to?",
+      "body_he_md": "רוכב אופניים מתחיל לנסוע ומאיץ. אחרי $x$ שניות הוא עבר $x^2$ מטרים. כמה מהר הוא נוסע **בדיוק בשנייה 3**?\n\nברגע אחד הוא לא עובר שום מרחק, ולכן אי אפשר סתם לחלק. אבל אפשר לבדוק פרק זמן קצר שמתחיל בשנייה 3:\n\n- מ-3 עד 4: עבר $16-9=7$ מטרים בשנייה אחת.\n- מ-3 עד 3.1: עבר $9.61-9=0.61$ מטר ב-0.1 שנייה. אלה $6.1$ מטרים בשנייה.\n\nהזיזו וקצרו את פרק הזמן. לאיזה מספר המהירות מתקרבת?",
+      "step": {
+        "slider": {
+          "min": 0.1,
+          "max": 2,
+          "step": 0.1,
+          "start": 1.5,
+          "label_he": "אורך פרק הזמן, בשניות",
+          "label_en": "Length of the stretch, in seconds"
+        },
+        "readouts": [
+          {
+            "value": "6+t",
+            "label_he": "מהירות ממוצעת, מטר בשנייה",
+            "label_en": "Average speed, metres a second"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              5.5
+            ],
+            "y": [
+              0,
+              28
+            ],
+            "curves": [
+              {
+                "f": "x^2"
+              },
+              {
+                "f": "9+(6+t)(x-3)",
+                "tone": "accent",
+                "from": 2,
+                "to": 5.3
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "yticks": [
+              9,
+              18,
+              27
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  9
+                ]
+              },
+              {
+                "at": [
+                  "3+t",
+                  "(3+t)^2"
+                ]
+              }
+            ],
+            "caption_he": "השיפוע של הקו הבהיר הוא המהירות הממוצעת.",
+            "caption_en": "The slope of the light line is the average speed.",
+            "xlabel_he": "שניות",
+            "xlabel_en": "seconds",
+            "ylabel_he": "מטרים",
+            "ylabel_en": "metres"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה המהירות הממוצעת מ-3 עד 3.5?",
+            "prompt_en": "What is the average speed from 3 to 3.5?",
+            "accept": [
+              "6.5"
+            ],
+            "hint_he": "$3.5^2=12.25$. כמה עבר, ובכמה זמן?",
+            "hint_en": "$3.5^2=12.25$. How far, and in how much time?",
+            "right_he": "$\\frac{12.25-9}{0.5}=6.5$ מטרים בשנייה.",
+            "right_en": "$\\frac{12.25-9}{0.5}=6.5$ metres a second.",
+            "slips": [
+              {
+                "answer": "3.25",
+                "say_he": "זה המרחק. צריך עוד לחלק בזמן, 0.5.",
+                "say_en": "That is the distance. You still need to divide by the time, 0.5."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The number you get close to",
+      "title_he": "המספר שמתקרבים אליו",
+      "body_en_md": "The speeds were $7$, then $6.1$, and shorter still: $6.01$. They get close to $6$. That is what the speedometer shows at second 3.\n\nThis number is called **the derivative** at the point, and is written\n\n$$f'(3)=6$$\n\nOn the graph, the line through two close points turns into a line that just touches the graph. This is **the tangent**, and its slope is the derivative.",
+      "body_he_md": "המהירויות היו $7$, אחר כך $6.1$, ואם נקצר עוד: $6.01$. הן מתקרבות ל-$6$. זה מה שמד המהירות מראה בשנייה 3.\n\nלמספר הזה קוראים **הנגזרת** בנקודה, וכותבים\n\n$$f'(3)=6$$\n\nבגרף, הקו שעובר דרך שתי נקודות קרובות נהיה קו שרק נוגע בגרף. זה **המשיק**, והשיפוע שלו הוא הנגזרת.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              5.5
+            ],
+            "y": [
+              0,
+              28
+            ],
+            "curves": [
+              {
+                "f": "x^2"
+              },
+              {
+                "f": "6x-9",
+                "tone": "accent",
+                "from": 1.6,
+                "to": 5
+              }
+            ],
+            "xticks": [
+              3
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  3,
+                  9
+                ],
+                "text": "(3, 9)"
+              }
+            ],
+            "caption_he": "המשיק בנקודה 3. השיפוע שלו 6.",
+            "caption_en": "The tangent at 3. Its slope is 6."
+          }
+        ],
+        "key_he": "הנגזרת בנקודה היא קצב השינוי באותו רגע, והיא השיפוע של המשיק שם.",
+        "key_en": "The derivative at a point is the rate of change at that moment, and it is the slope of the tangent there.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "מ-3 עד 3.1 יוצא 6.1. מ-3 עד 3.01 יוצא 6.01. מ-3 עד 3.001 יוצא 6.001. רואים לאן זה הולך.",
+            "body_en": "From 3 to 3.1 you get 6.1. From 3 to 3.01 you get 6.01. From 3 to 3.001 you get 6.001. You can see where it is going."
+          },
+          {
+            "kind": "graph",
+            "body_he": "התקרבו לגרף ליד הנקודה 3, עד שהוא נראה כמו קו ישר. הקו הזה עולה 6 על כל צעד של 1 ימינה.",
+            "body_en": "Zoom in on the graph near 3 until it looks like a straight line. That line goes up 6 for each step of 1 to the right.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                2.9,
+                3.1
+              ],
+              "y": [
+                8.4,
+                9.6
+              ],
+              "curves": [
+                {
+                  "f": "x^2"
+                },
+                {
+                  "f": "6x-9",
+                  "tone": "accent",
+                  "dashed": true
+                }
+              ],
+              "xticks": [
+                2.9,
+                3.1
+              ],
+              "yticks": [],
+              "points": [
+                {
+                  "at": [
+                    3,
+                    9
+                  ]
+                }
+              ],
+              "alt_he": "קטע קטן מהגרף ליד 3, שנראה כמעט כמו ישר.",
+              "alt_en": "A small piece of the graph near 3, which looks almost like a straight line."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "ממוצע על זמן קצר מאוד הוא כמעט המהירות ברגע אחד. הנגזרת היא המספר שהממוצעים מתקרבים אליו.",
+            "body_en": "An average over a very short time is almost the speed at one moment. The derivative is the number the averages get close to."
+          },
+          {
+            "kind": "life",
+            "body_he": "אתם מטיילים על הר. כמה תלול כאן, מתחת לרגליים? זו הנגזרת. כמה תלול מהחניון ועד הפסגה? זה הממוצע.",
+            "body_en": "You are hiking up a mountain. How steep is it here, under your feet? That is the derivative. How steep from the car park to the top? That is the average."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^2$. ליד $x=5$ המהירויות הממוצעות הן $10.1$, ואז $10.01$, ואז $10.001$. כמה זה $f'(5)$?",
+            "prompt_en": "$f(x)=x^2$. Near $x=5$ the average speeds are $10.1$, then $10.01$, then $10.001$. What is $f'(5)$?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "לאיזה מספר הן מתקרבות?",
+            "hint_en": "Which number do they get close to?",
+            "right_he": "הן מתקרבות ל-$10$, ולכן $f'(5)=10$.",
+            "right_en": "They get close to $10$, so $f'(5)=10$.",
+            "slips": [
+              {
+                "answer": "25",
+                "say_he": "זה $f(5)$, המרחק. שאלו על המהירות.",
+                "say_en": "That is $f(5)$, the distance. The question is about the speed."
+              }
+            ]
+          }
+        ],
+        "more": {
+          "title_he": "איך כותבים את זה בסימנים?",
+          "title_en": "How is this written in symbols?",
+          "body_he": "לאורך פרק הזמן קוראים $h$. מה שחישבנו הוא $\\frac{f(3+h)-f(3)}{h}$, והנגזרת היא המספר שאליו זה מתקרב כש-$h$ מתקרב ל-$0$:\n\n$$f'(3)=\\lim_{h\\to0}\\frac{f(3+h)-f(3)}{h}$$\n\nזו אותה פעולה בדיוק: כמה השתנה, חלקי כמה זמן.",
+          "body_en": "The length of the stretch is called $h$. What we worked out is $\\frac{f(3+h)-f(3)}{h}$, and the derivative is the number it gets close to as $h$ gets close to $0$:\n\n$$f'(3)=\\lim_{h\\to0}\\frac{f(3+h)-f(3)}{h}$$\n\nIt is exactly the same thing: how much it changed, divided by how long."
+        }
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "One formula for all the points",
+      "title_he": "נוסחה אחת לכל הנקודות",
+      "body_en_md": "At $x=3$ the slope is $6$, and at $x=5$ it is $10$. At every point it is twice $x$. So there is no need to start again each time:\n\n$$(x^2)'=2x$$\n\nOther powers follow the same pattern: **the power comes down in front, and a power smaller by 1 stays in its place**.\n\n$$(x^n)'=n\\cdot x^{n-1}$$\n\n- A number that multiplies stays: $(5x^3)'=15x^2$.\n- $(4x)'=4$, because a straight line has the same slope everywhere.\n- $(7)'=0$, because a constant does not change.\n- Differentiate a sum term by term.",
+      "body_he_md": "ב-$x=3$ השיפוע הוא $6$, וב-$x=5$ הוא $10$. בכל נקודה הוא פי שניים מ-$x$. לכן לא צריך לחשב כל פעם מחדש:\n\n$$(x^2)'=2x$$\n\nגם לחזקות אחרות יש אותו דפוס: **החזקה יורדת לפני, ובמקומה נשארת חזקה קטנה ב-1**.\n\n$$(x^n)'=n\\cdot x^{n-1}$$\n\n- מספר שכופל נשאר: $(5x^3)'=15x^2$.\n- $(4x)'=4$, כי לישר יש אותו שיפוע בכל מקום.\n- $(7)'=0$, כי מספר קבוע לא משתנה.\n- סכום גוזרים איבר אחר איבר.",
+      "step": {
+        "slider": {
+          "min": -2,
+          "max": 2,
+          "step": 0.5,
+          "start": 1,
+          "label_he": "המקום על הגרף",
+          "label_en": "The place on the graph"
+        },
+        "readouts": [
+          {
+            "value": "2t",
+            "label_he": "שיפוע המשיק",
+            "label_en": "Slope of the tangent"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -3,
+              3
+            ],
+            "y": [
+              -2.5,
+              6
+            ],
+            "curves": [
+              {
+                "f": "x^2"
+              },
+              {
+                "f": "2t*(x-t)+t^2",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              -2,
+              -1,
+              1,
+              2
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "t^2"
+                ]
+              }
+            ],
+            "alt_he": "משיק לפרבולה בנקודה {t}. השיפוע {2t}.",
+            "alt_en": "A tangent to the parabola at {t}. The slope is {2t}."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^3-4x+1$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=x^3-4x+1$. What is $f'(2)$?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "קודם גוזרים, ורק אז מציבים 2.",
+            "hint_en": "First differentiate, and only then put in 2.",
+            "right_he": "$f'(x)=3x^2-4$, ולכן $f'(2)=12-4=8$.",
+            "right_en": "$f'(x)=3x^2-4$, so $f'(2)=12-4=8$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "זה $f(2)$, הגובה. שאלו על השיפוע.",
+                "say_en": "That is $f(2)$, the height. The question is about the slope."
+              },
+              {
+                "answer": "9",
+                "say_he": "המספר 1 קבוע, והנגזרת שלו 0.",
+                "say_en": "The 1 is a constant, and its derivative is 0."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "The equation of the tangent",
+      "title_he": "משוואת המשיק",
+      "body_en_md": "A line needs two things: a point and a slope. The function gives the point, and the derivative gives the slope.\n\n**Given $f(x)=x^2-4x+7$. Find the equation of the tangent at $x=3$.**\n\n1. The point: $f(3)=9-12+7=4$, which is $(3,4)$.\n2. The derivative: $f'(x)=2x-4$.\n3. The slope: $f'(3)=2$.\n4. The line: $y-4=2(x-3)$.\n5. Tidy up: $y=2x-2$.\n\n**Check:** put $x=3$ into the line and get $4$, the same as the function.",
+      "body_he_md": "לישר צריך שני דברים: נקודה ושיפוע. הפונקציה נותנת את הנקודה, והנגזרת נותנת את השיפוע.\n\n**נתונה $f(x)=x^2-4x+7$. מצאו את משוואת המשיק ב-$x=3$.**\n\n1. הנקודה: $f(3)=9-12+7=4$, כלומר $(3,4)$.\n2. הנגזרת: $f'(x)=2x-4$.\n3. השיפוע: $f'(3)=2$.\n4. הישר: $y-4=2(x-3)$.\n5. מסדרים: $y=2x-2$.\n\n**בדיקה:** מציבים $x=3$ בישר ומקבלים $4$, כמו בפונקציה.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.5,
+              5.5
+            ],
+            "y": [
+              -1,
+              10
+            ],
+            "curves": [
+              {
+                "f": "x^2-4x+7"
+              },
+              {
+                "f": "2x-2",
+                "tone": "accent",
+                "from": 1
+              }
+            ],
+            "xticks": [
+              3
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "text": "(3, 4)"
+              }
+            ],
+            "caption_he": "המשיק נוגע בפרבולה בנקודה (3, 4).",
+            "caption_en": "The tangent touches the parabola at (3, 4)."
+          }
+        ],
+        "key_he": "$f$ נותנת גובה. $f'$ נותנת שיפוע.",
+        "key_en": "$f$ gives a height. $f'$ gives a slope.",
+        "tries": [
+          {
+            "prompt_he": "באותה פונקציה, $f'(x)=2x-4$. באיזה $x$ המשיק מקביל לישר $y=6x+1$?",
+            "prompt_en": "For the same function, $f'(x)=2x-4$. At which $x$ is the tangent parallel to the line $y=6x+1$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "ישרים מקבילים: אותו שיפוע.",
+            "hint_en": "Parallel lines have the same slope.",
+            "right_he": "$2x-4=6$, ולכן $x=5$.",
+            "right_en": "$2x-4=6$, so $x=5$.",
+            "slips": [
+              {
+                "answer": "8",
+                "say_he": "הצבתם 6 ב-$f'$. כאן $6$ הוא השיפוע, ומחפשים את $x$.",
+                "say_en": "You put 6 into $f'$. Here $6$ is the slope, and you are looking for $x$."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "From the graph of f to the graph of f'",
+      "title_he": "מהגרף של f אל הגרף של f'",
+      "body_en_md": "$f'$ is a function too, and has a graph of its own. You can sketch it from the graph of $f$, without a formula. At each place ask just one question: **what is the slope here?**\n\n- $f$ goes up: the slope is positive, and $f'$ is **above** the axis.\n- $f$ goes down: the slope is negative, and $f'$ is **below** the axis.\n- $f$ is flat for a moment: $f'$ **crosses** the axis or touches it.\n\nStart from the flat places. They give the zeros of $f'$.",
+      "body_he_md": "גם $f'$ היא פונקציה, ויש לה גרף משלה. אפשר לשרטט אותו מהגרף של $f$, בלי נוסחה. בכל מקום שואלים רק שאלה אחת: **מה השיפוע כאן?**\n\n- $f$ עולה: השיפוע חיובי, ו-$f'$ **מעל** הציר.\n- $f$ יורדת: השיפוע שלילי, ו-$f'$ **מתחת** לציר.\n- $f$ שטוחה לרגע: $f'$ **חותכת** את הציר או נוגעת בו.\n\nמתחילים מהמקומות השטוחים. הם נותנים את האפסים של $f'$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.4,
+              2.4
+            ],
+            "y": [
+              -4,
+              4
+            ],
+            "curves": [
+              {
+                "f": "x^3-3x"
+              }
+            ],
+            "xticks": [
+              -1,
+              1
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  -1,
+                  2
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  -2
+                ]
+              }
+            ],
+            "caption_he": "f: שטוחה ב-1- וב-1.",
+            "caption_en": "f: flat at -1 and at 1."
+          },
+          {
+            "type": "plot",
+            "x": [
+              -2.4,
+              2.4
+            ],
+            "y": [
+              -4,
+              7
+            ],
+            "curves": [
+              {
+                "f": "3x^2-3",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              -1,
+              1
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "f': אפס בדיוק באותם מקומות, ושלילית ביניהם.",
+            "caption_en": "f': zero at exactly those places, and negative between them."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f$ עולה עד $x=2$ ויורדת אחרי $x=2$. איך נראית $f'$?",
+            "prompt_en": "$f$ goes up until $x=2$ and down after $x=2$. What does $f'$ look like?",
+            "options_he": [
+              "חיובית לפני 2 ושלילית אחרי 2",
+              "עולה לפני 2 ויורדת אחרי 2",
+              "שלילית לפני 2 וחיובית אחרי 2"
+            ],
+            "options_en": [
+              "Positive before 2 and negative after 2",
+              "Goes up before 2 and down after 2",
+              "Negative before 2 and positive after 2"
+            ],
+            "correct": 0,
+            "hint_he": "הסימן של $f'$ אומר אם $f$ עולה או יורדת.",
+            "hint_en": "The sign of $f'$ says whether $f$ goes up or down.",
+            "right_he": "עלייה היא שיפוע חיובי, וירידה היא שיפוע שלילי. ב-$2$ יש אפס.",
+            "right_en": "Going up is a positive slope, going down is a negative one. At $2$ it is zero."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Where is there no derivative?",
+      "title_he": "איפה אין נגזרת?",
+      "body_en_md": "A derivative exists when the graph looks like one straight line once you zoom in. Two common cases where that does not happen:\n\n- **A corner.** One slope on the left and another on the right. For example $f(x)=|x-2|$: up to $2$ the slope is $-1$, and after $2$ it is $1$. No single number fits the point itself.\n- **A jump.** If the graph is torn, it has no slope at the tear.\n\nSo: if there is a derivative at a point, the function is **continuous** there. But not the other way round. At a corner the function is continuous, and there is no derivative.",
+      "body_he_md": "נגזרת קיימת כשהגרף נראה כמו ישר אחד אחרי שמתקרבים אליו. שני מקרים נפוצים שבהם זה לא קורה:\n\n- **פינה.** משמאל שיפוע אחד ומימין שיפוע אחר. למשל $f(x)=|x-2|$: עד $2$ השיפוע $-1$, ואחרי $2$ הוא $1$. אין מספר אחד שמתאים לנקודה עצמה.\n- **קפיצה.** אם הגרף קרוע, אין לו שיפוע בנקודת הקרע.\n\nלכן: אם יש נגזרת בנקודה, הפונקציה **רציפה** שם. אבל ההפך לא נכון. בפינה הפונקציה רציפה, ואין נגזרת.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1,
+              5
+            ],
+            "y": [
+              -0.8,
+              3.4
+            ],
+            "curves": [
+              {
+                "f": "abs(x-2)"
+              }
+            ],
+            "xticks": [
+              2
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  2,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "כמה שלא נתקרב, הפינה תישאר פינה.",
+            "caption_en": "However close you zoom in, the corner stays a corner."
+          }
+        ],
+        "key_he": "יש נגזרת? הפונקציה רציפה. רציפה? לא בטוח שיש נגזרת.",
+        "key_en": "A derivative exists? The function is continuous. Continuous? There may still be no derivative.",
+        "tries": [
+          {
+            "prompt_he": "באיזה $x$ אין נגזרת לפונקציה $f(x)=|3x-12|$?",
+            "prompt_en": "At which $x$ does $f(x)=|3x-12|$ have no derivative?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "איפה הביטוי שבתוך הערך המוחלט מתאפס?",
+            "hint_en": "Where does the expression inside the absolute value become zero?",
+            "right_he": "$3x-12=0$ ב-$x=4$. שם השיפוע מתחלף מ-$-3$ ל-$3$.",
+            "right_en": "$3x-12=0$ at $x=4$. There the slope changes from $-3$ to $3$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "An exam question, with a parameter",
+      "title_he": "שאלה מבחינה, עם פרמטר",
+      "body_en_md": "**Given $f(x)=x^3+ax^2-9x+2$. The tangent at $x=1$ is parallel to the $x$ axis.**\n**(a) Find $a$. (b) Find all the points where the tangent is parallel to the $x$ axis. (c) Find the equation of the tangent at $x=0$.**\n\n(a) Parallel to the $x$ axis means slope $0$.\n1. $f'(x)=3x^2+2ax-9$.\n2. $f'(1)=3+2a-9=0$, so $a=3$.\n\n(b)\n1. $f'(x)=3x^2+6x-9=0$. Divide by $3$: $x^2+2x-3=0$.\n2. $x=1$ or $x=-3$.\n3. $f(1)=-3$, $f(-3)=29$. The points: $(1,-3)$ and $(-3,29)$.\n\n(c) $f(0)=2$, $f'(0)=-9$. The tangent: $y=-9x+2$.",
+      "body_he_md": "**נתונה $f(x)=x^3+ax^2-9x+2$. המשיק לגרף ב-$x=1$ מקביל לציר $x$.**\n**(א) מצאו את $a$. (ב) מצאו את כל הנקודות שבהן המשיק מקביל לציר $x$. (ג) מצאו את משוואת המשיק ב-$x=0$.**\n\n(א) מקביל לציר $x$ פירושו שיפוע $0$.\n1. $f'(x)=3x^2+2ax-9$.\n2. $f'(1)=3+2a-9=0$, ולכן $a=3$.\n\n(ב)\n1. $f'(x)=3x^2+6x-9=0$. מחלקים ב-$3$: $x^2+2x-3=0$.\n2. $x=1$ או $x=-3$.\n3. $f(1)=-3$, $f(-3)=29$. הנקודות: $(1,-3)$ ו-$(-3,29)$.\n\n(ג) $f(0)=2$, $f'(0)=-9$. המשיק: $y=-9x+2$.",
+      "step": {
+        "key_he": "הפרמטר הוא מספר. גוזרים אותו כמו כל מספר אחר.",
+        "key_en": "The parameter is a number. Treat it like any other number when differentiating.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^3+ax^2$, והשיפוע ב-$x=2$ הוא $0$. מצאו את $a$.",
+            "prompt_en": "$f(x)=x^3+ax^2$, and the slope at $x=2$ is $0$. Find $a$.",
+            "accept": [
+              "-3"
+            ],
+            "hint_he": "$f'(x)=3x^2+2ax$",
+            "hint_en": "$f'(x)=3x^2+2ax$",
+            "right_he": "$12+4a=0$, ולכן $a=-3$.",
+            "right_en": "$12+4a=0$, so $a=-3$.",
+            "slips": [
+              {
+                "answer": "-2",
+                "say_he": "השוויתם את $f(2)$ לאפס. השיפוע הוא $f'(2)$.",
+                "say_en": "You set $f(2)$ to zero. The slope is $f'(2)$."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. The derivative at a point: the rate of change at that moment, and the slope of the tangent.\n2. $(x^n)'=n\\cdot x^{n-1}$, and a sum is differentiated term by term.\n3. For a tangent: $f$ gives the point, $f'$ the slope.\n4. $f$ goes up when $f'$ is positive, and down when $f'$ is negative.\n5. At a corner and at a jump there is no derivative.\n\nNext you will meet the product rule and the chain rule, for more complicated functions.\n\nNow on your own: **find the tangent to $f(x)=x^2-6x+10$ at $x=4$.**",
+      "body_he_md": "1. נגזרת בנקודה: קצב השינוי באותו רגע, והשיפוע של המשיק.\n2. $(x^n)'=n\\cdot x^{n-1}$, וסכום גוזרים איבר אחר איבר.\n3. למשיק: $f$ נותנת את הנקודה, $f'$ את השיפוע.\n4. $f$ עולה כש-$f'$ חיובית, ויורדת כש-$f'$ שלילית.\n5. בפינה ובקפיצה אין נגזרת.\n\nבהמשך תפגשו את כלל המכפלה ואת כלל השרשרת, לפונקציות מורכבות יותר.\n\nעכשיו לבד: **מצאו את המשיק ל-$f(x)=x^2-6x+10$ ב-$x=4$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה השיפוע של המשיק?",
+            "prompt_en": "What is the slope of the tangent?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "גזרו, ואז הציבו 4.",
+            "hint_en": "Differentiate, and then put in 4.",
+            "right_he": "$f'(4)=8-6=2$.",
+            "right_en": "$f'(4)=8-6=2$."
+          },
+          {
+            "prompt_he": "המשיק הוא $y=2x+b$. מהו $b$?",
+            "prompt_en": "The tangent is $y=2x+b$. What is $b$?",
+            "accept": [
+              "-6"
+            ],
+            "hint_he": "הנקודה היא $(4,f(4))$, והיא נמצאת גם על המשיק.",
+            "hint_en": "The point is $(4,f(4))$, and it is on the tangent too.",
+            "right_he": "$f(4)=16-24+10=2$, ולכן $2=8+b$ ו-$b=-6$.",
+            "right_en": "$f(4)=16-24+10=2$, so $2=8+b$ and $b=-6$."
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "skill_atoms_unlocked": [
+      "continuity",
+      "derivatives"
+    ],
+    "key_insights": [
+      "The derivative is what average rates get close to over shorter and shorter stretches.",
+      "f gives a height, f prime gives a slope."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "Reading f'(3) as the height of the graph",
+        "correction": "It is the slope at 3. The height is f(3).",
+        "detect_phrase_en": "the height is the derivative",
+        "detect_phrase_he": "הגובה הוא הנגזרת"
+      },
+      {
+        "wrong": "Continuous means differentiable",
+        "correction": "A corner is continuous and has no derivative.",
+        "detect_phrase_en": "it is continuous so it has a derivative",
+        "detect_phrase_he": "היא רציפה ולכן גזירה"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "functions_quadratic"
+    ],
+    "coach_drill_skills": [
+      "average_to_instant",
+      "tangent_line",
+      "sign_of_the_slope"
+    ],
+    "tutor_pacing_hint": "Start from speed. Ask what the number means before any rule."
+  },
+  "questions": [
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What does $f'(4)=-2$ say?",
+      "stem_he": "מה אומר $f'(4)=-2$?",
+      "answer_payload": {
+        "options_en": [
+          "At $x=4$ the height of the graph is $-2$",
+          "At $x=4$ the slope of the tangent is $-2$",
+          "The graph meets the axis at $x=-2$"
+        ],
+        "options_he": [
+          "ב-$x=4$ הגובה של הגרף הוא $-2$",
+          "ב-$x=4$ השיפוע של המשיק הוא $-2$",
+          "הגרף חותך את הציר ב-$x=-2$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The derivative is a slope, not a height.",
+      "explanation_he": "הנגזרת היא שיפוע, לא גובה.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=x^2$. Find $f'(4)$.",
+      "stem_he": "$f(x)=x^2$. מצאו את $f'(4)$.",
+      "correct_answer": "8",
+      "answer_payload": {
+        "value": 8
+      },
+      "explanation_en": "$f'(x)=2x$, so $8$.",
+      "explanation_he": "$f'(x)=2x$, ולכן $8$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=9x+4$. Find $f'(1)$.",
+      "stem_he": "$f(x)=9x+4$. מצאו את $f'(1)$.",
+      "correct_answer": "9",
+      "answer_payload": {
+        "value": 9
+      },
+      "explanation_en": "A line has the same slope at every point: 9.",
+      "explanation_he": "לישר יש אותו שיפוע בכל נקודה: 9.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "short_answer",
+      "difficulty": "easy",
+      "stem_en": "Write the derivative of $f(x)=x^4-3x$.",
+      "stem_he": "כתבו את הנגזרת של $f(x)=x^4-3x$.",
+      "correct_answer": "4x^3-3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "4x^3-3"
+        ],
+        "any_form": true
+      },
+      "explanation_en": "$(x^4)'=4x^3$, $(3x)'=3$.",
+      "explanation_he": "$(x^4)'=4x^3$, $(3x)'=3$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=2x^3-5x^2+1$. Find $f'(3)$.",
+      "stem_he": "$f(x)=2x^3-5x^2+1$. מצאו את $f'(3)$.",
+      "correct_answer": "24",
+      "answer_payload": {
+        "value": 24
+      },
+      "explanation_en": "$f'(x)=6x^2-10x$, so $54-30=24$.",
+      "explanation_he": "$f'(x)=6x^2-10x$, ולכן $54-30=24$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "At which $x$ is the slope of $f(x)=x^2+4x$ equal to $10$?",
+      "stem_he": "באיזה $x$ השיפוע של $f(x)=x^2+4x$ שווה ל-$10$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$2x+4=10$, so $x=3$.",
+      "explanation_he": "$2x+4=10$, ולכן $x=3$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "medium",
+      "stem_en": "True or false: if $f$ is continuous at $x=2$, it must have a derivative there.",
+      "stem_he": "נכון או לא נכון: אם $f$ רציפה ב-$x=2$, אז בהכרח יש לה נגזרת שם.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "At a corner the function is continuous and there is no derivative.",
+      "explanation_he": "בפינה הפונקציה רציפה ואין נגזרת.",
+      "skill_atoms": [
+        "continuity"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "medium",
+      "stem_en": "True or false: if $f'(2)$ exists, then $f$ is continuous at $x=2$.",
+      "stem_he": "נכון או לא נכון: אם קיימת $f'(2)$, אז $f$ רציפה ב-$x=2$.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "A torn graph has no slope at the tear.",
+      "explanation_he": "לגרף קרוע אין שיפוע בנקודת הקרע.",
+      "skill_atoms": [
+        "continuity"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "The graph of $f$ goes down between $x=1$ and $x=5$. What is true of $f'$ there?",
+      "stem_he": "הגרף של $f$ יורד בין $x=1$ ל-$x=5$. מה נכון על $f'$ שם?",
+      "answer_payload": {
+        "options_en": [
+          "It goes down",
+          "It is positive",
+          "It is negative"
+        ],
+        "options_he": [
+          "היא יורדת",
+          "היא חיובית",
+          "היא שלילית"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "Going down means a negative slope.",
+      "explanation_he": "ירידה פירושה שיפוע שלילי.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=x^2+2x-3$.\n(a) Find the equation of the tangent at $x=1$.\n(b) At which point is the tangent parallel to the $x$ axis?\n(c) Where does the function go up and where does it go down?",
+      "stem_he": "נתונה $f(x)=x^2+2x-3$.\n(א) מצאו את משוואת המשיק לגרף ב-$x=1$.\n(ב) באיזו נקודה המשיק מקביל לציר $x$?\n(ג) באילו תחומים הפונקציה עולה ובאילו היא יורדת?",
+      "correct_answer": "y=4x-4",
+      "answer_payload": {
+        "acceptable_answers": [
+          "y=4x-4"
+        ]
+      },
+      "explanation_en": "(a) $f(1)=0$, $f'(x)=2x+2$, $f'(1)=4$. The tangent: $y=4(x-1)=4x-4$.\n\n(b) $2x+2=0$, so $x=-1$, $f(-1)=-4$. The point is $(-1,-4)$.\n\n(c) For $x<-1$ the derivative is negative and the function goes down. For $x>-1$ it is positive and the function goes up.",
+      "explanation_he": "(א) $f(1)=0$, $f'(x)=2x+2$, $f'(1)=4$. המשיק: $y=4(x-1)=4x-4$.\n\n(ב) $2x+2=0$, ולכן $x=-1$, $f(-1)=-4$. הנקודה $(-1,-4)$.\n\n(ג) עבור $x<-1$ הנגזרת שלילית והפונקציה יורדת. עבור $x>-1$ הנגזרת חיובית והפונקציה עולה.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A ball is thrown upwards. Its height after $x$ seconds is $h(x)=20x-5x^2$ metres.\n(a) Find $h'(x)$.\n(b) What is the speed at second 1, and at second 3? What does the sign say?\n(c) When does the ball stop for a moment, and at what height?",
+      "stem_he": "כדור נזרק כלפי מעלה. הגובה שלו אחרי $x$ שניות הוא $h(x)=20x-5x^2$ מטרים.\n(א) מצאו את $h'(x)$.\n(ב) מה המהירות בשנייה 1, ומה המהירות בשנייה 3? מה אומר הסימן?\n(ג) מתי הכדור עוצר לרגע, ובאיזה גובה?",
+      "correct_answer": "20",
+      "answer_payload": {
+        "acceptable_answers": [
+          "20"
+        ]
+      },
+      "explanation_en": "(a) $h'(x)=20-10x$.\n\n(b) $h'(1)=10$: the ball is going up, 10 metres a second. $h'(3)=-10$: it is coming down at the same speed.\n\n(c) $20-10x=0$, so $x=2$. The height is $h(2)=40-20=20$ metres.",
+      "explanation_he": "(א) $h'(x)=20-10x$.\n\n(ב) $h'(1)=10$: הכדור עולה, 10 מטרים בשנייה. $h'(3)=-10$: הכדור יורד באותה מהירות.\n\n(ג) $20-10x=0$, ולכן $x=2$. הגובה $h(2)=40-20=20$ מטרים.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=x^3-kx$, and the tangent at $x=2$ is parallel to the $x$ axis. Find $k$.",
+      "stem_he": "נתונה $f(x)=x^3-kx$, והמשיק ב-$x=2$ מקביל לציר $x$. מצאו את $k$.",
+      "correct_answer": "12",
+      "answer_payload": {
+        "value": 12
+      },
+      "explanation_en": "$f'(2)=12-k=0$, so $k=12$.",
+      "explanation_he": "$f'(2)=12-k=0$, ולכן $k=12$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=x^3+ax^2+5$. The slope of the tangent at $x=1$ is $-9$.\n(a) Find $a$.\n(b) Find the points where the tangent is parallel to the $x$ axis.\n(c) Is there a point where the slope is $-15$? Explain.",
+      "stem_he": "נתונה $f(x)=x^3+ax^2+5$. השיפוע של המשיק ב-$x=1$ הוא $-9$.\n(א) מצאו את $a$.\n(ב) מצאו את הנקודות שבהן המשיק מקביל לציר $x$.\n(ג) האם יש נקודה שבה השיפוע הוא $-15$? הסבירו.",
+      "correct_answer": "-6",
+      "answer_payload": {
+        "acceptable_answers": [
+          "-6"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=3x^2+2ax$, so $3+2a=-9$ and $a=-6$.\n\n(b) $3x^2-12x=3x(x-4)=0$: $x=0$ or $x=4$. $f(0)=5$, $f(4)=64-96+5=-27$. The points are $(0,5)$ and $(4,-27)$.\n\n(c) $3x^2-12x=-15$, which is $x^2-4x+5=0$. The discriminant $16-20=-4$ is negative, so there is no such point. The smallest slope is $-12$, at $x=2$.",
+      "explanation_he": "(א) $f'(x)=3x^2+2ax$, ולכן $3+2a=-9$ ו-$a=-6$.\n\n(ב) $3x^2-12x=3x(x-4)=0$: $x=0$ או $x=4$. $f(0)=5$, $f(4)=64-96+5=-27$. הנקודות $(0,5)$ ו-$(4,-27)$.\n\n(ג) $3x^2-12x=-15$, כלומר $x^2-4x+5=0$. הדיסקרימיננטה $16-20=-4$ שלילית, ולכן אין נקודה כזאת. השיפוע הקטן ביותר הוא $-12$, ב-$x=2$.",
+      "skill_atoms": [
+        "derivatives"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=|x^2-4|$.\n(a) Between $-2$ and $2$ the expression inside is negative. Write $f$ there without the absolute value, and find $f'(1)$.\n(b) Is $f$ continuous at $x=2$?\n(c) Does $f'(2)$ exist? Explain in words.",
+      "stem_he": "נתונה $f(x)=|x^2-4|$.\n(א) בין $-2$ ל-$2$ הביטוי שבפנים שלילי. כתבו את $f$ שם בלי ערך מוחלט, ומצאו את $f'(1)$.\n(ב) האם $f$ רציפה ב-$x=2$?\n(ג) האם קיימת $f'(2)$? הסבירו במילים.",
+      "correct_answer": "-2",
+      "answer_payload": {
+        "acceptable_answers": [
+          "-2"
+        ]
+      },
+      "explanation_en": "(a) $f(x)=4-x^2$, $f'(x)=-2x$, so $f'(1)=-2$.\n\n(b) Yes. From both sides the height gets close to $0$, and also $f(2)=0$.\n\n(c) No. On the left the slope is $-2x$ and gets close to $-4$. On the right $f(x)=x^2-4$, and the slope $2x$ gets close to $4$. So no single number is the slope at the point. It is a corner.",
+      "explanation_he": "(א) $f(x)=4-x^2$, $f'(x)=-2x$, ולכן $f'(1)=-2$.\n\n(ב) כן. משני הצדדים הגובה מתקרב ל-$0$, וגם $f(2)=0$.\n\n(ג) לא. משמאל השיפוע הוא $-2x$ ומתקרב ל-$-4$. מימין $f(x)=x^2-4$, והשיפוע $2x$ מתקרב ל-$4$. לכן אין מספר אחד שהוא השיפוע בנקודה. זו פינה.",
+      "skill_atoms": [
+        "continuity"
+      ],
+      "needs_review": true,
+      "ord": 14
+    }
+  ],
+  "est_minutes": 40,
+  "author": "cursor-claude-2026",
+  "version": 1,
+  "level_focus": null,
+  "skill_atom_bank": null
+}

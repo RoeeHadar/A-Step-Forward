@@ -5,359 +5,1102 @@
   "math_track": [
     "calculus1"
   ],
-  "title_en": "The Chain Rule",
-  "title_he": "כלל השרשרת",
-  "summary_en": "Differentiating composite functions f(g(x)) using the chain rule. Core technique for Bagrut calculus — appears in almost every derivative question.",
-  "summary_he": "גזירת פונקציות מורכבות f(g(x)) באמצעות כלל השרשרת. טכניקת יסוד בבגרות — מופיעה בכמעט כל שאלת נגזרת.",
+  "title_en": "The chain rule: a function inside a function",
+  "title_he": "כלל השרשרת: פונקציה בתוך פונקציה",
+  "summary_en": "Why rates multiply, how to tell inside from outside, and how to differentiate a power, a root, a fraction and three layers.",
+  "summary_he": "למה קצבים נכפלים, איך מזהים פנים וחוץ, ואיך גוזרים חזקה, שורש, שבר ושלוש שכבות.",
   "estimated_minutes": 30,
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Composites Are Everywhere",
-      "title_he": "פונקציות מורכבות — בכל מקום",
-      "body_en_md": "Most functions on the Bagrut exam are **composites**: one function sitting inside another. When you see $\\sin(x^2)$, you are looking at $\\sin(\\cdot)$ applied to the output of $x^2$. When you see $(3x+1)^5$, the power function is applied to a linear expression. Differentiating these requires the **chain rule** — the single most-used differentiation technique on the Israeli Bagrut.\n\nThe key intuition: if the inner function changes at rate $g'(x)$ and the outer function amplifies changes by $f'(g(x))$, then the composite changes at rate $f'(g(x))\\cdot g'(x)$. Rates multiply — that is the chain rule.",
-      "body_he_md": "רוב הפונקציות בבגרות הן **פונקציות מורכבות**: פונקציה אחת מוכנסת לתוך אחרת. כאשר רואים $\\sin(x^2)$ — $\\sin(\\cdot)$ פועלת על פלט של $x^2$. כאשר רואים $(3x+1)^5$ — פונקציית החזקה פועלת על ביטוי לינארי. גזירת פונקציות אלה דורשת את **כלל השרשרת** — טכניקת הגזירה הנפוצה ביותר בבגרות בישראל.\n\nהאינטואיציה המרכזית: אם הפונקציה הפנימית משתנה בקצב $g'(x)$ והחיצונית מגבירה שינויים פי $f'(g(x))$, אז המורכבת משתנה בקצב $f'(g(x))\\cdot g'(x)$. קצבים מתכפלים — זה כלל השרשרת."
+      "title_en": "What does each kilometre cost?",
+      "title_he": "כמה עולה כל קילומטר?",
+      "body_en_md": "A car uses $0.1$ litres of petrol for each kilometre. Each litre costs $7$ shekels. What does each kilometre cost?\n\n$0.1\\cdot7=0.7$ shekels. We did not add, we **multiplied**: the kilometres affect the litres, and the litres affect the price. It is a chain.\n\nWhenever one thing depends on a second, and the second depends on a third, the rates of change are **multiplied**. That is the whole idea of this lesson.",
+      "body_he_md": "מכונית צורכת $0.1$ ליטר דלק בכל קילומטר. כל ליטר עולה $7$ שקלים. כמה עולה כל קילומטר?\n\n$0.1\\cdot7=0.7$ שקל. לא חיברנו, אלא **כפלנו**: הקילומטרים משפיעים על הליטרים, והליטרים משפיעים על המחיר. זו שרשרת.\n\nכל פעם שדבר אחד תלוי בדבר שני, והשני תלוי בשלישי, קצבי השינוי **נכפלים**. זה כל הרעיון של השיעור.",
+      "step": {
+        "slider": {
+          "min": 0.05,
+          "max": 0.2,
+          "step": 0.05,
+          "start": 0.1,
+          "label_he": "ליטרים לקילומטר",
+          "label_en": "Litres for each kilometre"
+        },
+        "readouts": [
+          {
+            "value": "7t",
+            "label_he": "שקלים לקילומטר",
+            "label_en": "Shekels for each kilometre"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              3
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    2.2,
+                    0.8
+                  ],
+                  [
+                    4.2,
+                    0.8
+                  ],
+                  [
+                    4.2,
+                    2.2
+                  ],
+                  [
+                    2.2,
+                    2.2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5.6,
+                    0.8
+                  ],
+                  [
+                    7.6,
+                    0.8
+                  ],
+                  [
+                    7.6,
+                    2.2
+                  ],
+                  [
+                    5.6,
+                    2.2
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  1.5
+                ],
+                "to": [
+                  2.1,
+                  1.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4.3,
+                  1.5
+                ],
+                "to": [
+                  5.5,
+                  1.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  7.7,
+                  1.5
+                ],
+                "to": [
+                  8.7,
+                  1.5
+                ],
+                "arrow": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  1.5
+                ],
+                "text_he": "ק\"מ",
+                "text_en": "km"
+              },
+              {
+                "at": [
+                  3.2,
+                  1.5
+                ],
+                "text_he": "ליטרים",
+                "text_en": "litres"
+              },
+              {
+                "at": [
+                  6.6,
+                  1.5
+                ],
+                "text_he": "שקלים",
+                "text_en": "shekels"
+              }
+            ],
+            "caption_he": "חוליה אחרי חוליה: הקצבים נכפלים.",
+            "caption_en": "Link after link: the rates are multiplied."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$y$ משתנה פי $4$ מהר יותר מ-$u$, ו-$u$ משתנה פי $3$ מהר יותר מ-$x$. פי כמה מהר יותר משתנה $y$ מ-$x$?",
+            "prompt_en": "$y$ changes $4$ times as fast as $u$, and $u$ changes $3$ times as fast as $x$. How many times as fast as $x$ does $y$ change?",
+            "accept": [
+              "12"
+            ],
+            "hint_he": "כמו ליטרים ושקלים: כופלים.",
+            "hint_en": "As with litres and shekels: multiply.",
+            "right_he": "$4\\cdot3=12$.",
+            "right_en": "$4\\cdot3=12$.",
+            "slips": [
+              {
+                "answer": "7",
+                "say_he": "חיברתם. קצבים בשרשרת נכפלים.",
+                "say_en": "You added. Rates in a chain are multiplied."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "definition",
-      "title_en": "Chain Rule — Definition and Notation",
-      "title_he": "כלל השרשרת — הגדרה וסימון",
-      "body_en_md": "**The Chain Rule:** If $y = f(g(x))$ where $f$ and $g$ are differentiable, then\n$$\\frac{dy}{dx} = f'(g(x)) \\cdot g'(x).$$\n\nIn Leibniz notation with $u = g(x)$:\n$$\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}.$$\n\n**Identifying the layers:**\n- **Outer function** $f$: what you apply last.\n- **Inner function** $g$: what you apply first (the argument of $f$).\n\n**Common outer functions and their derivatives:**\n\n| Outer $f(u)$ | $f'(u)$ |\n|---|---|\n| $u^n$ | $nu^{n-1}$ |\n| $\\sqrt{u}$ | $\\dfrac{1}{2\\sqrt{u}}$ |\n| $e^u$ | $e^u$ |\n| $\\ln u$ | $\\dfrac{1}{u}$ |\n| $\\sin u$ | $\\cos u$ |\n| $\\cos u$ | $-\\sin u$ |\n\nThe chain rule says: **differentiate the outer function (evaluated at the inner), then multiply by the derivative of the inner function.**",
-      "body_he_md": "**כלל השרשרת:** אם $y = f(g(x))$ ו-$f$, $g$ גזירות, אז\n$$\\frac{dy}{dx} = f'(g(x)) \\cdot g'(x).$$\n\nבסימון לייבניץ עם $u = g(x)$:\n$$\\frac{dy}{dx} = \\frac{dy}{du} \\cdot \\frac{du}{dx}.$$\n\n**זיהוי השכבות:**\n- **פונקציה חיצונית** $f$: מה שמפעילים אחרון.\n- **פונקציה פנימית** $g$: מה שמפעילים ראשון (הארגומנט של $f$).\n\n**פונקציות חיצוניות נפוצות ונגזרותיהן:**\n\n| חיצונית $f(u)$ | $f'(u)$ |\n|---|---|\n| $u^n$ | $nu^{n-1}$ |\n| $\\sqrt{u}$ | $\\dfrac{1}{2\\sqrt{u}}$ |\n| $e^u$ | $e^u$ |\n| $\\ln u$ | $\\dfrac{1}{u}$ |\n| $\\sin u$ | $\\cos u$ |\n| $\\cos u$ | $-\\sin u$ |\n\nכלל השרשרת אומר: **גזור את הפונקציה החיצונית (מוצבת בפנימית), ואז כפול בנגזרת הפונקציה הפנימית.**"
+      "kind": "theory",
+      "title_en": "Inside and outside",
+      "title_he": "פנים וחוץ",
+      "body_en_md": "Before differentiating, identify. In $(5x-2)^3$ there are two operations, one after the other: first work out $5x-2$, and then raise to the third power.\n\n- What you work out **first** is the inside.\n- What you work out **last** is the outside.\n\n| The function | The inside |\n|---|---|\n| $(5x-2)^3$ | $5x-2$ |\n| $\\sqrt{x^2+9}$ | $x^2+9$ |\n| $\\frac{1}{4x+1}$ | $4x+1$ |\n\nTip: imagine putting a number into a calculator. The last button you press is the outside.",
+      "body_he_md": "לפני שגוזרים, מזהים. ב-$(5x-2)^3$ יש שתי פעולות, אחת אחרי השנייה: קודם מחשבים $5x-2$, ואז מעלים בחזקה שלישית.\n\n- מה שמחשבים **קודם** הוא הפנים.\n- מה שמחשבים **אחרון** הוא החוץ.\n\n| הפונקציה | הפנים |\n|---|---|\n| $(5x-2)^3$ | $5x-2$ |\n| $\\sqrt{x^2+9}$ | $x^2+9$ |\n| $\\frac{1}{4x+1}$ | $4x+1$ |\n\nטיפ: דמיינו שאתם מציבים מספר במחשבון. הלחיצה האחרונה היא החוץ.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה הפנים ב-$\\sqrt{3x-x^2}$?",
+            "prompt_en": "What is the inside of $\\sqrt{3x-x^2}$?",
+            "options_he": [
+              "$\\sqrt{x}$",
+              "$3x-x^2$",
+              "$x^2$"
+            ],
+            "options_en": [
+              "$\\sqrt{x}$",
+              "$3x-x^2$",
+              "$x^2$"
+            ],
+            "correct": 1,
+            "hint_he": "מה מחשבים לפני שמוציאים שורש?",
+            "hint_en": "What do you work out before taking the root?",
+            "right_he": "קודם מחשבים את כל מה שמתחת לשורש.",
+            "right_en": "First you work out everything under the root."
+          },
+          {
+            "prompt_he": "ובאיזו פונקציה **אין** פנים וחוץ, אלא מכפלה?",
+            "prompt_en": "And which function has **no** inside and outside, but is a product?",
+            "options_he": [
+              "$(x^2+1)^5$",
+              "$\\sqrt{x+4}$",
+              "$x\\cdot\\sqrt{x}$"
+            ],
+            "options_en": [
+              "$(x^2+1)^5$",
+              "$\\sqrt{x+4}$",
+              "$x\\cdot\\sqrt{x}$"
+            ],
+            "correct": 2,
+            "hint_he": "באיזו מהן כופלים שני חלקים?",
+            "hint_en": "In which one are two parts multiplied?",
+            "right_he": "ב-$x\\cdot\\sqrt x$ אף חלק לא נמצא בתוך השני. שם צריך את כלל המכפלה.",
+            "right_en": "In $x\\cdot\\sqrt x$ neither part is inside the other. That needs the product rule."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The rule: outside times inside",
+      "title_he": "הכלל: חוץ כפול פנים",
+      "body_en_md": "Call the inside $u$. Differentiate the outside, leave the inside as it is, and multiply by the derivative of the inside.\n\n$$(u^n)'=n\\cdot u^{n-1}\\cdot u'$$\n\nFor example, $(2x+1)^2$:\n\n1. The outside: $2(2x+1)$.\n2. The inside: $(2x+1)'=2$.\n3. Together: $2(2x+1)\\cdot2=8x+4$.\n\nYou can check: $(2x+1)^2=4x^2+4x+1$, and the derivative is $8x+4$. The same.\n\nThis is **the chain rule**. For any function: $\\big(f(g(x))\\big)'=f'(g(x))\\cdot g'(x)$.",
+      "body_he_md": "קוראים לפנים $u$. גוזרים את החוץ, משאירים את הפנים כמו שהוא, וכופלים בנגזרת של הפנים.\n\n$$(u^n)'=n\\cdot u^{n-1}\\cdot u'$$\n\nלדוגמה, $(2x+1)^2$:\n\n1. החוץ: $2(2x+1)$.\n2. הפנים: $(2x+1)'=2$.\n3. ביחד: $2(2x+1)\\cdot2=8x+4$.\n\nאפשר לבדוק: $(2x+1)^2=4x^2+4x+1$, והנגזרת היא $8x+4$. אותו דבר.\n\nזה **כלל השרשרת**. לכל פונקציה: $\\big(f(g(x))\\big)'=f'(g(x))\\cdot g'(x)$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              3
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    2.2,
+                    0.8
+                  ],
+                  [
+                    4.2,
+                    0.8
+                  ],
+                  [
+                    4.2,
+                    2.2
+                  ],
+                  [
+                    2.2,
+                    2.2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5.6,
+                    0.8
+                  ],
+                  [
+                    7.6,
+                    0.8
+                  ],
+                  [
+                    7.6,
+                    2.2
+                  ],
+                  [
+                    5.6,
+                    2.2
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  1.5
+                ],
+                "to": [
+                  2.1,
+                  1.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4.3,
+                  1.5
+                ],
+                "to": [
+                  5.5,
+                  1.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  7.7,
+                  1.5
+                ],
+                "to": [
+                  8.7,
+                  1.5
+                ],
+                "arrow": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  1.5
+                ],
+                "text": "x"
+              },
+              {
+                "at": [
+                  3.2,
+                  1.5
+                ],
+                "text_he": "2x+1",
+                "text_en": "2x+1"
+              },
+              {
+                "at": [
+                  6.6,
+                  1.5
+                ],
+                "text_he": "בריבוע",
+                "text_en": "squared"
+              }
+            ],
+            "caption_he": "הפנים קודם, החוץ אחריו.",
+            "caption_en": "The inside first, the outside after it."
+          }
+        ],
+        "key_he": "גוזרים את החוץ, משאירים את הפנים, וכופלים בנגזרת של הפנים.",
+        "key_en": "Differentiate the outside, leave the inside, and multiply by the derivative of the inside.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$(2x+1)^2$ ליד $x=1$: ב-$1$ יוצא $9$, וב-$1.01$ יוצא $9.1204$. השינוי $0.1204$ חלקי $0.01$ הוא בערך $12$. ולפי הכלל: $2\\cdot3\\cdot2=12$.",
+            "body_en": "$(2x+1)^2$ near $x=1$: at $1$ you get $9$, and at $1.01$ you get $9.1204$. The change $0.1204$ divided by $0.01$ is about $12$. And by the rule: $2\\cdot3\\cdot2=12$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "הגרף של הריבוע של 2x הוא הגרף של x בריבוע, מכווץ לחצי הרוחב. לכן הוא תלול פי שניים בכל גובה.",
+            "body_en": "The graph of the square of 2x is the graph of x squared, squeezed to half its width. So at every height it is twice as steep.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -2.4,
+                2.4
+              ],
+              "y": [
+                -0.5,
+                5
+              ],
+              "curves": [
+                {
+                  "f": "x^2"
+                },
+                {
+                  "f": "(2x)^2",
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [
+                1,
+                2
+              ],
+              "yticks": [],
+              "points": [
+                {
+                  "at": [
+                    2,
+                    4
+                  ]
+                },
+                {
+                  "at": [
+                    1,
+                    4
+                  ]
+                }
+              ],
+              "alt_he": "שתי פרבולות. הצרה מגיעה לגובה 4 בחצי הדרך.",
+              "alt_en": "Two parabolas. The narrow one reaches height 4 in half the distance."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "קודם הפנים משתנה, ואז החוץ מגיב לשינוי של הפנים. לכן יש שתי הגברות, אחת אחרי השנייה, והן נכפלות.",
+            "body_en": "First the inside changes, and then the outside reacts to the change of the inside. So there are two boosts, one after the other, and they multiply."
+          },
+          {
+            "kind": "life",
+            "body_he": "מתנה עטופה: פותחים קודם את העטיפה, ורק אז את הקופסה. גם כאן מתחילים מהשכבה החיצונית.",
+            "body_en": "A wrapped present: first you open the paper, and only then the box. Here too you start from the outer layer."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=(2x-5)^3$. כמה זה $f'(3)$?",
+            "prompt_en": "$f(x)=(2x-5)^3$. What is $f'(3)$?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "$f'(x)=3(2x-5)^2\\cdot2$",
+            "hint_en": "$f'(x)=3(2x-5)^2\\cdot2$",
+            "right_he": "$3\\cdot1^2\\cdot2=6$.",
+            "right_en": "$3\\cdot1^2\\cdot2=6$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "שכחתם לכפול בנגזרת של הפנים, 2.",
+                "say_en": "You forgot to multiply by the derivative of the inside, 2."
+              },
+              {
+                "answer": "1",
+                "say_he": "זה $f(3)$. שאלו על הנגזרת.",
+                "say_en": "That is $f(3)$. The question is about the derivative."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Power of a Linear Function",
-      "title_he": "דוגמה פתורה 1 — חזקה של פונקציה לינארית",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[(3x+1)^5]$\n\n### Move 1: Identify the layers.\n- Outer function: $f(u) = u^5$, so $f'(u) = 5u^4$.\n- Inner function: $g(x) = 3x+1$, so $g'(x) = 3$.\n\n### Move 2: Apply the chain rule.\n$$\\frac{d}{dx}[(3x+1)^5] = 5(3x+1)^4 \\cdot 3 = 15(3x+1)^4.$$\n\n**Exam tip:** Write the outer derivative with the inner plugged in, then multiply by inner derivative. Never forget that last multiplication — it is the most common chain-rule mistake.",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[(3x+1)^5]$\n\n### צעד 1: זיהוי השכבות.\n- פונקציה חיצונית: $f(u) = u^5$, ולכן $f'(u) = 5u^4$.\n- פונקציה פנימית: $g(x) = 3x+1$, ולכן $g'(x) = 3$.\n\n### צעד 2: יישום כלל השרשרת.\n$$\\frac{d}{dx}[(3x+1)^5] = 5(3x+1)^4 \\cdot 3 = 15(3x+1)^4.$$\n\n**עצה לבחינה:** כתבו את נגזרת החיצונית עם הפנימית מוצבת בה, ואז כפלו בנגזרת הפנימית. לעולם אל תשכחו את הכפל האחרון — זו טעות הכלל השרשרת הנפוצה ביותר."
+      "title_en": "A power, a root and a fraction",
+      "title_he": "חזקה, שורש ושבר",
+      "body_en_md": "**Differentiate: (a) $(x^2-3x)^4$. (b) $\\sqrt{x^2+9}$. (c) $\\frac{1}{4x+1}$.**\n\n(a) The inside is $x^2-3x$, and its derivative is $2x-3$. So:\n\n$$4(x^2-3x)^3(2x-3)$$\n\n(b) The derivative of a root is $\\frac{1}{2\\sqrt u}$, times $u'=2x$:\n\n$$\\frac{2x}{2\\sqrt{x^2+9}}=\\frac{x}{\\sqrt{x^2+9}}$$\n\n(c) The derivative of $\\frac1u$ is $-\\frac{1}{u^2}$, times $u'=4$:\n\n$$-\\frac{4}{(4x+1)^2}$$",
+      "body_he_md": "**גזרו: (א) $(x^2-3x)^4$. (ב) $\\sqrt{x^2+9}$. (ג) $\\frac{1}{4x+1}$.**\n\n(א) הפנים $x^2-3x$, והנגזרת שלו $2x-3$. לכן:\n\n$$4(x^2-3x)^3(2x-3)$$\n\n(ב) נגזרת של שורש היא $\\frac{1}{2\\sqrt u}$, כפול $u'=2x$:\n\n$$\\frac{2x}{2\\sqrt{x^2+9}}=\\frac{x}{\\sqrt{x^2+9}}$$\n\n(ג) הנגזרת של $\\frac1u$ היא $-\\frac{1}{u^2}$, כפול $u'=4$:\n\n$$-\\frac{4}{(4x+1)^2}$$",
+      "step": {
+        "key_he": "$(\\sqrt u)'=\\frac{u'}{2\\sqrt u}$",
+        "key_en": "$(\\sqrt u)'=\\frac{u'}{2\\sqrt u}$",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=\\sqrt{6x+4}$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=\\sqrt{6x+4}$. What is $f'(2)$?",
+            "accept": [
+              "3/4",
+              "0.75"
+            ],
+            "hint_he": "$f'(x)=\\frac{6}{2\\sqrt{6x+4}}$",
+            "hint_en": "$f'(x)=\\frac{6}{2\\sqrt{6x+4}}$",
+            "right_he": "$\\frac{6}{2\\cdot4}=\\frac34$.",
+            "right_en": "$\\frac{6}{2\\cdot4}=\\frac34$.",
+            "slips": [
+              {
+                "answer": "1/8",
+                "say_he": "חסרה הנגזרת של הפנים, 6.",
+                "say_en": "The derivative of the inside, 6, is missing."
+              },
+              {
+                "answer": "0.125",
+                "say_he": "חסרה הנגזרת של הפנים, 6.",
+                "say_en": "The derivative of the inside, 6, is missing."
+              }
+            ]
+          },
+          {
+            "prompt_he": "הנגזרת של $(7-x)^5$?",
+            "prompt_en": "The derivative of $(7-x)^5$?",
+            "options_he": [
+              "$5(7-x)^4$",
+              "$-5(7-x)^4$",
+              "$-(7-x)^4$"
+            ],
+            "options_en": [
+              "$5(7-x)^4$",
+              "$-5(7-x)^4$",
+              "$-(7-x)^4$"
+            ],
+            "correct": 1,
+            "hint_he": "מה הנגזרת של $7-x$?",
+            "hint_en": "What is the derivative of $7-x$?",
+            "right_he": "הנגזרת של הפנים היא $-1$, ולכן מופיע מינוס.",
+            "right_en": "The derivative of the inside is $-1$, so a minus appears."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "With e and ln too",
+      "title_he": "גם עם e ועם ln",
+      "body_en_md": "The rule does not change. Only the outside is different.\n\n- $(e^u)'=e^u\\cdot u'$. For example $(e^{x^2-1})'=2xe^{x^2-1}$.\n- $(\\ln u)'=\\frac{1}{u}\\cdot u'$. For example $(\\ln(x^2+1))'=\\frac{2x}{x^2+1}$.\n\nNote: in $e^u$ the power does **not** come down. The outside is \"$e$ to the power of something\", and its derivative is itself.",
+      "body_he_md": "הכלל לא משתנה. רק החוץ מתחלף.\n\n- $(e^u)'=e^u\\cdot u'$. למשל $(e^{x^2-1})'=2xe^{x^2-1}$.\n- $(\\ln u)'=\\frac{1}{u}\\cdot u'$. למשל $(\\ln(x^2+1))'=\\frac{2x}{x^2+1}$.\n\nשימו לב: ב-$e^u$ החזקה **לא** יורדת. החוץ הוא \"$e$ בחזקת משהו\", והנגזרת שלו היא הוא עצמו.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "$f(x)=e^{x^2-4}$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=e^{x^2-4}$. What is $f'(2)$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "$f'(x)=2xe^{x^2-4}$, ו-$e^0=1$.",
+            "hint_en": "$f'(x)=2xe^{x^2-4}$, and $e^0=1$.",
+            "right_he": "$2\\cdot2\\cdot e^0=4$.",
+            "right_en": "$2\\cdot2\\cdot e^0=4$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "חסרה הנגזרת של הפנים.",
+                "say_en": "The derivative of the inside is missing."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$f(x)=\\ln(x^2-3)$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=\\ln(x^2-3)$. What is $f'(2)$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "$\\frac{u'}{u}$",
+            "hint_en": "$\\frac{u'}{u}$",
+            "right_he": "$\\frac{2\\cdot2}{4-3}=4$.",
+            "right_en": "$\\frac{2\\cdot2}{4-3}=4$."
+          }
+        ],
+        "more": {
+          "title_he": "ב-5 יחידות: גם סינוס וקוסינוס",
+          "title_en": "At 5 units: sine and cosine too",
+          "body_he": "$(\\sin u)'=\\cos u\\cdot u'$ ו-$(\\cos u)'=-\\sin u\\cdot u'$. למשל $(\\sin3x)'=3\\cos3x$, ו-$(\\cos x^2)'=-2x\\sin x^2$.\n\nשימו לב ל-$\\sin^2x$. פירושו $(\\sin x)^2$, ולכן החוץ הוא הריבוע והפנים הוא הסינוס: $2\\sin x\\cos x$.",
+          "body_en": "$(\\sin u)'=\\cos u\\cdot u'$ and $(\\cos u)'=-\\sin u\\cdot u'$. For example $(\\sin3x)'=3\\cos3x$, and $(\\cos x^2)'=-2x\\sin x^2$.\n\nWatch out for $\\sin^2x$. It means $(\\sin x)^2$, so the outside is the square and the inside is the sine: $2\\sin x\\cos x$."
+        }
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Chain Rule with Exponential",
-      "title_he": "דוגמה פתורה 2 — כלל שרשרת עם אקספוננט",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[e^{x^2+1}]$\n\n### Move 1: Identify the layers.\n- Outer: $f(u) = e^u$, $f'(u) = e^u$.\n- Inner: $g(x) = x^2+1$, $g'(x) = 2x$.\n\n### Move 2: Apply chain rule.\n$$\\frac{d}{dx}[e^{x^2+1}] = e^{x^2+1} \\cdot 2x = 2xe^{x^2+1}.$$\n\n**Key observation:** $e^u$ differentiates to itself — the exponential is its own outer derivative. The chain rule supplies the inner factor $2x$.",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[e^{x^2+1}]$\n\n### צעד 1: זיהוי השכבות.\n- חיצונית: $f(u) = e^u$, $f'(u) = e^u$.\n- פנימית: $g(x) = x^2+1$, $g'(x) = 2x$.\n\n### צעד 2: יישום כלל שרשרת.\n$$\\frac{d}{dx}[e^{x^2+1}] = e^{x^2+1} \\cdot 2x = 2xe^{x^2+1}.$$\n\n**תצפית מרכזית:** $e^u$ נגזר לעצמו — האקספוננט הוא הנגזרת החיצונית של עצמו. כלל השרשרת מספק את הגורם הפנימי $2x$."
+      "title_en": "Three layers",
+      "title_he": "שלוש שכבות",
+      "body_en_md": "Sometimes the inside has an inside of its own. Work from the outside in, and multiply at each layer.\n\n**Given $f(x)=\\left(1+\\sqrt{2x+1}\\right)^3$. Work out $f'(4)$.**\n\n1. Outer layer, third power: $3\\left(1+\\sqrt{2x+1}\\right)^2$.\n2. Middle layer, the root: $\\frac{1}{2\\sqrt{2x+1}}$. The $1$ disappears.\n3. Inner layer, $2x+1$: $2$.\n4. Put in $x=4$: the root is $\\sqrt9=3$, and the brackets $1+3=4$.\n5. Multiply: $3\\cdot4^2\\cdot\\frac{1}{6}\\cdot2=16$.\n\nWhen the question asks for a value at a point, you can put the number in before tidying up. It is shorter.",
+      "body_he_md": "לפעמים בתוך הפנים יש עוד פנים. עובדים מבחוץ פנימה, וכופלים בכל שכבה.\n\n**נתונה $f(x)=\\left(1+\\sqrt{2x+1}\\right)^3$. חשבו את $f'(4)$.**\n\n1. שכבה חיצונית, חזקה שלישית: $3\\left(1+\\sqrt{2x+1}\\right)^2$.\n2. שכבה אמצעית, השורש: $\\frac{1}{2\\sqrt{2x+1}}$. ה-$1$ נעלם.\n3. שכבה פנימית, $2x+1$: $2$.\n4. מציבים $x=4$: השורש הוא $\\sqrt9=3$, והסוגריים $1+3=4$.\n5. כופלים: $3\\cdot4^2\\cdot\\frac{1}{6}\\cdot2=16$.\n\nכשמבקשים ערך בנקודה, אפשר להציב לפני שמסדרים. זה קצר יותר.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              8,
+              4.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.4,
+                    0.3
+                  ],
+                  [
+                    7.6,
+                    0.3
+                  ],
+                  [
+                    7.6,
+                    4.3
+                  ],
+                  [
+                    0.4,
+                    4.3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1.4,
+                    0.8
+                  ],
+                  [
+                    6.6,
+                    0.8
+                  ],
+                  [
+                    6.6,
+                    3.3
+                  ],
+                  [
+                    1.4,
+                    3.3
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    2.4,
+                    1.1
+                  ],
+                  [
+                    5.6,
+                    1.1
+                  ],
+                  [
+                    5.6,
+                    2.3
+                  ],
+                  [
+                    2.4,
+                    2.3
+                  ]
+                ],
+                "tone": "warm"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  4,
+                  3.8
+                ],
+                "text_he": "חזקה שלישית",
+                "text_en": "third power"
+              },
+              {
+                "at": [
+                  4,
+                  2.8
+                ],
+                "text_he": "שורש",
+                "text_en": "root"
+              },
+              {
+                "at": [
+                  4,
+                  1.7
+                ],
+                "text": "2x+1"
+              }
+            ],
+            "caption_he": "שכבה בתוך שכבה. מתחילים מהחיצונית.",
+            "caption_en": "A layer inside a layer. Start with the outer one."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=\\left((2x-1)^2+1\\right)^3$. כמה זה $f'(1)$?",
+            "prompt_en": "$f(x)=\\left((2x-1)^2+1\\right)^3$. What is $f'(1)$?",
+            "accept": [
+              "48"
+            ],
+            "hint_he": "שלוש שכבות: $3(\\ldots)^2$, אחר כך $2(2x-1)$, אחר כך $2$.",
+            "hint_en": "Three layers: $3(\\ldots)^2$, then $2(2x-1)$, then $2$.",
+            "right_he": "$3\\cdot2^2\\cdot2\\cdot1\\cdot2=48$.",
+            "right_en": "$3\\cdot2^2\\cdot2\\cdot1\\cdot2=48$.",
+            "slips": [
+              {
+                "answer": "24",
+                "say_he": "חסרה השכבה הפנימית ביותר, כפול 2.",
+                "say_en": "The innermost layer is missing, times 2."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Chain Rule with Trigonometric",
-      "title_he": "דוגמה פתורה 3 — כלל שרשרת עם טריגונומטריה",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[\\sin(3x^2)]$\n\n### Move 1: Layers.\n- Outer: $f(u) = \\sin u$, $f'(u) = \\cos u$.\n- Inner: $g(x) = 3x^2$, $g'(x) = 6x$.\n\n### Move 2: Chain rule.\n$$\\frac{d}{dx}[\\sin(3x^2)] = \\cos(3x^2) \\cdot 6x = 6x\\cos(3x^2).$$\n\n**Typical Bagrut phrasing:** \"נגזור את הפונקציה\" — identify composite structure first, then apply the rule.",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[\\sin(3x^2)]$\n\n### צעד 1: שכבות.\n- חיצונית: $f(u) = \\sin u$, $f'(u) = \\cos u$.\n- פנימית: $g(x) = 3x^2$, $g'(x) = 6x$.\n\n### צעד 2: כלל שרשרת.\n$$\\frac{d}{dx}[\\sin(3x^2)] = \\cos(3x^2) \\cdot 6x = 6x\\cos(3x^2).$$\n\n**ניסוח בגרות טיפוסי:** \"נגזור את הפונקציה\" — זהו את המבנה המורכב תחילה, ואז יישמו את הכלל."
+      "title_en": "An exam question: tangent and extrema",
+      "title_he": "שאלה מבחינה: משיק ונקודות קיצון",
+      "body_en_md": "**Given $f(x)=(x^2-4)^3$.**\n**(a) Find the tangent at $x=1$. (b) Find where $f'(x)=0$. (c) What kind of point is each one?**\n\n(a)\n1. $f'(x)=3(x^2-4)^2\\cdot2x$, which is $6x(x^2-4)^2$.\n2. $f(1)=-27$, $f'(1)=6\\cdot9=54$.\n3. $y+27=54(x-1)$, which is $y=54x-81$.\n\n(b) $6x(x^2-4)^2=0$: $x=0$, $x=2$, $x=-2$.\n\n(c) $(x^2-4)^2$ is never negative. So the sign of $f'$ is the sign of $x$: negative left of $0$ and positive right of it.\n- $(0,-64)$ is a **minimum**.\n- At $\\pm2$ the sign does not change. The graph is flat for a moment, but there is no extremum there.",
+      "body_he_md": "**נתונה $f(x)=(x^2-4)^3$.**\n**(א) מצאו את המשיק ב-$x=1$. (ב) מצאו איפה $f'(x)=0$. (ג) מה סוג כל נקודה?**\n\n(א)\n1. $f'(x)=3(x^2-4)^2\\cdot2x$, כלומר $6x(x^2-4)^2$.\n2. $f(1)=-27$, $f'(1)=6\\cdot9=54$.\n3. $y+27=54(x-1)$, כלומר $y=54x-81$.\n\n(ב) $6x(x^2-4)^2=0$: $x=0$, $x=2$, $x=-2$.\n\n(ג) $(x^2-4)^2$ אף פעם לא שלילי. לכן הסימן של $f'$ הוא הסימן של $x$: שלילי משמאל ל-$0$ וחיובי מימין.\n- $(0,-64)$ היא **מינימום**.\n- ב-$\\pm2$ הסימן לא מתחלף. הגרף שטוח לרגע, אבל אין שם קיצון.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.7,
+              2.7
+            ],
+            "y": [
+              -75,
+              35
+            ],
+            "curves": [
+              {
+                "f": "(x^2-4)^3"
+              }
+            ],
+            "xticks": [
+              -2,
+              2
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  0,
+                  -64
+                ]
+              },
+              {
+                "at": [
+                  2,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  -2,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "רואים מהגרף: שטוח בשלושה מקומות, אבל מינימום רק באמצע.",
+            "caption_en": "You can see it from the graph: flat in three places, but a minimum only in the middle."
+          }
+        ],
+        "key_he": "לא פותחים סוגריים. הצורה המפורקת מראה מיד איפה $f'=0$.",
+        "key_en": "Do not expand the brackets. The factored form shows at once where $f'=0$.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=(x^2-2x)^4$. בכמה ערכי $x$ שונים $f'(x)=0$?",
+            "prompt_en": "$f(x)=(x^2-2x)^4$. For how many different values of $x$ is $f'(x)=0$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$f'(x)=4(x^2-2x)^3(2x-2)$",
+            "hint_en": "$f'(x)=4(x^2-2x)^3(2x-2)$",
+            "right_he": "$x^2-2x=0$ נותן $0$ ו-$2$. $2x-2=0$ נותן $1$. ביחד שלושה.",
+            "right_en": "$x^2-2x=0$ gives $0$ and $2$. $2x-2=0$ gives $1$. Three together.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "מצאתם רק את $2x-2=0$. גם הסוגריים יכולים להתאפס.",
+                "say_en": "You found only $2x-2=0$. The brackets can be zero too."
+              },
+              {
+                "answer": "2",
+                "say_he": "יש שני גורמים. בדקו את שניהם.",
+                "say_en": "There are two factors. Check both."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Common Mistakes",
-      "title_he": "טעויות נפוצות",
-      "body_en_md": "1. **Forgetting the inner derivative:** $\\dfrac{d}{dx}[(2x+1)^3] \\neq 3(2x+1)^2$. The correct answer is $3(2x+1)^2 \\cdot 2 = 6(2x+1)^2$. Always multiply by $g'(x)$.\n\n2. **Differentiating the inner function incorrectly:** Identify $g(x)$ carefully before differentiating it. For $g(x) = x^2 - 5x + 3$, we get $g'(x) = 2x - 5$, not just $2x$.\n\n3. **Confusing multiple layers:** For $\\sin^2(3x)$, there are THREE layers: power 2, sine, linear. Work outward: $(\\sin(3x))^2 \\to 2\\sin(3x) \\cdot \\cos(3x) \\cdot 3 = 6\\sin(3x)\\cos(3x)$.\n\n4. **Forgetting to substitute the inner function:** Write $f'(g(x))$, not $f'(x)$. The outer derivative is evaluated AT the inner function.",
-      "body_he_md": "1. **שכחת הנגזרת הפנימית:** $\\dfrac{d}{dx}[(2x+1)^3] \\neq 3(2x+1)^2$. התשובה הנכונה היא $3(2x+1)^2 \\cdot 2 = 6(2x+1)^2$. תמיד כפלו ב-$g'(x)$.\n\n2. **גזירה שגויה של הפנימית:** זהו את $g(x)$ בזהירות לפני גזירתה. עבור $g(x) = x^2 - 5x + 3$, מקבלים $g'(x) = 2x - 5$, לא רק $2x$.\n\n3. **בלבול עם שכבות מרובות:** ל-$\\sin^2(3x)$ יש שלוש שכבות: חזקה 2, סינוס, לינארי. עבדו מבחוץ פנימה: $(\\sin(3x))^2 \\to 2\\sin(3x)\\cdot\\cos(3x)\\cdot 3 = 6\\sin(3x)\\cos(3x)$.\n\n4. **שכחת להציב את הפנימית:** כתבו $f'(g(x))$, לא $f'(x)$. הנגזרת החיצונית מוצבת בפנימית."
-    },
-    {
-      "kind": "why_matters",
-      "title_en": "Why the Chain Rule Matters",
-      "title_he": "למה כלל השרשרת חשוב",
-      "body_en_md": "The chain rule connects to virtually every advanced calculus topic:\n- **Implicit differentiation** (concept:derivatives_implicit): every $y$-term differentiated w.r.t. $x$ uses the chain rule.\n- **Related rates**: differentiating position-time equations chains time through spatial variables.\n- **Integration by substitution** (concept:integrals_substitution_basic): $u$-substitution reverses the chain rule.\n- **Exponential growth models**: $\\dfrac{d}{dt}[e^{kt}] = ke^{kt}$ — the chain rule gives the rate constant.\n\nOn the Bagrut, roughly **70% of derivative questions** require the chain rule at some step.",
-      "body_he_md": "כלל השרשרת מתחבר לכמעט כל נושא בחדו״א:\n- **גזירה סמויה** (concept:derivatives_implicit): כל איבר $y$ המגוזר לפי $x$ משתמש בכלל שרשרת.\n- **קצבים קשורים**: גזירת משוואות מיקום-זמן משרשרת את הזמן דרך משתנים מרחביים.\n- **אינטגרציה בהצבה** (concept:integrals_substitution_basic): הצבת $u$ הופכת את כלל השרשרת.\n- **מודלי גדילה אקספוננציאלית**: $\\dfrac{d}{dt}[e^{kt}] = ke^{kt}$ — כלל השרשרת נותן את קבוע הקצב.\n\nבבגרות, כ-**70% משאלות הנגזרת** דורשות את כלל השרשרת בשלב כלשהו."
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Rates in a chain are multiplied.\n2. First identify: what is the inside and what is the outside?\n3. Differentiate the outside, leave the inside, multiply by the derivative of the inside.\n4. Three layers? Three factors.\n5. Do not expand the brackets when looking for $f'=0$.\n\nNow on your own: **given $f(x)=\\sqrt{x^2+16}$.**",
+      "body_he_md": "1. קצבים בשרשרת נכפלים.\n2. קודם מזהים: מה הפנים ומה החוץ?\n3. גוזרים את החוץ, משאירים את הפנים, כופלים בנגזרת של הפנים.\n4. שלוש שכבות? שלושה כופלים.\n5. לא פותחים סוגריים כשמחפשים $f'=0$.\n\nעכשיו לבד: **נתונה $f(x)=\\sqrt{x^2+16}$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "כמה זה $f'(3)$?",
+            "prompt_en": "What is $f'(3)$?",
+            "accept": [
+              "3/5",
+              "0.6"
+            ],
+            "hint_he": "מה הפנים, ומה הנגזרת שלו?",
+            "hint_en": "What is the inside, and what is its derivative?",
+            "right_he": "$\\frac{3}{\\sqrt{25}}=\\frac35$.",
+            "right_en": "$\\frac{3}{\\sqrt{25}}=\\frac35$."
+          },
+          {
+            "prompt_he": "מה הערך הקטן ביותר של הפונקציה?",
+            "prompt_en": "What is the least value of the function?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "איפה $f'(x)=0$?",
+            "hint_en": "Where is $f'(x)=0$?",
+            "right_he": "$f'(x)=0$ ב-$x=0$, ושם $f(0)=\\sqrt{16}=4$.",
+            "right_en": "$f'(x)=0$ at $x=0$, and there $f(0)=\\sqrt{16}=4$.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "זה ה-$x$. הערך של הפונקציה הוא $f(0)$.",
+                "say_en": "That is the $x$. The value of the function is $f(0)$."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "questions": [
     {
-      "id": "q1",
       "kind": "mcq",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "derivatives_chain_rule_apply_power_composite",
-        "derivatives_chain_rule_apply_composite"
-      ],
-      "stem_en": "What is $\\dfrac{d}{dx}[(2x-3)^4]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[(2x-3)^4]$?",
+      "difficulty": "easy",
+      "stem_en": "What is the inside of $(x^3+2)^6$?",
+      "stem_he": "מה הפנים ב-$(x^3+2)^6$?",
       "answer_payload": {
         "options_en": [
-          "$4(2x-3)^3$",
-          "$8(2x-3)^3$",
-          "$4(2x-3)^3 \\cdot 2x$",
-          "$8(2x-3)^4$"
+          "$x^3+2$",
+          "$x^3$",
+          "$x^6$"
         ],
         "options_he": [
-          "$4(2x-3)^3$",
-          "$8(2x-3)^3$",
-          "$4(2x-3)^3 \\cdot 2x$",
-          "$8(2x-3)^4$"
+          "$x^3+2$",
+          "$x^3$",
+          "$x^6$"
         ],
-        "correct_index": 1
+        "correct_index": 0
       },
-      "explanation_en": "Outer derivative: $4(2x-3)^3$. Inner derivative: $2$. Product: $4(2x-3)^3 \\cdot 2 = 8(2x-3)^3$.",
-      "explanation_he": "נגזרת חיצונית: $4(2x-3)^3$. נגזרת פנימית: $2$. מכפלה: $4(2x-3)^3 \\cdot 2 = 8(2x-3)^3$.",
-      "facets": [
-        "graphical_derivative"
-      ]
-    },
-    {
-      "id": "q2",
-      "kind": "mcq",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "derivatives_chain_rule_apply_exponential_composite",
-        "derivatives_chain_rule_apply_composite"
-      ],
-      "stem_en": "What is $\\dfrac{d}{dx}[e^{3x}]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[e^{3x}]$?",
-      "answer_payload": {
-        "options_en": [
-          "$e^{3x}$",
-          "$3e^{3x}$",
-          "$3xe^{3x-1}$",
-          "$e^3$"
-        ],
-        "options_he": [
-          "$e^{3x}$",
-          "$3e^{3x}$",
-          "$3xe^{3x-1}$",
-          "$e^3$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "Outer: $(e^u)' = e^u$. Inner: $(3x)' = 3$. Result: $e^{3x} \\cdot 3 = 3e^{3x}$.",
-      "explanation_he": "חיצונית: $(e^u)' = e^u$. פנימית: $(3x)' = 3$. תוצאה: $e^{3x} \\cdot 3 = 3e^{3x}$."
-    },
-    {
-      "id": "q3",
-      "kind": "mcq",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_chain_rule_apply_trig_composite",
-        "derivatives_chain_rule_apply_composite"
-      ],
-      "stem_en": "What is $\\dfrac{d}{dx}[\\cos(x^2+1)]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[\\cos(x^2+1)]$?",
-      "answer_payload": {
-        "options_en": [
-          "$-\\sin(x^2+1)$",
-          "$-2x\\sin(x^2+1)$",
-          "$2x\\cos(x^2+1)$",
-          "$-2x\\cos(x^2+1)$"
-        ],
-        "options_he": [
-          "$-\\sin(x^2+1)$",
-          "$-2x\\sin(x^2+1)$",
-          "$2x\\cos(x^2+1)$",
-          "$-2x\\cos(x^2+1)$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "Outer: $(\\cos u)' = -\\sin u$. Inner: $(x^2+1)' = 2x$. Result: $-\\sin(x^2+1)\\cdot 2x$.",
-      "explanation_he": "חיצונית: $(\\cos u)' = -\\sin u$. פנימית: $(x^2+1)' = 2x$. תוצאה: $-\\sin(x^2+1)\\cdot 2x$."
-    },
-    {
-      "id": "q4",
-      "kind": "true_false",
-      "difficulty": "medium",
+      "explanation_en": "First you work out what is in the brackets.",
+      "explanation_he": "קודם מחשבים את מה שבסוגריים.",
       "skill_atoms": [
         "derivatives_chain_rule_identify_inner_outer"
       ],
-      "stem_en": "The derivative of $\\sqrt{5x+2}$ is $\\dfrac{5}{2\\sqrt{5x+2}}$.",
-      "stem_he": "הנגזרת של $\\sqrt{5x+2}$ היא $\\dfrac{5}{2\\sqrt{5x+2}}$.",
-      "answer_payload": {
-        "correct": true
-      },
-      "explanation_en": "Outer: $(\\sqrt{u})' = \\tfrac{1}{2\\sqrt{u}}$. Inner: $(5x+2)' = 5$. Product: $\\tfrac{1}{2\\sqrt{5x+2}} \\cdot 5 = \\tfrac{5}{2\\sqrt{5x+2}}$. ✓",
-      "explanation_he": "חיצונית: $(\\sqrt{u})' = \\tfrac{1}{2\\sqrt{u}}$. פנימית: $(5x+2)' = 5$. מכפלה: $\\tfrac{1}{2\\sqrt{5x+2}} \\cdot 5 = \\tfrac{5}{2\\sqrt{5x+2}}$. ✓"
+      "ord": 1
     },
     {
-      "id": "q5",
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Which function needs the chain rule?",
+      "stem_he": "באיזו פונקציה צריך את כלל השרשרת?",
+      "answer_payload": {
+        "options_en": [
+          "$x^3+5x$",
+          "$x^2\\cdot e^x$",
+          "$(4x-1)^7$"
+        ],
+        "options_he": [
+          "$x^3+5x$",
+          "$x^2\\cdot e^x$",
+          "$(4x-1)^7$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "Only in $(4x-1)^7$ is there an expression inside another operation.",
+      "explanation_he": "רק ב-$(4x-1)^7$ יש ביטוי בתוך פעולה אחרת.",
+      "skill_atoms": [
+        "derivatives_chain_rule_identify_inner_outer"
+      ],
+      "ord": 2
+    },
+    {
       "kind": "numeric",
-      "difficulty": "hard",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=(3x-2)^2$. Find $f'(1)$.",
+      "stem_he": "$f(x)=(3x-2)^2$. מצאו את $f'(1)$.",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "$2(3x-2)\\cdot3$, so $6$.",
+      "explanation_he": "$2(3x-2)\\cdot3$, ולכן $6$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\left((5x)^2\\right)'=2\\cdot5x$.",
+      "stem_he": "נכון או לא נכון: $\\left((5x)^2\\right)'=2\\cdot5x$.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "A factor of $5$ is missing: $2\\cdot5x\\cdot5=50x$.",
+      "explanation_he": "חסר כפול $5$: $2\\cdot5x\\cdot5=50x$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is the derivative of $(x^2+5)^3$?",
+      "stem_he": "מה הנגזרת של $(x^2+5)^3$?",
+      "answer_payload": {
+        "options_en": [
+          "$3(x^2+5)^2$",
+          "$6x(x^2+5)^2$",
+          "$3(2x)^2$"
+        ],
+        "options_he": [
+          "$3(x^2+5)^2$",
+          "$6x(x^2+5)^2$",
+          "$3(2x)^2$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$3(x^2+5)^2\\cdot2x$.",
+      "explanation_he": "$3(x^2+5)^2\\cdot2x$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=\\sqrt{x^2+5}$. Find $f'(2)$ (a fraction or a decimal).",
+      "stem_he": "$f(x)=\\sqrt{x^2+5}$. מצאו את $f'(2)$ (שבר או מספר עשרוני).",
+      "correct_answer": "0.6667",
+      "answer_payload": {
+        "value": 0.6667
+      },
+      "explanation_en": "$\\frac{x}{\\sqrt{x^2+5}}=\\frac23$.",
+      "explanation_he": "$\\frac{x}{\\sqrt{x^2+5}}=\\frac23$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=(5-2x)^4$. Find $f'(2)$.",
+      "stem_he": "$f(x)=(5-2x)^4$. מצאו את $f'(2)$.",
+      "correct_answer": "-8",
+      "answer_payload": {
+        "value": -8
+      },
+      "explanation_en": "$4(5-2x)^3\\cdot(-2)$, and at $2$: $4\\cdot1\\cdot(-2)=-8$.",
+      "explanation_he": "$4(5-2x)^3\\cdot(-2)$, וב-$2$: $4\\cdot1\\cdot(-2)=-8$.",
       "skill_atoms": [
         "derivatives_chain_rule_evaluate_at_point"
       ],
-      "stem_en": "If $f(x) = (x^2+3)^3$, find $f'(1)$.",
-      "stem_he": "אם $f(x) = (x^2+3)^3$, חשב את $f'(1)$.",
-      "answer_payload": {
-        "value": 96,
-        "tolerance": 0.1
-      },
-      "explanation_en": "$f'(x) = 3(x^2+3)^2 \\cdot 2x$. At $x=1$: $3(1+3)^2 \\cdot 2 = 3 \\cdot 16 \\cdot 2 = 96$.",
-      "explanation_he": "$f'(x) = 3(x^2+3)^2 \\cdot 2x$. ב-$x=1$: $3(1+3)^2 \\cdot 2 \\cdot 1 = 3 \\cdot 16 \\cdot 2 = 96$."
+      "ord": 7
     },
     {
-      "id": "q6",
-      "kind": "derivation",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_chain_rule_apply_ln_composite"
-      ],
-      "stem_en": "Derive $\\dfrac{d}{dx}[\\ln(x^2+4)]$ step by step.",
-      "stem_he": "גזור שלב אחר שלב את $\\dfrac{d}{dx}[\\ln(x^2+4)]$.",
-      "answer_payload": {
-        "steps_en": [
-          "Identify outer function: $f(u) = \\ln u$, so $f'(u) = \\dfrac{1}{u}$.",
-          "Identify inner function: $g(x) = x^2+4$, so $g'(x) = 2x$.",
-          "Apply chain rule: $f'(g(x)) \\cdot g'(x) = \\dfrac{1}{x^2+4} \\cdot 2x$.",
-          "Simplify: $\\dfrac{2x}{x^2+4}$."
-        ],
-        "steps_he": [
-          "זיהוי פונקציה חיצונית: $f(u) = \\ln u$, ולכן $f'(u) = \\dfrac{1}{u}$.",
-          "זיהוי פונקציה פנימית: $g(x) = x^2+4$, ולכן $g'(x) = 2x$.",
-          "יישום כלל שרשרת: $f'(g(x)) \\cdot g'(x) = \\dfrac{1}{x^2+4} \\cdot 2x$.",
-          "פישוט: $\\dfrac{2x}{x^2+4}$."
-        ]
-      },
-      "explanation_en": "Using chain rule on $\\ln(\\cdot)$: outer derivative $1/u$ evaluated at inner gives $1/(x^2+4)$; multiply by inner derivative $2x$.",
-      "explanation_he": "שימוש בכלל שרשרת על $\\ln(\\cdot)$: נגזרת חיצונית $1/u$ מוצבת בפנימית נותנת $1/(x^2+4)$; כפל בנגזרת פנימית $2x$."
-    },
-    {
-      "id": "q7",
-      "kind": "fill_blank",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_chain_rule_apply_power_composite"
-      ],
-      "stem_en": "Complete: $\\dfrac{d}{dx}[(x^3-1)^7] = 7(x^3-1)^6 \\cdot$ ____.",
-      "stem_he": "השלם: $\\dfrac{d}{dx}[(x^3-1)^7] = 7(x^3-1)^6 \\cdot$ ____.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "3x^2",
-          "3x²"
-        ]
-      },
-      "explanation_en": "The inner function $g(x) = x^3-1$ has derivative $g'(x) = 3x^2$. The chain rule requires multiplying by this inner derivative.",
-      "explanation_he": "הפונקציה הפנימית $g(x) = x^3-1$ נגזרתה $g'(x) = 3x^2$. כלל השרשרת דורש כפל בנגזרת הפנימית."
-    },
-    {
-      "id": "q8",
-      "kind": "ordering",
+      "kind": "numeric",
       "difficulty": "medium",
-      "skill_atoms": [
-        "derivatives_chain_rule_identify_inner_outer"
-      ],
-      "stem_en": "Put the chain rule steps in order for $\\dfrac{d}{dx}[\\sin(4x)]$:",
-      "stem_he": "סדר את שלבי כלל השרשרת עבור $\\dfrac{d}{dx}[\\sin(4x)]$:",
+      "stem_en": "$f(x)=e^{3x-6}$. Find $f'(2)$.",
+      "stem_he": "$f(x)=e^{3x-6}$. מצאו את $f'(2)$.",
+      "correct_answer": "3",
       "answer_payload": {
-        "steps_en": [
-          "Identify outer: $f(u)=\\sin u$, inner: $g(x)=4x$",
-          "Differentiate outer: $f'(u)=\\cos u$",
-          "Differentiate inner: $g'(x)=4$",
-          "Combine: $\\cos(4x) \\cdot 4 = 4\\cos(4x)$"
-        ],
-        "steps_he": [
-          "זיהוי: חיצונית $f(u)=\\sin u$, פנימית $g(x)=4x$",
-          "גזירת החיצונית: $f'(u)=\\cos u$",
-          "גזירת הפנימית: $g'(x)=4$",
-          "שילוב: $\\cos(4x) \\cdot 4 = 4\\cos(4x)$"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "value": 3
       },
-      "explanation_en": "The standard chain rule sequence: identify layers, differentiate each, multiply them together.",
-      "explanation_he": "רצף כלל השרשרת הסטנדרטי: זיהוי שכבות, גזירת כל אחת, כפל."
-    },
-    {
-      "id": "q9",
-      "kind": "mcq",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_chain_rule_nested_composite"
-      ],
-      "stem_en": "What is $\\dfrac{d}{dx}[e^{\\sin x}]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[e^{\\sin x}]$?",
-      "answer_payload": {
-        "options_en": [
-          "$e^{\\sin x}$",
-          "$\\cos x \\cdot e^{\\sin x}$",
-          "$\\sin x \\cdot e^{\\cos x}$",
-          "$e^{\\cos x}$"
-        ],
-        "options_he": [
-          "$e^{\\sin x}$",
-          "$\\cos x \\cdot e^{\\sin x}$",
-          "$\\sin x \\cdot e^{\\cos x}$",
-          "$e^{\\cos x}$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "Outer: $e^u$ with $u=\\sin x$, derivative $e^{\\sin x}$. Inner: $(\\sin x)' = \\cos x$. Product: $e^{\\sin x} \\cos x$.",
-      "explanation_he": "חיצונית: $e^u$ עם $u=\\sin x$, נגזרת $e^{\\sin x}$. פנימית: $(\\sin x)' = \\cos x$. מכפלה: $e^{\\sin x} \\cos x$."
-    },
-    {
-      "id": "q10",
-      "kind": "open",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_chain_rule_nested_composite",
-        "derivatives_chain_rule_apply_power_composite"
-      ],
-      "stem_en": "Find the derivative of $f(x) = \\left(\\sin(x^2)\\right)^3$ and explain each application of the chain rule.",
-      "stem_he": "מצא את נגזרת $f(x) = \\left(\\sin(x^2)\\right)^3$ והסבר כל יישום של כלל השרשרת.",
-      "answer_payload": {
-        "rubric_en": "Identifies three layers (power, sine, quadratic). Applies chain rule twice correctly. States $f'(x) = 3\\sin^2(x^2) \\cdot \\cos(x^2) \\cdot 2x = 6x\\sin^2(x^2)\\cos(x^2)$.",
-        "rubric_he": "מזהה שלוש שכבות (חזקה, סינוס, ריבועי). מיישם כלל שרשרת פעמיים נכון. מציין $f'(x) = 3\\sin^2(x^2) \\cdot \\cos(x^2) \\cdot 2x = 6x\\sin^2(x^2)\\cos(x^2)$."
-      },
-      "explanation_en": "Layer 1 (outermost): $u^3$ with $u=\\sin(x^2)$, gives $3u^2 = 3\\sin^2(x^2)$. Layer 2: $\\sin(v)$ with $v=x^2$, gives $\\cos(x^2)$. Layer 3: $x^2$ gives $2x$. Chain rule: $3\\sin^2(x^2) \\cdot \\cos(x^2) \\cdot 2x$.",
-      "explanation_he": "שכבה 1 (חיצונית): $u^3$ עם $u=\\sin(x^2)$, נותנת $3\\sin^2(x^2)$. שכבה 2: $\\sin(v)$ עם $v=x^2$, נותנת $\\cos(x^2)$. שכבה 3: $x^2$ נותנת $2x$. כלל שרשרת: $3\\sin^2(x^2) \\cdot \\cos(x^2) \\cdot 2x$."
-    },
-    {
-      "id": "derivatives_chain_rule-facet-graphical_derivative",
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "graphical_derivative"
-      ],
+      "explanation_en": "$3e^{3x-6}$, and $e^0=1$.",
+      "explanation_he": "$3e^{3x-6}$, ו-$e^0=1$.",
       "skill_atoms": [
         "derivatives_chain_rule_apply_composite",
-        "derivatives_chain_rule_identify_inner_outer"
+        "derivatives_chain_rule_evaluate_at_point"
       ],
-      "stem_en": "The graph of $f(x)=(x^2-1)^3$ decreases for $x<0$, increases for $x>0$, and has flat (zero-slope) points at $x=-1$, $x=0$, $x=1$. Compute $f'(x)$ with the chain rule and show it matches this reading from the graph: find where $f'(x)=0$ and the sign of $f'$ on each side of $x=0$.",
-      "stem_he": "הגרף של $f(x)=(x^2-1)^3$ יורד עבור $x<0$, עולה עבור $x>0$, ויש לו נקודות שטוחות (שיפוע אפס) ב-$x=-1$, $x=0$, $x=1$. חשבו את $f'(x)$ בעזרת כלל השרשרת והראו שהתוצאה תואמת את הקריאה מהגרף: מצאו היכן $f'(x)=0$ ומה סימן $f'$ מכל צד של $x=0$.",
+      "ord": 8
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=(2x-3)^4$.\n(a) What is the inside and what is the outside?\n(b) Find $f'(x)$.\n(c) Find the equation of the tangent at $x=2$.",
+      "stem_he": "נתונה $f(x)=(2x-3)^4$.\n(א) מה הפנים ומה החוץ?\n(ב) מצאו את $f'(x)$.\n(ג) מצאו את משוואת המשיק ב-$x=2$.",
+      "correct_answer": "y=8x-15",
       "answer_payload": {
-        "rubric_en": "Inner $u=x^2-1$, outer $u^3$: $f'(x)=3(x^2-1)^2\\cdot2x=6x(x^2-1)^2$. Zeros at $x=0,\\pm1$. Since $(x^2-1)^2\\ge0$, the sign of $f'$ equals the sign of $x$: negative for $x<0$, positive for $x>0$ — exactly the decreasing/increasing pattern seen on the graph, with flat points where either factor vanishes.",
-        "rubric_he": "פנימית $u=x^2-1$, חיצונית $u^3$: $f'(x)=3(x^2-1)^2\\cdot2x=6x(x^2-1)^2$. אפסים ב-$x=0,\\pm1$. מכיוון ש-$(x^2-1)^2\\ge0$, סימן $f'$ שווה לסימן $x$: שלילי עבור $x<0$, חיובי עבור $x>0$ — בדיוק דפוס הירידה/עלייה שרואים בגרף, עם נקודות שטוחות היכן שאחד הגורמים מתאפס."
+        "acceptable_answers": [
+          "y=8x-15"
+        ]
       },
-      "explanation_en": "Reading a derivative from a graph and computing it algebraically must agree: slopes of $f$ give the sign of $f'$, and the chain rule explains why $x=\\pm1$ are flat without being extrema — the squared factor $(x^2-1)^2$ touches zero without changing sign.",
-      "explanation_he": "קריאת הנגזרת מהגרף והחישוב האלגברי חייבים להסכים: שיפועי $f$ נותנים את סימן $f'$, וכלל השרשרת מסביר מדוע $x=\\pm1$ שטוחות בלי להיות קיצון — הגורם הריבועי $(x^2-1)^2$ נוגע באפס בלי להחליף סימן."
+      "explanation_en": "(a) The inside is $2x-3$. The outside is a fourth power.\n\n(b) $f'(x)=4(2x-3)^3\\cdot2=8(2x-3)^3$.\n\n(c) $f(2)=1$, $f'(2)=8$. The tangent: $y-1=8(x-2)$, which is $y=8x-15$.",
+      "explanation_he": "(א) הפנים $2x-3$. החוץ הוא חזקה רביעית.\n\n(ב) $f'(x)=4(2x-3)^3\\cdot2=8(2x-3)^3$.\n\n(ג) $f(2)=1$, $f'(2)=8$. המשיק: $y-1=8(x-2)$, כלומר $y=8x-15$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_identify_inner_outer",
+        "derivatives_chain_rule_apply_composite"
+      ],
+      "needs_review": true,
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=\\sqrt{x^2-6x+25}$.\n(a) Find $f'(x)$.\n(b) Find the extremum and say what kind it is.\n(c) What is the least value of the function?",
+      "stem_he": "נתונה $f(x)=\\sqrt{x^2-6x+25}$.\n(א) מצאו את $f'(x)$.\n(ב) מצאו את נקודת הקיצון וקבעו את סוגה.\n(ג) מה הערך הקטן ביותר של הפונקציה?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "acceptable_answers": [
+          "4"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=\\frac{2x-6}{2\\sqrt{x^2-6x+25}}=\\frac{x-3}{\\sqrt{x^2-6x+25}}$.\n\n(b) $x-3=0$, so $x=3$, and $f(3)=\\sqrt{9-18+25}=4$. Before $3$ the derivative is negative and after it positive: a minimum at $(3,4)$.\n\n(c) $4$. The function goes down until $3$ and up after it.",
+      "explanation_he": "(א) $f'(x)=\\frac{2x-6}{2\\sqrt{x^2-6x+25}}=\\frac{x-3}{\\sqrt{x^2-6x+25}}$.\n\n(ב) $x-3=0$, ולכן $x=3$, ו-$f(3)=\\sqrt{9-18+25}=4$. לפני $3$ הנגזרת שלילית ואחריו חיובית: מינימום ב-$(3,4)$.\n\n(ג) $4$. הפונקציה יורדת עד $3$ ועולה אחריו.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f(x)=\\left(1+(x-2)^2\\right)^3$. Find $f'(3)$.",
+      "stem_he": "$f(x)=\\left(1+(x-2)^2\\right)^3$. מצאו את $f'(3)$.",
+      "correct_answer": "24",
+      "answer_payload": {
+        "value": 24
+      },
+      "explanation_en": "$3\\left(1+(x-2)^2\\right)^2\\cdot2(x-2)$. At $3$: $3\\cdot4\\cdot2=24$.",
+      "explanation_he": "$3\\left(1+(x-2)^2\\right)^2\\cdot2(x-2)$. ב-$3$: $3\\cdot4\\cdot2=24$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_nested_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "short_answer",
+      "difficulty": "hard",
+      "stem_en": "Given $g(1)=4$, $g'(1)=3$, and $f(x)=\\sqrt{g(x)}$. Find $f'(1)$ (a fraction or a decimal).",
+      "stem_he": "נתון $g(1)=4$, $g'(1)=3$, ו-$f(x)=\\sqrt{g(x)}$. מצאו את $f'(1)$ (שבר או מספר עשרוני).",
+      "correct_answer": "3/4",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3/4",
+          "0.75"
+        ],
+        "any_form": true
+      },
+      "explanation_en": "$\\frac{g'(1)}{2\\sqrt{g(1)}}=\\frac{3}{4}$.",
+      "explanation_he": "$\\frac{g'(1)}{2\\sqrt{g(1)}}=\\frac{3}{4}$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=(x^2-9)^2$.\n(a) Find $f'(x)$ without expanding the brackets.\n(b) Find all the extrema and say what kind they are.\n(c) Check the derivative: expand, differentiate, and compare.",
+      "stem_he": "נתונה $f(x)=(x^2-9)^2$.\n(א) מצאו את $f'(x)$ בלי לפתוח סוגריים.\n(ב) מצאו את כל נקודות הקיצון וקבעו את סוגן.\n(ג) בדקו את הנגזרת: פתחו סוגריים, גזרו, והשוו.",
+      "correct_answer": "4x(x^2-9)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "4x(x^2-9)"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=2(x^2-9)\\cdot2x=4x(x^2-9)$.\n\n(b) $x=0$, $x=3$, $x=-3$. Signs: $f'(-4)<0$, $f'(-1)>0$, $f'(1)<0$, $f'(4)>0$. A minimum at $(-3,0)$ and at $(3,0)$, a maximum at $(0,81)$.\n\n(c) $f(x)=x^4-18x^2+81$, and the derivative is $4x^3-36x$. Also $4x(x^2-9)=4x^3-36x$. They match.",
+      "explanation_he": "(א) $f'(x)=2(x^2-9)\\cdot2x=4x(x^2-9)$.\n\n(ב) $x=0$, $x=3$, $x=-3$. סימנים: $f'(-4)<0$, $f'(-1)>0$, $f'(1)<0$, $f'(4)>0$. מינימום ב-$(-3,0)$ וב-$(3,0)$, מקסימום ב-$(0,81)$.\n\n(ג) $f(x)=x^4-18x^2+81$, והנגזרת $4x^3-36x$. גם $4x(x^2-9)=4x^3-36x$. מתאים.",
+      "skill_atoms": [
+        "derivatives_chain_rule_apply_composite"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\left(\\sqrt{x+5}-1\\right)^4$.\n(a) What is the domain?\n(b) List the three layers, from the outside in.\n(c) Work out $f'(4)$.",
+      "stem_he": "נתונה $f(x)=\\left(\\sqrt{x+5}-1\\right)^4$.\n(א) מהו תחום ההגדרה?\n(ב) רשמו את שלוש השכבות, מבחוץ פנימה.\n(ג) חשבו את $f'(4)$.",
+      "correct_answer": "16/3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "16/3"
+        ]
+      },
+      "explanation_en": "(a) $x+5\\ge0$, which is $x\\ge-5$.\n\n(b) A fourth power, then the root (minus $1$), and finally $x+5$.\n\n(c) $f'(x)=4\\left(\\sqrt{x+5}-1\\right)^3\\cdot\\frac{1}{2\\sqrt{x+5}}\\cdot1$. At $x=4$ the root is $3$: $4\\cdot2^3\\cdot\\frac16=\\frac{32}{6}=\\frac{16}{3}$.",
+      "explanation_he": "(א) $x+5\\ge0$, כלומר $x\\ge-5$.\n\n(ב) חזקה רביעית, אחר כך השורש (פחות $1$), ולבסוף $x+5$.\n\n(ג) $f'(x)=4\\left(\\sqrt{x+5}-1\\right)^3\\cdot\\frac{1}{2\\sqrt{x+5}}\\cdot1$. ב-$x=4$ השורש הוא $3$: $4\\cdot2^3\\cdot\\frac16=\\frac{32}{6}=\\frac{16}{3}$.",
+      "skill_atoms": [
+        "derivatives_chain_rule_nested_composite",
+        "derivatives_chain_rule_evaluate_at_point"
+      ],
+      "needs_review": true,
+      "ord": 14
     }
   ],
   "agent_hints": {
-    "key_insights": [
-      "The chain rule applies whenever you see a function inside another function — identify the outer and inner layers before differentiating.",
-      "The most common mistake is forgetting to multiply by the inner derivative (g'(x)). Every composite function requires this factor.",
-      "Leibniz notation (dy/dx = dy/du · du/dx) can help learners who lose track of which is inner vs outer.",
-      "For multiple layers (e.g. sin²(3x)), apply the chain rule from the outermost layer inward, one layer at a time."
-    ],
-    "common_misconceptions": [
-      {
-        "wrong": "The derivative of (2x+1)³ is 3(2x+1)²",
-        "correction": "Must multiply by the inner derivative: 3(2x+1)² · 2 = 6(2x+1)²",
-        "detect_phrase_en": "forgot to multiply",
-        "detect_phrase_he": "שכחתי לכפול"
-      },
-      {
-        "wrong": "The derivative of e^(x²) is e^(x²)",
-        "correction": "Chain rule gives e^(x²) · 2x — the exponential is its own outer derivative, but the inner factor 2x is still required",
-        "detect_phrase_en": "exponential stays the same",
-        "detect_phrase_he": "אקספוננט נשאר אותו דבר"
-      }
-    ],
-    "tutor_pacing_hint": "Start with power composites (2x+1)^n before moving to exp and trig. Once learners can identify the two layers fluently, nested composites (sin²(3x)) follow naturally.",
-    "diagnostic_signals": {
-      "writes outer derivative without inner factor": "Prompt: what is g(x) in this composite? What is g'(x)? Now multiply.",
-      "confuses f'(g(x)) with f'(x)": "Remind that the outer derivative is evaluated AT g(x), not at x."
-    },
     "skill_atoms_unlocked": [
       "derivatives_chain_rule_apply_composite",
       "derivatives_chain_rule_identify_inner_outer",
       "derivatives_chain_rule_evaluate_at_point",
       "derivatives_chain_rule_nested_composite"
-    ]
-  }
+    ],
+    "key_insights": [
+      "Rates that come one after another multiply.",
+      "Differentiate the outside, keep the inside, multiply by the derivative of the inside."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "Forgetting the derivative of the inside",
+        "correction": "Every layer adds a factor.",
+        "detect_phrase_en": "I only brought the power down",
+        "detect_phrase_he": "רק הורדתי את החזקה"
+      },
+      {
+        "wrong": "Putting the derivative of the inside into the inside",
+        "correction": "The inside stays as it is. Its derivative is a separate factor.",
+        "detect_phrase_en": "I differentiated the inside in place",
+        "detect_phrase_he": "גזרתי את הפנים במקום"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_rules"
+    ],
+    "coach_drill_skills": [
+      "name_the_inside",
+      "two_layers",
+      "three_layers"
+    ],
+    "tutor_pacing_hint": "Ask what is inside before any derivative is written."
+  },
+  "est_minutes": 40,
+  "version": 2
 }

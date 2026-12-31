@@ -1,0 +1,1168 @@
+{
+  "concept_id": "optimization_problems__5pt",
+  "subject": "calculus_1",
+  "level": "high_school",
+  "math_track": [
+    "5pt"
+  ],
+  "title_en": "Optimization: finding the best",
+  "title_he": "בעיות קיצון: מוצאים את הטוב ביותר",
+  "summary_en": "How to go from a story or a drawing to a function, find the best value, and not forget the ends.",
+  "summary_he": "איך עוברים מסיפור או מציור לפונקציה, מוצאים את הערך הטוב ביותר ולא שוכחים את הקצוות.",
+  "sections": [
+    {
+      "kind": "intro",
+      "title_en": "A fence by the river",
+      "title_he": "גדר ליד הנהר",
+      "body_en_md": "You have $80$ metres of fence, and you want to mark a rectangular area by a river. On the river side no fence is needed.\n\nHow many metres should go out from the river? Move and check:\n\n- Too few: the rectangle is long and thin, and the area is small.\n- Too many: no fence is left for the width, and again the area is small.\n\nSomewhere in between there is **the largest** area. A question like this is called **an optimization problem**. The derivative finds that place without guessing.",
+      "body_he_md": "יש לכם $80$ מטר גדר, ואתם רוצים לסמן שטח מלבני ליד נהר. בצד של הנהר לא צריך גדר.\n\nכמה מטר להוציא מהנהר? הזיזו ובדקו:\n\n- מעט מדי: המלבן ארוך וצר, והשטח קטן.\n- הרבה מדי: לא נשארת גדר לרוחב, ושוב השטח קטן.\n\nאיפשהו באמצע יש שטח **הכי גדול**. שאלה כזו נקראת **בעיית קיצון**. הנגזרת מוצאת את המקום הזה בלי ניחושים.",
+      "step": {
+        "slider": {
+          "min": 5,
+          "max": 35,
+          "step": 5,
+          "start": 10,
+          "label_he": "מטרים מהנהר",
+          "label_en": "Metres from the river"
+        },
+        "readouts": [
+          {
+            "value": "80-2t",
+            "label_he": "הצד שמול הנהר",
+            "label_en": "The side facing the river"
+          },
+          {
+            "value": "t*(80-2t)",
+            "label_he": "השטח",
+            "label_en": "The area"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              74,
+              40
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    36
+                  ],
+                  [
+                    73,
+                    36
+                  ],
+                  [
+                    73,
+                    39.5
+                  ],
+                  [
+                    1,
+                    39.5
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    "37-(80-2t)/2",
+                    36
+                  ],
+                  [
+                    "37-(80-2t)/2",
+                    "36-t"
+                  ],
+                  [
+                    "37+(80-2t)/2",
+                    "36-t"
+                  ],
+                  [
+                    "37+(80-2t)/2",
+                    36
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  37,
+                  37.7
+                ],
+                "text_he": "נהר",
+                "text_en": "river"
+              }
+            ],
+            "alt_he": "מלבן ליד נהר, {t} מטר מהנהר.",
+            "alt_en": "A rectangle by a river, {t} metres from the river."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לפי המחוון, כמה מטרים מהנהר נותנים את השטח הכי גדול?",
+            "prompt_en": "From the slider, how many metres from the river give the largest area?",
+            "accept": [
+              "20"
+            ],
+            "hint_he": "עברו על כל הערכים והשוו את השטח.",
+            "hint_en": "Go over all the values and compare the area.",
+            "right_he": "$20\\cdot40=800$ מטרים רבועים.",
+            "right_en": "$20\\cdot40=800$ square metres.",
+            "slips": [
+              {
+                "answer": "800",
+                "say_he": "זה השטח. שאלו על המרחק מהנהר.",
+                "say_en": "That is the area. The question is about the distance from the river."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The same route in every question",
+      "title_he": "אותה דרך בכל שאלה",
+      "body_en_md": "1. **A drawing.** Call the thing that changes $x$.\n2. **Everything in terms of $x$.** Use the fixed fact. Here: the other side is $80-2x$.\n3. **A function** for what you want to make large or small: $S(x)=x(80-2x)=80x-2x^2$.\n4. **Domain.** Lengths are positive: $0<x<40$.\n5. **Derivative zero:** $80-4x=0$, so $x=20$.\n6. **Kind.** $S''(x)=-4<0$: a maximum.\n7. **Answer what was asked:** the largest area is $800$ square metres.",
+      "body_he_md": "1. **ציור.** מסמנים את מה שמשתנה באות $x$.\n2. **הכול בעזרת $x$.** משתמשים בנתון הקבוע. כאן: הצד השני הוא $80-2x$.\n3. **פונקציה** למה שרוצים להגדיל או להקטין: $S(x)=x(80-2x)=80x-2x^2$.\n4. **תחום.** אורכים חיוביים: $0<x<40$.\n5. **נגזרת אפס:** $80-4x=0$, ולכן $x=20$.\n6. **סוג.** $S''(x)=-4<0$: מקסימום.\n7. **עונים על מה ששאלו:** השטח הגדול ביותר הוא $800$ מ\"ר.",
+      "step": {
+        "key_he": "החלק הקשה הוא 1 עד 3. אחריהם זו חקירה רגילה.",
+        "key_en": "The hard part is 1 to 3. After them it is ordinary work with a derivative.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "ב-$x=19$ השטח הוא $798$, ב-$x=20$ הוא $800$, וב-$x=21$ שוב $798$. משני הצדדים יורדים.",
+            "body_en": "At $x=19$ the area is $798$, at $x=20$ it is $800$, and at $x=21$ it is $798$ again. It falls on both sides."
+          },
+          {
+            "kind": "graph",
+            "body_he": "השטח לפי המרחק מהנהר הוא גבעה. בפסגה המשיק אופקי.",
+            "body_en": "The area by the distance from the river is a hill. At the top the tangent is flat.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -3,
+                43
+              ],
+              "y": [
+                -80,
+                950
+              ],
+              "curves": [
+                {
+                  "f": "80x-2x^2"
+                },
+                {
+                  "f": "800",
+                  "from": 12,
+                  "to": 28,
+                  "tone": "accent",
+                  "dashed": true
+                }
+              ],
+              "xticks": [
+                20,
+                40
+              ],
+              "yticks": [
+                800
+              ],
+              "points": [
+                {
+                  "at": [
+                    20,
+                    800
+                  ]
+                }
+              ],
+              "alt_he": "פרבולה עם פסגה ב-20.",
+              "alt_en": "A parabola with its top at 20."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "אותה גדר, שלושה מלבנים: רדוד מדי, מתאים, ועמוק מדי.",
+            "body_en": "The same fence, three rectangles: too shallow, right, and too deep.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                20,
+                6
+              ],
+              "polygons": [
+                {
+                  "points": [
+                    [
+                      0.2,
+                      5
+                    ],
+                    [
+                      8.2,
+                      5
+                    ],
+                    [
+                      8.2,
+                      4
+                    ],
+                    [
+                      0.2,
+                      4
+                    ]
+                  ],
+                  "tone": "accent"
+                },
+                {
+                  "points": [
+                    [
+                      10,
+                      5
+                    ],
+                    [
+                      15,
+                      5
+                    ],
+                    [
+                      15,
+                      2.5
+                    ],
+                    [
+                      10,
+                      2.5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      17,
+                      5
+                    ],
+                    [
+                      19,
+                      5
+                    ],
+                    [
+                      19,
+                      1
+                    ],
+                    [
+                      17,
+                      1
+                    ]
+                  ],
+                  "tone": "accent"
+                }
+              ],
+              "alt_he": "שלושה מלבנים מאותה גדר. האמצעי הכי גדול.",
+              "alt_en": "Three rectangles from the same fence. The middle one is the largest."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "יש שני דברים שמושכים לכיוונים הפוכים: עומק ורוחב. הפתרון הוא המקום שבו מה שמרוויחים באחד שווה למה שמפסידים בשני.",
+            "body_en": "Two things pull in opposite directions: depth and width. The answer is where what you gain in one equals what you lose in the other."
+          },
+          {
+            "kind": "life",
+            "body_he": "כמו לבחור כמה שעות ללמוד לפני מבחן: מעט מדי לא עוזר, הרבה מדי ואתם עייפים. יש אמצע טוב.",
+            "body_en": "Like choosing how many hours to study before a test: too few do not help, too many and you are tired. There is a good middle."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "אותה שאלה עם 120 מטר גדר. מה השטח הגדול ביותר?",
+            "prompt_en": "The same question with 120 metres of fence. What is the largest area?",
+            "accept": [
+              "1800"
+            ],
+            "hint_he": "$S(x)=x(120-2x)$",
+            "hint_en": "$S(x)=x(120-2x)$",
+            "right_he": "$120-4x=0$, $x=30$, והצד השני $60$: $1800$.",
+            "right_en": "$120-4x=0$, $x=30$, and the other side is $60$: $1800$.",
+            "slips": [
+              {
+                "answer": "30",
+                "say_he": "זה x. שאלו על השטח.",
+                "say_en": "That is x. The question is about the area."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "The longest segment between two graphs",
+      "title_he": "הקטע הכי ארוך בין שני גרפים",
+      "body_en_md": "**A line perpendicular to the $x$ axis meets $f(x)=6x-x^2$ at $A$ and $g(x)=x^2-2x$ at $B$, between the two points where the graphs meet. What is the greatest length of $AB$?**\n\n1. **Where they meet:** $6x-x^2=x^2-2x$, so $x=0$ or $x=4$. The domain: $0<x<4$.\n2. Both points have **the same $x$**. So the length is the difference of the heights, the top minus the bottom:\n\n$$d(x)=(6x-x^2)-(x^2-2x)$$\n\n$$d(x)=8x-2x^2$$\n\n3. $d'(x)=8-4x=0$, so $x=2$.\n4. $d''(x)=-4<0$: a maximum.\n5. $d(2)=16-8=8$.",
+      "body_he_md": "**ישר מאונך לציר $x$ חותך את $f(x)=6x-x^2$ בנקודה $A$ ואת $g(x)=x^2-2x$ בנקודה $B$, בין שתי נקודות המפגש של הגרפים. מה האורך הגדול ביותר של $AB$?**\n\n1. **מפגש:** $6x-x^2=x^2-2x$, ולכן $x=0$ או $x=4$. התחום: $0<x<4$.\n2. לשתי הנקודות **אותו $x$**. לכן האורך הוא הפרש הגבהים, העליון פחות התחתון:\n\n$$d(x)=(6x-x^2)-(x^2-2x)$$\n\n$$d(x)=8x-2x^2$$\n\n3. $d'(x)=8-4x=0$, ולכן $x=2$.\n4. $d''(x)=-4<0$: מקסימום.\n5. $d(2)=16-8=8$.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 4,
+          "step": 0.5,
+          "start": 1,
+          "label_he": "x",
+          "label_en": "x"
+        },
+        "readouts": [
+          {
+            "value": "8t-2t^2",
+            "label_he": "אורך הקטע",
+            "label_en": "Length of the segment"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.6,
+              4.8
+            ],
+            "y": [
+              -2.2,
+              10.2
+            ],
+            "curves": [
+              {
+                "f": "6x-x^2"
+              },
+              {
+                "f": "x^2-2x",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              2,
+              4
+            ],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  "t",
+                  "t^2-2t"
+                ],
+                "to": [
+                  "t",
+                  "6t-t^2"
+                ],
+                "tone": "warm"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "6t-t^2"
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  "t",
+                  "t^2-2t"
+                ],
+                "text": "B"
+              }
+            ],
+            "alt_he": "שתי פרבולות וקטע מאונך ביניהן ב-x={t}.",
+            "alt_en": "Two parabolas and a vertical segment between them at x={t}."
+          }
+        ],
+        "key_he": "מרחק אנכי: עליון פחות תחתון, באותו x.",
+        "key_en": "A vertical distance: top minus bottom, at the same x.",
+        "tries": [
+          {
+            "prompt_he": "אותה שאלה: $f(x)=x$, $g(x)=x^2$, בין $0$ ל-$1$. מה האורך הגדול ביותר? (שבר או מספר עשרוני)",
+            "prompt_en": "The same question: $f(x)=x$, $g(x)=x^2$, between $0$ and $1$. What is the greatest length? (a fraction or a decimal)",
+            "accept": [
+              "1/4",
+              "0.25"
+            ],
+            "hint_he": "$d(x)=x-x^2$",
+            "hint_en": "$d(x)=x-x^2$",
+            "right_he": "$1-2x=0$, $x=\\frac12$, $d=\\frac12-\\frac14=\\frac14$.",
+            "right_en": "$1-2x=0$, $x=\\frac12$, $d=\\frac12-\\frac14=\\frac14$.",
+            "slips": [
+              {
+                "answer": "1/2",
+                "say_he": "זה x. הציבו אותו באורך.",
+                "say_en": "That is x. Put it into the length."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "Do not forget the ends",
+      "title_he": "לא לשכוח את הקצוות",
+      "body_en_md": "Sometimes the domain is **closed**, which means that you may go all the way to the end. Then the best can be **at an end**, even if the derivative there is not zero.\n\n**An example.** $f(x)=x+\\frac{9}{x}$ for $1\\le x\\le6$. What are the smallest and the largest values?\n\n1. $f'(x)=1-\\frac{9}{x^2}=0$, so $x=3$ (the only one in the domain).\n2. Check three points: the suspect and **the two ends**.\n\n| $x$ | $f(x)$ |\n|---|---|\n| $1$ | $10$ |\n| $3$ | $6$ |\n| $6$ | $7.5$ |\n\nThe smallest is $6$. The largest is $10$, and it is **at an end**.",
+      "body_he_md": "לפעמים התחום **סגור**, כלומר מותר להגיע עד הקצה. אז הטוב ביותר יכול להיות **בקצה**, גם אם הנגזרת שם אינה אפס.\n\n**דוגמה.** $f(x)=x+\\frac{9}{x}$ בתחום $1\\le x\\le6$. מה הערך הקטן ביותר ומה הגדול ביותר?\n\n1. $f'(x)=1-\\frac{9}{x^2}=0$, ולכן $x=3$ (רק הוא בתחום).\n2. בודקים שלוש נקודות: את החשודה ואת **שני הקצוות**.\n\n| $x$ | $f(x)$ |\n|---|---|\n| $1$ | $10$ |\n| $3$ | $6$ |\n| $6$ | $7.5$ |\n\nהקטן ביותר הוא $6$. הגדול ביותר הוא $10$, והוא **בקצה**.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              6.8
+            ],
+            "y": [
+              4.5,
+              11
+            ],
+            "curves": [
+              {
+                "f": "x+9/x",
+                "from": 1,
+                "to": 6
+              }
+            ],
+            "xticks": [
+              1,
+              3,
+              6
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  1,
+                  10
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  3,
+                  6
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  6,
+                  7.5
+                ],
+                "text": "7.5"
+              }
+            ],
+            "caption_he": "הנקודה הגבוהה ביותר היא בקצה השמאלי, בלי משיק אופקי.",
+            "caption_en": "The highest point is at the left end, with no flat tangent."
+          }
+        ],
+        "key_he": "תחום סגור? משווים גם את הקצוות.",
+        "key_en": "A closed domain? Compare the ends too.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^2-4x$ בתחום $0\\le x\\le5$. מה הערך הגדול ביותר?",
+            "prompt_en": "$f(x)=x^2-4x$ for $0\\le x\\le5$. What is the largest value?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "חשבו $f(0)$, $f(2)$, $f(5)$.",
+            "hint_en": "Work out $f(0)$, $f(2)$, $f(5)$.",
+            "right_he": "$0,\\ -4,\\ 5$. הגדול הוא $5$, בקצה.",
+            "right_en": "$0,\\ -4,\\ 5$. The largest is $5$, at an end.",
+            "slips": [
+              {
+                "answer": "-4",
+                "say_he": "זה הקטן ביותר.",
+                "say_en": "That is the smallest."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A rectangle inside a triangle",
+      "title_he": "מלבן בתוך משולש",
+      "body_en_md": "**A right triangle has legs $6$ and $8$. A rectangle is drawn inside it: two sides on the legs, and one corner on the hypotenuse. What is the largest area of the rectangle?**\n\n1. Put the right angle at the origin. The hypotenuse passes through $(8,0)$ and $(0,6)$, so it is the line $y=6-\\frac34x$.\n2. The corner on the hypotenuse: $\\left(x,\\ 6-\\frac34x\\right)$.\n3. The area:\n\n$$S(x)=x\\left(6-\\frac34x\\right)=6x-\\frac34x^2$$\n\n4. $S'(x)=6-\\frac32x=0$, so $x=4$. $S''<0$: a maximum.\n5. $S(4)=4\\cdot3=12$.\n\nExactly **half** of the area of the triangle, which is $24$.",
+      "body_he_md": "**במשולש ישר זווית הניצבים הם $6$ ו-$8$. חוסמים בו מלבן: שתי צלעות על הניצבים, ופינה אחת על היתר. מה השטח הגדול ביותר של המלבן?**\n\n1. שמים את הזווית הישרה בראשית. היתר עובר ב-$(8,0)$ וב-$(0,6)$, ולכן הוא הישר $y=6-\\frac34x$.\n2. הפינה על היתר: $\\left(x,\\ 6-\\frac34x\\right)$.\n3. השטח:\n\n$$S(x)=x\\left(6-\\frac34x\\right)=6x-\\frac34x^2$$\n\n4. $S'(x)=6-\\frac32x=0$, ולכן $x=4$. $S''<0$: מקסימום.\n5. $S(4)=4\\cdot3=12$.\n\nבדיוק **חצי** משטח המשולש, שהוא $24$.",
+      "step": {
+        "slider": {
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "start": 2,
+          "label_he": "רוחב המלבן",
+          "label_en": "Width of the rectangle"
+        },
+        "readouts": [
+          {
+            "value": "6t-0.75t^2",
+            "label_he": "השטח",
+            "label_en": "The area"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9.4,
+              7.2
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.6,
+                    0.6
+                  ],
+                  [
+                    8.6,
+                    0.6
+                  ],
+                  [
+                    0.6,
+                    6.6
+                  ]
+                ],
+                "tone": "none"
+              },
+              {
+                "points": [
+                  [
+                    0.6,
+                    0.6
+                  ],
+                  [
+                    ".6+t",
+                    0.6
+                  ],
+                  [
+                    ".6+t",
+                    "6.6-0.75t"
+                  ],
+                  [
+                    0.6,
+                    "6.6-0.75t"
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  ".6+t",
+                  "6.6-0.75t"
+                ]
+              }
+            ],
+            "alt_he": "מלבן ברוחב {t} בתוך משולש ישר זווית.",
+            "alt_en": "A rectangle {t} wide inside a right triangle."
+          }
+        ],
+        "key_he": "אפשר לשים ציור גאומטרי על צירים. אז צלע הופכת למשוואה של ישר.",
+        "key_en": "You can put a geometric drawing on axes. Then a side becomes the equation of a line.",
+        "tries": [
+          {
+            "prompt_he": "אותה שאלה, ניצבים $10$ (על ציר $x$) ו-$4$. מה הרוחב $x$ של המלבן הגדול ביותר?",
+            "prompt_en": "The same question, legs $10$ (on the $x$ axis) and $4$. What is the width $x$ of the largest rectangle?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "היתר: $y=4-0.4x$.",
+            "hint_en": "The hypotenuse: $y=4-0.4x$.",
+            "right_he": "$S=4x-0.4x^2$, $4-0.8x=0$, $x=5$.",
+            "right_en": "$S=4x-0.4x^2$, $4-0.8x=0$, $x=5$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A triangle made by a tangent",
+      "title_he": "משולש שנוצר ממשיק",
+      "body_en_md": "**At a point on $y=9-x^2$ in the first quadrant a tangent is drawn. The tangent makes a triangle with the axes. At which $x$ of the touching point is the area of the triangle the smallest?**\n\n1. Call the touching point $a$: $(a,\\,9-a^2)$, with slope $-2a$.\n2. The tangent: $y=-2ax+a^2+9$.\n3. It meets the axes at $y=a^2+9$ and at $x=\\frac{a^2+9}{2a}$.\n4. The area:\n\n$$S(a)=\\frac{(a^2+9)^2}{4a}$$\n\n5. The quotient rule, and the top of the derivative after taking out the common factor is\n\n$$4(a^2+9)(3a^2-9)$$\n\n6. $a^2+9$ is always positive. So $3a^2=9$ and $a=\\sqrt3$.\n7. Before $\\sqrt3$ the derivative is negative and after it positive: a minimum.",
+      "body_he_md": "**בנקודה על $y=9-x^2$ ברביע הראשון מעבירים משיק. המשיק יוצר משולש עם הצירים. באיזה $x$ של נקודת ההשקה שטח המשולש הכי קטן?**\n\n1. קוראים לנקודת ההשקה $a$: $(a,\\,9-a^2)$, והשיפוע $-2a$.\n2. המשיק: $y=-2ax+a^2+9$.\n3. חיתוך עם הצירים: ב-$y=a^2+9$, וב-$x=\\frac{a^2+9}{2a}$.\n4. השטח:\n\n$$S(a)=\\frac{(a^2+9)^2}{4a}$$\n\n5. כלל המנה, והמונה של הנגזרת אחרי הוצאת גורם משותף הוא\n\n$$4(a^2+9)(3a^2-9)$$\n\n6. $a^2+9$ תמיד חיובי. לכן $3a^2=9$ ו-$a=\\sqrt3$.\n7. לפני $\\sqrt3$ הנגזרת שלילית ואחריו חיובית: מינימום.",
+      "step": {
+        "slider": {
+          "min": 1,
+          "max": 2.8,
+          "step": 0.2,
+          "start": 1.2,
+          "label_he": "x של נקודת ההשקה",
+          "label_en": "x of the touching point"
+        },
+        "readouts": [
+          {
+            "value": "(t^2+9)^2/(4t)",
+            "label_he": "שטח המשולש",
+            "label_en": "Area of the triangle"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.6,
+              6
+            ],
+            "y": [
+              -1.2,
+              18
+            ],
+            "curves": [
+              {
+                "f": "9-x^2",
+                "from": 0,
+                "to": 3
+              }
+            ],
+            "xticks": [
+              3
+            ],
+            "yticks": [
+              9
+            ],
+            "segments": [
+              {
+                "from": [
+                  0,
+                  "t^2+9"
+                ],
+                "to": [
+                  "(t^2+9)/(2t)",
+                  0
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "9-t^2"
+                ]
+              }
+            ],
+            "alt_he": "פרבולה ומשיק שיוצר משולש עם הצירים, ב-x={t}.",
+            "alt_en": "A parabola and a tangent that makes a triangle with the axes, at x={t}."
+          }
+        ],
+        "key_he": "כשהפרמטר הוא נקודת השקה, קודם כותבים את המשיק בעזרתו.",
+        "key_en": "When the unknown is a touching point, first write the tangent with it.",
+        "tries": [
+          {
+            "prompt_he": "על $y=\\frac{4}{x}$, $x>0$, בנקודה $x=a$, המשיק חותך את הצירים ב-$x=2a$ וב-$y=\\frac8a$. מה שטח המשולש?",
+            "prompt_en": "On $y=\\frac{4}{x}$, $x>0$, at the point $x=a$, the tangent meets the axes at $x=2a$ and $y=\\frac8a$. What is the area of the triangle?",
+            "accept": [
+              "8"
+            ],
+            "hint_he": "חצי מכפלת הניצבים.",
+            "hint_en": "Half the product of the legs.",
+            "right_he": "$\\frac{2a\\cdot\\frac8a}{2}=8$. כאן השטח לא תלוי ב-$a$!",
+            "right_en": "$\\frac{2a\\cdot\\frac8a}{2}=8$. Here the area does not depend on $a$!",
+            "slips": [
+              {
+                "answer": "16",
+                "say_he": "שכחתם לחלק ב-2.",
+                "say_en": "You forgot to divide by 2."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "When the unknown is an angle",
+      "title_he": "כשהמשתנה הוא זווית",
+      "body_en_md": "**In an isosceles triangle each of the equal sides is $6$. At which top angle $x$ is the area the largest?**\n\n1. The area from two sides and the angle between them:\n\n$$S(x)=\\frac{6\\cdot6\\cdot\\sin x}{2}=18\\sin x$$\n\n2. The domain: $0<x<\\pi$.\n3. $S'(x)=18\\cos x=0$, so $x=\\frac\\pi2$.\n4. Before $\\frac\\pi2$ the cosine is positive, and after it negative: a maximum.\n5. The area is $18$, in a **right-angled** triangle.\n\nWe work in radians, because then the derivative of $\\sin x$ is $\\cos x$.\n\n**For the 2027 exams:** optimization with trigonometric functions was dropped from paper $572$. In paper $571$ it stays.",
+      "body_he_md": "**במשולש שווה שוקיים אורך כל שוק הוא $6$. באיזו זווית ראש $x$ השטח הכי גדול?**\n\n1. השטח לפי שתי צלעות והזווית ביניהן:\n\n$$S(x)=\\frac{6\\cdot6\\cdot\\sin x}{2}=18\\sin x$$\n\n2. התחום: $0<x<\\pi$.\n3. $S'(x)=18\\cos x=0$, ולכן $x=\\frac\\pi2$.\n4. לפני $\\frac\\pi2$ הקוסינוס חיובי, ואחריו שלילי: מקסימום.\n5. השטח הוא $18$, במשולש **ישר זווית**.\n\nעובדים ברדיאנים, כי כך הנגזרת של $\\sin x$ היא $\\cos x$.\n\n**לבחינות 2027:** בעיות קיצון עם פונקציות טריגונומטריות ירדו משאלון $572$. בשאלון $571$ הן נשארו.",
+      "step": {
+        "slider": {
+          "min": 20,
+          "max": 160,
+          "step": 10,
+          "start": 50,
+          "label_he": "זווית הראש, במעלות",
+          "label_en": "Top angle, in degrees"
+        },
+        "readouts": [
+          {
+            "value": "18sin(t*pi/180)",
+            "label_he": "השטח",
+            "label_en": "The area"
+          }
+        ],
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              13,
+              7
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    6.5,
+                    6.4
+                  ],
+                  [
+                    "6.5-6sin(t*pi/360)",
+                    "6.4-6cos(t*pi/360)"
+                  ],
+                  [
+                    "6.5+6sin(t*pi/360)",
+                    "6.4-6cos(t*pi/360)"
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "alt_he": "משולש שווה שוקיים עם זווית ראש של {t} מעלות.",
+            "alt_en": "An isosceles triangle with a top angle of {t} degrees."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "נתונה $S(x)=10\\sin x$. מה הערך הגדול ביותר שלה בתחום $0<x<\\pi$?",
+            "prompt_en": "Look at $S(x)=10\\sin x$. What is its largest value for $0<x<\\pi$?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$\\sin x$ אף פעם לא עובר את $1$.",
+            "hint_en": "$\\sin x$ never goes above $1$.",
+            "right_he": "ב-$x=\\frac\\pi2$: $10\\cdot1=10$.",
+            "right_en": "At $x=\\frac\\pi2$: $10\\cdot1=10$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. A drawing, one letter, everything in terms of it.\n2. A function for what was asked, and a domain.\n3. Derivative zero, and the kind.\n4. A closed domain: check the ends too.\n5. A vertical segment between graphs: top minus bottom.\n6. Read the question again: did they want $x$, an area or the measurements?\n\nNow on your own: **a rectangle is drawn between the parabola $y=12-x^2$ and the $x$ axis. Two corners are on the axis and two on the parabola, symmetric about the $y$ axis.**",
+      "body_he_md": "1. ציור, אות אחת, הכול בעזרתה.\n2. פונקציה למה ששאלו עליו, ותחום.\n3. נגזרת אפס, וסוג.\n4. תחום סגור: בודקים גם את הקצוות.\n5. קטע מאונך בין גרפים: עליון פחות תחתון.\n6. קוראים שוב את השאלה: רצו $x$, שטח או מידות?\n\nעכשיו לבד: **מלבן חסום בין הפרבולה $y=12-x^2$ לציר $x$. שתי פינות על הציר ושתיים על הפרבולה, סימטרי לציר $y$.**",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              4
+            ],
+            "y": [
+              -1.5,
+              13.5
+            ],
+            "curves": [
+              {
+                "f": "12-x^2"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "segments": [
+              {
+                "from": [
+                  -1.2,
+                  0
+                ],
+                "to": [
+                  -1.2,
+                  10.56
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  1.2,
+                  0
+                ],
+                "to": [
+                  1.2,
+                  10.56
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  -1.2,
+                  10.56
+                ],
+                "to": [
+                  1.2,
+                  10.56
+                ],
+                "tone": "accent"
+              }
+            ],
+            "caption_he": "אחד מהמלבנים האפשריים.",
+            "caption_en": "One of the possible rectangles."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "הפינה הימנית היא ב-$x$. באיזה $x$ השטח הכי גדול?",
+            "prompt_en": "The right corner is at $x$. At which $x$ is the area the largest?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "הרוחב כולו הוא 2x.",
+            "hint_en": "The whole width is 2x.",
+            "right_he": "$S=2x(12-x^2)=24x-2x^3$, $24-6x^2=0$, $x=2$.",
+            "right_en": "$S=2x(12-x^2)=24x-2x^3$, $24-6x^2=0$, $x=2$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "$x^2=4$. הוציאו שורש.",
+                "say_en": "$x^2=4$. Take the root."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומה השטח הזה?",
+            "prompt_en": "And what is that area?",
+            "accept": [
+              "32"
+            ],
+            "hint_he": "המלבן נמשך לשני הצדדים של ציר y. מה הרוחב המלא שלו? ומה הגובה ב-x שמצאתם?",
+            "hint_en": "The rectangle goes to both sides of the y axis. What is its full width? And its height at the x you found?",
+            "right_he": "$4\\cdot8=32$.",
+            "right_en": "$4\\cdot8=32$.",
+            "slips": [
+              {
+                "answer": "16",
+                "say_he": "לקחתם רק חצי מהרוחב.",
+                "say_en": "You took only half of the width."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "agent_hints": {
+    "socratic_prompt": "For applied optimization: guide the learner to (1) draw a diagram, (2) name variables, (3) write the constraint, (4) write the objective function, (5) reduce to one variable using the constraint, (6) find the critical point. Many learners skip step 3.",
+    "key_insights": [
+      "Write the thing you want to be largest or smallest, then make it depend on one variable.",
+      "A zero derivative only gives candidates; you still have to check which is which.",
+      "The story decides which values are allowed, and the ends count too."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "f'(x)=0 is the maximum",
+        "correction": "It is a candidate. Use a table or the second derivative to check the type.",
+        "detect_phrase_en": "maximum",
+        "detect_phrase_he": "מקסימום"
+      },
+      {
+        "wrong": "The answer is x",
+        "correction": "Read the question again: is it the x, or the largest area itself?",
+        "detect_phrase_en": "the answer is x",
+        "detect_phrase_he": "התשובה היא x"
+      },
+      {
+        "wrong": "Differentiate with two variables",
+        "correction": "Use the constraint first to write one variable with the other.",
+        "detect_phrase_en": "two variables",
+        "detect_phrase_he": "שני משתנים"
+      }
+    ],
+    "skill_atoms_unlocked": [
+      "optimization"
+    ],
+    "tutor_pacing_hint": "Ask what is being maximised and what is fixed, in words, before any function is written."
+  },
+  "questions": [
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$S(x)=12x-x^2$. At which $x$ is the area the largest?",
+      "stem_he": "$S(x)=12x-x^2$. באיזה $x$ השטח הכי גדול?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "$12-2x=0$, so $x=6$.",
+      "explanation_he": "$12-2x=0$, ולכן $x=6$.",
+      "skill_atoms": [
+        "optimization",
+        "critical_points"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "A rectangle has perimeter $30$, and one side is $x$. What is the other side?",
+      "stem_he": "למלבן היקף $30$, וצלע אחת היא $x$. מהי הצלע השנייה?",
+      "answer_payload": {
+        "options_en": [
+          "$30-x$",
+          "$15-x$",
+          "$\\frac{30}{x}$"
+        ],
+        "options_he": [
+          "$30-x$",
+          "$15-x$",
+          "$\\frac{30}{x}$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$2x+2y=30$, so $y=15-x$.",
+      "explanation_he": "$2x+2y=30$, ולכן $y=15-x$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: in a closed domain the largest value can be at an end, even if the derivative there is not zero.",
+      "stem_he": "נכון או לא נכון: בתחום סגור, הערך הגדול ביותר יכול להיות בקצה, גם אם הנגזרת שם אינה אפס.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "That is why the ends are checked too.",
+      "explanation_he": "לכן בודקים גם את הקצוות.",
+      "skill_atoms": [
+        "critical_points"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "A rectangle has area $25$, and one side is $x$. The perimeter is $P(x)=2x+\\frac{50}{x}$. At which $x>0$ is the perimeter the smallest?",
+      "stem_he": "למלבן שטח $25$, וצלע אחת $x$. ההיקף הוא $P(x)=2x+\\frac{50}{x}$. באיזה $x>0$ ההיקף הכי קטן?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$2-\\frac{50}{x^2}=0$, $x^2=25$.",
+      "explanation_he": "$2-\\frac{50}{x^2}=0$, $x^2=25$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "There are $200$ metres of fence for three sides of a rectangular plot, and the fourth side is a wall. What is the largest area, in square metres?",
+      "stem_he": "יש $200$ מטר גדר לשלוש צלעות של מגרש מלבני, והצלע הרביעית היא קיר. מה השטח הגדול ביותר, במ\"ר?",
+      "correct_answer": "5000",
+      "answer_payload": {
+        "value": 5000
+      },
+      "explanation_en": "$S=x(200-2x)$, $x=50$, $50\\cdot100=5000$.",
+      "explanation_he": "$S=x(200-2x)$, $x=50$, $50\\cdot100=5000$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Between the graphs of $f(x)=4x-x^2$ and $g(x)=x^2$, for $0\\le x\\le2$, a segment perpendicular to the $x$ axis is drawn. What is the greatest vertical distance?",
+      "stem_he": "בין הגרפים $f(x)=4x-x^2$ ו-$g(x)=x^2$, בתחום $0\\le x\\le2$, מעבירים קטע מאונך לציר $x$. מה המרחק האנכי הגדול ביותר?",
+      "correct_answer": "2",
+      "answer_payload": {
+        "value": 2
+      },
+      "explanation_en": "$d=4x-2x^2$, $x=1$, $d(1)=2$.",
+      "explanation_he": "$d=4x-2x^2$, $x=1$, $d(1)=2$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=x^3-12x$ for $0\\le x\\le5$. What is the largest value?",
+      "stem_he": "$f(x)=x^3-12x$ בתחום $0\\le x\\le5$. מה הערך הגדול ביותר?",
+      "correct_answer": "65",
+      "answer_payload": {
+        "value": 65
+      },
+      "explanation_en": "$f(0)=0$, $f(2)=-16$, $f(5)=65$.",
+      "explanation_he": "$f(0)=0$, $f(2)=-16$, $f(5)=65$.",
+      "skill_atoms": [
+        "critical_points"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "$S'(x)$ is positive for every $x$ in $1\\le x\\le7$. Where is the area the largest?",
+      "stem_he": "$S'(x)$ חיובית לכל $x$ בתחום $1\\le x\\le7$. היכן השטח הכי גדול?",
+      "answer_payload": {
+        "options_en": [
+          "$x=1$",
+          "$x=4$",
+          "$x=7$"
+        ],
+        "options_he": [
+          "$x=1$",
+          "$x=4$",
+          "$x=7$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The function goes up all the time, so the largest is at the right end.",
+      "explanation_he": "הפונקציה עולה כל הזמן, ולכן הגדול ביותר בקצה הימני.",
+      "skill_atoms": [
+        "critical_points"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Point $A$ is on the line $y=10-2x$ in the first quadrant. Perpendiculars are drawn from it to the axes, and they make a rectangle. What is the largest area? (a fraction or a decimal)",
+      "stem_he": "הנקודה $A$ נמצאת על הישר $y=10-2x$ ברביע הראשון. ממנה מורידים אנכים לצירים, ונוצר מלבן. מה השטח הגדול ביותר? (שבר או מספר עשרוני)",
+      "correct_answer": "12.5",
+      "answer_payload": {
+        "value": 12.5
+      },
+      "explanation_en": "$S=10x-2x^2$, $x=2.5$, $S=2.5\\cdot5=12.5$.",
+      "explanation_he": "$S=10x-2x^2$, $x=2.5$, $S=2.5\\cdot5=12.5$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A rectangular garden must have an area of $72$ square metres. One side is along a wall, so a fence is needed only for three sides. The sides perpendicular to the wall are $x$.\n(a) Write a function for the length of the fence.\n(b) Find the measurements for which the fence is the shortest.\n(c) How many metres of fence are needed?",
+      "stem_he": "גן מלבני צריך להיות בשטח של $72$ מ\"ר. צד אחד שלו צמוד לקיר, ולכן צריך גדר רק לשלושה צדדים. הצלעות שמאונכות לקיר הן $x$.\n(א) כתבו פונקציה לאורך הגדר.\n(ב) מצאו את המידות שעבורן הגדר הכי קצרה.\n(ג) כמה מטרים של גדר צריך?",
+      "correct_answer": "24",
+      "answer_payload": {
+        "acceptable_answers": [
+          "24"
+        ]
+      },
+      "explanation_en": "(a) The other side is $\\frac{72}{x}$, so $L(x)=2x+\\frac{72}{x}$, $x>0$.\n\n(b) $L'(x)=2-\\frac{72}{x^2}=0$, $x^2=36$, $x=6$. $L''(x)=\\frac{144}{x^3}>0$: a minimum. The measurements are $6$ by $12$.\n\n(c) $12+12=24$ metres.",
+      "explanation_he": "(א) הצלע השנייה היא $\\frac{72}{x}$, ולכן $L(x)=2x+\\frac{72}{x}$, $x>0$.\n\n(ב) $L'(x)=2-\\frac{72}{x^2}=0$, $x^2=36$, $x=6$. $L''(x)=\\frac{144}{x^3}>0$: מינימום. המידות $6$ על $12$.\n\n(ג) $12+12=24$ מטר.",
+      "skill_atoms": [
+        "optimization",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=\\sqrt x$ and $g(x)=\\frac x4$.\n(a) Where do the graphs meet?\n(b) A line perpendicular to the $x$ axis cuts the graphs between the meeting points. At which $x$ is the segment between them the longest?\n(c) How long is it?",
+      "stem_he": "נתונות $f(x)=\\sqrt x$ ו-$g(x)=\\frac x4$.\n(א) היכן הגרפים נפגשים?\n(ב) ישר מאונך לציר $x$ חותך את הגרפים בין נקודות המפגש. באיזה $x$ הקטע ביניהם הכי ארוך?\n(ג) מה אורכו?",
+      "correct_answer": "1",
+      "answer_payload": {
+        "acceptable_answers": [
+          "1"
+        ]
+      },
+      "explanation_en": "(a) $\\sqrt x=\\frac x4$, $x=\\frac{x^2}{16}$, so $x=0$ or $x=16$.\n\n(b) $d(x)=\\sqrt x-\\frac x4$. $d'(x)=\\frac{1}{2\\sqrt x}-\\frac14=0$, $\\sqrt x=2$, $x=4$. Before it the derivative is positive and after it negative: a maximum.\n\n(c) $d(4)=2-1=1$.",
+      "explanation_he": "(א) $\\sqrt x=\\frac x4$, $x=\\frac{x^2}{16}$, ולכן $x=0$ או $x=16$.\n\n(ב) $d(x)=\\sqrt x-\\frac x4$. $d'(x)=\\frac{1}{2\\sqrt x}-\\frac14=0$, $\\sqrt x=2$, $x=4$. לפניו הנגזרת חיובית ואחריו שלילית: מקסימום.\n\n(ג) $d(4)=2-1=1$.",
+      "skill_atoms": [
+        "optimization",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Point $A$ is on $y=\\frac{18}{x^2}$, $x>0$. Perpendiculars from $A$ to the two axes make a rectangle. What is the $x$ of $A$ for which **the perimeter** of the rectangle is the smallest? (round to two decimal places)",
+      "stem_he": "נקודה $A$ נמצאת על $y=\\frac{18}{x^2}$, $x>0$. אנכים מ-$A$ לשני הצירים יוצרים מלבן. מה ה-$x$ של $A$ שעבורו **היקף** המלבן הכי קטן? (עגלו לשתי ספרות אחרי הנקודה)",
+      "correct_answer": "3.3",
+      "answer_payload": {
+        "value": 3.3
+      },
+      "explanation_en": "$P=2x+\\frac{36}{x^2}$, $2-\\frac{72}{x^3}=0$, $x=\\sqrt[3]{36}\\approx3.30$.",
+      "explanation_he": "$P=2x+\\frac{36}{x^2}$, $2-\\frac{72}{x^3}=0$, $x=\\sqrt[3]{36}\\approx3.30$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A rectangle is drawn between $y=27-x^2$ and the $x$ axis, symmetric about the $y$ axis. What is the largest area?",
+      "stem_he": "מלבן חסום בין $y=27-x^2$ לציר $x$, סימטרי לציר $y$. מה השטח הגדול ביותר?",
+      "correct_answer": "108",
+      "answer_payload": {
+        "value": 108
+      },
+      "explanation_en": "$S=2x(27-x^2)$, $54-6x^2=0$, $x=3$, $S=6\\cdot18=108$.",
+      "explanation_he": "$S=2x(27-x^2)$, $54-6x^2=0$, $x=3$, $S=6\\cdot18=108$.",
+      "skill_atoms": [
+        "optimization"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "At a point on $y=\\frac{1}{x^2}$ in the first quadrant, whose $x$ is $a$, a tangent is drawn. The tangent meets the $x$ axis at $B$ and the $y$ axis at $C$.\n(a) Find the equation of the tangent in terms of $a$.\n(b) Show that $B\\left(\\frac{3a}{2},0\\right)$ and $C\\left(0,\\frac{3}{a^2}\\right)$.\n(c) Find the $a$ for which the sum $OB+OC$ is the smallest ($O$ is the origin).",
+      "stem_he": "בנקודה על $y=\\frac{1}{x^2}$ ברביע הראשון, ששיעור ה-$x$ שלה הוא $a$, מעבירים משיק. המשיק חותך את ציר $x$ ב-$B$ ואת ציר $y$ ב-$C$.\n(א) מצאו את משוואת המשיק בעזרת $a$.\n(ב) הראו ש-$B\\left(\\frac{3a}{2},0\\right)$ ו-$C\\left(0,\\frac{3}{a^2}\\right)$.\n(ג) מצאו את $a$ שעבורו הסכום $OB+OC$ הכי קטן ($O$ הראשית).",
+      "correct_answer": "1.59",
+      "answer_payload": {
+        "acceptable_answers": [
+          "1.59"
+        ]
+      },
+      "explanation_en": "(a) $y'=-\\frac{2}{x^3}$. $y-\\frac{1}{a^2}=-\\frac{2}{a^3}(x-a)$, which is $y=-\\frac{2}{a^3}x+\\frac{3}{a^2}$.\n\n(b) $x=0$ gives $\\frac{3}{a^2}$. $y=0$ gives $x=\\frac{3}{a^2}\\cdot\\frac{a^3}{2}=\\frac{3a}{2}$.\n\n(c) $T(a)=\\frac{3a}{2}+\\frac{3}{a^2}$. $T'(a)=\\frac32-\\frac{6}{a^3}=0$, $a^3=4$, $a=\\sqrt[3]4\\approx1.59$. $T''(a)=\\frac{18}{a^4}>0$: a minimum.",
+      "explanation_he": "(א) $y'=-\\frac{2}{x^3}$. $y-\\frac{1}{a^2}=-\\frac{2}{a^3}(x-a)$, כלומר $y=-\\frac{2}{a^3}x+\\frac{3}{a^2}$.\n\n(ב) $x=0$ נותן $\\frac{3}{a^2}$. $y=0$ נותן $x=\\frac{3}{a^2}\\cdot\\frac{a^3}{2}=\\frac{3a}{2}$.\n\n(ג) $T(a)=\\frac{3a}{2}+\\frac{3}{a^2}$. $T'(a)=\\frac32-\\frac{6}{a^3}=0$, $a^3=4$, $a=\\sqrt[3]4\\approx1.59$. $T''(a)=\\frac{18}{a^4}>0$: מינימום.",
+      "skill_atoms": [
+        "optimization",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A shape is made of a rectangle with an equilateral triangle on top, whose base is the top side of the rectangle. The perimeter of the whole shape is $12$ metres. The width of the rectangle is $x$.\n(a) Write the height of the rectangle in terms of $x$.\n(b) Write a function for the area of the shape.\n(c) At which $x$ is the area the largest?",
+      "stem_he": "צורה מורכבת ממלבן ומעליו משולש שווה צלעות, שהבסיס שלו הוא הצלע העליונה של המלבן. ההיקף של הצורה כולה הוא $12$ מטר. רוחב המלבן הוא $x$.\n(א) בטאו את גובה המלבן בעזרת $x$.\n(ב) כתבו פונקציה לשטח הצורה.\n(ג) באיזה $x$ השטח הכי גדול?",
+      "correct_answer": "2.81",
+      "answer_payload": {
+        "acceptable_answers": [
+          "2.81"
+        ]
+      },
+      "explanation_en": "(a) The perimeter: one width at the bottom, two heights and two sides of the triangle: $3x+2h=12$, so $h=6-1.5x$.\n\n(b) $S(x)=x(6-1.5x)+\\frac{\\sqrt3}{4}x^2$.\n\n(c) $S'(x)=6-3x+\\frac{\\sqrt3}{2}x=0$, so $x=\\frac{6}{3-\\frac{\\sqrt3}{2}}\\approx2.81$. $S''(x)=-3+\\frac{\\sqrt3}{2}<0$: a maximum.",
+      "explanation_he": "(א) ההיקף: רוחב אחד למטה, שני גבהים ושתי צלעות של המשולש: $3x+2h=12$, ולכן $h=6-1.5x$.\n\n(ב) $S(x)=x(6-1.5x)+\\frac{\\sqrt3}{4}x^2$.\n\n(ג) $S'(x)=6-3x+\\frac{\\sqrt3}{2}x=0$, ולכן $x=\\frac{6}{3-\\frac{\\sqrt3}{2}}\\approx2.81$. $S''(x)=-3+\\frac{\\sqrt3}{2}<0$: מקסימום.",
+      "skill_atoms": [
+        "optimization",
+        "critical_points"
+      ],
+      "needs_review": true,
+      "ord": 15
+    }
+  ],
+  "est_minutes": 50,
+  "author": "cursor-claude-2026",
+  "version": 1,
+  "level_focus": null,
+  "skill_atom_bank": [
+    "optimization",
+    "critical_points"
+  ]
+}

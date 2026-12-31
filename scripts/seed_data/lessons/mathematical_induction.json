@@ -704,6 +704,25 @@
             "body_he": "כדי לטפס על סולם בכל גובה צריך שני דברים: להגיע לשלב הראשון, ולדעת לעלות משלב לשלב הבא. מי שיודע את שניהם מגיע לכל שלב, גם אם הסולם ארוך מאוד.",
             "body_en": "To climb a ladder of any height you need two things: to reach the first rung, and to know how to get from one rung to the next. Someone who can do both can reach any rung, however long the ladder is."
           }
+        ],
+        "tries": [
+          {
+            "prompt_he": "בדקנו שטענה נכונה עבור $n=1$, והראינו שאם היא נכונה למספר, היא נכונה גם לבא אחריו. מה זה אומר על $n=3$?",
+            "prompt_en": "We checked that a claim is true for $n=1$, and showed that if it is true for a number, it is true for the next one too. What does that say about $n=3$?",
+            "options_he": [
+              "צריך עוד לבדוק אותו לבד",
+              "הטענה נכונה גם עבורו"
+            ],
+            "options_en": [
+              "It still has to be checked on its own",
+              "The claim is true for it too"
+            ],
+            "correct": 1,
+            "hint_he": "התחילו ב-1 ועשו צעד אחד בכל פעם.",
+            "hint_en": "Start at 1 and take one step at a time.",
+            "right_he": "$1$ נכון, ולכן $2$ נכון, ולכן $3$ נכון.",
+            "right_en": "$1$ is true, so $2$ is true, so $3$ is true."
+          }
         ]
       }
     },
@@ -1330,11 +1349,39 @@
       ],
       "needs_review": true,
       "ord": 18
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_he": "(א) הוכיחו באינדוקציה: $1+2+4+\\dots+2^{n-1}=2^n-1$ לכל $n$ טבעי.\n(ב) ביום הראשון חוסכים שקל אחד, וכל יום חוסכים פי 2 מהיום הקודם. כמה חסכו ביחד ב-10 ימים?",
+      "stem_en": "(a) Prove by induction: $1+2+4+\\dots+2^{n-1}=2^n-1$ for every natural $n$.\n(b) On the first day you save one shekel, and each day you save twice as much as the day before. How much is saved altogether in 10 days?",
+      "explanation_he": "(א) **בדיקה עבור $n=1$:** באגף שמאל 1, ובאגף ימין $2^1-1=1$. נכון.\n\n**הנחה:** עבור $n=k$ מתקיים $1+2+\\dots+2^{k-1}=2^k-1$.\n\n**צעד:** מוסיפים את האיבר הבא, $2^k$: $2^k-1+2^k=2\\cdot2^k-1=2^{k+1}-1$. זו הנוסחה עבור $n=k+1$.\n\nהטענה נכונה עבור 1, ומכל מספר היא עוברת לבא אחריו, ולכן היא נכונה לכל $n$ טבעי.\n\n(ב) $n=10$: $2^{10}-1=1023$ שקלים.",
+      "explanation_en": "(a) **Check for $n=1$:** the left side is 1, and the right side is $2^1-1=1$. True.\n\n**Assumption:** for $n=k$, $1+2+\\dots+2^{k-1}=2^k-1$.\n\n**Step:** add the next term, $2^k$: $2^k-1+2^k=2\\cdot2^k-1=2^{k+1}-1$. This is the formula for $n=k+1$.\n\nThe claim is true for 1, and from every number it passes to the next one, so it is true for every natural $n$.\n\n(b) $n=10$: $2^{10}-1=1023$ shekels.",
+      "skill_atoms": [
+        "induction_structure",
+        "sum_formula"
+      ],
+      "needs_review": true,
+      "ord": 19
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_he": "(א) הוכיחו באינדוקציה: $1\\cdot2+2\\cdot3+3\\cdot4+\\dots+n(n+1)=\\frac{n(n+1)(n+2)}{3}$ לכל $n$ טבעי.\n(ב) היעזרו בסעיף א וחשבו את $1\\cdot2+2\\cdot3+\\dots+10\\cdot11$.",
+      "stem_en": "(a) Prove by induction: $1\\cdot2+2\\cdot3+3\\cdot4+\\dots+n(n+1)=\\frac{n(n+1)(n+2)}{3}$ for every natural $n$.\n(b) Use part (a) to calculate $1\\cdot2+2\\cdot3+\\dots+10\\cdot11$.",
+      "explanation_he": "(א) **בדיקה עבור $n=1$:** באגף שמאל $1\\cdot2=2$, ובאגף ימין $\\frac{1\\cdot2\\cdot3}{3}=2$. נכון.\n\n**הנחה:** עבור $n=k$ הסכום הוא $\\frac{k(k+1)(k+2)}{3}$.\n\n**צעד:** מוסיפים את האיבר הבא, $(k+1)(k+2)$, ומוציאים גורם משותף:\n$\\frac{k(k+1)(k+2)}{3}+(k+1)(k+2)=(k+1)(k+2)\\cdot\\frac{k+3}{3}$.\nזו בדיוק הנוסחה עבור $n=k+1$, ולכן הטענה נכונה לכל $n$ טבעי.\n\n(ב) $n=10$: $\\frac{10\\cdot11\\cdot12}{3}=440$.",
+      "explanation_en": "(a) **Check for $n=1$:** the left side is $1\\cdot2=2$, and the right side is $\\frac{1\\cdot2\\cdot3}{3}=2$. True.\n\n**Assumption:** for $n=k$ the sum is $\\frac{k(k+1)(k+2)}{3}$.\n\n**Step:** add the next term, $(k+1)(k+2)$, and take out the common factor:\n$\\frac{k(k+1)(k+2)}{3}+(k+1)(k+2)=(k+1)(k+2)\\cdot\\frac{k+3}{3}$.\nThis is exactly the formula for $n=k+1$, so the claim is true for every natural $n$.\n\n(b) $n=10$: $\\frac{10\\cdot11\\cdot12}{3}=440$.",
+      "skill_atoms": [
+        "induction_structure",
+        "sum_formula"
+      ],
+      "needs_review": true,
+      "ord": 20
     }
   ],
   "est_minutes": 30,
   "author": "cursor-claude-2026",
-  "version": 2,
+  "version": 4,
   "level_focus": null,
   "skill_atom_bank": null
 }

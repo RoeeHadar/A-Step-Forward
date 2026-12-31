@@ -5698,6 +5698,7 @@ export async function resetLearnerData(
   const deletes = [
     s`DELETE FROM chat_turns WHERE learner_id = ${learnerId}`,
     s`DELETE FROM learner_agent_notes WHERE learner_id = ${learnerId}`,
+    s`DELETE FROM learner_way_events WHERE learner_id = ${learnerId}`,
     s`DELETE FROM learner_xp_events WHERE learner_id = ${learnerId}`,
     s`DELETE FROM concept_mastery WHERE learner_id = ${learnerId}`,
     s`DELETE FROM skill_practice WHERE learner_id = ${learnerId}`,
@@ -5759,6 +5760,7 @@ async function resetLearnerDataLegacy(
 
   await optional(() => s`DELETE FROM chat_turns WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM learner_agent_notes WHERE learner_id = ${learnerId}`);
+  await optional(() => s`DELETE FROM learner_way_events WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM learner_xp_events WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM concept_mastery WHERE learner_id = ${learnerId}`);
   await optional(() => s`DELETE FROM skill_practice WHERE learner_id = ${learnerId}`);

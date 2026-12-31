@@ -20,6 +20,9 @@ import { TeacherTasks } from '@/components/teacher-tasks';
 import { taskRow } from '@/lib/teacher-task-row';
 import { testsOfStudent } from '@/lib/teacher-tests';
 import { tasksOfStudent } from '@/lib/teacher-tools';
+import { FirstQuestionsCard } from '@/components/first-questions-card';
+import { subjectSetForPlan } from '@/lib/concept-scope';
+import { firstQuestionsDone } from '@/lib/student-ways-load';
 import { currentActiveWeek } from '@/lib/learning-path-types';
 import { buildWeekTrainingSpec } from '@/lib/week-training-spec';
 
@@ -46,7 +49,7 @@ export default async function DashboardPage() {
     await advanceRollingPlanWindow(auth.learnerId).catch(() => null);
   }
 
-  const [profile, goalStatus, plan, streak, latestPlanChange, teacher, tasks, tests] = await Promise.all([
+  const [profile, goalStatus, plan, streak, latestPlanChange, teacher, tasks, tests, asked] = await Promise.all([
     dbConfigured ? getLearnerProfile(auth.learnerId).catch(() => null) : Promise.resolve(null),
     dbConfigured
       ? getGoalCompletionStatus(auth.learnerId).catch(() => null)
@@ -65,6 +68,7 @@ export default async function DashboardPage() {
       : Promise.resolve(null),
     dbConfigured ? tasksOfStudent(auth.learnerId).catch(() => null) : Promise.resolve([]),
     dbConfigured ? testsOfStudent(auth.learnerId).catch(() => null) : Promise.resolve([]),
+    firstQuestionsDone(auth.learnerId).catch(() => true),
   ]);
 
   const activeWeek = plan ? currentActiveWeek(plan) : undefined;
@@ -109,6 +113,9 @@ export default async function DashboardPage() {
         hasProfile={Boolean(profile)}
         notices={
           <>
+            {!asked && profile && subjectSetForPlan(profile.subjects ?? []).has('math') ? (
+              <FirstQuestionsCard />
+            ) : null}
             {goalStatus ? <GoalCompletionBanner status={goalStatus} /> : null}
             {latestPlanChange ? (
               <PlanChangeBanner change={latestPlanChange} learnerId={auth.learnerId} />

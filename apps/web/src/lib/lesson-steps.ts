@@ -185,7 +185,7 @@ function same(typed: string, key: string): boolean {
 
 export type TryResult = { right: boolean; slip?: NonNullable<LessonTry['slips']>[number] };
 
-export function checkTry(item: LessonTry, typed: string): TryResult {
+export function checkTry(item: Pick<LessonTry, 'accept' | 'slips'>, typed: string): TryResult {
   const letters = (s: string) => s.replace(/[\s*()]/g, '').toLowerCase();
   // Copying the question back has the right value and is still not the answer.
   const copied = item.slips?.find((s) => letters(s.answer) === letters(typed) && same(typed.toLowerCase(), s.answer.toLowerCase()));

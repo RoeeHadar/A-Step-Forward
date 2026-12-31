@@ -5,254 +5,633 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "Exponential Growth and Decay Models",
-  "title_he": "מודלים של גדילה ודעיכה מעריכית",
-  "summary_en": "Exponential models describe processes that grow or decay at a rate proportional to their current value. Key formulas: A(t)=A₀·eᵏᵗ for continuous models, and A(t)=A₀·bᵗ for discrete. Applications include population growth, radioactive decay, compound interest, and half-life problems.",
-  "summary_he": "מודלים מעריכיים מתארים תהליכים הגדלים או דועכים בקצב פרופורציונלי לערכם הנוכחי. נוסחאות מפתח: A(t)=A₀·eᵏᵗ למודלים רציפים, ו-A(t)=A₀·bᵗ לבדידים. יישומים כוללים גדילת אוכלוסייה, דעיכה רדיואקטיבית, ריבית דריבית, ובעיות מחצית חיים.",
+  "title_en": "Growth and decay",
+  "title_he": "גדילה ודעיכה",
+  "summary_en": "Finding an amount, a percentage and a time, two measurements, writing with e, half-life, and a change on the way.",
+  "summary_he": "מציאת כמות, אחוז וזמן, שתי מדידות, כתיבה עם e, זמן מחצית חיים ושינוי באמצע הדרך.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Why Exponential? Growth Everywhere Around Us",
-      "title_he": "למה מעריכי? גדילה בכל מקום סביבנו",
-      "body_en_md": "In 1950, Israel had about 1.2 million people. By 2024, it had over 9 million. Was this linear growth? **No** — populations grow exponentially: each person has children, who have children, and the growth rate scales with the current population. Linear growth would add the same number of people every year; exponential growth adds a **percentage** of the current population, so the absolute increase accelerates over time.\n\nThis same pattern appears everywhere:\n- **Bacteria doubling** every 20 minutes: start with 1,000 → 68 billion after just 12 hours.\n- **Radioactive decay**: after each half-life, exactly half the atoms remain.\n- **Compound interest**: your savings grow faster because last year's interest also earns interest.\n- **COVID-19 spread**: in early stages, cases double every few days.\n\nAll these are **exponential** — the rate of change is proportional to the current quantity. On Bagrut 4-unit exams, exponential-model questions typically appear as a 10–15 point word problem: you must choose the correct form ($b^t$, $e^{kt}$, or half-life/doubling form), substitute data, and solve for $t$ or $A(t)$ using natural logarithms. This lesson builds directly on `concept:logarithms` and connects forward to `concept:functions_exponential` and university differential equations $dA/dt = kA$.",
-      "body_he_md": "ב-1950, לישראל היו כ-1.2 מיליון תושבים. ב-2024, מעל 9 מיליון. האם זו גדילה לינארית? **לא** — אוכלוסיות גדלות מעריכית: לכל אדם יש ילדים שיש להם ילדים, וקצב הגדילה סקלרי עם האוכלוסייה הנוכחית. בגדילה לינארית נוסף אותו מספר אנשים בכל שנה; בגדילה מעריכית נוסף **אחוז** מהאוכלוסייה הנוכחית, ולכן הגידול המוחלט מואץ עם הזמן.\n\nאותו דפוס מופיע בכל מקום:\n- **הכפלת חיידקים** כל 20 דקות: מתחילים עם 1,000 → 68 מיליארד אחרי 12 שעות בלבד.\n- **דעיכה רדיואקטיבית**: לאחר כל מחצית חיים, בדיוק חצי האטומים נשארים.\n- **ריבית דריבית**: חסכונות גדלים מהר יותר כי גם ריבית השנה הקודמת מרוויחה ריבית.\n- **קורונה**: בשלבים הראשונים, מקרים הוכפלו כל כמה ימים.\n\nכל אלה **מעריכיים** — קצב השינוי פרופורציונלי לכמות הנוכחית. בבחינת בגרות 4 יחידות, שאלות מודל מעריכי מופיעות בדרך כלל כבעיה מילולית בשווי 10–15 נקודות: יש לבחור את הצורה הנכונה ($b^t$, $e^{kt}$, או צורת מחצית חיים/הכפלה), להציב נתונים, ולפתור $t$ או $A(t)$ באמצעות לוגריתם טבעי. שיעור זה נשען על `concept:logarithms` ומחבר קדימה ל-`concept:functions_exponential` ולמשוואות דיפרנציאליות $dA/dt = kA$."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Exponential Growth and Decay Formulas",
-      "title_he": "נוסחאות גדילה ודעיכה מעריכית",
-      "body_en_md": "**Discrete exponential model** (growth by fixed percentage per period):\n$$A(t) = A_0 \\cdot b^t$$\nwhere:\n- $A_0$ = initial amount at time $t = 0$\n- $b$ = growth factor per period:\n  - If growing at $r\\%$ per period: $b = 1 + r/100$ (e.g. $5\\%$ growth → $b = 1.05$)\n  - If decaying at $r\\%$ per period: $b = 1 - r/100$ (e.g. $15\\%$ loss → $b = 0.85$)\n- $t$ = number of periods (years, hours, etc. — must match the rate)\n\n**Continuous exponential model** (the 4pt standard):\n$$A(t) = A_0 \\cdot e^{kt}$$\nwhere:\n- $e \\approx 2.718$ (Euler's number)\n- $k > 0$: growth; $k < 0$: decay\n- $k$ is called the **continuous growth/decay rate** (per unit of $t$)\n\n**Doubling / half-life forms:** When a quantity doubles every $T$ periods, write $A(t) = A_0 \\cdot 2^{t/T}$. When it halves every $T_{1/2}$, write $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$.\n\n**Connecting the two:** If the quantity doubles in time $T$, then $b = 2$ and $k = \\dfrac{\\ln 2}{T}$. For annual $2\\%$ growth, $b = 1.02$ and $k = \\ln(1.02) \\approx 0.0198$ per year.\n\n**Half-life $T_{1/2}$:** The time for decay to reduce the quantity by half:\n$$T_{1/2} = \\frac{\\ln 2}{|k|}$$\n\n**Doubling time $T_2$:** The time for growth to double the quantity:\n$$T_2 = \\frac{\\ln 2}{k}$$\n\nBoth formulas are independent of $A_0$ — a hallmark of exponential processes on Bagrut exams.",
-      "body_he_md": "**מודל מעריכי בדיד** (גדילה באחוז קבוע לתקופה):\n$$A(t) = A_0 \\cdot b^t$$\nכאשר:\n- $A_0$ = כמות התחלתית ב-$t = 0$\n- $b$ = גורם גדילה לתקופה:\n  - גדילה ב-$r\\%$ לתקופה: $b = 1 + r/100$ (למשל $5\\%$ → $b = 1.05$)\n  - דעיכה ב-$r\\%$ לתקופה: $b = 1 - r/100$ (למשל אובדן $15\\%$ → $b = 0.85$)\n- $t$ = מספר תקופות (שנים, שעות וכו' — חייב להתאים לקצב)\n\n**מודל מעריכי רציף** (סטנדרט 4 יח'):\n$$A(t) = A_0 \\cdot e^{kt}$$\nכאשר:\n- $e \\approx 2.718$ (מספר אוילר)\n- $k > 0$: גדילה; $k < 0$: דעיכה\n- $k$ נקרא **קצב גדילה/דעיכה רציף** (ליחידת $t$)\n\n**צורות הכפלה / מחצית חיים:** כשהכמות מוכפלת כל $T$ תקופות, כותבים $A(t) = A_0 \\cdot 2^{t/T}$. כשהיא יורדת לחצי כל $T_{1/2}$, כותבים $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$.\n\n**קשר בין השניים:** אם הכמות מוכפלת בזמן $T$, אז $b = 2$ ו-$k = \\dfrac{\\ln 2}{T}$. לגדילה שנתית של $2\\%$, $b = 1.02$ ו-$k = \\ln(1.02) \\approx 0.0198$ לשנה.\n\n**מחצית חיים $T_{1/2}$:** הזמן עד שהכמות יורדת לחצי:\n$$T_{1/2} = \\frac{\\ln 2}{|k|}$$\n\n**זמן הכפלה $T_2$:** הזמן עד שהכמות מוכפלת:\n$$T_2 = \\frac{\\ln 2}{k}$$\n\nשתי הנוסחאות אינן תלויות ב-$A_0$ — סימן מובהק של תהליכים מעריכיים בבחינת הבגרות."
+      "title_en": "A late cup of coffee",
+      "title_he": "קפה בשעה מאוחרת",
+      "body_en_md": "You drank coffee at five in the afternoon. $100$ mg of caffeine entered your body. For many people, about every $5$ hours **half** of what there was is left.\n\nMove the hours. When are only $25$ mg left?\n\nNotice what happens: at first it falls fast, and later more slowly. The body does not remove a fixed amount, but **a fixed part** of what is left.\n\nSuch a process is called **exponential decay**. When the fixed part is added, it is **exponential growth**.",
+      "body_he_md": "שתיתם קפה בחמש אחר הצהריים. נכנסו לגוף $100$ מ\"ג קפאין. אצל הרבה אנשים, בערך כל $5$ שעות נשאר **חצי** ממה שהיה.\n\nהזיזו את השעות. מתי נשארו רק $25$ מ\"ג?\n\nשימו לב למה שקורה: בהתחלה יורדים מהר, ואחר כך לאט יותר. הגוף לא מוריד כמות קבועה, אלא **חלק קבוע** ממה שנשאר.\n\nתהליך כזה נקרא **דעיכה מעריכית**. כשהחלק הקבוע מתווסף, זו **גדילה מעריכית**.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "start": 3,
+          "label_he": "שעות אחרי הקפה",
+          "label_en": "Hours after the coffee"
+        },
+        "readouts": [
+          {
+            "value": "100*0.5^(t/5)",
+            "label_he": "מ\"ג קפאין בגוף",
+            "label_en": "mg of caffeine in the body"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1,
+              21
+            ],
+            "y": [
+              -8,
+              112
+            ],
+            "curves": [
+              {
+                "f": "100*0.5^(x/5)"
+              }
+            ],
+            "xticks": [
+              5,
+              10,
+              15,
+              20
+            ],
+            "yticks": [
+              25,
+              50,
+              100
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "100*0.5^(t/5)"
+                ]
+              }
+            ],
+            "alt_he": "כמות הקפאין, עם נקודה אחרי {t} שעות.",
+            "alt_en": "The amount of caffeine, with a point after {t} hours.",
+            "xlabel_he": "שעות",
+            "xlabel_en": "Hours"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה מ\"ג יישארו אחרי 15 שעות?",
+            "prompt_en": "How many mg are left after 15 hours?",
+            "accept": [
+              "12.5"
+            ],
+            "hint_he": "שלוש פעמים חצי.",
+            "hint_en": "Half, three times.",
+            "right_he": "$50,\\ 25,\\ 12.5$.",
+            "right_en": "$50,\\ 25,\\ 12.5$.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "אחרי 5 שעות נשאר חצי, אבל בכל פעם חצי ממה שנשאר, לא מההתחלה.",
+                "say_en": "After 5 hours half is left, but each time it is half of what is left, not of the start."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Solving Exponential Equations — Using Natural Logarithm",
-      "title_he": "פתרון משוואות מעריכיות — שימוש בלוגריתם טבעי",
-      "body_en_md": "Bagrut exponential-model problems almost always reduce to **isolating $t$** or **finding $k$** from a formula. The workflow is the same every time: write the model, substitute known values, divide by $A_0$, take $\\ln$ of both sides, then solve algebraically.\n\n**Choosing discrete vs. continuous:** Use $A(t) = A_0 b^t$ when the problem says \"grows by $r\\%$ each year\" or \"compounded annually.\" Use $A(t) = A_0 e^{kt}$ when it says \"continuous decay at rate $k$\" or gives a continuous rate per unit time. When in doubt, check whether the growth factor per period is $b = 1 + r/100$ (discrete) or whether $k$ is given directly (continuous). Both models agree for small rates, but exam answers must match the form the question specifies.\n\n**Finding time $t$ in the continuous model** $A = A_0 \\cdot e^{kt}$:\n$$\\frac{A}{A_0} = e^{kt} \\implies \\ln\\left(\\frac{A}{A_0}\\right) = kt \\implies t = \\frac{1}{k} \\ln\\left(\\frac{A}{A_0}\\right)$$\nFor decay ($k < 0$), the ratio $A/A_0$ is less than $1$, so $\\ln(A/A_0)$ is negative — which cancels the negative $k$ and gives positive time.\n\n**Finding time in the discrete model** $A = A_0 \\cdot b^t$:\n$$\\frac{A}{A_0} = b^t \\implies \\ln\\left(\\frac{A}{A_0}\\right) = t \\ln b \\implies t = \\frac{\\ln(A/A_0)}{\\ln b}$$\nWhen the problem states \"doubles every $T$ periods,\" rewrite as $A(t) = A_0 \\cdot 2^{t/T}$ before taking logs.\n\n**Finding $k$ from two data points:** If $A_1 = A_0 e^{kt_1}$, divide the later value by the initial: $A_1/A_0 = e^{kt_1}$, so $k = \\dfrac{\\ln(A_1/A_0)}{t_1}$.\n\n**Key logarithm rules used on every exam:**\n- $\\ln(e^x) = x$ — undoes the exponential\n- $\\ln(ab) = \\ln a + \\ln b$ and $\\ln(a^n) = n \\ln a$ — pull the exponent down\n- $\\ln(1/2) = -\\ln 2 \\approx -0.693$ — half-life problems\n\n**Exam tip:** Always state the model equation first, show the $\\ln$ step explicitly, and box the final answer with correct units (years, hours, grams). Partial credit on Bagrut is awarded for correct model setup even when arithmetic slips.",
-      "body_he_md": "בעיות מודל מעריכי בבגרות כמעט תמיד מצומצמות ל**בידוד $t$** או **מציאת $k$** מנוסחה. תהליך העבודה זהה בכל פעם: כתבו את המודל, הציבו ערכים ידועים, חלקו ב-$A_0$, קחו $\\ln$ משני האגפים, ופתרו אלגברית.\n\n**בחירה בין בדיד לרציף:** השתמשו ב-$A(t) = A_0 b^t$ כשהבעיה אומרת \"גדלה ב-$r\\%$ בשנה\" או \"ריבית דריבית שנתית\". השתמשו ב-$A(t) = A_0 e^{kt}$ כשמדובר ב\"דעיכה רציפה בקצב $k$\" או כשניתן קצב רציף ליחידת זמן. כשלא ברור — בדקו אם גורם הגדילה לתקופה הוא $b = 1 + r/100$ (בדיד) או אם $k$ ניתן ישירות (רציף). שני המודלים קרובים לקצבים קטנים, אך בבחינה חייבים להשתמש בצורה שהשאלה דורשת.\n\n**מציאת זמן $t$ במודל רציף** $A = A_0 \\cdot e^{kt}$:\n$$\\frac{A}{A_0} = e^{kt} \\implies \\ln\\left(\\frac{A}{A_0}\\right) = kt \\implies t = \\frac{1}{k} \\ln\\left(\\frac{A}{A_0}\\right)$$\nבדעיכה ($k < 0$), היחס $A/A_0$ קטן מ-$1$, ולכן $\\ln(A/A_0)$ שלילי — מה שמבטל את $k$ השלילי ונותן זמן חיובי.\n\n**מציאת זמן במודל בדיד** $A = A_0 \\cdot b^t$:\n$$\\frac{A}{A_0} = b^t \\implies \\ln\\left(\\frac{A}{A_0}\\right) = t \\ln b \\implies t = \\frac{\\ln(A/A_0)}{\\ln b}$$\nכשהבעיה אומרת \"מוכפל כל $T$ תקופות\", כתבו $A(t) = A_0 \\cdot 2^{t/T}$ לפני לוגריתם.\n\n**מציאת $k$ משני ערכים:** אם $A_1 = A_0 e^{kt_1}$, חלקו: $A_1/A_0 = e^{kt_1}$, ולכן $k = \\dfrac{\\ln(A_1/A_0)}{t_1}$.\n\n**כללי לוגריתם בשימוש בכל בחינה:**\n- $\\ln(e^x) = x$ — מבטל את המעריכי\n- $\\ln(ab) = \\ln a + \\ln b$ ו-$\\ln(a^n) = n \\ln a$ — מוריד את המעריך\n- $\\ln(1/2) = -\\ln 2 \\approx -0.693$ — בעיות מחצית חיים\n\n**טיפ לבחינה:** הציגו תמיד את משוואת המודל, הראו את שלב $\\ln$ במפורש, והקיפו את התשובה הסופית עם יחידות נכונות (שנים, שעות, גרם). בבגרות ניתנות נקודות חלקיות על הגדרת מודל נכונה גם אם יש טעות חישוב."
+      "title_en": "The growth factor: how many times each period",
+      "title_he": "גורם הגדילה: פי כמה בכל פעם",
+      "body_en_md": "In every period multiply by the same number $q$:\n\n$$M_t=M_0\\cdot q^t$$\n\n- Rises by $7\\%$: it becomes $107\\%$, so $q=1.07$.\n- Falls by $7\\%$: $93\\%$ is left, so $q=0.93$.\n- Grows **to $3$ times** its size: $q=3$.\n\n$q>1$ is growth, $0<q<1$ is decay.\n\nThe units must match. If $q$ is per hour, $t$ is in hours. The factor for a whole day is $q^{24}$.",
+      "body_he_md": "בכל פרק זמן כופלים באותו מספר $q$:\n\n$$M_t=M_0\\cdot q^t$$\n\n- עולה ב-$7\\%$: נעשה $107\\%$, ולכן $q=1.07$.\n- יורד ב-$7\\%$: נשאר $93\\%$, ולכן $q=0.93$.\n- גדל **פי** $3$: $q=3$.\n\n$q>1$ היא גדילה, $0<q<1$ היא דעיכה.\n\nהיחידות חייבות להתאים. אם $q$ הוא לשעה, $t$ הוא בשעות. גורם ליממה הוא $q^{24}$.",
+      "step": {
+        "key_he": "אחוזים לא מחברים. גורמים כופלים.",
+        "key_en": "Percentages are not added. Factors are multiplied.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$1000$ עולה ב-$10\\%$, שלוש פעמים: $1100,\\ 1210,\\ 1331$. בסך הכול $33.1\\%$ ולא $30\\%$, כי $1.1^3=1.331$.",
+            "body_en": "$1000$ rises by $10\\%$, three times: $1100,\\ 1210,\\ 1331$. Altogether $33.1\\%$ and not $30\\%$, because $1.1^3=1.331$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "צעדים שווים ימינה נותנים כפל שווה למעלה: 1, 2, 4, 8.",
+            "body_en": "Equal steps to the right give equal multiplying upwards: 1, 2, 4, 8.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -0.4,
+                3.4
+              ],
+              "y": [
+                -0.8,
+                9.5
+              ],
+              "curves": [
+                {
+                  "f": "2^x"
+                }
+              ],
+              "xticks": [
+                1,
+                2,
+                3
+              ],
+              "yticks": [],
+              "points": [
+                {
+                  "at": [
+                    0,
+                    1
+                  ],
+                  "text": "1"
+                },
+                {
+                  "at": [
+                    1,
+                    2
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    2,
+                    4
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    3,
+                    8
+                  ],
+                  "text": "8"
+                }
+              ],
+              "alt_he": "גרף שמכפיל את עצמו בכל צעד.",
+              "alt_en": "A graph that doubles at every step."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "בגדילה רגילה שואלים כמה נוסף. בגדילה מעריכית שואלים פי כמה. התשובה לשאלה הזאת לא משתנה לאורך כל הדרך.",
+            "body_en": "In ordinary growth you ask how much was added. In exponential growth you ask how many times larger. The answer to that never changes along the way."
+          },
+          {
+            "kind": "life",
+            "body_he": "שמועה: כל מי ששומע מספר לשניים. בהתחלה יודעים מעטים, ופתאום כולם יודעים.",
+            "body_en": "A rumour: everyone who hears it tells two people. At first few people know, and suddenly everybody does."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמות יורדת ב-4% בשנה. מהו q?",
+            "prompt_en": "An amount falls by 4% a year. What is q?",
+            "accept": [
+              "0.96"
+            ],
+            "hint_he": "כמה אחוזים נשארו?",
+            "hint_en": "What percentage is left?",
+            "right_he": "$q=0.96$.",
+            "right_en": "$q=0.96$.",
+            "slips": [
+              {
+                "answer": "0.6",
+                "say_he": "זו ירידה של 40%.",
+                "say_en": "That is a fall of 40%."
+              },
+              {
+                "answer": "0.04",
+                "say_he": "זה מה שירד, ולא מה שנשאר.",
+                "say_en": "That is what was lost, not what is left."
+              }
+            ]
+          },
+          {
+            "prompt_he": "כמות גדלה ב-20% בשנה. בכמה אחוזים היא גדלה בשנתיים יחד?",
+            "prompt_en": "An amount grows by 20% a year. By what percentage does it grow over two years together?",
+            "accept": [
+              "44",
+              "44%"
+            ],
+            "hint_he": "מה הכופל של שנה אחת? ומה קורה כשמפעילים אותו פעמיים?",
+            "hint_en": "What is the factor for one year? And what happens when you use it twice?",
+            "right_he": "$1.2^2=1.44$, כלומר $44\\%$.",
+            "right_en": "$1.2^2=1.44$, which is $44\\%$.",
+            "slips": [
+              {
+                "answer": "40",
+                "say_he": "ה-20% של השנה השנייה הם מסכום גדול יותר.",
+                "say_en": "The 20% of the second year is of a larger amount."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Two measurements, neither at the start",
+      "title_he": "שתי מדידות, ואף אחת לא בהתחלה",
+      "body_en_md": "**The number of bacteria grows exponentially. After $2$ hours there were $900$, and after $4$ hours $2025$. What is the growth factor per hour, and how many were there at the start?**\n\n1. Two equations:\n\n$$M_0q^2=900,\\qquad M_0q^4=2025$$\n\n2. **Divide** the second by the first, and $M_0$ disappears:\n\n$$q^2=\\frac{2025}{900}=2.25$$\n\n3. $q=1.5$ (positive only). Every hour they grow by $50\\%$.\n4. Back to the first equation: $M_0=\\frac{900}{2.25}=400$.",
+      "body_he_md": "**מספר החיידקים גדל באופן מעריכי. אחרי $2$ שעות היו $900$, ואחרי $4$ שעות $2025$. מה גורם הגדילה לשעה, וכמה היו בהתחלה?**\n\n1. שתי משוואות:\n\n$$M_0q^2=900,\\qquad M_0q^4=2025$$\n\n2. **מחלקים** את השנייה בראשונה, ו-$M_0$ נעלם:\n\n$$q^2=\\frac{2025}{900}=2.25$$\n\n3. $q=1.5$ (רק חיובי). בכל שעה גדלים ב-$50\\%$.\n4. חוזרים למשוואה הראשונה: $M_0=\\frac{900}{2.25}=400$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              4.6
+            ],
+            "y": [
+              -150,
+              2500
+            ],
+            "curves": [
+              {
+                "f": "400*1.5^x"
+              }
+            ],
+            "xticks": [
+              2,
+              4
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  0,
+                  400
+                ],
+                "open": true,
+                "text": "400"
+              },
+              {
+                "at": [
+                  2,
+                  900
+                ],
+                "text": "900"
+              },
+              {
+                "at": [
+                  4,
+                  2025
+                ],
+                "text": "2025"
+              }
+            ],
+            "caption_he": "משתי נקודות על הגרף מגיעים להתחלה.",
+            "caption_en": "Two points on the graph lead back to the start.",
+            "xlabel_he": "שעות",
+            "xlabel_en": "Hours"
+          }
+        ],
+        "key_he": "שתי מדידות: מחלקים אחת בשנייה.",
+        "key_en": "Two measurements: divide one by the other.",
+        "tries": [
+          {
+            "prompt_he": "$M_0q^3=54$ ו-$M_0q^5=486$. מהו $q$?",
+            "prompt_en": "$M_0q^3=54$ and $M_0q^5=486$. What is $q$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "חלקו. איזו חזקה של q נשארת?",
+            "hint_en": "Divide. Which power of q is left?",
+            "right_he": "$q^2=9$, $q=3$.",
+            "right_en": "$q^2=9$, $q=3$.",
+            "slips": [
+              {
+                "answer": "9",
+                "say_he": "זה $q^2$.",
+                "say_en": "That is $q^2$."
+              }
+            ]
+          },
+          {
+            "prompt_he": "ומהו $M_0$?",
+            "prompt_en": "And what is $M_0$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$M_0\\cdot27=54$",
+            "hint_en": "$M_0\\cdot27=54$",
+            "right_he": "$\\frac{54}{27}=2$.",
+            "right_en": "$\\frac{54}{27}=2$."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Finding a time, and an inequality",
+      "title_he": "מוצאים זמן, וגם אי שוויון",
+      "body_en_md": "**Water passes through a filter. Every layer removes $8\\%$ of the dirt. How many layers are needed so that less than $10\\%$ of the dirt is left?**\n\n1. Every layer leaves $92\\%$, so $q=0.92$. After $n$ layers: $0.92^n$.\n2. The inequality: $0.92^n<0.1$.\n3. A logarithm on both sides: $n\\ln0.92<\\ln0.1$.\n4. **Careful:** $\\ln0.92$ is a **negative** number. When you divide by it, the sign turns over:\n\n$$n>\\frac{\\ln0.1}{\\ln0.92}\\approx27.6$$\n\n5. The number of layers is whole, so at least $28$ are needed.",
+      "body_he_md": "**מים עוברים במסננת. כל שכבה מסירה $8\\%$ מהלכלוך. כמה שכבות צריך כדי שיישארו פחות מ-$10\\%$ מהלכלוך?**\n\n1. כל שכבה משאירה $92\\%$, ולכן $q=0.92$. אחרי $n$ שכבות: $0.92^n$.\n2. אי השוויון: $0.92^n<0.1$.\n3. לוגריתם על שני הצדדים: $n\\ln0.92<\\ln0.1$.\n4. **זהירות:** $\\ln0.92$ הוא מספר **שלילי**. כשמחלקים בו, הסימן מתהפך:\n\n$$n>\\frac{\\ln0.1}{\\ln0.92}\\approx27.6$$\n\n5. מספר שכבות הוא שלם, ולכן צריך לפחות $28$.",
+      "step": {
+        "key_he": "ln של מספר בין 0 ל-1 הוא שלילי. חילוק בו הופך את אי השוויון.",
+        "key_en": "ln of a number between 0 and 1 is negative. Dividing by it turns the inequality over.",
+        "tries": [
+          {
+            "prompt_he": "$500\\cdot1.2^t=864$. מהו $t$?",
+            "prompt_en": "$500\\cdot1.2^t=864$. What is $t$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "קודם חלקו ב-500.",
+            "hint_en": "First divide by 500.",
+            "right_he": "$1.2^t=1.728$, $t=\\frac{\\ln1.728}{\\ln1.2}=3$.",
+            "right_en": "$1.2^t=1.728$, $t=\\frac{\\ln1.728}{\\ln1.2}=3$."
+          },
+          {
+            "prompt_he": "$0.5^t<0.01$. מה נכון?",
+            "prompt_en": "$0.5^t<0.01$. What is true?",
+            "options_he": [
+              "$t<\\frac{\\ln0.01}{\\ln0.5}$",
+              "$t>\\frac{\\ln0.01}{\\ln0.5}$"
+            ],
+            "options_en": [
+              "$t<\\frac{\\ln0.01}{\\ln0.5}$",
+              "$t>\\frac{\\ln0.01}{\\ln0.5}$"
+            ],
+            "correct": 1,
+            "hint_he": "ככל שעובר יותר זמן, נשאר פחות או יותר?",
+            "hint_en": "As more time passes, is there less or more left?",
+            "right_he": "נשאר מעט רק אחרי הרבה זמן, ולכן t גדול. הסימן התהפך.",
+            "right_en": "Little is left only after a long time, so t is large. The sign turned over."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Half-Life, Doubling Time, and Growth Factors",
-      "title_he": "זמן מחצית חיים, זמן הכפלה ומקדמי גדילה",
-      "body_en_md": "Exponential models on the 4pt Bagrut share one skeleton: $A(t)=A_0\\cdot r^{t/T}$. School problems usually stay with **discrete growth factors**.\n\n**Growth vs decay:** If the quantity multiplies by $r>1$ each period, it grows; if $0<r<1$, it decays. Percent increase $p\\%$ means factor $1+p/100$. Percent decrease $p\\%$ means factor $1-p/100$.\n\n**Doubling time:** Solve $A_0\\cdot r^{t}=2A_0\\Rightarrow r^{t}=2$. For pure doubling each $T$ hours, $A(t)=A_0\\cdot 2^{t/T}$.\n\n**Half-life:** Classic form $A(t)=A_0\\cdot (1/2)^{t/h}$ where $h$ is half-life.\n\n**Unit discipline:** Keep time units consistent with the exponent. Mixing hours and days is a common full-mark loss. Always state $A_0$, the factor, and the time unit before substituting numbers.\n\n**Linear contrast:** Linear models add a constant each period; exponential models multiply. Growth curves upward; decay approaches a horizontal asymptote near $A=0$.",
-      "body_he_md": "מודלים מעריכיים בבגרות 4 יח' חולקים שלד $A(t)=A_0\\cdot r^{t/T}$, ובדרך כלל נשארים עם **מקדמי גדילה בדידים**.\n\n**גדילה מול דעיכה:** $r>1$ גדילה; $0<r<1$ דעיכה. עלייה $p\\%$ → מקדם $1+p/100$; ירידה → $1-p/100$.\n\n**זמן הכפלה:** $A(t)=A_0\\cdot 2^{t/T}$.\n\n**זמן מחצית חיים:** $A(t)=A_0\\cdot (1/2)^{t/h}$.\n\n**משמעת יחידות:** יחידת זמן אחידה במעריך. תמיד מציינים $A_0$, המקדם ויחידת הזמן לפני הצבה.\n\n**ניגוד ללינארי:** לינארי מוסיף; מעריכי כופל. גדילה מתעקלת למעלה; דעיכה מתקרבת לאסימפטוטה ליד $A=0$.\n\nבבגרות 4 יחידות מומלץ לכתוב תחילה את נוסחת המודל עם $A_0$, המקדם ויחידת הזמן, ורק אחר כך להציב מספרים. כך נשמרות נקודות שיטה גם אם יש טעות חשבון קטנה בסוף. כדאי גם להבדיל במפורש בין גדילה ($r>1$) לדעיכה ($0<r<1$) לפני שמתחילים לחשב חזקות."
+      "title_en": "Writing with e: the same process, dressed differently",
+      "title_he": "כתיבה עם e: אותו תהליך, לבוש אחר",
+      "body_en_md": "Sometimes the process is written like this:\n\n$$M(t)=M_0\\cdot e^{kt}$$\n\nIt is the same formula, because $e^{kt}=(e^k)^t$. So\n\n$$q=e^k,\\qquad k=\\ln q$$\n\n- $k$ positive: growth. $k$ negative: decay.\n\n**An example.** $M(t)=200e^{0.05t}$. The growth factor is $e^{0.05}\\approx1.0513$, a rise of about $5.13\\%$ each time.\n\nWhy write it this way? Because $e^{kt}$ is easy **to differentiate**. The rate is $M'(t)=k\\cdot M(t)$: the more there is, the faster it is added.",
+      "body_he_md": "לפעמים כותבים את התהליך כך:\n\n$$M(t)=M_0\\cdot e^{kt}$$\n\nזו אותה נוסחה, כי $e^{kt}=(e^k)^t$. לכן\n\n$$q=e^k,\\qquad k=\\ln q$$\n\n- $k$ חיובי: גדילה. $k$ שלילי: דעיכה.\n\n**דוגמה.** $M(t)=200e^{0.05t}$. גורם הגדילה הוא $e^{0.05}\\approx1.0513$, כלומר עלייה של בערך $5.13\\%$ בכל פעם.\n\nלמה לכתוב כך? כי את $e^{kt}$ קל **לגזור**. הקצב הוא $M'(t)=k\\cdot M(t)$: ככל שיש יותר, מתווסף מהר יותר.",
+      "step": {
+        "slider": {
+          "min": -0.3,
+          "max": 0.3,
+          "step": 0.05,
+          "start": 0.1,
+          "label_he": "k",
+          "label_en": "k"
+        },
+        "readouts": [
+          {
+            "value": "e^t",
+            "label_he": "q, גורם הגדילה",
+            "label_en": "q, the growth factor"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              6
+            ],
+            "y": [
+              -0.6,
+              12.5
+            ],
+            "curves": [
+              {
+                "f": "2*e^(t*x)"
+              }
+            ],
+            "xticks": [
+              2,
+              4,
+              6
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  0,
+                  2
+                ]
+              }
+            ],
+            "alt_he": "הגרף של 2 כפול e בחזקת kx, כאשר k={t}.",
+            "alt_en": "The graph of 2 times e to the power kx, when k={t}."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$M(t)=70e^{-0.2t}$. מה קורה לכמות?",
+            "prompt_en": "$M(t)=70e^{-0.2t}$. What happens to the amount?",
+            "options_he": [
+              "גדלה",
+              "נשארת קבועה",
+              "דועכת"
+            ],
+            "options_en": [
+              "It grows",
+              "It stays the same",
+              "It decays"
+            ],
+            "correct": 2,
+            "hint_he": "מה הסימן של k?",
+            "hint_en": "What is the sign of k?",
+            "right_he": "$q=e^{-0.2}\\approx0.82$, קטן מ-$1$.",
+            "right_en": "$q=e^{-0.2}\\approx0.82$, less than $1$."
+          },
+          {
+            "prompt_he": "$q=3$. מהו $k$? (עגלו לשתי ספרות אחרי הנקודה)",
+            "prompt_en": "$q=3$. What is $k$? (round to two decimal places)",
+            "accept": [
+              "1.10",
+              "1.1",
+              "ln3",
+              "ln(3)"
+            ],
+            "hint_he": "$e^k=3$",
+            "hint_en": "$e^k=3$",
+            "right_he": "$k=\\ln3\\approx1.10$.",
+            "right_en": "$k=\\ln3\\approx1.10$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Simple Annual Growth",
-      "title_he": "דוגמה פתורה 1 — גדילה שנתית פשוטה",
-      "body_en_md": "**Problem:** A city has a population of 50,000. It grows at 5% per year. Write the model. What is the population after 10 years?\n\nFixed percentage growth each year means a **discrete** model — the population multiplies by the same factor $b = 1.05$ every year, not by a fixed number of people.\n\n### Move 1: Identify the model\nAnnual $5\\%$ growth → $b = 1 + 0.05 = 1.05$, with $A_0 = 50{,}000$ and $t$ in years:\n$$A(t) = 50{,}000 \\cdot (1.05)^t$$\n\n### Move 2: Substitute $t = 10$\n$$A(10) = 50{,}000 \\cdot (1.05)^{10}$$\n\n### Move 3: Evaluate the power\n$(1.05)^{10} \\approx 1.6289$ (use calculator on Bagrut).\n\n### Move 4: Final calculation\n$$A(10) \\approx 50{,}000 \\times 1.6289 \\approx 81{,}445$$\n\n**Why not linear?** Linear growth would add 2,500 people per year ($5\\%$ of 50,000 only once), giving $75{,}000$ after 10 years — too low. Exponential growth compounds: each year's $5\\%$ applies to a larger base.\n\n**Answer:** After 10 years, the population is approximately **81,445 people**.",
-      "body_he_md": "**בעיה:** עיר עם אוכלוסייה 50,000. גדלה ב-5% לשנה. כתוב מודל. מה האוכלוסייה לאחר 10 שנים?\n\nגדילה באחוז קבוע מדי שנה פירושה **מודל בדיד** — האוכלוסייה מוכפלת בגורם $b = 1.05$ בכל שנה, ולא נוספים מספר קבוע של אנשים.\n\n### צעד 1: זיהוי המודל\nגדילה שנתית של $5\\%$ → $b = 1 + 0.05 = 1.05$, עם $A_0 = 50{,}000$ ו-$t$ בשנים:\n$$A(t) = 50{,}000 \\cdot (1.05)^t$$\n\n### צעד 2: הצבת $t = 10$\n$$A(10) = 50{,}000 \\cdot (1.05)^{10}$$\n\n### צעד 3: חישוב החזקה\n$(1.05)^{10} \\approx 1.6289$ (מחשבון בבגרות).\n\n### צעד 4: חישוב סופי\n$$A(10) \\approx 50{,}000 \\times 1.6289 \\approx 81{,}445$$\n\n**למה לא לינארי?** גדילה לינארית הייתה מוסיפה 2,500 בשנה (רק $5\\%$ של 50,000 פעם אחת), ונותנת $75{,}000$ אחרי 10 שנים — נמוך מדי. גדילה מעריכית מצטברת: כל $5\\%$ חל על בסיס גדול יותר.\n\n**תשובה:** לאחר 10 שנים, האוכלוסייה כ-**81,445 תושבים**."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "A bank account has 2000₪. It earns 3% annual interest compounded yearly. What is the balance after 5 years?",
-      "body_he_md": "חשבון בנק עם 2000₪. מרוויח 3% ריבית שנתית. מה היתרה לאחר 5 שנים?",
-      "checkpoint_solution_en": "Annual compound interest is discrete exponential growth with $b = 1 + r/100$.\n\n**Step 1 — Model:** $A_0 = 2000$, rate $3\\%$ per year → $b = 1.03$:\n$$A(t) = 2000 \\cdot (1.03)^t$$\n\n**Step 2 — Substitute $t = 5$:**\n$$A(5) = 2000 \\cdot (1.03)^5$$\n\n**Step 3 — Calculate:** $(1.03)^5 \\approx 1.1593$, so $A(5) \\approx 2000 \\times 1.1593 \\approx 2318.55$₪.\n\n**Check:** After 5 years at $3\\%$, the balance should exceed 2000₪ but stay well below doubling (≈4000₪). **Answer:** approximately **2318.55₪**.",
-      "checkpoint_solution_he": "ריבית דריבית שנתית היא גדילה מעריכית בדידה עם $b = 1 + r/100$.\n\n**שלב 1 — מודל:** $A_0 = 2000$, ריבית $3\\%$ לשנה → $b = 1.03$:\n$$A(t) = 2000 \\cdot (1.03)^t$$\n\n**שלב 2 — הצבת $t = 5$:**\n$$A(5) = 2000 \\cdot (1.03)^5$$\n\n**שלב 3 — חישוב:** $(1.03)^5 \\approx 1.1593$, ולכן $A(5) \\approx 2000 \\times 1.1593 \\approx 2318.55$₪.\n\n**בדיקה:** אחרי 5 שנים ב-$3\\%$, היתרה צריכה לעבור 2000₪ אך להישאר הרבה מתחת להכפלה (≈4000₪). **תשובה:** כ-**2318.55₪**."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Bacterial Growth: Doubling Time",
-      "title_he": "דוגמה פתורה 2 — גדילת חיידקים: זמן הכפלה",
-      "body_en_md": "**Problem:** A bacteria colony starts with 500 bacteria. It doubles every 3 hours. How many bacteria are there after 24 hours? When does it first exceed 10,000 bacteria?\n\nDoubling-time problems use the form $A(t) = A_0 \\cdot 2^{t/T}$ where $T$ is the doubling period. This is cleaner than finding $b$ first.\n\n### Move 1: Write the model\nDoubling time $T = 3$ hours, $A_0 = 500$:\n$$A(t) = 500 \\cdot 2^{t/3}$$\n\n### Move 2: Population after 24 hours\n$$A(24) = 500 \\cdot 2^{24/3} = 500 \\cdot 2^8 = 500 \\cdot 256 = 128{,}000$$\nAfter 8 doublings ($24 \\div 3 = 8$), the colony grows by a factor of $256$.\n\n### Move 3: Set up the threshold equation\n$$500 \\cdot 2^{t/3} = 10{,}000 \\implies 2^{t/3} = 20$$\n\n### Move 4: Take $\\ln$ of both sides\n$$\\frac{t}{3} \\cdot \\ln 2 = \\ln 20 \\implies t = 3 \\cdot \\frac{\\ln 20}{\\ln 2} \\approx 3 \\cdot 4.322 \\approx 12.97 \\text{ hours}$$\n\n**Why not divide 10,000 by 500 linearly?** That would give 20 hours — wrong, because growth is multiplicative, not additive.\n\n**Answer:** After 24 hours: **128,000 bacteria**. Exceeds 10,000 at approximately **12.97 hours** (just under 13 hours).",
-      "body_he_md": "**בעיה:** מושבת חיידקים מתחילה עם 500. מוכפלת כל 3 שעות. כמה חיידקים לאחר 24 שעות? מתי היא עוברת לראשונה 10,000?\n\nבעיות זמן הכפלה משתמשות בצורה $A(t) = A_0 \\cdot 2^{t/T}$ כאשר $T$ הוא תקופת ההכפלה. זה נקי יותר ממציאת $b$ קודם.\n\n### צעד 1: כתיבת המודל\nזמן הכפלה $T = 3$ שעות, $A_0 = 500$:\n$$A(t) = 500 \\cdot 2^{t/3}$$\n\n### צעד 2: אוכלוסייה אחרי 24 שעות\n$$A(24) = 500 \\cdot 2^{24/3} = 500 \\cdot 2^8 = 500 \\cdot 256 = 128{,}000$$\nאחרי 8 הכפלות ($24 \\div 3 = 8$), המושבה גדלה פי $256$.\n\n### צעד 3: משוואת הסף\n$$500 \\cdot 2^{t/3} = 10{,}000 \\implies 2^{t/3} = 20$$\n\n### צעד 4: $\\ln$ משני האגפים\n$$\\frac{t}{3} \\cdot \\ln 2 = \\ln 20 \\implies t = 3 \\cdot \\frac{\\ln 20}{\\ln 2} \\approx 12.97 \\text{ hr}$$\n\n**למה לא לחלק 10,000 ב-500 לינארית?** זה היה נותן 20 שעות — שגוי, כי הגדילה מכפלית ולא חיבורית. בבגרות, זיהוי $2^{t/3}$ לפני לוג חוסך זמן.\n\n**תשובה:** אחרי 24 שעות: **128,000 חיידקים**. עוברת 10,000 בכ-**12.97 שעות**."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "A population of 2000 rabbits doubles every 4 years. When will the population reach 32,000?",
-      "body_he_md": "אוכלוסיית 2000 ארנבות מוכפלת כל 4 שנים. מתי תגיע ל-32,000?",
-      "checkpoint_solution_en": "Doubling every 4 years → model $A(t) = 2000 \\cdot 2^{t/4}$ with $A_0 = 2000$ and $t$ in years.\n\n**Step 1 — Set equal to target:** $2000 \\cdot 2^{t/4} = 32{,}000$.\n\n**Step 2 — Divide by 2000:** $2^{t/4} = 16$.\n\n**Step 3 — Recognize $16 = 2^4$:** So $t/4 = 4$, giving $t = 16$ years. Alternatively, count doublings: $32{,}000 / 2000 = 16 = 2^4$, so 4 doublings × 4 years each = 16 years.\n\n**Step 4 — Verify:** $2000 \\cdot 2^{16/4} = 2000 \\cdot 2^4 = 2000 \\cdot 16 = 32{,}000$ ✓.\n\n**Answer:** **16 years**.",
-      "checkpoint_solution_he": "הכפלה כל 4 שנים → מודל $A(t) = 2000 \\cdot 2^{t/4}$ עם $A_0 = 2000$ ו-$t$ בשנים.\n\n**שלב 1 — שוויון ליעד:** $2000 \\cdot 2^{t/4} = 32{,}000$.\n\n**שלב 2 — חלוקה ב-2000:** $2^{t/4} = 16$.\n\n**שלב 3 — זיהוי $16 = 2^4$:** לכן $t/4 = 4$, ו-$t = 16$ שנים. לחלופין, ספרו הכפלות: $32{,}000 / 2000 = 16 = 2^4$, כלומר 4 הכפלות × 4 שנים = 16 שנים.\n\n**שלב 4 — בדיקה:** $2000 \\cdot 2^{16/4} = 2000 \\cdot 16 = 32{,}000$ ✓.\n\n**תשובה:** **16 שנים**."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Carbon-14 Dating and Radioactive Decay",
-      "title_he": "דוגמה פתורה 3 — תיארוך פחמן-14 ודעיכה רדיואקטיבית",
-      "body_en_md": "**Problem:** Carbon-14 has a half-life of 5730 years. An ancient artifact has 30% of its original ${}^{14}$C remaining. How old is the artifact?\n\nHalf-life problems are the classic Bagrut **carbon-dating** pattern. The fraction remaining after time $t$ is $(1/2)^{t/T_{1/2}}$. Archaeologists measure the ${}^{14}$C ratio and solve for $t$ — the same algebra appears on every 4pt exam.\n\n### Move 1: Write the decay model\nHalf-life $T_{1/2} = 5730$ years:\n$$A(t) = A_0 \\cdot \\left(\\frac{1}{2}\\right)^{t/5730}$$\n\n### Move 2: Substitute 30% remaining\nCancel $A_0$ from both sides:\n$$0.30 = \\left(\\frac{1}{2}\\right)^{t/5730}$$\n\n### Move 3: Take $\\ln$ of both sides\n$$\\ln(0.30) = \\frac{t}{5730} \\cdot \\ln\\left(\\frac{1}{2}\\right) = \\frac{t}{5730} \\cdot (-\\ln 2)$$\n\n### Move 4: Solve for $t$\n$$t = 5730 \\cdot \\frac{-\\ln(0.30)}{\\ln 2}$$\n\n### Move 5: Calculate\n$\\ln(0.30) \\approx -1.2040$, $\\ln 2 \\approx 0.6931$:\n$$t \\approx 5730 \\cdot \\frac{1.2040}{0.6931} \\approx 9954 \\text{ years}$$\n\n**Alternative continuous form:** $k = \\dfrac{\\ln 2}{5730} \\approx 0.0001209$, then $0.30 = e^{-kt}$ gives the same $t \\approx 9954$ years. Both discrete and continuous models must agree — if they do not, recheck signs.\n\n**Answer:** The artifact is approximately **9,954 years old**.",
-      "body_he_md": "**בעיה:** מחצית חיים של פחמן-14 היא 5730 שנים. ממצא עתיק מכיל 30% מהפחמן-14 המקורי. כמה שנים הוא בן?\n\nבעיות מחצית חיים הן דפוס **תיארוך פחמן** קלאסי בבגרות. החלק שנשאר אחרי זמן $t$ הוא $(1/2)^{t/T_{1/2}}$. ארכיאולוגים מודדים יחס ${}^{14}$C ופותרים $t$ — אותה אלגברה בכל בחינת 4 יח'.\n\n### צעד 1: כתיבת מודל הדעיכה\nמחצית חיים $T_{1/2} = 5730$ שנים:\n$$A(t) = A_0 \\cdot \\left(\\frac{1}{2}\\right)^{t/5730}$$\n\n### צעד 2: הצבת 30% שנשאר\nמבטלים $A_0$ משני האגפים:\n$$0.30 = \\left(\\frac{1}{2}\\right)^{t/5730}$$\n\n### צעד 3: $\\ln$ משני האגפים\n$$\\ln(0.30) = \\frac{t}{5730} \\cdot (-\\ln 2)$$\n\n### צעד 4: פתרון $t$\n$$t = 5730 \\cdot \\frac{-\\ln(0.30)}{\\ln 2}$$\n\n### צעד 5: חישוב\n$\\ln(0.30) \\approx -1.2040$, $\\ln 2 \\approx 0.6931$:\n$$t \\approx 5730 \\cdot \\frac{1.2040}{0.6931} \\approx 9954 \\text{ years}$$\n\n**צורה רציפה חלופית:** $k = \\dfrac{\\ln 2}{5730}$, ואז $0.30 = e^{-kt}$ נותן אותו $t \\approx 9954$ שנים. שני המודלים חייבים להסכים — אם לא, בדקו סימנים.\n\n**תשובה:** הממצא כ-**9,954 שנים** ישן."
+      "title_en": "How old is the wood? Half-life",
+      "title_he": "בן כמה העץ? זמן מחצית חיים",
+      "body_en_md": "**The half-life** $T$ is the time in which half is left, always. So $M_t=M_0\\cdot0.5^{t/T}$.\n\n**Living wood has a constant amount of carbon 14. When the tree dies the carbon decays, with a half-life of $5730$ years. In an ancient beam $30\\%$ of the original amount was found. How old is the beam?**\n\n1. We do not know $M_0$, and we do not need it: $0.3$ of it is left.\n\n$$0.5^{t/5730}=0.3$$\n\n2. A logarithm:\n\n$$\\frac{t}{5730}=\\frac{\\ln0.3}{\\ln0.5}\\approx1.737$$\n\n3. $t\\approx1.737\\cdot5730\\approx9950$ years.\n\n**Does it make sense?** Yes. $30\\%$ is between a half and a quarter, so between $1$ and $2$ half-lives passed.",
+      "body_he_md": "**זמן מחצית חיים** $T$ הוא הזמן שבו נשאר חצי, תמיד. לכן $M_t=M_0\\cdot0.5^{t/T}$.\n\n**בעץ חי יש כמות קבועה של פחמן 14. כשהעץ מת, הפחמן דועך, עם זמן מחצית חיים של $5730$ שנים. בקורה עתיקה נמצאו $30\\%$ מהכמות המקורית. בת כמה הקורה?**\n\n1. לא יודעים את $M_0$, וגם לא צריך: נשארו $0.3$ ממנו.\n\n$$0.5^{t/5730}=0.3$$\n\n2. לוגריתם:\n\n$$\\frac{t}{5730}=\\frac{\\ln0.3}{\\ln0.5}\\approx1.737$$\n\n3. $t\\approx1.737\\cdot5730\\approx9950$ שנים.\n\n**הגיוני?** כן. $30\\%$ הם בין חצי לרבע, ולכן עברו בין $1$ ל-$2$ זמני מחצית חיים.",
+      "step": {
+        "key_he": "כשנותנים אחוז שנשאר, הכמות ההתחלתית מצטמצמת.",
+        "key_en": "When the percentage left is given, the starting amount cancels.",
+        "tries": [
+          {
+            "prompt_he": "זמן מחצית החיים הוא 12 ימים. אחרי כמה ימים יישארו 12.5%?",
+            "prompt_en": "The half-life is 12 days. After how many days is 12.5% left?",
+            "accept": [
+              "36"
+            ],
+            "hint_he": "12.5% הם שמינית.",
+            "hint_en": "12.5% is an eighth.",
+            "right_he": "שלוש פעמים חצי: $3\\cdot12=36$.",
+            "right_en": "Half, three times: $3\\cdot12=36$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "זה מספר הפעמים. כל פעם היא 12 ימים.",
+                "say_en": "That is the number of times. Each one is 12 days."
+              }
+            ]
+          },
+          {
+            "prompt_he": "חומר דועך לפי $M(t)=M_0e^{-0.1t}$, עם $t$ בשעות. מה זמן מחצית החיים? (עגלו לספרה אחת אחרי הנקודה)",
+            "prompt_en": "A substance decays as $M(t)=M_0e^{-0.1t}$, with $t$ in hours. What is the half-life? (round to one decimal place)",
+            "accept": [
+              "6.9"
+            ],
+            "hint_he": "$e^{-0.1t}=0.5$",
+            "hint_en": "$e^{-0.1t}=0.5$",
+            "right_he": "$t=\\frac{\\ln0.5}{-0.1}\\approx6.9$.",
+            "right_en": "$t=\\frac{\\ln0.5}{-0.1}\\approx6.9$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Half-Life Calculation",
-      "title_he": "דוגמה פתורה 4 — חישוב זמן מחצית חיים",
-      "body_en_md": "**Given.** $A_0=80$ mg, half-life $h=3$ hours: $A(t)=80\\cdot(1/2)^{t/3}$.\n\n### Move 1: Find $A(6)$\nTwo half-lives: $A(6)=80\\cdot(1/4)=20$ mg.\n\n### Move 2: When $A(t)=10$\n$80\\cdot(1/2)^{t/3}=10\\Rightarrow (1/2)^{t/3}=(1/2)^3\\Rightarrow t=9$ hours.\n\n### Move 3: Interpret\n$80\\to 40\\to 20\\to 10$ across three half-lives.\n\n### Move 4: Growth-factor view\nEach 3 hours multiplies by $1/2$; over 9 hours: $(1/2)^3$.\n\n### Move 5: Exam tip\nWrite the equation before matching exponents. Clean powers of $1/2$ are enough at 4pt.",
-      "body_he_md": "**נתון.** $A_0=80$ מ\"ג, מחצית חיים $h=3$: $A(t)=80\\cdot(1/2)^{t/3}$.\n\n### צעד 1: $A(6)$\n$80\\cdot(1/4)=20$.\n\n### צעד 2: מתי $A=10$\n$t=9$ שעות.\n\n### צעד 3: פרשנות\n$80\\to 40\\to 20\\to 10$.\n\n### צעד 4: מבט מקדם\nכל 3 שעות כפל ב-$1/2$.\n\n### צעד 5: טיפ\nכותבים משוואה לפני התאמת מעריכים."
+      "title_en": "When the rate changes on the way",
+      "title_he": "כשהקצב משתנה באמצע",
+      "body_en_md": "**$10{,}000$ shekels were deposited. In the first three years the interest is $4\\%$ a year, and after that $6\\%$ a year. How many years from the deposit until there are $15{,}000$?**\n\n1. **First part:** after $3$ years there are $10000\\cdot1.04^3=11248.64$. Not there yet.\n2. **Second part:** this is the new start. Let $t$ be the time **from the change**:\n\n$$11248.64\\cdot1.06^t=15000$$\n\n3. $1.06^t\\approx1.3335$, so\n\n$$t=\\frac{\\ln1.3335}{\\ln1.06}\\approx4.9$$\n\n4. The question is from the day of the deposit: $3+4.9=7.9$ years.",
+      "body_he_md": "**הפקידו $10{,}000$ שקלים. בשלוש השנים הראשונות הריבית $4\\%$ לשנה, ואחריהן $6\\%$ לשנה. כמה שנים מההפקדה יעברו עד שיהיו $15{,}000$?**\n\n1. **חלק ראשון:** אחרי $3$ שנים יש $10000\\cdot1.04^3=11248.64$. עוד לא הגענו.\n2. **חלק שני:** זו ההתחלה החדשה. קוראים $t$ לזמן **מהשינוי**:\n\n$$11248.64\\cdot1.06^t=15000$$\n\n3. $1.06^t\\approx1.3335$, ולכן\n\n$$t=\\frac{\\ln1.3335}{\\ln1.06}\\approx4.9$$\n\n4. שאלו מיום ההפקדה: $3+4.9=7.9$ שנים.",
+      "step": {
+        "figures": [
+          {
+            "type": "line",
+            "from": 0,
+            "to": 9,
+            "ticks": [
+              0,
+              3,
+              7.9
+            ],
+            "spans": [
+              {
+                "from": 0,
+                "to": 3,
+                "tone": "accent",
+                "text": "× 1.04"
+              },
+              {
+                "from": 3,
+                "to": 7.9,
+                "tone": "main",
+                "text": "× 1.06"
+              }
+            ],
+            "points": [
+              {
+                "at": 3
+              },
+              {
+                "at": 7.9
+              }
+            ],
+            "caption_he": "מפצלים את ציר הזמן בנקודת השינוי.",
+            "caption_en": "Split the time line at the point of change."
+          }
+        ],
+        "key_he": "סוף החלק הראשון הוא ההתחלה של החלק השני.",
+        "key_en": "The end of the first part is the start of the second.",
+        "tries": [
+          {
+            "prompt_he": "כמות של 100 הוכפלה בכל שעה במשך 3 שעות, ואז ירדה לחצי בכל שעה במשך שעתיים. כמה יש?",
+            "prompt_en": "An amount of 100 doubled every hour for 3 hours, and then halved every hour for two hours. How much is there?",
+            "accept": [
+              "200"
+            ],
+            "hint_he": "קודם מה יש אחרי 3 שעות?",
+            "hint_en": "First, how much is there after 3 hours?",
+            "right_he": "$100\\cdot2^3=800$, ואז $800\\cdot0.5^2=200$.",
+            "right_en": "$100\\cdot2^3=800$, and then $800\\cdot0.5^2=200$."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Exponential Models",
-      "title_he": "מדריך שיטה — מודלים מעריכיים",
-      "body_en_md": "Use this decision table to pick the right model before calculating. **Step 1:** Read the problem — is it percentage per period, doubling time, half-life, or continuous rate? **Step 2:** Write $A(t)$ with correct $A_0$ and time units.\n\n| Situation | Model | Key equation |\n|-----------|-------|--------------|\n| Fixed % growth/decay per period | $A(t) = A_0 \\cdot b^t$ | $b = 1 \\pm r/100$ |\n| Doubling every $T$ periods | $A(t) = A_0 \\cdot 2^{t/T}$ | Doubling time: $T$ |\n| Half-life $T_{1/2}$ | $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$ | Half-life formula |\n| Continuous rate $k$ | $A(t) = A_0 \\cdot e^{kt}$ | $k > 0$ growth, $k < 0$ decay |\n| Find time $t$ | Take $\\ln$ of both sides | $t = \\dfrac{\\ln(A/A_0)}{\\ln b}$ or $t = \\dfrac{1}{k}\\ln(A/A_0)$ |\n| Find $k$ from two values | $A_1 = A_0 e^{kt_1}$ | $k = \\dfrac{\\ln(A_1/A_0)}{t_1}$ |\n\n**When stuck:** If the problem gives two data points but no rate, find $k$ or $b$ first, then answer the follow-up question. Always check whether the answer should grow or decay — a negative $k$ in a growth context signals an algebra error.\n\n**Exam tip:** Label $A_0$, $t$, and units on your paper before substituting numbers. Graders award partial credit for correct model setup even if arithmetic slips.",
-      "body_he_md": "השתמשו בטבלת ההחלטה הזו לבחירת המודל הנכון לפני חישוב. **שלב 1:** קראו את הבעיה — האם זה אחוז לתקופה, זמן הכפלה, מחצית חיים, או קצב רציף? **שלב 2:** כתבו $A(t)$ עם $A_0$ ויחידות זמן נכונות.\n\n| מצב | מודל | משוואת מפתח |\n|-----|------|-------------|\n| גדילה/דעיכה קבועה לתקופה | $A(t) = A_0 \\cdot b^t$ | $b = 1 \\pm r/100$ |\n| הכפלה כל $T$ תקופות | $A(t) = A_0 \\cdot 2^{t/T}$ | זמן הכפלה: $T$ |\n| מחצית חיים $T_{1/2}$ | $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$ | נוסחת מחצית חיים |\n| קצב רציף $k$ | $A(t) = A_0 \\cdot e^{kt}$ | $k > 0$ גדילה, $k < 0$ דעיכה |\n| מציאת זמן $t$ | $\\ln$ משני האגפים | $t = \\dfrac{\\ln(A/A_0)}{\\ln b}$ או $t = \\dfrac{1}{k}\\ln(A/A_0)$ |\n| מציאת $k$ משני ערכים | $A_1 = A_0 e^{kt_1}$ | $k = \\dfrac{\\ln(A_1/A_0)}{t_1}$ |\n\n**כשתקועים:** אם נתונים שני ערכים בלי קצב — מצאו $k$ או $b$ קודם, ואז ענו על השאלה. תמיד בדקו אם התשובה צריכה לגדול או לדעוך — $k$ שלילי בהקשר גדילה מסמן טעות אלגברה.\n\n**טיפ לבחינה:** סמנו $A_0$, $t$ ויחידות לפני הצבה. הבודקים נותנים נקודות חלקיות על הגדרת מודל נכונה גם אם יש טעות חישוב."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "A car loses 15% of its value each year. It is worth 80,000₪ now. What is its value after 3 years?",
-          "body_he": "מכונית מאבדת 15% מערכה בכל שנה. שוויה עכשיו 80,000₪. מה שוויה לאחר 3 שנים?",
-          "solution_en": "A(t)=80000·(0.85)^t. A(3)=80000·(0.85)^3=80000·0.6141≈49,130₪.",
-          "solution_he": "A(t)=80000·(0.85)^t. A(3)=80000·(0.85)^3≈49,130₪.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Compute: if $A(t) = 1000 \\cdot e^{0.04t}$, find $A(0)$, $A(5)$, $A(10)$.",
-          "body_he": "חשבו: אם $A(t) = 1000 \\cdot e^{0.04t}$, מצאו $A(0)$, $A(5)$, $A(10)$.",
-          "solution_en": "A(0)=1000. A(5)=1000·e^(0.2)≈1000·1.2214=1221. A(10)=1000·e^(0.4)≈1000·1.4918=1492.",
-          "solution_he": "A(0)=1000. A(5)≈1221. A(10)≈1492.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "A radioactive substance has half-life 10 years. Write the model starting with 200g. How much remains after 30 years?",
-          "body_he": "חומר רדיואקטיבי עם מחצית חיים 10 שנים. כתבו מודל המתחיל ב-200 גרם. כמה נשאר לאחר 30 שנים?",
-          "solution_en": "A(t)=200·(1/2)^(t/10). A(30)=200·(1/2)^3=200·(1/8)=25g.",
-          "solution_he": "A(t)=200·(1/2)^(t/10). A(30)=200/8=25 גרם.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "What is the doubling time for a population growing at 2% per year? Use $T_2 = \\ln 2 / \\ln(1.02)$.",
-          "body_he": "מה זמן ההכפלה של אוכלוסייה הגדלה ב-2% לשנה? השתמשו ב-$T_2 = \\ln 2 / \\ln(1.02)$.",
-          "solution_en": "Annual 2% growth → discrete model with $b = 1.02$. Doubling time formula: $T_2 = \\ln 2 / \\ln(1.02) = 0.6931 / 0.0198 \\approx 35$ years. **Check:** After 35 years, population is $A_0 \\cdot (1.02)^{35} \\approx 2 A_0$ ✓. Rule of 72 gives $72/2 \\approx 36$ years — close estimate.",
-          "solution_he": "גדילה שנתית 2% → מודל בדיד עם $b = 1.02$. נוסחת זמן הכפלה: $T_2 = \\ln 2 / \\ln(1.02) = 0.6931 / 0.0198 \\approx 35$ שנים. **בדיקה:** אחרי 35 שנים, $A_0 \\cdot (1.02)^{35} \\approx 2 A_0$ ✓. כלל 72 נותן $72/2 \\approx 36$ שנים — הערכה קרובה.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "A bacterial culture starts with 800 bacteria and doubles every 2 hours. After how many hours will it first exceed 50,000?",
-          "body_he": "תרבית חיידקים מתחילה עם 800 ומוכפלת כל 2 שעות. אחרי כמה שעות תעבור לראשונה 50,000?",
-          "solution_en": "800·2^(t/2)=50000 → 2^(t/2)=62.5 → t/2=ln(62.5)/ln(2)=4.134/0.693≈5.97 → t≈11.93 hours.",
-          "solution_he": "800·2^(t/2)=50000 → 2^(t/2)=62.5 → t≈2·5.97≈11.93 שעות.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "A population of 10,000 decays continuously at rate $k = 0.05$ per year. Find: (a) $A(4)$, (b) the half-life.",
-          "body_he": "אוכלוסייה של 10,000 דועכת ברציף בקצב $k = 0.05$ לשנה. מצאו: (א) $A(4)$, (ב) מחצית חיים.",
-          "solution_en": "Continuous decay model: $A(t) = 10{,}000 \\cdot e^{-0.05t}$ (note $k = -0.05$). **(a)** $A(4) = 10{,}000 \\cdot e^{-0.2} \\approx 10{,}000 \\cdot 0.8187 \\approx 8187$. **(b)** $T_{1/2} = \\ln 2 / |k| = 0.6931 / 0.05 \\approx 13.86$ years. **Check:** $8187 < 10{,}000$ confirms decay; after ~14 years population halves to 5000.",
-          "solution_he": "מודל דעיכה רציף: $A(t) = 10{,}000 \\cdot e^{-0.05t}$ (שימו לב $k = -0.05$). **(א)** $A(4) = 10{,}000 \\cdot e^{-0.2} \\approx 8187$. **(ב)** $T_{1/2} = \\ln 2 / |k| = 0.6931 / 0.05 \\approx 13.86$ שנים. **בדיקה:** $8187 < 10{,}000$ מאשר דעיכה; אחרי ~14 שנים האוכלוסייה יורדת לחצי.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "A radioactive sample has 600g initially. After 8 years, 150g remain. Find the decay rate $k$ and the half-life.",
-          "body_he": "דגימה רדיואקטיבית: בהתחלה 600 גרם. לאחר 8 שנים, 150 גרם. מצאו $k$ ומחצית החיים.",
-          "solution_en": "Model: $600 \\cdot e^{8k} = 150$. Divide: $e^{8k} = 150/600 = 1/4$. Take $\\ln$: $8k = \\ln(1/4) = -2\\ln 2$, so $k = -\\ln 2 / 4 \\approx -0.1733$. Half-life: $T_{1/2} = \\ln 2 / |k| = 4$ years. **Check:** 150 is exactly $1/4$ of 600 → two half-lives in 8 years ✓.",
-          "solution_he": "מודל: $600 \\cdot e^{8k} = 150$. חלוקה: $e^{8k} = 1/4$. $\\ln$: $8k = -2\\ln 2$, ולכן $k = -\\ln 2 / 4 \\approx -0.1733$. מחצית חיים: $T_{1/2} = \\ln 2 / |k| = 4$ שנים. **בדיקה:** 150 הוא בדיוק רבע מ-600 → שתי מחציות ב-8 שנים ✓.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "An investment grows from 5,000₪ to 8,000₪ in 6 years with continuous compounding. Find the annual rate $k$ and the time to double.",
-          "body_he": "השקעה גדלה מ-5,000₪ ל-8,000₪ ב-6 שנים (ריבית רציפה). מצאו $k$ ואת הזמן להכפלה.",
-          "solution_en": "Continuous growth: $5000 \\cdot e^{6k} = 8000$. So $e^{6k} = 1.6$, giving $6k = \\ln(1.6) \\approx 0.4700$ and $k \\approx 0.0783$ per year. Doubling time: $T_2 = \\ln 2 / k \\approx 0.6931 / 0.0783 \\approx 8.85$ years. **Check:** $5000 \\cdot e^{6 \\times 0.0783} \\approx 8000$ ✓.",
-          "solution_he": "גדילה רציפה: $5000 \\cdot e^{6k} = 8000$. אז $e^{6k} = 1.6$, ולכן $6k = \\ln(1.6) \\approx 0.4700$ ו-$k \\approx 0.0783$ לשנה. זמן הכפלה: $T_2 = \\ln 2 / k \\approx 8.85$ שנים. **בדיקה:** $5000 \\cdot e^{6 \\times 0.0783} \\approx 8000$ ✓.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "If $A(t) = A_0 e^{kt}$, prove (show algebraically) that the doubling time $T_2 = \\dfrac{\\ln 2}{k}$ is constant (independent of $A_0$ and the starting time).",
-          "body_he": "אם $A(t) = A_0 e^{kt}$, הוכח (אלגברית) שזמן ההכפלה $T_2 = \\dfrac{\\ln 2}{k}$ קבוע (אינו תלוי ב-$A_0$ ובזמן ההתחלה).",
-          "solution_en": "At any time t₀, A(t₀)=A₀e^(kt₀). Doubling means A(t₀+T₂)=2A(t₀). LHS=A₀e^(k(t₀+T₂))=A₀e^(kt₀)·e^(kT₂)=A(t₀)·e^(kT₂). So e^(kT₂)=2 → T₂=ln2/k. This is independent of t₀ and A₀. QED.",
-          "solution_he": "בכל זמן t₀: A(t₀+T₂)=2A(t₀) → A₀e^(kt₀)·e^(kT₂)=2·A₀e^(kt₀) → e^(kT₂)=2 → T₂=ln2/k. אינו תלוי ב-t₀ ו-A₀. מש\"ל.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "A fossil has 15% of its original Carbon-14. Carbon-14 has half-life 5730 years. Find the age of the fossil. (Use $\\ln(0.15) \\approx -1.897$, $\\ln 2 \\approx 0.693$.)",
-          "body_he": "מאובן מכיל 15% מהפחמן-14 המקורי. מחצית חיים: 5730 שנים. מצאו את גיל המאובן. (השתמשו ב-$\\ln(0.15) \\approx -1.897$, $\\ln 2 \\approx 0.693$.)",
-          "solution_en": "Half-life model: $0.15 = (1/2)^{t/5730}$. Take $\\ln$: $\\ln(0.15) = (t/5730) \\cdot (-\\ln 2)$. So $t = 5730 \\cdot (-\\ln 0.15) / \\ln 2 = 5730 \\cdot 1.897 / 0.693 \\approx 15{,}689$ years. **Check:** $0.15 \\approx (1/2)^{2.74}$ — between 2 and 3 half-lives, consistent with ~15,700 years.",
-          "solution_he": "מודל מחצית חיים: $0.15 = (1/2)^{t/5730}$. $\\ln$: $\\ln(0.15) = (t/5730) \\cdot (-\\ln 2)$. לכן $t = 5730 \\cdot 1.897 / 0.693 \\approx 15{,}689$ שנים. **בדיקה:** $0.15 \\approx (1/2)^{2.74}$ — בין 2 ל-3 מחציות חיים, עקבי עם ~15,700 שנים.",
-          "points": 12
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Two bacteria strains compete. Strain A: starts with 1000, doubles every 4 hours. Strain B: starts with 4000, doubles every 6 hours. After how many hours does Strain A overtake Strain B?",
-          "body_he": "שני זני חיידקים מתחרים. זן A: מתחיל עם 1000, מוכפל כל 4 שעות. זן B: מתחיל עם 4000, מוכפל כל 6 שעות. אחרי כמה שעות זן A עולה על זן B?",
-          "solution_en": "Strain A: $A(t) = 1000 \\cdot 2^{t/4}$; Strain B: $B(t) = 4000 \\cdot 2^{t/6}$. Set equal: $1000 \\cdot 2^{t/4} = 4000 \\cdot 2^{t/6}$. Divide by 1000: $2^{t/4} = 4 \\cdot 2^{t/6} = 2^2 \\cdot 2^{t/6} = 2^{t/6 + 2}$. So $t/4 = t/6 + 2$, giving $t/12 = 2$ and $t = 24$ hours. **Check:** $A(24) = 1000 \\cdot 2^6 = 64{,}000$; $B(24) = 4000 \\cdot 2^4 = 64{,}000$ ✓.",
-          "solution_he": "זן A: $A(t) = 1000 \\cdot 2^{t/4}$; זן B: $B(t) = 4000 \\cdot 2^{t/6}$. שוויון: $2^{t/4} = 4 \\cdot 2^{t/6} = 2^{t/6 + 2}$. לכן $t/4 = t/6 + 2$, ו-$t/12 = 2$, $t = 24$ שעות. **בדיקה:** $A(24) = B(24) = 64{,}000$ ✓.",
-          "points": 12
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A drug is eliminated from the body continuously at rate $k$. At $t=0$: 500mg. At $t=4$ hours: 300mg. (a) Find $k$. (b) Find the half-life. (c) When does only 50mg remain?",
-          "body_he": "תרופה מסולקת מהגוף ברציף בקצב $k$. ב-$t=0$: 500 מ\"ג. ב-$t=4$ שעות: 300 מ\"ג. (א) מצאו $k$. (ב) מחצית חיים. (ג) מתי נשאר 50 מ\"ג?",
-          "solution_en": "(a) 500e^(4k)=300 → e^(4k)=0.6 → 4k=ln(0.6)≈-0.5108 → k≈-0.1277. (b) T₁/₂=ln2/|k|=0.6931/0.1277≈5.43 hours. (c) 500e^(-0.1277t)=50 → e^(-0.1277t)=0.1 → -0.1277t=ln(0.1)≈-2.303 → t≈18.04 hours.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n(א) k≈-0.1277. (ב) T₁/₂≈5.43 שעות. (ג) t≈18.04 שעות.",
-          "points": 12
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "World population in 2000 was 6.1 billion and in 2020 was 7.8 billion. Assuming continuous exponential growth, find: (a) the growth rate $k$, (b) the projected population in 2050.",
-          "body_he": "אוכלוסיית העולם בשנת 2000: 6.1 מיליארד; ב-2020: 7.8 מיליארד. בהנחה של גדילה מעריכית רציפה, מצאו: (א) קצב הגדילה $k$, (ב) תחזית אוכלוסייה ב-2050.",
-          "solution_en": "Take $t = 0$ at year 2000: $A(t) = 6.1 \\cdot e^{kt}$ (billions). **(a)** $6.1 e^{20k} = 7.8$ → $e^{20k} = 7.8/6.1 \\approx 1.2787$ → $k = \\ln(1.2787)/20 \\approx 0.01230$ per year. **(b)** Year 2050 is $t = 50$: $A(50) = 6.1 \\cdot e^{50 \\times 0.01230} = 6.1 \\cdot e^{0.615} \\approx 11.3$ billion. **Check:** Slow continuous growth — ~87% increase over 50 years is reasonable.",
-          "solution_he": "נקבע $t = 0$ בשנת 2000: $A(t) = 6.1 \\cdot e^{kt}$ (מיליארד). **(א)** $6.1 e^{20k} = 7.8$ → $e^{20k} \\approx 1.2787$ → $k \\approx 0.01230$ לשנה. **(ב)** שנת 2050 היא $t = 50$: $A(50) = 6.1 \\cdot e^{0.615} \\approx 11.3$ מיליארד. **בדיקה:** גדילה רציפה איטית — עלייה ~87% ב-50 שנה סבירה.",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Confusing growth factor $b$ with growth rate $r$.**\nIf a population grows by 5%, then $r = 5\\%$ but $b = 1.05$, NOT $0.05$. The model is $A(t) = A_0 \\cdot (1.05)^t$, not $A_0 \\cdot (0.05)^t$. For decay, $b = 1 - r/100$ (e.g. 15% loss → $b = 0.85$).\n\n**Mistake 2 — Wrong sign for $k$ in decay.**\nDecay means the amount decreases, so $k < 0$. If you find $k = 0.15$ per year for a decaying substance, check your signs. The model should give $A(t) \\to 0$ as $t \\to \\infty$. When taking $\\ln$ of a ratio less than 1, the result is negative — this must pair with negative $k$ to yield positive time.\n\n**Mistake 3 — Applying the formula for wrong $t$ units.**\nIf the half-life is given in years and the question asks about months, convert units first. E.g., half-life = 2 years = 24 months. Then use $t$ in months throughout.\n\n**Mistake 4 — Skipping the $\\ln$ step or inverting the half-life formula.**\nStudents sometimes write $T_{1/2} = |k| / \\ln 2$ instead of $\\ln 2 / |k|$, or forget to divide by $A_0$ before taking logs. Always show: isolate the exponential → take $\\ln$ → solve for the unknown. Graders deduct heavily when the exponential step is invisible.",
-      "body_he_md": "**טעות 1 — בלבול בין גורם הגדילה $b$ לקצב הגדילה $r$.**\nאם אוכלוסייה גדלה ב-5%, אז $r = 5\\%$ אבל $b = 1.05$, לא $0.05$. המודל הוא $A(t) = A_0 \\cdot (1.05)^t$, לא $A_0 \\cdot (0.05)^t$. בדעיכה, $b = 1 - r/100$ (למשל אובדן 15% → $b = 0.85$).\n\n**טעות 2 — סימן שגוי ל-$k$ בדעיכה.**\nדעיכה פירושה הכמות יורדת, לכן $k < 0$. אם מצאתם $k = 0.15$ לשנה עבור חומר דועך — בדקו את הסימנים. המודל צריך לתת $A(t) \\to 0$ כש-$t \\to \\infty$. כשלוקחים $\\ln$ של יחס קטן מ-1, התוצאה שלילית — חייבת להתאים ל-$k$ שלילי כדי לקבל זמן חיובי.\n\n**טעות 3 — יישום הנוסחה עם יחידות $t$ שגויות.**\nאם מחצית החיים נתונה בשנים והשאלה שואלת על חודשים — המירו יחידות תחילה. למשל, מחצית חיים = 2 שנים = 24 חודשים. אחר כך השתמשו ב-$t$ בחודשים לאורך כל הפתרון.\n\n**טעות 4 — דילוג על שלב $\\ln$ או היפוך נוסחת מחצית חיים.**\nלפעמים כותבים $T_{1/2} = |k| / \\ln 2$ במקום $\\ln 2 / |k|$, או שוכחים לחלק ב-$A_0$ לפני לוג. תמיד: בודדו את המעריך → קחו $\\ln$ → פתרו. בבגרות מורידים נקודות כששלב המעריך לא מוצג."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Exponential models appear throughout 4-unit Bagrut math and connect directly to real science and finance. **Population and epidemiology** use $A(t) = A_0 e^{kt}$ to project growth; **archaeology** uses half-life to date artifacts; **economics** uses compound interest $A(t) = A_0 b^t$ for savings and depreciation.\n\n**Why it matters for exams:** Bagrut 4pt papers typically include one exponential-model question worth 10–15 points — often carbon dating, bacterial doubling, or continuous decay. The skill transfers to `concept:logarithms` (taking $\\ln$), `concept:functions_exponential` (reading graphs), and later university calculus (differential equations $dA/dt = kA$).\n\n**Cross-subject link:** In physics, radioactive decay and Newton's law of cooling share the same $e^{kt}$ structure. Recognizing \"rate proportional to current amount\" instantly tells you the model is exponential, not linear or quadratic.",
-      "body_he_md": "מודלים מעריכיים מופיעים לאורך מתמטיקת 4 יחידות בבגרות ומחוברים לעולם האמיתי. **אוכלוסייה ואפידמיולוגיה** משתמשים ב-$A(t) = A_0 e^{kt}$ לתחזית; **ארכיאולוגיה** משתמשת במחצית חיים לתיארוך; **כלכלה** משתמשת בריבית דריבית $A(t) = A_0 b^t$ לחיסכון ופחת.\n\n**למה זה חשוב לבחינות:** בבגרות 4 יח' יש בדרך כלל שאלת מודל מעריכי בשווי 10–15 נקודות — תיארוך פחמן, הכפלת חיידקים, או דעיכה רציפה. המיומנות עוברת ל-`concept:logarithms` (לקיחת $\\ln$), `concept:functions_exponential` (קריאת גרפים), ולחשבון אינפיניטסימלי (משוואות $dA/dt = kA$).\n\n**קשר בין-מקצועי:** בפיזיקה, דעיכה רדיואקטיבית וחוק קירור ניוטון חולקים את אותה מבנה $e^{kt}$. זיהוי \"קצב פרופורציונלי לכמות הנוכחית\" מיד אומר שהמודל מעריכי, לא לינארי או ריבועי."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas:**\n$$A(t) = A_0 \\cdot b^t \\qquad A(t) = A_0 \\cdot e^{kt}$$\n$$T_{1/2} = \\frac{\\ln 2}{|k|} \\qquad T_2 = \\frac{\\ln 2}{k}$$\n$$\\text{Find }t: \\quad t = \\frac{\\ln(A/A_0)}{\\ln b} = \\frac{1}{k}\\ln\\left(\\frac{A}{A_0}\\right)$$\n\n**Values to memorize:**\n- $\\ln 2 \\approx 0.693$, $\\ln 10 \\approx 2.303$, $e \\approx 2.718$\n- $(1.05)^{10} \\approx 1.63$, $(0.85)^3 \\approx 0.614$\n\n**Typical Bagrut 4pt patterns:**\n1. Given initial amount and growth/decay rate → find $A(t)$ at specific time.\n2. Given two data points → find $k$ or $b$ → find half-life or doubling time.\n3. Half-life problem → find age (carbon dating style).\n4. Comparison of two exponential processes (which overtakes which?).\n\n**Marking tips:** Show the equation setup clearly. Take $\\ln$ of both sides explicitly — do not skip this step. Box your final answer with units. If the problem asks for \"first time exceeding\" a value, check your answer is slightly above the threshold.",
-      "body_he_md": "**נוסחאות מפתח:**\n$$A(t) = A_0 \\cdot b^t \\qquad A(t) = A_0 \\cdot e^{kt}$$\n$$T_{1/2} = \\frac{\\ln 2}{|k|} \\qquad T_2 = \\frac{\\ln 2}{k}$$\n$$\\text{finding }t: \\quad t = \\frac{\\ln(A/A_0)}{\\ln b} = \\frac{1}{k}\\ln\\left(\\frac{A}{A_0}\\right)$$\n\n**ערכים לשינון:**\n- $\\ln 2 \\approx 0.693$, $\\ln 10 \\approx 2.303$, $e \\approx 2.718$\n- $(1.05)^{10} \\approx 1.63$, $(0.85)^3 \\approx 0.614$\n\n**דפוסי שאלות טיפוסיות בבגרות 4 יח':**\n1. כמות התחלתית וקצב → מצאו $A(t)$ בזמן נתון.\n2. שתי נקודות נתונות → מצאו $k$ או $b$ → מחצית חיים / זמן הכפלה.\n3. בעיית מחצית חיים → מצאו גיל (תיארוך פחמן-14).\n4. השוואת שני תהליכים מעריכיים (מי עולה על מי?).\n\n**טיפים לניקוד:** הראו הגדרת משוואה בבירור. קחו $\\ln$ משני הצדדים במפורש — אל תדלגו. הקיפו תשובה סופית עם יחידות. אם שואלים \"מתי עובר לראשונה\" — וודאו שהתשובה מעט מעל הסף."
+      "kind": "worked_example",
+      "title_en": "An exam question: the rate too",
+      "title_he": "שאלה מבחינה: גם הקצב",
+      "body_en_md": "**The number of fish in a pond after $t$ months is $M(t)=600e^{0.08t}$. (a) When will there be $1500$ fish? (b) When will the rate be $96$ fish a month?**\n\n(a) $e^{0.08t}=2.5$, so\n\n$$t=\\frac{\\ln2.5}{0.08}\\approx11.5$$\n\n(b) The rate is the derivative:\n\n$$M'(t)=600\\cdot0.08\\,e^{0.08t}=48e^{0.08t}$$\n\n$48e^{0.08t}=96$, so $e^{0.08t}=2$, and the time is\n\n$$t=\\frac{\\ln2}{0.08}\\approx8.7$$\n\n**A short way for (b):** the rate is $0.08$ of the amount. It is $96$ when there are $\\frac{96}{0.08}=1200$ fish, twice the start.",
+      "body_he_md": "**מספר הדגים בבריכה אחרי $t$ חודשים הוא $M(t)=600e^{0.08t}$. (א) מתי יהיו $1500$ דגים? (ב) מתי הקצב יהיה $96$ דגים בחודש?**\n\n(א) $e^{0.08t}=2.5$, ולכן\n\n$$t=\\frac{\\ln2.5}{0.08}\\approx11.5$$\n\n(ב) הקצב הוא הנגזרת:\n\n$$M'(t)=600\\cdot0.08\\,e^{0.08t}=48e^{0.08t}$$\n\n$48e^{0.08t}=96$, ולכן $e^{0.08t}=2$, והזמן הוא\n\n$$t=\\frac{\\ln2}{0.08}\\approx8.7$$\n\n**דרך קצרה ל-(ב):** הקצב הוא $0.08$ מהכמות. הוא $96$ כשיש $\\frac{96}{0.08}=1200$ דגים, כלומר פי $2$ מההתחלה.",
+      "step": {
+        "key_he": "\"כמה יש\" שואל על M. \"באיזה קצב\" שואל על הנגזרת.",
+        "key_en": "\"How many are there\" asks about M. \"At what rate\" asks about the derivative.",
+        "tries": [
+          {
+            "prompt_he": "$M(t)=50e^{0.2t}$. מה קצב הגדילה ב-$t=0$?",
+            "prompt_en": "$M(t)=50e^{0.2t}$. What is the rate of growth at $t=0$?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$M'(t)=k\\cdot M(t)$",
+            "hint_en": "$M'(t)=k\\cdot M(t)$",
+            "right_he": "$0.2\\cdot50=10$.",
+            "right_en": "$0.2\\cdot50=10$.",
+            "slips": [
+              {
+                "answer": "50",
+                "say_he": "זו הכמות בהתחלה, לא הקצב.",
+                "say_en": "That is the amount at the start, not the rate."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Discrete growth/decay:** $A(t) = A_0 \\cdot b^t$ with $b = 1 \\pm r/100$.\n- **Continuous model:** $A(t) = A_0 e^{kt}$ — growth when $k > 0$, decay when $k < 0$.\n- **Doubling / half-life forms:** $A(t) = A_0 \\cdot 2^{t/T}$ or $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$.\n- **Key constants:** $T_2 = \\ln 2 / k$ and $T_{1/2} = \\ln 2 / |k|$ — both independent of $A_0$.\n- **Solving for $t$:** divide by $A_0$, take $\\ln$, isolate $t$ algebraically.\n- **Applications:** population growth, radioactive decay, compound interest, drug clearance, carbon dating.\n- **Top mistake:** confusing growth rate $r$ with growth factor $b$ — always write $b = 1 + r/100$ for growth.",
-      "body_he_md": "- **גדילה/דעיכה בדידה:** $A(t) = A_0 \\cdot b^t$ עם $b = 1 \\pm r/100$.\n- **מודל רציף:** $A(t) = A_0 e^{kt}$ — גדילה כש-$k > 0$, דעיכה כש-$k < 0$.\n- **צורות הכפלה / מחצית חיים:** $A(t) = A_0 \\cdot 2^{t/T}$ או $A(t) = A_0 \\cdot (1/2)^{t/T_{1/2}}$.\n- **קבועים מפתח:** $T_2 = \\ln 2 / k$ ו-$T_{1/2} = \\ln 2 / |k|$ — שניהם לא תלויים ב-$A_0$.\n- **פתרון $t$:** חלקו ב-$A_0$, קחו $\\ln$, בודדו $t$ אלגברית.\n- **יישומים:** גדילת אוכלוסייה, דעיכה רדיואקטיבית, ריבית דריבית, סילוק תרופות, תיארוך פחמן.\n- **טעות עיקרית:** בלבול בין קצב גדילה $r$ לגורם $b$ — תמיד $b = 1 + r/100$ לגדילה."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. $M_t=M_0q^t$. From a percentage to $q$: $1\\pm\\frac{p}{100}$.\n2. **Two measurements:** divide, and $M_0$ disappears.\n3. **A time:** isolate the power, and then use a logarithm.\n4. **An inequality:** dividing by a negative $\\ln q$ turns the sign over.\n5. $M_0e^{kt}$: the same process, with $k=\\ln q$. The rate is $k\\cdot M$.\n6. **Half-life:** $0.5^{t/T}$.\n7. The rate changed? Split the time.\n\nNow on your own: **a substance decays exponentially. After one day $360$ grams are left, and after $3$ days $129.6$ grams.**",
+      "body_he_md": "1. $M_t=M_0q^t$. מאחוז ל-$q$: $1\\pm\\frac{p}{100}$.\n2. **שתי מדידות:** מחלקים, ו-$M_0$ נעלם.\n3. **זמן:** מבודדים את החזקה, ואז לוגריתם.\n4. **אי שוויון:** חילוק ב-$\\ln q$ שלילי הופך את הסימן.\n5. $M_0e^{kt}$: אותו תהליך, עם $k=\\ln q$. הקצב הוא $k\\cdot M$.\n6. **מחצית חיים:** $0.5^{t/T}$.\n7. הקצב השתנה? מפצלים את הזמן.\n\nעכשיו לבד: **חומר דועך באופן מעריכי. אחרי יום אחד נשארו $360$ גרם, ואחרי $3$ ימים $129.6$ גרם.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מהו q ליום?",
+            "prompt_en": "What is q per day?",
+            "accept": [
+              "0.6"
+            ],
+            "hint_he": "חלקו מדידה במדידה. כמה ימים עברו ביניהן?",
+            "hint_en": "Divide one measurement by the other. How many days are between them?",
+            "right_he": "$q^2=\\frac{129.6}{360}=0.36$, $q=0.6$.",
+            "right_en": "$q^2=\\frac{129.6}{360}=0.36$, $q=0.6$.",
+            "slips": [
+              {
+                "answer": "0.36",
+                "say_he": "עברו יומיים. הוציאו שורש.",
+                "say_en": "Two days passed. Take the root."
+              }
+            ]
+          },
+          {
+            "prompt_he": "כמה גרם היו בהתחלה?",
+            "prompt_en": "How many grams were there at the start?",
+            "accept": [
+              "600"
+            ],
+            "hint_he": "לכו יום אחד אחורה.",
+            "hint_en": "Go one day back.",
+            "right_he": "$\\frac{360}{0.6}=600$.",
+            "right_en": "$\\frac{360}{0.6}=600$.",
+            "slips": [
+              {
+                "answer": "216",
+                "say_he": "כפלתם ב-q. אחורה מחלקים.",
+                "say_en": "You multiplied by q. Going back means dividing."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -292,605 +671,287 @@
   },
   "questions": [
     {
-      "ord": 1,
-      "kind": "mcq",
+      "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "What is the growth factor for a $5\\%$ increase per period?",
-      "stem_he": "מהו גורם הגידול עבור עלייה של $5\\%$ לתקופה?",
-      "explanation_en": "**Growth factor $=1+r=1.05$.**\n\n**Answer:** $1.05$.",
-      "explanation_he": "**גורם גידול $=1+r=1.05$.**\n\n**תשובה:** $1.05$.",
+      "stem_en": "An amount rises by 2.5% a year. What is q?",
+      "stem_he": "כמות עולה ב-2.5% בשנה. מהו q?",
+      "correct_answer": "1.025",
+      "answer_payload": {
+        "value": 1.025
+      },
+      "explanation_en": "$1+\\frac{2.5}{100}=1.025$.",
+      "explanation_he": "$1+\\frac{2.5}{100}=1.025$.",
       "skill_atoms": [
         "growth_factor"
       ],
-      "answer_payload": {
-        "options_en": [
-          "$1.05$",
-          "$0.05$",
-          "$0.95$",
-          "$5$"
-        ],
-        "options_he": [
-          "$1.05$",
-          "$0.05$",
-          "$0.95$",
-          "$5$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "ed5acc6a-789c-5ba1-9c93-8940a9b4b322",
-      "points_level_min": "4pt",
-      "options_en": [
-        "$1.05$",
-        "$0.05$",
-        "$0.95$",
-        "$5$"
-      ],
-      "options_he": [
-        "$1.05$",
-        "$0.05$",
-        "$0.95$",
-        "$5$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
+      "ord": 1
     },
     {
-      "ord": 2,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "A quantity is $100\\cdot 2^t$. Find its value at $t=3$.",
-      "stem_he": "גודל נתון כ-$100\\cdot 2^t$. מצאו את ערכו ב-$t=3$.",
-      "explanation_en": "**$100\\cdot 2^3=100\\cdot 8=800$.**\n\n**Answer:** $800$.",
-      "explanation_he": "**$100\\cdot 2^3=100\\cdot 8=800$.**\n\n**תשובה:** $800$.",
-      "skill_atoms": [
-        "exponential_growth"
-      ],
+      "stem_en": "A substance has a half-life of 3 hours. There were 96 grams. How many grams are left after 9 hours?",
+      "stem_he": "חומר עם זמן מחצית חיים של 3 שעות. היו 96 גרם. כמה גרם יישארו אחרי 9 שעות?",
+      "correct_answer": "12",
       "answer_payload": {
-        "value": 800
+        "value": 12
       },
-      "source_item_id": "c2ac71fa-5a45-578a-9704-c8de4f400b6f",
-      "points_level_min": "4pt",
-      "correct_answer": "800",
-      "archetypes": [
-        "procedural"
+      "explanation_en": "$48,\\ 24,\\ 12$.",
+      "explanation_he": "$48,\\ 24,\\ 12$.",
+      "skill_atoms": [
+        "half_life"
       ],
-      "verify": {
-        "expr": "800",
-        "expected": 800
-      }
+      "ord": 2
     },
     {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "A population of $5000$ grows $4\\%$ per year. Find the population after $10$ years (round to 2).",
-      "stem_he": "אוכלוסייה של $5000$ גדלה $4\\%$ בשנה. מצאו את האוכלוסייה אחרי $10$ שנים (עגלו ל-2).",
-      "explanation_en": "**Step 1 — Model.** $P=5000\\cdot 1.04^{10}$.\n\n**Step 2 — Compute $1.04^{10}\\approx 1.480244$.**\n\n**Step 3 — Multiply.** $\\approx 7401.22$.\n\n**Answer:** $\\approx 7401.22$.",
-      "explanation_he": "**שלב 1 — מודל.** $P=5000\\cdot 1.04^{10}$.\n\n**שלב 2 — $1.04^{10}\\approx 1.480244$.**\n\n**שלב 3 — כפל.** $\\approx 7401.22$.\n\n**תשובה:** $\\approx 7401.22$.",
-      "skill_atoms": [
-        "compound_growth"
-      ],
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Which formula describes decay?",
+      "stem_he": "איזו נוסחה מתארת דעיכה?",
       "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Model.** $P=5000\\cdot 1.04^{10}$.",
-          "**Step 2 — Compute $1.04^{10}\\approx 1.480244$.**",
-          "**Step 3 — Multiply.** $\\approx 7401.22$.",
-          "**Answer:** $\\approx 7401.22$."
+        "options_en": [
+          "$M=20\\cdot1.3^t$",
+          "$M=20e^{0.4t}$",
+          "$M=20e^{-0.4t}$"
         ],
-        "steps_he": [
-          "**שלב 1 — מודל.** $P=5000\\cdot 1.04^{10}$.",
-          "**שלב 2 — $1.04^{10}\\approx 1.480244$.**",
-          "**שלב 3 — כפל.** $\\approx 7401.22$.",
-          "**תשובה:** $\\approx 7401.22$."
-        ]
+        "options_he": [
+          "$M=20\\cdot1.3^t$",
+          "$M=20e^{0.4t}$",
+          "$M=20e^{-0.4t}$"
+        ],
+        "correct_index": 2
       },
-      "source_item_id": "8a9591c8-a035-525d-94f0-7e6b1059e1fd",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "4pt",
-      "archetypes": [
-        "application"
+      "explanation_en": "$e^{-0.4}\\approx0.67$, less than $1$.",
+      "explanation_he": "$e^{-0.4}\\approx0.67$, קטן מ-$1$.",
+      "skill_atoms": [
+        "exponential_decay",
+        "growth_factor"
       ],
-      "needs_review": true
+      "ord": 3
     },
     {
-      "ord": 4,
       "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: for exponential growth, the doubling time is constant.",
-      "stem_he": "נכון או לא נכון: בגידול מעריכי, זמן ההכפלה קבוע.",
-      "explanation_en": "**Exponential growth has a constant doubling time** — **true**.",
-      "explanation_he": "**לגידול מעריכי זמן הכפלה קבוע** — **נכון**.",
-      "skill_atoms": [
-        "exponential_growth"
-      ],
+      "difficulty": "easy",
+      "stem_en": "True or false: in exponential growth, the time it takes to double is always the same.",
+      "stem_he": "נכון או לא נכון: בגדילה מעריכית, הזמן שלוקח להכפיל את הכמות הוא תמיד אותו זמן.",
+      "correct_answer": "true",
       "answer_payload": {
         "value": true
       },
-      "source_item_id": "267258df-097b-553b-a3a0-a0922bb22507",
-      "points_level_min": "4pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "A quantity decays as $80\\cdot\\left(\\tfrac12\\right)^t$. Find its value at $t=2$.",
-      "stem_he": "גודל דועך כ-$80\\cdot\\left(\\tfrac12\\right)^t$. מצאו את ערכו ב-$t=2$.",
-      "explanation_en": "**$80\\cdot\\tfrac14=20$.**\n\n**Answer:** $20$.",
-      "explanation_he": "**$80\\cdot\\tfrac14=20$.**\n\n**תשובה:** $20$.",
-      "skill_atoms": [
-        "exponential_decay"
-      ],
-      "answer_payload": {
-        "value": 20
-      },
-      "source_item_id": "bd142a0b-33f8-5b62-b4df-6d4ef84b1a3f",
-      "points_level_min": "4pt",
-      "correct_answer": "20",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "20",
-        "expected": 20
-      }
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Find $1000\\cdot 1.1^2$.",
-      "stem_he": "חשבו $1000\\cdot 1.1^2$.",
-      "explanation_en": "**$1000\\cdot 1.21=1210$.**\n\n**Answer:** $1210$.",
-      "explanation_he": "**$1000\\cdot 1.21=1210$.**\n\n**תשובה:** $1210$.",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "answer_payload": {
-        "value": 1210
-      },
-      "source_item_id": "1b7492eb-2d11-5672-a290-7f97da96f5a6",
-      "points_level_min": "4pt",
-      "correct_answer": "1210",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1210",
-        "expected": 1210
-      }
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "A sample of $200$ halves twice. Find the remaining amount.",
-      "stem_he": "דגימה של $200$ מתחצה פעמיים. מצאו את הכמות שנותרה.",
-      "explanation_en": "**$200\\cdot\\tfrac14=50$.**\n\n**Answer:** $50$.",
-      "explanation_he": "**$200\\cdot\\tfrac14=50$.**\n\n**תשובה:** $50$.",
-      "skill_atoms": [
-        "half_life"
-      ],
-      "answer_payload": {
-        "value": 50
-      },
-      "source_item_id": "a7f88c9b-3b90-5a02-91e3-68bd34dd3935",
-      "points_level_min": "4pt",
-      "correct_answer": "50",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "50",
-        "expected": 50
-      }
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find $500\\cdot 2^4$.",
-      "stem_he": "חשבו $500\\cdot 2^4$.",
-      "explanation_en": "**$500\\cdot 16=8000$.**\n\n**Answer:** $8000$.",
-      "explanation_he": "**$500\\cdot 16=8000$.**\n\n**תשובה:** $8000$.",
+      "explanation_en": "$q^t=2$ does not depend on the starting amount.",
+      "explanation_he": "$q^t=2$ לא תלוי בכמות ההתחלתית.",
       "skill_atoms": [
         "exponential_growth"
       ],
-      "answer_payload": {
-        "value": 8000
-      },
-      "source_item_id": "ca843e8f-3331-5c58-980c-8b59708486cb",
-      "points_level_min": "4pt",
-      "correct_answer": "8000",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "8000",
-        "expected": 8000
-      }
+      "ord": 4
     },
     {
-      "ord": 9,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "Bacteria double every hour, starting at $100$. Find the count after $5$ hours.",
-      "stem_he": "חיידקים מכפילים את עצמם כל שעה, מ-$100$. מצאו את הכמות אחרי $5$ שעות.",
-      "explanation_en": "**$100\\cdot 2^5=100\\cdot 32=3200$.**\n\n**Answer:** $3200$.",
-      "explanation_he": "**$100\\cdot 2^5=100\\cdot 32=3200$.**\n\n**תשובה:** $3200$.",
+      "stem_en": "After $1$ year there were $1500$, and after $3$ years $3375$. The growth is exponential. How many were there at the start?",
+      "stem_he": "אחרי $1$ שנה היו $1500$, ואחרי $3$ שנים $3375$. הגדילה מעריכית. כמה היו בהתחלה?",
+      "correct_answer": "1000",
+      "answer_payload": {
+        "value": 1000
+      },
+      "explanation_en": "$q^2=2.25$, $q=1.5$. $\\frac{1500}{1.5}=1000$.",
+      "explanation_he": "$q^2=2.25$, $q=1.5$. $\\frac{1500}{1.5}=1000$.",
+      "skill_atoms": [
+        "exponential_growth",
+        "growth_factor"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Interest of 6% a year. After how many years will the amount double? (round to one decimal place)",
+      "stem_he": "ריבית של 6% לשנה. אחרי כמה שנים הסכום יוכפל? (עגלו לספרה אחת אחרי הנקודה)",
+      "correct_answer": "11.9",
+      "answer_payload": {
+        "value": 11.9
+      },
+      "explanation_en": "$\\frac{\\ln2}{\\ln1.06}\\approx11.9$.",
+      "explanation_he": "$\\frac{\\ln2}{\\ln1.06}\\approx11.9$.",
+      "skill_atoms": [
+        "compound_growth"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$M(t)=80e^{0.25t}$. What is the rate of growth at $t=0$?",
+      "stem_he": "$M(t)=80e^{0.25t}$. מה קצב הגדילה ב-$t=0$?",
+      "correct_answer": "20",
+      "answer_payload": {
+        "value": 20
+      },
+      "explanation_en": "$M'(t)=20e^{0.25t}$, so $M'(0)=20$.",
+      "explanation_he": "$M'(t)=20e^{0.25t}$, ולכן $M'(0)=20$.",
       "skill_atoms": [
         "exponential_growth"
       ],
-      "answer_payload": {
-        "value": 3200
-      },
-      "source_item_id": "18220ab8-c176-5554-8fcc-15dda613b542",
-      "points_level_min": "4pt",
-      "correct_answer": "3200",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "3200",
-        "expected": 3200
-      }
+      "ord": 7
     },
     {
-      "ord": 10,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "Find $1000\\cdot 0.9^3$.",
-      "stem_he": "חשבו $1000\\cdot 0.9^3$.",
-      "explanation_en": "**$1000\\cdot 0.729=729$.**\n\n**Answer:** $729$.",
-      "explanation_he": "**$1000\\cdot 0.729=729$.**\n\n**תשובה:** $729$.",
+      "stem_en": "Every layer of glass lets 85% of the light through. What is the smallest number of layers that leaves less than 40% of the light?",
+      "stem_he": "כל שכבת זכוכית מעבירה 85% מהאור. מה המספר הקטן ביותר של שכבות שמשאירות פחות מ-40% מהאור?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "$n>\\frac{\\ln0.4}{\\ln0.85}\\approx5.64$, so $6$.",
+      "explanation_he": "$n>\\frac{\\ln0.4}{\\ln0.85}\\approx5.64$, ולכן $6$.",
       "skill_atoms": [
         "exponential_decay"
       ],
-      "answer_payload": {
-        "value": 729
-      },
-      "source_item_id": "5ed88ec4-65d2-554d-a08e-f32b454e14c6",
-      "points_level_min": "4pt",
-      "correct_answer": "729",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "729",
-        "expected": 729
-      }
+      "ord": 8
     },
     {
-      "ord": 11,
-      "kind": "numeric",
+      "kind": "mcq",
       "difficulty": "medium",
-      "stem_en": "A substance of $160\\text{ g}$ undergoes $3$ half-lives. Find the remaining mass.",
-      "stem_he": "חומר של $160$ גרם עובר $3$ זמני מחצית. מצאו את המסה שנותרה.",
-      "explanation_en": "**$160\\cdot\\tfrac18=20$.**\n\n**Answer:** $20$.",
-      "explanation_he": "**$160\\cdot\\tfrac18=20$.**\n\n**תשובה:** $20$.",
-      "skill_atoms": [
-        "half_life"
-      ],
-      "answer_payload": {
-        "value": 20
-      },
-      "source_item_id": "c0e5697c-1de9-5e95-9637-04b0c9c5910d",
-      "points_level_min": "4pt",
-      "correct_answer": "20",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "20",
-        "expected": 20
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find $2000\\cdot 1.05^3$ (round to 2).",
-      "stem_he": "חשבו $2000\\cdot 1.05^3$ (עגלו ל-2).",
-      "explanation_en": "**$2000\\cdot 1.157625=2315.25$.**\n\n**Answer:** $2315.25$.",
-      "explanation_he": "**$2000\\cdot 1.157625=2315.25$.**\n\n**תשובה:** $2315.25$.",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "answer_payload": {
-        "value": 2315.25
-      },
-      "source_item_id": "fa24dcb4-c6ae-5ffa-8b3d-e2619f72e16a",
-      "points_level_min": "4pt",
-      "correct_answer": "2315.25",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "2315.25",
-        "expected": 2315.25
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "A substance of $240\\text{ g}$ undergoes $4$ half-lives. Find the remaining mass.",
-      "stem_he": "חומר של $240$ גרם עובר $4$ זמני מחצית. מצאו את המסה שנותרה.",
-      "explanation_en": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**Answer:** $15$.",
-      "explanation_he": "**$240\\cdot\\tfrac{1}{16}=15$.**\n\n**תשובה:** $15$.",
-      "skill_atoms": [
-        "half_life"
-      ],
-      "answer_payload": {
-        "value": 15
-      },
-      "source_item_id": "831fce6e-6abc-5d45-9fd6-79e69a1f2f4b",
-      "points_level_min": "4pt",
-      "correct_answer": "15",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "15",
-        "expected": 15
-      }
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "$\\$1500$ is invested at $6\\%$ compounded yearly for $5$ years. Find the amount (round to 2).",
-      "stem_he": "$1500$ ש״ח מושקעים בריבית $6\\%$ שנתית ל-$5$ שנים. מצאו את הסכום (עגלו ל-2).",
-      "explanation_en": "Each year multiplies by $1.06$, so after $5$ years: $1500\\cdot1.06^5\\approx2007.34$. That is more than $1950$, which simple interest would give.",
-      "explanation_he": "כל שנה כופלים ב-$1.06$, ואחרי $5$ שנים: $1500\\cdot1.06^5\\approx2007.34$. זה יותר מ-$1950$, מה שהיה מתקבל בריבית פשוטה.",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "answer_payload": {
-        "value": 2007.338366
-      },
-      "source_item_id": "37911f5f-2ab9-5a77-8d69-5983e027ad43",
-      "points_level_min": "4pt",
-      "correct_answer": "2007.338366",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "2007.338366",
-        "expected": 2007.338366
-      }
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "A car worth $\\$30000$ depreciates $20\\%$ per year. Find its value after $3$ years.",
-      "stem_he": "מכונית בשווי $30000$ ש״ח מאבדת $20\\%$ מערכה בשנה. מצאו את ערכה אחרי $3$ שנים.",
-      "explanation_en": "**$30000\\cdot 0.8^3=30000\\cdot 0.512=15360$.**\n\n**Answer:** $15360$.",
-      "explanation_he": "**$30000\\cdot 0.8^3=30000\\cdot 0.512=15360$.**\n\n**תשובה:** $15360$.",
-      "skill_atoms": [
-        "exponential_decay"
-      ],
-      "answer_payload": {
-        "value": 15360
-      },
-      "source_item_id": "25d58106-ffd3-5732-8e1a-f93f24286322",
-      "points_level_min": "4pt",
-      "correct_answer": "15360",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "15360",
-        "expected": 15360
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 16,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The number of bacteria after $t$ hours is $N=5\\cdot 2^t$. How many are there after $3$ hours?",
-      "stem_he": "מספר החיידקים אחרי $t$ שעות הוא $N=5\\cdot 2^t$. כמה חיידקים יש אחרי $3$ שעות?",
-      "explanation_en": "Put $t=3$. The power first: $2^3=8$, then $5\\cdot8=40$. If you got $1000$, you worked out $(5\\cdot2)^3$, but the power belongs only to the $2$.",
-      "explanation_he": "מציבים $t=3$. קודם החזקה: $2^3=8$, ואז $5\\cdot8=40$. אם קיבלתם $1000$, חישבתם $(5\\cdot2)^3$, אבל החזקה שייכת רק ל-$2$.",
-      "answer_payload": {
-        "value": 40
-      },
-      "correct_answer": "40",
-      "verify": {
-        "expr": "5*2^3",
-        "expected": 40
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 17,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "A sample of $80$ grams decays. How many grams are left after two half-lives?",
-      "stem_he": "כמות של $80$ גרם מתפרקת. כמה גרם נשארים אחרי שני זמני מחצית חיים?",
-      "explanation_en": "Each half-life leaves half of the amount: $80\\to40\\to20$. As a formula: $80\\cdot(\\frac12)^2=20$. After two half-lives a quarter is left, not zero.",
-      "explanation_he": "בכל זמן מחצית חיים נשארת חצי מהכמות: $80\\to40\\to20$. בנוסחה: $80\\cdot(\\frac12)^2=20$. אחרי שני זמנים נשאר רבע, לא אפס.",
-      "answer_payload": {
-        "value": 20
-      },
-      "correct_answer": "20",
-      "verify": {
-        "expr": "80*(1/2)^2",
-        "expected": 20
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 18,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "An amount of $100$ grows by $10$ percent each year. How much is it after two years?",
-      "stem_he": "סכום של $100$ גדל ב-$10$ אחוזים בכל שנה. כמה יהיה אחרי שנתיים?",
-      "explanation_en": "Growing by $10$ percent means multiplying by $1.1$. After two years: $100\\cdot1.1^2=121$. It is more than $120$, because in the second year the growth is on $110$, not on $100$.",
-      "explanation_he": "גידול של $10$ אחוזים הוא כפל ב-$1.1$. אחרי שנתיים: $100\\cdot1.1^2=121$. זה יותר מ-$120$, כי בשנה השנייה הגידול הוא על $110$ ולא על $100$.",
-      "answer_payload": {
-        "value": 121
-      },
-      "correct_answer": "121",
-      "verify": {
-        "expr": "100*1.1^2",
-        "expected": 121
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 23,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "error_analysis",
-        "conceptual"
-      ],
-      "stem_en": "Which habits help on Bagrut algebra items? (Select all.)",
-      "stem_he": "אילו הרגלים עוזרים בבגרות באלגברה? (בחרו הכל.)",
-      "explanation_en": "**Evaluate.** Checking, naming inverse ops, tracking domain, and writing steps earn marks. Dividing by zero never helps.\n\n**Correct: A, B, C, E.**",
-      "explanation_he": "**הערכה.** בדיקה, פעולות הפוכות, תחום וכתיבת צעדים. לא לחלק באפס.\n\n**נכונים: A, B, C, E.**",
+      "stem_en": "A share fell by 20%. By what percentage must it rise to get back to the old price?",
+      "stem_he": "מניה ירדה ב-20%. בכמה אחוזים היא צריכה לעלות כדי לחזור למחיר הקודם?",
       "answer_payload": {
         "options_en": [
-          "Check by substitution",
-          "Name inverse operations",
-          "Track domain restrictions",
-          "Divide by zero to finish",
-          "Write method steps clearly"
+          "20%",
+          "25%",
+          "40%"
         ],
         "options_he": [
-          "בדיקה בהצבה",
-          "ציון פעולות הפוכות",
-          "מעקב אחר הגבלות תחום",
-          "חילוק באפס לסיום",
-          "כתיבת צעדי שיטה"
+          "20%",
+          "25%",
+          "40%"
         ],
-        "correct_indices": [
-          0,
-          1,
-          2,
-          4
-        ]
-      }
+        "correct_index": 1
+      },
+      "explanation_en": "$0.8\\cdot q=1$, so $q=1.25$.",
+      "explanation_he": "$0.8\\cdot q=1$, ולכן $q=1.25$.",
+      "skill_atoms": [
+        "growth_factor"
+      ],
+      "ord": 9
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "compound_growth"
-      ],
-      "ord": 24,
-      "kind": "match",
+      "kind": "open",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Match each action to its purpose.",
-      "stem_he": "התאימו כל פעולה למטרתה.",
-      "explanation_en": "**Pairing.** Inverse ops isolate; checks catch slips; domain avoids undefined; modeling turns words into equations.",
-      "explanation_he": "**התאמה.** פעולות הפוכות מבודדות; בדיקות תופסות טעויות; תחום מונע אי-הגדרה; מידול הופך מילים למשוואות.",
+      "stem_en": "The number of subscribers to a site grows exponentially. After $2$ months there were $1440$ subscribers, and after $5$ months $2488.32$ (by the model).\n(a) By what percentage does the number grow every month?\n(b) How many subscribers were there at the start?\n(c) How many months from the start until there are $5000$ subscribers?",
+      "stem_he": "מספר המנויים לאתר גדל באופן מעריכי. אחרי $2$ חודשים היו $1440$ מנויים, ואחרי $5$ חודשים $2488.32$ (לפי המודל).\n(א) בכמה אחוזים גדל המספר בכל חודש?\n(ב) כמה מנויים היו בהתחלה?\n(ג) אחרי כמה חודשים מההתחלה יהיו $5000$ מנויים?",
+      "correct_answer": "20%",
       "answer_payload": {
-        "left_en": [
-          "Inverse operation",
-          "Substitution check",
-          "Domain check",
-          "Define a variable"
-        ],
-        "left_he": [
-          "פעולה הפוכה",
-          "בדיקת הצבה",
-          "בדיקת תחום",
-          "הגדרת משתנה"
-        ],
-        "right_en": [
-          "Isolate the unknown",
-          "Catch arithmetic errors",
-          "Avoid undefined values",
-          "Start a word problem"
-        ],
-        "right_he": [
-          "בידוד הנעלם",
-          "תפיסת טעויות חשבון",
-          "הימנעות מערכים לא מוגדרים",
-          "פתיחת בעיית מילים"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2,
-          3
+        "acceptable_answers": [
+          "20%"
         ]
-      }
+      },
+      "explanation_en": "(a) $q^3=\\frac{2488.32}{1440}=1.728$, $q=1.2$: $20\\%$.\n\n(b) $\\frac{1440}{1.44}=1000$.\n\n(c) $1.2^t=5$, $t=\\frac{\\ln5}{\\ln1.2}\\approx8.8$ months.",
+      "explanation_he": "(א) $q^3=\\frac{2488.32}{1440}=1.728$, $q=1.2$: $20\\%$.\n\n(ב) $\\frac{1440}{1.44}=1000$.\n\n(ג) $1.2^t=5$, $t=\\frac{\\ln5}{\\ln1.2}\\approx8.8$ חודשים.",
+      "skill_atoms": [
+        "exponential_growth",
+        "growth_factor"
+      ],
+      "needs_review": true,
+      "ord": 10
     },
     {
-      "points_level_min": "4pt",
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A medicine breaks down in the body exponentially, with a half-life of $4$ hours. A patient got $200$ mg.\n(a) Write a formula for the amount after $t$ hours.\n(b) How much is left after $10$ hours?\n(c) Another dose is given when the amount falls below $30$ mg. After how many hours does this happen?",
+      "stem_he": "תרופה מתפרקת בגוף באופן מעריכי, עם זמן מחצית חיים של $4$ שעות. מטופל קיבל $200$ מ\"ג.\n(א) כתבו נוסחה לכמות אחרי $t$ שעות.\n(ב) כמה יישאר אחרי $10$ שעות?\n(ג) נותנים מנה נוספת כשהכמות יורדת מתחת ל-$30$ מ\"ג. אחרי כמה שעות זה קורה?",
+      "correct_answer": "10.9",
+      "answer_payload": {
+        "acceptable_answers": [
+          "10.9"
+        ]
+      },
+      "explanation_en": "(a) $M(t)=200\\cdot0.5^{t/4}$.\n\n(b) $200\\cdot0.5^{2.5}\\approx35.4$ mg.\n\n(c) $0.5^{t/4}=0.15$. $\\frac t4=\\frac{\\ln0.15}{\\ln0.5}\\approx2.737$, so $t\\approx10.9$ hours.",
+      "explanation_he": "(א) $M(t)=200\\cdot0.5^{t/4}$.\n\n(ב) $200\\cdot0.5^{2.5}\\approx35.4$ מ\"ג.\n\n(ג) $0.5^{t/4}=0.15$. $\\frac t4=\\frac{\\ln0.15}{\\ln0.5}\\approx2.737$, ולכן $t\\approx10.9$ שעות.",
       "skill_atoms": [
+        "half_life",
+        "exponential_decay"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A substance decays as $M(t)=M_0e^{-kt}$, with $t$ in years. The half-life is $20$ years. What percentage is left after $50$ years? (round to one decimal place)",
+      "stem_he": "חומר דועך לפי $M(t)=M_0e^{-kt}$, עם $t$ בשנים. זמן מחצית החיים הוא $20$ שנה. כמה אחוזים נשארים אחרי $50$ שנה? (עגלו לספרה אחת אחרי הנקודה)",
+      "correct_answer": "17.7",
+      "answer_payload": {
+        "value": 17.7
+      },
+      "explanation_en": "$0.5^{50/20}=0.5^{2.5}\\approx0.177$.",
+      "explanation_he": "$0.5^{50/20}=0.5^{2.5}\\approx0.177$.",
+      "skill_atoms": [
+        "half_life",
+        "exponential_decay"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A population of 2000 grew by 10% a year for two years, and then fell by 5% a year. How many years after the change is it back at 2000? (round to one decimal place)",
+      "stem_he": "אוכלוסייה של 2000 גדלה ב-10% בשנה במשך שנתיים, ואז ירדה ב-5% בשנה. כמה שנים אחרי השינוי היא תחזור ל-2000? (עגלו לספרה אחת אחרי הנקודה)",
+      "correct_answer": "3.7",
+      "answer_payload": {
+        "value": 3.7
+      },
+      "explanation_en": "$1.21\\cdot0.95^t=1$, $t=\\frac{\\ln\\frac{1}{1.21}}{\\ln0.95}\\approx3.7$.",
+      "explanation_he": "$1.21\\cdot0.95^t=1$, $t=\\frac{\\ln\\frac{1}{1.21}}{\\ln0.95}\\approx3.7$.",
+      "skill_atoms": [
+        "exponential_growth",
+        "exponential_decay"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "The height of a plant, in cm, after $t$ weeks is $h(t)=5e^{0.3t}$.\n(a) What was the height at the start?\n(b) By what percentage does the plant grow every week?\n(c) When is the height $20$ cm?\n(d) At what rate is the plant growing at that moment?",
+      "stem_he": "גובה של צמח, בס\"מ, אחרי $t$ שבועות הוא $h(t)=5e^{0.3t}$.\n(א) מה היה הגובה בהתחלה?\n(ב) בכמה אחוזים הצמח גדל בכל שבוע?\n(ג) מתי יהיה הגובה $20$ ס\"מ?\n(ד) באיזה קצב הצמח גדל באותו רגע?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "acceptable_answers": [
+          "6"
+        ]
+      },
+      "explanation_en": "(a) $h(0)=5$ cm.\n\n(b) $q=e^{0.3}\\approx1.35$, so about $35\\%$.\n\n(c) $e^{0.3t}=4$, $t=\\frac{\\ln4}{0.3}\\approx4.6$ weeks.\n\n(d) $h'(t)=0.3\\cdot h(t)=0.3\\cdot20=6$ cm a week.",
+      "explanation_he": "(א) $h(0)=5$ ס\"מ.\n\n(ב) $q=e^{0.3}\\approx1.35$, כלומר בערך $35\\%$.\n\n(ג) $e^{0.3t}=4$, $t=\\frac{\\ln4}{0.3}\\approx4.6$ שבועות.\n\n(ד) $h'(t)=0.3\\cdot h(t)=0.3\\cdot20=6$ ס\"מ לשבוע.",
+      "skill_atoms": [
+        "exponential_growth",
+        "growth_factor"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "City A has $80{,}000$ people, and the number grows by $1.5\\%$ a year. City B has $50{,}000$ people, and the number grows by $4\\%$ a year.\n(a) After how many years will the two cities have the same number of people?\n(b) After how many years will city B have $1.5$ times as many people as city A?",
+      "stem_he": "בעיר א' $80{,}000$ תושבים, והמספר גדל ב-$1.5\\%$ בשנה. בעיר ב' $50{,}000$ תושבים, והמספר גדל ב-$4\\%$ בשנה.\n(א) אחרי כמה שנים מספר התושבים בשתי הערים יהיה שווה?\n(ב) אחרי כמה שנים מספר התושבים בעיר ב' יהיה פי $1.5$ מהמספר בעיר א'?",
+      "correct_answer": "19.3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "19.3"
+        ]
+      },
+      "explanation_en": "(a) $\\left(\\frac{1.04}{1.015}\\right)^t=1.6$, $t=\\frac{\\ln1.6}{\\ln\\frac{1.04}{1.015}}\\approx19.3$ years.\n\n(b) $50000\\cdot1.04^t=1.5\\cdot80000\\cdot1.015^t$, so $\\left(\\frac{1.04}{1.015}\\right)^t=2.4$ and $t\\approx36.0$ years.",
+      "explanation_he": "(א) $\\left(\\frac{1.04}{1.015}\\right)^t=1.6$, $t=\\frac{\\ln1.6}{\\ln\\frac{1.04}{1.015}}\\approx19.3$ שנים.\n\n(ב) $50000\\cdot1.04^t=1.5\\cdot80000\\cdot1.015^t$, ולכן $\\left(\\frac{1.04}{1.015}\\right)^t=2.4$ ו-$t\\approx36.0$ שנים.",
+      "skill_atoms": [
+        "exponential_growth",
         "compound_growth"
       ],
-      "ord": 25,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "proof"
-      ],
-      "stem_en": "Order a general solve-and-check workflow.",
-      "stem_he": "סדרו תהליך כללי של פתרון ובדיקה.",
-      "explanation_en": "**Order matters.** Understand → transform → solve → check. Skipping the check loses easy marks.",
-      "explanation_he": "**הסדר חשוב.** הבנה → שינוי צורה → פתרון → בדיקה.",
-      "answer_payload": {
-        "steps_en": [
-          "Read and identify the goal",
-          "Apply the lesson transformation/rule",
-          "Solve for the unknown",
-          "Check by substitution or reasonableness"
-        ],
-        "steps_he": [
-          "קריאה וזיהוי המטרה",
-          "יישום כלל/טרנספורמציה מהשיעור",
-          "פתרון עבור הנעלם",
-          "בדיקה בהצבה או בסבירות"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      }
+      "needs_review": true,
+      "ord": 15
     }
   ],
-  "est_minutes": 65,
+  "est_minutes": 50,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": null
 }
