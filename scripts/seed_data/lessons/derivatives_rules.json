@@ -5,1079 +5,1010 @@
   "math_track": [
     "university"
   ],
-  "title_en": "Differentiation Rules",
-  "title_he": "כללי גזירה",
-  "summary_en": "Four core differentiation rules — sum/difference, product, quotient, and chain rule — allow us to differentiate virtually any elementary function without returning to the limit definition.",
-  "summary_he": "ארבעה כללי גזירה מרכזיים — סכום/הפרש, מכפלה, מנה ושרשרת — מאפשרים לגזור כמעט כל פונקציה אלמנטרית ללא חזרה להגדרת הגבול.",
+  "title_en": "The rules of differentiation: sum, product, quotient and chain",
+  "title_he": "כללי הגזירה: סכום, מכפלה, מנה ושרשרת",
+  "summary_en": "Four rules, where each one comes from, and how to know which one to start with.",
+  "summary_he": "ארבעה כללים, מאיפה כל אחד מגיע, ואיך יודעים באיזה מהם להתחיל.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Why Rules Instead of the Definition?",
-      "title_he": "למה כללים ולא הגדרה?",
-      "body_en_md": "Computing derivatives from the limit definition is powerful but slow. Once you proved the rules from the definition (or accept them as theorems), you can differentiate in seconds instead of minutes. The four differentiation rules — sum/difference, product, quotient, and chain — cover virtually every function you will meet in first-year calculus math, Calc 1, and university physics.\n\n**What each rule buys you:**\n- $(x^{100})' = 100x^{99}$ — power rule, no limit needed.\n- $(x^2 e^x)' = 2xe^x + x^2 e^x$ — product rule combines two factors.\n- $\\left(\\dfrac{\\sin x}{x^2+1}\\right)'$ — quotient rule handles a ratio.\n- $(\\sin(x^2))' = 2x\\cos(x^2)$ — chain rule differentiates a composition.\n\nThese rules appear on **every** calculus exam. Mastering all four is non-negotiable before function analysis, optimization, and related-rates problems. The skill is not memorizing formulas — it is recognizing which rule (or combination) applies to a given expression and writing intermediate steps clearly enough for partial credit.",
-      "body_he_md": "חישוב נגזרות מהגדרת הגבול הוא עוצמתי אך איטי. לאחר שהוכחתם את הכללים מההגדרה (או קיבלתם אותם כמשפטים), אפשר לגזור תוך שניות במקום דקות. ארבעת כללי הגזירה — סכום/הפרש, מכפלה, מנה ושרשרת — מכסים כמעט כל פונקציה שתפגשו בקורס אוניברסיטאי 5 יחידות, בחדו״א 1 ובפיזיקה אוניברסיטאית.\n\n**מה כל כלל נותן לכם:**\n- $(x^{100})' = 100x^{99}$ — כלל החזקה, בלי גבול.\n- $(x^2 e^x)' = 2xe^x + x^2 e^x$ — כלל המכפלה משלב שני גורמים.\n- $\\left(\\dfrac{\\sin x}{x^2+1}\\right)'$ — כלל המנה מטפל במנה.\n- $(\\sin(x^2))' = 2x\\cos(x^2)$ — כלל השרשרת מגזיר הרכבה.\n\nכללים אלה מופיעים ב**כל** בחינת חשבון. שליטה בכולם היא חובה לפני חקירת פונקציה, אופטימיזציה ובעיות קצב שינוי. המיומנות אינה שינון נוסחאות — אלא זיהוי איזה כלל (או שילוב) חל על ביטוי נתון, וכתיבת שלבים ביניים ברורים מספיק לנקודות חלקיות."
-    },
-    {
-      "kind": "definition",
-      "title_en": "The Four Rules",
-      "title_he": "ארבעת הכללים",
-      "body_en_md": "Let $f$ and $g$ be differentiable functions and $c$ a constant. These rules were derived once from the limit definition — you may use them directly on exams unless the question says \"from first principles.\"\n\n**1. Sum / Difference Rule:**\n$$(f \\pm g)' = f' \\pm g'$$\nDifferentiate each term separately. Constants vanish: $(c)' = 0$.\n\n**2. Power Rule** ($n$ any real number, $x > 0$ when needed):\n$$(x^n)' = n x^{n-1}$$\nWorks for negative and fractional exponents: $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$, $(x^{-2})' = -2x^{-3}$.\n\n**3. Constant Multiple Rule:**\n$$(c \\cdot f)' = c \\cdot f'$$\nPull constants outside the derivative.\n\n**4. Product Rule:**\n$$(f \\cdot g)' = f' g + f g'$$\n\"First times derivative of second, plus second times derivative of first.\"\n\n**5. Quotient Rule:**\n$$\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2} \\qquad (g \\ne 0)$$\nMnemonic: \"low d-high minus high d-low, over low squared.\"\n\n**6. Chain Rule:**\n$$(f(g(x)))' = f'(g(x)) \\cdot g'(x)$$\nDifferentiate the outer function, keep the inner unchanged, then multiply by the derivative of the inner.\n\n**Common derivatives to memorize:**\n$$\n\\begin{array}{ll}\n(c)' = 0 & (e^x)' = e^x \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\ln x)' = 1/x & (\\tan x)' = \\sec^2 x\n\\end{array}\n$$\n\n**Linearity:** Sum, difference, and constant multiple rules together mean derivatives are linear operators on the space of differentiable functions.",
-      "body_he_md": "תהיינה $f$ ו-$g$ פונקציות גזירות ו-$c$ קבוע. כללים אלה נגזרו פעם אחת מהגדרת הגבול — מותר להשתמש בהם ישירות בבחינה אלא אם כתוב \"מהגדרה\".\n\n**1. כלל הסכום / ההפרש:**\n$$(f \\pm g)' = f' \\pm g'$$\nגזרו כל איבר בנפרד. קבועים נעלמים: $(c)' = 0$.\n\n**2. כלל החזקה** ($n$ ממשי, $x > 0$ כשצריך):\n$$(x^n)' = n x^{n-1}$$\nעובד גם על מעריכים שליליים ושבריים: $(\\sqrt{x})' = \\frac{1}{2\\sqrt{x}}$, $(x^{-2})' = -2x^{-3}$.\n\n**3. כלל כפל בקבוע:**\n$$(c \\cdot f)' = c \\cdot f'$$\nהוציאו קבועים מחוץ לנגזרת.\n\n**4. כלל המכפלה:**\n$$(f \\cdot g)' = f' g + f g'$$\n\"ראשון כפול נגזרת שני, ועוד שני כפול נגזרת ראשון.\"\n\n**5. כלל המנה:**\n$$\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2} \\qquad (g \\ne 0)$$\nמנמוניק: \"מכנה כפול נגזרת מונה פחות מונה כפול נגזרת מכנה, חלקי מכנה בריבוע.\"\n\n**6. כלל השרשרת:**\n$$(f(g(x)))' = f'(g(x)) \\cdot g'(x)$$\nגזרו את הפונקציה החיצונית, השאירו את הפנימית ללא שינוי, וכפלו בנגזרת הפנימית.\n\n**נגזרות שחובה לשנן:**\n$$\n\\begin{array}{ll}\n(c)' = 0 & (e^x)' = e^x \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\ln x)' = 1/x & (\\tan x)' = \\sec^2 x\n\\end{array}\n$$\n\n**לינאריות:** כללי סכום, הפרש וכפל בקבוע יחד אומרים שנגזרות היא אופרטור לינארי על מרחב הפונקציות הגזירות."
+      "title_en": "Walking up an escalator",
+      "title_he": "לעלות במדרגות נעות",
+      "body_en_md": "The escalator rises half a metre a second. You also walk on it, another metre a second. How fast are you going up? One and a half metres a second. The speeds **add up**.\n\nA derivative is a rate of change, so it behaves the same way:\n\n$$(f+g)'=f'+g'$$\n\nIn this lesson you collect three more rules like this. With them you can differentiate almost any function without going back to the start.",
+      "body_he_md": "המדרגות הנעות עולות חצי מטר בשנייה. אתם גם הולכים עליהן, עוד מטר בשנייה. כמה מהר אתם עולים? מטר וחצי בשנייה. המהירויות **מתחברות**.\n\nנגזרת היא קצב שינוי, ולכן גם היא מתנהגת כך:\n\n$$(f+g)'=f'+g'$$\n\nבשיעור הזה אוספים עוד שלושה כללים כאלה. איתם אפשר לגזור כמעט כל פונקציה בלי לחזור להתחלה.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 2,
+          "step": 0.25,
+          "start": 1,
+          "label_he": "כמה מהר אתם הולכים",
+          "label_en": "How fast you walk"
+        },
+        "readouts": [
+          {
+            "value": "0.5+t",
+            "label_he": "מהירות העלייה, מטר בשנייה",
+            "label_en": "Speed going up, metres a second"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              6
+            ],
+            "y": [
+              0,
+              16
+            ],
+            "curves": [
+              {
+                "f": "0.5x"
+              },
+              {
+                "f": "(0.5+t)x",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              2,
+              4,
+              6
+            ],
+            "yticks": [
+              5,
+              10,
+              15
+            ],
+            "caption_he": "הקו הכהה: רק המדרגות. הבהיר: המדרגות ואתם.",
+            "caption_en": "The dark line: the escalator alone. The light one: the escalator and you.",
+            "xlabel_he": "שניות",
+            "xlabel_en": "seconds",
+            "ylabel_he": "גובה",
+            "ylabel_en": "height"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f'(3)=4$ ו-$g'(3)=-1$. מה הנגזרת של $f+g$ ב-$x=3$?",
+            "prompt_en": "$f'(3)=4$ and $g'(3)=-1$. What is the derivative of $f+g$ at $x=3$?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "המהירויות מתחברות, גם כשאחת מהן כלפי מטה.",
+            "hint_en": "The speeds add up, even when one of them is downwards.",
+            "right_he": "$4+(-1)=3$.",
+            "right_en": "$4+(-1)=3$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "How the Rules Work Together",
-      "title_he": "כיצד הכללים פועלים יחדיו",
-      "body_en_md": "**Power rule — the engine of polynomials:**\n$(3x^4 - 5x^2 + 7)' = 12x^3 - 10x$. Apply term by term using sum rule + power rule + constant rule. Every polynomial derivative is a one-line computation once you trust the rules.\n\n**Product rule — think \"first times derivative of second, plus second times derivative of first\":**\n$(uv)' = u'v + uv'$. If either factor is a composition (e.g. $e^{\\sin x}$), apply chain rule to that factor's derivative before plugging into the product formula.\n\n**Quotient rule — mnemonic \"low d-high minus high d-low, over low squared\":**\n$\\left(\\frac{H}{L}\\right)' = \\frac{H'L - HL'}{L^2}$. The sign in the numerator is critical: $H'L - HL'$, not the reverse.\n\n**Chain rule — work from outside in:**\nTo differentiate $\\sin(x^3)$: outer function is $\\sin$, inner is $x^3$.\n$(\\sin(x^3))' = \\cos(x^3) \\cdot 3x^2$. Label outer and inner before computing — examiners reward this setup.\n\n**Nested chains:** $(e^{\\sin(x^2)})' = e^{\\sin(x^2)} \\cdot \\cos(x^2) \\cdot 2x$. Each layer contributes one factor. **Combined rules:** Real exam problems mix rules — a quotient whose numerator requires chain rule, or a product where one factor is a power requiring chain rule. Always decompose the function tree before differentiating.",
-      "body_he_md": "**כלל החזקה — מנוע הפולינומים:**\n$(3x^4 - 5x^2 + 7)' = 12x^3 - 10x$. יישום איבר-איבר עם כלל סכום + חזקה + קבוע. כל נגזרת פולינום היא חישוב שורה אחת ברגע שסומכים על הכללים.\n\n**כלל המכפלה — \"ראשון כפול נגזרת שני, ועוד שני כפול נגזרת ראשון\":**\n$(uv)' = u'v + uv'$. אם אחד הגורמים הוא הרכבה (למשל $e^{\\sin x}$), יישמו כלל שרשרת על נגזרתו לפני הצבה בנוסחת המכפלה.\n\n**כלל המנה — מנמוניק: \"מכנה כפול נגזרת מונה פחות מונה כפול נגזרת מכנה, חלקי מכנה בריבוע\":**\n$\\left(\\frac{H}{L}\\right)' = \\frac{H'L - HL'}{L^2}$. הסימן במונה קריטי: $H'L - HL'$, לא להפך.\n\n**כלל השרשרת — עבדו מבחוץ פנימה:**\nלגזור $\\sin(x^3)$: פונקציה חיצונית $\\sin$, פנימית $x^3$.\n$(\\sin(x^3))' = \\cos(x^3) \\cdot 3x^2$. סמנו חיצוני ופנימי לפני החישוב — בוחנים נותנים נקודות על ההצבה.\n\n**שרשראות מקוננות:** $(e^{\\sin(x^2)})' = e^{\\sin(x^2)} \\cdot \\cos(x^2) \\cdot 2x$. כל שכבה תורמת גורם אחד. **שילוב כללים:** בבחינות אמיתיות מערבבים כללים — מנה שמונה דורש שרשרת, או מכפלה שאחד הגורמים הוא חזקה עם שרשרת. תמיד פרקו את עץ הפונקציה לפני הגזירה."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Power and Sum Rule",
-      "title_he": "דוגמה פתורה 1 — כלל החזקה וכלל הסכום",
-      "body_en_md": "**Given:** $f(x) = x^3 + 2x$. Find $f'(x)$.\n\nThis is the simplest pattern: a polynomial with no products, quotients, or compositions.\n\n### Move 1: Apply the sum rule — differentiate each term separately.\n$$f'(x) = (x^3)' + (2x)'$$\n\n### Move 2: Power rule on $x^3$.\n$$(x^3)' = 3x^2$$\n\n### Move 3: Constant multiple + power rule on $2x$.\n$$(2x)' = 2 \\cdot (x)' = 2 \\cdot 1 = 2$$\n\n### Move 4: Combine.\n$$f'(x) = 3x^2 + 2$$\n\n**Answer:** $\\boxed{f'(x) = 3x^2 + 2}$ ✓\n\n**Check:** At $x=1$, $f'(1)=5$, meaning the tangent to the curve at $(1,3)$ has slope 5. This matches the geometric intuition from the derivatives intro lesson.\n\n**Exam note:** Polynomial differentiation is the fastest marks on any Calc 1 test. Write each term's derivative on a separate line — if you make an arithmetic slip on one term, the grader can still award credit for the others. Name the rules you use: \"sum rule + power rule.\" This four-step template applies to every polynomial on the exam.",
-      "body_he_md": "**נתון:** $f(x) = x^3 + 2x$. מצאו $f'(x)$.\n\nזה הדפוס הפשוט ביותר: פולינום בלי מכפלות, מנות או הרכבות.\n\n### צעד 1: כלל הסכום — גזרו כל איבר בנפרד.\n$$f'(x) = (x^3)' + (2x)'$$\n\n### צעד 2: כלל החזקה על $x^3$.\n$$(x^3)' = 3x^2$$\n\n### צעד 3: כפל בקבוע + כלל חזקה על $2x$.\n$$(2x)' = 2 \\cdot (x)' = 2 \\cdot 1 = 2$$\n\n### צעד 4: איחוד.\n$$f'(x) = 3x^2 + 2$$\n\n**תשובה:** $\\boxed{f'(x) = 3x^2 + 2}$ ✓\n\n**בדיקה:** ב-$x=1$, $f'(1)=5$, כלומר המשיק לעקומה ב-$(1,3)$ בשיפוע 5. זה תואם את האינטואיציה הגיאומטרית משיעור המבוא לנגזרות.\n\n**הערת בחינה:** גזירת פולינומים היא הנקודות המהירות ביותר בכל מבחן חדו״א. כתבו נגזרת כל איבר בשורה נפרדת — אם טעיתם באחד, הבודק עדיין יכול לתת נקודות על השאר. ציינו את הכללים: \"כלל סכום + כלל חזקה\" — זה מראה שהבנתם את השיטה. תבנית ארבעת הצעדים חלה על כל פולינום."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Differentiate $g(x) = 4x^5 - 3x^2 + 7x - 2$.",
-      "body_he_md": "גזרו את $g(x) = 4x^5 - 3x^2 + 7x - 2$.",
-      "checkpoint_solution_en": "**Step 1:** Recognize a polynomial — apply sum rule term by term.\n$$g'(x) = (4x^5)' + (-3x^2)' + (7x)' + (-2)'$$\n\n**Step 2:** Power rule on each term:\n$$(4x^5)' = 20x^4, \\quad (-3x^2)' = -6x, \\quad (7x)' = 7, \\quad (-2)' = 0$$\n\n**Step 3:** Combine:\n$$g'(x) = 20x^4 - 6x + 7$$\n\n**Answer:** $g'(x) = 20x^4 - 6x + 7$ ✓\n\n**Check:** The constant $-2$ vanishes — a common exam trap is leaving it as $-2$ in the derivative.",
-      "checkpoint_solution_he": "**שלב 1:** פולינום — כלל סכום איבר-איבר.\n$$g'(x) = (4x^5)' + (-3x^2)' + (7x)' + (-2)'$$\n\n**שלב 2:** כלל חזקה על כל איבר:\n$$(4x^5)' = 20x^4, \\quad (-3x^2)' = -6x, \\quad (7x)' = 7, \\quad (-2)' = 0$$\n\n**שלב 3:** איחוד:\n$$g'(x) = 20x^4 - 6x + 7$$\n\n**תשובה:** $g'(x) = 20x^4 - 6x + 7$ ✓\n\n**בדיקה:** הקבוע $-2$ נעלם — מלכודת בחינה נפוצה היא להשאיר אותו כ-$-2$ בנגזרת."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Product Rule on $x^2 e^x$",
-      "title_he": "דוגמה פתורה 2 — כלל המכפלה על $x^2 e^x$",
-      "body_en_md": "**Given:** $h(x) = x^2 e^x$. Find $h'(x)$.\n\nTwo factors multiplied — product rule is required. Neither factor is a composition, so chain rule is not needed here.\n\n### Move 1: Identify the two factors.\n$$u = x^2, \\quad v = e^x$$\n\n### Move 2: Differentiate each factor.\n$$u' = 2x, \\quad v' = e^x$$\n\n### Move 3: Apply product rule $(uv)' = u'v + uv'$.\n$$h'(x) = 2x \\cdot e^x + x^2 \\cdot e^x$$\n\n### Move 4: Factor out $e^x$.\n$$h'(x) = e^x(2x + x^2) = x e^x(2 + x)$$\n\n**Answer:** $\\boxed{h'(x) = x(x+2)e^x}$ ✓\n\n**Note:** Always factor the answer when possible to identify zeros easily. $h'(x)=0$ when $x=0$ or $x=-2$ — these are critical points for function analysis later.\n\n**Common mistake:** Writing $(x^2 e^x)' = (2x)(e^x) = 2xe^x$, which uses $f'g'$ instead of $f'g + fg'$. On exams, label $u$ and $v$ before computing — partial credit for correct setup is common on university and Calc 1. The factored form $xe^x(2+x)$ makes finding critical points at $x=0$ and $x=-2$ immediate in the next lesson on function analysis.",
-      "body_he_md": "**נתון:** $h(x) = x^2 e^x$. מצאו $h'(x)$.\n\nשני גורמים מוכפלים — חובה כלל מכפלה. אף גורם אינו הרכבה, ולכן לא צריך שרשרת כאן.\n\n### צעד 1: זהו את שני הגורמים.\n$$u = x^2, \\quad v = e^x$$\n\n### צעד 2: גזרו כל אחד.\n$$u' = 2x, \\quad v' = e^x$$\n\n### צעד 3: כלל מכפלה $(uv)' = u'v + uv'$.\n$$h'(x) = 2x e^x + x^2 e^x$$\n\n### צעד 4: פצלו $e^x$.\n$$h'(x) = e^x(2x + x^2) = xe^x(2+x)$$\n\n**תשובה:** $\\boxed{h'(x) = x(x+2)e^x}$ ✓\n\n**הערה:** תמיד פצלו — $h'(x)=0$ כאשר $x=0$ או $x=-2$, נקודות קריטיות לחקירת פונקציה בהמשך.\n\n**טעות נפוצה:** כתיבת $(x^2 e^x)' = 2xe^x$, שזה $f'g'$ במקום $f'g+fg'$. בבחינה, סמנו $u$ ו-$v$ לפני החישוב — נקודות חלקיות על הצבה נכונה נפוצות בקורס אוניברסיטאי ובחדו״א. הצורה המפורקת $xe^x(2+x)$ מאפשרת מיד למצוא נקודות קריטיות ב-$x=0$ ו-$x=-2$ בשיעור חקירת הפונקציה הבא. תמיד בדקו שני איברי המכפלה."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the derivative of $f(x) = x^3 \\ln x$ (for $x > 0$).",
-      "body_he_md": "מצאו את הנגזרת של $f(x) = x^3 \\ln x$ (עבור $x>0$).",
-      "checkpoint_solution_en": "**Step 1:** Product rule with $u = x^3$, $v = \\ln x$.\n\n**Step 2:** Compute derivatives: $u' = 3x^2$, $v' = \\frac{1}{x}$.\n\n**Step 3:** Apply $(uv)' = u'v + uv'$:\n$$(x^3\\ln x)' = 3x^2 \\ln x + x^3 \\cdot \\frac{1}{x} = 3x^2\\ln x + x^2$$\n\n**Step 4:** Factor:\n$$f'(x) = x^2(3\\ln x + 1)$$\n\n**Answer:** $f'(x) = x^2(3\\ln x + 1)$ ✓\n\n**Check:** The $x^3 \\cdot \\frac{1}{x}$ simplifies to $x^2$ — do not leave $x^3/x$ uncancelled.",
-      "checkpoint_solution_he": "**שלב 1:** כלל מכפלה עם $u = x^3$, $v = \\ln x$.\n\n**שלב 2:** נגזרות: $u' = 3x^2$, $v' = \\frac{1}{x}$.\n\n**שלב 3:** $(uv)' = u'v + uv'$:\n$$(x^3\\ln x)' = 3x^2\\ln x + x^3 \\cdot \\frac{1}{x} = 3x^2\\ln x + x^2$$\n\n**שלב 4:** פירוק:\n$$f'(x) = x^2(3\\ln x + 1)$$\n\n**תשובה:** $f'(x) = x^2(3\\ln x + 1)$ ✓\n\n**בדיקה:** $x^3 \\cdot \\frac{1}{x}$ מתפשט ל-$x^2$ — אל תשאירו $x^3/x$ בלי צמצום."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Chain Rule + Quotient Rule",
-      "title_he": "דוגמה פתורה 3 — כלל שרשרת + כלל מנה",
-      "body_en_md": "**Given:** $f(x) = \\dfrac{\\sin(x^2)}{e^x + 1}$. Find $f'(x)$.\n\nThis is a combined-rules problem: quotient on the outside, chain rule inside the numerator. Decompose before computing.\n\n### Move 1: Identify structure — quotient $H/L$ where $H = \\sin(x^2)$ (needs chain rule) and $L = e^x + 1$.\n\n### Move 2: Differentiate $H = \\sin(x^2)$ via chain rule.\n- Outer: $\\sin(u)$, derivative $\\cos(u)$.\n- Inner: $u = x^2$, derivative $2x$.\n$$H' = \\cos(x^2) \\cdot 2x = 2x\\cos(x^2)$$\n\n### Move 3: Differentiate $L = e^x + 1$.\n$$L' = e^x$$\n\n### Move 4: Quotient rule $\\dfrac{H'L - HL'}{L^2}$.\n$$f'(x) = \\frac{2x\\cos(x^2)\\cdot(e^x+1) - \\sin(x^2)\\cdot e^x}{(e^x+1)^2}$$\n\n**Answer:**\n$$\\boxed{f'(x) = \\frac{2x(e^x+1)\\cos(x^2) - e^x\\sin(x^2)}{(e^x+1)^2}}$$\n\n**Exam tip:** Never cancel $e^x$ from the numerator into the denominator's $(e^x+1)^2$ — they are different factors. List every rule used at the top of your work. This problem typifies Calc 1 combined-rule questions: identify quotient structure first, then apply chain rule to whichever part needs it before substituting into the quotient formula. Practice this decomposition until it becomes automatic.",
-      "body_he_md": "**נתון:** $f(x) = \\dfrac{\\sin(x^2)}{e^x + 1}$. מצאו $f'(x)$.\n\nזו בעיה משולבת: מנה מבחוץ, כלל שרשרת בתוך המונה. פרקו לפני החישוב.\n\n### צעד 1: זהו מבנה — מנה $H/L$ כאשר $H=\\sin(x^2)$ (דורש שרשרת) ו-$L=e^x+1$.\n\n### צעד 2: גזרו $H=\\sin(x^2)$ בכלל שרשרת.\n- חיצוני: $\\sin(u)$, נגזרת $\\cos(u)$.\n- פנימי: $u=x^2$, נגזרת $2x$.\n$$H' = 2x\\cos(x^2)$$\n\n### צעד 3: גזרו $L=e^x+1$.\n$$L' = e^x$$\n\n### צעד 4: כלל מנה $\\dfrac{H'L-HL'}{L^2}$.\n$$f'(x) = \\frac{2x\\cos(x^2)(e^x+1)-\\sin(x^2)\\cdot e^x}{(e^x+1)^2}$$\n\n**תשובה:**\n$$\\boxed{f'(x) = \\frac{2x(e^x+1)\\cos(x^2)-e^x\\sin(x^2)}{(e^x+1)^2}}$$\n\n**טיפ לבחינה:** לעולם אל תצמצמו $e^x$ מהמונה ל-$(e^x+1)^2$ — אלה גורמים שונים. רשמו את כל הכללים בראש העבודה — בוחנים נותנים נקודות על זיהוי מבנה נכון. בעיה זו מייצגת שאלות משולבות בחדו״א: קודם זיהוי מנה, ואז שרשרת על החלק שצריך לפני הצבה בנוסחת המנה."
-    },
-    {
-      "kind": "theory",
-      "title_en": "The Chain Rule Is the Master Rule — Reading a Function's Structure",
-      "title_he": "כלל השרשרת הוא כלל-האב — קריאת מבנה של פונקציה",
-      "body_en_md": "Students often memorize the product, quotient, and chain rules as three separate spells. The deeper truth: differentiation is **structural**. You first ask *how is this function built?* — then the matching rule is forced. The chain rule, in particular, is the one that unlocks nearly every real problem.\n\n### Differentiation follows construction\nA function is assembled from simpler pieces by three operations, and each has its rule:\n- pieces **added**: differentiate term by term (sum rule),\n- pieces **multiplied**: product rule, $(uv)' = u'v + uv'$,\n- pieces **divided**: quotient rule,\n- pieces **composed** (one inside another): the chain rule.\n\nSo before differentiating, decompose: *is the outermost operation a sum, a product, a quotient, or a composition?* That single question chooses your rule every time.\n\n### Why the chain rule looks the way it does\nFor a composition $y=f(g(x))$ — an outer function $f$ wrapped around an inner function $g$ — the chain rule says\n$$\\frac{dy}{dx} = f'(g(x))\\cdot g'(x).$$\nThe intuition is rates multiplying. If $y$ changes $3$ times as fast as $u=g(x)$, and $u$ changes $2$ times as fast as $x$, then $y$ changes $3\\times 2 = 6$ times as fast as $x$. In Leibniz notation this is transparent: $\\dfrac{dy}{dx}=\\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$ — the $du$'s 'cancel' as a mnemonic for how rates compound.\n\n### 'Derivative of the outside, times derivative of the inside'\nThe practical mantra: differentiate the **outer** function *leaving the inside untouched*, then **multiply by the derivative of the inside**. For $(\\,3x^2+1\\,)^5$: outer is $(\\ )^5\\to 5(\\ )^4$, keep the inside, then times the inside's derivative $6x$, giving $5(3x^2+1)^4\\cdot 6x$. Forgetting that final 'times the inside' factor is the number-one calculus error.\n\n### Nesting and combining\nDeeper nests just apply the chain rule again, working outermost to innermost. And real functions mix rules — a product whose factors are themselves compositions needs the product rule *and* the chain rule together. The discipline is always the same: identify the top-level structure, apply its rule, and recurse into the pieces.",
-      "body_he_md": "תלמידים לרוב משננים את כללי המכפלה, המנה והשרשרת כשלושה לחשים נפרדים. האמת העמוקה יותר: גזירה היא **מבנית**. קודם שואלים *כיצד הפונקציה בנויה?* — ואז הכלל המתאים מתחייב. כלל השרשרת, בפרט, הוא זה שפותח כמעט כל בעיה אמיתית.\n\n### הגזירה נובעת מהבנייה\nפונקציה מורכבת מחלקים פשוטים יותר בשלוש פעולות, ולכל אחת יש כלל:\n- חלקים ב**חיבור**: גזרו איבר-איבר (כלל הסכום),\n- חלקים ב**כפל**: כלל המכפלה, $(uv)' = u'v + uv'$,\n- חלקים ב**חילוק**: כלל המנה,\n- חלקים ב**הרכבה** (אחד בתוך השני): כלל השרשרת.\n\nולכן לפני גזירה, פרקו: *האם הפעולה החיצונית ביותר היא סכום, מכפלה, מנה או הרכבה?* השאלה האחת הזו בוחרת את הכלל בכל פעם.\n\n### למה כלל השרשרת נראה כפי שהוא\nעבור הרכבה $y=f(g(x))$ — פונקציה חיצונית $f$ עוטפת פונקציה פנימית $g$ — כלל השרשרת אומר\n$$\\frac{dy}{dx} = f'(g(x))\\cdot g'(x).$$\nהאינטואיציה היא כפל קצבים. אם $y$ משתנה פי $3$ מהר יותר מ-$u=g(x)$, ו-$u$ משתנה פי $2$ מהר יותר מ-$x$, אז $y$ משתנה פי $3\\times 2 = 6$ מהר יותר מ-$x$. בסימון לייבניץ זה שקוף: $\\dfrac{dy}{dx}=\\dfrac{dy}{du}\\cdot\\dfrac{du}{dx}$ — ה-$du$ 'מצטמצמים' כאמצעי זיכרון לאופן שבו קצבים מצטברים.\n\n### 'נגזרת החוץ, כפול נגזרת הפנים'\nהמנטרה המעשית: גזרו את הפונקציה ה**חיצונית** *בלי לגעת בפנים*, ואז **הכפילו בנגזרת הפנים**. עבור $(\\,3x^2+1\\,)^5$: החוץ הוא $(\\ )^5\\to 5(\\ )^4$, שמרו על הפנים, ואז כפול נגזרת הפנים $6x$, ונקבל $5(3x^2+1)^4\\cdot 6x$. שכחת גורם 'כפול הפנים' הסופי הזה היא טעות החשבון מספר אחת.\n\n### קינון ושילוב\nקינונים עמוקים יותר פשוט מיישמים את כלל השרשרת שוב, מהחיצוני לפנימי. ופונקציות אמיתיות מערבבות כללים — מכפלה שגורמיה עצמם הרכבות דורשת את כלל המכפלה *ו*את כלל השרשרת יחד. המשמעת תמיד זהה: זהו את המבנה ברמה העליונה, החילו את כללו, וחזרו רקורסיבית לחלקים."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Product and Chain Rules Together",
-      "title_he": "דוגמה פתורה 4 — כללי המכפלה והשרשרת יחד",
-      "body_en_md": "**Problem.** Differentiate $y = x^2\\,(2x+1)^3$.\n\n### Step 1: Read the top-level structure\nThe outermost operation is a **product** of two factors: $u=x^2$ and $v=(2x+1)^3$. So the product rule governs, $y'=u'v+uv'$. But the second factor is itself a composition, so finding $v'$ needs the chain rule.\n\n### Step 2: Differentiate each factor\n$$u = x^2 \\;\\Rightarrow\\; u' = 2x.$$\nFor $v=(2x+1)^3$, apply the chain rule — derivative of the outside times derivative of the inside:\n$$v' = 3(2x+1)^2 \\cdot \\underbrace{2}_{\\text{inside's derivative}} = 6(2x+1)^2.$$\n(The lone $\\times 2$ is exactly the factor students forget.)\n\n### Step 3: Assemble with the product rule\n$$y' = u'v + uv' = 2x\\,(2x+1)^3 + x^2\\cdot 6(2x+1)^2.$$\n\n### Step 4: Factor to simplify (common in exams)\nBoth terms share $2x(2x+1)^2$:\n$$y' = 2x(2x+1)^2\\big[(2x+1) + 3x\\big] = 2x(2x+1)^2(5x+1).$$\n\n**Answer:** $y' = 2x(2x+1)^2(5x+1)$.\n\n**Meta-comment.** The structural reading paid off twice: the *product* rule set the skeleton, the *chain* rule handled the nested factor, and factoring at the end turned a sprawling expression into a compact, sign-analysis-ready form. Skipping the chain-rule $\\times 2$ would have quietly corrupted every later step.",
-      "body_he_md": "**בעיה.** גזרו $y = x^2\\,(2x+1)^3$.\n\n### שלב 1: קראו את המבנה ברמה העליונה\nהפעולה החיצונית ביותר היא **מכפלה** של שני גורמים: $u=x^2$ ו-$v=(2x+1)^3$. ולכן כלל המכפלה שולט, $y'=u'v+uv'$. אך הגורם השני הוא בעצמו הרכבה, ולכן מציאת $v'$ דורשת את כלל השרשרת.\n\n### שלב 2: גזרו כל גורם\n$$u = x^2 \\;\\Rightarrow\\; u' = 2x.$$\nעבור $v=(2x+1)^3$, החילו את כלל השרשרת — נגזרת החוץ כפול נגזרת הפנים:\n$$v' = 3(2x+1)^2 \\cdot 2 = 6(2x+1)^2,$$\nכאשר ה-$2$ הוא נגזרת הפנים.\n(ה-$\\times 2$ הבודד הוא בדיוק הגורם שתלמידים שוכחים.)\n\n### שלב 3: הרכיבו עם כלל המכפלה\n$$y' = u'v + uv' = 2x\\,(2x+1)^3 + x^2\\cdot 6(2x+1)^2.$$\n\n### שלב 4: פרקו לגורמים לפישוט (נפוץ בבחינות)\nשני האיברים חולקים $2x(2x+1)^2$:\n$$y' = 2x(2x+1)^2\\big[(2x+1) + 3x\\big] = 2x(2x+1)^2(5x+1).$$\n\n**תשובה:** $y' = 2x(2x+1)^2(5x+1)$.\n\n**הערת סיכום.** הקריאה המבנית השתלמה פעמיים: כלל ה*מכפלה* קבע את השלד, כלל ה*שרשרת* טיפל בגורם המקונן, ופירוק בסוף הפך ביטוי מסורבל לצורה קומפקטית מוכנה-לניתוח-סימן. דילוג על ה-$\\times 2$ של כלל השרשרת היה משבש בשקט כל צעד מאוחר יותר."
+      "title_en": "Powers: the power comes down in front",
+      "title_he": "חזקות: החזקה יורדת לפני",
+      "body_en_md": "$$(x^n)'=n\\cdot x^{n-1}$$\n\nThe power comes down as a multiplier, and a power smaller by $1$ stays in its place. For example $(x^5)'=5x^4$.\n\n- A number that multiplies stays: $(3x^2)'=3\\cdot2x=6x$.\n- A number on its own disappears: $(7)'=0$, because a constant does not change.\n- Roots and fractions are powers too: $\\sqrt x=x^{\\frac12}$ so $(\\sqrt x)'=\\frac{1}{2\\sqrt x}$, and also $\\left(\\frac1x\\right)'=-\\frac{1}{x^2}$.",
+      "body_he_md": "$$(x^n)'=n\\cdot x^{n-1}$$\n\nהחזקה יורדת להיות כופל, ובמקומה נשארת חזקה קטנה ב-$1$. למשל $(x^5)'=5x^4$.\n\n- מספר שכופל נשאר: $(3x^2)'=3\\cdot2x=6x$.\n- מספר לבד נעלם: $(7)'=0$, כי מספר קבוע לא משתנה.\n- שורש ושבר הם גם חזקות: $\\sqrt x=x^{\\frac12}$ ולכן $(\\sqrt x)'=\\frac{1}{2\\sqrt x}$, וגם $\\left(\\frac1x\\right)'=-\\frac{1}{x^2}$.",
+      "step": {
+        "key_he": "כל איבר נגזר לבד.",
+        "key_en": "Each term is differentiated on its own.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=2x^3+x^2-5x+9$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=2x^3+x^2-5x+9$. What is $f'(2)$?",
+            "accept": [
+              "23"
+            ],
+            "hint_he": "קודם גוזרים, ורק אז מציבים $2$.",
+            "hint_en": "First differentiate, and only then put in $2$.",
+            "right_he": "$f'(x)=6x^2+2x-5$, ולכן $24+4-5=23$.",
+            "right_en": "$f'(x)=6x^2+2x-5$, so $24+4-5=23$.",
+            "slips": [
+              {
+                "answer": "19",
+                "say_he": "זה $f(2)$, הגובה. שאלו על $f'(2)$, השיפוע.",
+                "say_en": "That is $f(2)$, the height. The question is about $f'(2)$, the slope."
+              },
+              {
+                "answer": "32",
+                "say_he": "הוספתם את ה-9. מספר קבוע נגזר לאפס.",
+                "say_en": "You added the 9. A constant has derivative zero."
+              }
+            ]
+          },
+          {
+            "prompt_he": "הנגזרת של $\\frac{6}{x}$?",
+            "prompt_en": "The derivative of $\\frac{6}{x}$?",
+            "options_he": [
+              "$-\\frac{6}{x^2}$",
+              "$\\frac{6}{x^2}$",
+              "$6$"
+            ],
+            "options_en": [
+              "$-\\frac{6}{x^2}$",
+              "$\\frac{6}{x^2}$",
+              "$6$"
+            ],
+            "correct": 0,
+            "hint_he": "ה-$6$ כופל את $\\frac1x$, ולכן הוא נשאר.",
+            "hint_en": "The $6$ multiplies $\\frac1x$, so it stays.",
+            "right_he": "$6\\cdot\\left(-\\frac{1}{x^2}\\right)=-\\frac{6}{x^2}$.",
+            "right_en": "$6\\cdot\\left(-\\frac{1}{x^2}\\right)=-\\frac{6}{x^2}$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Which differentiation rule should you choose?",
-      "title_he": "באיזה כלל גזירה לבחור?",
-      "body_en_md": "One question decides: **if you plugged in a number and calculated, what would the last operation be?** The last operation sets the rule.\n\n| Function | Last operation | Rule |\n|---|---|---|\n| $(x^2+1)^5$ | raising to a power | chain rule |\n| $x\\,(x^2+1)^3$ | multiplying | product rule |\n| $\\dfrac{x^2+1}{x-4}$ | dividing | quotient rule |\n| $x^5+4x^2$ | adding | differentiate each term |\n\nThe second row also has a power, but it is not the last operation. So you start with the product rule and use the chain rule only inside it:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**Sometimes you need no special rule.** It is better to cancel $\\dfrac{x^3+x}{x}$ first to $x^2+1$ (for $x\\ne 0$) and then differentiate: $2x$. Before you choose a rule, check whether you can simplify.",
-      "body_he_md": "יש שאלה אחת שמחליטה: **אם הייתם מציבים מספר ומחשבים, מה הייתה הפעולה האחרונה?** הפעולה האחרונה קובעת את הכלל.\n\n| פונקציה | הפעולה האחרונה | הכלל |\n|---|---|---|\n| $(x^2+1)^5$ | העלאה בחזקה | כלל השרשרת |\n| $x\\,(x^2+1)^3$ | כפל | מכפלה |\n| $\\dfrac{x^2+1}{x-4}$ | חילוק | מנה |\n| $x^5+4x^2$ | חיבור | גוזרים כל איבר לחוד |\n\nבשורה השנייה יש גם חזקה, אבל היא לא הפעולה האחרונה. לכן מתחילים בכלל המכפלה, ורק בתוכו משתמשים בכלל השרשרת:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**לפעמים אפשר בלי כלל מיוחד.** את $\\dfrac{x^3+x}{x}$ עדיף לצמצם קודם ל-$x^2+1$ (עבור $x\\ne 0$) ולגזור: $2x$. לפני שבוחרים כלל, בודקים אם אפשר לפשט."
+      "title_en": "A product: a rectangle growing both ways",
+      "title_he": "מכפלה: מלבן שגדל לשני הכיוונים",
+      "body_en_md": "A rectangle has sides $f$ and $g$. Both sides grow at the same time. By how much does the area grow?\n\nA strip is added at the side: the growth of $f$ times the height $g$. And a strip on top: the growth of $g$ times the width $f$. The corner is tiny, and can be ignored.\n\n$$(f\\cdot g)'=f'\\cdot g+f\\cdot g'$$\n\nIn words: differentiate the first and leave the second, plus leave the first and differentiate the second.",
+      "body_he_md": "מלבן שצלעותיו $f$ ו-$g$. שתי הצלעות גדלות בו זמנית. בכמה גדל השטח?\n\nנוסף פס בצד: הגידול של $f$ כפול הגובה $g$. ונוסף פס למעלה: הגידול של $g$ כפול הרוחב $f$. הפינה זעירה, ואפשר להתעלם ממנה.\n\n$$(f\\cdot g)'=f'\\cdot g+f\\cdot g'$$\n\nבמילים: גוזרים את הראשון ומשאירים את השני, ועוד משאירים את הראשון וגוזרים את השני.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 1,
+          "step": 0.1,
+          "start": 0.4,
+          "label_he": "כמה המלבן גדל",
+          "label_en": "How much the rectangle grows"
+        },
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.4,
+              5
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    0.8,
+                    0.7
+                  ],
+                  [
+                    5,
+                    0.7
+                  ],
+                  [
+                    5,
+                    3.3
+                  ],
+                  [
+                    0.8,
+                    3.3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    0.7
+                  ],
+                  [
+                    "5+1.4t",
+                    0.7
+                  ],
+                  [
+                    "5+1.4t",
+                    3.3
+                  ],
+                  [
+                    5,
+                    3.3
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    0.8,
+                    3.3
+                  ],
+                  [
+                    5,
+                    3.3
+                  ],
+                  [
+                    5,
+                    "3.3+t"
+                  ],
+                  [
+                    0.8,
+                    "3.3+t"
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  2.9,
+                  0.3
+                ],
+                "text": "f"
+              },
+              {
+                "at": [
+                  0.45,
+                  2
+                ],
+                "text": "g"
+              }
+            ],
+            "caption_he": "שני הפסים הם שני המחוברים בנוסחה.",
+            "caption_en": "The two strips are the two terms of the formula."
+          }
+        ],
+        "key_he": "$(f\\cdot g)'$ הוא **לא** $f'\\cdot g'$.",
+        "key_en": "$(f\\cdot g)'$ is **not** $f'\\cdot g'$.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$x^2\\cdot x^3=x^5$, והנגזרת היא $5x^4$.\n\nלפי הכלל: $2x\\cdot x^3+x^2\\cdot3x^2$, כלומר $2x^4+3x^4=5x^4$. מתאים.\n\nאם רק כופלים נגזרות: $2x\\cdot3x^2=6x^3$. לא מתאים.",
+            "body_en": "$x^2\\cdot x^3=x^5$, and the derivative is $5x^4$.\n\nBy the rule: $2x\\cdot x^3+x^2\\cdot3x^2=2x^4+3x^4=5x^4$. It fits.\n\nIf you just multiply the derivatives: $2x\\cdot3x^2=6x^3$. It does not."
+          },
+          {
+            "kind": "drawing",
+            "body_he": "ציירו מלבן 10 על 6. הגדילו את הרוחב ב-1 ואת הגובה ב-1. נוספו 6 בצד, 10 למעלה, ועוד פינה של 1. שני הפסים הם כמעט כל התוספת.",
+            "body_en": "Draw a rectangle 10 by 6. Make the width longer by 1 and the height by 1. You added 6 at the side, 10 on top, and a corner of 1. The two strips are almost the whole addition."
+          },
+          {
+            "kind": "words",
+            "body_he": "כל פעם אחד זז והשני עומד. מחברים את שתי התרומות.",
+            "body_en": "Each time one moves and the other stands still. Add the two contributions."
+          },
+          {
+            "kind": "life",
+            "body_he": "הכנסה של חנות היא מחיר כפול כמות. אם שניהם עולים, ההכנסה גדלה פעם בגלל המחיר ופעם בגלל הכמות.",
+            "body_en": "A shop earns price times quantity. If both go up, the income grows once because of the price and once because of the quantity."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(2)=3$, $f'(2)=5$, $g(2)=4$, $g'(2)=1$. מה הנגזרת של $f\\cdot g$ ב-$x=2$?",
+            "prompt_en": "$f(2)=3$, $f'(2)=5$, $g(2)=4$, $g'(2)=1$. What is the derivative of $f\\cdot g$ at $x=2$?",
+            "accept": [
+              "23"
+            ],
+            "hint_he": "שני פסים: אחד גדל והשני עומד, ואז להפך.",
+            "hint_en": "Two strips: one grows and the other stands still, and then the other way round.",
+            "right_he": "$5\\cdot4+3\\cdot1=23$.",
+            "right_en": "$5\\cdot4+3\\cdot1=23$.",
+            "slips": [
+              {
+                "answer": "5",
+                "say_he": "כפלתם את שתי הנגזרות. חסרים שני הפסים.",
+                "say_en": "You multiplied the two derivatives. The two strips are missing."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A product, with a check",
+      "title_he": "מכפלה, עם בדיקה",
+      "body_en_md": "**Differentiate $f(x)=(x^2+3)(2x-1)$.**\n\n1. The two factors: $x^2+3$ and $2x-1$.\n2. Their derivatives: $2x$ and $2$.\n3. By the rule: $2x(2x-1)+(x^2+3)\\cdot2$.\n4. Open the brackets: $4x^2-2x+2x^2+6$.\n5. Collect: $f'(x)=6x^2-2x+6$.\n\n**Check.** Here you can also open the brackets first: $f(x)=2x^3-x^2+6x-3$. The derivative: $6x^2-2x+6$. The same answer.",
+      "body_he_md": "**גזרו את $f(x)=(x^2+3)(2x-1)$.**\n\n1. שני הגורמים: $x^2+3$ ו-$2x-1$.\n2. הנגזרות שלהם: $2x$ ו-$2$.\n3. לפי הכלל: $2x(2x-1)+(x^2+3)\\cdot2$.\n4. פותחים סוגריים: $4x^2-2x+2x^2+6$.\n5. מחברים: $f'(x)=6x^2-2x+6$.\n\n**בדיקה.** כאן אפשר גם לפתוח סוגריים מראש: $f(x)=2x^3-x^2+6x-3$. הנגזרת: $6x^2-2x+6$. אותה תשובה.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "$f(x)=(x+4)(x^2-1)$. כמה זה $f'(1)$?",
+            "prompt_en": "$f(x)=(x+4)(x^2-1)$. What is $f'(1)$?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$1\\cdot(x^2-1)+(x+4)\\cdot2x$, ואז מציבים.",
+            "hint_en": "$1\\cdot(x^2-1)+(x+4)\\cdot2x$, and then put in the number.",
+            "right_he": "$1\\cdot0+5\\cdot2=10$.",
+            "right_en": "$1\\cdot0+5\\cdot2=10$.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "כפלתם את הנגזרות $1$ ו-$2$. צריך את שני הפסים.",
+                "say_en": "You multiplied the derivatives $1$ and $2$. You need both strips."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "A quotient: the order matters",
+      "title_he": "מנה: הסדר חשוב",
+      "body_en_md": "A fraction has its own rule. Always start with the **derivative of the numerator**, and there is a **minus** in the middle:\n\n$$\\left(\\frac fg\\right)'=\\frac{f'g-fg'}{g^2}$$\n\n**Differentiate $f(x)=\\frac{3x-2}{x^2+1}$, and find the slope at $x=0$.**\n\n1. Numerator $3x-2$, its derivative is $3$. Denominator $x^2+1$, its derivative is $2x$.\n2. Put them into the rule:\n\n$$f'(x)=\\frac{3(x^2+1)-(3x-2)\\cdot2x}{(x^2+1)^2}$$\n\n3. Tidy the numerator: $3x^2+3-6x^2+4x$, which is $-3x^2+4x+3$.\n4. At $x=0$: $\\frac{3}{1}=3$.\n\nThe slope is $3$.",
+      "body_he_md": "לשבר יש כלל משלו. מתחילים תמיד ב**נגזרת המונה**, ובאמצע יש **מינוס**:\n\n$$\\left(\\frac fg\\right)'=\\frac{f'g-fg'}{g^2}$$\n\n**גזרו את $f(x)=\\frac{3x-2}{x^2+1}$, ומצאו את השיפוע ב-$x=0$.**\n\n1. מונה $3x-2$, נגזרתו $3$. מכנה $x^2+1$, נגזרתו $2x$.\n2. מציבים בכלל:\n\n$$f'(x)=\\frac{3(x^2+1)-(3x-2)\\cdot2x}{(x^2+1)^2}$$\n\n3. מסדרים את המונה: $3x^2+3-6x^2+4x$, כלומר $-3x^2+4x+3$.\n4. ב-$x=0$: $\\frac{3}{1}=3$.\n\nהשיפוע הוא $3$.",
+      "step": {
+        "key_he": "שימו סוגריים סביב המונה. המינוס חל על כולו.",
+        "key_en": "Put brackets around the numerator. The minus applies to all of it.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=\\frac{x}{x+2}$. כמה זה $f'(0)$?",
+            "prompt_en": "$f(x)=\\frac{x}{x+2}$. What is $f'(0)$?",
+            "accept": [
+              "0.5",
+              "1/2"
+            ],
+            "hint_he": "המונה: $1\\cdot(x+2)-x\\cdot1$.",
+            "hint_en": "The numerator: $1\\cdot(x+2)-x\\cdot1$.",
+            "right_he": "המונה הוא תמיד $2$, והמכנה ב-$0$ הוא $4$: $\\frac24=\\frac12$.",
+            "right_en": "The numerator is always $2$, and the denominator at $0$ is $4$: $\\frac24=\\frac12$.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "שכחתם לחלק במכנה בריבוע.",
+                "say_en": "You forgot to divide by the denominator squared."
+              },
+              {
+                "answer": "-0.5",
+                "say_he": "התחלתם מהמכנה. קודם נגזרת המונה.",
+                "say_en": "You started from the denominator. The derivative of the numerator comes first."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "From the graph of $f$ to the graph of $f'$",
-      "title_he": "מהגרף של $f$ לגרף של $f'$",
-      "body_en_md": "The derivative is the **slope**, not the height. That is the whole secret, and it is where most students get confused.\n\nImagine walking along the graph of $f(x)=x^3-3x$ from left to right:\n\n| Where you are | What you feel | $f'$ |\n|---|---|---|\n| $x<-1$ | going up | positive |\n| $x=-1$ (peak) | flat for a moment | $0$ |\n| $-1<x<1$ | going down | negative |\n| $x=1$ (bottom) | flat for a moment | $0$ |\n| $x>1$ | going up | positive |\n\nSo the graph of $f'$ starts above the $x$-axis, crosses it at $-1$, goes below, and crosses again at $1$. The formula agrees: $f'(x)=3x^2-3$ is zero exactly at $\\pm 1$.\n\n**The common mistake:** \"$f$ is high, so $f'$ is high\". At the peak $f(-1)=2$, but $f'(-1)=0$. On a peak you stand high, and the slope there is zero.",
-      "body_he_md": "הנגזרת היא **השיפוע**, לא הגובה. זה כל הסוד, וכאן רוב התלמידים מתבלבלים.\n\nדמיינו שאתם הולכים על הגרף של $f(x)=x^3-3x$ משמאל לימין:\n\n| איפה אתם | מה מרגישים | $f'$ |\n|---|---|---|\n| $x<-1$ | עולים | חיובית |\n| $x=-1$ (פסגה) | ישר לרגע | $0$ |\n| $-1<x<1$ | יורדים | שלילית |\n| $x=1$ (תחתית) | ישר לרגע | $0$ |\n| $x>1$ | עולים | חיובית |\n\nלכן הגרף של $f'$ מתחיל מעל ציר $x$, חותך אותו ב-$-1$, עובר מתחתיו, וחותך שוב ב-$1$. הנוסחה מסכימה: $f'(x)=3x^2-3$ מתאפסת בדיוק ב-$\\pm 1$.\n\n**הטעות הנפוצה:** \"$f$ גבוהה, אז גם $f'$ גבוהה\". בפסגה $f(-1)=2$, אבל $f'(-1)=0$. על פסגה עומדים גבוה, והשיפוע שם אפס."
+      "title_en": "Chain: a function inside a function",
+      "title_he": "שרשרת: פונקציה בתוך פונקציה",
+      "body_en_md": "On a bicycle, one turn of the pedals turns the wheel 3 times, and every turn of the wheel moves you 2 metres. One turn of the pedals moves you $3\\cdot2=6$ metres. Rates that come one after another are **multiplied**.\n\nIt is the same with $(2x-1)^4$: inside is $2x-1$, and outside is a fourth power.\n\n1. Differentiate the outside, and leave the inside as it is: $4(2x-1)^3$.\n2. Multiply by the derivative of the inside: $\\cdot\\,2$.\n\nTogether: $8(2x-1)^3$. And in general: $\\big(f(g(x))\\big)'=f'(g(x))\\cdot g'(x)$.",
+      "body_he_md": "באופניים, סיבוב אחד של הדוושות מסובב את הגלגל 3 פעמים, וכל סיבוב של הגלגל מקדם 2 מטרים. סיבוב דוושה אחד מקדם $3\\cdot2=6$ מטרים. קצבים שבאים בזה אחר זה **מוכפלים**.\n\nכך גם ב-$(2x-1)^4$: בפנים $2x-1$, ובחוץ חזקה רביעית.\n\n1. גוזרים את החוץ, והפנים נשאר כמו שהוא: $4(2x-1)^3$.\n2. כופלים בנגזרת הפנים: $\\cdot\\,2$.\n\nביחד: $8(2x-1)^3$. ובכתיבה כללית: $\\big(f(g(x))\\big)'=f'(g(x))\\cdot g'(x)$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              11.2,
+              2.6
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    2.2,
+                    0.6
+                  ],
+                  [
+                    4.8,
+                    0.6
+                  ],
+                  [
+                    4.8,
+                    2
+                  ],
+                  [
+                    2.2,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6.8,
+                    0.6
+                  ],
+                  [
+                    9.4,
+                    0.6
+                  ],
+                  [
+                    9.4,
+                    2
+                  ],
+                  [
+                    6.8,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  1.3
+                ],
+                "to": [
+                  2.1,
+                  1.3
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4.9,
+                  1.3
+                ],
+                "to": [
+                  6.7,
+                  1.3
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  9.5,
+                  1.3
+                ],
+                "to": [
+                  10.7,
+                  1.3
+                ],
+                "arrow": true
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  1.3
+                ],
+                "text": "x"
+              },
+              {
+                "at": [
+                  3.5,
+                  1.3
+                ],
+                "text": "2x - 1"
+              },
+              {
+                "at": [
+                  8.1,
+                  1.3
+                ],
+                "text_he": "חזקה 4",
+                "text_en": "power 4"
+              }
+            ],
+            "caption_he": "קודם הפנים, אחר כך החוץ. הקצבים מוכפלים: 2 בפנים.",
+            "caption_en": "First the inside, then the outside. The rates multiply: 2 on the inside."
+          }
+        ],
+        "key_he": "גוזרים מבחוץ, ולא שוכחים לכפול בנגזרת הפנים.",
+        "key_en": "Differentiate the outside, and do not forget to multiply by the derivative of the inside.",
+        "tries": [
+          {
+            "prompt_he": "הנגזרת של $(x^2+1)^3$?",
+            "prompt_en": "The derivative of $(x^2+1)^3$?",
+            "options_he": [
+              "$3(x^2+1)^2$",
+              "$6x(x^2+1)^2$",
+              "$3(2x)^2$"
+            ],
+            "options_en": [
+              "$3(x^2+1)^2$",
+              "$6x(x^2+1)^2$",
+              "$3(2x)^2$"
+            ],
+            "correct": 1,
+            "hint_he": "מה בפנים, ומה הנגזרת שלו?",
+            "hint_en": "What is inside, and what is its derivative?",
+            "right_he": "$3(x^2+1)^2\\cdot2x=6x(x^2+1)^2$.",
+            "right_en": "$3(x^2+1)^2\\cdot2x=6x(x^2+1)^2$."
+          },
+          {
+            "prompt_he": "$f(x)=\\sqrt{4x+1}$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=\\sqrt{4x+1}$. What is $f'(2)$?",
+            "accept": [
+              "2/3",
+              "0.6667",
+              "0.667",
+              "0.67"
+            ],
+            "hint_he": "$\\frac{1}{2\\sqrt{4x+1}}\\cdot4$",
+            "hint_en": "$\\frac{1}{2\\sqrt{4x+1}}\\cdot4$",
+            "right_he": "$f'(x)=\\frac{2}{\\sqrt{4x+1}}$, וב-$x=2$: $\\frac23$.",
+            "right_en": "$f'(x)=\\frac{2}{\\sqrt{4x+1}}$, and at $x=2$: $\\frac23$.",
+            "slips": [
+              {
+                "answer": "1/6",
+                "say_he": "חסרה הנגזרת של הפנים, 4.",
+                "say_en": "The derivative of the inside, 4, is missing."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Which Rule Applies When",
-      "title_he": "מדריך שיטות — איזה כלל מתי",
-      "body_en_md": "| Function form | Rule to use | Example |\n|---------------|-------------|----------|\n| $x^n$, polynomial | Power rule | $(x^5)'=5x^4$ |\n| $f(x) \\pm g(x)$ | Sum/difference | Term by term |\n| $c \\cdot f(x)$ | Constant multiple | $(3\\sin x)'=3\\cos x$ |\n| $f(x) \\cdot g(x)$ | Product rule | $(x^2 e^x)'$ |\n| $f(x)/g(x)$ | Quotient rule | $(\\sin x / x)'$ |\n| $f(g(x))$ — composition | Chain rule | $(\\sin(x^2))'$ |\n| Composition inside product | Chain + product | $(x^2 e^{\\sin x})'$ |\n| Composition inside quotient | Chain + quotient | $(\\frac{e^{x^2}}{x+1})'$ |\n\n**Decision flowchart:**\n1. Is it a sum/difference? → Split into terms.\n2. Is it a single power? → Power rule.\n3. Is it a product? → Product rule (check each factor for chain rule).\n4. Is it a quotient? → Quotient rule (check numerator and denominator for chain rule).\n5. Is it $f(g(x))$ alone? → Chain rule.\n\n**Exam strategy:** Write the rule name at the top of each problem. If you combine rules, list them in order of application.",
-      "body_he_md": "| צורת הפונקציה | כלל | דוגמה |\n|---------------|-----|-------|\n| $x^n$, פולינום | כלל חזקה | $(x^5)'=5x^4$ |\n| $f(x)\\pm g(x)$ | סכום/הפרש | איבר-איבר |\n| $c\\cdot f(x)$ | קבוע מכפיל | $(3\\sin x)'=3\\cos x$ |\n| $f(x)\\cdot g(x)$ | כלל מכפלה | $(x^2 e^x)'$ |\n| $f(x)/g(x)$ | כלל מנה | $(\\sin x/x)'$ |\n| $f(g(x))$ — הרכבה | כלל שרשרת | $(\\sin(x^2))'$ |\n| הרכבה בתוך מכפלה | שרשרת + מכפלה | $(x^2 e^{\\sin x})'$ |\n| הרכבה בתוך מנה | שרשרת + מנה | $(\\frac{e^{x^2}}{x+1})'$ |\n\n**תרשים החלטה:**\n1. סכום/הפרש? → פצל.\n2. חזקה בודדת? → כלל חזקה.\n3. מכפלה? → כלל מכפלה (בדקו כל גורם לשרשרת).\n4. מנה? → כלל מנה (בדקו מונה ומכנה לשרשרת).\n5. הרכבה $f(g(x))$ בלבד? → כלל שרשרת.\n\n**אסטרטגיית בחינה:** כתבו את שם הכלל בראש כל בעיה. אם משלבים כללים, רשמו אותם לפי סדר היישום."
+      "kind": "theory",
+      "title_en": "Which rule comes first?",
+      "title_he": "באיזה כלל מתחילים?",
+      "body_en_md": "Ask: if I put in a number, what is the **last** operation I would do?\n\n| The last operation | The rule |\n|---|---|\n| Adding or subtracting | Each term on its own |\n| Multiplying two expressions with $x$ | Product |\n| Dividing | Quotient |\n| A power or a root of an expression | Chain |\n\nBefore you start, check whether you can simplify. $\\frac{x^3+2x}{x}$ is just $x^2+2$ (when $x\\ne0$), and there is no need for the quotient rule.\n\nAnd what does the derivative say about the graph? $f'>0$ where $f$ increases, and $f'<0$ where it decreases.",
+      "body_he_md": "שאלו: אם הייתי מציב מספר, מה הפעולה **האחרונה** שהייתי עושה?\n\n| הפעולה האחרונה | הכלל |\n|---|---|\n| חיבור או חיסור | כל איבר לבד |\n| כפל של שני ביטויים עם $x$ | מכפלה |\n| חילוק | מנה |\n| חזקה או שורש של ביטוי | שרשרת |\n\nלפני שמתחילים, בדקו אם אפשר לפשט. $\\frac{x^3+2x}{x}$ הוא פשוט $x^2+2$ (כאשר $x\\ne0$), ואין צורך בכלל המנה.\n\nומה הנגזרת אומרת על הגרף? $f'>0$ איפה ש-$f$ עולה, ו-$f'<0$ איפה שהיא יורדת.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.6,
+              2.6
+            ],
+            "y": [
+              -2.4,
+              3.4
+            ],
+            "curves": [
+              {
+                "f": "x^3/3-x"
+              },
+              {
+                "f": "x^2-1",
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  -1,
+                  "2/3"
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  "-2/3"
+                ]
+              },
+              {
+                "at": [
+                  -1,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ]
+              }
+            ],
+            "xticks": [
+              -1,
+              1
+            ],
+            "yticks": [],
+            "caption_he": "הכהה: f. הבהיר: הנגזרת. איפה ש-f מתהפכת, הנגזרת חותכת את הציר.",
+            "caption_en": "Dark: f. Light: the derivative. Where f turns, the derivative crosses the axis."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x\\cdot(3x-1)^5$. באיזה כלל מתחילים?",
+            "prompt_en": "$f(x)=x\\cdot(3x-1)^5$. Which rule comes first?",
+            "options_he": [
+              "שרשרת",
+              "מכפלה",
+              "מנה"
+            ],
+            "options_en": [
+              "Chain",
+              "Product",
+              "Quotient"
+            ],
+            "correct": 1,
+            "hint_he": "הציבו $x=1$ בראש. מה עושים בסוף?",
+            "hint_en": "Put in $x=1$ in your head. What do you do last?",
+            "right_he": "בסוף כופלים. השרשרת תגיע אחר כך, כשגוזרים את הגורם השני.",
+            "right_en": "You multiply last. The chain rule comes later, when you differentiate the second factor."
+          },
+          {
+            "prompt_he": "$f(x)=\\frac{(x+1)^2}{5}$. מה הכי קל?",
+            "prompt_en": "$f(x)=\\frac{(x+1)^2}{5}$. What is easiest?",
+            "options_he": [
+              "כלל המנה",
+              "$\\frac15$ בחוץ, ואז שרשרת"
+            ],
+            "options_en": [
+              "The quotient rule",
+              "$\\frac15$ outside, then the chain rule"
+            ],
+            "correct": 1,
+            "hint_he": "במכנה אין $x$.",
+            "hint_en": "There is no $x$ in the denominator.",
+            "right_he": "$\\frac15\\cdot2(x+1)$. חילוק במספר הוא כפל בשבר.",
+            "right_en": "$\\frac15\\cdot2(x+1)$. Dividing by a number is multiplying by a fraction."
+          }
+        ]
+      }
     },
     {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Differentiate $f(x) = 7x^4 - 3x^2 + 5$.",
-          "body_he": "גזרו את $f(x) = 7x^4 - 3x^2 + 5$.",
-          "solution_en": "**Solution:** Sum rule + power rule term by term:\n$f'(x) = 28x^3 - 6x + 0 = 28x^3 - 6x$.\n\n**Check:** The constant $5$ vanishes.",
-          "solution_he": "**פתרון:** כלל סכום + חזקה איבר-איבר:\n$f'(x) = 28x^3 - 6x$.\n\n**בדיקה:** הקבוע $5$ נעלם.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Find $(\\sqrt{x} + x^{-2})'$.",
-          "body_he": "מצאו $(\\sqrt{x} + x^{-2})'$.",
-          "solution_en": "**Solution:** Rewrite: $\\sqrt{x} = x^{1/2}$, $x^{-2}$ already in power form.\n$(x^{1/2})' = \\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}$.\n$(x^{-2})' = -2x^{-3}$.\n\n**Answer:** $\\frac{1}{2\\sqrt{x}} - 2x^{-3}$.",
-          "solution_he": "**פתרון:** $\\sqrt{x} = x^{1/2}$.\n$(x^{1/2})' = \\frac{1}{2\\sqrt{x}}$, $(x^{-2})' = -2x^{-3}$.\n\n**תשובה:** $\\frac{1}{2\\sqrt{x}} - 2x^{-3}$.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Differentiate $g(x) = 3e^x - 2\\sin x + \\cos x$.",
-          "body_he": "גזרו $g(x) = 3e^x - 2\\sin x + \\cos x$.",
-          "solution_en": "**Solution:** Sum rule + memorized derivatives:\n$g'(x) = 3e^x - 2\\cos x - \\sin x$.\n\n**Check:** $(\\cos x)' = -\\sin x$, not $+\\sin x$.",
-          "solution_he": "**פתרון:** כלל סכום + נגזרות שינון:\n$g'(x) = 3e^x - 2\\cos x - \\sin x$.\n\n**בדיקה:** $(\\cos x)' = -\\sin x$.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Find the derivative of $h(x) = \\ln x + e^x + x^3$.",
-          "body_he": "מצאו את הנגזרת של $h(x) = \\ln x + e^x + x^3$.",
-          "solution_en": "**Solution:** Term by term:\n$h'(x) = \\frac{1}{x} + e^x + 3x^2$.\n\n**Domain:** Requires $x > 0$ for $\\ln x$.",
-          "solution_he": "**פתרון:** איבר-איבר:\n$h'(x) = \\frac{1}{x} + e^x + 3x^2$.\n\n**תחום:** דורש $x > 0$ עבור $\\ln x$.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Differentiate $f(x) = (x^2+1)\\sin x$ using the product rule.",
-          "body_he": "גזרו $f(x) = (x^2+1)\\sin x$ בכלל המכפלה.",
-          "solution_en": "**Solution:** $u = x^2+1$, $v = \\sin x$. $u' = 2x$, $v' = \\cos x$.\n$f'(x) = 2x\\sin x + (x^2+1)\\cos x$.",
-          "solution_he": "**פתרון:** $u = x^2+1$, $v = \\sin x$. $u' = 2x$, $v' = \\cos x$.\n$f'(x) = 2x\\sin x + (x^2+1)\\cos x$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Find $\\left(\\dfrac{x^2}{\\sin x}\\right)'$ using the quotient rule.",
-          "body_he": "מצאו $\\left(\\dfrac{x^2}{\\sin x}\\right)'$ בכלל המנה.",
-          "solution_en": "**Solution:** $H = x^2$, $L = \\sin x$. $H' = 2x$, $L' = \\cos x$.\n$\\frac{2x\\sin x - x^2\\cos x}{\\sin^2 x}$.",
-          "solution_he": "**פתרון:** $H = x^2$, $L = \\sin x$. $H' = 2x$, $L' = \\cos x$.\n$\\frac{2x\\sin x - x^2\\cos x}{\\sin^2 x}$.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Differentiate $g(x) = \\cos(3x^2 - 1)$ using the chain rule.",
-          "body_he": "גזרו $g(x) = \\cos(3x^2-1)$ בכלל השרשרת.",
-          "solution_en": "**Solution:** Outer $\\cos$, inner $3x^2-1$. Inner derivative $6x$.\n$g'(x) = -\\sin(3x^2-1) \\cdot 6x = -6x\\sin(3x^2-1)$.",
-          "solution_he": "**פתרון:** חיצוני $\\cos$, פנימי $3x^2-1$. נגזרת פנימית $6x$.\n$g'(x) = -6x\\sin(3x^2-1)$.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Find $\\left(\\dfrac{e^x}{x^2+1}\\right)'$.",
-          "body_he": "מצאו $\\left(\\dfrac{e^x}{x^2+1}\\right)'$.",
-          "solution_en": "**Solution:** Quotient rule: $\\frac{e^x(x^2+1) - e^x \\cdot 2x}{(x^2+1)^2} = \\frac{e^x(x^2-2x+1)}{(x^2+1)^2} = \\frac{e^x(x-1)^2}{(x^2+1)^2}$.",
-          "solution_he": "**פתרון:** כלל מנה: $\\frac{e^x(x^2+1) - 2xe^x}{(x^2+1)^2} = \\frac{e^x(x-1)^2}{(x^2+1)^2}$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Differentiate $h(x) = (x^3 + 1)^{10}$ using the chain rule.",
-          "body_he": "גזרו $h(x) = (x^3+1)^{10}$ בכלל השרשרת.",
-          "solution_en": "**Solution:** Outer $u^{10}$, inner $x^3+1$. Inner derivative $3x^2$.\n$h'(x) = 10(x^3+1)^9 \\cdot 3x^2 = 30x^2(x^3+1)^9$.",
-          "solution_he": "**פתרון:** חיצוני $u^{10}$, פנימי $x^3+1$. נגזרת פנימית $3x^2$.\n$h'(x) = 30x^2(x^3+1)^9$.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Find $\\left(x^2 e^{\\sin x}\\right)'$. Identify every rule used.",
-          "body_he": "מצאו $\\left(x^2 e^{\\sin x}\\right)'$. זהו כל כלל שהשתמשתם בו.",
-          "solution_en": "**Solution:** Product rule: $u=x^2$, $v=e^{\\sin x}$. $u'=2x$. Chain rule on $v$: $v'=e^{\\sin x}\\cos x$. Result: $2xe^{\\sin x} + x^2 e^{\\sin x}\\cos x = xe^{\\sin x}(2+x\\cos x)$.\n\n**Rules used:** product + chain.",
-          "solution_he": "**פתרון:** כלל מכפלה: $u=x^2$, $v=e^{\\sin x}$. $u'=2x$. שרשרת על $v$: $v'=e^{\\sin x}\\cos x$. תוצאה: $xe^{\\sin x}(2+x\\cos x)$.\n\n**כללים:** מכפלה + שרשרת.",
-          "points": 12
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Differentiate $f(x) = \\ln(\\sin(e^x))$. Show all chain rule layers.",
-          "body_he": "גזרו $f(x) = \\ln(\\sin(e^x))$. הראו את כל שכבות כלל השרשרת.",
-          "solution_en": "**Solution:** Three layers: $\\ln(\\sin(e^x))$.\nLayer 1: $\\frac{d}{dx}\\ln(u) = \\frac{1}{u}$ with $u = \\sin(e^x)$.\nLayer 2: $\\cos(e^x)$.\nLayer 3: $e^x$.\n$f'(x) = \\frac{e^x\\cos(e^x)}{\\sin(e^x)} = e^x\\cot(e^x)$.",
-          "solution_he": "**פתרון:** שלוש שכבות:\n$f'(x) = \\frac{1}{\\sin(e^x)} \\cdot \\cos(e^x) \\cdot e^x = e^x\\cot(e^x)$.",
-          "points": 12
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Find all critical points of $f(x) = \\dfrac{x^2 - 1}{x^2 + 1}$.",
-          "body_he": "מצאו את כל הנקודות הקריטיות של $f(x) = \\dfrac{x^2-1}{x^2+1}$.",
-          "solution_en": "**Solution:** Quotient rule: $f'(x) = \\frac{2x(x^2+1)-(x^2-1)2x}{(x^2+1)^2} = \\frac{4x}{(x^2+1)^2}$. Set $f'(x)=0$: $x=0$. $f(0)=-1$ is a local minimum.",
-          "solution_he": "**פתרון:** כלל מנה: $f'(x) = \\frac{4x}{(x^2+1)^2}$. $f'(x)=0 \\Rightarrow x=0$. $f(0)=-1$ מינימום מקומי.",
-          "points": 12
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Common Mistakes",
-      "title_he": "טעויות נפוצות",
-      "body_en_md": "1. **Forgetting the chain rule.** $(\\sin(x^2))' \\ne \\cos(x^2)$. The inner function $x^2$ must also be differentiated: multiply by $2x$.\n\n2. **Product rule error.** $(fg)' \\ne f'g'$. The correct form is $f'g + fg'$ — you need both cross terms.\n\n3. **Quotient rule sign.** $\\left(\\frac{f}{g}\\right)' = \\frac{f'g - fg'}{g^2}$, NOT $\\frac{fg' - f'g}{g^2}$. The numerator order matters — \"low d-high minus high d-low.\"\n\n4. **Power rule on $e^x$.** $(e^x)' = e^x$, NOT $xe^{x-1}$. The power rule applies to $x^n$, not $a^x$.\n\n5. **Missing the constant after differentiation.** $(c)' = 0$, not $c$. Every constant term vanishes.\n\n6. **Stopping before factoring.** Examiners often ask for critical points — unfactored answers hide zeros. Always simplify $f'(x)$ when possible.\n\n**Exam tip:** When reviewing mistakes, ask \"which pitfall did I hit?\" — not just \"what is the right number?\"",
-      "body_he_md": "1. **שכחת כלל השרשרת.** $(\\sin(x^2))' \\ne \\cos(x^2)$. הפונקציה הפנימית $x^2$ חייבת להיגזר: כפל ב-$2x$.\n\n2. **טעות בכלל מכפלה.** $(fg)' \\ne f'g'$. הנכון: $f'g + fg'$ — צריך את שני האיברים.\n\n3. **סימן בכלל מנה.** $\\frac{f'g-fg'}{g^2}$ — הסדר במונה חשוב: \"מכנה כפול נגזרת מונה פחות מונה כפול נגזרת מכנה.\"\n\n4. **כלל חזקה על $e^x$.** $(e^x)' = e^x$, לא $xe^{x-1}$. כלל החזקה חל על $x^n$, לא על $a^x$.\n\n5. **קבוע נעלם.** $(c)' = 0$, לא $c$. כל איבר קבוע נעלם.\n\n6. **עצירה לפני פירוק.** בוחנים שואלים לעיתים על נקודות קריטיות — תשובה לא מפורקת מסתירה אפסים. תמיד פשטו את $f'(x)$ כשאפשר.\n\n**טיפ לבחינה:** כשבודקים טעויות, שאלו \"באיזו מלכודת נפלתי?\" — לא רק \"מה המספר הנכון?\""
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Differentiation rules are the workhorse of all applied calculus. Without them, every velocity, marginal cost, or tangent-line problem would require a fresh limit computation.\n\n**You will use this to unlock:**\n- `concept:simple_harmonic_motion` **Simple Harmonic Motion (SHM)** — velocity and acceleration are derivatives of position.\n- `concept:derivatives_applications` **Function Analysis Using Derivatives** — critical points, monotonicity, and concavity all start with $f'(x)$.\n\n**Builds on:**\n- `concept:derivatives_intro` **Derivatives — Introduction & Basic Rules** — the limit definition that justifies every rule in this lesson.\n\n**Why it matters for exams:** university courses reward *transfer* — applying the correct rule in a new context. When you study, always ask: \"Which rule applies first, and what is nested inside?\"",
-      "body_he_md": "כללי הגזירה הם כלי העבודה של כל החשבון היישומי. בלעדיהם, כל בעיית מהירות, עלות שולית או משיק הייתה דורשת חישוב גבול מחדש.\n\n**תשתמשו בזה כדי להתקדם ל:**\n- `concept:simple_harmonic_motion` **תנועה הרמונית פשוטה** — מהירות ותאוצה הן נגזרות של מיקום.\n- `concept:derivatives_applications` **חקירת פונקציה (ניתוח בעזרת נגזרות)** — נקודות קריטיות, מונוטוניות וקעירות מתחילות ב-$f'(x)$.\n\n**מבוסס על:**\n- `concept:derivatives_intro` **נגזרות — מבוא וכללים בסיסיים** — הגדרת הגבול שמצדיקה כל כלל בשיעור זה.\n\n**למה זה חשוב לבחינות:** בקורס אוניברסיטאי ובאוניברסיטה מעריכים *העברה* — יישום הכלל הנכון בהקשר חדש. בזמן לימוד, שאלו: \"איזה כלל חל ראשון, ומה מקונן בפנים?\""
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Must-know derivatives:**\n$$\n\\begin{array}{ll}\n(x^n)' = nx^{n-1} & (e^x)' = e^x \\\\\n(\\ln x)' = 1/x & (a^x)' = a^x \\ln a \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\tan x)' = \\sec^2 x & (\\arctan x)' = \\frac{1}{1+x^2}\n\\end{array}\n$$\n\n**Rules at a glance:**\n- Sum: $(f\\pm g)' = f'\\pm g'$\n- Product: $(fg)' = f'g + fg'$\n- Quotient: $(f/g)' = (f'g-fg')/g^2$\n- Chain: $(f(g))' = f'(g)\\cdot g'$\n\n**Exam patterns:**\n- Always simplify before differentiating when possible (expand, reduce fractions).\n- Check if a composition is hidden inside a product or quotient.\n- After finding $f'(x)$, the examiner often asks for critical points — set $f'(x)=0$ and factor.\n- Label $u$, $v$, $H$, $L$ on your exam paper — partial credit for setup is common.\n- Time management: polynomial and basic trig rules should take under 30 seconds each.",
-      "body_he_md": "**נגזרות חובה:**\n$$\n\\begin{array}{ll}\n(x^n)' = nx^{n-1} & (e^x)' = e^x \\\\\n(\\ln x)' = 1/x & (a^x)' = a^x\\ln a \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\tan x)' = \\sec^2 x & (\\arctan x)' = \\frac{1}{1+x^2}\n\\end{array}\n$$\n\n**כללים במבט:**\n- סכום: $(f\\pm g)' = f'\\pm g'$\n- מכפלה: $(fg)' = f'g+fg'$\n- מנה: $(f/g)'=(f'g-fg')/g^2$\n- שרשרת: $(f(g))'=f'(g)\\cdot g'$\n\n**דפוסי בחינה:**\n- פשטו לפני גזירה (פתחו, צמצמו).\n- חפשו הרכבה מוסתרת בתוך מכפלה/מנה.\n- אחרי מציאת $f'(x)$, לעיתים שואלים על נקודות קריטיות — $f'(x)=0$ ופירוק.\n- סמנו $u$, $v$, $H$, $L$ בעמוד הבחינה — נקודות חלקיות על הצבה נפוצות.\n- ניהול זמן: פולינומים וטריגו בסיסי צריכים לקחת פחות מ-30 שניות כל אחד."
+      "kind": "worked_example",
+      "title_en": "An exam question: two rules together",
+      "title_he": "שאלה מבחינה: שני כללים ביחד",
+      "body_en_md": "**Given $f(x)=x(x-4)^3$. Find its extrema.**\n\n1. A product, with a chain inside: $(x-4)^3+3x(x-4)^2$.\n2. Take out the common factor: $(x-4)^2\\big[(x-4)+3x\\big]$.\n   Together $f'(x)=(x-4)^2(4x-4)$.\n3. Set it to zero: $x=4$ or $x=1$.\n4. Check the signs: $f'(0)=-64<0$, $f'(2)=16>0$, $f'(5)=16>0$.\n\nAt $x=1$ it goes from decreasing to increasing: a **minimum** $(1,-27)$. At $x=4$ the function increases both before and after, so there is no extremum there.",
+      "body_he_md": "**נתונה $f(x)=x(x-4)^3$. מצאו את נקודות הקיצון שלה.**\n\n1. מכפלה, ובתוכה שרשרת: $(x-4)^3+3x(x-4)^2$.\n2. מוציאים גורם משותף: $(x-4)^2\\big[(x-4)+3x\\big]$.\n   ביחד $f'(x)=(x-4)^2(4x-4)$.\n3. מאפסים: $x=4$ או $x=1$.\n4. בודקים סימנים: $f'(0)=-64<0$, $f'(2)=16>0$, $f'(5)=16>0$.\n\nב-$x=1$ עוברים מירידה לעלייה: **מינימום** $(1,-27)$. ב-$x=4$ הפונקציה עולה גם לפני וגם אחרי, ולכן שם אין קיצון.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.6,
+              5.6
+            ],
+            "y": [
+              -32,
+              20
+            ],
+            "curves": [
+              {
+                "f": "x(x-4)^3"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  -27
+                ],
+                "text": "(1, -27)"
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ]
+              }
+            ],
+            "xticks": [
+              1,
+              4
+            ],
+            "yticks": [],
+            "caption_he": "ב-4 הגרף משתטח לרגע וממשיך לעלות.",
+            "caption_en": "At 4 the graph flattens for a moment and keeps rising."
+          }
+        ],
+        "key_he": "אל תפתחו סוגריים. הוצאת גורם משותף עושה את האיפוס קל.",
+        "key_en": "Do not open the brackets. Taking out a common factor makes finding the zeros easy.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^2(x-6)^4$. איזה פתרון של $f'(x)=0$ נמצא **בין** $0$ ל-$6$?",
+            "prompt_en": "$f(x)=x^2(x-6)^4$. Which solution of $f'(x)=0$ is **between** $0$ and $6$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$2x(x-6)^4+4x^2(x-6)^3$. הוציאו $2x(x-6)^3$.",
+            "hint_en": "$2x(x-6)^4+4x^2(x-6)^3$. Take out $2x(x-6)^3$.",
+            "right_he": "$2x(x-6)^3\\big[(x-6)+2x\\big]$, ו-$3x-6=0$ כאשר $x=2$.",
+            "right_en": "$2x(x-6)^3\\big[(x-6)+2x\\big]$, and $3x-6=0$ when $x=2$."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- **Four core rules** cover all elementary functions: sum/difference, product, quotient, and chain.\n- **Chain rule** is the most frequently forgotten: always differentiate the inner function and multiply.\n- **Product rule** is $(f'g + fg')$, not $(f'g')$.\n- **Quotient rule** order: numerator derivative first — $f'g - fg'$.\n- **Combined problems** require decomposing the function tree before applying rules.\n- Always simplify $f'(x)$ to find critical points and determine function behavior efficiently.",
-      "body_he_md": "- **ארבעה כללים מרכזיים** מכסים כל פונקציה אלמנטרית: סכום/הפרש, מכפלה, מנה, שרשרת.\n- **כלל שרשרת** הוא הנשכח ביותר: תמיד גזרו את הפונקציה הפנימית וכפלו.\n- **כלל מכפלה**: $f'g+fg'$, לא $f'g'$.\n- **כלל מנה**: הסדר חשוב — $f'g-fg'$.\n- **בעיות משולבות** דורשות פירוק עץ הפונקציה לפני יישום כללים.\n- תמיד פשטו את $f'(x)$ למציאת נקודות קריטיות."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. A sum: each term on its own. $(x^n)'=nx^{n-1}$.\n2. A product: $f'g+fg'$.\n3. A quotient: $\\frac{f'g-fg'}{g^2}$. Start with the derivative of the numerator.\n4. A chain: the derivative of the outside times the derivative of the inside.\n5. Decide by the last operation, and simplify first if you can.\n\nNow on your own: **given $f(x)=\\frac{x^2}{x-3}$.**",
+      "body_he_md": "1. סכום: כל איבר לבד. $(x^n)'=nx^{n-1}$.\n2. מכפלה: $f'g+fg'$.\n3. מנה: $\\frac{f'g-fg'}{g^2}$. מתחילים בנגזרת המונה.\n4. שרשרת: נגזרת החוץ, כפול נגזרת הפנים.\n5. מחליטים לפי הפעולה האחרונה, ומפשטים קודם אם אפשר.\n\nעכשיו לבד: **נתונה $f(x)=\\frac{x^2}{x-3}$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מה המונה של $f'(x)$?",
+            "prompt_en": "What is the numerator of $f'(x)$?",
+            "options_he": [
+              "$x^2-6x$",
+              "$6x-x^2$",
+              "$3x^2-6x$"
+            ],
+            "options_en": [
+              "$x^2-6x$",
+              "$6x-x^2$",
+              "$3x^2-6x$"
+            ],
+            "correct": 0,
+            "hint_he": "$2x(x-3)-x^2\\cdot1$",
+            "hint_en": "$2x(x-3)-x^2\\cdot1$",
+            "right_he": "$2x^2-6x-x^2=x^2-6x$.",
+            "right_en": "$2x^2-6x-x^2=x^2-6x$."
+          },
+          {
+            "prompt_he": "באיזה $x$ **חיובי** הנגזרת מתאפסת?",
+            "prompt_en": "At which **positive** $x$ is the derivative zero?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "שבר מתאפס כשהמונה שלו מתאפס.",
+            "hint_en": "A fraction is zero when its numerator is zero.",
+            "right_he": "$x(x-6)=0$, ולכן $x=6$ (וגם $x=0$, שאינו חיובי).",
+            "right_en": "$x(x-6)=0$, so $x=6$ (and also $x=0$, which is not positive).",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "ב-$x=3$ הפונקציה בכלל לא מוגדרת.",
+                "say_en": "At $x=3$ the function is not even defined."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
-    "key_insights": [
-      "The skill is recognizing WHICH rule (or combination) applies, not memorizing formulas.",
-      "Chain rule is the most frequently forgotten step: always differentiate the inner function and multiply.",
-      "Product rule is f'g + fg', never f'g'; quotient-rule numerator order is f'g - fg'.",
-      "Always simplify/factor f'(x) — examiners follow up by asking for critical points."
-    ],
-    "common_misconceptions": [
-      "Applying the power rule to e^x (writing x·e^(x-1) instead of e^x).",
-      "Dropping the inner-derivative factor in the chain rule.",
-      "Leaving a constant term in the derivative instead of 0."
-    ],
-    "socratic_prompt": "When a learner applies a differentiation rule, ask them to name which rule they are using and to write the intermediate steps for product, quotient, and chain rules.",
-    "pacing": "Polynomial/basic-trig derivatives should take under 30 seconds; spend the time on combined-rule decomposition.",
     "skill_atoms_unlocked": [
-      "chain_rule",
-      "derivative_exp",
       "power_rule",
       "product_rule",
       "quotient_rule",
-      "sum_rule"
-    ]
+      "chain_rule"
+    ],
+    "key_insights": [
+      "Decide by the last operation you would do with a number.",
+      "A chain always ends with multiplying by the derivative of the inside."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "The derivative of a product is the product of the derivatives",
+        "correction": "Two strips: f prime times g plus f times g prime.",
+        "detect_phrase_en": "I multiplied the two derivatives",
+        "detect_phrase_he": "כפלתי את שתי הנגזרות"
+      },
+      {
+        "wrong": "Forgetting the derivative of the inside",
+        "correction": "Ask what is inside and how fast it changes.",
+        "detect_phrase_en": "5 times (3x-2) to the 4",
+        "detect_phrase_he": "5 כפול (3x-2) בחזקת 4"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_intro",
+      "functions_intro"
+    ],
+    "coach_drill_skills": [
+      "choose_rule",
+      "product",
+      "quotient",
+      "chain"
+    ],
+    "tutor_pacing_hint": "Have the student name the rule aloud before writing anything."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "Given $f(x) = 2 x^{3} + x^{2} - 5 x$, compute $f'(2)$.",
-      "stem_he": "בהינתן $f(x) = 2 x^{3} + x^{2} - 5 x$, חשבו את $f'(2)$.",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x) = 6 x^{2} + 2 x - 5$.\n\n**Step 2 — Substitute $x = 2$.** $f'(2) = 23$.\n\n**Answer:** $f'(2) = 23$.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x) = 6 x^{2} + 2 x - 5$.\n\n**שלב 2 — הצבת $x = 2$.** $f'(2) = 23$.\n\n**תשובה:** $f'(2) = 23$.",
-      "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "answer_payload": {
-        "value": 23
-      },
-      "source_item_id": "cdf8418b-3306-58b7-849a-3985e03edc96",
-      "points_level_min": "4pt",
-      "correct_answer": "23"
-    },
-    {
-      "ord": 2,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "stem_en": "Differentiate $f(x) = 5 x^{4} - 2 x^{3} + 7 x - 4$.",
-      "stem_he": "גזרו את $f(x) = 5 x^{4} - 2 x^{3} + 7 x - 4$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Sum and power rules — differentiate each term with $\\frac{d}{dx}x^n = n x^{n-1}$.\n\n**Step 2 — Differentiate.** $f'(x) = 20 x^{3} - 6 x^{2} + 7$.\n\n**Answer:** $f'(x) = 20 x^{3} - 6 x^{2} + 7$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כללי הסכום והחזקה — גוזרים כל איבר לפי $\\frac{d}{dx}x^n = n x^{n-1}$.\n\n**שלב 2 — גזירה.** $f'(x) = 20 x^{3} - 6 x^{2} + 7$.\n\n**תשובה:** $f'(x) = 20 x^{3} - 6 x^{2} + 7$.",
-      "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "20*x**3 - 6*x**2 + 7",
-          "20*x**3 - 6*x**2 + 7",
-          "20 x^{3} - 6 x^{2} + 7",
-          "20 x^{3} - 6 x^{2} + 7"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "f2c8fb33-1cb0-5e49-ac66-1195632bfbfc",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "20*x**3 - 6*x**2 + 7",
-        "20*x**3 - 6*x**2 + 7",
-        "20 x^{3} - 6 x^{2} + 7",
-        "20 x^{3} - 6 x^{2} + 7"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "20*x**3 - 6*x**2 + 7"
-    },
-    {
-      "ord": 3,
-      "kind": "true_false",
-      "difficulty": "hard",
-      "stem_en": "True or False: $\\dfrac{d}{dx}\\big(x^2 e^x\\big) = 2x e^x$.",
-      "stem_he": "נכון או לא נכון: $\\dfrac{d}{dx}\\big(x^2 e^x\\big) = 2x e^x$.",
-      "explanation_en": "**Step 1 — Product rule.** $u = x^2,\\ v = e^x \\Rightarrow (uv)' = 2x e^x + x^2 e^x$.\n\n**Step 2 — Compare.** The statement drops the $x^2 e^x$ term.\n\n**Conclusion:** the statement is **false**; the correct derivative is $e^x(2x + x^2)$.",
-      "explanation_he": "**שלב 1 — כלל המכפלה.** $u = x^2,\\ v = e^x \\Rightarrow (uv)' = 2x e^x + x^2 e^x$.\n\n**שלב 2 — השוואה.** ההיגד משמיט את האיבר $x^2 e^x$.\n\n**מסקנה:** ההיגד **לא נכון**; הנגזרת הנכונה היא $e^x(2x + x^2)$.",
-      "skill_atoms": [
-        "product_rule"
-      ],
-      "answer_payload": {
-        "value": false
-      },
-      "source_item_id": "d509f16a-b472-5604-bc8d-e5dfcef347c3",
-      "points_level_min": "4pt",
-      "correct_bool": false
-    },
-    {
-      "ord": 4,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "Which expression correctly applies the product rule to $f(x) = x^2 \\sin x$?",
-      "stem_he": "איזה ביטוי מיישם נכון את כלל המכפלה עבור $f(x) = x^2 \\sin x$?",
-      "explanation_en": "**Step 1 — Set $u = x^2$, $v = \\sin x$.** Then $u' = 2x$, $v' = \\cos x$.\n\n**Step 2 — Apply $(uv)' = u'v + uv'$.** $f'(x) = 2x\\sin x + x^2\\cos x$.\n\n**Answer:** $2x\\sin x + x^2\\cos x$. Option B forgets a term; C flips a sign.",
-      "explanation_he": "**שלב 1 — נסמן $u = x^2$, $v = \\sin x$.** אז $u' = 2x$, $v' = \\cos x$.\n\n**שלב 2 — מיישמים $(uv)' = u'v + uv'$.** $f'(x) = 2x\\sin x + x^2\\cos x$.\n\n**תשובה:** $2x\\sin x + x^2\\cos x$. אפשרות B משמיטה איבר; C הופכת סימן.",
-      "skill_atoms": [
-        "product_rule"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$2x\\sin x + x^2\\cos x$",
-          "$2x\\cos x$",
-          "$2x\\sin x - x^2\\cos x$",
-          "$x^2\\cos x$"
-        ],
-        "options_he": [
-          "$2x\\sin x + x^2\\cos x$",
-          "$2x\\cos x$",
-          "$2x\\sin x - x^2\\cos x$",
-          "$x^2\\cos x$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "88836f93-ae46-5093-8a3a-174c2d4bcf75",
-      "points_level_min": "4pt",
-      "options_en": [
-        "$2x\\sin x + x^2\\cos x$",
-        "$2x\\cos x$",
-        "$2x\\sin x - x^2\\cos x$",
-        "$x^2\\cos x$"
-      ],
-      "options_he": [
-        "$2x\\sin x + x^2\\cos x$",
-        "$2x\\cos x$",
-        "$2x\\sin x - x^2\\cos x$",
-        "$x^2\\cos x$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Given $f(x) = x^{4} - 3 x^{2}$, compute $f'(1)$.",
-      "stem_he": "בהינתן $f(x) = x^{4} - 3 x^{2}$, חשבו את $f'(1)$.",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x) = 4 x^{3} - 6 x$.\n\n**Step 2 — Substitute $x = 1$.** $f'(1) = -2$.\n\n**Answer:** $f'(1) = -2$.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x) = 4 x^{3} - 6 x$.\n\n**שלב 2 — הצבת $x = 1$.** $f'(1) = -2$.\n\n**תשובה:** $f'(1) = -2$.",
-      "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
+      "stem_en": "$f(x)=x^4-3x^2$. Find $f'(1)$.",
+      "stem_he": "$f(x)=x^4-3x^2$. חשבו את $f'(1)$.",
+      "correct_answer": "-2",
       "answer_payload": {
         "value": -2
       },
-      "source_item_id": "91317bcf-f2ef-5abd-ae56-9f8f3acddd4e",
-      "points_level_min": "4pt",
-      "correct_answer": "-2"
-    },
-    {
-      "ord": 6,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "stem_en": "Differentiate $f(x) = 3 x^{5} - x + 2$.",
-      "stem_he": "גזרו את $f(x) = 3 x^{5} - x + 2$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Sum and power rules — differentiate each term with $\\frac{d}{dx}x^n = n x^{n-1}$.\n\n**Step 2 — Differentiate.** $f'(x) = 15 x^{4} - 1$.\n\n**Answer:** $f'(x) = 15 x^{4} - 1$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כללי הסכום והחזקה — גוזרים כל איבר לפי $\\frac{d}{dx}x^n = n x^{n-1}$.\n\n**שלב 2 — גזירה.** $f'(x) = 15 x^{4} - 1$.\n\n**תשובה:** $f'(x) = 15 x^{4} - 1$.",
+      "explanation_en": "$f'(x)=4x^3-6x$, so $4-6=-2$.",
+      "explanation_he": "$f'(x)=4x^3-6x$, ולכן $4-6=-2$.",
       "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "15*x**4 - 1",
-          "15*x**4 - 1",
-          "15 x^{4} - 1",
-          "15 x^{4} - 1"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "6494dbb8-8275-53d7-8dce-1113660c99d1",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "15*x**4 - 1",
-        "15*x**4 - 1",
-        "15 x^{4} - 1",
-        "15 x^{4} - 1"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "15*x**4 - 1"
-    },
-    {
-      "ord": 7,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "stem_en": "Differentiate $f(x) = \\left(2 x^{2} - 1\\right) \\cos{\\left(x \\right)}$.",
-      "stem_he": "גזרו את $f(x) = \\left(2 x^{2} - 1\\right) \\cos{\\left(x \\right)}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Product rule: $(uv)' = u'v + uv'$.\n\n**Step 2 — Differentiate.** $f'(x) = 4 x \\cos{\\left(x \\right)} - \\left(2 x^{2} - 1\\right) \\sin{\\left(x \\right)}$.\n\n**Step 3 — Simplify.** $f'(x) = 4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}$.\n\n**Answer:** $f'(x) = 4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל המכפלה: $(uv)' = u'v + uv'$.\n\n**שלב 2 — גזירה.** $f'(x) = 4 x \\cos{\\left(x \\right)} - \\left(2 x^{2} - 1\\right) \\sin{\\left(x \\right)}$.\n\n**שלב 3 — פישוט.** $f'(x) = 4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}$.\n\n**תשובה:** $f'(x) = 4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}$.",
-      "skill_atoms": [
-        "product_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "4*x*cos(x) - (2*x**2 - 1)*sin(x)",
-          "4*x*cos(x) + (1 - 2*x**2)*sin(x)",
-          "4 x \\cos{\\left(x \\right)} - \\left(2 x^{2} - 1\\right) \\sin{\\left(x \\right)}",
-          "4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "46ef1507-8862-5792-bb76-461695c2682b",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "4*x*cos(x) - (2*x**2 - 1)*sin(x)",
-        "4*x*cos(x) + (1 - 2*x**2)*sin(x)",
-        "4 x \\cos{\\left(x \\right)} - \\left(2 x^{2} - 1\\right) \\sin{\\left(x \\right)}",
-        "4 x \\cos{\\left(x \\right)} + \\left(1 - 2 x^{2}\\right) \\sin{\\left(x \\right)}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "4*x*cos(x) - (2*x**2 - 1)*sin(x)"
-    },
-    {
-      "ord": 8,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "stem_en": "Differentiate $f(x) = x^{3} e^{x}$.",
-      "stem_he": "גזרו את $f(x) = x^{3} e^{x}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Product rule: $(uv)' = u'v + uv'$.\n\n**Step 2 — Differentiate.** $f'(x) = x^{3} e^{x} + 3 x^{2} e^{x}$.\n\n**Step 3 — Simplify.** $f'(x) = x^{2} \\left(x + 3\\right) e^{x}$.\n\n**Answer:** $f'(x) = x^{2} \\left(x + 3\\right) e^{x}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל המכפלה: $(uv)' = u'v + uv'$.\n\n**שלב 2 — גזירה.** $f'(x) = x^{3} e^{x} + 3 x^{2} e^{x}$.\n\n**שלב 3 — פישוט.** $f'(x) = x^{2} \\left(x + 3\\right) e^{x}$.\n\n**תשובה:** $f'(x) = x^{2} \\left(x + 3\\right) e^{x}$.",
-      "skill_atoms": [
-        "product_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "x**3*exp(x) + 3*x**2*exp(x)",
-          "x**2*(x + 3)*exp(x)",
-          "x^{3} e^{x} + 3 x^{2} e^{x}",
-          "x^{2} \\left(x + 3\\right) e^{x}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "0ab3bf87-e44a-5827-b32d-eaa8f008d547",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "x**3*exp(x) + 3*x**2*exp(x)",
-        "x**2*(x + 3)*exp(x)",
-        "x^{3} e^{x} + 3 x^{2} e^{x}",
-        "x^{2} \\left(x + 3\\right) e^{x}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "x**3*exp(x) + 3*x**2*exp(x)"
-    },
-    {
-      "ord": 9,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "stem_en": "Differentiate $f(x) = \\frac{3 x - 2}{x^{2} + 1}$.",
-      "stem_he": "גזרו את $f(x) = \\frac{3 x - 2}{x^{2} + 1}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Quotient rule: $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.\n\n**Step 2 — Differentiate.** $f'(x) = - \\frac{2 x \\left(3 x - 2\\right)}{\\left(x^{2} + 1\\right)^{2}} + \\frac{3}{x^{2} + 1}$.\n\n**Step 3 — Simplify.** $f'(x) = \\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}$.\n\n**Answer:** $f'(x) = \\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל המנה: $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.\n\n**שלב 2 — גזירה.** $f'(x) = - \\frac{2 x \\left(3 x - 2\\right)}{\\left(x^{2} + 1\\right)^{2}} + \\frac{3}{x^{2} + 1}$.\n\n**שלב 3 — פישוט.** $f'(x) = \\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}$.\n\n**תשובה:** $f'(x) = \\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}$.",
-      "skill_atoms": [
-        "quotient_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "-2*x*(3*x - 2)/(x**2 + 1)**2 + 3/(x**2 + 1)",
-          "(-3*x**2 + 4*x + 3)/(x**4 + 2*x**2 + 1)",
-          "- \\frac{2 x \\left(3 x - 2\\right)}{\\left(x^{2} + 1\\right)^{2}} + \\frac{3}{x^{2} + 1}",
-          "\\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "dac39834-005d-5d9e-9149-77eac67c2b7f",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "-2*x*(3*x - 2)/(x**2 + 1)**2 + 3/(x**2 + 1)",
-        "(-3*x**2 + 4*x + 3)/(x**4 + 2*x**2 + 1)",
-        "- \\frac{2 x \\left(3 x - 2\\right)}{\\left(x^{2} + 1\\right)^{2}} + \\frac{3}{x^{2} + 1}",
-        "\\frac{- 3 x^{2} + 4 x + 3}{x^{4} + 2 x^{2} + 1}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "-2*x*(3*x - 2)/(x**2 + 1)**2 + 3/(x**2 + 1)"
-    },
-    {
-      "ord": 10,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "stem_en": "Differentiate $f(x) = \\sin{\\left(4 x^{2} + 1 \\right)}$.",
-      "stem_he": "גזרו את $f(x) = \\sin{\\left(4 x^{2} + 1 \\right)}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Chain rule: differentiate the outer function, then multiply by the inner derivative.\n\n**Step 2 — Differentiate.** $f'(x) = 8 x \\cos{\\left(4 x^{2} + 1 \\right)}$.\n\n**Answer:** $f'(x) = 8 x \\cos{\\left(4 x^{2} + 1 \\right)}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל השרשרת: גוזרים את הפונקציה החיצונית ומכפילים בנגזרת הפנימית.\n\n**שלב 2 — גזירה.** $f'(x) = 8 x \\cos{\\left(4 x^{2} + 1 \\right)}$.\n\n**תשובה:** $f'(x) = 8 x \\cos{\\left(4 x^{2} + 1 \\right)}$.",
-      "skill_atoms": [
-        "chain_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "8*x*cos(4*x**2 + 1)",
-          "8*x*cos(4*x**2 + 1)",
-          "8 x \\cos{\\left(4 x^{2} + 1 \\right)}",
-          "8 x \\cos{\\left(4 x^{2} + 1 \\right)}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "174d9d99-f52c-5429-ae1d-6934a8bae064",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "8*x*cos(4*x**2 + 1)",
-        "8*x*cos(4*x**2 + 1)",
-        "8 x \\cos{\\left(4 x^{2} + 1 \\right)}",
-        "8 x \\cos{\\left(4 x^{2} + 1 \\right)}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "8*x*cos(4*x**2 + 1)"
-    },
-    {
-      "ord": 11,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "stem_en": "Differentiate $f(x) = \\frac{x^{2} + 3 x}{x - 1}$.",
-      "stem_he": "גזרו את $f(x) = \\frac{x^{2} + 3 x}{x - 1}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Quotient rule: $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.\n\n**Step 2 — Differentiate.** $f'(x) = \\frac{2 x + 3}{x - 1} - \\frac{x^{2} + 3 x}{\\left(x - 1\\right)^{2}}$.\n\n**Step 3 — Simplify.** $f'(x) = \\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}$.\n\n**Answer:** $f'(x) = \\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל המנה: $\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$.\n\n**שלב 2 — גזירה.** $f'(x) = \\frac{2 x + 3}{x - 1} - \\frac{x^{2} + 3 x}{\\left(x - 1\\right)^{2}}$.\n\n**שלב 3 — פישוט.** $f'(x) = \\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}$.\n\n**תשובה:** $f'(x) = \\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}$.",
-      "skill_atoms": [
-        "quotient_rule"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "(2*x + 3)/(x - 1) - (x**2 + 3*x)/(x - 1)**2",
-          "(x**2 - 2*x - 3)/(x**2 - 2*x + 1)",
-          "\\frac{2 x + 3}{x - 1} - \\frac{x^{2} + 3 x}{\\left(x - 1\\right)^{2}}",
-          "\\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "e2fdf155-3a19-5ff6-8e0d-81430361ca0c",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "(2*x + 3)/(x - 1) - (x**2 + 3*x)/(x - 1)**2",
-        "(x**2 - 2*x - 3)/(x**2 - 2*x + 1)",
-        "\\frac{2 x + 3}{x - 1} - \\frac{x^{2} + 3 x}{\\left(x - 1\\right)^{2}}",
-        "\\frac{x^{2} - 2 x - 3}{x^{2} - 2 x + 1}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "(2*x + 3)/(x - 1) - (x**2 + 3*x)/(x - 1)**2"
-    },
-    {
-      "ord": 12,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: $\\dfrac{d}{dx}\\big(e^{3x}\\big) = 3e^{3x}$.",
-      "stem_he": "נכון או לא נכון: $\\dfrac{d}{dx}\\big(e^{3x}\\big) = 3e^{3x}$.",
-      "explanation_en": "**Step 1 — Chain rule on $e^{u}$.** $\\frac{d}{dx}e^{u} = e^{u}\\cdot u'$ with $u = 3x$, $u' = 3$.\n\n**Step 2 — Multiply.** $\\frac{d}{dx}e^{3x} = 3e^{3x}$.\n\n**Conclusion:** the statement is **true**.",
-      "explanation_he": "**שלב 1 — כלל השרשרת על $e^{u}$.** $\\frac{d}{dx}e^{u} = e^{u}\\cdot u'$ עם $u = 3x$, $u' = 3$.\n\n**שלב 2 — הכפלה.** $\\frac{d}{dx}e^{3x} = 3e^{3x}$.\n\n**מסקנה:** ההיגד **נכון**.",
-      "skill_atoms": [
-        "chain_rule",
-        "derivative_exp"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "ecab392b-b634-5295-a62c-106e0510d3d6",
-      "points_level_min": "4pt",
-      "correct_bool": true
-    },
-    {
-      "ord": 13,
-      "kind": "short_answer",
-      "difficulty": "hard",
-      "stem_en": "Differentiate $f(x) = \\left(2 x^{3} - 5\\right)^{6}$.",
-      "stem_he": "גזרו את $f(x) = \\left(2 x^{3} - 5\\right)^{6}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Chain rule: differentiate the outer function, then multiply by the inner derivative.\n\n**Step 2 — Differentiate.** $f'(x) = 36 x^{2} \\left(2 x^{3} - 5\\right)^{5}$.\n\n**Answer:** $f'(x) = 36 x^{2} \\left(2 x^{3} - 5\\right)^{5}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל השרשרת: גוזרים את הפונקציה החיצונית ומכפילים בנגזרת הפנימית.\n\n**שלב 2 — גזירה.** $f'(x) = 36 x^{2} \\left(2 x^{3} - 5\\right)^{5}$.\n\n**תשובה:** $f'(x) = 36 x^{2} \\left(2 x^{3} - 5\\right)^{5}$.",
-      "skill_atoms": [
-        "chain_rule",
         "power_rule"
       ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "36*x**2*(2*x**3 - 5)**5",
-          "36*x**2*(2*x**3 - 5)**5",
-          "36 x^{2} \\left(2 x^{3} - 5\\right)^{5}",
-          "36 x^{2} \\left(2 x^{3} - 5\\right)^{5}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "e2c65731-3d43-5f53-b756-d73c3ae2e4a5",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "36*x**2*(2*x**3 - 5)**5",
-        "36*x**2*(2*x**3 - 5)**5",
-        "36 x^{2} \\left(2 x^{3} - 5\\right)^{5}",
-        "36 x^{2} \\left(2 x^{3} - 5\\right)^{5}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "36*x**2*(2*x**3 - 5)**5"
+      "ord": 1
     },
     {
-      "ord": 14,
       "kind": "short_answer",
-      "difficulty": "hard",
-      "stem_en": "Differentiate $f(x) = x^{2} e^{\\cos{\\left(x \\right)}}$.",
-      "stem_he": "גזרו את $f(x) = x^{2} e^{\\cos{\\left(x \\right)}}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Product rule: $(uv)' = u'v + uv'$.\n\n**Step 2 — Differentiate.** $f'(x) = - x^{2} e^{\\cos{\\left(x \\right)}} \\sin{\\left(x \\right)} + 2 x e^{\\cos{\\left(x \\right)}}$.\n\n**Step 3 — Simplify.** $f'(x) = x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}$.\n\n**Answer:** $f'(x) = x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל המכפלה: $(uv)' = u'v + uv'$.\n\n**שלב 2 — גזירה.** $f'(x) = - x^{2} e^{\\cos{\\left(x \\right)}} \\sin{\\left(x \\right)} + 2 x e^{\\cos{\\left(x \\right)}}$.\n\n**שלב 3 — פישוט.** $f'(x) = x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}$.\n\n**תשובה:** $f'(x) = x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}$.",
-      "skill_atoms": [
-        "product_rule",
-        "chain_rule"
-      ],
+      "difficulty": "easy",
+      "stem_en": "Differentiate $f(x)=5x^4-2x^3+7x-4$.",
+      "stem_he": "גזרו את $f(x)=5x^4-2x^3+7x-4$.",
+      "correct_answer": "20x^3-6x^2+7",
       "answer_payload": {
         "acceptable_answers": [
-          "-x**2*exp(cos(x))*sin(x) + 2*x*exp(cos(x))",
-          "x*(-x*sin(x) + 2)*exp(cos(x))",
-          "- x^{2} e^{\\cos{\\left(x \\right)}} \\sin{\\left(x \\right)} + 2 x e^{\\cos{\\left(x \\right)}}",
-          "x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}"
+          "20x^3-6x^2+7"
         ],
-        "case_sensitive": false
+        "any_form": true
       },
-      "source_item_id": "15f6e276-62ce-5d71-84e7-73c4ef6d688e",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "-x**2*exp(cos(x))*sin(x) + 2*x*exp(cos(x))",
-        "x*(-x*sin(x) + 2)*exp(cos(x))",
-        "- x^{2} e^{\\cos{\\left(x \\right)}} \\sin{\\left(x \\right)} + 2 x e^{\\cos{\\left(x \\right)}}",
-        "x \\left(- x \\sin{\\left(x \\right)} + 2\\right) e^{\\cos{\\left(x \\right)}}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "-x**2*exp(cos(x))*sin(x) + 2*x*exp(cos(x))"
-    },
-    {
-      "ord": 15,
-      "kind": "short_answer",
-      "difficulty": "hard",
-      "stem_en": "Differentiate $f(x) = \\cos{\\left(x^{3} \\right)}$.",
-      "stem_he": "גזרו את $f(x) = \\cos{\\left(x^{3} \\right)}$.",
-      "explanation_en": "**Step 1 — Identify the rule.** Chain rule: differentiate the outer function, then multiply by the inner derivative.\n\n**Step 2 — Differentiate.** $f'(x) = - 3 x^{2} \\sin{\\left(x^{3} \\right)}$.\n\n**Answer:** $f'(x) = - 3 x^{2} \\sin{\\left(x^{3} \\right)}$.",
-      "explanation_he": "**שלב 1 — זיהוי הכלל.** כלל השרשרת: גוזרים את הפונקציה החיצונית ומכפילים בנגזרת הפנימית.\n\n**שלב 2 — גזירה.** $f'(x) = - 3 x^{2} \\sin{\\left(x^{3} \\right)}$.\n\n**תשובה:** $f'(x) = - 3 x^{2} \\sin{\\left(x^{3} \\right)}$.",
+      "explanation_en": "Each term on its own: $20x^3-6x^2+7$. The constant disappears.",
+      "explanation_he": "כל איבר לבד: $20x^3-6x^2+7$. המספר הקבוע נעלם.",
       "skill_atoms": [
-        "chain_rule"
+        "power_rule"
       ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "-3*x**2*sin(x**3)",
-          "-3*x**2*sin(x**3)",
-          "- 3 x^{2} \\sin{\\left(x^{3} \\right)}",
-          "- 3 x^{2} \\sin{\\left(x^{3} \\right)}"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "a631b029-97bb-50a9-8f8a-09f535316649",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "-3*x**2*sin(x**3)",
-        "-3*x**2*sin(x**3)",
-        "- 3 x^{2} \\sin{\\left(x^{3} \\right)}",
-        "- 3 x^{2} \\sin{\\left(x^{3} \\right)}"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "-3*x**2*sin(x**3)"
+      "ord": 2
     },
     {
-      "ord": 16,
-      "kind": "mcq_multi",
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: the derivative of $x^2\\cdot(x^3+1)$ is $2x\\cdot3x^2$.",
+      "stem_he": "נכון או לא נכון: הנגזרת של $x^2\\cdot(x^3+1)$ היא $2x\\cdot3x^2$.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "You do not multiply derivatives. The derivative is $2x(x^3+1)+x^2\\cdot3x^2=5x^4+2x$.",
+      "explanation_he": "לא כופלים נגזרות. הנגזרת היא $2x(x^3+1)+x^2\\cdot3x^2=5x^4+2x$.",
+      "skill_atoms": [
+        "product_rule"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=3\\sqrt x$. Find $f'(9)$.",
+      "stem_he": "$f(x)=3\\sqrt x$. חשבו את $f'(9)$.",
+      "correct_answer": "0.5",
+      "answer_payload": {
+        "value": 0.5
+      },
+      "explanation_en": "$f'(x)=\\frac{3}{2\\sqrt x}$, and at $9$: $\\frac{3}{6}=0.5$.",
+      "explanation_he": "$f'(x)=\\frac{3}{2\\sqrt x}$, וב-$9$: $\\frac{3}{6}=0.5$.",
+      "skill_atoms": [
+        "power_rule"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Select **all** functions whose differentiation *requires* the chain rule (a composition — one function inside another).",
-      "stem_he": "סמנו את **כל** הפונקציות שגזירתן *מחייבת* את כלל השרשרת (הרכבה — פונקציה אחת בתוך השנייה).",
-      "explanation_en": "**Read the structure of each function.** The chain rule is needed exactly when there is a composition $f(g(x))$.\n\n- $\\sin(x^2)$ — $\\sin$ of $x^2$: composition ⇒ chain rule. ✓\n- $x^2\\sin x$ — a *product* of two simple factors, no composition. ✗\n- $(3x+1)^5$ — a power of $3x+1$: composition ⇒ chain rule. ✓\n- $e^{x}$ — a base function, nothing inside. ✗\n- $\\ln(x^2+1)$ — $\\ln$ of $x^2+1$: composition ⇒ chain rule. ✓\n\n**Correct choices:** $\\sin(x^2)$, $(3x+1)^5$, $\\ln(x^2+1)$.",
-      "explanation_he": "**קראו את מבנה כל פונקציה.** כלל השרשרת נדרש בדיוק כשיש הרכבה $f(g(x))$.\n\n- $\\sin(x^2)$ — $\\sin$ של $x^2$: הרכבה ⇐ שרשרת. ✓\n- $x^2\\sin x$ — *מכפלה* של שני גורמים פשוטים, ללא הרכבה. ✗\n- $(3x+1)^5$ — חזקה של $3x+1$: הרכבה ⇐ שרשרת. ✓\n- $e^{x}$ — פונקציית בסיס, אין כלום בפנים. ✗\n- $\\ln(x^2+1)$ — $\\ln$ של $x^2+1$: הרכבה ⇐ שרשרת. ✓\n\n**הבחירות הנכונות:** $\\sin(x^2)$, $(3x+1)^5$, $\\ln(x^2+1)$.",
+      "stem_en": "$f(x)=(2x+1)(x^2-3)$. Find $f'(2)$.",
+      "stem_he": "$f(x)=(2x+1)(x^2-3)$. חשבו את $f'(2)$.",
+      "correct_answer": "22",
+      "answer_payload": {
+        "value": 22
+      },
+      "explanation_en": "$f'(x)=2(x^2-3)+(2x+1)\\cdot2x$. At $2$: $2\\cdot1+5\\cdot4=22$.",
+      "explanation_he": "$f'(x)=2(x^2-3)+(2x+1)\\cdot2x$. ב-$2$: $2\\cdot1+5\\cdot4=22$.",
       "skill_atoms": [
-        "chain_rule"
+        "product_rule"
       ],
-      "options_en": [
-        "$\\sin(x^2)$",
-        "$x^2\\sin x$",
-        "$(3x+1)^5$",
-        "$e^{x}$",
-        "$\\ln(x^2+1)$"
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=\\frac{x+1}{x-1}$. Find $f'(3)$.",
+      "stem_he": "$f(x)=\\frac{x+1}{x-1}$. חשבו את $f'(3)$.",
+      "correct_answer": "-0.5",
+      "answer_payload": {
+        "value": -0.5
+      },
+      "explanation_en": "$f'(x)=\\frac{(x-1)-(x+1)}{(x-1)^2}=\\frac{-2}{(x-1)^2}$. At $3$: $-\\frac24=-0.5$.",
+      "explanation_he": "$f'(x)=\\frac{(x-1)-(x+1)}{(x-1)^2}=\\frac{-2}{(x-1)^2}$. ב-$3$: $-\\frac24=-0.5$.",
+      "skill_atoms": [
+        "quotient_rule"
       ],
-      "options_he": [
-        "$\\sin(x^2)$",
-        "$x^2\\sin x$",
-        "$(3x+1)^5$",
-        "$e^{x}$",
-        "$\\ln(x^2+1)$"
-      ],
-      "correct_indices": [
-        0,
-        2,
-        4
-      ],
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is the derivative of $(3x-2)^5$?",
+      "stem_he": "מה הנגזרת של $(3x-2)^5$?",
       "answer_payload": {
         "options_en": [
-          "$\\sin(x^2)$",
-          "$x^2\\sin x$",
-          "$(3x+1)^5$",
-          "$e^{x}$",
-          "$\\ln(x^2+1)$"
+          "$5(3x-2)^4$",
+          "$15(3x-2)^5$",
+          "$15(3x-2)^4$",
+          "$5\\cdot3^4$"
         ],
         "options_he": [
-          "$\\sin(x^2)$",
-          "$x^2\\sin x$",
-          "$(3x+1)^5$",
-          "$e^{x}$",
-          "$\\ln(x^2+1)$"
+          "$5(3x-2)^4$",
+          "$15(3x-2)^5$",
+          "$15(3x-2)^4$",
+          "$5\\cdot3^4$"
         ],
-        "correct_indices": [
-          0,
-          2,
-          4
-        ]
+        "correct_index": 2
       },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 17,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Applying the chain rule, $\\dfrac{d}{dx}\\big[(2x-1)^4\\big] = 8(2x-1)^{n}$. Enter the value of $n$.",
-      "stem_he": "לפי כלל השרשרת, $\\dfrac{d}{dx}\\big[(2x-1)^4\\big] = 8(2x-1)^{n}$. הזינו את ערך $n$.",
-      "explanation_en": "**Step 1 — Chain rule.** Outer is $u^4$, inner is $u=2x-1$. Differentiate the outer: $4u^{3}=4(2x-1)^{3}$.\n\n**Step 2 — Multiply by the inner derivative.** $(2x-1)'=2$, so the derivative is $4(2x-1)^3\\cdot 2 = 8(2x-1)^{3}$.\n\n**Step 3 — Read off the exponent.** Matching $8(2x-1)^{n}$ gives $n=3$.\n\n**Answer:** $n=3$. The exponent drops by exactly one, as the power rule always does.",
-      "explanation_he": "**שלב 1 — כלל השרשרת.** החיצוני הוא $u^4$, הפנימי $u=2x-1$. גזירת החיצוני: $4u^{3}=4(2x-1)^{3}$.\n\n**שלב 2 — הכפלה בנגזרת הפנימי.** $(2x-1)'=2$, ולכן הנגזרת היא $4(2x-1)^3\\cdot 2 = 8(2x-1)^{3}$.\n\n**שלב 3 — קריאת המעריך.** השוואה ל-$8(2x-1)^{n}$ נותנת $n=3$.\n\n**תשובה:** $n=3$. המעריך יורד בדיוק באחד, כפי שכלל החזקה תמיד עושה.",
-      "skill_atoms": [
-        "chain_rule",
-        "power_rule"
-      ],
-      "answer_payload": {
-        "value": "3"
-      },
-      "correct_answer": "3",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 18,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Put the steps for differentiating $y=\\sin(x^2)$ with the chain rule in the correct order.",
-      "stem_he": "סדרו את השלבים לגזירת $y=\\sin(x^2)$ בכלל השרשרת לפי הסדר הנכון.",
-      "explanation_en": "The chain rule works **outside-in**, and the inner-derivative factor is multiplied at the end:\n\n1. Identify the outer function $\\sin(u)$ and the inner $u=x^2$.\n2. Differentiate the outer, keeping the inner unchanged: $\\cos(x^2)$.\n3. Differentiate the inner: $u'=2x$.\n4. Multiply the two factors: $y'=\\cos(x^2)\\cdot 2x = 2x\\cos(x^2)$.\n\n**Result:** $y' = 2x\\cos(x^2)$. Skipping the 'multiply by the inner derivative' step is the single most common chain-rule error.",
-      "explanation_he": "כלל השרשרת עובד **מבחוץ פנימה**, וגורם נגזרת-הפנים מוכפל בסוף:\n\n1. זהו את הפונקציה החיצונית $\\sin(u)$ והפנימית $u=x^2$.\n2. גזרו את החיצונית תוך שמירה על הפנימית: $\\cos(x^2)$.\n3. גזרו את הפנימית: $u'=2x$.\n4. הכפילו את שני הגורמים: $y'=\\cos(x^2)\\cdot 2x = 2x\\cos(x^2)$.\n\n**תוצאה:** $y' = 2x\\cos(x^2)$. דילוג על שלב 'הכפלה בנגזרת הפנים' הוא טעות כלל-השרשרת הנפוצה ביותר.",
+      "explanation_en": "$5(3x-2)^4\\cdot3=15(3x-2)^4$.",
+      "explanation_he": "$5(3x-2)^4\\cdot3=15(3x-2)^4$.",
       "skill_atoms": [
         "chain_rule"
       ],
-      "steps_en": [
-        "Identify the outer function $\\sin(u)$ and the inner $u=x^2$.",
-        "Differentiate the outer, keeping the inner unchanged: $\\cos(x^2)$.",
-        "Differentiate the inner: $u'=2x$.",
-        "Multiply the factors: $y'=2x\\cos(x^2)$."
-      ],
-      "steps_he": [
-        "זהו את הפונקציה החיצונית $\\sin(u)$ והפנימית $u=x^2$.",
-        "גזרו את החיצונית תוך שמירה על הפנימית: $\\cos(x^2)$.",
-        "גזרו את הפנימית: $u'=2x$.",
-        "הכפילו את הגורמים: $y'=2x\\cos(x^2)$."
-      ],
-      "correct_order": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "Identify the outer function $\\sin(u)$ and the inner $u=x^2$.",
-          "Differentiate the outer, keeping the inner unchanged: $\\cos(x^2)$.",
-          "Differentiate the inner: $u'=2x$.",
-          "Multiply the factors: $y'=2x\\cos(x^2)$."
-        ],
-        "steps_he": [
-          "זהו את הפונקציה החיצונית $\\sin(u)$ והפנימית $u=x^2$.",
-          "גזרו את החיצונית תוך שמירה על הפנימית: $\\cos(x^2)$.",
-          "גזרו את הפנימית: $u'=2x$.",
-          "הכפילו את הגורמים: $y'=2x\\cos(x^2)$."
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "points_level_min": "4pt"
+      "ord": 7
     },
     {
-      "ord": 19,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Match each function to the **primary** differentiation rule you would reach for first.",
-      "stem_he": "התאימו כל פונקציה ל**כלל הראשי** שבו הייתם משתמשים ראשון בגזירתה.",
-      "explanation_en": "Read the **top-level** operation of each expression:\n\n- $x^2 e^x$ — two factors multiplied ⇒ **product rule**.\n- $\\dfrac{\\sin x}{x}$ — a ratio ⇒ **quotient rule**.\n- $(x^3+1)^7$ — a power of an inner expression ⇒ **chain rule**.\n- $x^5+2x$ — a sum of powers ⇒ **power/sum rule**.\n\nThe top-level operation always dictates the first rule; nested pieces may then need further rules.",
-      "explanation_he": "קראו את הפעולה **ברמה העליונה** של כל ביטוי:\n\n- $x^2 e^x$ — שני גורמים מוכפלים ⇐ **כלל המכפלה**.\n- $\\dfrac{\\sin x}{x}$ — מנה ⇐ **כלל המנה**.\n- $(x^3+1)^7$ — חזקה של ביטוי פנימי ⇐ **כלל השרשרת**.\n- $x^5+2x$ — סכום חזקות ⇐ **כלל החזקה/הסכום**.\n\nהפעולה ברמה העליונה תמיד קובעת את הכלל הראשון; חלקים מקוננים עשויים לדרוש כללים נוספים.",
-      "skill_atoms": [
-        "product_rule",
-        "quotient_rule",
-        "chain_rule",
-        "power_rule"
-      ],
-      "left_en": [
-        "$x^2 e^x$",
-        "$\\dfrac{\\sin x}{x}$",
-        "$(x^3+1)^7$",
-        "$x^5+2x$"
-      ],
-      "left_he": [
-        "$x^2 e^x$",
-        "$\\dfrac{\\sin x}{x}$",
-        "$(x^3+1)^7$",
-        "$x^5+2x$"
-      ],
-      "right_en": [
-        "Product rule",
-        "Quotient rule",
-        "Chain rule",
-        "Power / sum rule"
-      ],
-      "right_he": [
-        "כלל המכפלה",
-        "כלל המנה",
-        "כלל השרשרת",
-        "כלל החזקה/הסכום"
-      ],
-      "correct_pairs": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "answer_payload": {
-        "left_en": [
-          "$x^2 e^x$",
-          "$\\dfrac{\\sin x}{x}$",
-          "$(x^3+1)^7$",
-          "$x^5+2x$"
-        ],
-        "left_he": [
-          "$x^2 e^x$",
-          "$\\dfrac{\\sin x}{x}$",
-          "$(x^3+1)^7$",
-          "$x^5+2x$"
-        ],
-        "right_en": [
-          "Product rule",
-          "Quotient rule",
-          "Chain rule",
-          "Power / sum rule"
-        ],
-        "right_he": [
-          "כלל המכפלה",
-          "כלל המנה",
-          "כלל השרשרת",
-          "כלל החזקה/הסכום"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 20,
-      "kind": "open",
-      "difficulty": "medium",
-      "archetypes": [
-        "graphical"
-      ],
-      "needs_review": true,
-      "stem_en": "The graph of $f(x)=x^3-3x$ has a **horizontal tangent** wherever $f'(x)=0$. Find every such point and describe what the graph looks like there.",
-      "stem_he": "לגרף של $f(x)=x^3-3x$ יש **משיק אופקי** בכל מקום שבו $f'(x)=0$. מצאו כל נקודה כזו ותארו כיצד נראה הגרף שם.",
-      "explanation_en": "**Step 1 — Differentiate.** $f'(x)=3x^2-3$.\n\n**Step 2 — Set the derivative to zero.** $3x^2-3=0 \\Rightarrow x^2=1 \\Rightarrow x=\\pm 1$.\n\n**Step 3 — Find the $y$-values.** $f(1)=1-3=-2$ and $f(-1)=-1+3=2$.\n\n**Step 4 — Describe the graph.** There are **two** horizontal tangents, at $(1,-2)$ and $(-1,2)$. Testing the sign of $f'$: for $x<-1$, $f'>0$ (rising); between $-1$ and $1$, $f'<0$ (falling); for $x>1$, $f'>0$ (rising). So $(-1,2)$ is a **local maximum** and $(1,-2)$ is a **local minimum** — the classic shape of a cubic with two turning points.",
-      "explanation_he": "**שלב 1 — גזירה.** $f'(x)=3x^2-3$.\n\n**שלב 2 — השוואה לאפס.** $3x^2-3=0 \\Rightarrow x^2=1 \\Rightarrow x=\\pm 1$.\n\n**שלב 3 — מציאת ערכי $y$.** $f(1)=1-3=-2$ וגם $f(-1)=-1+3=2$.\n\n**שלב 4 — תיאור הגרף.** יש **שני** משיקים אופקיים, ב-$(1,-2)$ וב-$(-1,2)$. בדיקת סימן $f'$: עבור $x<-1$, $f'>0$ (עולה); בין $-1$ ל-$1$, $f'<0$ (יורד); עבור $x>1$, $f'>0$ (עולה). לכן $(-1,2)$ **מקסימום מקומי** ו-$(1,-2)$ **מינימום מקומי** — הצורה הקלאסית של פולינום ממעלה שלישית עם שתי נקודות קיצון.",
-      "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "rubric_en": "Full credit: correct $f'(x)=3x^2-3$, both points $(1,-2)$ and $(-1,2)$, and identification of max/min via sign of $f'$.",
-      "rubric_he": "ניקוד מלא: $f'(x)=3x^2-3$ נכון, שתי הנקודות $(1,-2)$ ו-$(-1,2)$, וזיהוי מקסימום/מינימום לפי סימן $f'$.",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 21,
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "A particle moves along a line with position $s(t)=t^3-4t^2+5t$ (meters, $t$ in seconds). Its velocity is $v(t)=s'(t)$. Find the velocity at $t=2$ s (in m/s).",
-      "stem_he": "חלקיק נע על קו ישר עם מיקום $s(t)=t^3-4t^2+5t$ (מטרים, $t$ בשניות). מהירותו היא $v(t)=s'(t)$. מצאו את המהירות ב-$t=2$ שניות (ב-m/s).",
-      "explanation_en": "**Step 1 — Velocity is the derivative of position.** $v(t)=s'(t)=3t^2-8t+5$ (power + sum rules).\n\n**Step 2 — Substitute $t=2$.** $v(2)=3(4)-8(2)+5=12-16+5=1$.\n\n**Answer:** $v(2)=1$ m/s. The positive sign means the particle is moving in the $+s$ direction at that instant.",
-      "explanation_he": "**שלב 1 — המהירות היא נגזרת המיקום.** $v(t)=s'(t)=3t^2-8t+5$ (כללי חזקה + סכום).\n\n**שלב 2 — הצבת $t=2$.** $v(2)=3(4)-8(2)+5=12-16+5=1$.\n\n**תשובה:** $v(2)=1$ m/s. הסימן החיובי אומר שהחלקיק נע בכיוון $+s$ באותו רגע.",
-      "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "verify": {
-        "expr": "3*2^2 - 8*2 + 5",
-        "expected": 1
-      },
+      "stem_en": "$f(x)=\\sqrt{x^2+9}$. Find $f'(4)$.",
+      "stem_he": "$f(x)=\\sqrt{x^2+9}$. חשבו את $f'(4)$.",
+      "correct_answer": "0.8",
       "answer_payload": {
-        "value": 1
+        "value": 0.8
       },
-      "correct_answer": "1",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 22,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "graphical"
-      ],
-      "stem_en": "How many points on the graph of $f(x)=x^4-2x^2$ have a horizontal tangent line?",
-      "stem_he": "בכמה נקודות על הגרף של $f(x)=x^4-2x^2$ יש משיק אופקי?",
-      "explanation_en": "**Step 1 — A horizontal tangent means $f'(x)=0$.** Differentiate: $f'(x)=4x^3-4x$.\n\n**Step 2 — Factor and solve.** $4x^3-4x=4x(x^2-1)=4x(x-1)(x+1)=0 \\Rightarrow x=0,\\ x=1,\\ x=-1$.\n\n**Step 3 — Count distinct solutions.** Three $x$-values, each giving one point on the graph.\n\n**Answer:** $3$ horizontal tangents (at $x=-1,0,1$). This 'W'-shaped quartic has two minima and one local maximum.",
-      "explanation_he": "**שלב 1 — משיק אופקי פירושו $f'(x)=0$.** גזירה: $f'(x)=4x^3-4x$.\n\n**שלב 2 — פירוק ופתרון.** $4x^3-4x=4x(x^2-1)=4x(x-1)(x+1)=0 \\Rightarrow x=0,\\ x=1,\\ x=-1$.\n\n**שלב 3 — ספירת פתרונות שונים.** שלושה ערכי $x$, כל אחד נותן נקודה אחת בגרף.\n\n**תשובה:** $3$ משיקים אופקיים (ב-$x=-1,0,1$). הפולינום ממעלה רביעית בצורת 'W' עם שני מינימומים ומקסימום מקומי אחד.",
+      "explanation_en": "$f'(x)=\\frac{2x}{2\\sqrt{x^2+9}}=\\frac{x}{\\sqrt{x^2+9}}$. At $4$: $\\frac45=0.8$.",
+      "explanation_he": "$f'(x)=\\frac{2x}{2\\sqrt{x^2+9}}=\\frac{x}{\\sqrt{x^2+9}}$. ב-$4$: $\\frac45=0.8$.",
       "skill_atoms": [
-        "power_rule",
-        "sum_rule"
-      ],
-      "answer_payload": {
-        "value": 3
-      },
-      "correct_answer": "3",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 23,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "stem_en": "Derive the quotient rule $\\left(\\dfrac{f}{g}\\right)' = \\dfrac{f'g-fg'}{g^2}$ from the product rule and the chain rule.",
-      "stem_he": "גזרו את כלל המנה $\\left(\\dfrac{f}{g}\\right)' = \\dfrac{f'g-fg'}{g^2}$ מתוך כלל המכפלה וכלל השרשרת.",
-      "explanation_en": "**Step 1 — Rewrite the quotient as a product.** $\\dfrac{f}{g}=f\\cdot g^{-1}$.\n\n**Step 2 — Differentiate $g^{-1}$ with the chain rule.** $(g^{-1})'=-1\\cdot g^{-2}\\cdot g' = -\\dfrac{g'}{g^2}$.\n\n**Step 3 — Apply the product rule** to $f\\cdot g^{-1}$:\n$$\\left(\\frac{f}{g}\\right)' = f'\\cdot g^{-1} + f\\cdot(g^{-1})' = \\frac{f'}{g} - \\frac{fg'}{g^2}.$$\n\n**Step 4 — Combine over a common denominator $g^2$.**\n$$\\frac{f'}{g}-\\frac{fg'}{g^2} = \\frac{f'g}{g^2}-\\frac{fg'}{g^2} = \\frac{f'g-fg'}{g^2}.$$\n\nThis is exactly the quotient rule, valid wherever $g\\ne 0$.",
-      "explanation_he": "**שלב 1 — כתבו את המנה כמכפלה.** $\\dfrac{f}{g}=f\\cdot g^{-1}$.\n\n**שלב 2 — גזרו את $g^{-1}$ בכלל השרשרת.** $(g^{-1})'=-1\\cdot g^{-2}\\cdot g' = -\\dfrac{g'}{g^2}$.\n\n**שלב 3 — החילו את כלל המכפלה** על $f\\cdot g^{-1}$:\n$$\\left(\\frac{f}{g}\\right)' = f'\\cdot g^{-1} + f\\cdot(g^{-1})' = \\frac{f'}{g} - \\frac{fg'}{g^2}.$$\n\n**שלב 4 — אחדו למכנה משותף $g^2$.**\n$$\\frac{f'}{g}-\\frac{fg'}{g^2} = \\frac{f'g}{g^2}-\\frac{fg'}{g^2} = \\frac{f'g-fg'}{g^2}.$$\n\nזהו בדיוק כלל המנה, תקף בכל מקום שבו $g\\ne 0$.",
-      "skill_atoms": [
-        "quotient_rule",
-        "product_rule",
         "chain_rule"
       ],
-      "answer_payload": {
-        "expected_steps": [
-          "Rewrite $f/g = f\\cdot g^{-1}$",
-          "$(g^{-1})' = -g'/g^2$ via chain rule",
-          "Product rule: $f'/g - fg'/g^2$",
-          "Combine over $g^2$: $(f'g - fg')/g^2$"
-        ]
-      },
-      "expected_steps": [
-        "Rewrite $f/g = f\\cdot g^{-1}$",
-        "$(g^{-1})' = -g'/g^2$ via chain rule",
-        "Product rule: $f'/g - fg'/g^2$",
-        "Combine over $g^2$: $(f'g - fg')/g^2$"
-      ],
-      "rubric_en": "Full credit: rewrite as product, correct chain-rule derivative of $g^{-1}$, product-rule expansion, and combination over $g^2$.",
-      "rubric_he": "ניקוד מלא: כתיבה כמכפלה, נגזרת שרשרת נכונה של $g^{-1}$, פתיחת כלל מכפלה, ואיחוד מעל $g^2$.",
-      "points_level_min": "5pt"
+      "ord": 8
     },
     {
-      "ord": 24,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "For which function is the quotient rule **not** needed, because it can be simplified?",
+      "stem_he": "באיזו פונקציה **אין** צורך בכלל המנה, כי אפשר לפשט?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{x}{x+1}$",
+          "$\\frac{x^2+1}{x-1}$",
+          "$\\frac{1}{x^2+4}+\\frac{x}{x-2}$",
+          "$\\frac{x^3-5x^2}{x}$"
+        ],
+        "options_he": [
+          "$\\frac{x}{x+1}$",
+          "$\\frac{x^2+1}{x-1}$",
+          "$\\frac{1}{x^2+4}+\\frac{x}{x-2}$",
+          "$\\frac{x^3-5x^2}{x}$"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "$\\frac{x^3-5x^2}{x}=x^2-5x$ when $x\\ne0$, and the derivative is $2x-5$.",
+      "explanation_he": "$\\frac{x^3-5x^2}{x}=x^2-5x$ כאשר $x\\ne0$, והנגזרת $2x-5$.",
+      "skill_atoms": [
+        "quotient_rule"
+      ],
+      "ord": 9
+    },
+    {
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "parametric"
-      ],
-      "stem_en": "Let $f(x)=ax^3$ where $a$ is a constant. Given that $f'(2)=36$, find $a$.",
-      "stem_he": "תהי $f(x)=ax^3$ כאשר $a$ קבוע. בהינתן ש-$f'(2)=36$, מצאו את $a$.",
-      "explanation_en": "**Step 1 — Differentiate with the constant-multiple + power rules.** $f'(x)=3ax^2$.\n\n**Step 2 — Substitute $x=2$.** $f'(2)=3a(2)^2=12a$.\n\n**Step 3 — Solve the equation $12a=36$.** $a=\\dfrac{36}{12}=3$.\n\n**Answer:** $a=3$. Working backwards from a known derivative value to a parameter is a standard exam move — differentiate first, then substitute, then solve.",
-      "explanation_he": "**שלב 1 — גזירה עם כללי כפל-בקבוע + חזקה.** $f'(x)=3ax^2$.\n\n**שלב 2 — הצבת $x=2$.** $f'(2)=3a(2)^2=12a$.\n\n**שלב 3 — פתרון המשוואה $12a=36$.** $a=\\dfrac{36}{12}=3$.\n\n**תשובה:** $a=3$. עבודה לאחור מערך נגזרת ידוע אל פרמטר היא מהלך בחינה סטנדרטי — קודם גוזרים, אחר כך מציבים, ואז פותרים.",
-      "skill_atoms": [
-        "power_rule"
-      ],
-      "verify": {
-        "expr": "36/12",
-        "expected": 3
-      },
+      "stem_en": "$f(1)=2$, $f'(1)=3$, and $g(x)=x^2\\cdot f(x)$. Find $g'(1)$.",
+      "stem_he": "$f(1)=2$, $f'(1)=3$, ונתון $g(x)=x^2\\cdot f(x)$. חשבו את $g'(1)$.",
+      "correct_answer": "7",
       "answer_payload": {
-        "value": 3
+        "value": 7
       },
-      "correct_answer": "3",
-      "points_level_min": "4pt"
+      "explanation_en": "$g'(x)=2x\\cdot f(x)+x^2\\cdot f'(x)$. At $1$: $2\\cdot2+1\\cdot3=7$.",
+      "explanation_he": "$g'(x)=2x\\cdot f(x)+x^2\\cdot f'(x)$. ב-$1$: $2\\cdot2+1\\cdot3=7$.",
+      "skill_atoms": [
+        "product_rule"
+      ],
+      "ord": 10
     },
     {
-      "ord": 25,
       "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=\\frac{2x}{x^2+1}$.\n(a) Find $f'(x)$ and simplify the numerator.\n(b) Find the extrema of the function and say what kind they are.",
+      "stem_he": "נתונה $f(x)=\\frac{2x}{x^2+1}$.\n(א) מצאו את $f'(x)$ ופשטו את המונה.\n(ב) מצאו את נקודות הקיצון של הפונקציה וקבעו את סוגן.",
+      "correct_answer": "$(1,1)$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$(1,1)$"
+        ]
+      },
+      "explanation_en": "(a) $f'(x)=\\frac{2(x^2+1)-2x\\cdot2x}{(x^2+1)^2}=\\frac{2-2x^2}{(x^2+1)^2}$.\n\n(b) $2-2x^2=0$, so $x=1$ or $x=-1$. The denominator is always positive, so the sign is that of the numerator: negative at $x=-2$, positive at $x=0$, negative at $x=2$. So a minimum $(-1,-1)$ and a maximum $(1,1)$.",
+      "explanation_he": "(א) $f'(x)=\\frac{2(x^2+1)-2x\\cdot2x}{(x^2+1)^2}=\\frac{2-2x^2}{(x^2+1)^2}$.\n\n(ב) $2-2x^2=0$, ולכן $x=1$ או $x=-1$. המכנה תמיד חיובי, ולכן הסימן נקבע לפי המונה: שלילי ב-$x=-2$, חיובי ב-$x=0$, שלילי ב-$x=2$. לכן מינימום $(-1,-1)$ ומקסימום $(1,1)$.",
+      "skill_atoms": [
+        "quotient_rule",
+        "extremum"
       ],
       "needs_review": true,
-      "stem_en": "For $f(x)=xe^{-x}$, find the $x$-value where the tangent line is horizontal and classify the point as a maximum or minimum. Explain your reasoning.",
-      "stem_he": "עבור $f(x)=xe^{-x}$, מצאו את ערך $x$ שבו המשיק אופקי, וסווגו את הנקודה כמקסימום או מינימום. הסבירו את הנימוק.",
-      "explanation_en": "**Step 1 — Differentiate using the product and chain rules.** With $u=x$ and $v=e^{-x}$: $u'=1$, and by the chain rule $v'=-e^{-x}$. So\n$$f'(x)=1\\cdot e^{-x}+x\\cdot(-e^{-x})=e^{-x}(1-x).$$\n\n**Step 2 — Horizontal tangent means $f'(x)=0$.** Since $e^{-x}>0$ for all $x$, we need $1-x=0$, i.e. $x=1$.\n\n**Step 3 — Classify with the sign of $f'$.** For $x<1$, $1-x>0$ so $f'>0$ (rising); for $x>1$, $1-x<0$ so $f'<0$ (falling). Rising-then-falling ⇒ a **local maximum**.\n\n**Answer:** horizontal tangent at $x=1$; it is a local maximum, with value $f(1)=e^{-1}=\\tfrac{1}{e}\\approx 0.368$.",
-      "explanation_he": "**שלב 1 — גזירה בעזרת כללי המכפלה והשרשרת.** עם $u=x$ ו-$v=e^{-x}$: $u'=1$, ולפי כלל השרשרת $v'=-e^{-x}$. לכן\n$$f'(x)=1\\cdot e^{-x}+x\\cdot(-e^{-x})=e^{-x}(1-x).$$\n\n**שלב 2 — משיק אופקי פירושו $f'(x)=0$.** מאחר ש-$e^{-x}>0$ לכל $x$, דרוש $1-x=0$, כלומר $x=1$.\n\n**שלב 3 — סיווג לפי סימן $f'$.** עבור $x<1$, $1-x>0$ ולכן $f'>0$ (עולה); עבור $x>1$, $1-x<0$ ולכן $f'<0$ (יורד). עולה ואז יורד ⇐ **מקסימום מקומי**.\n\n**תשובה:** משיק אופקי ב-$x=1$; זהו מקסימום מקומי, בערך $f(1)=e^{-1}=\\tfrac{1}{e}\\approx 0.368$.",
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=x\\sqrt{12-x}$.\n(a) Find the domain.\n(b) Show that $f'(x)=\\frac{24-3x}{2\\sqrt{12-x}}$.\n(c) Find the maximum point.\n(d) Find the equation of the tangent at the point where $x=3$.",
+      "stem_he": "נתונה $f(x)=x\\sqrt{12-x}$.\n(א) מצאו את תחום ההגדרה.\n(ב) הראו ש-$f'(x)=\\frac{24-3x}{2\\sqrt{12-x}}$.\n(ג) מצאו את נקודת המקסימום.\n(ד) מצאו את משוואת המשיק בנקודה שבה $x=3$.",
+      "correct_answer": "$(8,16)$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$(8,16)$"
+        ]
+      },
+      "explanation_en": "(a) $12-x\\ge0$, so $x\\le12$.\n\n(b) Product and chain: $f'(x)=\\sqrt{12-x}+x\\cdot\\frac{-1}{2\\sqrt{12-x}}$. A common denominator: $\\frac{2(12-x)-x}{2\\sqrt{12-x}}=\\frac{24-3x}{2\\sqrt{12-x}}$.\n\n(c) $24-3x=0$, so $x=8$. The derivative is positive before $8$ and negative after it, so it is a maximum. $f(8)=8\\sqrt4=16$. The point $(8,16)$.\n\n(d) $f(3)=3\\sqrt9=9$, $f'(3)=\\frac{15}{6}=2.5$. $y-9=2.5(x-3)$, so $y=2.5x+1.5$.",
+      "explanation_he": "(א) $12-x\\ge0$, ולכן $x\\le12$.\n\n(ב) מכפלה ושרשרת: $f'(x)=\\sqrt{12-x}+x\\cdot\\frac{-1}{2\\sqrt{12-x}}$. מכנה משותף: $\\frac{2(12-x)-x}{2\\sqrt{12-x}}=\\frac{24-3x}{2\\sqrt{12-x}}$.\n\n(ג) $24-3x=0$, ולכן $x=8$. הנגזרת חיובית לפני $8$ ושלילית אחריו, ולכן מקסימום. $f(8)=8\\sqrt4=16$. הנקודה $(8,16)$.\n\n(ד) $f(3)=3\\sqrt9=9$, $f'(3)=\\frac{15}{6}=2.5$. $y-9=2.5(x-3)$, כלומר $y=2.5x+1.5$.",
       "skill_atoms": [
         "product_rule",
         "chain_rule",
-        "derivative_exp"
+        "extremum"
       ],
-      "rubric_en": "Full credit: correct $f'(x)=e^{-x}(1-x)$, $x=1$, and max classification via sign change of $f'$.",
-      "rubric_he": "ניקוד מלא: $f'(x)=e^{-x}(1-x)$ נכון, $x=1$, וסיווג מקסימום לפי שינוי סימן $f'$.",
-      "points_level_min": "5pt"
+      "needs_review": true,
+      "ord": 12
     }
   ],
-  "est_minutes": 75,
+  "est_minutes": 45,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": null
 }
