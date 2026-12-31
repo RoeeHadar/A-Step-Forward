@@ -54,6 +54,8 @@ export interface GateBankPick {
   correct?: string;
   correct_answer?: string | null;
   acceptable_answers?: string[];
+  /** Any way of writing the same value is right. */
+  any_form?: boolean;
   rubric?: string | null;
   model_answer?: string | null;
   source_question_id: string;
@@ -157,6 +159,7 @@ function toGatePick(
     options: [],
     correct_answer: q.correct_answer,
     acceptable_answers: q.answer_payload?.acceptable_answers ?? undefined,
+    ...(q.answer_payload?.any_form && { any_form: true }),
     rubric,
     model_answer: model,
     source_question_id: q.id,

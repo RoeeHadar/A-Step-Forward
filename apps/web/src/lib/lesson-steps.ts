@@ -157,19 +157,22 @@ function bare(typed: string): string {
     .replace(/^[a-zA-Z]\s*=\s*/, '')
     .replace(/^[₪$€]\s*/, '')
     .replace(/[\s.]*(?:[א-ת"״׳']+[\s.]*|[%₪°$€])+$/, '')
-    .replace(/(\d)\s*[a-zA-Z]{3,}$/, '$1')
+    .replace(/(\d)\s*[a-zA-Z]{2,}(?:\s+[a-zA-Z]{2,})*\.?$/, '$1')
     .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
     .replace(/^(-?\d+),(\d+)$/, '$1.$2');
 }
 
 function same(typed: string, key: string): boolean {
+  typed = typed.replace(/\s*(?:אחוז(?:ים)?|percent)[\s.]*$/i, '%');
   if (answersMatch(typed, [key])) return true;
   const [a, b] = [bare(typed), bare(key)];
   if (a === '' || b === '') return false;
   const percent = (s: string) => /%\s*$/.test(s);
   // 70% is 0.7. It is 70 only when the answer itself is asked for in percent.
   if (percent(typed) && !percent(key)) {
-    return compareMath(`(${a})/100`, b) === 'equal' || (valueOf(b) > 1 && compareMath(a, b) === 'equal');
+    // A typed decimal may be rounded, so 31% has to look like 0.31 and not like 31/100.
+    const share = Number.isFinite(Number(a)) ? String(Number((Number(a) / 100).toPrecision(12))) : `(${a})/100`;
+    return compareMath(share, b) === 'equal' || (valueOf(b) > 1 && compareMath(a, b) === 'equal');
   }
   if (percent(key) && !percent(typed) && compareMath(a, `(${b})/100`) === 'equal') return true;
   return compareMath(a, b) === 'equal';
@@ -178,9 +181,9 @@ function same(typed: string, key: string): boolean {
 export type TryResult = { right: boolean; slip?: NonNullable<LessonTry['slips']>[number] };
 
 export function checkTry(item: LessonTry, typed: string): TryResult {
-  const letters = (s: string) => s.replace(/[\s*]/g, '');
+  const letters = (s: string) => s.replace(/[\s*()]/g, '').toLowerCase();
   // Copying the question back has the right value and is still not the answer.
-  const copied = item.slips?.find((s) => letters(s.answer) === letters(typed));
+  const copied = item.slips?.find((s) => letters(s.answer) === letters(typed) && same(typed.toLowerCase(), s.answer.toLowerCase()));
   if (copied) return { right: false, slip: copied };
   if (item.accept?.some((key) => same(typed, key))) return { right: true };
   const withoutConstant = typed.replace(/\+\s*c\s*$/i, '');

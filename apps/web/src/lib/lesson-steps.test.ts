@@ -21,13 +21,14 @@ const right = (key: string, typed: string) => checkTry(item([key]), typed).right
 describe('checking a typed answer', () => {
   it.each([
     ['32/3', '10.67'], ['32/3', '32/3'], ['32/3', ' 10.667 '], ['12', '12 ליטר'], ['12', 'x=12'],
-    ['30', '30°'], ['1250', '1,250'], ['1250', '1250 ש"ח'], ['1250', '₪1250'], ['20%', '20'], ['20%', '0.2'], ['7/10', '70%'], ['0.15', '15%'], ['1/8', '12.5%'],
+    ['30', '30°'], ['1250', '1,250'], ['1250', '1250 ש"ח'], ['1250', '₪1250'], ['20%', '20'], ['20%', '0.2'], ['7/10', '70%'], ['0.15', '15%'], ['1/8', '12.5%'], ['7/10', '70 percent'], ['7/10', '70 אחוז'], ['11/36', '31%'],
+    ['21', '21 litres.'], ['21', '21 cubic metres'], ['32/3', '32/3 square units'],
     ['21', '21 litres'], ['21', '21 metres'], ['420', '420 shekels'], ['39', '39 dominoes'],
     ['20', '20%'], ['2.5', '2,5'], ['2.5', '5/2'], ['-3', '−3'], ['2x', '2*x'], ['2x+1', '1+2x'], ['x=3', '3'],
   ])('%s accepts %s', (key, typed) => expect(right(key, typed)).toBe(true));
 
   it.each([
-    ['32/3', '10.2'], ['7/10', '0.7%'], ['7/10', '7%'], ['20%', '2%'], ['12', '-12'], ['12', '1'], ['12', ''], ['12', 'ליטר'], ['2x', '2'], ['1250', '1.25'],
+    ['32/3', '10.2'], ['7/10', '0.7%'], ['7/10', '0.7 percent'], ['7/10', '0.7 אחוז'], ['7/10', '7%'], ['20%', '2%'], ['12', '-12'], ['12', '1'], ['12', ''], ['12', 'ליטר'], ['2x', '2'], ['1250', '1.25'],
     ['3', 'x'],
   ])('%s refuses %s', (key, typed) => expect(right(key, typed)).toBe(false));
 
@@ -42,6 +43,8 @@ describe('checking a typed answer', () => {
   it('does not take the question itself as the answer', () => {
     const copied = { answer: '2(k+1)-1', say_he: 'א', say_en: 'a' };
     expect(checkTry(item(['2k+1'], [copied]), '2(k + 1) - 1')).toEqual({ right: false, slip: copied });
+    expect(checkTry(item(['2k+1'], [copied]), '2(K+1)-1').right).toBe(false);
+    expect(checkTry(item(['2(x+1)'], [{ ...copied, answer: '2x+1' }]), '2(x+1)').right).toBe(true);
     expect(checkTry(item(['2k+1'], [copied]), '1+2k').right).toBe(true);
   });
 });
