@@ -92,10 +92,18 @@ const WHAT: Record<Exclude<WayEvidence['source'], 'said'>, { yes: Name; no: Name
 
 function whatHappened(e: WayEvidence, all: WayEvidence[]): Name {
   if (e.source !== 'said') return WHAT[e.source][e.right ? 'yes' : 'no'];
-  // An area counts for solving too. Which explanation was clearer does not.
-  const area = all.some(
-    (x) => x.source === 'said' && x.about === 'solve' && x.way === e.way && x.at === e.at,
-  );
+  // An area counts for solving too; which explanation was clearer does not. Both can
+  // be saved in one moment with the same way, and then the area is the first of them.
+  const same = (about: WayEvidence['about']) =>
+    all.filter(
+      (x) =>
+        x.source === 'said' &&
+        x.about === about &&
+        x.way === e.way &&
+        x.at === e.at &&
+        x.right === e.right,
+    );
+  const area = same('understand').indexOf(e) < same('solve').length;
   if (!area) return { he: 'ההסבר הזה היה ברור יותר', en: 'this explanation was clearer' };
   return e.right
     ? { he: `אמר שנוח לו עם ${AREA[e.way].he}`, en: `said they are at home with ${AREA[e.way].en}` }

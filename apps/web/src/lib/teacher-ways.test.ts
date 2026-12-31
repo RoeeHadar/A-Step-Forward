@@ -90,6 +90,7 @@ it('starts with nothing, and shows what the answers and the student say', async 
   await recordWays('noa', [...answers('graph', 12, 0), ...answers('numbers', 2, 10)]);
   await recordWays('noa', [
     { key: 'first:weak', kind: 'weak', way: 'words' },
+    { key: 'first:strong', kind: 'strong', way: 'life' },
     { key: 'first:clearer', kind: 'clearer', way: 'life' },
   ]);
   const full = await view();
@@ -102,9 +103,10 @@ it('starts with nothing, and shows what the answers and the student say', async 
     ],
   });
   // Said once, so it is listed once, though it counts for understanding and solving.
-  expect(full.total).toBe(26);
+  expect(full.total).toBe(27);
   const said = full.latest.filter((e) => e.source.en === 'First questions');
   expect(said.map((e) => [e.way.en, e.what.en]).sort()).toEqual([
+    ['Relational', 'said they are at home with how quantities are connected'],
     ['Relational', 'this explanation was clearer'],
     ['Verbal', 'said they find it hard: reading and explaining in words'],
   ]);
