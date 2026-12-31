@@ -1,293 +1,1590 @@
 {
   "concept_id": "probability_conditional_bayes",
-  "title_en": "Conditional Probability & Bayes' Theorem",
-  "title_he": "הסתברות מותנית ומשפט בייס",
-  "summary_en": "Conditional probability $P(A|B)$, the multiplication rule, the law of total probability, and Bayes' theorem with tree diagrams. Israeli Bagrut style.",
-  "summary_he": "הסתברות מותנית $P(A|B)$, כלל הכפל, חוק ההסתברות הכוללת ומשפט בייס עם עצי הסתברות. סגנון בגרות ישראלית.",
+  "title_en": "Conditional probability, tables and tree diagrams",
+  "title_he": "הסתברות מותנית, טבלאות ותרשימי עץ",
+  "summary_en": "How new information changes a probability, and how to put a story in a table or a tree diagram.",
+  "summary_he": "איך מידע חדש משנה הסתברות, ואיך מסדרים סיפור בטבלה או בתרשים עץ.",
   "estimated_minutes": 35,
   "sections": [
     {
       "kind": "intro",
-      "title_en": "When Does Information Change Probability?",
-      "title_he": "מתי מידע משנה הסתברות?",
-      "body_en_md": "**Conditional probability** answers: 'What is the probability of $A$ given that $B$ has already occurred?'\n\n$$P(A|B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) > 0$$\n\nThis 'updates' our probability based on new information. For example, if you know a randomly chosen student passed the final exam, how does that change the probability they also passed the midterm?\n\nConditional probability is the foundation of Bayes' theorem, which is central to medicine (test accuracy), legal reasoning, and machine learning.",
-      "body_he_md": "**הסתברות מותנית** עונה על: 'מה ההסתברות של $A$ בהינתן שכבר ידוע ש-$B$ התרחש?'\n\n$$P(A|B) = \\frac{P(A \\cap B)}{P(B)}, \\quad P(B) > 0$$\n\nזה 'מעדכן' את ההסתברות שלנו בהתבסס על מידע חדש. לדוגמה, אם ידוע שתלמיד עבר את הבחינה הסופית, כיצד זה משנה את ההסתברות שהוא גם עבר את הבחינה האמצע?\n\nהסתברות מותנית היא הבסיס למשפט בייס, המרכזי ברפואה, משפט ולמידת מכונה."
+      "title_en": "New information changes the probability",
+      "title_he": "מידע חדש משנה את ההסתברות",
+      "body_en_md": "A year group has 100 students. One of them is chosen at random:\n\n| | Sport | No sport | Total |\n|---|---|---|---|\n| **Play music** | 10 | 30 | 40 |\n| **No music** | 40 | 20 | 60 |\n| **Total** | 50 | 50 | 100 |\n\nThe probability that they do sport is $\\frac{50}{100}=0.5$.\n\nNow you learn that they **play music**. The other 60 students no longer matter. There are 40 who play music, and only 10 of them do sport: $\\frac{10}{40}=0.25$.",
+      "body_he_md": "בשכבה יש 100 תלמידים. בחרו אחד מהם במקרה:\n\n| | ספורט | בלי ספורט | סה\"כ |\n|---|---|---|---|\n| **מנגנים** | 10 | 30 | 40 |\n| **לא מנגנים** | 40 | 20 | 60 |\n| **סה\"כ** | 50 | 50 | 100 |\n\nההסתברות שהוא עושה ספורט היא $\\frac{50}{100}=0.5$.\n\nעכשיו מגלים לכם שהוא **מנגן**. שאר 60 התלמידים כבר לא רלוונטיים. נשארו 40 מנגנים, ורק 10 מהם עושים ספורט: $\\frac{10}{40}=0.25$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              10,
+              10.2
+            ],
+            "circles": [
+              {
+                "at": [
+                  0.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  6.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  8.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.5,
+                  9.6
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  4.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.5,
+                  8.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  0.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  4.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.5,
+                  7.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  0.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  4.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.5,
+                  6.6
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  0.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  6.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  8.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.5,
+                  5.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  6.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  8.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.5,
+                  4.199999999999999
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  6.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  8.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.5,
+                  3.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  1.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  2.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  3.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  4.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  5.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  6.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  7.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  8.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  9.5,
+                  2.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "accent"
+              },
+              {
+                "at": [
+                  0.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  4.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.5,
+                  1.1999999999999997
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  0.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  1.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  2.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  3.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  4.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  5.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  6.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  7.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  8.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              },
+              {
+                "at": [
+                  9.5,
+                  0.19999999999999962
+                ],
+                "r": 0.36,
+                "tone": "main"
+              }
+            ],
+            "caption_he": "למעלה 40 המנגנים, למטה כל השאר. בצבע הדבש: עושים ספורט.",
+            "caption_en": "On top the 40 who play music, below everyone else. In honey: those who do sport."
+          }
+        ],
+        "key_he": "כשיודעים משהו, מסתכלים רק על מי שמתאים למידע.",
+        "key_en": "Once you know something, look only at those who fit it.",
+        "tries": [
+          {
+            "prompt_he": "ידוע שהתלמיד לא מנגן. מה ההסתברות שהוא עושה ספורט? אפשר לכתוב שבר.",
+            "prompt_en": "You know that the student does not play music. What is the probability that they do sport? You can write a fraction.",
+            "accept": [
+              "40/60",
+              "2/3"
+            ],
+            "hint_he": "כמה לא מנגנים? כמה מהם עושים ספורט?",
+            "hint_en": "How many play no music? How many of them do sport?",
+            "right_he": "$\\frac{40}{60}=\\frac23$. מסתכלים רק על השורה של מי שלא מנגנים.",
+            "right_en": "$\\frac{40}{60}=\\frac23$. Look only at the row of those who play no music.",
+            "slips": [
+              {
+                "answer": "0.4",
+                "say_he": "חילקתם ב-100. אבל נשארו רק 60 תלמידים שלא מנגנים.",
+                "say_en": "You divided by 100. But only 60 students play no music."
+              },
+              {
+                "answer": "0.8",
+                "say_he": "חילקתם בכל מי שעושה ספורט. המידע שקיבלתם הוא על הנגינה.",
+                "say_en": "You divided by everyone who does sport. What you were told is about music."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Key Formulas and Bayes' Theorem",
-      "title_he": "נוסחאות מרכזיות ומשפט בייס",
-      "body_en_md": "### Conditional probability\n$$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$$\n\n### Multiplication rule\n$$P(A \\cap B) = P(A|B)\\cdot P(B) = P(B|A)\\cdot P(A)$$\n\n### Independence check\nEvents $A$ and $B$ are **independent** if and only if $P(A|B) = P(A)$, equivalently $P(A\\cap B)=P(A)P(B)$.\n\n### Law of Total Probability\nIf $B_1, B_2, \\ldots, B_n$ are mutually exclusive and exhaustive (partition of $S$):\n$$P(A) = \\sum_{i=1}^n P(A|B_i)\\cdot P(B_i)$$\n\nMost commonly used with two events $B$ and $B^c$:\n$$P(A) = P(A|B)\\cdot P(B) + P(A|B^c)\\cdot P(B^c)$$\n\n### Bayes' Theorem\n$$P(B|A) = \\frac{P(A|B)\\cdot P(B)}{P(A)}$$\n\nUsing the law of total probability for the denominator:\n$$P(B|A) = \\frac{P(A|B)\\cdot P(B)}{P(A|B)\\cdot P(B) + P(A|B^c)\\cdot P(B^c)}$$\n\n### Probability tree diagrams\nTree diagrams are the clearest way to organize conditional probability calculations. Each branch is labeled with a conditional probability; multiply along branches for joint probabilities, then add across branches for totals.",
-      "body_he_md": "### הסתברות מותנית\n$$P(A|B) = \\frac{P(A \\cap B)}{P(B)}$$\n\n### כלל הכפל\n$$P(A \\cap B) = P(A|B)\\cdot P(B) = P(B|A)\\cdot P(A)$$\n\n### בדיקת עצמאות\nאירועים $A$ ו-$B$ **עצמאיים** אם ורק אם $P(A|B) = P(A)$.\n\n### חוק ההסתברות הכוללת\nאם $B_1, \\ldots, B_n$ זרים ומכסים את $S$:\n$$P(A) = \\sum_{i=1}^n P(A|B_i)\\cdot P(B_i)$$\n\nבשני אירועים:\n$$P(A) = P(A|B)\\cdot P(B) + P(A|B^c)\\cdot P(B^c)$$\n\n### משפט בייס\n$$P(B|A) = \\frac{P(A|B)\\cdot P(B)}{P(A|B)\\cdot P(B) + P(A|B^c)\\cdot P(B^c)}$$\n\n### עצי הסתברות\nעצי הסתברות הם הדרך הברורה ביותר לארגן חישובי הסתברות מותנית. כפל על אורך הענף, חיבור בין ענפים."
+      "title_en": "How to write it",
+      "title_he": "איך כותבים את זה",
+      "body_en_md": "Let $A$ be: does sport, and $B$: plays music. \"The probability of sport, **given** that they play music\" is written like this:\n\n$$P(A\\mid B)$$\n\nThe bar $\\mid$ is read \"given\". What stands to its right is what you already know, and you divide by it. This is called **conditional probability**:\n\n$$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$$\n\nOn top: both. Below: what is known. Here $\\frac{0.1}{0.4}=0.25$, as before.",
+      "body_he_md": "נסמן: $A$ עושה ספורט, $B$ מנגן. את \"ההסתברות לספורט, **בידיעה** שהוא מנגן\" כותבים כך:\n\n$$P(A\\mid B)$$\n\nהקו $\\mid$ נקרא \"בידיעה ש\". מה שמימין לו הוא מה שכבר ידוע, ובו מחלקים. לזה קוראים **הסתברות מותנית**:\n\n$$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$$\n\nלמעלה: גם וגם. למטה: מה שידוע. אצלנו $\\frac{0.1}{0.4}=0.25$, כמו קודם.",
+      "step": {
+        "key_he": "מה שידוע הולך למכנה.",
+        "key_en": "What you know goes in the denominator.",
+        "tries": [
+          {
+            "prompt_he": "$P(A\\cap B)=0.12$ ו-$P(B)=0.3$. כמה זה $P(A\\mid B)$?",
+            "prompt_en": "$P(A\\cap B)=0.12$ and $P(B)=0.3$. What is $P(A\\mid B)$?",
+            "accept": [
+              "0.4",
+              "2/5"
+            ],
+            "hint_he": "מה כתוב מימין לקו? בו מחלקים.",
+            "hint_en": "What is to the right of the bar? Divide by it.",
+            "right_he": "$\\frac{0.12}{0.3}=0.4$.",
+            "right_en": "$\\frac{0.12}{0.3}=0.4$.",
+            "slips": [
+              {
+                "answer": "0.036",
+                "say_he": "כפלתם. כאן מחלקים במה שידוע.",
+                "say_en": "You multiplied. Here you divide by what is known."
+              },
+              {
+                "answer": "2.5",
+                "say_he": "החלוקה התהפכה. הסתברות לא יכולה להיות יותר מ-1.",
+                "say_en": "The division is upside down. A probability cannot be more than 1."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "The order matters",
+      "title_he": "הסדר חשוב",
+      "body_en_md": "Two questions that sound alike:\n\n- Out of those who play music, what part does sport? $\\frac{10}{40}=0.25$\n- Out of those who do sport, what part plays music? $\\frac{10}{50}=0.2$\n\nThe same 10 students on top, but **a different group below**.",
+      "body_he_md": "שתי שאלות שנשמעות דומות:\n\n- מתוך המנגנים, איזה חלק עושים ספורט? $\\frac{10}{40}=0.25$\n- מתוך עושי הספורט, איזה חלק מנגנים? $\\frac{10}{50}=0.2$\n\nאותם 10 תלמידים למעלה, אבל **קבוצה אחרת למטה**.",
+      "step": {
+        "key_he": "שאלו קודם: מתוך מי?",
+        "key_en": "First ask: out of whom?",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$A$ עושה ספורט, $B$ מנגן:\n\n$$P(A\\mid B)=\\frac{10}{40}$$\n\n$$P(B\\mid A)=\\frac{10}{50}$$",
+            "body_en": "$A$ does sport, $B$ plays music:\n\n$$P(A\\mid B)=\\frac{10}{40}$$\n\n$$P(B\\mid A)=\\frac{10}{50}$$"
+          },
+          {
+            "kind": "graph",
+            "body_he": "כל עמודה היא חלק מתוך קבוצה אחרת, ולכן הן לא שוות.",
+            "body_en": "Each bar is a part of a different group, so they are not equal.",
+            "figure": {
+              "type": "bars",
+              "max": 0.5,
+              "bars": [
+                {
+                  "value": 0.25,
+                  "tone": "accent",
+                  "text_he": "מתוך המנגנים",
+                  "text_en": "Of music"
+                },
+                {
+                  "value": 0.2,
+                  "text_he": "מתוך הספורט",
+                  "text_en": "Of sport"
+                }
+              ],
+              "alt_he": "שתי עמודות: 0.25 מתוך המנגנים ו-0.2 מתוך עושי הספורט.",
+              "alt_en": "Two bars: 0.25 of those who play music and 0.2 of those who do sport."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "דמיינו שני עיגולים שחופפים מעט. החלק המשותף הוא אותו חלק, אבל פעם מודדים אותו מול העיגול הקטן ופעם מול הגדול.",
+            "body_en": "Picture two circles that overlap a little. The shared part is the same, but once you measure it against the small circle and once against the large one.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                10,
+                5.6
+              ],
+              "circles": [
+                {
+                  "at": [
+                    3.7,
+                    2.8
+                  ],
+                  "r": 2.3,
+                  "tone": "none"
+                },
+                {
+                  "at": [
+                    6.6,
+                    2.8
+                  ],
+                  "r": 2.6,
+                  "tone": "none"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    2.5,
+                    2.8
+                  ],
+                  "text": "30"
+                },
+                {
+                  "at": [
+                    5.05,
+                    2.8
+                  ],
+                  "text": "10"
+                },
+                {
+                  "at": [
+                    7.6,
+                    2.8
+                  ],
+                  "text": "40"
+                }
+              ],
+              "alt_he": "שני עיגולים: רק מנגנים 30, שניהם 10, רק ספורט 40.",
+              "alt_en": "Two circles: music only 30, both 10, sport only 40."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "\"מתוך המנגנים\" ו\"מתוך עושי הספורט\" אלה שתי קבוצות. לפני כל חישוב, הקיפו בשאלה את המילים שאומרות מתוך מי.",
+            "body_en": "\"Out of those who play music\" and \"out of those who do sport\" are two groups. Before any calculation, circle the words in the question that say out of whom."
+          },
+          {
+            "kind": "life",
+            "body_he": "כמעט כל נהגי המרוצים מחזיקים רישיון נהיגה. כמעט אף אחד מבעלי הרישיון אינו נהג מרוצים. אותם אנשים, שתי שאלות שונות לגמרי.",
+            "body_en": "Almost all racing drivers have a driving licence. Almost nobody with a driving licence is a racing driver. The same people, two completely different questions."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "איזו שאלה מתאימה ל-10 חלקי 50?",
+            "prompt_en": "Which question fits 10 divided by 50?",
+            "options_he": [
+              "מה ההסתברות שתלמיד מנגן ועושה ספורט?",
+              "מה ההסתברות שמי שמנגן עושה ספורט?",
+              "מה ההסתברות שמי שעושה ספורט מנגן?"
+            ],
+            "options_en": [
+              "What is the probability that a student plays music and does sport?",
+              "What is the probability that someone who plays music does sport?",
+              "What is the probability that someone who does sport plays music?"
+            ],
+            "correct": 2,
+            "hint_he": "מי הם ה-50?",
+            "hint_en": "Who are the 50?",
+            "right_he": "ה-50 הם עושי הספורט, ולכן הם הקבוצה הידועה.",
+            "right_en": "The 50 are those who do sport, so they are the known group."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "title_en": "Worked Example 1 — Medical Test",
-      "title_he": "דוגמה פתורה 1 — בדיקה רפואית",
-      "body_en_md": "**Problem:** A disease affects $1\\%$ of the population. A test for the disease has:\n- Sensitivity (true positive rate): $P(+|\\text{disease}) = 0.95$\n- Specificity (true negative rate): $P(-|\\text{no disease}) = 0.90$\n\nGiven a positive test result, what is the probability the person has the disease?\n\n**Setup:** Let $D$ = has disease, $+$ = positive test.\n- $P(D) = 0.01$, $P(D^c)=0.99$\n- $P(+|D)=0.95$, $P(+|D^c)=0.10$\n\n**Law of Total Probability:**\n$$P(+) = 0.95\\cdot0.01 + 0.10\\cdot0.99 = 0.0095+0.099 = 0.1085$$\n\n**Bayes' Theorem:**\n$$P(D|+) = \\frac{0.95\\cdot0.01}{0.1085} = \\frac{0.0095}{0.1085} \\approx 0.0876 \\approx 8.8\\%$$\n\n**Insight:** Even with a positive test, there's only ~8.8% chance of having the disease! This is the **base rate fallacy** — the disease is so rare that false positives dominate.",
-      "body_he_md": "**בעיה:** מחלה פוגעת ב-$1\\%$ מהאוכלוסייה. בדיקה קיימת:\n- רגישות: $P(+|D) = 0.95$\n- סגוליות: $P(-|D^c) = 0.90$\n\nנתון תוצאת בדיקה חיובית, מה ההסתברות שלאדם יש המחלה?\n\n**הגדרה:** $D$ = יש מחלה.\n- $P(D)=0.01$, $P(+|D)=0.95$, $P(+|D^c)=0.10$\n\n**חוק ההסתברות הכוללת:**\n$$P(+) = 0.95\\cdot0.01 + 0.10\\cdot0.99 = 0.1085$$\n\n**משפט בייס:**\n$$P(D|+) = 0.0095/0.1085 \\approx 8.8\\%$$\n\n**תובנה:** אפילו עם בדיקה חיובית, רק כ-8.8% סיכוי למחלה! זוהי **טעות שיעור הבסיס**."
+      "title_en": "The second draw depends on the first",
+      "title_he": "ההוצאה השנייה תלויה בראשונה",
+      "body_en_md": "**A jar holds 3 red balls and 2 blue ones. Two are taken out, without putting back. What is the probability that both are red?**\n\nFirst draw: 3 red out of 5, which is $\\frac35$.\n\nIf it was red, 4 balls are left and only 2 of them are red: $\\frac24$.\n\nBoth the first and the second, so multiply along the branch:\n\n$$\\frac35\\cdot\\frac24=\\frac{6}{20}=0.3$$\n\nThe second branches in the diagram are really conditional probabilities: what happens **after** a red one came out.",
+      "body_he_md": "**בכד 3 כדורים אדומים ו-2 כחולים. מוציאים שניים, בלי להחזיר. מה ההסתברות ששניהם אדומים?**\n\nבראשונה: 3 אדומים מתוך 5, כלומר $\\frac35$.\n\nאם יצא אדום, נשארו 4 כדורים ורק 2 מהם אדומים: $\\frac24$.\n\nגם הראשון וגם השני, ולכן כופלים לאורך הענף:\n\n$$\\frac35\\cdot\\frac24=\\frac{6}{20}=0.3$$\n\nהענפים השניים בתרשים הם בעצם הסתברויות מותנות: מה קורה **אחרי** שכבר יצא אדום.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "3/5",
+                "then": [
+                  {
+                    "p": "2/4",
+                    "tone": "accent",
+                    "text_he": "אדום",
+                    "text_en": "Red"
+                  },
+                  {
+                    "p": "2/4",
+                    "text_he": "כחול",
+                    "text_en": "Blue"
+                  }
+                ],
+                "tone": "accent",
+                "text_he": "אדום",
+                "text_en": "Red"
+              },
+              {
+                "p": "2/5",
+                "then": [
+                  {
+                    "p": "3/4",
+                    "text_he": "אדום",
+                    "text_en": "Red"
+                  },
+                  {
+                    "p": "1/4",
+                    "text_he": "כחול",
+                    "text_en": "Blue"
+                  }
+                ],
+                "text_he": "כחול",
+                "text_en": "Blue"
+              }
+            ],
+            "alt_he": "תרשים עץ: אדום 3/5 ואחריו אדום 2/4 או כחול 2/4; כחול 2/5 ואחריו אדום 3/4 או כחול 1/4.",
+            "alt_en": "A tree diagram: red 3/5, then red 2/4 or blue 2/4; blue 2/5, then red 3/4 or blue 1/4."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה ההסתברות ששני הכדורים כחולים?",
+            "prompt_en": "What is the probability that both balls are blue?",
+            "accept": [
+              "1/10",
+              "0.1",
+              "2/20"
+            ],
+            "hint_he": "כמה כחולים נשארו אחרי שיצא כחול? מתוך כמה?",
+            "hint_en": "How many blue ones are left after a blue one came out? Out of how many?",
+            "right_he": "$\\frac25\\cdot\\frac14=\\frac{2}{20}=0.1$.",
+            "right_en": "$\\frac25\\cdot\\frac14=\\frac{2}{20}=0.1$.",
+            "slips": [
+              {
+                "answer": "0.16",
+                "say_he": "חישבתם כאילו החזירו את הכדור. אחרי ההוצאה הראשונה נשארו 4 כדורים.",
+                "say_en": "You worked as if the ball was put back. After the first draw 4 balls are left."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "title_en": "Worked Example 2 — Balls and Urns",
-      "title_he": "דוגמה פתורה 2 — כדורים וכדים",
-      "body_en_md": "**Problem:** Urn A has 3 red and 2 blue balls; Urn B has 1 red and 4 blue balls. A fair coin is flipped: heads → pick from A; tails → pick from B. A red ball is drawn. What is the probability it came from urn A?\n\n**Tree diagram:**\n- $P(A)=0.5$, $P(B)=0.5$\n- $P(\\text{red}|A)=3/5$, $P(\\text{red}|B)=1/5$\n\n**Total probability of red:**\n$$P(\\text{red}) = (3/5)(0.5)+(1/5)(0.5) = 3/10+1/10 = 4/10 = 2/5$$\n\n**Bayes:**\n$$P(A|\\text{red}) = \\frac{(3/5)(1/2)}{2/5} = \\frac{3/10}{2/5} = \\frac{3}{10}\\cdot\\frac{5}{2} = \\frac{3}{4}$$",
-      "body_he_md": "**בעיה:** כד א׳ מכיל 3 כדורים אדומים ו-2 כחולים; כד ב׳ מכיל 1 אדום ו-4 כחולים. מטביעים מטבע: עץ → שולים מא׳; פלי → שולים מב׳. שולה כדור אדום. מה ההסתברות שבא מכד א׳?\n\n**עץ:**\n- $P(R|A)=3/5$, $P(R|B)=1/5$\n\n**סה״כ אדום:** $P(R)=3/10+1/10=2/5$\n\n**בייס:** $P(A|R)=(3/10)/(2/5)=3/4$"
+      "title_en": "Several ways to the same result",
+      "title_he": "כמה דרכים לאותה תוצאה",
+      "body_en_md": "**Maya takes the bus on 70% of days and rides a bicycle on the others. By bus she is late 20% of the time, and by bicycle 10%. What is the probability that she is late on a given day?**\n\nThere are two ways to be late:\n\n- Bus and late: $0.7\\cdot0.2=0.14$\n- Bicycle and late: $0.3\\cdot0.1=0.03$\n\nOne or the other, so add: $0.14+0.03=0.17$.",
+      "body_he_md": "**מאיה נוסעת באוטובוס ב-70% מהימים ובשאר הימים באופניים. באוטובוס היא מאחרת ב-20% מהנסיעות, ובאופניים ב-10%. מה ההסתברות שהיא מאחרת ביום מסוים?**\n\nיש שתי דרכים לאחר:\n\n- אוטובוס ואיחור: $0.7\\cdot0.2=0.14$\n- אופניים ואיחור: $0.3\\cdot0.1=0.03$\n\nזו או זו, ולכן מחברים: $0.14+0.03=0.17$.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "0.7",
+                "then": [
+                  {
+                    "p": "0.2",
+                    "tone": "accent",
+                    "text_he": "איחור",
+                    "text_en": "Late"
+                  },
+                  {
+                    "p": "0.8",
+                    "text_he": "בזמן",
+                    "text_en": "On time"
+                  }
+                ],
+                "text_he": "אוטובוס",
+                "text_en": "Bus"
+              },
+              {
+                "p": "0.3",
+                "then": [
+                  {
+                    "p": "0.1",
+                    "tone": "accent",
+                    "text_he": "איחור",
+                    "text_en": "Late"
+                  },
+                  {
+                    "p": "0.9",
+                    "text_he": "בזמן",
+                    "text_en": "On time"
+                  }
+                ],
+                "text_he": "אופניים",
+                "text_en": "Bicycle"
+              }
+            ],
+            "alt_he": "תרשים עץ: אוטובוס 0.7 עם איחור 0.2; אופניים 0.3 עם איחור 0.1.",
+            "alt_en": "A tree diagram: bus 0.7 with late 0.2; bicycle 0.3 with late 0.1."
+          }
+        ],
+        "key_he": "לאורך ענף כופלים. בין ענפים מחברים.",
+        "key_en": "Multiply along a branch. Add between branches.",
+        "tries": [
+          {
+            "prompt_he": "בכד עם 3 אדומים ו-2 כחולים, בלי החזרה: מה ההסתברות לאחד מכל צבע?",
+            "prompt_en": "From the jar with 3 red and 2 blue, without putting back: what is the probability of one of each colour?",
+            "accept": [
+              "0.6",
+              "3/5",
+              "12/20"
+            ],
+            "hint_he": "יש שתי דרכים: אדום ואז כחול, או כחול ואז אדום.",
+            "hint_en": "There are two ways: red then blue, or blue then red.",
+            "right_he": "$\\frac35\\cdot\\frac24+\\frac25\\cdot\\frac34=0.3+0.3=0.6$.",
+            "right_en": "$\\frac35\\cdot\\frac24+\\frac25\\cdot\\frac34=0.3+0.3=0.6$.",
+            "slips": [
+              {
+                "answer": "0.3",
+                "say_he": "זו רק דרך אחת. מה עם הסדר ההפוך?",
+                "say_en": "That is only one way. What about the other order?"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Common Pitfalls",
-      "title_he": "טעויות נפוצות",
-      "body_en_md": "- **Confusing $P(A|B)$ with $P(B|A)$** — the medical test fallacy: $P(+|D)\\ne P(D|+)$.\n- **Forgetting to normalize** — in Bayes' theorem, divide by the total probability of the evidence.\n- **Ignoring base rates** — a highly sensitive test on a rare disease still gives mostly false positives.\n- **Not drawing a tree** — probability trees prevent calculation errors in multi-stage problems.",
-      "body_he_md": "- **בלבול בין $P(A|B)$ ל-$P(B|A)$** — טעות הבדיקה הרפואית: $P(+|D)\\ne P(D|+)$.\n- **שכחת הנרמול** — במשפט בייס, חלק בהסתברות הכוללת של הראיה.\n- **התעלמות משיעורי בסיס** — בדיקה רגישה על מחלה נדירה נותנת בעיקר חיובים כוזבים.\n- **אי-ציור עץ** — עצי הסתברות מונעים שגיאות חישוב בבעיות רב-שלביות."
+      "kind": "worked_example",
+      "title_en": "Going backwards",
+      "title_he": "הולכים אחורה",
+      "body_en_md": "**Today Maya was late. What is the probability that she took the bus?**\n\nYou know that she was late, so being late goes in the denominator:\n\n$$\\frac{0.14}{0.17}\\approx0.82$$\n\nThink of 100 days: on 14 of them bus and late, on 3 bicycle and late. Out of the 17 late days, 14 were by bus.\n\nBefore you knew she was late, the probability of the bus was 0.7. Being late raised it.",
+      "body_he_md": "**היום מאיה איחרה. מה ההסתברות שהיא נסעה באוטובוס?**\n\nידוע שאיחרה, ולכן האיחורים הולכים למכנה:\n\n$$\\frac{0.14}{0.17}\\approx0.82$$\n\nאפשר לחשוב על 100 ימים: ב-14 מהם אוטובוס ואיחור, ב-3 אופניים ואיחור. מתוך 17 ימי האיחור, 14 היו באוטובוס.\n\nלפני שידענו שאיחרה, ההסתברות לאוטובוס הייתה 0.7. האיחור העלה אותה.",
+      "step": {
+        "key_he": "קשה עם אחוזים? דמיינו 100 או 1,000 מקרים וספרו.",
+        "key_en": "Stuck with percentages? Imagine 100 or 1,000 cases and count.",
+        "tries": [
+          {
+            "prompt_he": "מאיה הגיעה בזמן. מה ההסתברות שרכבה על אופניים? אפשר לכתוב שבר.",
+            "prompt_en": "Maya was on time. What is the probability that she rode her bicycle? You can write a fraction.",
+            "accept": [
+              "27/83",
+              "0.27/0.83",
+              "0.325"
+            ],
+            "hint_he": "בכמה מתוך 100 ימים היא מגיעה בזמן? בכמה מהם באופניים?",
+            "hint_en": "On how many of 100 days is she on time? On how many of those by bicycle?",
+            "right_he": "בזמן באוטובוס: $0.7\\cdot0.8=0.56$. בזמן באופניים: $0.3\\cdot0.9=0.27$. לכן $\\frac{0.27}{0.83}=\\frac{27}{83}$, בערך $0.33$.",
+            "right_en": "On time by bus: $0.7\\cdot0.8=0.56$. On time by bicycle: $0.3\\cdot0.9=0.27$. So $\\frac{0.27}{0.83}=\\frac{27}{83}$, about $0.33$.",
+            "slips": [
+              {
+                "answer": "0.27",
+                "say_he": "זו ההסתברות לאופניים וגם בזמן. נשאר לחלק במה שידוע: שהגיעה בזמן.",
+                "say_en": "That is bicycle and on time. Now divide by what you know: she was on time."
+              },
+              {
+                "answer": "0.9",
+                "say_he": "זה ההפך: ההסתברות להגיע בזמן, בידיעה שרכבה על אופניים.",
+                "say_en": "That is the reverse: the probability of being on time, given the bicycle."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Filling a table from a story",
+      "title_he": "משלימים טבלה מתוך סיפור",
+      "body_en_md": "**60% of the students are girls. 30% of the girls study physics. In all, 26% of the students study physics. What is the probability that a boy studies physics?**\n\nGirls who study physics: $0.6\\cdot0.3=0.18$. The rest by subtracting:\n\n| | Physics | None | Total |\n|---|---|---|---|\n| **Girls** | 0.18 | 0.42 | 0.6 |\n| **Boys** | **0.08** | 0.32 | 0.4 |\n| **Total** | 0.26 | 0.74 | 1 |\n\n\"A boy\" is what is known: $\\frac{0.08}{0.4}=0.2$.",
+      "body_he_md": "**60% מהתלמידים הן בנות. 30% מהבנות לומדות פיזיקה. בסך הכול 26% מהתלמידים לומדים פיזיקה. מה ההסתברות שבן לומד פיזיקה?**\n\nבנות שלומדות פיזיקה: $0.6\\cdot0.3=0.18$. השאר בהחסרה:\n\n| | פיזיקה | בלי | סה\"כ |\n|---|---|---|---|\n| **בנות** | 0.18 | 0.42 | 0.6 |\n| **בנים** | **0.08** | 0.32 | 0.4 |\n| **סה\"כ** | 0.26 | 0.74 | 1 |\n\n\"בן\" הוא הידוע: $\\frac{0.08}{0.4}=0.2$.",
+      "step": {
+        "key_he": "\"30% מהבנות\" זה לא 30% מכולם. קודם כופלים בחלק של הבנות.",
+        "key_en": "\"30% of the girls\" is not 30% of everyone. First multiply by the share of girls.",
+        "tries": [
+          {
+            "prompt_he": "לפי הטבלה: מה ההסתברות שמי שלומד פיזיקה הוא בן? אפשר לכתוב שבר.",
+            "prompt_en": "From the table: what is the probability that someone who studies physics is a boy? You can write a fraction.",
+            "accept": [
+              "4/13",
+              "8/26",
+              "0.08/0.26",
+              "0.308"
+            ],
+            "hint_he": "עכשיו הידוע הוא פיזיקה. איזו עמודה?",
+            "hint_en": "Now physics is what is known. Which column?",
+            "right_he": "$\\frac{0.08}{0.26}=\\frac{4}{13}$, בערך $0.31$.",
+            "right_en": "$\\frac{0.08}{0.26}=\\frac{4}{13}$, about $0.31$.",
+            "slips": [
+              {
+                "answer": "0.2",
+                "say_he": "0.2 הוא החלק מתוך הבנים. כאן שואלים מתוך לומדי הפיזיקה.",
+                "say_en": "0.2 is out of the boys. This question is out of those who study physics."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "And if the information changes nothing?",
+      "title_he": "ואם המידע לא משנה כלום?",
+      "body_en_md": "Toss a coin twice. The first toss was heads. The probability of heads on the second is still $0.5$, because the coin does not remember.\n\nWhen the information changes nothing, the events are called **independent**:\n\n$$P(A\\mid B)=P(A)$$\n\nWith the students it is different: the probability of sport is $0.5$, but given that the student plays music it is $0.25$. So those events are dependent.",
+      "body_he_md": "מטילים מטבע פעמיים. בפעם הראשונה יצא עץ. ההסתברות לעץ בפעם השנייה עדיין $0.5$, כי המטבע לא זוכר.\n\nכשהמידע לא משנה, אומרים שהמאורעות **בלתי תלויים**:\n\n$$P(A\\mid B)=P(A)$$\n\nאצל התלמידים זה לא כך: ההסתברות לספורט היא $0.5$, אבל בידיעה שהתלמיד מנגן היא $0.25$. לכן המאורעות תלויים.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "$P(A)=0.4$, $P(B)=0.5$, $P(A\\cap B)=0.2$. האם $A$ ו-$B$ תלויים?",
+            "prompt_en": "$P(A)=0.4$, $P(B)=0.5$, $P(A\\cap B)=0.2$. Are $A$ and $B$ dependent?",
+            "options_he": [
+              "בלתי תלויים",
+              "תלויים"
+            ],
+            "options_en": [
+              "Independent",
+              "Dependent"
+            ],
+            "correct": 0,
+            "hint_he": "חשבו את $P(A\\mid B)$ והשוו ל-$P(A)$.",
+            "hint_en": "Work out $P(A\\mid B)$ and compare it with $P(A)$.",
+            "right_he": "$P(A\\mid B)=\\frac{0.2}{0.5}=0.4$, בדיוק כמו $P(A)$. המידע לא שינה כלום.",
+            "right_en": "$P(A\\mid B)=\\frac{0.2}{0.5}=0.4$, exactly like $P(A)$. The information changed nothing."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take from here",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. \"Given\": look only at that group, and divide by it.\n2. $P(A\\mid B)$ and $P(B\\mid A)$ are two different questions.\n3. In a tree diagram: multiply along a branch, add between branches.\n4. A story with two properties? A table, and the rest by subtracting.\n5. The information does not change the probability? The events are independent.\n\nNow on your own.",
+      "body_he_md": "1. \"בידיעה ש\": מסתכלים רק על הקבוצה הזאת, ובה מחלקים.\n2. $P(A\\mid B)$ ו-$P(B\\mid A)$ הן שתי שאלות שונות.\n3. בתרשים עץ: לאורך ענף כופלים, בין ענפים מחברים.\n4. סיפור עם שתי תכונות? טבלה, והשאר בהחסרה.\n5. המידע לא משנה את ההסתברות? המאורעות בלתי תלויים.\n\nעכשיו לבד.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "מכונה א מייצרת 60% מהמוצרים, ו-5% מהם פגומים. מכונה ב מייצרת את השאר, ו-10% מהם פגומים. מה ההסתברות שמוצר פגום?",
+            "prompt_en": "Machine A makes 60% of the products, and 5% of those are faulty. Machine B makes the rest, and 10% of those are faulty. What is the probability that a product is faulty?",
+            "accept": [
+              "0.07",
+              "7/100"
+            ],
+            "hint_he": "שתי דרכים להיות פגום. כפלו כל אחת וחברו.",
+            "hint_en": "Two ways to be faulty. Multiply each and add.",
+            "right_he": "$0.6\\cdot0.05+0.4\\cdot0.1=0.03+0.04=0.07$.",
+            "right_en": "$0.6\\cdot0.05+0.4\\cdot0.1=0.03+0.04=0.07$.",
+            "slips": [
+              {
+                "answer": "0.15",
+                "say_he": "חיברתם את האחוזים. כל אחד מהם הוא מתוך מכונה אחרת.",
+                "say_en": "You added the percentages. Each one is out of a different machine."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מצאו מוצר פגום. מה ההסתברות שהוא ממכונה ב? אפשר לכתוב שבר.",
+            "prompt_en": "A faulty product was found. What is the probability that it came from machine B? You can write a fraction.",
+            "accept": [
+              "4/7",
+              "0.04/0.07"
+            ],
+            "hint_he": "הידוע הוא שהמוצר פגום. מה במכנה?",
+            "hint_en": "You know that it is faulty. What goes in the denominator?",
+            "right_he": "$\\frac{0.04}{0.07}=\\frac47$, בערך $0.57$. מכונה ב מייצרת פחות, ובכל זאת רוב הפגומים שלה.",
+            "right_en": "$\\frac{0.04}{0.07}=\\frac47$, about $0.57$. Machine B makes fewer products, and still most of the faulty ones are its own.",
+            "slips": [
+              {
+                "answer": "0.04",
+                "say_he": "זו ההסתברות למכונה ב וגם פגום. נשאר לחלק ב-0.07.",
+                "say_en": "That is machine B and faulty. Now divide by 0.07."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "questions": [
     {
-      "id": "q1",
-      "kind": "mcq",
+      "kind": "numeric",
       "difficulty": "easy",
-      "skill_atoms": [
-        "probability_conditional_bayes_compute_conditional"
-      ],
-      "stem_en": "$P(A)=0.6$, $P(B)=0.5$, $P(A\\cap B)=0.3$. Find $P(A|B)$.",
-      "stem_he": "$P(A)=0.6$, $P(B)=0.5$, $P(A\\cap B)=0.3$. מצא $P(A|B)$.",
+      "stem_en": "A class has 30 students. 12 play chess, and 3 of those also dance. A student who plays chess is chosen. What is the probability that they dance?",
+      "stem_he": "בכיתה 30 תלמידים. 12 משחקים שחמט, ומתוכם 3 גם רוקדים. בחרו תלמיד שמשחק שחמט. מה ההסתברות שהוא רוקד?",
+      "correct_answer": "0.25",
       "answer_payload": {
-        "options_en": [
-          "$0.6$",
-          "$0.5$",
-          "$0.3$",
-          "$0.18$"
-        ],
-        "options_he": [
-          "$0.6$",
-          "$0.5$",
-          "$0.3$",
-          "$0.18$"
-        ],
-        "correct_index": 0
+        "value": 0.25
       },
-      "explanation_en": "$P(A|B)=P(A\\cap B)/P(B)=0.3/0.5=0.6$.",
-      "explanation_he": "$P(A|B)=0.3/0.5=0.6$.",
-      "facets": [
-        "three_way_tables"
-      ]
+      "explanation_en": "Look only at the 12 who play chess: $\\frac{3}{12}=0.25$.",
+      "explanation_he": "מסתכלים רק על 12 שחקני השחמט: $\\frac{3}{12}=0.25$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 1
     },
     {
-      "id": "q2",
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "$A$: it rains. $B$: it is winter. What does $P(A\\mid B)$ mean?",
+      "stem_he": "$A$: יורד גשם. $B$: חורף. מה אומר $P(A\\mid B)$?",
+      "answer_payload": {
+        "options_en": [
+          "The probability of winter, given that it rains",
+          "The probability of rain and winter",
+          "The probability of rain, given that it is winter",
+          "The probability of rain or winter"
+        ],
+        "options_he": [
+          "ההסתברות שחורף, בידיעה שיורד גשם",
+          "ההסתברות לגשם וגם לחורף",
+          "ההסתברות לגשם, בידיעה שחורף",
+          "ההסתברות לגשם או לחורף"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "What stands to the right of the bar is what you already know.",
+      "explanation_he": "מה שמימין לקו הוא מה שכבר ידוע.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$P(A\\cap B)=0.3$ and $P(B)=0.5$. Find $P(A\\mid B)$.",
+      "stem_he": "$P(A\\cap B)=0.3$ ו-$P(B)=0.5$. מצאו את $P(A\\mid B)$.",
+      "correct_answer": "0.6",
+      "answer_payload": {
+        "value": 0.6
+      },
+      "explanation_en": "$\\frac{0.3}{0.5}=0.6$.",
+      "explanation_he": "$\\frac{0.3}{0.5}=0.6$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 3
+    },
+    {
       "kind": "true_false",
       "difficulty": "easy",
-      "skill_atoms": [
-        "probability_conditional_bayes_independence_check"
-      ],
-      "stem_en": "If $P(A|B)=P(A)$, then $A$ and $B$ are independent.",
-      "stem_he": "אם $P(A|B)=P(A)$, אז $A$ ו-$B$ עצמאיים.",
+      "stem_en": "True or false: $P(A\\mid B)$ and $P(B\\mid A)$ are always equal.",
+      "stem_he": "נכון או לא נכון: $P(A\\mid B)$ ו-$P(B\\mid A)$ תמיד שוות.",
+      "correct_answer": "false",
       "answer_payload": {
-        "correct": true
+        "value": false
       },
-      "explanation_en": "True. $P(A|B)=P(A)$ is the definition of independence (knowing $B$ doesn't change $P(A)$). ✓",
-      "explanation_he": "נכון. $P(A|B)=P(A)$ היא ההגדרה של עצמאות. ✓"
+      "explanation_en": "The top is the same, but you divide by a different group. That is how the students gave 0.25 and 0.2.",
+      "explanation_he": "המונה זהה, אבל מחלקים בקבוצה אחרת. כך יצא 0.25 מול 0.2 אצל התלמידים.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 4
     },
     {
-      "id": "q3",
-      "kind": "mcq",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "probability_conditional_bayes_multiplication_rule"
-      ],
-      "stem_en": "A box has 5 red and 3 blue balls. Two balls are drawn without replacement. What is the probability both are red?",
-      "stem_he": "קופסה מכילה 5 כדורים אדומים ו-3 כחולים. שולים שני כדורים ללא החזרה. מה ההסתברות ששניהם אדומים?",
-      "answer_payload": {
-        "options_en": [
-          "$\\dfrac{5}{14}$",
-          "$\\dfrac{25}{64}$",
-          "$\\dfrac{1}{2}$",
-          "$\\dfrac{2}{7}$"
-        ],
-        "options_he": [
-          "$\\dfrac{5}{14}$",
-          "$\\dfrac{25}{64}$",
-          "$\\dfrac{1}{2}$",
-          "$\\dfrac{2}{7}$"
-        ],
-        "correct_index": 0
-      },
-      "explanation_en": "$P(\\text{1st red})=5/8$. $P(\\text{2nd red}|\\text{1st red})=4/7$. $P(\\text{both red})=5/8\\cdot4/7=20/56=5/14$.",
-      "explanation_he": "$P(\\text{both red})=5/8\\cdot4/7=5/14$."
-    },
-    {
-      "id": "q4",
       "kind": "numeric",
       "difficulty": "medium",
-      "skill_atoms": [
-        "probability_conditional_bayes_total_probability"
-      ],
-      "stem_en": "Machine A produces $60\\%$ of items; Machine B produces $40\\%$. Defect rate: A has $3\\%$, B has $5\\%$. What is the overall defect rate (in percent)?",
-      "stem_he": "מכונה A מייצרת $60\\%$ מהפריטים; מכונה B מייצרת $40\\%$. שיעור פגמים: A — $3\\%$, B — $5\\%$. מה שיעור הפגמים הכולל (באחוזים)?",
+      "stem_en": "A jar holds 4 white balls and 6 black ones. Two are taken out without putting back. What is the probability that both are white? You can write a fraction.",
+      "stem_he": "בכד 4 כדורים לבנים ו-6 שחורים. מוציאים שניים בלי החזרה. מה ההסתברות ששניהם לבנים? אפשר לכתוב שבר.",
+      "correct_answer": "2/15",
       "answer_payload": {
-        "value": 3.8,
-        "tolerance": 0.1
+        "value": "2/15"
       },
-      "explanation_en": "$P(\\text{defect})=0.03\\cdot0.6+0.05\\cdot0.4=0.018+0.02=0.038=3.8\\%$.",
-      "explanation_he": "$P(\\text{defect})=0.03\\cdot0.6+0.05\\cdot0.4=0.038=3.8\\%$."
+      "explanation_en": "$\\frac{4}{10}\\cdot\\frac{3}{9}=\\frac{12}{90}=\\frac{2}{15}$, about $0.133$.",
+      "explanation_he": "$\\frac{4}{10}\\cdot\\frac{3}{9}=\\frac{12}{90}=\\frac{2}{15}$, בערך $0.133$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 5
     },
     {
-      "id": "q5",
-      "kind": "fill_blank",
+      "kind": "numeric",
       "difficulty": "medium",
-      "skill_atoms": [
-        "probability_conditional_bayes_compute_conditional"
-      ],
-      "stem_en": "In a class, $40\\%$ study math and $30\\%$ study both math and physics. Given a student studies math, the probability they also study physics is $P(\\text{physics}|\\text{math}) =$ ____.",
-      "stem_he": "בכיתה, $40\\%$ לומדים מתמטיקה ו-$30\\%$ לומדים גם מתמטיקה וגם פיזיקה. בהינתן שהתלמיד לומד מתמטיקה, ההסתברות שגם לומד פיזיקה היא ____.",
+      "stem_en": "40% of customers have a club card. 50% of card holders buy coffee, and 25% of the others do. What is the probability that a customer buys coffee?",
+      "stem_he": "ל-40% מהלקוחות יש כרטיס מועדון. 50% מבעלי הכרטיס קונים קפה, ומהאחרים 25%. מה ההסתברות שלקוח קונה קפה?",
+      "correct_answer": "0.35",
       "answer_payload": {
-        "acceptable_answers": [
-          "0.75",
-          "3/4",
-          "75%"
-        ]
+        "value": 0.35
       },
-      "explanation_en": "$P(\\text{physics}|\\text{math})=P(\\text{both})/P(\\text{math})=0.30/0.40=0.75$.",
-      "explanation_he": "$P=0.30/0.40=0.75$."
+      "explanation_en": "$0.4\\cdot0.5+0.6\\cdot0.25=0.2+0.15=0.35$.",
+      "explanation_he": "$0.4\\cdot0.5+0.6\\cdot0.25=0.2+0.15=0.35$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 6
     },
     {
-      "id": "q6",
-      "kind": "true_false",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "probability_conditional_bayes_compute_conditional"
-      ],
-      "stem_en": "In general, $P(A|B) = P(B|A)$.",
-      "stem_he": "באופן כללי, $P(A|B) = P(B|A)$.",
-      "answer_payload": {
-        "correct": false
-      },
-      "explanation_en": "False. $P(A|B)=P(A\\cap B)/P(B)$ and $P(B|A)=P(A\\cap B)/P(A)$. They are equal only if $P(A)=P(B)$.",
-      "explanation_he": "שקר. שניהם שווים רק אם $P(A)=P(B)$. בדרך כלל $P(B)\\ne P(A)$."
-    },
-    {
-      "id": "q7",
-      "kind": "derivation",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "probability_conditional_bayes_bayes_theorem",
-        "probability_conditional_bayes_total_probability"
-      ],
-      "stem_en": "A factory has two machines. Machine I produces 70% of items with a 4% defect rate; Machine II produces 30% with a 9% defect rate. A randomly chosen item is found defective. What is the probability it came from Machine I? Show all steps.",
-      "stem_he": "במפעל שתי מכונות. מכונה I מייצרת 70% מהפריטים עם 4% פגמים; מכונה II מייצרת 30% עם 9% פגמים. פריט שנמצא פגום נבחר אקראית. מה ההסתברות שבא ממכונה I? הצג את כל השלבים.",
-      "answer_payload": {
-        "steps_en": [
-          "Imagine $1000$ items: $700$ from Machine I and $300$ from Machine II.",
-          "Defective: $0.04\\cdot700=28$ from Machine I and $0.09\\cdot300=27$ from Machine II. Together $55$.",
-          "Among the defective ones, Machine I's share is $\\frac{28}{55}\\approx0.51$.",
-          "The machine has fewer defects, but it makes many more items, so about half of the defects come from it."
-        ],
-        "steps_he": [
-          "נדמיין $1000$ פריטים: $700$ ממכונה I ו-$300$ ממכונה II.",
-          "פגומים: ממכונה I יש $0.04\\cdot700=28$, וממכונה II יש $0.09\\cdot300=27$. ביחד $55$.",
-          "מתוך הפגומים, החלק של מכונה I הוא $\\frac{28}{55}\\approx0.51$.",
-          "המכונה פחות פגומה, אבל היא מייצרת הרבה יותר, ולכן כחצי מהפגמים מגיעים ממנה."
-        ]
-      },
-      "explanation_en": "**Step 1.** Imagine $1000$ items: $700$ from Machine I and $300$ from Machine II.\n\n**Step 2.** Defective: $0.04\\cdot700=28$ from Machine I and $0.09\\cdot300=27$ from Machine II. Together $55$.\n\n**Step 3.** Among the defective ones, Machine I's share is $\\frac{28}{55}\\approx0.51$.\n\n**Step 4.** The machine has fewer defects, but it makes many more items, so about half of the defects come from it.",
-      "explanation_he": "**שלב 1.** נדמיין $1000$ פריטים: $700$ ממכונה I ו-$300$ ממכונה II.\n\n**שלב 2.** פגומים: ממכונה I יש $0.04\\cdot700=28$, וממכונה II יש $0.09\\cdot300=27$. ביחד $55$.\n\n**שלב 3.** מתוך הפגומים, החלק של מכונה I הוא $\\frac{28}{55}\\approx0.51$.\n\n**שלב 4.** המכונה פחות פגומה, אבל היא מייצרת הרבה יותר, ולכן כחצי מהפגמים מגיעים ממנה."
-    },
-    {
-      "id": "q8",
       "kind": "mcq",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "probability_conditional_bayes_bayes_theorem"
-      ],
-      "stem_en": "A disease affects 2% of people. A test is 90% accurate (sensitivity = specificity = 90%). Given a positive test, what is the probability of having the disease?",
-      "stem_he": "מחלה פוגעת ב-2% מהאנשים. בדיקה מדויקת ב-90% (רגישות = סגוליות = 90%). נתון בדיקה חיובית, מה ההסתברות למחלה?",
+      "difficulty": "medium",
+      "stem_en": "70% of the students passed the exam. 80% of those who passed had studied. What part of all students both passed and studied?",
+      "stem_he": "70% מהתלמידים עברו את המבחן. 80% מהעוברים למדו לפניו. איזה חלק מכל התלמידים גם עברו וגם למדו?",
       "answer_payload": {
         "options_en": [
-          "$\\approx 15.5\\%$",
-          "$\\approx 90\\%$",
-          "$\\approx 2\\%$",
-          "$\\approx 50\\%$"
+          "0.8",
+          "0.1",
+          "1.5",
+          "0.56"
         ],
         "options_he": [
-          "$\\approx 15.5\\%$",
-          "$\\approx 90\\%$",
-          "$\\approx 2\\%$",
-          "$\\approx 50\\%$"
+          "0.8",
+          "0.1",
+          "1.5",
+          "0.56"
         ],
-        "correct_index": 0
+        "correct_index": 3
       },
-      "explanation_en": "$P(D)=0.02$. $P(+|D)=0.9$. $P(+|D^c)=0.1$. $P(+)=0.9(0.02)+0.1(0.98)=0.018+0.098=0.116$. $P(D|+)=0.018/0.116\\approx0.155\\approx15.5\\%$.",
-      "explanation_he": "$P(D|+)=0.018/0.116\\approx15.5\\%$."
-    },
-    {
-      "id": "q9",
-      "kind": "ordering",
-      "difficulty": "medium",
+      "explanation_en": "The 80% is out of those who passed: $0.7\\cdot0.8=0.56$.",
+      "explanation_he": "80% הם מתוך העוברים: $0.7\\cdot0.8=0.56$.",
       "skill_atoms": [
-        "probability_conditional_bayes_bayes_theorem"
+        "probability"
       ],
-      "stem_en": "Order the steps to apply Bayes' theorem $P(B|A)$:",
-      "stem_he": "סדר את השלבים ליישום משפט בייס $P(B|A)$:",
-      "answer_payload": {
-        "steps_en": [
-          "Identify prior $P(B)$, complement $P(B^c)$, and likelihoods $P(A|B)$, $P(A|B^c)$",
-          "Apply law of total probability: $P(A)=P(A|B)P(B)+P(A|B^c)P(B^c)$",
-          "Compute $P(B|A)=P(A|B)\\cdot P(B)/P(A)$"
-        ],
-        "steps_he": [
-          "זיהוי הסתברות מוקדמת $P(B)$ ורמות $P(A|B)$, $P(A|B^c)$",
-          "חוק ההסתברות הכוללת: $P(A)=P(A|B)P(B)+P(A|B^c)P(B^c)$",
-          "חישוב $P(B|A)=P(A|B)P(B)/P(A)$"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2
-        ]
-      },
-      "explanation_en": "Always identify the pieces (prior, likelihoods) before computing the normalization constant $P(A)$.",
-      "explanation_he": "תמיד זהה את החלקים (מוקדמת, רמות) לפני חישוב קבוע הנרמול $P(A)$."
+      "ord": 7
     },
     {
-      "id": "q10",
-      "kind": "open",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "probability_conditional_bayes_bayes_theorem",
-        "probability_conditional_bayes_total_probability"
-      ],
-      "stem_en": "Three factories produce light bulbs in the ratio 5:3:2. Defect rates are 1%, 2%, and 3% respectively. A randomly selected bulb is defective. (a) Find the probability it came from factory 2. (b) If you find a defective bulb, is it more likely to come from factory 1 or factory 2? Explain.",
-      "stem_he": "שלושה מפעלים מייצרים נורות ביחס 5:3:2. שיעורי פגמים: 1%, 2%, 3% בהתאמה. נורה שנמצאת פגומה נבחרה אקראית. (א) מצא את ההסתברות שבאה ממפעל 2. (ב) האם סביר יותר שנורה פגומה תגיע ממפעל 1 או ממפעל 2? הסבר.",
-      "answer_payload": {
-        "rubric_en": "Proportions: $P(F_1)=0.5$, $P(F_2)=0.3$, $P(F_3)=0.2$. $P(D)=0.01\\cdot0.5+0.02\\cdot0.3+0.03\\cdot0.2=0.005+0.006+0.006=0.017$. $P(F_2|D)=0.006/0.017\\approx35.3\\%$. $P(F_1|D)=0.005/0.017\\approx29.4\\%$. So factory 2 is more likely (higher defect rate outweighs smaller production share).",
-        "rubric_he": "$P(D)=0.017$. $P(F_2|D)=0.006/0.017\\approx35.3\\%$. $P(F_1|D)=0.005/0.017\\approx29.4\\%$. מפעל 2 סביר יותר."
-      },
-      "explanation_en": "Factory 1 produces more but has lower defect rate; factory 2 strikes a balance that makes it slightly more likely for a defective bulb. Bayes inverts the intuition.",
-      "explanation_he": "מפעל 1 מייצר יותר אך עם שיעור פגמים נמוך; מפעל 2 מגיע לאיזון שהופך אותו לסביר יותר למקור נורה פגומה."
-    },
-    {
-      "id": "probability_conditional_bayes-facet-three_way_tables",
-      "kind": "short_answer",
+      "kind": "numeric",
       "difficulty": "medium",
+      "stem_en": "In a table: $P(A)=0.5$, $P(B)=0.4$, $P(A\\cap B)=0.1$. What is the probability that neither happens?",
+      "stem_he": "בטבלה: $P(A)=0.5$, $P(B)=0.4$, $P(A\\cap B)=0.1$. מה ההסתברות שלא קורה אף אחד מהם?",
+      "correct_answer": "0.2",
+      "answer_payload": {
+        "value": 0.2
+      },
+      "explanation_en": "Only $A$: $0.4$. Only $B$: $0.3$. Both: $0.1$. Together $0.8$, so $0.2$ is left.",
+      "explanation_he": "רק $A$: $0.4$. רק $B$: $0.3$. שניהם: $0.1$. ביחד $0.8$, ולכן נשאר $0.2$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "medium",
+      "stem_en": "True or false: if $P(A)=0.3$ and also $P(A\\mid B)=0.3$, then $A$ and $B$ are independent.",
+      "stem_he": "נכון או לא נכון: אם $P(A)=0.3$ וגם $P(A\\mid B)=0.3$, אז $A$ ו-$B$ בלתי תלויים.",
+      "correct_answer": "true",
+      "answer_payload": {
+        "value": true
+      },
+      "explanation_en": "Knowing that $B$ happened did not change the probability of $A$.",
+      "explanation_he": "המידע ש-$B$ קרה לא שינה את ההסתברות של $A$.",
+      "skill_atoms": [
+        "independence"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$A$ and $B$ are independent, $P(A)=0.6$ and $P(B)=0.5$. Find $P(A\\cap B)$.",
+      "stem_he": "$A$ ו-$B$ בלתי תלויים, $P(A)=0.6$ ו-$P(B)=0.5$. מצאו את $P(A\\cap B)$.",
+      "correct_answer": "0.3",
+      "answer_payload": {
+        "value": 0.3
+      },
+      "explanation_en": "Knowing $B$ does not change $A$, so multiply: $0.6\\cdot0.5=0.3$.",
+      "explanation_he": "המידע על $B$ לא משנה את $A$, ולכן כופלים: $0.6\\cdot0.5=0.3$.",
+      "skill_atoms": [
+        "independence"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "A factory has three shifts. Morning: 380 good products and 20 faulty. Evening: 270 good and 30 faulty. Night: 180 good and 20 faulty. A faulty product is chosen. What is the probability that it was made at night? You can write a fraction.",
+      "stem_he": "במפעל שלוש משמרות. בוקר: 380 מוצרים תקינים ו-20 פגומים. ערב: 270 תקינים ו-30 פגומים. לילה: 180 תקינים ו-20 פגומים. נבחר מוצר פגום. מה ההסתברות שיוצר בלילה? אפשר לכתוב שבר.",
+      "correct_answer": "2/7",
+      "answer_payload": {
+        "value": "2/7"
+      },
+      "explanation_en": "Only the faulty ones matter: $20+30+20=70$. Of these, 20 are from the night: $\\frac{20}{70}=\\frac27$, about $0.286$.",
+      "explanation_he": "רק הפגומים חשובים: $20+30+20=70$. מתוכם 20 מהלילה: $\\frac{20}{70}=\\frac27$, בערך $0.286$.",
+      "skill_atoms": [
+        "probability"
+      ],
       "facets": [
         "three_way_tables"
       ],
-      "skill_atoms": [
-        "probability_conditional_bayes_compute_conditional",
-        "probability_conditional_bayes_bayes_theorem"
-      ],
-      "stem_en": "A factory records production in a three-way table by shift and quality. Morning: $380$ good, $20$ defective. Evening: $270$ good, $30$ defective. Night: $180$ good, $20$ defective. An item is drawn at random and found to be defective. What is the probability it was produced in the night shift?",
-      "stem_he": "מפעל מתעד ייצור בטבלה תלת-כיוונית לפי משמרת ואיכות. בוקר: $380$ תקינים, $20$ פגומים. ערב: $270$ תקינים, $30$ פגומים. לילה: $180$ תקינים, $20$ פגומים. פריט נבחר באקראי ונמצא פגום. מה ההסתברות שיוצר במשמרת הלילה?",
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "40% of customers have a club card. 50% of card holders buy coffee, and 25% of the others do. A customer bought coffee. What is the probability that they have a card? You can write a fraction.",
+      "stem_he": "ל-40% מהלקוחות יש כרטיס מועדון. 50% מבעלי הכרטיס קונים קפה, ומהאחרים 25%. לקוח קנה קפה. מה ההסתברות שיש לו כרטיס? אפשר לכתוב שבר.",
+      "correct_answer": "4/7",
       "answer_payload": {
-        "acceptable_answers": [
-          "2/7",
-          "0.2857",
-          "0.286"
-        ],
-        "case_sensitive": false
+        "value": "4/7"
       },
-      "explanation_en": "A three-way table lets you read conditional probabilities directly from counts. Total defective: $20+30+20=70$; of these, $20$ come from the night shift, so $P(\\text{night}\\mid\\text{defective})=\\frac{20}{70}=\\tfrac{2}{7}$. This is Bayes’ theorem done with raw counts — the table replaces the tree.",
-      "explanation_he": "טבלה תלת-כיוונית מאפשרת לקרוא הסתברויות מותנות ישירות מהמניינים. סך הפגומים: $20+30+20=70$; מתוכם $20$ ממשמרת הלילה, ולכן ההסתברות המבוקשת היא $\\frac{20}{70}=\\tfrac{2}{7}$. זהו משפט בייס עם מניינים גולמיים — הטבלה מחליפה את עץ ההסתברות."
+      "explanation_en": "$\\frac{0.4\\cdot0.5}{0.35}=\\frac{0.2}{0.35}=\\frac47$, about $0.571$.",
+      "explanation_he": "$\\frac{0.4\\cdot0.5}{0.35}=\\frac{0.2}{0.35}=\\frac47$, בערך $0.571$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "hard",
+      "stem_en": "1% of people are ill. The test finds 90% of those who are ill, but it is also wrong for 10% of the healthy ones. Your result is positive. Roughly what is the probability that you are ill?",
+      "stem_he": "1% מהאנשים חולים. הבדיקה מזהה 90% מהחולים, אבל טועה גם אצל 10% מהבריאים. קיבלתם תוצאה חיובית. בערך מה ההסתברות שאתם חולים?",
+      "answer_payload": {
+        "options_en": [
+          "About 8%",
+          "About 50%",
+          "About 90%",
+          "About 99%"
+        ],
+        "options_he": [
+          "בערך 8%",
+          "בערך 50%",
+          "בערך 90%",
+          "בערך 99%"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "Out of 1,000 people: 10 are ill, and 9 of them are found. 990 are healthy, and 99 of them get a positive result by mistake. So 9 out of 108, about 8%.",
+      "explanation_he": "מתוך 1,000 אנשים: 10 חולים, ו-9 מהם מזוהים. 990 בריאים, ו-99 מהם מקבלים תוצאה חיובית בטעות. לכן 9 מתוך 108, בערך 8%.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A jar holds 5 balls, $n$ of them red. Two are taken out without putting back, and the probability that both are red is $0.6$. What is $n$?",
+      "stem_he": "בכד 5 כדורים, $n$ מהם אדומים. מוציאים שניים בלי החזרה, וההסתברות ששניהם אדומים היא $0.6$. מה $n$?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "$\\frac{n}{5}\\cdot\\frac{n-1}{4}=0.6$, so $n(n-1)=12$. $4\\cdot3=12$, so $n=4$.",
+      "explanation_he": "$\\frac{n}{5}\\cdot\\frac{n-1}{4}=0.6$, ולכן $n(n-1)=12$. $4\\cdot3=12$, ולכן $n=4$.",
+      "skill_atoms": [
+        "probability"
+      ],
+      "ord": 14
     }
   ],
   "skill_atoms_unlocked": [
@@ -298,28 +1595,38 @@
     "probability_conditional_bayes_independence_check"
   ],
   "agent_hints": {
+    "skill_atoms_unlocked": [
+      "complement",
+      "independence",
+      "probability",
+      "union"
+    ],
     "key_insights": [
-      "Bayes' theorem 'flips' the conditioning — $P(D|+)$ vs $P(+|D)$ — a common source of real-world error.",
-      "Always draw a probability tree for multi-stage problems; it prevents forgetting branches.",
-      "Low base-rate diseases give surprising Bayes results — even highly accurate tests have high false positive rates.",
-      "Independence check: $P(A|B)=P(A)$ iff $P(A\\cap B)=P(A)P(B)$. Use either formulation."
+      "Given means: keep only that group and divide by it.",
+      "P(A|B) and P(B|A) share the top and differ in the group below."
     ],
     "common_misconceptions": [
-      "Treating $P(A|B)$ as equal to $P(B|A)$ — the 'prosecutor's fallacy'.",
-      "Forgetting to multiply by the prior in Bayes (ignoring base rates).",
-      "Adding conditional probabilities across all branches without weighting by branch probabilities."
+      {
+        "wrong": "Reading 30% of the girls as 30% of everyone",
+        "correction": "Multiply by the share of girls first.",
+        "detect_phrase_en": "30% is 0.3 of all",
+        "detect_phrase_he": "30% זה 0.3 מכולם"
+      },
+      {
+        "wrong": "Swapping P(A|B) and P(B|A)",
+        "correction": "Ask out of whom. That group goes in the denominator.",
+        "detect_phrase_en": "it is the same thing",
+        "detect_phrase_he": "זה אותו דבר"
+      }
     ],
-    "tutor_pacing_hint": "Start with the urn/ball problem (concrete, no base-rate paradox), then introduce the medical test. After the paradox surprises the learner, go back and explain why the base rate is crucial.",
-    "diagnostic_signals": [
-      "If learner confuses $P(A|B)$ with $P(B|A)$, use the rain/wet ground example: rain→wet is not the same as wet→rain.",
-      "If they skip the law of total probability, they won't have the denominator for Bayes."
+    "prerequisites_to_check_before_teaching": [
+      "probability_basic"
     ],
-    "skill_atoms_unlocked": [
-      "probability_conditional_bayes_compute_conditional",
-      "probability_conditional_bayes_multiplication_rule",
-      "probability_conditional_bayes_total_probability",
-      "probability_conditional_bayes_bayes_theorem",
-      "probability_conditional_bayes_independence_check"
-    ]
-  }
+    "coach_drill_skills": [
+      "conditional_from_table",
+      "tree_without_replacement"
+    ],
+    "tutor_pacing_hint": "Count people first (100 or 1,000), then write the same thing as probabilities."
+  },
+  "version": 3
 }
