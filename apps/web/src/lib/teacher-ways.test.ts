@@ -29,6 +29,7 @@ vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: h.user }) 
 import { DELETE as takeBack, PUT } from '@/app/api/educator/students/[studentId]/way/route';
 import { ensureSocialTables } from './social-db';
 import { loadStudentWays, recordWays, type WayEvent } from './student-ways-load';
+import { ensureTestAttemptsTable } from './test-attempts';
 import { waysView } from './teacher-ways-view';
 
 const upgradeSql = [
@@ -86,10 +87,10 @@ it('starts with nothing, and shows what the answers and the student say', async 
   expect(empty).toMatchObject({ total: 0, mine: null });
   expect(empty.understand).toEqual({ sure: 'none', main: null, second: null, counts: [] });
 
+  await recordWays('noa', [...answers('graph', 12, 0), ...answers('numbers', 2, 10)]);
   await recordWays('noa', [
-    ...answers('graph', 12, 0),
-    ...answers('numbers', 2, 10),
     { key: 'first:weak', kind: 'weak', way: 'words' },
+    { key: 'first:clearer', kind: 'clearer', way: 'life' },
   ]);
   const full = await view();
   expect(full.understand).toMatchObject({
@@ -101,9 +102,37 @@ it('starts with nothing, and shows what the answers and the student say', async 
     ],
   });
   // Said once, so it is listed once, though it counts for understanding and solving.
-  expect(full.total).toBe(25);
+  expect(full.total).toBe(26);
+  const said = full.latest.filter((e) => e.source.en === 'First questions');
+  expect(said.map((e) => [e.way.en, e.what.en]).sort()).toEqual([
+    ['Relational', 'this explanation was clearer'],
+    ['Verbal', 'said they find it hard: reading and explaining in words'],
+  ]);
   expect(full.latest).toHaveLength(15);
   expect(full.solve.counts).toEqual([]);
+});
+
+it('does not call help in practice, or part of the points in a test, a wrong answer', async () => {
+  await ensureTestAttemptsTable();
+  await h.pg.exec(`
+    CREATE TABLE practice_sessions (user_id text, attempt_log jsonb, ended_at timestamptz,
+      created_at timestamptz DEFAULT now());
+    INSERT INTO practice_sessions (user_id, attempt_log) VALUES ('noa', '[
+      {"question_id":"p1","concept_id":"functions_quadratic","stem_en":"Read the graph of f","correct":true,"hints_used":1}]');
+    INSERT INTO test_attempts (learner_id, questions, item_scores, grading_status) VALUES ('noa',
+      '[{"id":"t1","topic":"functions_quadratic","stem":"Read the graph of f"}]', '{"t1":0.5}', 'complete');
+  `);
+  const { latest } = await view();
+  expect(latest.map((e) => [e.source.en, e.what.en]).sort()).toEqual([
+    ['Practice', 'did not solve it alone'],
+    ['Test', 'less than 60% of the points'],
+  ]);
+});
+
+it('shows nothing before the migration has run, and the save fails', async () => {
+  await h.pg.exec('ALTER TABLE learner_way_events RENAME TO not_there_yet');
+  expect(await view()).toMatchObject({ total: 0, mine: null });
+  await expect(suggest('teacher', { way: 'graph', reason })).rejects.toThrow();
 });
 
 it('takes a teacher’s suggestion with a reason, and says whether the answers agree', async () => {

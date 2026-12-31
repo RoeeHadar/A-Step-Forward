@@ -37,6 +37,9 @@ it('is drawn only on the page of the student’s real teacher', () => {
     'components/educator-student-workspace.tsx',
     'components/teacher-ways.tsx',
   ]);
+  // Only the types: a value would put the names of the ways in files anyone can open.
+  for (const f of files.filter((x) => /^['"]use client['"]/.test(x.text)))
+    expect(f.text).not.toMatch(/import (?!type)[^;]*from '@\/lib\/teacher-ways-view'/);
   const uses = (name: string) =>
     files.filter((f) => f.text.includes(`from '@/components/${name}'`)).map((f) => f.file);
   expect(uses('teacher-ways')).toEqual(['components/educator-student-workspace.tsx']);

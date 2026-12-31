@@ -40,7 +40,7 @@ Roee, Dec 31: "It should be information for the autonomous teachers and to the t
 
 - The teacher's page of a student shows the way the student understands best and the way they solve best, and how sure that is: a first guess, likely, or clear from the answers. The measuring is in `student-ways.ts`.
 - "What this is based on" lists right answers out of all for each way, and the latest answers with topic, source and date.
-- The teacher can suggest another way and must write what they saw. The site then explains that way first, and the page says whether the answers agree. It can be taken back.
+- The teacher can suggest another way and must write what they saw. The site's teachers in the chat then explain that way first (lessons are not changed), and the page says whether the answers agree. It can be taken back.
 - The student gets no notice, and no page of theirs reads any of it (`student-ways-leak.test.ts`). The line that tells a student what their teacher sees now also says "answers", which is true and names no type.
 
 ## Data

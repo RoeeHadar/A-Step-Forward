@@ -12,14 +12,6 @@ const SURE: Record<RankingView['sure'], { he: string; en: string }> = {
   likely: { he: 'כנראה', en: 'Likely' },
   known: { he: 'ברור מהתשובות', en: 'Clear from the answers' },
 };
-const SOURCE: Record<WaysView['latest'][number]['source'], { he: string; en: string }> = {
-  said: { he: 'התלמיד אמר', en: 'The student said' },
-  first_check: { he: 'השאלות הראשונות', en: 'First questions' },
-  lesson: { he: 'שאלה בשיעור', en: 'A question in a lesson' },
-  practice: { he: 'תרגול', en: 'Practice' },
-  test: { he: 'מבחן', en: 'Test' },
-};
-
 /** For the student's teacher only. The student is not told how the site sees them. */
 export function TeacherWays({ studentId, view }: { studentId: string; view: WaysView | null }) {
   const he = useI18n().locale === 'he';
@@ -74,24 +66,10 @@ export function TeacherWays({ studentId, view }: { studentId: string; view: Ways
                     </>
                   ) : null}
                   {': '}
-                  {e.source === 'said'
-                    ? e.right
-                      ? he
-                        ? 'מתאים לו'
-                        : 'it suits them'
-                      : he
-                        ? 'קשה לו'
-                        : 'it is hard for them'
-                    : e.right
-                      ? he
-                        ? 'תשובה נכונה'
-                        : 'right answer'
-                      : he
-                        ? 'תשובה שגויה'
-                        : 'wrong answer'}
+                  {e.what[l]}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {SOURCE[e.source][l]}, {when(e.at, he, false)}
+                  {e.source[l]}, {when(e.at, he, false)}
                 </span>
               </li>
             ))}
@@ -144,7 +122,9 @@ function Counts({ he, label, r }: { he: boolean; label: string; r: RankingView }
             <li key={c.id} className="flex justify-between gap-4 py-1">
               <span>{c.name[he ? 'he' : 'en']}</span>
               <span className="tabular-nums">
-                {he ? `${c.right} נכונות מתוך ${c.answers}` : `${c.right} right of ${c.answers}`}
+                {he
+                  ? `הצליח ב-${c.right} מתוך ${c.answers}`
+                  : `did well on ${c.right} of ${c.answers}`}
               </span>
             </li>
           ))}
@@ -198,15 +178,15 @@ function Mine({ he, studentId, view }: { he: boolean; studentId: string; view: W
           <p className="mt-1 text-muted-foreground">
             {mine.agrees === null
               ? he
-                ? 'התשובות עוד לא מראות בבירור אם זה מתאים. בינתיים האתר מסביר קודם בדרך שהצעת.'
-                : 'The answers do not show clearly yet whether this fits. Meanwhile the site explains this way first.'
+                ? 'התשובות עוד לא מראות בבירור אם זה מתאים. בינתיים המורים בצ׳אט של האתר מסבירים קודם בדרך שהצעת.'
+                : 'The answers do not show clearly yet whether this fits. Meanwhile the site’s chat teachers explain this way first.'
               : mine.agrees
                 ? he
                   ? 'גם התשובות מראות את זה.'
                   : 'The answers show the same.'
                 : he
-                  ? `התשובות מראות משהו אחר: ${view.understand.main?.he}. האתר עדיין מסביר קודם בדרך שהצעת.`
-                  : `The answers show something else: ${view.understand.main?.en}. The site still explains your way first.`}
+                  ? `התשובות מראות משהו אחר: ${view.understand.main?.he}. המורים בצ׳אט של האתר עדיין מסבירים קודם בדרך שהצעת.`
+                  : `The answers show something else: ${view.understand.main?.en}. The site’s chat teachers still explain your way first.`}
           </p>
         </>
       ) : null}

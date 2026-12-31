@@ -4,7 +4,14 @@
  * passes the finished texts on, so no browser file knows the ways.
  */
 import { topicNames } from '@/lib/student-picture';
-import { WAY_NAMES, WAYS, type Ranking, type StudentWays, type Way } from '@/lib/student-ways';
+import {
+  WAY_NAMES,
+  WAYS,
+  type Ranking,
+  type StudentWays,
+  type Way,
+  type WayEvidence,
+} from '@/lib/student-ways';
 
 interface Name {
   he: string;
@@ -36,14 +43,64 @@ export interface WaysView {
     about: 'understand' | 'solve';
     way: Name;
     topic: Name | null;
-    right: boolean;
-    source: 'said' | 'first_check' | 'lesson' | 'practice' | 'test';
+    /** What happened, in words that are true for its source. */
+    what: Name;
+    source: Name;
   }>;
   /** All there is, when `latest` is only the start of it. */
   total: number;
 }
 
 const LATEST = 15;
+
+/** The areas the first questions ask about, shorter. A student chose an area, never a way. */
+const AREA: Record<Way, Name> = {
+  graph: { he: 'גרפים', en: 'graphs' },
+  drawing: { he: 'צורות', en: 'shapes' },
+  life: { he: 'קשרים בין גדלים', en: 'how quantities are connected' },
+  numbers: { he: 'חישובים', en: 'calculating' },
+  words: { he: 'קריאה והסבר במילים', en: 'reading and explaining in words' },
+};
+
+const SOURCE: Record<WayEvidence['source'], Name> = {
+  said: { he: 'השאלות הראשונות', en: 'First questions' },
+  first_check: { he: 'השאלות הראשונות', en: 'First questions' },
+  lesson: { he: 'שאלה בשיעור', en: 'A question in a lesson' },
+  practice: { he: 'תרגול', en: 'Practice' },
+  test: { he: 'מבחן', en: 'Test' },
+};
+
+/** `right` means something else in each source: with a hint, practice is not `right`. */
+const WHAT: Record<Exclude<WayEvidence['source'], 'said'>, { yes: Name; no: Name }> = {
+  first_check: {
+    yes: { he: 'הצליח', en: 'got it right' },
+    no: { he: 'לא הצליח', en: 'did not get it right' },
+  },
+  lesson: {
+    yes: { he: 'נכון בפעם הראשונה', en: 'right the first time' },
+    no: { he: 'לא נכון בפעם הראשונה', en: 'not right the first time' },
+  },
+  practice: {
+    yes: { he: 'פתר לבד', en: 'solved it alone' },
+    no: { he: 'לא פתר לבד', en: 'did not solve it alone' },
+  },
+  test: {
+    yes: { he: '60% מהנקודות או יותר', en: '60% of the points or more' },
+    no: { he: 'פחות מ-60% מהנקודות', en: 'less than 60% of the points' },
+  },
+};
+
+function whatHappened(e: WayEvidence, all: WayEvidence[]): Name {
+  if (e.source !== 'said') return WHAT[e.source][e.right ? 'yes' : 'no'];
+  // An area counts for solving too. Which explanation was clearer does not.
+  const area = all.some(
+    (x) => x.source === 'said' && x.about === 'solve' && x.way === e.way && x.at === e.at,
+  );
+  if (!area) return { he: 'ההסבר הזה היה ברור יותר', en: 'this explanation was clearer' };
+  return e.right
+    ? { he: `אמר שנוח לו עם ${AREA[e.way].he}`, en: `said they are at home with ${AREA[e.way].en}` }
+    : { he: `אמר שקשה לו עם ${AREA[e.way].he}`, en: `said they find it hard: ${AREA[e.way].en}` };
+}
 
 function rankingView(r: Ranking): RankingView {
   const name = (way: Way | null) => (way ? WAY_NAMES[way] : null);
@@ -80,8 +137,8 @@ export function waysView(ways: StudentWays): WaysView {
       about: e.about,
       way: WAY_NAMES[e.way],
       topic: e.conceptId ? topicNames(e.conceptId) : null,
-      right: e.right,
-      source: e.source,
+      what: whatHappened(e, ways.evidence),
+      source: SOURCE[e.source],
     })),
     total: evidence.length,
   };
