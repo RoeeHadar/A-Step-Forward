@@ -30,7 +30,7 @@ Not included: the five languages (their design is not approved), any AI call.
 - **One test, or a version for each student.** A version follows the same lines, with each question's level taken from that student's answers on its topic.
 - **Nothing is sent by itself.** Students see a test only after the teacher sends the draft.
 - **Solving.** The clock starts when the student starts and is kept on the server. Answers are saved while typing. When time ends, what was saved is handed in. Questions reach the student without the solution or the marking notes.
-- **Checking.** Questions with options are marked without the AI. For the rest, the AI suggests comments and points, by section when there are several. The teacher sets the points. The suggestion is never the grade.
+- **Checking.** Questions with options are marked without the AI. For the rest, the AI suggests comments and points, by section when there are several. A mistake costs points once: a later section that uses the wrong value correctly keeps its points. The teacher sets the points. The suggestion is never the grade.
 - **Sealed until released.** The student sees the grade, comments and solutions only after the teacher releases them. Release writes one ordinary row in `test_attempts`, so the student picture and the tests page read it like any other test.
 - A test can be cancelled and its last starting time moved. When the teacher link ends, unreleased tests disappear for both.
 
