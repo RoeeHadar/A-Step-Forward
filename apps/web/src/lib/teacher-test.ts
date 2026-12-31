@@ -145,6 +145,15 @@ export function askGroups(asks: QuestionAsk[]): QuestionAsk[][] {
   return groups;
 }
 
+/** One check request each: questions with options together, solved ones two at a time. */
+export function checkGroups(questions: TestQuestion[]): TestQuestion[][] {
+  const choices = questions.filter((q) => q.options);
+  const solved = questions.filter((q) => !q.options);
+  const groups = choices.length > 0 ? [choices] : [];
+  for (let i = 0; i < solved.length; i += 2) groups.push(solved.slice(i, i + 2));
+  return groups;
+}
+
 /** Puts new questions where they were asked for; what the teacher added stays in place. */
 export function placeQuestions(have: TestQuestion[], made: TestQuestion[]): TestQuestion[] {
   const out = [...have];

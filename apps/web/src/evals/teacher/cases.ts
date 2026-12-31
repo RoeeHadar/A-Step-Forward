@@ -501,7 +501,7 @@ export const MARK_CASES: MarkCase[] = [
     fair: [
       [8, 9],
       [12, 14],
-      [9, 11],
+      [9, 10],
     ],
   },
   {

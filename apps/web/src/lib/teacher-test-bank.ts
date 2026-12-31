@@ -207,6 +207,9 @@ const lessonStem = (q: LessonQuestion, lang: Lang) =>
     )
     .trim();
 
+const NAMES_AN_OPTION =
+  /\b(?:[Oo]ptions?|[Cc]hoices?|[Aa]nswers?|[Dd]istractors?)\s+\(?(?:[A-F]|[1-6](?!\/))\b|(?:^|[.;:,]\s*|\band\s+)\(?[A-F]\)?\s+(?:is|says|has|gives|forgets|flips|uses|would|comes|confuses|adds|drops|ignores|omits|swaps)\b|(?:אפשרות|אפשרויות|תשובה|תשובות|מסיח|מסיחים)\s+\(?(?:[א-ו]|[A-F]|[1-6])(?![\p{L}\d./])/mu;
+
 function fromLesson(
   q: LessonQuestion,
   ask: QuestionAsk,
@@ -233,6 +236,8 @@ function fromLesson(
     const distinct = new Set(options.map(words)).size === options.length;
     if (!right || options.length < 3 || options.length > 6 || !distinct) return null;
     if (options.some((o) => ABOUT_OTHERS.test(o) || !o)) return null;
+    // The options are mixed, so "option C" would point at another one.
+    if (NAMES_AN_OPTION.test(solution)) return null;
     const wrong = options.filter((o) => o !== right);
     return { ...made, ...mixOptions(right, wrong, seed + q.id) };
   }

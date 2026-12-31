@@ -8,7 +8,12 @@ import { expect, it } from 'vitest';
 import bundle from '@/lib/lessons-bundle.generated.json';
 import { resolveVariantLessonId } from '@/lib/lesson-concept-resolve';
 import type { LessonQuestionRow } from '@/lib/neon-db';
-import { questionPoints, questionProblem, type TestQuestion } from '@/lib/teacher-test';
+import {
+  checkGroups,
+  questionPoints,
+  questionProblem,
+  type TestQuestion,
+} from '@/lib/teacher-test';
 import { LESSON_KINDS, type LessonQuestion } from '@/lib/teacher-test-bank';
 import { courseChoices } from '@/lib/teacher-test-students';
 import { suggestPoints } from '@/lib/teacher-test-suggest';
@@ -110,12 +115,19 @@ it('teacher tests with the real model', async () => {
       });
       if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
-      const checked = made.length > 0 ? await verifyQuestions(made) : [];
+      // Two solved questions fill a minute of the smaller model, so the rest wait, as on the page.
+      const groups = checkGroups(made);
+      const verdicts = new Map<string, boolean | null>();
+      for (const [i, group] of groups.entries()) {
+        if (i > 0) await pause();
+        const got = await verifyQuestions(group);
+        group.forEach((q, n) => verdicts.set(q.id, got[n] ?? null));
+      }
       got.forEach((q, i) => {
         const a = c.asks[i]!;
         const name = `${c.id} ${i + 1}, ${a.kind}, ${a.topic ?? 'own material'}, ${a.level}`;
         if (!q) return note(false, `${name}: nothing usable`);
-        const verdict = checked[made.indexOf(q)] ?? null;
+        const verdict = verdicts.get(q.id) ?? null;
         const problem = questionProblem({ ...q, approved: true });
         say(`\n#### ${name} | check: ${verdict} | filed under ${q.topic}\n${shown(q)}`);
         note(

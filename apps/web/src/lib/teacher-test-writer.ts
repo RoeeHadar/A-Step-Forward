@@ -9,7 +9,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { llmCompleteJson, resolveModelChain } from '@/lib/llm-provider';
-import { checkQuizAnswers } from '@/lib/quiz-answer-check';
+import { checkEachAnswer } from '@/lib/quiz-answer-check';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
 import { topicNames } from '@/lib/student-picture';
@@ -123,7 +123,7 @@ const WRITTEN = {
 type Written = z.infer<(typeof WRITTEN)[QuestionKind]>;
 
 /** Notes to self, or a question about something that cannot be seen. */
-const UNFINISHED = /\bwait\b|\bhmm\b|let me|נחשב שוב|רגע,|טעות בחישוב/i;
+const UNFINISHED = /\bwait\b|\bhmm\b|let me|נחשב שוב|(?:^|[.!?\n]\s*)רגע,|טעות בחישוב/i;
 const UNSEEN =
   /(?:ב|ה)(?:איור|תרשים|סרטוט|שרטוט|ציור) (?:הבא|שלפניכם|המצורף|הנתון)|לפי ה(?:איור|תרשים|סרטוט|שרטוט)|(?:figure|diagram|graph|table) (?:below|above|shown)/i;
 
@@ -320,7 +320,7 @@ export async function verifyQuestions(questions: TestQuestion[]): Promise<Array<
   const [picked, solved] = await Promise.all([
     choices.length > 0 ? verifyChoices(choices) : [],
     written.length > 0
-      ? checkQuizAnswers(
+      ? checkEachAnswer(
           written.map((q, i) => ({
             ord: i + 1,
             kind: 'open' as const,
@@ -346,7 +346,7 @@ export async function verifyQuestions(questions: TestQuestion[]): Promise<Array<
   ]);
   const byId = new Map<string, boolean | null>([
     ...choices.map((q, i) => [q.id, picked[i] ?? null] as const),
-    ...written.map((q, i) => [q.id, solved ? (solved[i] ?? null) : null] as const),
+    ...written.map((q, i) => [q.id, solved[i] ?? null] as const),
   ]);
   return questions.map((q) => byId.get(q.id) ?? null);
 }

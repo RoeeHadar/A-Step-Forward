@@ -39,7 +39,9 @@ function entries(json: { questions?: unknown } | undefined): Map<number, Entry> 
   );
 }
 
-async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | null> {
+async function checkBatch(
+  questions: CustomQuizQuestion[],
+): Promise<Array<boolean | null> | null> {
   // Writing the quiz has just used up most of the main model's minute, and the
   // smaller model has its own limits.
   const models = [...new Set(resolveModelChain('cheap'))];
@@ -95,11 +97,26 @@ async function checkBatch(questions: CustomQuizQuestion[]): Promise<boolean[] | 
   const verdicts = entries(compared?.json);
   if (!verdicts) return null;
   // Learners in either language are graded by their own copy of the solution.
-  return questions.map(
-    (q, i) =>
-      Boolean(q.sample_solution_he && q.sample_solution_en) &&
-      verdicts.get(i + 1)?.match === true,
-  );
+  return questions.map((q, i) => {
+    if (!q.sample_solution_he || !q.sample_solution_en) return false;
+    const match = independent.has(i + 1) ? verdicts.get(i + 1)?.match : undefined;
+    return typeof match === 'boolean' ? match : null;
+  });
+}
+
+/**
+ * Whether each question's solution agrees with a separate solve. `null` for a
+ * question where that did not work, which says nothing about it.
+ */
+export async function checkEachAnswer(
+  questions: CustomQuizQuestion[],
+): Promise<Array<boolean | null>> {
+  const out: Array<boolean | null> = [];
+  for (let i = 0; i < questions.length; i += BATCH) {
+    const batch = questions.slice(i, i + BATCH);
+    out.push(...((await checkBatch(batch)) ?? batch.map(() => null)));
+  }
+  return out;
 }
 
 /**
@@ -116,7 +133,7 @@ export async function checkQuizAnswers(
     const batch = questions.slice(i, i + BATCH);
     const result = await checkBatch(batch);
     if (result) ran = true;
-    out.push(...(result ?? batch.map(() => false)));
+    out.push(...batch.map((_, n) => result?.[n] === true));
   }
   return ran ? out : null;
 }

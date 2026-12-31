@@ -28,7 +28,9 @@ export async function suggestPoints(
     locale: lang,
   });
   return {
-    points: Math.round(graded.points_earned * 2) / 2,
+    points: graded.parts
+      ? graded.points_earned
+      : Math.min(questionPoints(q), Math.round(graded.points_earned * 2) / 2),
     good: graded.strengths,
     missing: graded.steps_skipped,
     why: graded.logic,

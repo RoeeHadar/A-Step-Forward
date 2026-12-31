@@ -10,6 +10,7 @@ import { AskFields } from '@/components/teacher-test-ask';
 import { TestOptions, TestQuestionText } from '@/components/test-question';
 import {
   askGroups,
+  checkGroups,
   KIND_DEFAULTS,
   MAX_QUESTIONS,
   missingSlots,
@@ -132,15 +133,19 @@ export function TeacherTestDraft({
     const written = made.filter((q) => q.source === 'ai');
     if (written.length === 0) return [];
     setChecking((ids) => [...ids, ...written.map((q) => q.id)]);
-    const r = await post({ action: 'verify', questions: written });
-    const checked = (r?.checked ?? []) as Array<boolean | null>;
-    const result = new Map(written.map((q, i) => [q, checked[i] ?? null]));
-    change(of, (qs) =>
-      // An edited question is not the one that was checked.
-      qs.map((x) => (result.has(x) ? { ...x, checked: result.get(x)! } : x)),
-    );
-    setChecking((ids) => ids.filter((id) => !written.some((q) => q.id === id)));
-    return written.filter((q) => result.get(q) === false);
+    const wrong: TestQuestion[] = [];
+    for (const group of checkGroups(written)) {
+      const r = alive.current ? await post({ action: 'verify', questions: group }) : null;
+      const checked = (r?.checked ?? []) as Array<boolean | null>;
+      const result = new Map(group.map((q, i) => [q, checked[i] ?? null]));
+      change(of, (qs) =>
+        // An edited question is not the one that was checked.
+        qs.map((x) => (result.has(x) ? { ...x, checked: result.get(x)! } : x)),
+      );
+      setChecking((ids) => ids.filter((id) => !group.some((q) => q.id === id)));
+      wrong.push(...group.filter((q) => result.get(q) === false));
+    }
+    return wrong;
   };
   // A check that was cut short, by a reload for example, starts again once.
   const rechecked = useRef(false);
@@ -153,7 +158,7 @@ export function TeacherTestDraft({
         : [[null, sheets.shared] as const];
       for (const [of, qs] of lists) {
         const waiting = qs.filter((q) => q.source === 'ai' && q.checked === null && !q.approved);
-        for (let i = 0; i < waiting.length; i += 2) await verify(of, waiting.slice(i, i + 2));
+        await verify(of, waiting);
       }
     })();
     // Runs once, on what the draft held when it was opened.

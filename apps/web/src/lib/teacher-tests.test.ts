@@ -51,9 +51,11 @@ import { POST as correct } from '@/app/api/educator/test-grade/route';
 import { POST as solve } from '@/app/api/learner/tests/[testId]/route';
 import { listExamStyleItems } from './exam-style-corpus';
 import { storable } from './storable';
+import { suggestPoints } from './teacher-test-suggest';
 import { ensureSocialTables } from './social-db';
 import { loadStudentPicture } from './student-picture-load';
 import {
+  checkGroups,
   forStudent,
   missingSlots,
   questionPoints,
@@ -414,6 +416,29 @@ describe('writing a test', () => {
     expect(h.asked[asked]).not.toContain('correct');
   });
 
+  it('does not call a solution different when its check did not run', async () => {
+    await draft({ topics: [], material: 'x'.repeat(60) });
+    const four = ['a', 'b', 'c', 'd'].map((qid) => ({ ...Q[1]!, id: qid }));
+    const solved = { questions: [1, 2].map((q) => ({ q, parts: [{ label: 'א', answer: '2' }] })) };
+    const match = (...m: boolean[]) => ({ questions: m.map((x, i) => ({ q: i + 1, match: x })) });
+    const verify = async (...model: unknown[]) => {
+      h.model = model;
+      return (await step({ action: 'verify', questions: four })).body.checked;
+    };
+    // The second pair met the free limit, or its answer left a question out.
+    expect(await verify(solved, match(true, false))).toEqual([true, false, null, null]);
+    expect(await verify(solved, match(true, true), solved, match(false))).toEqual([
+      true,
+      true,
+      false,
+      null,
+    ]);
+    const choice = { ...Q[1]!, id: 'x', options: ['1', '2', '3'], correct: 0 };
+    expect(
+      checkGroups([four[0]!, choice, four[1]!, four[2]!]).map((g) => g.map((q) => q.id)),
+    ).toEqual([['x'], ['a', 'b'], ['c']]);
+  });
+
   it('refuses what the model wrote when students could not answer it', async () => {
     await draft({ topics: [], material: 'x'.repeat(60) });
     const good = { n: 1, stem: 'כמה זה $1+1$?', solution: '$1+1=2$', result: '$2$', rubric: '' };
@@ -429,6 +454,8 @@ describe('writing a test', () => {
       ).status;
     };
     expect(await write(good)).toBe(200);
+    const moment = 'שני גופים יוצאים יחד. באותו רגע, מה המרחק $x$ ביניהם?';
+    expect(await write({ ...good, stem: moment })).toBe(200);
     for (const bad of [
       { stem: 'No solution' },
       { ...good, stem: 'סרטטו את הגרף של $y=x$' },
@@ -436,6 +463,7 @@ describe('writing a test', () => {
       { ...good, stem: 'Compute $1+1$.' },
       { ...good, stem: 'כמה זה $1+1?' },
       { ...good, solution: '$1+1=3$, wait, $2$' },
+      { ...good, solution: '$1+1=3$. רגע, זה $2$' },
     ]) {
       expect(await write(bad), JSON.stringify(bad)).toBe(503);
     }
@@ -651,6 +679,22 @@ describe('checking a test', () => {
         { label: 'ב', points: 7.5 },
       ],
     });
+  });
+
+  it('never suggests more than a section with quarter points is worth', () => {
+    const parts = [{ label: 'א', body: 'x', points: 7.25 }, Q[0]!.parts[1]!];
+    h.model = [
+      {
+        ...graded(27),
+        parts: [
+          { label: 'א', points: 7.25 },
+          { label: 'ב', points: 20 },
+        ],
+      },
+    ];
+    return expect(
+      suggestPoints({ ...Q[0]!, parts }, { q1: { א: 'a', ב: 'b' } }, 'he'),
+    ).resolves.toMatchObject({ points: 27.25, parts: [{ points: 7.25 }, { points: 20 }] });
   });
 
   it('marks a chosen answer without the model, and never shows which is right before', async () => {

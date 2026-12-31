@@ -115,7 +115,7 @@ function partGrades(
   const out = worth.map(({ label, points }) => {
     const p = given.find((g) => clean(g?.label) === clean(label))?.points;
     return typeof p === 'number' && Number.isFinite(p)
-      ? { label, points: Math.round(Math.max(0, Math.min(points, p)) * 2) / 2 }
+      ? { label, points: Math.min(points, Math.round(Math.max(0, p) * 2) / 2) }
       : null;
   });
   return out.every((p) => p !== null) ? out : null;

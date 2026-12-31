@@ -131,6 +131,23 @@ describe('ready questions', () => {
     expect(solutionReaches('**תשובה:** $24$', 42)).toBe(false);
   });
 
+  it('leave out a lesson question whose explanation points at an option by its letter', () => {
+    const topic = 'functions_linear';
+    const [mcq] = lessonsOf(topic, '3pt').filter((q) => q.kind === 'mcq');
+    const from = (he: string) =>
+      pick(ask({ kind: 'choice', level: 'easy', topic }), '3pt', {
+        lessons: [{ ...mcq!, explanation_he: he }],
+      });
+    expect(from('השיפוע הוא $3$, והנקודה A נמצאת על הישר.')).not.toBeNull();
+    for (const he of [
+      'אפשרות ג מחליפה סימן',
+      'Option C says −3',
+      'B forgets a term; C flips a sign',
+    ]) {
+      expect(from(he), he).toBeNull();
+    }
+  });
+
   it('take away "number only", which hides the steps from the teacher', () => {
     const q = pick(ask({ kind: 'short', level: 'easy', topic: 'capacitors_parallel_plate' }))!;
     expect(words(q.stem)).not.toContain('מספר בלבד');
