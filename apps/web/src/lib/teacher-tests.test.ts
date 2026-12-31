@@ -463,7 +463,7 @@ describe('writing a test', () => {
       h.sizes = [];
       h.model = model;
       await step({ action: 'verify', questions });
-      expect(Math.max(...h.sizes)).toBeLessThanOrEqual(7600);
+      expect(Math.max(...h.sizes)).toBeLessThanOrEqual(7400);
       return h.models;
     };
     const solved = checks(t('part', '2'));
@@ -488,7 +488,7 @@ describe('writing a test', () => {
       [wordy.id]: Object.fromEntries(wordy.parts.map((x) => [x.label, 'ד'.repeat(3000)])),
     };
     expect(await suggestPoints(wordy, answers as never, 'he')).toMatchObject({ failed: true });
-    expect(h.sizes[0]).toBeLessThanOrEqual(7600);
+    expect(h.sizes[0]).toBeLessThanOrEqual(7400);
     expect(h.asked.at(-1)).toContain('ד'.repeat(3000));
     // At the limit nothing is saved as failed: the page asks again.
     h.atLimit = true;
@@ -576,6 +576,20 @@ describe('writing a test', () => {
     const words = { stem: 'מדוע נוסע נזרק קדימה?', solution: STEP + STEP };
     expect((await write(inside(words), 'explain'))?.rubric).toBe('- צעד 1 (10)\n- צעד 2 (10)');
     expect(await write(inside({ ...words, stem: 'חשבו את $v$ והסבירו.' }), 'explain')).toBeNull();
+    const fine: Array<[string, QuestionKind]> = [
+      [choice('$x=3$ או $x=-3$', '$x=0$ ו-$x=-2$', '$x_1=1$, $x_2=4$'), 'choice'],
+      [inside({ ...words, stem: 'דני חשב שגוף כבד נופל מהר יותר. האם הוא צודק?' }), 'explain'],
+      [
+        fact('no').replace('גוף נע.', 'גוף נופל, $g=10\\,\\mathrm{m/s^2}$. תאוצתו תלויה במסה.'),
+        'truefalse',
+      ],
+      [fact('no').replace(t('solution', 's'), t('solution', STEP)), 'truefalse'],
+    ];
+    for (const [raw, kind] of fine) expect(await write(raw, kind), raw).not.toBeNull();
+    const told = 'תלמיד חשב את שטח הכדור בעל מסה $m$ ורדיוס $R$ וטעה. מהו השטח?';
+    expect((await write(inside({ ...good, stem: told })))?.stem).toBe(told);
+    const late = { stem: 'מהו $x$?', solution: `${STEP}לכן $x=5$.`, result: '$x=5$' };
+    expect((await write(inside(late)))?.solution).toBe('משוואה\n\nלכן $x=5$.');
     const stiff = { ...good, stem: 'גוף בעל מסה של $m$ נע. חשב את $1+1$.' };
     expect((await write(inside(stiff)))?.stem).toBe('גוף שמסתו $m$ נע. חשבו את $1+1$.');
   });
@@ -598,7 +612,7 @@ describe('writing a test', () => {
       expect((await step({ action: 'questions', student_id: null, asks, known })).status).toBe(503);
       const sent = JSON.parse(h.asked[0]!) as { teacher_material: string };
       expect(sent.teacher_material.length).toBeGreaterThan(1000);
-      expect(h.sizes[0]).toBeLessThanOrEqual(7600);
+      expect(h.sizes[0]).toBeLessThanOrEqual(7400);
     }
   });
 

@@ -8,8 +8,11 @@ import { resolveModelChain } from '@/lib/llm-provider';
  */
 export const bestModel = (): string[] => resolveModelChain('primary').slice(0, 1);
 
-/** The free models take 8,000 tokens a minute, the room kept for the answer included. */
-export const REQUEST_TOKENS = 7600;
+/**
+ * The free models take 8,000 tokens a minute, the room kept for the answer included.
+ * `roughTokens` was up to 5% low on Hebrew with formulas.
+ */
+export const REQUEST_TOKENS = 7400;
 
 /** On the high side: Hebrew takes about half a token a letter, the rest a third. */
 export const roughTokens = (text: string): number => {

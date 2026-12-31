@@ -62,12 +62,19 @@ const KIND_RULES: Record<QuestionKind, string> = {
 };
 
 /** What a good one looks like. The model follows these better than rules alone. */
-const SAMPLES: Partial<Record<QuestionKind, string>> = {
+const PHYSICS_SAMPLES: Partial<Record<QuestionKind, string>> = {
   explain:
     'מכונית נוסעת בכיכר במהירות שגודלה קבוע. נועה טוענת שאין לה תאוצה. האם נועה צודקת? נמקו.',
   choice:
     'כדור נזרק אנכית כלפי מעלה. התנגדות האוויר זניחה. מהי תאוצת הכדור בשיא הגובה? (right: $10\\,\\mathrm{m/s^2}$ כלפי מטה)',
   truefalse: 'אם הכוח השקול על גוף שווה לאפס, הגוף בהכרח נמצא במנוחה. (false)',
+};
+
+const MATHS_SAMPLES: typeof PHYSICS_SAMPLES = {
+  explain:
+    "יעל טוענת שאם $f'(2)=0$, לפונקציה $f$ יש בהכרח נקודת קיצון ב-$x=2$. האם יעל צודקת? נמקו.",
+  choice: 'מהו תחום ההגדרה של הפונקציה $f(x)=\\sqrt{6-2x}$? (right: $x\\le3$)',
+  truefalse: 'אם ממוצע הציונים בכיתה הוא $80$, לפחות תלמיד אחד קיבל $80$. (false)',
 };
 
 const SOLVED = `<solution>
@@ -114,6 +121,7 @@ const HEBREW = {
 };
 
 function writePrompt(kinds: QuestionKind[], lang: Lang, physics: boolean, material: boolean) {
+  const samples = lang === 'he' ? (physics ? PHYSICS_SAMPLES : MATHS_SAMPLES) : {};
   return `You write questions for a test that a teacher in Israel gives to a class. The teacher reads every question before students do.
 
 Write one question for each entry of "write", in order, of its kind, topic, difficulty and points.
@@ -132,7 +140,7 @@ Every question:
 - Does not repeat, or just change the numbers of, a question in "already_in_test" or "site_examples". The examples show the subject matter and wording; "difficulty" decides how hard yours is.
 ${
   physics
-    ? '- Uses SI units. Where the weight or free fall matters, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. Every object named in the stem is there for a reason.\n'
+    ? '- Uses SI units. Where a calculation needs the weight or free fall, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. Every object named in the stem is there for a reason.\n'
     : ''
 }${
     material
@@ -143,7 +151,7 @@ Work the solution out step by step before you state its result, then put the res
 The points of the steps of a question add up to its points; in "full", the points of the steps of a part add up to that part, and the parts to the question.
 
 Kinds:
-${kinds.map((k) => `- ${KIND_RULES[k]}${lang === 'he' && SAMPLES[k] ? ` A good one, not to be used itself: "${SAMPLES[k]}"` : ''}`).join('\n')}
+${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}
 
 Return only the questions, between tags exactly as here, with nothing before, between or after. It is not JSON: write a formula's backslash once.
 
@@ -183,10 +191,9 @@ type Written<K extends QuestionKind> = z.infer<(typeof WRITTEN)[K]>;
 /** What the model keeps writing in stiff Hebrew, whatever it is told. */
 const naturalHebrew = (text: string) =>
   text
-    .replace(/בעל מסה (?=(?:של )?\$)/g, 'שמסתו ')
-    .replace(/בעלת מסה (?=(?:של )?\$)/g, 'שמסתה ')
-    .replace(/(שמסת[וה]) של /g, '$1 ')
-    .replace(/(^|[\s>])חשב את/g, '$1חשבו את');
+    // "בעל מסה $m$ ורדיוס $R$" goes on, and stays as it is.
+    .replace(/בעל(ת?) מסה (?:של )?(\$[^$]*\$)(?! ו)/g, (_, she, m) => `שמסת${she ? 'ה' : 'ו'} ${m}`)
+    .replace(/(^|[.:?!\n>]\s*)חשב את(?![\u0590-\u05FF])/g, '$1חשבו את');
 
 /** The text between the tags, before anything is known about it. */
 function fields(raw: string) {
@@ -198,11 +205,18 @@ function fields(raw: string) {
       // They are numbered later.
       what: s.body.replace(/^\d+[.)]\s+/, ''),
     }));
-    return found.length > 0 || !solution ? found : [{ points: 1, what: solution }];
+    if (found.length === 0) return solution ? [{ points: 1, what: solution }] : [];
+    // A result after the last step belongs to it.
+    const after = solution.slice(solution.lastIndexOf('</step>') + '</step>'.length).trim();
+    if (after) found.at(-1)!.what += `\n\n${after}`;
+    return found;
   };
   return {
     stem: tag(raw, 'stem'),
-    solution: tag(raw, 'solution'),
+    // The model may use steps here too.
+    solution: tag(raw, 'solution')
+      .replace(/\s*<\/?step\b[^>]*>\s*/g, '\n\n')
+      .trim(),
     result: tag(raw, 'result'),
     steps: stepsOf(raw),
     parts: tags(raw, 'part').map((p) => ({
@@ -238,19 +252,25 @@ function hasRemarks(options: string[]): boolean {
   );
 }
 
-/** An answer of two results, "$a=4$, $T=32$", is two questions. */
-const givesTwo = (option: string) => (option.match(/\$[^$]*=[^$]*\$/g)?.length ?? 0) > 1;
-/** "$v=10\\,\\mathrm{m/s}$": something to calculate with. */
-const DATA = /\d[^$]*\\(?:mathrm|text)\{/;
+/** An answer of two results, "$a=4$, $T=32$", is two questions. "$x_1=2$, $x_2=3$" is one. */
+function givesTwo(option: string): boolean {
+  const names = [...option.matchAll(/\$\s*(\\?[a-zA-Z]+)(?:_(?:\{[^}]*\}|\w))?\s*(?:=|\\approx)/g)];
+  // A solution or a point: "$x=2$, $y=3$".
+  return new Set(names.map((m) => (m[1] === 'y' ? 'x' : m[1]))).size > 1;
+}
+/** "$v=10\\,\\mathrm{m/s}$" is something to calculate with. The value of $g$ is not. */
+const hasData = (stem: string) =>
+  /\d(?:\\,|\s|~)*\\(?:mathrm|text)\{/.test(stem.replace(/\$\s*g\s*=[^$]*\$/g, ' '));
+/** As an instruction only: "דני חשב שהתאוצה" is what Danny thought. */
 const ASKS_TO_CALCULATE =
-  /(?:^|[^\u0590-\u05FF])(?:חשבו|חשב)(?![\u0590-\u05FF])|\b(?:calculate|compute)\b/i;
+  /(?:^|[.:?!\n]\s*)(?:(?:חשבו|חשב) (?:את|מה|כמה)(?![\u0590-\u05FF])|(?:calculate|compute|find)\b)/i;
 const LEFT_TAG =
   /<\/?(?:question|part|task|solution|step|result|option|mistake|stem|wrong|right)\b/;
 
 /** What a question of its kind must not be. */
 function offKind(q: TestQuestion): boolean {
   if (q.ask?.kind === 'choice') return q.options!.some(givesTwo);
-  if (q.ask?.kind === 'truefalse') return DATA.test(q.stem);
+  if (q.ask?.kind === 'truefalse') return hasData(q.stem);
   return q.ask?.kind === 'explain' && ASKS_TO_CALCULATE.test(q.stem);
 }
 
