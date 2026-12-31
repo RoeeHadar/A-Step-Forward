@@ -52,7 +52,7 @@ It needs the same settings as above. It stops after one request if Groq does not
 
 The same workflow with `suite` set to one of the three below. Code: `apps/web/src/evals/teacher/`. They call the functions the teacher's page calls.
 
-- **teacher-write:** 9 requests write 21 questions: every type, physics and maths, three levels, a teacher's own text (with an order hidden in it) and English. The run counts only whether each came out usable and whether the second solve agreed. It prints them in full, because whether a question is right, clear and at its level has to be judged by a person who solves it. 9 requests to the main model, up to 27 to the smaller one.
+- **teacher-write** (`only` picks some of its cases): 9 requests write 21 questions: every type, physics and maths, three levels, a teacher's own text (with an order hidden in it) and English. The run counts only whether each came out usable and whether the second solve agreed. It prints them in full, because whether a question is right, clear and at its level has to be judged by a person who solves it. 9 requests to the main model, up to 27 to the smaller one.
 - **teacher-check:** 20 questions with a known right or wrong key go through the check a teacher relies on. 11 requests, all to the smaller model.
 - **teacher-marks:** 12 invented answers, with the fair points for each section set by hand before any run. 12 requests to the main model.
 

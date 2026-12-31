@@ -39,6 +39,11 @@ vi.mock('@/lib/llm-provider', () => ({
     const json = h.model.shift();
     return json ? { json, model: 'made-up' } : null;
   },
+  llmComplete: async (opts: { messages: Array<{ content: string }> }) => {
+    h.asked.push(opts.messages[0]!.content);
+    const content = h.model.shift();
+    return content ? { content, model: 'made-up' } : null;
+  },
 }));
 
 import { POST as postTest } from '@/app/api/educator/tests/route';
@@ -93,6 +98,11 @@ const line = (kind: QuestionKind, count: number, extra: Partial<TestLine> = {}):
   ...extra,
 });
 const ASK: QuestionAsk = { kind: 'full', topic: null, level: 'exam', points: 20, focus: '' };
+
+/** What the model sends back for one question. */
+const written = (inside: string) => `<question n="1">\n${inside}\n</question>`;
+const t = (name: string, text: string) => `<${name}>${text}</${name}>`;
+const STEP = '<step points="3">משוואה</step>';
 
 let id = '';
 async function draft(extra: object = {}) {
@@ -363,22 +373,17 @@ describe('writing a test', () => {
     expect((await step({ action: 'questions', student_id: null, asks, known: [] })).status).toBe(
       400,
     );
-    const bring = async (n: number, raw: object) => {
-      h.model = [{ questions: [raw] }];
+    const bring = async (n: number, inside: string) => {
+      h.model = [written(inside)];
       const r = await step({ action: 'questions', student_id: null, asks: [asks[n]], known: [] });
       return (r.body.questions as TestQuestion[])[0]!;
     };
-    const q = await bring(0, {
-      n: 1,
-      topic: 'made_up_topic',
-      stem: 'נתון משולש ירוק.',
-      parts: [
-        { body: 'חשבו את $a$.', points: 3 },
-        { body: 'א. חשבו את $b$.', points: 6 },
-      ],
-      solution: 'x=1',
-      rubric: 'r',
-    });
+    const q = await bring(
+      0,
+      `${t('topic', 'made_up_topic')}${t('stem', 'נתון משולש ירוק.')}
+      <part points="3">${t('task', 'חשבו את $a$.')}${t('solution', '$a=30^\\circ$')}${STEP}</part>
+      <part points="6">${t('task', 'ב. חשבו את $b$.')}${t('solution', '$b=150^\\circ$')}${STEP}${STEP}</part>`,
+    );
     expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
     // A topic the site does not have must not reach the student's picture.
     expect(q).toMatchObject({ topic: null, source: 'ai', checked: null, ask: asks[0] });
@@ -387,6 +392,9 @@ describe('writing a test', () => {
       { label: 'א', body: 'חשבו את $a$.', points: 7 },
       { label: 'ב', body: 'חשבו את $b$.', points: 13 },
     ]);
+    expect(q.solution).toBe('**סעיף א**\n\n$a=30^\\circ$\n\n**סעיף ב**\n\n$b=150^\\circ$');
+    // So does the marking, although the model's own points do not.
+    expect(q.rubric).toBe('**סעיף א**\n\n- משוואה (7)\n\n**סעיף ב**\n\n- משוואה (7)\n- משוואה (6)');
 
     const verify = async (x: TestQuestion, ...model: unknown[]) => {
       h.model = model;
@@ -397,13 +405,15 @@ describe('writing a test', () => {
     expect(await verify(q, solved, { questions: [{ q: 1, match: false }] })).toEqual([false]);
     expect(await verify(q)).toEqual([null]);
 
-    const c = await bring(1, {
-      n: 1,
-      stem: 'מה הסכום?',
-      solution: 'לפי הכלל',
-      answer: '180',
-      wrong: ['90', '270', '360'],
-    });
+    const wrong = (o: string) => t('wrong', t('option', o) + t('mistake', `טעות של ${o}`));
+    const c = await bring(
+      1,
+      t('stem', 'מה הסכום?') +
+        t('solution', 'לפי הכלל') +
+        t('right', '180') +
+        ['90', '270', '360'].map(wrong).join(''),
+    );
+    expect(c.solution).toContain('- 90: טעות של 90');
     expect(c.options![c.correct!]).toBe('180');
     const asked = h.asked.length;
     // Code compares the choice, and the model is not told which one is marked right.
@@ -441,25 +451,28 @@ describe('writing a test', () => {
 
   it('refuses what the model wrote when students could not answer it', async () => {
     await draft({ topics: [], material: 'x'.repeat(60) });
-    const good = { n: 1, stem: 'כמה זה $1+1$?', solution: '$1+1=2$', result: '$2$', rubric: '' };
-    const write = async (raw: object, kind: QuestionKind = 'short') => {
-      h.model = [{ questions: [raw] }];
-      return (
-        await step({
-          action: 'questions',
-          student_id: null,
-          asks: [{ ...ASK, kind }],
-          known: [],
-        })
-      ).status;
+    const good = { stem: 'כמה זה $1+1$?', solution: '$1+1=2$', result: '$2$' };
+    const inside = (raw: object) =>
+      Object.entries(raw)
+        .map(([k, v]) => t(k, v))
+        .join('') + STEP;
+    const write = async (raw: string, kind: QuestionKind = 'short', known: object[] = []) => {
+      h.model = [written(raw)];
+      const asks = [{ ...ASK, kind }];
+      const r = await step({ action: 'questions', student_id: null, asks, known });
+      return r.status === 200 ? (r.body.questions as TestQuestion[])[0]! : null;
     };
-    expect(await write(good)).toBe(200);
+    expect(await write(inside(good))).toMatchObject({
+      solution: '$1+1=2$',
+      rubric: '- משוואה (20)',
+    });
     const moment = 'שני גופים יוצאים יחד. באותו רגע, מה המרחק $x$ ביניהם?';
-    expect(await write({ ...good, stem: moment })).toBe(200);
+    expect(await write(inside({ ...good, stem: moment }))).not.toBeNull();
+    // Small slips are put right: a bare % would hide the rest of the formula.
+    const slips = { ...good, stem: 'כמה הם \\(35%\\) מתוך $20\\,\\mathrm{kg}$?\u200b' };
+    expect((await write(inside(slips)))?.stem).toBe('כמה הם $35\\%$ מתוך $20\\,\\mathrm{kg}$?');
     // Written again, although it is in the test.
-    h.model = [{ questions: [good] }];
-    const again = { action: 'questions', student_id: null, asks: [{ ...ASK, kind: 'short' }] };
-    expect((await step({ ...again, known: [{ id: 'x', stem: good.stem }] })).status).toBe(503);
+    expect(await write(inside(good), 'short', [{ id: 'x', stem: good.stem }])).toBeNull();
     for (const bad of [
       { stem: 'No solution' },
       { ...good, stem: 'סרטטו את הגרף של $y=x$' },
@@ -468,11 +481,28 @@ describe('writing a test', () => {
       { ...good, stem: 'כמה זה $1+1?' },
       { ...good, solution: '$1+1=3$, wait, $2$' },
       { ...good, solution: '$1+1=3$. רגע, זה $2$' },
+      // What the real model's formulas looked like when backslashes got lost.
+      { ...good, stem: 'גוף שמסתו $m=2,\text{kg}$. כמה זה $1+1$?' },
+      { ...good, stem: 'זווית של $30^circ$. כמה זה $1+1$?' },
+      { ...good, stem: 'כמה זה $\\frac{1}{2$?' },
+      { ...good, solution: 'לכן \\frac{4}{2}, כלומר $2$' },
+      { ...good, stem: 'גוף נע. חשבו (א) את $v$, (ב) את $a$.' },
     ]) {
-      expect(await write(bad), JSON.stringify(bad)).toBe(503);
+      expect(await write(inside(bad)), JSON.stringify(bad)).toBeNull();
     }
-    const twice = { n: 1, stem: 'כמה?', solution: 's', answer: '$2$', wrong: ['2', '3', '4'] };
-    expect(await write(twice, 'choice')).toBe(503);
+    const choice = (...wrong: string[]) =>
+      t('stem', 'כמה?') +
+      t('solution', 's') +
+      t('right', '$2$') +
+      wrong.map((o) => t('wrong', t('option', o) + t('mistake', 'm'))).join('');
+    expect(await write(choice('$3$', '$4$', '$5$'), 'choice')).not.toBeNull();
+    expect(await write(choice('2', '3', '4'), 'choice')).toBeNull();
+    expect(await write(choice('$3$', '$4$'), 'choice')).toBeNull();
+    // The real model told students why an option was wrong.
+    expect(await write(choice('$3$ (המתח חושב בלי המסה)', '$4$', '$5$'), 'choice')).toBeNull();
+    const fact = (is: string) => t('stem', 'גוף נע.') + t('solution', 's') + t('true', is);
+    expect(await write(fact('no'), 'truefalse')).toMatchObject({ correct: 1 });
+    expect(await write(fact('maybe'), 'truefalse')).toBeNull();
   });
 
   it('follows the teacher’s plan: types, topics, points and order', async () => {
@@ -496,7 +526,7 @@ describe('writing a test', () => {
     ]);
     const [left] = missingSlots(test.setup, test.shared);
     expect(left).toMatchObject({ slot: 4, kind: 'short', topic: 'kinematics_1d' });
-    h.model = [{ questions: [] }];
+    h.model = ['nothing between tags'];
     await step({ action: 'questions', student_id: null, asks: [left], known: [] });
     expect(JSON.parse(h.asked[0]!)).toMatchObject({
       students: expect.stringContaining('physics'),
