@@ -13,28 +13,26 @@ const FORM: Record<Way, string> = {
   words: 'plain words first, little calculation, then let them say the rule',
 };
 
-const FORMS =
-  '(?:graph|visual|diagram|drawing|picture|sketch|real[- ]?(?:life|world)|analog|relational|verbal|words|number|numeric|גרפ|גרף|חזותי|ויזואלי|ציור|תרשים|חיי היום|מהחיים|יחסי|מילולי|מילים|מספר)';
-const HE_START = '(?<![א-ת])[בלהמושכ]{0,2}';
-/** "prefers graphs", "learns best with drawings", "a visual learner". Not "confused by graphs". */
-const HOW_THEY_LEARN = [
-  `\\b(?:prefer|like|enjoy|respond|favou?r)\\w*\\b.{0,40}\\b${FORMS}`,
-  `\\b(?:learn|understand|understood|grasp|got it|think|work|help|click)\\w*\\b.{0,30}\\b(?:best|better|well|more|through|via|with|using|when|from|by|in)\\b.{0,30}\\b${FORMS}`,
-  `\\b${FORMS}\\w*\\b.{0,30}\\b(?:learner|thinker|style|explanation|work|help|click)`,
-  `(?:מעדיפ|מעדיף|אוהב|לומד|מבינ|מבין|הבינ|קולט|חושב).{0,40}${HE_START}${FORMS}`,
-  `${FORMS}.{0,30}(?:עוזר|עובד|מתאים|מתאימ|הסבר)`,
-  `(?:הסבר|לומד|סגנון).{0,15}${FORMS}`,
-].map((p) => new RegExp(p, 'i'));
+const FORM_EN =
+  /\b(graph(s|ical|ically|ing)?|visual(s|ly)?|diagrams?|drawings?|pictures?|sketch(es|ing)?|real[- ](life|world)|analog(y|ies)|verbal(ly)?|(in|with|through) (plain |simple )?words|(numeric(al)?|number) examples?|examples? with (plain )?numbers)\b/i;
+const FORM_HE =
+  /גרף|גרפי|חזותי|ויזואלי|ציור|תרשימ|תרשים|חיי היום|מהחיים|מילולי|במילים|דוגמ\S+ (מספרי|עם מספרים)/;
+/** Words for what suits a person. "Thinks", "understood" and "works" are also in every mistake. */
+const SUITS_EN =
+  /\b(best|better(?! at)|prefers?|preference|easier|helps|helped|suits?|likes|loves|enjoys|responds|clicks|clicked|learner|thinker|style|learns (with|by|through|from|via|visually|verbally|graphically)|start(ing)? (from|with)|explain(ed)? (with|by|through|via|using))\b/i;
+const SUITS_HE =
+  /עזר|עוזר|קל (לו |לה |לי |לך )?יותר|הכי טוב|טוב יותר|מעדיפ|מעדיף|אוהב|מתאימ|מתאים|טיפוס|סגנון|תלמידה? (גרפי|חזותי|ויזואלי|מילולי)|לומדת? (דרך|עם|באמצעות|חזותי|ויזואלי|מילולי|גרפי)|הסבר(ים)? (ב|עם|דרך|גרפי|חזותי|ויזואלי|מילולי)|להתחיל (מ|עם|ב)|להסביר (לו |לה )?(ב|עם|דרך)/;
 
 /**
- * Whether a note says which form of explanation suits this student. Students can
- * read their notes, so such a note is not saved unless they brought it up.
+ * Whether a text says which form of explanation suits this student. Students can
+ * read their notes, so such a note is not saved unless they said it themselves.
+ * A list of words is never complete: the line in the prompt is the other half.
  */
 export function tellsHowTheyLearn(text: string): boolean {
-  return HOW_THEY_LEARN.some((re) => re.test(text));
+  return text
+    .split(/[.!?\n;]+/)
+    .some((s) => (FORM_EN.test(s) || FORM_HE.test(s)) && (SUITS_EN.test(s) || SUITS_HE.test(s)));
 }
-const FORM_WORD = new RegExp(FORMS, 'i');
-export const mentionsForm = (text: string): boolean => FORM_WORD.test(text);
 
 /** The block for the system prompt, or '' when there is no guess yet. */
 export function buildWaysBlock(ways: StudentWays): string {

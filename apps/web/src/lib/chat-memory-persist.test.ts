@@ -49,23 +49,43 @@ describe('applyMemoryTagsFromAssistant', () => {
     'Understands best through graphs.',
     'Prefers visual explanations',
     'A verbal learner',
-    'Drawings help a lot here',
+    'Drawings helped a lot here',
+    'Learns visually.',
+    'Best explained with a graph.',
+    'Start from a graph next time.',
+    'Number examples suit them',
     'מבין הכי טוב דרך גרפים',
     'מעדיפה הסברים במילים',
-    'הסבר חזותי עובד טוב',
+    'הגרף עזר לו מאוד',
+    'הציור עזר לה להבין',
+    'קל לו יותר עם גרפים',
+    'טיפוס חזותי',
+    'תלמיד גרפי',
+    'כדאי להתחיל מגרף',
   ])('does not save how they learn, which they could read: %s', async (note) => {
-    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }))).toBe(0);
-    const asked = { userMessage: 'תראה לי את זה בגרף' };
-    expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }), asked)).toBe(1);
+    const save = (userMessage: string) =>
+      applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }), { userMessage });
+    expect(await save('איך משרטטים גרף של פרבולה?')).toBe(0);
+    expect(await save('How do I find the number of solutions?')).toBe(0);
+    expect(await save('קל לי יותר עם גרפים')).toBe(1);
   });
 
   it.each([
     'Does not understand graphs of parabolas yet.',
-    'Confuses the slope of a graph with its height.',
-    'Forgets to change the sign with negative numbers.',
+    'Thinks when a number is squared it always grows.',
+    'Understood how to read the slope from the graph.',
+    'Needs more work with negative numbers.',
+    'Needs to get better at graphs.',
+    'Wants more help with complex numbers.',
+    'Solved the graph question with no help.',
+    'חושב שהגרף של פרבולה הוא ישר',
+    'חושבת שמספר שלילי בריבוע הוא שלילי',
+    'לא מבין למה הגרף יורד',
+    'מבינה עכשיו איך לקרוא גרף',
+    'הבינה איך מוצאים מספר פתרונות',
+    'לומדת למבחן על גרפים ביום ראשון',
     'לא מבחינה בין שיפוע לגובה של גרף',
-    'Solved three word problems alone.',
-  ])('still saves a mistake or a win: %s', async (note) => {
+  ])('still saves a mistake, a win or a plan: %s', async (note) => {
     expect(await applyMemoryTagsFromAssistant(LEARNER, AGENT, tag({ content: note }))).toBe(1);
   });
 
