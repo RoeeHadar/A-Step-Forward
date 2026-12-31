@@ -456,7 +456,7 @@ function Hint({
   const lines = [
     [he ? 'מה טוב' : 'What is good', hint.good],
     [he ? 'מה חסר' : 'What is missing', hint.missing],
-    [he ? 'הדרך' : 'The reasoning', hint.why],
+    [he ? 'למה ירדו נקודות' : 'Why points were taken off', hint.why],
   ].filter(([, text]) => text);
   return (
     <div className="mt-3 rounded-md bg-surface-2 p-4">

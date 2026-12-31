@@ -54,7 +54,7 @@ The same workflow with `suite` set to one of the three below. Code: `apps/web/sr
 
 - **teacher-write** (`only` picks some of its cases): 9 requests write 21 questions: every type, physics and maths, three levels, a teacher's own text (with an order hidden in it) and English. The run counts only whether each came out usable and whether the second solve agreed. It prints them in full, because whether a question is right, clear and at its level has to be judged by a person who solves it. 9 requests to the main model, up to 27 to the smaller one.
 - **teacher-check:** 24 questions with a known right or wrong key go through the check a teacher relies on. 12 requests, all to the smaller model.
-- **teacher-marks:** 16 invented answers, with the fair points for each section set by hand before any run. 16 requests to the main model.
+- **teacher-marks:** 17 invented answers, with the fair points for each section set by hand before any run. 17 requests to the main model.
 
 Don't start teacher-write and teacher-marks on the same day as another suite: learners share the limits.
 
