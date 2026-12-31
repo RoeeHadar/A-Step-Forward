@@ -242,6 +242,20 @@ describe('which topics belong to the student', () => {
     expect(p.recentMistakes.map((m) => m.conceptId)).toEqual(['complex_numbers']);
   });
 
+  it('reads the integrals topic of an older plan as the two school topics it stood for', () => {
+    const old = { activeWeekConceptIds: ['integrals_applications'] };
+    const both = ['areas_between_curves', 'integrals_polynomial_rational'];
+    expect(build({ ...old, activeWeekNumber: 9 }).thisWeek).toEqual(both);
+
+    const four = profile({
+      goal: 'Bagrut Math 4 units', points_group: '4pt', personality_profile: { goal_key: 'bagrut_math_4' },
+    });
+    expect(build({ ...old, activeWeekNumber: 9, profile: four }).thisWeek).toEqual(both);
+    // Too early for a beginner, as in the weekly test.
+    const early = { activeWeekConceptIds: ['arithmetic', 'integrals_applications'], profile: four };
+    expect(build({ ...early, activeWeekNumber: 1 }).thisWeek).toEqual(['arithmetic']);
+  });
+
   it('leaves out answered topics that are outside the 5-unit exams, but not at university', () => {
     const work = {
       answers: answers('integrals_techniques', 'nnn', 1),

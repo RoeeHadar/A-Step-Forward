@@ -24,7 +24,7 @@ describe('matching and ordering questions', () => {
     const missing = asked.filter(({ id, data }) =>
       render(id, data, 'he').includes('אינה זמינה') || render(id, data, 'en').includes('question is unavailable'),
     );
-    expect(asked.reduce((n, { data }) => n + data.questions.length, 0)).toBe(633);
+    expect(asked.reduce((n, { data }) => n + data.questions.length, 0)).toBe(634);
     expect(missing.map((m) => m.id)).toEqual([]);
   }, 60_000);
 });

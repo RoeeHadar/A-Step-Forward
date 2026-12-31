@@ -36,3 +36,25 @@ export function isHeldOut(conceptId: string, track: string | null | undefined): 
   const topic = conceptId.replace(/__\w+$/, '');
   return outside[track].includes(topic) || droppedFrom2027(topic, track)?.whole === true;
 }
+
+/**
+ * The topics of one week of a saved plan. Older plans hold the university topic
+ * `integrals_applications` instead of the two school topics it stood for, and put
+ * it in the first weeks of 4 units, which is too early for a beginner.
+ */
+export function schoolTopicsOfWeek(
+  conceptIds: string[],
+  track: string | null | undefined,
+  weekNum: number | null,
+): string[] {
+  if (track !== '4pt' && track !== '5pt') return conceptIds;
+  const tooEarly = track === '4pt' && weekNum != null && weekNum <= 2 && conceptIds.length > 1;
+  return [
+    ...new Set(
+      conceptIds.flatMap((id) => {
+        if (id !== 'integrals_applications') return [id];
+        return tooEarly ? [] : ['areas_between_curves', 'integrals_polynomial_rational'];
+      }),
+    ),
+  ];
+}

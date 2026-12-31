@@ -7,7 +7,7 @@
   ],
   "title_en": "Derivatives of Trig and Exponential Functions",
   "title_he": "נגזרות של פונקציות טריגונומטריות ואקספוננציאליות",
-  "summary_en": "Key derivatives: (sin x)' = cos x, (cos x)' = -sin x, (e^x)' = e^x, (ln x)' = 1/x. Combined with the chain rule, product rule, and quotient rule, these allow differentiation of almost any elementary function. Taught at the 5pt track register with derivatives-family depth habits.",
+  "summary_en": "Key derivatives: (sin x)' = cos x, (cos x)' = -sin x, (e^x)' = e^x, (ln x)' = 1/x. Combined with the chain rule, product rule, and quotient rule, these allow differentiation of almost any elementary function.",
   "summary_he": "נגזרות מרכזיות: (sin x)' = cos x, (cos x)' = -sin x, (e^x)' = e^x, (ln x)' = 1/x. בשילוב עם כלל השרשרת, כלל המכפלה וכלל המנה, ניתן לגזור כמעט כל פונקציה אלמנטרית.",
   "sections": [
     {
@@ -75,6 +75,20 @@
       "title_he": "דוגמה פתורה 3 — מד\"ר של צמיחה אקספוננציאלית",
       "body_en_md": "**Part A:** Show that $y = e^{kx}$ satisfies the ODE $y' = ky$ for any constant $k$.\n\n### Move 1: Differentiate using the chain rule.\n$$(e^{kx})' = e^{kx} \\cdot (kx)' = e^{kx} \\cdot k = ke^{kx}$$\n\n### Move 2: Compare with $ky$.\n$$y' = ke^{kx} = k \\cdot e^{kx} = ky \\quad \\checkmark$$\n\n**Part B:** Derive the exponential growth model.\n\nIf quantity $Q(t)$ changes at rate proportional to itself:\n$$\\frac{dQ}{dt} = kQ \\quad \\Longleftrightarrow \\quad y' = ky \\text{ with } y=Q,\\ x=t$$\n\nThe general solution is $Q(t) = Q_0 e^{kt}$ where $Q_0 = Q(0)$ is the initial value. Proof: any function whose relative rate of change is constant must be exponential — and $e^{kx}$ is the only base (up to scaling) with this property.\n\n**Part C:** Is $y = Ce^{kx}$ also a solution for any constant $C$?\n$$(Ce^{kx})' = C \\cdot ke^{kx} = k(Ce^{kx}) = ky \\quad \\checkmark$$\n\nYes — the **general solution** of $y' = ky$ is the one-parameter family $y = Ce^{kx}$.\n\n**Physical meaning:** $k > 0$ → exponential growth (population, compound interest). $k < 0$ → exponential decay (radioactive half-life, Newton cooling, capacitor discharge).\n\n**Exam tip:** ODE verification questions ask you to substitute a proposed solution and show both sides match. Always differentiate first, then substitute — never the reverse.\n\n**Numerical sanity check:** for $k=2$, $y=e^{2x}$ grows rapidly; $y'=2e^{2x}=2y$. For $k=-1$, $y=e^{-x}$ decays and $y'=-y$. Signs of $k$ control growth vs decay in every applied model.",
       "body_he_md": "**חלק א:** הראו ש-$y = e^{kx}$ מקיים $y' = ky$ לכל קבוע $k$.\n\n### צעד 1: גזירה בכלל שרשרת.\n$$(e^{kx})' = e^{kx} \\cdot k = ke^{kx}$$\n\n### צעד 2: השוואה ל-$ky$.\n$$y' = ke^{kx} = ky \\quad \\checkmark$$\n\n**חלק ב:** מודל צמיחה אקספוננציאלית.\n\nאם $Q(t)$ משתנה בקצב פרופורציונלי לעצמו:\n$$\\frac{dQ}{dt} = kQ$$\n\nהפתרון הכללי: $Q(t) = Q_0 e^{kt}$ כאשר $Q_0 = Q(0)$. כל פונקציה שקצב השינוי היחסי שלה קבוע חייבת להיות אקספוננציאלית.\n\n**חלק ג:** האם $y = Ce^{kx}$ פתרון לכל $C$?\n$$(Ce^{kx})' = k(Ce^{kx}) = ky \\quad \\checkmark$$\n\nכן — **הפתרון הכללי** הוא $y = Ce^{kx}$.\n\n**משמעות פיזיקלית:** $k > 0$ → צמיחה; $k < 0$ → דעיכה (רדיואקטיביות, קירור, פריקת קבל).\n\n**טיפ לבחינה:** בשאלות אימות מד\"ר — גזרו קודם, ואז הציבו. לעולם לא להפך.\n\n**בדיקה מספרית:** ל-$k=2$, $y=e^{2x}$ גדל מהר; $y'=2y$. ל-$k=-1$, $y=e^{-x}$ דועך ו-$y'=-y$. סימן $k$ קובע צמיחה מול דעיכה בכל מודל יישומי."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Which differentiation rule should you choose?",
+      "title_he": "באיזה כלל גזירה לבחור?",
+      "body_en_md": "One question decides: **if you plugged in a number and calculated, what would the last operation be?** The last operation sets the rule.\n\n| Function | Last operation | Rule |\n|---|---|---|\n| $(x^2+1)^5$ | raising to a power | chain rule |\n| $x\\,(x^2+1)^3$ | multiplying | product rule |\n| $\\dfrac{x^2+1}{x-4}$ | dividing | quotient rule |\n| $x^5+4x^2$ | adding | differentiate each term |\n\nThe second row also has a power, but it is not the last operation. So you start with the product rule and use the chain rule only inside it:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**Sometimes you need no special rule.** It is better to cancel $\\dfrac{x^3+x}{x}$ first to $x^2+1$ (for $x\\ne 0$) and then differentiate: $2x$. Before you choose a rule, check whether you can simplify.",
+      "body_he_md": "יש שאלה אחת שמחליטה: **אם הייתם מציבים מספר ומחשבים, מה הייתה הפעולה האחרונה?** הפעולה האחרונה קובעת את הכלל.\n\n| פונקציה | הפעולה האחרונה | הכלל |\n|---|---|---|\n| $(x^2+1)^5$ | העלאה בחזקה | כלל השרשרת |\n| $x\\,(x^2+1)^3$ | כפל | מכפלה |\n| $\\dfrac{x^2+1}{x-4}$ | חילוק | מנה |\n| $x^5+4x^2$ | חיבור | גוזרים כל איבר לחוד |\n\nבשורה השנייה יש גם חזקה, אבל היא לא הפעולה האחרונה. לכן מתחילים בכלל המכפלה, ורק בתוכו משתמשים בכלל השרשרת:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**לפעמים אפשר בלי כלל מיוחד.** את $\\dfrac{x^3+x}{x}$ עדיף לצמצם קודם ל-$x^2+1$ (עבור $x\\ne 0$) ולגזור: $2x$. לפני שבוחרים כלל, בודקים אם אפשר לפשט."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Why is the derivative of $\\sin x$ exactly $\\cos x$?",
+      "title_he": "למה הנגזרת של $\\sin x$ היא דווקא $\\cos x$?",
+      "body_en_md": "You do not have to believe the formula. You can see it from the graph. Walk along $y=\\sin x$ and write down only the **slope**:\n\n| $x$ | What the graph does | Slope | $\\cos x$ |\n|---|---|---|---|\n| $0$ | climbs, at its steepest | $1$ | $1$ |\n| $\\dfrac{\\pi}{2}$ | peak, flat for a moment | $0$ | $0$ |\n| $\\pi$ | falls, at its steepest | $-1$ | $-1$ |\n| $\\dfrac{3\\pi}{2}$ | bottom, flat for a moment | $0$ | $0$ |\n| $2\\pi$ | climbs again | $1$ | $1$ |\n\nThe slopes draw the graph of $\\cos x$. Do the same with $\\cos x$: at $0$ it is at a peak (slope $0$) and then **falls**, so its derivative starts at $0$ and goes negative. That is $-\\sin x$, and this is where the minus comes from.\n\n**And $e^x$?** Its slope at every point equals its height. At $x=0$ the height is $1$ and the slope is $1$. The higher it is, the faster it climbs.\n\n**When you forget a sign in the exam**, sketch the function for ten seconds and ask: does it go up or down right after $0$?",
+      "body_he_md": "לא חייבים להאמין לנוסחה. אפשר לראות אותה בגרף. לכו לאורך $y=\\sin x$ ורשמו רק את **השיפוע**:\n\n| $x$ | מה הגרף עושה | השיפוע | $\\cos x$ |\n|---|---|---|---|\n| $0$ | עולה, הכי תלול | $1$ | $1$ |\n| $\\dfrac{\\pi}{2}$ | פסגה, ישר לרגע | $0$ | $0$ |\n| $\\pi$ | יורד, הכי תלול | $-1$ | $-1$ |\n| $\\dfrac{3\\pi}{2}$ | תחתית, ישר לרגע | $0$ | $0$ |\n| $2\\pi$ | שוב עולה | $1$ | $1$ |\n\nהשיפועים מציירים את הגרף של $\\cos x$. עכשיו אותו דבר עם $\\cos x$: ב-$0$ הוא בפסגה (שיפוע $0$) ואז **יורד**, ולכן הנגזרת שלו מתחילה ב-$0$ והופכת שלילית. זה $-\\sin x$, ומכאן מגיע המינוס.\n\n**ומה עם $e^x$?** השיפוע שלה בכל נקודה שווה לגובה שלה. ב-$x=0$ הגובה $1$ וגם השיפוע $1$. ככל שהיא גבוהה יותר, היא עולה מהר יותר. \n\n**אם שכחתם סימן בבחינה**, שרטטו את הפונקציה בעשר שניות ושאלו: מיד אחרי $0$, היא עולה או יורדת?"
     },
     {
       "kind": "method_guide",
@@ -248,27 +262,6 @@
       "body_he_md": "**נגזרות חיוניות (מזיכרון):**\n$$(\\sin x)' = \\cos x, \\quad (\\cos x)' = -\\sin x, \\quad (\\tan x)' = \\sec^2 x$$\n$$(e^x)' = e^x, \\quad (\\ln x)' = \\frac{1}{x}, \\quad (a^x)' = a^x \\ln a$$\n\n**רשימת כללים:**\n- מכפלה: $(uv)' = u'v+uv'$\n- מנה: $(u/v)' = (u'v-uv')/v^2$\n- שרשרת: $(f(g))' = f'(g)\\cdot g'$\n\n**תבניות בחינה:**\n- מכפלת $e^{ax}$ עם $\\sin/\\cos$ — הוציאו $e^{ax}$ בסוף.\n- שרשרת עם $\\ln$ של ביטוי טריגונומטרי — תמיד ציינו תחום.\n- הוכיחו ש-$y = Ce^{kx}$ מקיים $y' = ky$.\n- נקודות קריטיות: $f'=0$; זכרו $e^x > 0$ לעולם לא אפס.\n\n**חזרה של 5 דקות:** אמרו את מחזור sin/cos. עשו מכפלה ושרשרת בראש. וודאו נגזרת פנימית.\n\n**ערב לפני:** שינה עדיפה על שינון — אך כתבו את שש הנוסחאות פעם אחת מהזיכרון והשוו לשיעור."
     },
     {
-      "kind": "theory",
-      "title_en": "Facets: rule selection and graphical derivative",
-      "title_he": "פנים: בחירת כלל ונגזרת מהגרף",
-      "body_en_md": "**Rule selection:** product / quotient / chain.\n\n**Graphical derivative:** sketch $f'$ from the graph of $f$.",
-      "body_he_md": "**בחירת כלל:** מכפלה / מנה / שרשרת.\n\n**נגזרת מהגרף:** סקצו את $f'$ מגרף $f$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "5pt derivative craft: investigation with $f$ and $f′$",
-      "title_he": "מלאכת נגזרות 5 יח׳: חקירה עם $f$ ו-$f′$",
-      "body_en_md": "<!-- CALC_DERIV_DEPTH_5PT -->\n**5pt derivative habit.** Run a short investigation: domain → $f′$ via named rules → critical points → sign chart of $f′$ → sketch.\nAlways include one **from the graph** prompt: recover features of $f′$ without a closed form.\nStay MoE-faithful — use geometric slope meaning and rules, not formal university limit-definition drills.",
-      "body_he_md": "**הרגל נגזרות 5 יח׳.** הריצו חקירה קצרה: תחום → $f′$ בכללים מפורשים → נקודות קריטיות → טבלת סימנים של $f′$ → סקיצה.\nתמיד כללו פרומפט **מהגרף** אחד: שחזרו תכונות של $f′$ בלי נוסחה סגורה.\nהישארו נאמנים לתוכנית — משמעות שיפוע וכללים, בלי תרגול הגדרה פורמלית אוניברסיטאית."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facet depth: rule selection and graphical derivative",
-      "title_he": "העמקת פנים: בחירת כלל ונגזרת מהגרף",
-      "body_en_md": "**Rule selection.** Before differentiating, decide: power, product rule, quotient, or chain rule (כלל השרשרת). Say aloud “באיזו נגזרת” — which rule fits the outermost structure.\n\n**Graphical derivative.** From the graph of $y=f(x)$, sketch $f′$: zeros of $f′$ where $f$ has horizontal tangents; $f′>0$ on increasing intervals; steepness of $f$ controls $|f′|$.",
-      "body_he_md": "**בחירת כלל.** לפני גזירה, החליטו: חזקה, מכפלה, מנה או כלל השרשרת. אמרו בקול \"באיזו נגזרת\" — איזה כלל מתאים למבנה החיצוני.\n\n**נגזרת מהגרף.** מהגרף של $y=f(x)$, סקצו את $f′$: אפסים של $f′$ במשיקים אופקיים של $f$; $f′>0$ בקטעי עלייה; תלילות $f$ שולטת ב-$|f′|$."
-    },
-    {
       "kind": "summary",
       "title_en": "Lesson Summary",
       "title_he": "סיכום השיעור",
@@ -284,7 +277,33 @@
       "derivative_sin_cos",
       "derivative_tan",
       "product_rule"
-    ]
+    ],
+    "key_insights": [
+      "e^x is its own slope, which is why it is everywhere in growth.",
+      "For a function inside a function, multiply by the derivative of the inside.",
+      "Next to each other means product rule, one inside the other means chain rule."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "The derivative of cos x is sin x",
+        "correction": "It is minus sin x: cosine starts at its top and goes down.",
+        "detect_phrase_en": "derivative of cos",
+        "detect_phrase_he": "הנגזרת של cos"
+      },
+      {
+        "wrong": "The derivative of e^(2x) is e^(2x)",
+        "correction": "The inside changes twice as fast, so multiply by 2.",
+        "detect_phrase_en": "e^",
+        "detect_phrase_he": "e^"
+      },
+      {
+        "wrong": "The derivative of a product is the product of the derivatives",
+        "correction": "Each factor changes in turn: f'g+fg'.",
+        "detect_phrase_en": "product",
+        "detect_phrase_he": "מכפלה"
+      }
+    ],
+    "tutor_pacing_hint": "Before differentiating, ask only one thing: next to each other, or one inside the other?"
   },
   "questions": [
     {
@@ -650,7 +669,7 @@
       "stem_en": "Differentiate $f(x) = \\tan{\\left(x \\right)}$.",
       "stem_he": "גזרו את $f(x) = \\tan{\\left(x \\right)}$.",
       "explanation_en": "**Step 1 — Tangent derivative.** $(\\tan x)' = \\sec^2 x = \\frac{1}{\\cos^2 x}$, valid where $\\cos x \\ne 0$.\n\n**Step 2 — Equivalent form.** Also equals $1 + \\tan^2 x$ by the Pythagorean identity.\n\n**Step 3 — Write answer.** $f'(x) = \\tan^2 x + 1 = \\frac{1}{\\cos^2 x}$.\n\n**Answer:** $f'(x) = \\frac{1}{\\cos^2 x}$.",
-      "explanation_he": "**שלב 1 — נגזרת טנגנס.** $(\\tan x)' = \\sec^2 x = \\frac{1}{\\cos^2 x}$, תקף כש-$\\cos x \\ne 0$.\n\n**שלב 2 — צורה שקivalent.** גם שווה ל-$1 + \\tan^2 x$ מזהות פיתגורית.\n\n**שלב 3 — כתיבת תשובה.** $f'(x) = \\tan^2 x + 1$.\n\n**תשובה:** $f'(x) = \\frac{1}{\\cos^2 x}$.",
+      "explanation_he": "**שלב 1 — נגזרת טנגנס.** $(\\tan x)' = \\sec^2 x = \\frac{1}{\\cos^2 x}$, תקף כש-$\\cos x \\ne 0$.\n\n**שלב 2 — צורה שקולה.** גם שווה ל-$1 + \\tan^2 x$ מזהות פיתגורית.\n\n**שלב 3 — כתיבת תשובה.** $f'(x) = \\tan^2 x + 1$.\n\n**תשובה:** $f'(x) = \\frac{1}{\\cos^2 x}$.",
       "skill_atoms": [
         "derivative_tan"
       ],
@@ -719,8 +738,8 @@
       "difficulty": "hard",
       "stem_en": "Using the chain rule, $\\dfrac{d}{dx}\\big(\\ln(\\sin x)\\big) = ?$",
       "stem_he": "לפי כלל השרשרת, $\\dfrac{d}{dx}\\big(\\ln(\\sin x)\\big) = ?$",
-      "explanation_en": "**Step 1 — Outer function.** For $\\ln(\\sin x)$, the outer $\\ln u$ contributes $\\frac{1}{u}$.\n\n**Step 2 — Inner derivative.** $u = \\sin x$ gives $u' = \\cos x$; multiply: $\\frac{\\cos x}{\\sin x}$.\n\n**Step 3 — Simplify and note domain.** Result is $\\cot x$; requires $\\sin x > 0$.\n\n**Answer:** $\\cot x$.",
-      "explanation_he": "**שלב 1 — פונקציה חיצונית.** ל-$\\ln(\\sin x)$, $\\ln u$ תורמת $\\frac{1}{u}$.\n\n**שלב 2 — נגזרת פנימית.** $u = \\sin x$ נותן $u' = \\cos x$; מכפילים: $\\frac{\\cos x}{\\sin x}$.\n\n**שלב 3 — פישוט ותחום.** התוצאה $\\cot x$; דורש $\\sin x > 0$.\n\n**תשובה:** $\\cot x$.",
+      "explanation_en": "**Step 1 — Outer function.** For $\\ln(\\sin x)$, the outer $\\ln u$ contributes $\\frac{1}{u}$.\n\n**Step 2 — Inner derivative.** $u = \\sin x$ gives $u' = \\cos x$; multiply: $\\frac{\\cos x}{\\sin x}$.\n\n**Step 3 — Domain.** The $\\ln$ is defined only where $\\sin x>0$.\n\n**Answer:** $\\cot x$.",
+      "explanation_he": "**שלב 1 — פונקציה חיצונית.** ל-$\\ln(\\sin x)$, $\\ln u$ תורמת $\\frac{1}{u}$.\n\n**שלב 2 — נגזרת פנימית.** $u = \\sin x$ נותן $u' = \\cos x$; מכפילים: $\\frac{\\cos x}{\\sin x}$.\n\n**שלב 3 — תחום.** ה-$\\ln$ מוגדר רק כאשר $\\sin x>0$.\n\n**תשובה:** $\\cot x$.",
       "skill_atoms": [
         "chain_rule",
         "derivative_ln"
@@ -1119,14 +1138,14 @@
       ],
       "answer_payload": {
         "expected_steps": [
-          "Write standard MoE technique of sin x",
+          "Write the limit definition of the derivative of sin x",
           "Expand sin(x+h) via addition formula",
           "Split into sin x * (cos h - 1)/h + cos x * sin h/h",
           "Apply standard limits to get cos x"
         ]
       },
       "expected_steps": [
-        "Write standard MoE technique of sin x",
+        "Write the limit definition of the derivative of sin x",
         "Expand sin(x+h) via addition formula",
         "Split into sin x * (cos h - 1)/h + cos x * sin h/h",
         "Apply standard limits to get cos x"
@@ -1200,54 +1219,12 @@
         "options_he": [
           "שכחו את הנגזרת הפנימית $\\cos x$ (שרשרת)",
           "היה צריך כלל מכפלה במקום",
-      "נגזרת $e^u$ היא $ue^{u-1}$, לא $e^u$",
-      "בלבלו $\\sin x$ עם $\\cos x$ בפונקציה החיצונית"
-    ],
-    "correct_index": 0
-  },
-  "points_level_min": "5pt"
-    },
-    {
-      "id": "derivatives_trig_exp-facet-auto",
-      "ord": 26,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "rule_selection",
-        "graphical_derivative"
-      ],
-      "stem_en": "Apply the lesson facets (rule_selection, graphical_derivative): give a short worked example.",
-      "stem_he": "יישמו את פני השיעור (rule_selection, graphical_derivative): תנו דוגמה פתורה קצרה.",
-      "explanation_en": "**Facet practice.** Identify which facet applies, write the governing relation, compute or justify in two steps, then verify by substitution or a limiting case. See the facet theory section in this lesson for the checklist keywords and worked patterns. Keep method marks visible even if arithmetic slips.",
-      "explanation_he": "**תרגול פנים.** זהו איזה פן חל, כתבו את הקשר השולט, חשבו או הצדיקו בשני שלבים, ואמתו בהצבה או במקרה גבול. ראו את סעיף הפנים בשיעור לרשימת מילות המפתח ולדפוסים. השאירו ניקוד שיטה גלוי גם אם יש טעות חשבון.",
-      "correct_answer": "see facet section",
-      "skill_atoms": [
-        "chain_rule",
-        "derivative_exp",
-        "derivative_sin_cos"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "derivatives_trig_exp-calc-deriv-depth",
-      "ord": 27,
-      "kind": "open",
-      "difficulty": "hard",
-      "facets": [
-        "rule_selection",
-        "graphical_derivative"
-      ],
-      "stem_en": "Track drill: name the differentiation rule for one item from this lesson, compute $f′$, then sketch or describe $f′$ from the graph of $f$ at one landmark.",
-      "stem_he": "תרגיל מסלול: ציינו את כלל הגזירה לפריט מהשיעור, חשבו $f′$, ואז סקצו או תארו את $f′$ מהגרף של $f$ בנקודת ציון אחת.",
-      "explanation_en": "**Worked path for derivative track depth.** Name the outermost rule (product, quotient, or chain) before differentiating. Compute carefully, then cross-check with a graphical derivative reading: zeros of $f′$ at extrema of $f$, and sign of $f′$ from monotonicity. Prefer geometric slope language on MoE tracks.",
-      "explanation_he": "**דרך פתרון לעומק מסלול הנגזרות.** ציינו את הכלל החיצוני (מכפלה, מנה או שרשרת) לפני הגזירה. חשבו בזהירות, ואז אמתו בקריאת נגזרת מהגרף: אפסי $f′$ בקיצוני $f$, וסימן $f′$ ממונוטוניות. העדיפו שפת שיפוע גאומטרית במסלולי התוכנית.",
-      "correct_answer": "see calc track-depth + facet sections",
-      "skill_atoms": [
-        "chain_rule",
-        "derivative_exp",
-        "derivative_sin_cos"
-      ],
-      "needs_review": true
+          "נגזרת $e^u$ היא $ue^{u-1}$, לא $e^u$",
+          "בלבלו $\\sin x$ עם $\\cos x$ בפונקציה החיצונית"
+        ],
+        "correct_index": 0
+      },
+      "points_level_min": "5pt"
     }
   ],
   "est_minutes": 65,

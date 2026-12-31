@@ -17,17 +17,13 @@ import {
   resolveCorrectBool,
   resolveMatchKey,
 } from '@/lib/answer-normalize';
+import { LEVEL_ORDER, questionsForLevel } from '@/lib/lesson-level';
 import type {
   LessonQuestionKind,
   LessonPointsLevel,
   LessonQuestionRow,
   LessonWithQuestions,
 } from '@/lib/neon-db';
-
-const LEVEL_ORDER: LessonPointsLevel[] = ['3pt', '4pt', '5pt', 'hs_physics', 'calc1', 'la', 'uni'];
-function levelIndex(l: LessonPointsLevel) {
-  return LEVEL_ORDER.indexOf(l);
-}
 
 type Lang = 'en' | 'he';
 
@@ -830,10 +826,13 @@ function QuestionCard({
           </div>
           {explanation ? (
             <MarkdownInline content={explanation} />
-          ) : !state.correct ? (
+          ) : !state.correct &&
+            (question.kind === 'numeric' ||
+              question.kind === 'fill_blank' ||
+              question.kind === 'short_answer') ? (
             <p className="text-muted-foreground">
               {lang === 'he'
-                ? 'התשובה שלך לא תואמת לאף אחת מהתשובות המקובלות. בדוק יחידות, סימון וכתיב.'
+                ? 'התשובה שלך לא תואמת לאף אחת מהתשובות המקובלות. בדקו יחידות, סימון וכתיב.'
                 : 'Your answer did not match any accepted form. Check units, notation, and spelling.'}
             </p>
           ) : null}
@@ -870,15 +869,7 @@ export function LessonQuizPanel({
   }, [answerScores]);
 
   // Filter questions to those appropriate for the learner's level
-  const questions = useMemo(() => {
-    if (!learnerLevel) return allQuestions;
-    const li = levelIndex(learnerLevel);
-    return allQuestions.filter((q) => {
-      if (!q.points_level_min) return true;
-      return li >= levelIndex(q.points_level_min);
-    });
-  }, [allQuestions, learnerLevel]);
-
+  const questions = useMemo(() => questionsForLevel(allQuestions, learnerLevel), [allQuestions, learnerLevel]);
 
   if (questions.length === 0) return null;
 
@@ -980,7 +971,7 @@ function SkillAtomDrillSection({
     const atomBank = bank[selectedAtom];
     if (!atomBank) return [];
     // Try exact level first, then cascade down
-    const li = levelIndex(learnerLevel);
+    const li = LEVEL_ORDER.indexOf(learnerLevel);
     for (let i = li; i >= 0; i--) {
       const lvl = LEVEL_ORDER[i];
       if (lvl && atomBank[lvl] && (atomBank[lvl]?.length ?? 0) > 0) {

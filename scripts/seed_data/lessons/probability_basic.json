@@ -7,7 +7,7 @@
   ],
   "title_en": "Probability Fundamentals — Sample Spaces, Events & Bayes' Theorem",
   "title_he": "יסודות ההסתברות — מרחבי מדגם, מאורעות ומשפט בייס",
-  "summary_en": "Kolmogorov's axioms, conditional probability, independence, the law of total probability, and Bayes' theorem with the medical-test application. Taught at the stats track register with probability-family depth habits.",
+  "summary_en": "Kolmogorov's axioms, conditional probability, independence, the law of total probability, and Bayes' theorem with the medical-test application.",
   "summary_he": "אקסיומות קולמוגורוב, הסתברות מותנית, אי-תלות, חוק ההסתברות הכוללת ומשפט בייס עם יישום בדיקה רפואית.",
   "sections": [
     {
@@ -91,6 +91,13 @@
       "title_he": "דוגמה פתורה 4 — משלים ל״לפחות אחד״",
       "body_en_md": "**Problem.** Fair coin tossed 3 times. Probability of at least one head?\n\n### Move 1 — Complement event\nOnly all-tails misses the event: $P(\\text{no heads})=P(TTT)=(\\tfrac12)^3=\\tfrac18$.\n\n### Move 2 — Complement rule\n$$P(\\ge 1\\text{ head})=1-\\tfrac18=\\tfrac78.$$\n\n### Move 3 — Direct check\nNumber of outcomes with $\\ge 1$ head: $7$ of $8$ equally likely outcomes — same answer.\n\n### Move 4 — Exam tip\nFor “at least one,” try complement before expanding a messy union.",
       "body_he_md": "**שאלה.** מטבע הוגן 3 פעמים. מהי הסתברות לפחות יציאה אחת?\n\n### צעד 1 — מאורע משלים\nרק $TTT$: $P=(\\tfrac12)^3=\\tfrac18$.\n\n### צעד 2 — משלים\n$$P(\\ge 1\\text{ H})=1-\\tfrac18=\\tfrac78.$$\n\n### צעד 3 — בדיקה\n7 מתוך 8 תוצאות — אותה תשובה.\n\n### צעד 4 — טיפ\nל״לפחות אחד״ נסו משלים לפני איחוד מסורבל."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Same cell in the table, two different questions",
+      "title_he": "אותו תא בטבלה, שתי שאלות שונות",
+      "body_en_md": "A class has $40$ students. Some solved a practice exam and some did not. This is called a contingency table:\n\n| | Passed | Failed | Total |\n|---|---|---|---|\n| Solved a practice exam | $20$ | $4$ | $24$ |\n| Did not | $8$ | $8$ | $16$ |\n| Total | $28$ | $12$ | $40$ |\n\n**Question 1:** we pick a student **from those who solved it**. What is the probability that they passed? Look only at the first row: $\\dfrac{20}{24}=\\dfrac56$.\n\n**Question 2:** we pick a student **from those who passed**. What is the probability that they solved it? Look only at the first column: $\\dfrac{20}{28}=\\dfrac57$.\n\nThe numerator is the same, $20$. What changed is the **denominator**, because the group we choose from changed.\n\n**How do you spot the denominator?** Look for the words \"from those\", \"given that\" or \"if\". What comes after them is the group, and its total is the denominator. If there are no such words, the denominator is the whole class: the probability that a student both solved it and passed is $\\dfrac{20}{40}=\\dfrac12$.",
+      "body_he_md": "בכיתה $40$ תלמידים. חלקם פתרו מבחן לדוגמה, חלקם לא:\n\n| | עברו | נכשלו | סה\"כ |\n|---|---|---|---|\n| פתרו מבחן לדוגמה | $20$ | $4$ | $24$ |\n| לא פתרו | $8$ | $8$ | $16$ |\n| סה\"כ | $28$ | $12$ | $40$ |\n\n**שאלה 1:** בוחרים תלמיד **מבין אלה שפתרו**. מה ההסתברות שעבר? מסתכלים רק על השורה הראשונה: $\\dfrac{20}{24}=\\dfrac56$.\n\n**שאלה 2:** בוחרים תלמיד **מבין אלה שעברו**. מה ההסתברות שפתר? מסתכלים רק על העמודה הראשונה: $\\dfrac{20}{28}=\\dfrac57$.\n\nהמונה זהה, $20$. מה שהשתנה הוא **המכנה**, כי השתנתה הקבוצה שממנה בוחרים.\n\n**איך מזהים את המכנה?** מחפשים את המילים \"מבין\", \"ידוע ש\" או \"אם\". מה שבא אחריהן הוא הקבוצה, והסה\"כ שלה הוא המכנה. אם אין מילים כאלה, המכנה הוא כל הכיתה: ההסתברות שתלמיד גם פתר וגם עבר היא $\\dfrac{20}{40}=\\dfrac12$."
     },
     {
       "kind": "method_guide",
@@ -239,20 +246,6 @@
       "body_he_md": "**גיליון נוסחאות:**\n- אקסיומות: $P\\geq0$; $P(\\Omega)=1$; אדיטיביות\n- $P(A^c)=1-P(A)$\n- $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$\n- $P(A|B)=P(A\\cap B)/P(B)$\n- אי-תלות: $P(A\\cap B)=P(A)P(B)$\n- הסתברות כוללת: $P(A)=\\sum_i P(A|B_i)P(B_i)$\n- בייס: $P(B_i|A)=P(A|B_i)P(B_i)/P(A)$\n\n**מה בחינות ישראליות מדגישות:**\n- יישום בייס לבעיות רב-קטגוריות (בדיקות רפואיות, מכונות במפעל).\n- בדיקת אי-תלות: חישוב $P(A\\cap B)$ והשוואה ל-$P(A)P(B)$.\n- חוק ההסתברות הכוללת לניסויים מורכבים.\n- הבחנה $P(A|B)$ מ-$P(B|A)$.\n\n**טיפ:** שרטט עץ הסתברויות לניסויים רב-שלביים — זה מכריח לרשום כל מסלול וליישם חוק הכוללת נכון.\n\n**רשימת בדיקה:** האם הגדרתי $\\Omega$? האם חישבתי $P(A)$ לפני בייס? האם כל ההסתברויות בין 0 ל-1?"
     },
     {
-      "kind": "theory",
-      "title_en": "Stats-track probability craft: tables before symbols",
-      "title_he": "מלאכת הסתברות למסלול סטטיסטיקה: טבלאות לפני סמלים",
-      "body_en_md": "<!-- PROB_DEPTH_STATS -->\n**Stats-track habit.** Treat probability as reading a contingency table.\nBuild two-way or three-way tables, name margins, then write probabilities as ratios. Prefer data language over abstract set algebra when the stem is empirical.",
-      "body_he_md": "**הרגל מסלול סטטיסטיקה.** התייחסו להסתברות כקריאת טבלת שכיחות.\nבנו טבלאות דו- או תלת-כיווניות, ציינו שוליות, ואז כתבו הסתברויות כיחסים. העדיפו שפת נתונים על אלגברת קבוצות כשהניסוח אמפירי."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facet depth: three-way contingency tables",
-      "title_he": "העמקת פנים: טבלאות שכיחות תלת-כיווניות",
-      "body_en_md": "**Three-way tables.** A contingency table can carry three attributes at once — for example Gender × Passed × Track. Layout options: a flat table with three column groups, or layered two-way tables (one layer per third attribute).\n\n**Reading rules:** any cell is a joint count; marginals come from summing; conditionals are ratios to the appropriate margin. Label every margin before computing — three-way tables are where most “forgot which total” errors appear.",
-      "body_he_md": "**טבלאות תלת-כיווניות.** טבלת שכיחות יכולה לשאת שלושה מאפיינים יחד — למשל מגדר × עבר × מסלול. אפשרויות: טבלה שטוחה עם שלוש קבוצות עמודות, או שכבות דו-כיווניות.\n\n**כללי קריאה:** כל תא הוא ספירה משותפת; שוליות מסכימה; מותנות הן יחס לשולית המתאימה. סמנו כל שולית לפני החישוב — כאן מופיעות רוב טעויות \"שכחתי באיזה סה״כ\"."
-    },
-    {
       "kind": "summary",
       "title_en": "Summary",
       "title_he": "סיכום",
@@ -266,7 +259,33 @@
       "independence",
       "probability",
       "union"
-    ]
+    ],
+    "key_insights": [
+      "Probability is the share of the outcomes you want, when all are equally likely.",
+      "\"At least one\" is easiest through the opposite: one minus none.",
+      "\"Or\" adds, but what is in both must be counted once."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "P(A or B)=P(A)+P(B) always",
+        "correction": "What is in both was counted twice; subtract it once.",
+        "detect_phrase_en": "a or b",
+        "detect_phrase_he": "איחוד"
+      },
+      {
+        "wrong": "Two coins have three equally likely outcomes",
+        "correction": "Heads-tails and tails-heads are different, so there are four.",
+        "detect_phrase_en": "two coins",
+        "detect_phrase_he": "שני מטבעות"
+      },
+      {
+        "wrong": "After five heads, tails is due",
+        "correction": "The coin does not remember; it is still a half.",
+        "detect_phrase_en": "is due",
+        "detect_phrase_he": "חייב לצאת"
+      }
+    ],
+    "tutor_pacing_hint": "Have the learner list the outcomes for a small case before using a formula."
   },
   "questions": [
     {
@@ -275,8 +294,8 @@
       "difficulty": "easy",
       "stem_en": "A probability value must lie in:",
       "stem_he": "ערך הסתברות חייב להיות בטווח:",
-      "explanation_en": "**Probabilities range from $0$ to $1$.**\n\n**Answer:** $[0,1]$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**הסתברויות נעות בין $0$ ל-$1$.**\n\n**תשובה:** $[0,1]$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "A probability is a part of the whole: $0$ means it will not happen, $1$ means it is certain. Both $0$ and $1$ are possible, so the interval is closed: $[0,1]$. An answer above $1$ or below $0$ means there is a mistake.",
+      "explanation_he": "הסתברות היא חלק מתוך השלם: $0$ אומר שהמאורע לא יקרה, $1$ אומר שהוא בטוח. גם $0$ וגם $1$ אפשריים, לכן הקטע סגור: $[0,1]$. תשובה גדולה מ-$1$ או שלילית אומרת שיש טעות בחישוב.",
       "skill_atoms": [
         "probability"
       ],
@@ -296,7 +315,7 @@
         "correct_index": 0
       },
       "source_item_id": "6ba46cfa-b164-58c6-ae5c-09d76a8ddeb2",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "options_en": [
         "$[0,1]$",
         "$[-1,1]$",
@@ -320,8 +339,8 @@
       "difficulty": "easy",
       "stem_en": "A fair die is rolled. Find the probability of an even number.",
       "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות למספר זוגי.",
-      "explanation_en": "**Even outcomes $\\{2,4,6\\}$: $\\tfrac{3}{6}=\\tfrac12$.**\n\n**Answer:** $\\tfrac12$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**תוצאות זוגיות $\\{2,4,6\\}$: $\\tfrac{3}{6}=\\tfrac12$.**\n\n**תשובה:** $\\tfrac12$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Even outcomes $\\{2,4,6\\}$: $\\tfrac{3}{6}=\\tfrac12$.**\n\n**Answer:** $\\tfrac12$.",
+      "explanation_he": "**תוצאות זוגיות $\\{2,4,6\\}$: $\\tfrac{3}{6}=\\tfrac12$.**\n\n**תשובה:** $\\tfrac12$.",
       "skill_atoms": [
         "probability"
       ],
@@ -329,7 +348,7 @@
         "value": 0.5
       },
       "source_item_id": "3d060a3e-f139-515f-aa36-2636cee9d7f1",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.5",
       "archetypes": [
         "procedural"
@@ -346,8 +365,8 @@
       "difficulty": "easy",
       "stem_en": "True or False: the probability of a certain event is $1$.",
       "stem_he": "נכון או לא נכון: ההסתברות של מאורע ודאי היא $1$.",
-      "explanation_en": "**A certain event has probability $1$** — **true**.\n\n**Answer:** true.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**למאורע ודאי הסתברות $1$** — **נכון**.\n\n**תשובה:** נכון.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "True. A certain event contains every possible outcome, so its probability is the number of outcomes divided by itself: $1$. Example: rolling less than $7$ on a die: $\\frac66=1$.",
+      "explanation_he": "נכון. מאורע ודאי כולל את כל התוצאות האפשריות, לכן ההסתברות היא מספר כל התוצאות חלקי עצמו: $1$. דוגמה: בקובייה, לקבל מספר קטן מ-$7$: $\\frac66=1$.",
       "skill_atoms": [
         "probability"
       ],
@@ -355,7 +374,7 @@
         "value": true
       },
       "source_item_id": "638ff9df-9f5b-54b9-96c2-033b0de748e2",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_bool": true,
       "archetypes": [
         "conceptual"
@@ -367,8 +386,8 @@
       "difficulty": "hard",
       "stem_en": "Two fair dice are rolled. Find the probability the sum equals $7$.",
       "stem_he": "מטילים שתי קוביות הוגנות. מצאו את ההסתברות שהסכום שווה $7$.",
-      "explanation_en": "**Step 1 — Sample space.** $6\\times6=36$ outcomes.\n\n**Step 2 — Favorable.** Sum $7$: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ — $6$ outcomes.\n\n**Step 3 — Ratio.** $\\tfrac{6}{36}=\\tfrac16$.\n\n**Answer:** $\\tfrac16$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1 — מרחב המדגם.** $6\\times6=36$ תוצאות.\n\n**שלב 2 — תוצאות טובות.** סכום $7$: $6$ תוצאות.\n\n**שלב 3 — יחס.** $\\tfrac{6}{36}=\\tfrac16$.\n\n**תשובה:** $\\tfrac16$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Step 1 — Sample space.** $6\\times6=36$ outcomes.\n\n**Step 2 — Favorable.** Sum $7$: $(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)$ — $6$ outcomes.\n\n**Step 3 — Ratio.** $\\tfrac{6}{36}=\\tfrac16$.\n\n**Answer:** $\\tfrac16$.",
+      "explanation_he": "**שלב 1 — מרחב המדגם.** $6\\times6=36$ תוצאות.\n\n**שלב 2 — תוצאות טובות.** סכום $7$: $6$ תוצאות.\n\n**שלב 3 — יחס.** $\\tfrac{6}{36}=\\tfrac16$.\n\n**תשובה:** $\\tfrac16$.",
       "skill_atoms": [
         "probability"
       ],
@@ -389,7 +408,7 @@
       "source_item_id": "88429511-5f42-5148-8eb6-f8040407bbeb",
       "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
       "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "archetypes": [
         "application"
       ],
@@ -401,8 +420,8 @@
       "difficulty": "easy",
       "stem_en": "If $P(A)=0.3$, find $P(A')$ (the complement).",
       "stem_he": "אם $P(A)=0.3$, מצאו את $P(A')$ (המשלים).",
-      "explanation_en": "**$P(A')=1-0.3=0.7$.**\n\n**Answer:** $0.7$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$P(A')=1-0.3=0.7$.**\n\n**תשובה:** $0.7$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$P(A')=1-0.3=0.7$.**\n\n**Answer:** $0.7$.",
+      "explanation_he": "**$P(A')=1-0.3=0.7$.**\n\n**תשובה:** $0.7$.",
       "skill_atoms": [
         "complement"
       ],
@@ -410,7 +429,7 @@
         "value": 0.7
       },
       "source_item_id": "0c0b2b7a-5554-5a5c-b94c-1fb492c81d47",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.7",
       "archetypes": [
         "procedural"
@@ -427,8 +446,8 @@
       "difficulty": "easy",
       "stem_en": "A fair coin is tossed. Find the probability of heads.",
       "stem_he": "מטילים מטבע הוגן. מצאו את ההסתברות לעץ.",
-      "explanation_en": "**One favorable of two: $\\tfrac12$.**\n\n**Answer:** $\\tfrac12$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**אחת מטובות מתוך שתיים: $\\tfrac12$.**\n\n**תשובה:** $\\tfrac12$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "A coin has two equally likely results, and one of them is heads: $\\frac12=0.5$. Earlier tosses do not change this.",
+      "explanation_he": "למטבע שתי תוצאות שוות סיכוי, ואחת מהן היא עץ: $\\frac12=0.5$. הטלות קודמות לא משנות את זה.",
       "skill_atoms": [
         "probability"
       ],
@@ -436,7 +455,7 @@
         "value": 0.5
       },
       "source_item_id": "5f6dad94-7e2a-5b1b-9b1d-b0e2ca93c462",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.5",
       "archetypes": [
         "procedural"
@@ -453,8 +472,8 @@
       "difficulty": "medium",
       "stem_en": "The complement rule states $P(A')=$:",
       "stem_he": "כלל המשלים קובע $P(A')=$:",
-      "explanation_en": "**$P(A')=1-P(A)$.**\n\n**Answer:** $1-P(A)$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$P(A')=1-P(A)$.**\n\n**תשובה:** $1-P(A)$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$P(A')=1-P(A)$.**\n\n**Answer:** $1-P(A)$.",
+      "explanation_he": "**$P(A')=1-P(A)$.**\n\n**תשובה:** $1-P(A)$.",
       "skill_atoms": [
         "complement"
       ],
@@ -474,7 +493,7 @@
         "correct_index": 0
       },
       "source_item_id": "0ac66890-37ee-5374-9a5a-bd18531a381a",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "options_en": [
         "$1-P(A)$",
         "$P(A)-1$",
@@ -498,8 +517,8 @@
       "difficulty": "medium",
       "stem_en": "Events $A,B$ are mutually exclusive with $P(A)=0.2$, $P(B)=0.3$. Find $P(A\\cup B)$.",
       "stem_he": "המאורעות $A,B$ זרים עם $P(A)=0.2$, $P(B)=0.3$. מצאו את $P(A\\cup B)$.",
-      "explanation_en": "**Disjoint: $P(A\\cup B)=0.2+0.3=0.5$.**\n\n**Answer:** $0.5$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**זרים: $P(A\\cup B)=0.2+0.3=0.5$.**\n\n**תשובה:** $0.5$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Disjoint: $P(A\\cup B)=0.2+0.3=0.5$.**\n\n**Answer:** $0.5$.",
+      "explanation_he": "**זרים: $P(A\\cup B)=0.2+0.3=0.5$.**\n\n**תשובה:** $0.5$.",
       "skill_atoms": [
         "union"
       ],
@@ -524,8 +543,8 @@
       "difficulty": "medium",
       "stem_en": "A fair die is rolled. Find the probability of a result greater than $4$.",
       "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות לתוצאה גדולה מ-$4$.",
-      "explanation_en": "**Outcomes $\\{5,6\\}$: $\\tfrac{2}{6}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**תוצאות $\\{5,6\\}$: $\\tfrac{2}{6}=\\tfrac13$.**\n\n**תשובה:** $\\tfrac13$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Outcomes $\\{5,6\\}$: $\\tfrac{2}{6}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13$.",
+      "explanation_he": "**תוצאות $\\{5,6\\}$: $\\tfrac{2}{6}=\\tfrac13$.**\n\n**תשובה:** $\\tfrac13$.",
       "skill_atoms": [
         "probability"
       ],
@@ -533,7 +552,7 @@
         "value": 0.333333
       },
       "source_item_id": "87df4251-b65d-520a-a4d1-766e38e4f30b",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.333333",
       "archetypes": [
         "procedural"
@@ -550,8 +569,8 @@
       "difficulty": "medium",
       "stem_en": "Two fair coins are tossed. Find the probability of two heads.",
       "stem_he": "מטילים שני מטבעות הוגנים. מצאו את ההסתברות לשני עצים.",
-      "explanation_en": "**Independent: $\\tfrac12\\cdot\\tfrac12=\\tfrac14$.**\n\n**Answer:** $\\tfrac14$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**בלתי תלויים: $\\tfrac12\\cdot\\tfrac12=\\tfrac14$.**\n\n**תשובה:** $\\tfrac14$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Independent: $\\tfrac12\\cdot\\tfrac12=\\tfrac14$.**\n\n**Answer:** $\\tfrac14$.",
+      "explanation_he": "**בלתי תלויים: $\\tfrac12\\cdot\\tfrac12=\\tfrac14$.**\n\n**תשובה:** $\\tfrac14$.",
       "skill_atoms": [
         "independence"
       ],
@@ -559,7 +578,7 @@
         "value": 0.25
       },
       "source_item_id": "ef740fcc-c9f7-54d1-9633-bd76009ca30e",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.25",
       "archetypes": [
         "procedural"
@@ -576,8 +595,8 @@
       "difficulty": "medium",
       "stem_en": "A card is drawn from a standard $52$-card deck. Find the probability it is an ace.",
       "stem_he": "שולפים קלף מחפיסה של $52$ קלפים. מצאו את ההסתברות שהוא אס.",
-      "explanation_en": "**$\\tfrac{4}{52}=\\tfrac{1}{13}$.**\n\n**Answer:** $\\tfrac{1}{13}$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$\\tfrac{4}{52}=\\tfrac{1}{13}$.**\n\n**תשובה:** $\\tfrac{1}{13}$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$\\tfrac{4}{52}=\\tfrac{1}{13}$.**\n\n**Answer:** $\\tfrac{1}{13}$.",
+      "explanation_he": "**$\\tfrac{4}{52}=\\tfrac{1}{13}$.**\n\n**תשובה:** $\\tfrac{1}{13}$.",
       "skill_atoms": [
         "probability"
       ],
@@ -585,7 +604,7 @@
         "value": 0.076923
       },
       "source_item_id": "8f22fb43-de0e-588a-ba6d-fc6fadb8f7bf",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.076923",
       "archetypes": [
         "procedural"
@@ -602,8 +621,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: the probability of an impossible event is $0$.",
       "stem_he": "נכון או לא נכון: ההסתברות של מאורע בלתי אפשרי היא $0$.",
-      "explanation_en": "**Impossible events have probability $0$** — **true**.\n\n**Answer:** true.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**למאורע בלתי אפשרי הסתברות $0$** — **נכון**.\n\n**תשובה:** נכון.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Impossible events have probability $0$** — **true**.\n\n**Answer:** true.",
+      "explanation_he": "**למאורע בלתי אפשרי הסתברות $0$** — **נכון**.\n\n**תשובה:** נכון.",
       "skill_atoms": [
         "probability"
       ],
@@ -611,7 +630,7 @@
         "value": true
       },
       "source_item_id": "02712ce3-101a-5c11-8d44-abb09ed0170d",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_bool": true,
       "archetypes": [
         "conceptual"
@@ -623,8 +642,8 @@
       "difficulty": "hard",
       "stem_en": "Independent events have $P(A)=0.5$, $P(B)=0.4$. Find $P(A\\cap B)$.",
       "stem_he": "מאורעות בלתי תלויים עם $P(A)=0.5$, $P(B)=0.4$. מצאו את $P(A\\cap B)$.",
-      "explanation_en": "**Independent: $0.5\\cdot0.4=0.2$.**\n\n**Answer:** $0.2$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**בלתי תלויים: $0.5\\cdot0.4=0.2$.**\n\n**תשובה:** $0.2$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**Independent: $0.5\\cdot0.4=0.2$.**\n\n**Answer:** $0.2$.",
+      "explanation_he": "**בלתי תלויים: $0.5\\cdot0.4=0.2$.**\n\n**תשובה:** $0.2$.",
       "skill_atoms": [
         "independence"
       ],
@@ -649,8 +668,8 @@
       "difficulty": "hard",
       "stem_en": "With $P(A)=0.5$, $P(B)=0.4$, $P(A\\cap B)=0.2$, find $P(A\\cup B)$.",
       "stem_he": "בהינתן $P(A)=0.5$, $P(B)=0.4$, $P(A\\cap B)=0.2$, מצאו את $P(A\\cup B)$.",
-      "explanation_en": "**$0.5+0.4-0.2=0.7$.**\n\n**Answer:** $0.7$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**$0.5+0.4-0.2=0.7$.**\n\n**תשובה:** $0.7$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$0.5+0.4-0.2=0.7$.**\n\n**Answer:** $0.7$.",
+      "explanation_he": "**$0.5+0.4-0.2=0.7$.**\n\n**תשובה:** $0.7$.",
       "skill_atoms": [
         "union"
       ],
@@ -675,8 +694,8 @@
       "difficulty": "hard",
       "stem_en": "A fair coin is tossed twice. Find the probability of at least one head.",
       "stem_he": "מטילים מטבע הוגן פעמיים. מצאו את ההסתברות ללפחות עץ אחד.",
-      "explanation_en": "**$1-P(\\text{no heads})=1-\\tfrac14=\\tfrac34$.**\n\n**Answer:** $\\tfrac34$.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**משלים ל''אין עץ'':** $1-\\tfrac14=\\tfrac34$.\n\n**תשובה:** $\\tfrac34$.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "**$1-P(\\text{no heads})=1-\\tfrac14=\\tfrac34$.**\n\n**Answer:** $\\tfrac34$.",
+      "explanation_he": "**משלים ל''אין עץ'':** $1-\\tfrac14=\\tfrac34$.\n\n**תשובה:** $\\tfrac34$.",
       "skill_atoms": [
         "complement"
       ],
@@ -684,7 +703,7 @@
         "value": 0.75
       },
       "source_item_id": "a97b559b-0ebd-5595-9c5b-71a676a3e9a0",
-      "points_level_min": "5pt",
+      "points_level_min": "3pt",
       "correct_answer": "0.75",
       "archetypes": [
         "procedural"
@@ -706,10 +725,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "P(A^c) = 1 − ____.",
-      "stem_he": "P(A^c) = 1 − ____.",
-      "explanation_en": "**Step 1.** Recall the definition from this lesson.\n\n**Step 2.** The missing token completes the standard formula.\n\n**Step 3.** Answer: P(A).\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** נזכרים בהגדרה מהשיעור.\n\n**שלב 2.** המילה החסרה משלימה את הנוסחה.\n\n**שלב 3.** תשובה: P(A).\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "Complete: $P(\\overline{A})=1-$ ____.",
+      "stem_he": "השלימו: $P(\\overline{A})=1-$ ____.",
+      "explanation_en": "$\\overline A$ is the event that $A$ does not happen. Either $A$ happens or it does not, so the two probabilities add up to $1$: $P(\\overline A)=1-P(A)$.",
+      "explanation_he": "$\\overline A$ הוא המאורע ש-$A$ לא קורה. או ש-$A$ קורה או שלא, לכן שתי ההסתברויות מסתכמות ל-$1$: $P(\\overline A)=1-P(A)$.",
       "answer_payload": {
         "acceptable_answers": [
           "P(A)",
@@ -729,14 +748,16 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "If A,B independent, is P(A∩B)=P(A)P(B)? (yes/no)",
-      "stem_he": "אם A,B בלתי תלויים, האם P(A∩B)=P(A)P(B)? (yes/no)",
-      "explanation_en": "**Step 1.** Apply the core definition carefully.\n\n**Step 2.** Avoid the common misconception named in the stem.\n\n**Step 3.** Answer: yes.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** מפעילים את ההגדרה בזהירות.\n\n**שלב 2.** נמנעים מהטעות הנפוצה.\n\n**שלב 3.** תשובה: yes.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "$A$ and $B$ are independent events. Is $P(A\\cap B)=P(A)\\cdot P(B)$? Write yes or no.",
+      "stem_he": "$A$ ו-$B$ מאורעות בלתי תלויים. האם $P(A\\cap B)=P(A)\\cdot P(B)$? כתבו כן או לא.",
+      "explanation_en": "Yes. Independence means one event does not change the chance of the other, so you may multiply. Example: heads on two coins: $\\frac12\\cdot\\frac12=\\frac14$.",
+      "explanation_he": "כן. אי-תלות אומרת שמאורע אחד לא משנה את הסיכוי של השני, ולכן מותר לכפול. דוגמה: לקבל עץ בשני מטבעות: $\\frac12\\cdot\\frac12=\\frac14$.",
       "answer_payload": {
         "acceptable_answers": [
           "yes",
-          "Yes"
+          "Yes",
+          "כן",
+          "נכון"
         ]
       }
     },
@@ -753,8 +774,8 @@
       "points_level_min": "university",
       "stem_en": "Match each concept to the correct description.",
       "stem_he": "התאימו כל מושג לתיאור הנכון.",
-      "explanation_en": "Matching separates definitions that students often conflate on exams.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "ההתאמה מפרידה הגדרות שסטודנטים מערבבים לעיתים בבחינה.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "Matching separates definitions that students often conflate on exams.",
+      "explanation_he": "ההתאמה מפרידה הגדרות שסטודנטים מערבבים לעיתים בבחינה.",
       "answer_payload": {
         "pairs_en": [
           {
@@ -806,10 +827,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "Order the steps of the standard solution method for this topic.",
-      "stem_he": "סדרו את שלבי שיטת הפתרון הסטנדרטית לנושא זה.",
-      "explanation_en": "A stable step order prevents algebra-before-setup mistakes.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "סדר שלבים יציב מונע טעויות אלגברה-לפני-הצבה.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "Put in order the steps for solving a probability question.",
+      "stem_he": "סדרו את השלבים לפתרון של שאלה בהסתברות.",
+      "explanation_en": "First see all the possible outcomes, then what exactly is asked, and only then choose a rule. Starting from a formula before you understand the event often leads to the wrong formula.",
+      "explanation_he": "קודם רואים מהן כל התוצאות האפשריות, אחר כך מה בדיוק שואלים, ורק אז בוחרים כלל. מי שמתחיל בנוסחה לפני שהבין מהו המאורע משתמש לעיתים קרובות בנוסחה הלא נכונה.",
       "answer_payload": {
         "order_en": [
           "Define sample space",
@@ -839,8 +860,8 @@
       "points_level_min": "university",
       "stem_en": "Select **all** correct statements.",
       "stem_he": "סמנו את **כל** ההיגדים הנכונים.",
-      "explanation_en": "Each false option encodes a standard exam misconception for this topic.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "כל אפשרות שגויה מקודדת טעות בחינה אופיינית לנושא.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "Each false option encodes a standard exam misconception for this topic.",
+      "explanation_he": "כל אפשרות שגויה מקודדת טעות בחינה אופיינית לנושא.",
       "options_en": [
         "Probabilities lie in [0,1]",
         "Complement rule helps “at least one” problems",
@@ -893,8 +914,8 @@
       "needs_review": true,
       "stem_en": "Derive Bayes’ formula from the definition of conditional probability.",
       "stem_he": "גזרו את נוסחת בייס מהגדרת ההסתברות המותנית.",
-      "explanation_en": "**Step 1.** Write hypotheses.\n\n**Step 2.** Apply the lesson’s main theorem.\n\n**Step 3.** Finish the derivation to the claimed identity.\n\n**Step 4.** Box the final statement and note any hypotheses used.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** כתבו הנחות.\n\n**שלב 2.** הפעילו את משפט השיעור.\n\n**שלב 3.** סיימו את הגזירה.\n\n**שלב 4.** סמנו את הטענה הסופית וציינו הנחות.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "answer_payload": {
         "steps_en": [
           "State hypotheses / setup.",
@@ -924,22 +945,20 @@
       ],
       "points_level_min": "university",
       "needs_review": true,
-      "stem_en": "Fair coin 3 flips: P(at least one H) via complement.",
-      "stem_he": "מטבע הוגן 3 הטלות: P(לפחות H אחד) דרך משלים.",
-      "explanation_en": "**Step 1.** Set up from definitions.\n\n**Step 2.** Compute carefully.\n\n**Step 3.** Final answer: 7/8.\n\n**Step 4.** State what the number means in the model.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** הציבו מההגדרות.\n\n**שלב 2.** חשבו בזהירות.\n\n**שלב 3.** תשובה: 7/8.\n\n**שלב 4.** פרשו את המספר במודל.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "A fair coin is tossed $3$ times. What is the probability of at least one heads? Use the complement.",
+      "stem_he": "מטילים מטבע הוגן $3$ פעמים. מהי ההסתברות לקבל עץ לפחות פעם אחת? השתמשו במאורע המשלים.",
+      "explanation_en": "\"At least once\" covers three cases, but its complement is just one: no heads. That has probability $\\left(\\frac12\\right)^3=\\frac18$, so the answer is $1-\\frac18=\\frac78$. When you see \"at least one\", try the complement first.",
+      "explanation_he": "\"לפחות פעם אחת\" כולל שלושה מקרים, אבל למשלים יש רק אחד: אף עץ. ההסתברות שלו היא $\\left(\\frac12\\right)^3=\\frac18$, לכן התשובה היא $1-\\frac18=\\frac78$. כשכתוב \"לפחות אחד\", כדאי לבדוק קודם את המשלים.",
       "answer_payload": {
         "steps_en": [
-          "Set up using the lesson definition.",
-          "Compute intermediate quantities.",
-          "Obtain 7/8.",
-          "Interpret briefly in context."
+          "The complement: no heads, so tails $3$ times.",
+          "$P=\\left(\\frac12\\right)^3=\\frac18$.",
+          "$1-\\frac18=\\frac78$."
         ],
         "steps_he": [
-          "הציבו לפי הגדרת השיעור.",
-          "חשבו כמויות ביניים.",
-          "קבלו 7/8.",
-          "פרשו בקצרה בהקשר."
+          "המשלים: אף עץ, כלומר $3$ פעמים פלי.",
+          "$P=\\left(\\frac12\\right)^3=\\frac18$.",
+          "$1-\\frac18=\\frac78$."
         ]
       },
       "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip.",
@@ -956,10 +975,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "P(A∪B) equals:",
-      "stem_he": "P(A∪B) שווה ל:",
-      "explanation_en": "**Reasoning.** The correct option matches the definition used throughout the lesson.\n\n**Answer index:** 0.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**נימוק.** האפשרות הנכונה תואמת את ההגדרה בשיעור.\n\n**אינדקס:** 0.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "What does $P(A\\cup B)$ equal?",
+      "stem_he": "למה שווה $P(A\\cup B)$?",
+      "explanation_en": "Adding $P(A)+P(B)$ counts the shared part twice, so subtract $P(A\\cap B)$ once. Adding without subtracting is allowed only when the events cannot happen together.",
+      "explanation_he": "כשמחברים $P(A)+P(B)$, החלק המשותף נספר פעמיים, לכן מחסרים את $P(A\\cap B)$ פעם אחת. חיבור בלי חיסור מותר רק כשהמאורעות זרים, כלומר לא יכולים לקרות יחד.",
       "options_en": [
         "P(A)+P(B)−P(A∩B)",
         "P(A)+P(B) always",
@@ -1000,10 +1019,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "P(A^c) if P(A)=0.3?",
-      "stem_he": "P(A^c) אם P(A)=0.3?",
-      "explanation_en": "**Step 1.** Identify the formula.\n\n**Step 2.** Substitute values.\n\n**Step 3.** Result 0.7.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** זהו את הנוסחה.\n\n**שלב 2.** הציבו ערכים.\n\n**שלב 3.** התוצאה 0.7.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "Given $P(A)=0.3$, what is $P(\\overline A)$?",
+      "stem_he": "נתון $P(A)=0.3$. מהו $P(\\overline A)$?",
+      "explanation_en": "The probabilities of $A$ and its complement add up to $1$: $1-0.3=0.7$.",
+      "explanation_he": "ההסתברות של $A$ ושל המשלים שלו מסתכמות ל-$1$: $1-0.3=0.7$.",
       "correct_answer": "0.7",
       "answer_payload": {
         "value": 0.7
@@ -1025,10 +1044,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "Independence is equivalent to P(A|B)=P(A) when P(B)>0.",
-      "stem_he": "אי-תלות שקולה ל-P(A|B)=P(A) כאשר P(B)>0.",
-      "explanation_en": "**Evaluation.** The statement is true by the lesson’s definitions.\n\n**Key point.** Check hypotheses before accepting slogans.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**הערכה.** ההיגד נכון לפי הגדרות השיעור.\n\n**נקודה.** בדקו הנחות לפני שמקבלים סיסמאות.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "True or false: when $P(B)>0$, $A$ and $B$ are independent exactly when $P(A|B)=P(A)$.",
+      "stem_he": "נכון או לא נכון: כאשר $P(B)>0$, המאורעות $A$ ו-$B$ בלתי תלויים בדיוק כאשר $P(A|B)=P(A)$.",
+      "explanation_en": "True. $P(A|B)=P(A)$ says that knowing $B$ happened does not change the chance of $A$. Put in $P(A|B)=\\frac{P(A\\cap B)}{P(B)}$ and you get $P(A\\cap B)=P(A)P(B)$, the usual definition.",
+      "explanation_he": "נכון. $P(A|B)=P(A)$ אומר שהידיעה ש-$B$ קרה לא משנה את הסיכוי של $A$. אם מציבים $P(A|B)=\\frac{P(A\\cap B)}{P(B)}$ מקבלים $P(A\\cap B)=P(A)P(B)$, וזו ההגדרה הרגילה.",
       "correct_answer": true,
       "answer_payload": {
         "correct": true
@@ -1046,10 +1065,10 @@
         "probability"
       ],
       "points_level_min": "university",
-      "stem_en": "(1/2)^3 equals?",
-      "stem_he": "(1/2)^3 שווה?",
-      "explanation_en": "**Step 1.** Rearrange or evaluate the defining expression.\n\n**Step 2.** Use powers carefully (e.g. a^b in verify).\n\n**Step 3.** Result 0.125.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** סדרו מחדש או העריכו את הביטוי.\n\n**שלב 2.** זהירות בחזקות.\n\n**שלב 3.** התוצאה 0.125.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "stem_en": "A fair coin is tossed $3$ times. What is the probability of heads on all $3$ tosses?",
+      "stem_he": "מטילים מטבע הוגן $3$ פעמים. מהי ההסתברות לקבל עץ בכל $3$ ההטלות?",
+      "explanation_en": "The tosses are independent, so multiply: $\\frac12\\cdot\\frac12\\cdot\\frac12=\\frac18=0.125$. If you got $1.5$, you multiplied by $3$ instead of raising to a power.",
+      "explanation_he": "ההטלות בלתי תלויות, לכן כופלים: $\\frac12\\cdot\\frac12\\cdot\\frac12=\\frac18=0.125$. אם קיבלתם $1.5$, כפלתם ב-$3$ במקום להעלות בחזקה.",
       "correct_answer": "0.125",
       "answer_payload": {
         "value": 0.125
@@ -1074,8 +1093,8 @@
       "points_level_min": "university",
       "stem_en": "Law of total probability partitions using:",
       "stem_he": "חוק ההסתברות השלמה משתמש ב:",
-      "explanation_en": "**Picture the situation.** The best choice aligns with the geometric/statistical intuition from the worked examples.\n\n**Answer index:** 0.\n\n**Why this works.** Each step follows the definitions and theorems from this lesson; equalities hold under the stated hypotheses, so the final value is forced once the setup is correct.\n\n**Common mistake.** Mixing numerator/denominator roles, forgetting a hypothesis (independence, continuity, equal variance), or dropping a Jacobian/df factor produces a plausible but wrong answer.\n\n**Exam tip.** In university probability, name the theorem or definition first, keep algebraic steps readable, state hypotheses before concluding, and box a simplified final answer. A bare number without method usually loses credit.",
-      "explanation_he": "**דמיינו את המצב.** הבחירה הטובה תואמת את האינטואיציה מהדוגמאות.\n\n**אינדקס:** 0.\n\n**למה זה עובד.** כל שלב נובע מההגדרות והמשפטים בשיעור; השוויונות תקפים תחת ההנחות, ולכן הערך הסופי נקבע ברגע שההצבה נכונה.\n\n**טעות נפוצה.** ערבוב מונה/מכנה, שכחת הנחה (אי-תלות, רציפות, שונויות שוות), או השמטת יעקוביאן/דרגות חופש מייצרים תשובה סבירה אך שגויה.\n\n**טיפ לבחינה.** בהסתברות באוניברסיטה ציינו קודם את המשפט או ההגדרה, שמרו על שלבים קריאים, ציינו הנחות לפני המסקנה, וסמנו תשובה סופית מפושטת. מספר בלי שיטה בדרך כלל מוריד נקודות.",
+      "explanation_en": "",
+      "explanation_he": "",
       "options_en": [
         "a partition of the space",
         "only complements of empty sets",
@@ -1120,24 +1139,6 @@
       "explanation_he": "מצמצמים לשכבת 4 יח׳ בטבלה התלת-כיוונית. מונה = ספירת עבר=כן בשכבה (סכימה על מגדר). מכנה = כל הלומדים בשכבת 4 יח׳. זה היחס המותנה; אל תשתמשו בסה״כ הכללי במכנה.",
       "id": "probability_basic-facet-prob-28",
       "ord": 28,
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "probability_basic-prob-depth",
-      "ord": 29,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "three_way_tables"
-      ],
-      "stem_en": "Track drill: build a small three-way contingency table for a scenario from this lesson, label margins, and compute one conditional probability from the correct margin.",
-      "stem_he": "תרגיל מסלול: בנו טבלה תלת-כיוונית קטנה לתרחיש מהשיעור, סמנו שוליות, וחשבו הסתברות מותנית אחת מהשולית הנכונה.",
-      "explanation_en": "**Worked path.** Name the three attributes, fill joint counts, compute each margin, then form the conditional as a ratio to the restricted margin — never the grand total unless the event is unrestricted. Check that your three-way table rows sum consistently before dividing.",
-      "explanation_he": "**דרך פתרון.** ציינו שלושה מאפיינים, מלאו ספירות משותפות, חשבו כל שולית, ואז בנו מותנה כיחס לשולית המצומצמת — לא לסה״כ הכללי אלא אם אין צמצום. בדקו עקביות סכומי שורות לפני החילוק.",
-      "correct_answer": "see probability track-depth + facet sections",
       "skill_atoms": [
         "core_skill"
       ],

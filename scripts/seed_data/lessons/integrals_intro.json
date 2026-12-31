@@ -7,7 +7,7 @@
   ],
   "title_en": "Introduction to Integration",
   "title_he": "מבוא לאינטגרציה",
-  "summary_en": "Antiderivatives, indefinite integrals, and basic integration rules. The connection between differentiation and integration (FTC). Power rule, constant rule, basic trig and exponential integrals. Taught at the university track register with integrals-family depth habits. Taught with moe-remainder depth habits (uni_bridge).",
+  "summary_en": "Antiderivatives, indefinite integrals, and basic integration rules. The connection between differentiation and integration (FTC). Power rule, constant rule, basic trig and exponential integrals.",
   "summary_he": "נגזרות הפוכות, אינטגרלים לא מסויימים, וכללי אינטגרציה בסיסיים. הקשר בין גזירה ואינטגרציה (משפט יסודי החשבון). כלל החזקה, פונקציות טריגו ומעריכי.",
   "sections": [
     {
@@ -75,6 +75,13 @@
       "title_he": "דוגמה פתורה 3 — בעיית ערך התחלתי (רמת בחינה)",
       "body_en_md": "**Given:** $f''(x) = 6x-2$, $f'(0)=1$, $f(0)=3$. Find $f(x)$.\n\nInitial-value problems appear on every Calc 1 exam. Integrate repeatedly, using each condition to pin down the constant before the next integration step.\n\n### Move 1: Integrate $f''$ to get $f'$, then use the first initial condition.\n$$f'(x) = \\int(6x-2)\\,dx = 3x^2-2x+C_1.$$\nUse $f'(0)=1$: $1=0-0+C_1\\Rightarrow C_1=1$.\n$$f'(x) = 3x^2-2x+1.$$\n\n### Move 2: Integrate $f'$ to get $f$, then use the second initial condition.\n$$f(x) = \\int(3x^2-2x+1)\\,dx = x^3-x^2+x+C_2.$$\nUse $f(0)=3$: $3=0-0+0+C_2\\Rightarrow C_2=3$.\n\n### Move 3: Verify both conditions.\n$f'(0)=1$ ✓, $f(0)=3$ ✓.\n\n**Result:** $\\boxed{f(x) = x^3-x^2+x+3}$\n\n**Why two constants appear:** Each integration introduces a new $+C$. You need one initial condition per constant — here $f'(0)=1$ fixes $C_1$ before integrating again, then $f(0)=3$ fixes $C_2$.\n\n**Exam note:** Label constants $C_1$ and $C_2$ clearly when integrating twice. Mixing them up is a common source of lost points on initial-value problems. Verify both given conditions at the end.",
       "body_he_md": "**נתון:** $f''(x) = 6x-2$, $f'(0)=1$, $f(0)=3$. מצאו $f(x)$.\n\nבעיות ערך התחלתי מופיעות בכל בחינת חדו״א 1. מבצעים אינטגרל חוזר, ומשתמשים בכל תנאי כדי לקבוע את הקבוע לפני הצעד הבא.\n\n### צעד 1: אינטגרל של $f''$ לקבלת $f'$, שימוש בתנאי ראשון.\n$$f'(x) = \\int(6x-2)\\,dx = 3x^2-2x+C_1.$$\nמ-$f'(0)=1$: $C_1=1$, ולכן $f'(x) = 3x^2-2x+1$.\n\n### צעד 2: אינטגרל של $f'$ לקבלת $f$, שימוש בתנאי שני.\n$$f(x) = \\int(3x^2-2x+1)\\,dx = x^3-x^2+x+C_2.$$\nמ-$f(0)=3$: $C_2=3$.\n\n### צעד 3: אימות שני התנאים.\n$f'(0)=1$ ✓, $f(0)=3$ ✓.\n\n**תוצאה:** $\\boxed{f(x) = x^3-x^2+x+3}$\n\n**למה שני קבועים:** כל אינטגרל מוסיף $+C$ חדש. צריך תנאי התחלה אחד לכל קבוע — כאן $f'(0)=1$ קובע $C_1$ לפני האינטגרל השני, ואז $f(0)=3$ קובע $C_2$.\n\n**הערה לבחינה:** סמנו $C_1$ ו-$C_2$ בבירור. ערבוב ביניהם גורם לאיבוד נקודות. אמתו שני התנאים בסוף."
+    },
+    {
+      "kind": "theory",
+      "title_en": "An integral is not always an area",
+      "title_he": "אינטגרל הוא לא תמיד שטח",
+      "body_en_md": "Compute $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. The antiderivative is $F(x)=\\dfrac{x^3}{3}-x^2$, so\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nWe got $0$. But there is certainly some area between the graph and the axis! What happened?\n\nThe integral counts area **above** the axis as positive and area **below** it as negative. The function $x^2-2x=x(x-2)$ is negative between $0$ and $2$ and positive between $2$ and $3$:\n\n- From $0$ to $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- From $2$ to $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nThe two cancelled out. To find the **area**, split at the point where the graph crosses the axis and flip the sign of the negative part:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**The habit:** when a question asks for area, first check where the function crosses the axis. An area cannot come out zero or negative.\n\n**And a check you can always do:** differentiate $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. We are back at the function, so the antiderivative is right.",
+      "body_he_md": "חשבו את $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. הפונקציה הקדומה היא $F(x)=\\dfrac{x^3}{3}-x^2$, ולכן\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nקיבלנו $0$. אבל בין הגרף לציר בוודאי יש שטח! מה קרה?\n\nהאינטגרל סופר שטח **מעל** הציר כחיובי ושטח **מתחת** לציר כשלילי. הפונקציה $x^2-2x=x(x-2)$ שלילית בין $0$ ל-$2$ וחיובית בין $2$ ל-$3$:\n\n- מ-$0$ עד $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- מ-$2$ עד $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nהשניים ביטלו זה את זה. כדי למצוא **שטח** מפצלים בנקודת החיתוך עם הציר והופכים את הסימן של החלק השלילי:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**ההרגל:** כששואלים על שטח, קודם בודקים איפה הפונקציה חותכת את הציר. שטח לא יכול לצאת אפס או שלילי.\n\n**ובדיקה שתמיד אפשר לעשות:** גוזרים את $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. חזרנו לפונקציה, ולכן הפונקציה הקדומה נכונה."
     },
     {
       "kind": "method_guide",
@@ -232,35 +239,7 @@
       "title_en": "Before the Exam",
       "title_he": "לפני הבחינה",
       "body_en_md": "**Quick reference — memorize these before any integration exam:**\n$$\\int x^n\\,dx = \\frac{x^{n+1}}{n+1}+C \\quad (n\\ne-1).$$\n$$\\int \\frac{1}{x}\\,dx = \\ln|x|+C.$$\n$$\\int e^x\\,dx = e^x+C. \\quad \\int e^{ax}\\,dx = \\frac{e^{ax}}{a}+C \\quad (a\\ne 0).$$\n$$\\int \\sin x\\,dx = -\\cos x+C, \\quad \\int \\cos x\\,dx = \\sin x+C.$$\n\n**FTC (Part 2):** $\\int_a^b f(x)\\,dx = F(b)-F(a)$ where $F'(x)=f(x)$. Bracket notation: $[F(x)]_a^b$.\n\n**Checklist before submitting:**\n- [ ] Power rule: divide by the **new** exponent ($n+1$), not the old one ($n$).\n- [ ] $+C$ on every indefinite integral answer line — no exceptions.\n- [ ] Differentiate once to verify indefinite answers; catches sign errors instantly.\n- [ ] For definite integrals: write $F(x)$ first, then $[F(x)]_a^b$ with arithmetic shown.\n- [ ] Distinguish displacement (signed integral) from total distance (split at zeros, integrate $|f|$).\n- [ ] Rewrite radicals and fractions as $x^n$ before applying any rule.\n\n**Last review (10 minutes):** Recite the trig table aloud ($\\sin\\to-\\cos$, $\\cos\\to\\sin$). Then solve one checkpoint from this lesson and one initial-value problem without notes. If both are clean, you are ready.",
-      "body_he_md": "**עזר מהיר — שיננו לפני כל בחינת אינטגרציה:**\n$$\\int x^n=\\frac{x^{n+1}}{n+1}+C \\quad (n\\ne-1).$$\n$$\\int \\frac{1}{x}=\\ln|x|+C.$$\n$$\\int e^x=e^x+C. \\quad \\int e^{ax}=\\frac{e^{ax}}{a}+C \\quad (a\\ne 0).$$\n$$\\int \\sin x=-\\cos x+C, \\quad \\int \\cos x=\\sin x+C.$$\n\n**FTC (חלק 2):** $\\int_a^b f=F(b)-F(a)$ כאשר $F'(x)=f(x)$. סימון סוגריים: $[F(x)]_a^b$.\n\n**רשימה לפני הגשה:**\n- [ ] כלל חזקה: חלקו בחזקה **החדשה** ($n+1$), לא בישנה ($n$).\n- [ ] $+C$ בכל שורת תשובה לא מסוימת — ללא יוצא מן הכלל.\n- [ ] גזירה פעם אחת לאימות; תופסת שגיאות סימן מיד.\n- [ ] באינטegrל מסוים: כתבו $F(x)$ קודם, ואז $[F(x)]_a^b$ עם חישוב מפורש.\n- [ ] הבחנה בין העתק (עם סימן) למרחק כולל (פיצול באפסים, אינטegrל של $|f|$).\n- [ ] שורשים ושברים — כתיבה כ-$x^n$ לפני כל כלל.\n\n**חזרה אחרונה (10 דקות):** חזרו בקול טבלת טריגו ($\\sin\\to-\\cos$, $\\cos\\to\\sin$). פתרו checkpoint אחד מהשיעור ובעיית ערך התחלתי אחת בלי רשימות. אם שניהם נקיים — אתם מוכנים."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facets: area interpretation and antiderivative check",
-      "title_he": "פנים: פרשנות שטח ובדיקת קדומה",
-      "body_en_md": "Read a definite integral as **area under** a curve. **Differentiate to check** an antiderivative (+C).",
-      "body_he_md": "קראו אינטגרל מסוים כ**שטח מתחת** לעקום. **בדקו בנגזרת** קדומה (+C)."
-    },
-    {
-      "kind": "theory",
-      "title_en": "University bridge: integral as accumulation",
-      "title_he": "גשר אוניברסיטאי: אינטגרל כצבירה",
-      "body_en_md": "<!-- CALC_INT_DEPTH_UNI -->\n**University integral bridge.** Prefer accumulation language: net change of an antiderivative.\nArea under a curve is the geometric special case of a definite integral.\nCourse-exam pace: choose technique → compute → differentiate to check → interpret.",
-      "body_he_md": "**גשר אינטגרלים לאוניברסיטה.** העדיפו שפת צבירה: שינוי נטו של קדומה.\nשטח מתחת לגרף הוא המקרה הגאומטרי של אינטגרל מסוים.\nקצב מבחן קורס: בחירת טכניקה → חישוב → בדיקה בנגזרת → פירוש."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facet depth: area interpretation and antiderivative check",
-      "title_he": "העמקת פנים: פירוש שטח ובדיקת קדומה",
-      "body_en_md": "**Area interpretation.** A definite integral $\\int_a^b f(x)\\,dx$ is net area under the curve $y=f(x)$ from $a$ to $b$ (positive above the axis, negative below).\n\n**Antiderivative check.** If $F'=f$, then $\\int f=F+C$. Always differentiate to check your antiderivative, and keep $+C$ on indefinite integrals.",
-      "body_he_md": "**פירוש שטח.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ הוא שטח נטו מתחת לגרף $y=f(x)$ מ-$a$ עד $b$ (חיובי מעל הציר, שלילי מתחת).\n\n**בדיקה בנגזרת.** אם $F'=f$, אז $\\int f=F+C$. תמיד גזרו לאימות הקדומה, והשאירו $+C$ באי-מסוים."
-    },
-    {
-      "kind": "theory",
-      "title_en": "University bridge craft: definitions, then computation",
-      "title_he": "מלאכת גשר אוניברסיטאי: הגדרות, אחר כך חישוב",
-      "body_en_md": "<!-- UNI_BRIDGE_DEPTH_UNI_BRIDGE -->\n**University bridge habit.** State the definition or theorem hypotheses first, then compute.\nPrefer precise quantifiers and domain statements. Course-exam pacing — no school-questionnaire framing.",
-      "body_he_md": "**הרגל גשר אוניברסיטאי.** ציינו תחילה הגדרה או הנחות משפט, ואז חשבו.\nהעדיפו כמתים מדויקים וניסוחי תחום. קצב מבחן קורס — בלי מסגור שאלון בית-ספר."
+      "body_he_md": "**עזר מהיר — שיננו לפני כל בחינת אינטגרציה:**\n$$\\int x^n=\\frac{x^{n+1}}{n+1}+C \\quad (n\\ne-1).$$\n$$\\int \\frac{1}{x}=\\ln|x|+C.$$\n$$\\int e^x=e^x+C. \\quad \\int e^{ax}=\\frac{e^{ax}}{a}+C \\quad (a\\ne 0).$$\n$$\\int \\sin x=-\\cos x+C, \\quad \\int \\cos x=\\sin x+C.$$\n\n**FTC (חלק 2):** $\\int_a^b f=F(b)-F(a)$ כאשר $F'(x)=f(x)$. סימון סוגריים: $[F(x)]_a^b$.\n\n**רשימה לפני הגשה:**\n- [ ] כלל חזקה: חלקו בחזקה **החדשה** ($n+1$), לא בישנה ($n$).\n- [ ] $+C$ בכל שורת תשובה לא מסוימת — ללא יוצא מן הכלל.\n- [ ] גזירה פעם אחת לאימות; תופסת שגיאות סימן מיד.\n- [ ] באינטגרל מסוים: כתבו $F(x)$ קודם, ואז $[F(x)]_a^b$ עם חישוב מפורש.\n- [ ] הבחנה בין העתק (עם סימן) למרחק כולל (פיצול באפסים, אינטגרל של $|f|$).\n- [ ] שורשים ושברים — כתיבה כ-$x^n$ לפני כל כלל.\n\n**חזרה אחרונה (10 דקות):** חזרו בקול טבלת טריגו ($\\sin\\to-\\cos$, $\\cos\\to\\sin$). פתרו checkpoint אחד מהשיעור ובעיית ערך התחלתי אחת בלי רשימות. אם שניהם נקיים — אתם מוכנים."
     },
     {
       "kind": "summary",
@@ -303,8 +282,8 @@
       "difficulty": "easy",
       "stem_en": "What is $\\displaystyle\\int x\\,dx$?",
       "stem_he": "מהו $\\displaystyle\\int x\\,dx$?",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Power rule:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$, so $\\int x\\,dx=\\dfrac{x^2}{2}+C$.\n\n**Step 3 — Conclude.** The value is $\\frac{x^2}{2}+C$.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** $\\frac{x^2}{2}+C$",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **כלל החזקה:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$.\n\n**שלב 3 — מסקנה.** הערך הוא $\\frac{x^2}{2}+C$.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** $\\frac{x^2}{2}+C$",
+      "explanation_en": "**Power rule:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$, so $\\int x\\,dx=\\dfrac{x^2}{2}+C$.\n\n**Answer:** $\\frac{x^2}{2}+C$",
+      "explanation_he": "**כלל החזקה:** $\\int x^n dx=\\dfrac{x^{n+1}}{n+1}+C$.\n\n**תשובה:** $\\frac{x^2}{2}+C$",
       "skill_atoms": [
         "power_rule_integral"
       ],
@@ -324,7 +303,7 @@
         "correct_index": 0
       },
       "source_item_id": "6b2c5e48-3db3-551c-9629-f35b4f19e2a9",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "options_en": [
         "$\\frac{x^2}{2}+C$",
         "$x^2+C$",
@@ -345,8 +324,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^2 2x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^2 2x\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** of $2x$ is $x^2$.\n\n**$[x^2]_0^2 = 4-0 = 4$.**\n\n**Step 3 — Conclude.** The value is 4.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 4",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **הפונקציה הקדומה** של $2x$ היא $x^2$.\n\n**$[x^2]_0^2 = 4$.**\n\n**שלב 3 — מסקנה.** הערך הוא 4.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 4",
+      "explanation_en": "**Antiderivative** of $2x$ is $x^2$.\n\n**$[x^2]_0^2 = 4-0 = 4$.**\n\n**Answer:** 4",
+      "explanation_he": "**הפונקציה הקדומה** של $2x$ היא $x^2$.\n\n**$[x^2]_0^2 = 4$.**\n\n**תשובה:** 4",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -354,7 +333,7 @@
         "value": 4
       },
       "source_item_id": "c2e749bc-360b-5c21-875d-82bf52817572",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "4",
       "verify": {
         "expr": "4",
@@ -367,8 +346,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_1^2 (2x+3)\\,dx$ showing each step.",
       "stem_he": "חשבו $\\displaystyle\\int_1^2 (2x+3)\\,dx$ תוך הצגת כל שלב.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Step 1 — Antiderivative.** $F(x)=x^2+3x$.\n\n**Step 2 — Evaluate at bounds.** $F(2)=4+6=10$, $F(1)=1+3=4$.\n\n**Step 3 — Subtract.** $10-4=6$.\n\n**Step 3 — Conclude.** The value is $6$.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** $6$",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **שלב 1 — פונקציה קדומה.** $F(x)=x^2+3x$.\n\n**שלב 2 — הצבת גבולות.** $F(2)=10$, $F(1)=4$.\n\n**שלב 3 — חיסור.** $10-4=6$.\n\n**שלב 3 — מסקנה.** הערך הוא $6$.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** $6$",
+      "explanation_en": "**Step 1 — Antiderivative.** $F(x)=x^2+3x$.\n\n**Step 2 — Evaluate at bounds.** $F(2)=4+6=10$, $F(1)=1+3=4$.\n\n**Step 3 — Subtract.** $10-4=6$.\n\n**Answer:** $6$",
+      "explanation_he": "**שלב 1 — פונקציה קדומה.** $F(x)=x^2+3x$.\n\n**שלב 2 — הצבת גבולות.** $F(2)=10$, $F(1)=4$.\n\n**שלב 3 — חיסור.** $10-4=6$.\n\n**תשובה:** $6$",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -389,7 +368,7 @@
       "source_item_id": "a20aeb66-03d1-519d-9fc2-5119dd0aacb4",
       "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
       "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "needs_review": true,
       "archetypes": [
         "conceptual"
@@ -401,8 +380,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: $\\displaystyle\\int_0^2 3x^2\\,dx = 8$.",
       "stem_he": "נכון או לא נכון: $\\displaystyle\\int_0^2 3x^2\\,dx = 8$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** Apply the definition or rule from this lesson, simplify carefully, and evaluate.\n\n**Step 3 — Conclude.** The value is True.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** True",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **לפי המשפט היסודי** $[x^3]_0^2=8$ — **נכון**.\n\n**שלב 3 — מסקנה.** הערך הוא נכון.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** נכון",
+      "explanation_en": "True. The antiderivative of $3x^2$ is $x^3$, so $2^3-0^3=8$.",
+      "explanation_he": "נכון. הקדומה של $3x^2$ היא $x^3$, ולכן $2^3-0^3=8$.",
       "skill_atoms": [
         "ftc"
       ],
@@ -410,7 +389,7 @@
         "value": true
       },
       "source_item_id": "04b68374-ff13-5de6-9daa-a24d7e848160",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_bool": true
     },
     {
@@ -419,8 +398,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^1 3x^2\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^1 3x^2\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** is $x^3$.\n\n**$[x^3]_0^1 = 1$.**\n\n**Step 3 — Conclude.** The value is 1.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 1",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $x^3$.\n\n**$[x^3]_0^1 = 1$.**\n\n**שלב 3 — מסקנה.** הערך הוא 1.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 1",
+      "explanation_en": "**Antiderivative** is $x^3$.\n\n**$[x^3]_0^1 = 1$.**\n\n**Answer:** 1",
+      "explanation_he": "**פונקציה קדומה** $x^3$.\n\n**$[x^3]_0^1 = 1$.**\n\n**תשובה:** 1",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -428,7 +407,7 @@
         "value": 1
       },
       "source_item_id": "33935780-8c64-542b-b737-3a3c1f317941",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "1",
       "verify": {
         "expr": "1",
@@ -441,8 +420,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_1^4 2\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^4 2\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Integral of a constant** $=2x$.\n\n**$[2x]_1^4 = 8-2 = 6$.**\n\n**Step 3 — Conclude.** The value is 6.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 6",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **אינטגרל של קבוע** $=2x$.\n\n**$[2x]_1^4 = 6$.**\n\n**שלב 3 — מסקנה.** הערך הוא 6.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 6",
+      "explanation_en": "**Integral of a constant** $=2x$.\n\n**$[2x]_1^4 = 8-2 = 6$.**\n\n**Answer:** 6",
+      "explanation_he": "**אינטגרל של קבוע** $=2x$.\n\n**$[2x]_1^4 = 6$.**\n\n**תשובה:** 6",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -450,7 +429,7 @@
         "value": 6
       },
       "source_item_id": "57c4bccf-e335-5ad5-8feb-c4256a04cdfc",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "6",
       "verify": {
         "expr": "6",
@@ -463,8 +442,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^4 x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^4 x\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** Apply the definition or rule from this lesson, simplify carefully, and evaluate.\n\n**Step 3 — Conclude.** The value is 8.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 8",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** מיישמים את ההגדרה או הכלל מהשיעור, מפשטים בזהירות ומעריכים.\n\n**שלב 3 — מסקנה.** הערך הוא 8.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 8",
+      "explanation_en": "The antiderivative of $x$ is $\\frac{x^2}{2}$, so $\\frac{4^2}{2}-0=8$. Also as a triangle's area: base $4$, height $4$, $\\frac{4\\cdot4}{2}=8$.",
+      "explanation_he": "הקדומה של $x$ היא $\\frac{x^2}{2}$, ולכן $\\frac{4^2}{2}-0=8$. גם כשטח משולש: בסיס $4$, גובה $4$, $\\frac{4\\cdot4}{2}=8$.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -472,7 +451,7 @@
         "value": 8
       },
       "source_item_id": "d4772f94-7985-5dc0-8dae-5e84df5f985e",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "8",
       "verify": {
         "expr": "8",
@@ -485,8 +464,8 @@
       "difficulty": "medium",
       "stem_en": "The Fundamental Theorem of Calculus links the definite integral to the:",
       "stem_he": "המשפט היסודי של החדו״א מקשר בין האינטגרל המסוים לבין:",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **FTC:** $\\int_a^b f=F(b)-F(a)$ where $F'=f$ (the antiderivative).\n\n**Step 3 — Conclude.** The value is $\\text{antiderivative}$.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** $\\text{antiderivative}$",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **המשפט היסודי:** $\\int_a^b f=F(b)-F(a)$ כאשר $F'=f$.\n\n**שלב 3 — מסקנה.** הערך הוא $\\text{antiderivative}$.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** $\\text{antiderivative}$",
+      "explanation_en": "To compute $\\int_a^b f(x)\\,dx$, find an antiderivative $F$, meaning $F'=f$, and compute $F(b)-F(a)$. That way an integral, which is an area, is found without adding up rectangles.",
+      "explanation_he": "כדי לחשב $\\int_a^b f(x)\\,dx$ מוצאים פונקציה קדומה $F$, כלומר $F'=f$, ומחשבים $F(b)-F(a)$. כך אינטגרל, שהוא שטח, מחושב בלי לסכם מלבנים.",
       "skill_atoms": [
         "ftc"
       ],
@@ -498,15 +477,15 @@
           "$\\text{limit only}$"
         ],
         "options_he": [
-          "$\\text{antiderivative}$",
-          "$\\text{second derivative}$",
-          "$\\text{slope}$",
-          "$\\text{limit only}$"
+          "הפונקציה הקדומה",
+          "הנגזרת השנייה",
+          "השיפוע",
+          "הגבול בלבד"
         ],
         "correct_index": 0
       },
       "source_item_id": "c1b9b9d5-dceb-522f-b3fb-047f4f8c4396",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "options_en": [
         "$\\text{antiderivative}$",
         "$\\text{second derivative}$",
@@ -514,10 +493,10 @@
         "$\\text{limit only}$"
       ],
       "options_he": [
-        "$\\text{antiderivative}$",
-        "$\\text{second derivative}$",
-        "$\\text{slope}$",
-        "$\\text{limit only}$"
+        "הפונקציה הקדומה",
+        "הנגזרת השנייה",
+        "השיפוע",
+        "הגבול בלבד"
       ],
       "correct_index": 0
     },
@@ -527,8 +506,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^3 (2x+1)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^3 (2x+1)\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** $x^2+x$.\n\n**$[x^2+x]_0^3 = 9+3 = 12$.**\n\n**Step 3 — Conclude.** The value is 12.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 12",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $x^2+x$.\n\n**$[x^2+x]_0^3 = 12$.**\n\n**שלב 3 — מסקנה.** הערך הוא 12.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 12",
+      "explanation_en": "**Antiderivative** $x^2+x$.\n\n**$[x^2+x]_0^3 = 9+3 = 12$.**\n\n**Answer:** 12",
+      "explanation_he": "**פונקציה קדומה** $x^2+x$.\n\n**$[x^2+x]_0^3 = 12$.**\n\n**תשובה:** 12",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -536,7 +515,7 @@
         "value": 12
       },
       "source_item_id": "c4639d77-d836-5cb0-b067-afbdb35abdf2",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "12",
       "verify": {
         "expr": "12",
@@ -549,8 +528,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_1^3 x^2\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^3 x^2\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** Apply the definition or rule from this lesson, simplify carefully, and evaluate.\n\n**Step 3 — Conclude.** The value is 8.666667.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 8.666667",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** מיישמים את ההגדרה או הכלל מהשיעור, מפשטים בזהירות ומעריכים.\n\n**שלב 3 — מסקנה.** הערך הוא 8.666667.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 8.666667",
+      "explanation_en": "The antiderivative is $\\frac{x^3}{3}$. Upper limit minus lower: $\\frac{27}{3}-\\frac13=\\frac{26}{3}\\approx8.67$. The lower limit is $1$, not $0$, so the subtraction matters.",
+      "explanation_he": "הקדומה היא $\\frac{x^3}{3}$. מציבים את הגבול העליון ומחסרים את התחתון: $\\frac{27}{3}-\\frac13=\\frac{26}{3}\\approx8.67$. הגבול התחתון הוא $1$ ולא $0$, לכן אסור לשכוח את החיסור.",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -558,7 +537,7 @@
         "value": 8.666667
       },
       "source_item_id": "e3a174dc-6a2f-5a4e-9b62-35d7c0c4f368",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "8.666667",
       "verify": {
         "expr": "8.666667",
@@ -572,8 +551,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_1^2 (3x^2-2x)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^2 (3x^2-2x)\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** $x^3-x^2$.\n\n**$[x^3-x^2]_1^2 = (8-4)-(1-1) = 4$.**\n\n**Step 3 — Conclude.** The value is 4.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 4",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $x^3-x^2$.\n\n**$[x^3-x^2]_1^2 = 4$.**\n\n**שלב 3 — מסקנה.** הערך הוא 4.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 4",
+      "explanation_en": "**Antiderivative** $x^3-x^2$.\n\n**$[x^3-x^2]_1^2 = (8-4)-(1-1) = 4$.**\n\n**Answer:** 4",
+      "explanation_he": "**פונקציה קדומה** $x^3-x^2$.\n\n**$[x^3-x^2]_1^2 = 4$.**\n\n**תשובה:** 4",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -581,7 +560,7 @@
         "value": 4
       },
       "source_item_id": "0bf6901b-40a4-5107-a669-a93db3fee8cd",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "4",
       "verify": {
         "expr": "4",
@@ -594,8 +573,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^1 4x^3\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^1 4x^3\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** $x^4$.\n\n**$[x^4]_0^1 = 1$.**\n\n**Step 3 — Conclude.** The value is 1.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 1",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $x^4$.\n\n**$[x^4]_0^1 = 1$.**\n\n**שלב 3 — מסקנה.** הערך הוא 1.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 1",
+      "explanation_en": "**Antiderivative** $x^4$.\n\n**$[x^4]_0^1 = 1$.**\n\n**Answer:** 1",
+      "explanation_he": "**פונקציה קדומה** $x^4$.\n\n**$[x^4]_0^1 = 1$.**\n\n**תשובה:** 1",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -603,7 +582,7 @@
         "value": 1
       },
       "source_item_id": "36fb855f-5396-5065-8cff-92c307546b7b",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "1",
       "verify": {
         "expr": "1",
@@ -616,8 +595,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^3 (x^2+1)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^3 (x^2+1)\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** $\\dfrac{x^3}{3}+x$.\n\n**$\\left[\\dfrac{x^3}{3}+x\\right]_0^3 = 9+3 = 12$.**\n\n**Step 3 — Conclude.** The value is 12.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 12",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $\\dfrac{x^3}{3}+x$.\n\n**$\\left[\\dfrac{x^3}{3}+x\\right]_0^3 = 12$.**\n\n**שלב 3 — מסקנה.** הערך הוא 12.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 12",
+      "explanation_en": "**Antiderivative** $\\dfrac{x^3}{3}+x$.\n\n**$\\left[\\dfrac{x^3}{3}+x\\right]_0^3 = 9+3 = 12$.**\n\n**Answer:** 12",
+      "explanation_he": "**פונקציה קדומה** $\\dfrac{x^3}{3}+x$.\n\n**$\\left[\\dfrac{x^3}{3}+x\\right]_0^3 = 12$.**\n\n**תשובה:** 12",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -625,7 +604,7 @@
         "value": 12
       },
       "source_item_id": "507c25b7-692b-5eee-b82b-72dcc9fd0c03",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "12",
       "verify": {
         "expr": "12",
@@ -638,8 +617,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^2 (6x^2-4x+1)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^2 (6x^2-4x+1)\\,dx$.",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **Antiderivative** $2x^3-2x^2+x$.\n\n**$[2x^3-2x^2+x]_0^2 = 16-8+2 = 10$.**\n\n**Step 3 — Conclude.** The value is 10.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 10",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **פונקציה קדומה** $2x^3-2x^2+x$.\n\n**$[2x^3-2x^2+x]_0^2 = 10$.**\n\n**שלב 3 — מסקנה.** הערך הוא 10.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 10",
+      "explanation_en": "**Antiderivative** $2x^3-2x^2+x$.\n\n**$[2x^3-2x^2+x]_0^2 = 16-8+2 = 10$.**\n\n**Answer:** 10",
+      "explanation_he": "**פונקציה קדומה** $2x^3-2x^2+x$.\n\n**$[2x^3-2x^2+x]_0^2 = 10$.**\n\n**תשובה:** 10",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -647,7 +626,7 @@
         "value": 10
       },
       "source_item_id": "6314909d-ff88-5882-8f23-bd6be9a6b014",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "10",
       "verify": {
         "expr": "10",
@@ -660,8 +639,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_{-1}^{1} x^3\\,dx$ (use symmetry).",
       "stem_he": "חשבו $\\displaystyle\\int_{-1}^{1} x^3\\,dx$ (השתמשו בסימטריה).",
-      "explanation_en": "**Step 1 — Recall.** A definite integral $\\int_a^b f(x)\\,dx$ measures signed area. By the FTC, if $F'=f$ then $\\int_a^b f=F(b)-F(a)$.\n\n**Step 2 — Compute.** **$x^3$ is an odd function**, so the integral over a symmetric interval is $0$.\n\n**Check:** $\\left[\\dfrac{x^4}{4}\\right]_{-1}^{1}=\\dfrac14-\\dfrac14=0$.\n\n**Step 3 — Conclude.** The value is 0.\n\n**Check.** Re-read the hypothesis (domain, indeterminate form, endpoints) and confirm the arithmetic.\n\n**Exam tip.** Label each move; partial credit often sits in the setup even when the last number slips.\n\n**Answer:** 0",
-      "explanation_he": "**שלב 1 — היזכרות.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ מודד שטח מסומן. לפי משפט היסוד, אם $F'=f$ אז $\\int_a^b f=F(b)-F(a)$.\n\n**שלב 2 — חישוב.** **$x^3$ אי-זוגית**, ולכן האינטגרל על קטע סימטרי הוא $0$.\n\n**$\\left[\\dfrac{x^4}{4}\\right]_{-1}^{1}=0$.**\n\n**שלב 3 — מסקנה.** הערך הוא 0.\n\n**בדיקה.** חוזרים על ההנחות (תחום, צורה בלתי-קבועה, קצוות) ובודקים את האריתמטיקה.\n\n**טיפ לבחינה.** מסמנים כל צעד; נקודות חלקיות לעיתים קרובות נמצאות בהצבה גם אם המספר האחרון שגוי.\n\n**תשובה:** 0",
+      "explanation_en": "**$x^3$ is an odd function**, so the integral over a symmetric interval is $0$.\n\n**Check:** $\\left[\\dfrac{x^4}{4}\\right]_{-1}^{1}=\\dfrac14-\\dfrac14=0$.\n\n**Answer:** 0",
+      "explanation_he": "**$x^3$ אי-זוגית**, ולכן האינטגרל על קטע סימטרי הוא $0$.\n\n**$\\left[\\dfrac{x^4}{4}\\right]_{-1}^{1}=0$.**\n\n**תשובה:** 0",
       "skill_atoms": [
         "definite_integral"
       ],
@@ -669,7 +648,7 @@
         "value": 0
       },
       "source_item_id": "2ce8c7c4-550a-5c7b-8507-9ebe9f623c26",
-      "points_level_min": "5pt",
+      "points_level_min": "4pt",
       "correct_answer": "0",
       "verify": {
         "expr": "0",
@@ -692,9 +671,9 @@
         "F(b) - F(a)",
         "[F(x)]_a^b"
       ],
-      "explanation_en": "**Step 1.** The FTC links antiderivatives to definite integrals.\n\n**Step 2.** $\\int_a^b f=F(b)-F(a)$ for any antiderivative $F$.\n\n**Step 3.** The constant $C$ cancels in the subtraction.\n\n**Answer:** $F(b)-F(a)$.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** משפט היסוד מקשר קדומות לאינטגרלים מסוימים.\n\n**שלב 2.** $\\int_a^b f=F(b)-F(a)$ לכל קדומה $F$.\n\n**שלב 3.** הקבוע $C$ מתבטל בחיסור.\n\n**תשובה:** $F(b)-F(a)$.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** The FTC links antiderivatives to definite integrals.\n\n**Step 2.** $\\int_a^b f=F(b)-F(a)$ for any antiderivative $F$.\n\n**Step 3.** The constant $C$ cancels in the subtraction.\n\n**Answer:** $F(b)-F(a)$.",
+      "explanation_he": "**שלב 1.** משפט היסוד מקשר קדומות לאינטגרלים מסוימים.\n\n**שלב 2.** $\\int_a^b f=F(b)-F(a)$ לכל קדומה $F$.\n\n**שלב 3.** הקבוע $C$ מתבטל בחיסור.\n\n**תשובה:** $F(b)-F(a)$.",
+      "points_level_min": "4pt",
       "answer_payload": {
         "acceptable_answers": [
           "F(b)-F(a)",
@@ -723,9 +702,9 @@
         "expr": "(4^2)/2 - 0",
         "expected": 8
       },
-      "explanation_en": "**Step 1.** Antiderivative $\\tfrac12 x^2$.\n\n**Step 2.** $\\tfrac12\\cdot 16-0=8$.\n\n**Step 3.** Triangle area $\\tfrac12\\cdot 4\\cdot 4=8$.\n\n**Answer:** $8$.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** קדומה $\\tfrac12 x^2$.\n\n**שלב 2.** $\\tfrac12\\cdot 16-0=8$.\n\n**שלב 3.** שטח משולש $\\tfrac12\\cdot 4\\cdot 4=8$.\n\n**תשובה:** $8$.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** Antiderivative $\\tfrac12 x^2$.\n\n**Step 2.** $\\tfrac12\\cdot 16-0=8$.\n\n**Step 3.** Triangle area $\\tfrac12\\cdot 4\\cdot 4=8$.\n\n**Answer:** $8$.",
+      "explanation_he": "**שלב 1.** קדומה $\\tfrac12 x^2$.\n\n**שלב 2.** $\\tfrac12\\cdot 16-0=8$.\n\n**שלב 3.** שטח משולש $\\tfrac12\\cdot 4\\cdot 4=8$.\n\n**תשובה:** $8$.",
+      "points_level_min": "4pt",
       "answer_payload": {
         "value": "8"
       },
@@ -759,8 +738,8 @@
         2,
         3
       ],
-      "explanation_en": "**Step 1.** Definite integrals measure signed area — regions below the axis contribute negatively.\n\n**Step 2.** FTC and Riemann-sum definitions agree for continuous $f$.\n\n**Step 3.** Geometric area needs absolute values when $f$ changes sign.\n\n**Answer:** statements 1, 3, and 4.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** אינטגרלים מסוימים מודדים שטח מסומן — אזורים מתחת לציר תורמים שלילית.\n\n**שלב 2.** משפט היסוד והגדרת רימן מסכימים ל-$f$ רציפה.\n\n**שלב 3.** שטח גיאומטרי דורש ערכים מוחלטים כאשר $f$ מחליפה סימן.\n\n**תשובה:** טענות 1, 3 ו-4.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
+      "explanation_en": "**Step 1.** Definite integrals measure signed area — regions below the axis contribute negatively.\n\n**Step 2.** FTC and Riemann-sum definitions agree for continuous $f$.\n\n**Step 3.** Geometric area needs absolute values when $f$ changes sign.\n\n**Answer:** statements 1, 3, and 4.",
+      "explanation_he": "**שלב 1.** אינטגרלים מסוימים מודדים שטח מסומן — אזורים מתחת לציר תורמים שלילית.\n\n**שלב 2.** משפט היסוד והגדרת רימן מסכימים ל-$f$ רציפה.\n\n**שלב 3.** שטח גיאומטרי דורש ערכים מוחלטים כאשר $f$ מחליפה סימן.\n\n**תשובה:** טענות 1, 3 ו-4.",
       "points_level_min": "5pt",
       "answer_payload": {
         "options_en": [
@@ -806,9 +785,9 @@
         "ערך תחתון $1^3=1$.",
         "חיסור לקבלת $7$."
       ],
-      "explanation_en": "**Step 1.** Recognize $\\int 3x^2=x^3$.\n\n**Step 2.** Evaluate endpoints carefully — order matters.\n\n**Step 3.** Result $7$.\n\n**Answer:** the four steps in order.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** מזהים $\\int 3x^2=x^3$.\n\n**שלב 2.** מציבים קצוות בזהירות — הסדר חשוב.\n\n**שלב 3.** תוצאה $7$.\n\n**תשובה:** ארבעת הצעדים בסדר.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "First find an antiderivative, $x^3$. Then substitute the upper limit ($8$) and the lower one ($1$), and only then subtract: $8-1=7$. Always upper minus lower.",
+      "explanation_he": "קודם מוצאים קדומה, $x^3$. אחר כך מציבים את הגבול העליון ($8$) ואת התחתון ($1$), ורק בסוף מחסרים: $8-1=7$. תמיד עליון פחות תחתון.",
+      "points_level_min": "4pt",
       "correct_order": [
         0,
         1,
@@ -872,9 +851,9 @@
         "$0$",
         "$1$"
       ],
-      "explanation_en": "**Step 1.** Constant and linear integrals are FTC warm-ups.\n\n**Step 2.** Odd integrand on a symmetric interval gives $0$.\n\n**Step 3.** $\\int_0^1 2x= [x^2]_0^1=1$.\n\n**Answer:** $1,2,0,1$.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** אינטגרלים קבועים וליניאריים הם חימום למשפט היסוד.\n\n**שלב 2.** אינטגרנד אי-זוגי בקטע סימטרי נותן $0$.\n\n**שלב 3.** $\\int_0^1 2x= [x^2]_0^1=1$.\n\n**תשובה:** $1,2,0,1$.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** Constant and linear integrals are FTC warm-ups.\n\n**Step 2.** Odd integrand on a symmetric interval gives $0$.\n\n**Step 3.** $\\int_0^1 2x= [x^2]_0^1=1$.\n\n**Answer:** $1,2,0,1$.",
+      "explanation_he": "**שלב 1.** אינטגרלים קבועים וליניאריים הם חימום למשפט היסוד.\n\n**שלב 2.** אינטגרנד אי-זוגי בקטע סימטרי נותן $0$.\n\n**שלב 3.** $\\int_0^1 2x= [x^2]_0^1=1$.\n\n**תשובה:** $1,2,0,1$.",
+      "points_level_min": "4pt",
       "correct_pairs": [
         0,
         1,
@@ -943,9 +922,9 @@
       },
       "rubric_en": "Full credit: difference quotient of A, average-value interpretation, continuity limit.",
       "rubric_he": "ניקוד מלא: מנת הפרש של A, פרשנות ערך ממוצע, גבול מרציפות.",
-      "explanation_en": "**Step 1.** $A(x+h)-A(x)=\\int_x^{x+h} f$, so the difference quotient is the average of $f$ on $[x,x+h]$.\n\n**Step 2.** Continuity of $f$ forces that average $\\to f(x)$ as $h\\to 0$.\n\n**Step 3.** Hence $A'(x)=f(x)$ — differentiation undoes accumulation from $a$.\n\n**Answer:** FTC Part 1.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** $A(x+h)-A(x)=\\int_x^{x+h} f$, ולכן מנת ההפרש היא ממוצע $f$ ב-$[x,x+h]$.\n\n**שלב 2.** רציפות $f$ כופה שהממוצע $\\to f(x)$ כאשר $h\\to 0$.\n\n**שלב 3.** לכן $A'(x)=f(x)$ — גזירה מבטלת צבירה מ-$a$.\n\n**תשובה:** משפט היסוד חלק 1.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** $A(x+h)-A(x)=\\int_x^{x+h} f$, so the difference quotient is the average of $f$ on $[x,x+h]$.\n\n**Step 2.** Continuity of $f$ forces that average $\\to f(x)$ as $h\\to 0$.\n\n**Step 3.** Hence $A'(x)=f(x)$ — differentiation undoes accumulation from $a$.\n\n**Answer:** FTC Part 1.",
+      "explanation_he": "**שלב 1.** $A(x+h)-A(x)=\\int_x^{x+h} f$, ולכן מנת ההפרש היא ממוצע $f$ ב-$[x,x+h]$.\n\n**שלב 2.** רציפות $f$ כופה שהממוצע $\\to f(x)$ כאשר $h\\to 0$.\n\n**שלב 3.** לכן $A'(x)=f(x)$ — גזירה מבטלת צבירה מ-$a$.\n\n**תשובה:** משפט היסוד חלק 1.",
+      "points_level_min": "university",
       "ord": 21
     },
     {
@@ -963,9 +942,9 @@
       "stem_he": "מדוע $\\int_{-2}^{2} x^3\\,dx=0$? הסבירו בסימטריה ואשרו עם קדומה.",
       "rubric_en": "Full credit: odd function on symmetric interval, antiderivative x^4/4 evaluates to 0.",
       "rubric_he": "ניקוד מלא: פונקציה אי-זוגית בקטע סימטרי, קדומה x^4/4 נותנת 0.",
-      "explanation_en": "**Step 1.** $f(x)=x^3$ is odd and $[-2,2]$ is symmetric about $0$.\n\n**Step 2.** For continuous odd $f$, $\\int_{-a}^{a} f=0$.\n\n**Step 3.** Check: $\\left[\\frac{x^4}{4}\\right]_{-2}^{2}=4-4=0$.\n\n**Answer:** $0$ by odd symmetry.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** $f(x)=x^3$ אי-זוגית ו-$[-2,2]$ סימטרי סביב $0$.\n\n**שלב 2.** ל-$f$ אי-זוגית רציפה, $\\int_{-a}^{a} f=0$.\n\n**שלב 3.** בדיקה: $\\left[\\frac{x^4}{4}\\right]_{-2}^{2}=0$.\n\n**תשובה:** $0$ מסימטריה אי-זוגית.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** $f(x)=x^3$ is odd and $[-2,2]$ is symmetric about $0$.\n\n**Step 2.** For continuous odd $f$, $\\int_{-a}^{a} f=0$.\n\n**Step 3.** Check: $\\left[\\frac{x^4}{4}\\right]_{-2}^{2}=4-4=0$.\n\n**Answer:** $0$ by odd symmetry.",
+      "explanation_he": "**שלב 1.** $f(x)=x^3$ אי-זוגית ו-$[-2,2]$ סימטרי סביב $0$.\n\n**שלב 2.** ל-$f$ אי-זוגית רציפה, $\\int_{-a}^{a} f=0$.\n\n**שלב 3.** בדיקה: $\\left[\\frac{x^4}{4}\\right]_{-2}^{2}=0$.\n\n**תשובה:** $0$ מסימטריה אי-זוגית.",
+      "points_level_min": "4pt",
       "ord": 22
     },
     {
@@ -984,9 +963,9 @@
         "expr": "2^3 + 2^2",
         "expected": 12
       },
-      "explanation_en": "**Step 1.** Antiderivative $x^3+x^2$.\n\n**Step 2.** At $2$: $8+4=12$; at $0$: $0$.\n\n**Step 3.** Value $12$.\n\n**Answer:** $12$.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** קדומה $x^3+x^2$.\n\n**שלב 2.** ב-$2$: $8+4=12$; ב-$0$: $0$.\n\n**שלב 3.** ערך $12$.\n\n**תשובה:** $12$.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** Antiderivative $x^3+x^2$.\n\n**Step 2.** At $2$: $8+4=12$; at $0$: $0$.\n\n**Step 3.** Value $12$.\n\n**Answer:** $12$.",
+      "explanation_he": "**שלב 1.** קדומה $x^3+x^2$.\n\n**שלב 2.** ב-$2$: $8+4=12$; ב-$0$: $0$.\n\n**שלב 3.** ערך $12$.\n\n**תשובה:** $12$.",
+      "points_level_min": "4pt",
       "answer_payload": {
         "value": 12
       },
@@ -1004,9 +983,9 @@
       "stem_en": "True or False: $\\int_a^b f(x)\\,dx=-\\int_b^a f(x)\\,dx$.",
       "stem_he": "נכון או לא: $\\int_a^b f(x)\\,dx=-\\int_b^a f(x)\\,dx$.",
       "correct_bool": true,
-      "explanation_en": "**Step 1.** Reversing limits negates the integral — a Riemann-sum / FTC identity.\n\n**Step 2.** Check: $F(b)-F(a)=-(F(a)-F(b))$.\n\n**Step 3.** Useful when a substitution swaps endpoint order.\n\n**Answer:** True.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** היפוך גבולות הופך את סימן האינטגרל — זהות רימן / משפט יסוד.\n\n**שלב 2.** בדיקה: $F(b)-F(a)=-(F(a)-F(b))$.\n\n**שלב 3.** שימושי כאשר הצבה מחליפה סדר קצוות.\n\n**תשובה:** נכון.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
-      "points_level_min": "5pt",
+      "explanation_en": "**Step 1.** Reversing limits negates the integral — a Riemann-sum / FTC identity.\n\n**Step 2.** Check: $F(b)-F(a)=-(F(a)-F(b))$.\n\n**Step 3.** Useful when a substitution swaps endpoint order.\n\n**Answer:** True.",
+      "explanation_he": "**שלב 1.** היפוך גבולות הופך את סימן האינטגרל — זהות רימן / משפט יסוד.\n\n**שלב 2.** בדיקה: $F(b)-F(a)=-(F(a)-F(b))$.\n\n**שלב 3.** שימושי כאשר הצבה מחליפה סדר קצוות.\n\n**תשובה:** נכון.",
+      "points_level_min": "4pt",
       "answer_payload": {
         "value": true
       },
@@ -1036,8 +1015,8 @@
         "מהירות ממוצעת חלקי הזמן"
       ],
       "correct_index": 0,
-      "explanation_en": "**Step 1.** Position $s$ satisfies $s'=v$, so FTC gives $s(t_2)-s(t_1)=\\int v$.\n\n**Step 2.** That is net displacement, not distance (distance needs $\\int|v|$).\n\n**Step 3.** Acceleration is $v'$, not an integral of $v$.\n\n**Answer:** net displacement.\n\n**Exam tip.** Write the antiderivative before evaluating limits — FTC setup earns partial credit.",
-      "explanation_he": "**שלב 1.** מיקום $s$ מקיים $s'=v$, ולכן משפט היסוד נותן $s(t_2)-s(t_1)=\\int v$.\n\n**שלב 2.** זה העתק נטו, לא מרחק (מרחק דורש $\\int|v|$).\n\n**שלב 3.** תאוצה היא $v'$, לא אינטגרל של $v$.\n\n**תשובה:** העתק נטו.\n\n**טיפ לבחינה.** כותבים את הקדומה לפני הצבת הגבולות — הצבת משפט היסוד מזכה בנקודות חלקיות.",
+      "explanation_en": "**Step 1.** Position $s$ satisfies $s'=v$, so FTC gives $s(t_2)-s(t_1)=\\int v$.\n\n**Step 2.** That is net displacement, not distance (distance needs $\\int|v|$).\n\n**Step 3.** Acceleration is $v'$, not an integral of $v$.\n\n**Answer:** net displacement.",
+      "explanation_he": "**שלב 1.** מיקום $s$ מקיים $s'=v$, ולכן משפט היסוד נותן $s(t_2)-s(t_1)=\\int v$.\n\n**שלב 2.** זה העתק נטו, לא מרחק (מרחק דורש $\\int|v|$).\n\n**שלב 3.** תאוצה היא $v'$, לא אינטגרל של $v$.\n\n**תשובה:** העתק נטו.",
       "points_level_min": "5pt",
       "answer_payload": {
         "options_en": [
@@ -1055,60 +1034,6 @@
         "correct_index": 0
       },
       "ord": 25
-    },
-    {
-      "id": "integrals_intro-facet-auto",
-      "ord": 26,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "area_interpretation",
-        "antiderivative_check"
-      ],
-      "stem_en": "Apply the lesson facets (area_interpretation, antiderivative_check): give a short worked example.",
-      "stem_he": "יישמו את פני השיעור (area_interpretation, antiderivative_check): תנו דוגמה פתורה קצרה.",
-      "explanation_en": "**Facet practice.** Identify which facet applies, write the governing relation, compute or justify in two steps, then verify by substitution or a limiting case. See the facet theory section in this lesson for the checklist keywords and worked patterns. Keep method marks visible even if arithmetic slips.",
-      "explanation_he": "**תרגול פנים.** זהו איזה פן חל, כתבו את הקשר השולט, חשבו או הצדיקו בשני שלבים, ואמתו בהצבה או במקרה גבול. ראו את סעיף הפנים בשיעור לרשימת מילות המפתח ולדפוסים. השאירו ניקוד שיטה גלוי גם אם יש טעות חשבון.",
-      "correct_answer": "see facet section",
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "integrals_intro-calc-integral-depth",
-      "ord": 27,
-      "kind": "open",
-      "difficulty": "hard",
-      "facets": [
-        "area_interpretation",
-        "antiderivative_check"
-      ],
-      "stem_en": "Track drill: interpret one definite integral as area under the curve, evaluate it, then differentiate your antiderivative to check (include $+C$ if indefinite).",
-      "stem_he": "תרגיל מסלול: פרשו אינטגרל מסוים אחד כשטח מתחת לגרף, חשבו, ואז גזרו את הקדומה לאימות (כללו $+C$ אם אי-מסוים).",
-      "explanation_en": "**Worked path for integral track depth.** Shade the area under the curve for any definite integral and state the signed net area. Compute with a chosen technique, write $+C$ when indefinite, and always differentiate to check that the antiderivative recovers the integrand.",
-      "explanation_he": "**דרך פתרון לעומק מסלול האינטגרלים.** צבעו שטח מתחת לגרף לכל אינטגרל מסוים וציינו שטח נטו מסומן. חשבו בטכניקה שנבחרה, כתבו $+C$ באי-מסוים, ותמיד גזרו לאימות שהקדומה מחזירה את האינטגרנד.",
-      "correct_answer": "see calc track-depth + facet sections",
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "integrals_intro-moe-remainder-depth",
-      "ord": 28,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [],
-      "stem_en": "Track drill for this lesson: apply the uni bridge habit — diagram or rewrite first, then compute the core skill with labeled steps and a quick check.",
-      "stem_he": "תרגיל מסלול לשיעור זה: יישמו את הרגל uni_bridge — דיאגרמה או שכתוב תחילה, ואז חשבו את המיומנות המרכזית עם שלבים מסומנים ובדיקה קצרה.",
-      "explanation_en": "**Worked path.** Follow the family habit in the track-depth section: set up (diagram, laws, definitions), execute algebra or geometry with labels, then verify (units, substitution, tiny numeric case, or sketch consistency). Keep method marks visible.",
-      "explanation_he": "**דרך פתרון.** עקבו אחרי הרגל המשפחה בסעיף העומק: הכינו (דיאגרמה, חוקים, הגדרות), בצעו אלגברה או גאומטריה עם תוויות, ואמתו (יחידות, הצבה, מקרה מספרי קטן, או עקביות סקיצה). השאירו ניקוד שיטה גלוי.",
-      "correct_answer": "see moe-remainder track-depth section",
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
     }
   ],
   "est_minutes": 40,

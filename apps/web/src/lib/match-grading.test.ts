@@ -19,6 +19,7 @@ describe('grading matching questions', () => {
 
   // Most lessons write the answers in the order of the items. In these the answers are mixed.
   const MIXED: Record<string, number[]> = {
+    'limits_4pt #23': [2, 3, 0, 1], // 0, 3, 5, none from 5, none, 0, 3
     'limits_5pt #20': [2, 3, 0, 1], // 0, 3, -3, 5 from -3, 5, 0, 3
     'limits_at_infinity__5pt #17': [1, 3, 2, 0], // 4, 1, -∞, 0 from 0, 4, -∞, 1
   };

@@ -7,7 +7,7 @@
   ],
   "title_en": "Differentiation Rules",
   "title_he": "כללי גזירה",
-  "summary_en": "Four core differentiation rules — sum/difference, product, quotient, and chain rule — allow us to differentiate virtually any elementary function without returning to the limit definition. Taught at the university track register with derivatives-family depth habits.",
+  "summary_en": "Four core differentiation rules — sum/difference, product, quotient, and chain rule — allow us to differentiate virtually any elementary function without returning to the limit definition.",
   "summary_he": "ארבעה כללי גזירה מרכזיים — סכום/הפרש, מכפלה, מנה ושרשרת — מאפשרים לגזור כמעט כל פונקציה אלמנטרית ללא חזרה להגדרת הגבול.",
   "sections": [
     {
@@ -91,6 +91,20 @@
       "title_he": "דוגמה פתורה 4 — כללי המכפלה והשרשרת יחד",
       "body_en_md": "**Problem.** Differentiate $y = x^2\\,(2x+1)^3$.\n\n### Step 1: Read the top-level structure\nThe outermost operation is a **product** of two factors: $u=x^2$ and $v=(2x+1)^3$. So the product rule governs, $y'=u'v+uv'$. But the second factor is itself a composition, so finding $v'$ needs the chain rule.\n\n### Step 2: Differentiate each factor\n$$u = x^2 \\;\\Rightarrow\\; u' = 2x.$$\nFor $v=(2x+1)^3$, apply the chain rule — derivative of the outside times derivative of the inside:\n$$v' = 3(2x+1)^2 \\cdot \\underbrace{2}_{\\text{inside's derivative}} = 6(2x+1)^2.$$\n(The lone $\\times 2$ is exactly the factor students forget.)\n\n### Step 3: Assemble with the product rule\n$$y' = u'v + uv' = 2x\\,(2x+1)^3 + x^2\\cdot 6(2x+1)^2.$$\n\n### Step 4: Factor to simplify (common in exams)\nBoth terms share $2x(2x+1)^2$:\n$$y' = 2x(2x+1)^2\\big[(2x+1) + 3x\\big] = 2x(2x+1)^2(5x+1).$$\n\n**Answer:** $y' = 2x(2x+1)^2(5x+1)$.\n\n**Meta-comment.** The structural reading paid off twice: the *product* rule set the skeleton, the *chain* rule handled the nested factor, and factoring at the end turned a sprawling expression into a compact, sign-analysis-ready form. Skipping the chain-rule $\\times 2$ would have quietly corrupted every later step.",
       "body_he_md": "**בעיה.** גזרו $y = x^2\\,(2x+1)^3$.\n\n### שלב 1: קראו את המבנה ברמה העליונה\nהפעולה החיצונית ביותר היא **מכפלה** של שני גורמים: $u=x^2$ ו-$v=(2x+1)^3$. ולכן כלל המכפלה שולט, $y'=u'v+uv'$. אך הגורם השני הוא בעצמו הרכבה, ולכן מציאת $v'$ דורשת את כלל השרשרת.\n\n### שלב 2: גזרו כל גורם\n$$u = x^2 \\;\\Rightarrow\\; u' = 2x.$$\nעבור $v=(2x+1)^3$, החילו את כלל השרשרת — נגזרת החוץ כפול נגזרת הפנים:\n$$v' = 3(2x+1)^2 \\cdot 2 = 6(2x+1)^2,$$\nכאשר ה-$2$ הוא נגזרת הפנים.\n(ה-$\\times 2$ הבודד הוא בדיוק הגורם שתלמידים שוכחים.)\n\n### שלב 3: הרכיבו עם כלל המכפלה\n$$y' = u'v + uv' = 2x\\,(2x+1)^3 + x^2\\cdot 6(2x+1)^2.$$\n\n### שלב 4: פרקו לגורמים לפישוט (נפוץ בבחינות)\nשני האיברים חולקים $2x(2x+1)^2$:\n$$y' = 2x(2x+1)^2\\big[(2x+1) + 3x\\big] = 2x(2x+1)^2(5x+1).$$\n\n**תשובה:** $y' = 2x(2x+1)^2(5x+1)$.\n\n**הערת סיכום.** הקריאה המבנית השתלמה פעמיים: כלל ה*מכפלה* קבע את השלד, כלל ה*שרשרת* טיפל בגורם המקונן, ופירוק בסוף הפך ביטוי מסורבל לצורה קומפקטית מוכנה-לניתוח-סימן. דילוג על ה-$\\times 2$ של כלל השרשרת היה משבש בשקט כל צעד מאוחר יותר."
+    },
+    {
+      "kind": "theory",
+      "title_en": "Which differentiation rule should you choose?",
+      "title_he": "באיזה כלל גזירה לבחור?",
+      "body_en_md": "One question decides: **if you plugged in a number and calculated, what would the last operation be?** The last operation sets the rule.\n\n| Function | Last operation | Rule |\n|---|---|---|\n| $(x^2+1)^5$ | raising to a power | chain rule |\n| $x\\,(x^2+1)^3$ | multiplying | product rule |\n| $\\dfrac{x^2+1}{x-4}$ | dividing | quotient rule |\n| $x^5+4x^2$ | adding | differentiate each term |\n\nThe second row also has a power, but it is not the last operation. So you start with the product rule and use the chain rule only inside it:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**Sometimes you need no special rule.** It is better to cancel $\\dfrac{x^3+x}{x}$ first to $x^2+1$ (for $x\\ne 0$) and then differentiate: $2x$. Before you choose a rule, check whether you can simplify.",
+      "body_he_md": "יש שאלה אחת שמחליטה: **אם הייתם מציבים מספר ומחשבים, מה הייתה הפעולה האחרונה?** הפעולה האחרונה קובעת את הכלל.\n\n| פונקציה | הפעולה האחרונה | הכלל |\n|---|---|---|\n| $(x^2+1)^5$ | העלאה בחזקה | כלל השרשרת |\n| $x\\,(x^2+1)^3$ | כפל | מכפלה |\n| $\\dfrac{x^2+1}{x-4}$ | חילוק | מנה |\n| $x^5+4x^2$ | חיבור | גוזרים כל איבר לחוד |\n\nבשורה השנייה יש גם חזקה, אבל היא לא הפעולה האחרונה. לכן מתחילים בכלל המכפלה, ורק בתוכו משתמשים בכלל השרשרת:\n$$\n\\begin{aligned}\\left[x(x^2+1)^3\\right]'&=1\\cdot(x^2+1)^3+x\\cdot 3(x^2+1)^2\\cdot 2x\\\\&=(x^2+1)^2\\,(7x^2+1)\\end{aligned}\n$$\n\n**לפעמים אפשר בלי כלל מיוחד.** את $\\dfrac{x^3+x}{x}$ עדיף לצמצם קודם ל-$x^2+1$ (עבור $x\\ne 0$) ולגזור: $2x$. לפני שבוחרים כלל, בודקים אם אפשר לפשט."
+    },
+    {
+      "kind": "theory",
+      "title_en": "From the graph of $f$ to the graph of $f'$",
+      "title_he": "מהגרף של $f$ לגרף של $f'$",
+      "body_en_md": "The derivative is the **slope**, not the height. That is the whole secret, and it is where most students get confused.\n\nImagine walking along the graph of $f(x)=x^3-3x$ from left to right:\n\n| Where you are | What you feel | $f'$ |\n|---|---|---|\n| $x<-1$ | going up | positive |\n| $x=-1$ (peak) | flat for a moment | $0$ |\n| $-1<x<1$ | going down | negative |\n| $x=1$ (bottom) | flat for a moment | $0$ |\n| $x>1$ | going up | positive |\n\nSo the graph of $f'$ starts above the $x$-axis, crosses it at $-1$, goes below, and crosses again at $1$. The formula agrees: $f'(x)=3x^2-3$ is zero exactly at $\\pm 1$.\n\n**The common mistake:** \"$f$ is high, so $f'$ is high\". At the peak $f(-1)=2$, but $f'(-1)=0$. On a peak you stand high, and the slope there is zero.",
+      "body_he_md": "הנגזרת היא **השיפוע**, לא הגובה. זה כל הסוד, וכאן רוב התלמידים מתבלבלים.\n\nדמיינו שאתם הולכים על הגרף של $f(x)=x^3-3x$ משמאל לימין:\n\n| איפה אתם | מה מרגישים | $f'$ |\n|---|---|---|\n| $x<-1$ | עולים | חיובית |\n| $x=-1$ (פסגה) | ישר לרגע | $0$ |\n| $-1<x<1$ | יורדים | שלילית |\n| $x=1$ (תחתית) | ישר לרגע | $0$ |\n| $x>1$ | עולים | חיובית |\n\nלכן הגרף של $f'$ מתחיל מעל ציר $x$, חותך אותו ב-$-1$, עובר מתחתיו, וחותך שוב ב-$1$. הנוסחה מסכימה: $f'(x)=3x^2-3$ מתאפסת בדיוק ב-$\\pm 1$.\n\n**הטעות הנפוצה:** \"$f$ גבוהה, אז גם $f'$ גבוהה\". בפסגה $f(-1)=2$, אבל $f'(-1)=0$. על פסגה עומדים גבוה, והשיפוע שם אפס."
     },
     {
       "kind": "method_guide",
@@ -237,27 +251,6 @@
       "title_he": "לפני הבחינה",
       "body_en_md": "**Must-know derivatives:**\n$$\n\\begin{array}{ll}\n(x^n)' = nx^{n-1} & (e^x)' = e^x \\\\\n(\\ln x)' = 1/x & (a^x)' = a^x \\ln a \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\tan x)' = \\sec^2 x & (\\arctan x)' = \\frac{1}{1+x^2}\n\\end{array}\n$$\n\n**Rules at a glance:**\n- Sum: $(f\\pm g)' = f'\\pm g'$\n- Product: $(fg)' = f'g + fg'$\n- Quotient: $(f/g)' = (f'g-fg')/g^2$\n- Chain: $(f(g))' = f'(g)\\cdot g'$\n\n**Exam patterns:**\n- Always simplify before differentiating when possible (expand, reduce fractions).\n- Check if a composition is hidden inside a product or quotient.\n- After finding $f'(x)$, the examiner often asks for critical points — set $f'(x)=0$ and factor.\n- Label $u$, $v$, $H$, $L$ on your exam paper — partial credit for setup is common.\n- Time management: polynomial and basic trig rules should take under 30 seconds each.",
       "body_he_md": "**נגזרות חובה:**\n$$\n\\begin{array}{ll}\n(x^n)' = nx^{n-1} & (e^x)' = e^x \\\\\n(\\ln x)' = 1/x & (a^x)' = a^x\\ln a \\\\\n(\\sin x)' = \\cos x & (\\cos x)' = -\\sin x \\\\\n(\\tan x)' = \\sec^2 x & (\\arctan x)' = \\frac{1}{1+x^2}\n\\end{array}\n$$\n\n**כללים במבט:**\n- סכום: $(f\\pm g)' = f'\\pm g'$\n- מכפלה: $(fg)' = f'g+fg'$\n- מנה: $(f/g)'=(f'g-fg')/g^2$\n- שרשרת: $(f(g))'=f'(g)\\cdot g'$\n\n**דפוסי בחינה:**\n- פשטו לפני גזירה (פתחו, צמצמו).\n- חפשו הרכבה מוסתרת בתוך מכפלה/מנה.\n- אחרי מציאת $f'(x)$, לעיתים שואלים על נקודות קריטיות — $f'(x)=0$ ופירוק.\n- סמנו $u$, $v$, $H$, $L$ בעמוד הבחינה — נקודות חלקיות על הצבה נפוצות.\n- ניהול זמן: פולינומים וטריגו בסיסי צריכים לקחת פחות מ-30 שניות כל אחד."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facets: rule selection and graphical derivative",
-      "title_he": "פנים: בחירת כלל ונגזרת מהגרף",
-      "body_en_md": "**Rule selection:** product / quotient / chain.\n\n**Graphical derivative:** sketch $f'$ from the graph of $f$.",
-      "body_he_md": "**בחירת כלל:** מכפלה / מנה / שרשרת.\n\n**נגזרת מהגרף:** סקצו את $f'$ מגרף $f$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "University bridge: derivative as linear approximation",
-      "title_he": "גשר אוניברסיטאי: נגזרת כקירוב לינארי",
-      "body_en_md": "<!-- CALC_DERIV_DEPTH_UNI -->\n**University derivative bridge.** Prefer the language of linear approximation: $f(a+h)\\approx f(a)+f'(a)h$.\nRule selection is algebraic bookkeeping; graphical derivative checks consistency of sign charts.\nCourse-exam pace: state differentiability assumptions, compute, then interpret slope/rate.",
-      "body_he_md": "**גשר נגזרות לאוניברסיטה.** העדיפו שפת קירוב לינארי: $f(a+h)\\approx f(a)+f'(a)h$.\nבחירת כלל היא סדר אלגברי; נגזרת מהגרף בודקת עקביות טבלאות סימנים.\nקצב מבחן קורס: הנחות גזירות → חישוב → פירוש שיפוע/קצב."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facet depth: rule selection and graphical derivative",
-      "title_he": "העמקת פנים: בחירת כלל ונגזרת מהגרף",
-      "body_en_md": "**Rule selection.** Before differentiating, decide: power, product rule, quotient, or chain rule (כלל השרשרת). Say aloud “באיזו נגזרת” — which rule fits the outermost structure.\n\n**Graphical derivative.** From the graph of $y=f(x)$, sketch $f′$: zeros of $f′$ where $f$ has horizontal tangents; $f′>0$ on increasing intervals; steepness of $f$ controls $|f′|$.",
-      "body_he_md": "**בחירת כלל.** לפני גזירה, החליטו: חזקה, מכפלה, מנה או כלל השרשרת. אמרו בקול \"באיזו נגזרת\" — איזה כלל מתאים למבנה החיצוני.\n\n**נגזרת מהגרף.** מהגרף של $y=f(x)$, סקצו את $f′$: אפסים של $f′$ במשיקים אופקיים של $f$; $f′>0$ בקטעי עלייה; תלילות $f$ שולטת ב-$|f′|$."
     },
     {
       "kind": "summary",
@@ -1080,48 +1073,6 @@
       "rubric_en": "Full credit: correct $f'(x)=e^{-x}(1-x)$, $x=1$, and max classification via sign change of $f'$.",
       "rubric_he": "ניקוד מלא: $f'(x)=e^{-x}(1-x)$ נכון, $x=1$, וסיווג מקסימום לפי שינוי סימן $f'$.",
       "points_level_min": "5pt"
-    },
-    {
-      "id": "derivatives_rules-facet-auto",
-      "ord": 26,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "rule_selection",
-        "graphical_derivative"
-      ],
-      "stem_en": "Apply the lesson facets (rule_selection, graphical_derivative): give a short worked example.",
-      "stem_he": "יישמו את פני השיעור (rule_selection, graphical_derivative): תנו דוגמה פתורה קצרה.",
-      "explanation_en": "**Facet practice.** Identify which facet applies, write the governing relation, compute or justify in two steps, then verify by substitution or a limiting case. See the facet theory section in this lesson for the checklist keywords and worked patterns. Keep method marks visible even if arithmetic slips.",
-      "explanation_he": "**תרגול פנים.** זהו איזה פן חל, כתבו את הקשר השולט, חשבו או הצדיקו בשני שלבים, ואמתו בהצבה או במקרה גבול. ראו את סעיף הפנים בשיעור לרשימת מילות המפתח ולדפוסים. השאירו ניקוד שיטה גלוי גם אם יש טעות חשבון.",
-      "correct_answer": "see facet section",
-      "skill_atoms": [
-        "product_rule",
-        "chain_rule",
-        "derivative_exp"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "derivatives_rules-calc-deriv-depth",
-      "ord": 27,
-      "kind": "open",
-      "difficulty": "hard",
-      "facets": [
-        "rule_selection",
-        "graphical_derivative"
-      ],
-      "stem_en": "Track drill: name the differentiation rule for one item from this lesson, compute $f′$, then sketch or describe $f′$ from the graph of $f$ at one landmark.",
-      "stem_he": "תרגיל מסלול: ציינו את כלל הגזירה לפריט מהשיעור, חשבו $f′$, ואז סקצו או תארו את $f′$ מהגרף של $f$ בנקודת ציון אחת.",
-      "explanation_en": "**Worked path for derivative track depth.** Name the outermost rule (product, quotient, or chain) before differentiating. Compute carefully, then cross-check with a graphical derivative reading: zeros of $f′$ at extrema of $f$, and sign of $f′$ from monotonicity. Prefer geometric slope language on MoE tracks.",
-      "explanation_he": "**דרך פתרון לעומק מסלול הנגזרות.** ציינו את הכלל החיצוני (מכפלה, מנה או שרשרת) לפני הגזירה. חשבו בזהירות, ואז אמתו בקריאת נגזרת מהגרף: אפסי $f′$ בקיצוני $f$, וסימן $f′$ ממונוטוניות. העדיפו שפת שיפוע גאומטרית במסלולי התוכנית.",
-      "correct_answer": "see calc track-depth + facet sections",
-      "skill_atoms": [
-        "product_rule",
-        "chain_rule",
-        "derivative_exp"
-      ],
-      "needs_review": true
     }
   ],
   "est_minutes": 75,

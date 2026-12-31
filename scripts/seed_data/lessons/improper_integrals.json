@@ -16,7 +16,7 @@
       "title_en": "Why Extend Integration?",
       "title_he": "למה להרחיב אינטגרציה?",
       "body_en_md": "The standard Riemann integral $\\int_a^b f(x)\\,dx$ requires two conditions that many real-world models violate:\n1. A **finite** interval $[a,b]$.\n2. A **bounded** integrand $f$ on $[a,b]$.\n\nWhen either condition fails, the integral is called **improper**. We recover a precise meaning by replacing the problematic feature with a parameter and taking a limit.\n\n**Type I (infinite limits):** $\\int_1^\\infty \\frac{1}{x^2}\\,dx$ asks for the area under $1/x^2$ over an unbounded domain — a question that arises in probability normalization and tail probabilities.\n\n**Type II (unbounded integrand):** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ has a vertical asymptote at $x=0$, yet the area can still be finite.\n\nApplications include Laplace and Fourier transforms, the gamma function $\\Gamma(n)=(n-1)!$, and continuous probability densities on $[0,\\infty)$. The central question is always the same: **does the limit exist and stay finite, or does the area blow up?**",
-      "body_he_md": "האינטegral הרימן הסטנדרטי $\\int_a^b f(x)\\,dx$ דורש שני תנאים שמודלים רבים בעולם האמיתי מפרים:\n1. **קטע סופי** $[a,b]$.\n2. **פונקציה חסומה** $f$ על $[a,b]$.\n\nכאשר אחד מהתנאים נכשל, האינטegral נקרא **לא אמיתי**. מחזירים משמעות מדויקת על ידי החלפת המאפיין הבעייתי בפרמטר ולקיחת גbול.\n\n**טיפוס I (גbולות אינסופיים):** $\\int_1^\\infty \\frac{1}{x^2}\\,dx$ שואל על השטח מתחת ל-$1/x^2$ על תחום לא חסום — שאלה שמופיעה בנורmalizציה של צפיפות הסתברות ובהסתברויות זנb.\n\n**טיפוס II (אינטegrand לא חסום):** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ מכיל אסימptוטה אנכית ב-$x=0$, ובכל זאת השטח יכול להישאר סופי.\n\nיישומים כוללים טrנספורמציות לפלס ופוריe, פונקציית גמא $\\Gamma(n)=(n-1)!$, וצפיפויות הסתברות רציפות על $[0,\\infty)$. השאלה המרכזית תמיד זהה: **האם הגbול קיים ונשאר סופי, או שהשטח מתפוצץ?**"
+      "body_he_md": "האינטegral הרימן הסטנדרטי $\\int_a^b f(x)\\,dx$ דורש שני תנאים שמודלים רבים בעולם האמיתי מפרים:\n1. **קטע סופי** $[a,b]$.\n2. **פונקציה חסומה** $f$ על $[a,b]$.\n\nכאשר אחד מהתנאים נכשל, האינטegral נקרא **לא אמיתי**. מחזירים משמעות מדויקת על ידי החלפת המאפיין הבעייתי בפרמטר ולקיחת גbול.\n\n**טיפוס I (גbולות אינסופיים):** $\\int_1^\\infty \\frac{1}{x^2}\\,dx$ שואל על השטח מתחת ל-$1/x^2$ על תחום לא חסום — שאלה שמופיעה בנורmalizציה של צפיפות הסתברות ובהסתברויות זנb.\n\n**טיפוס II (אינטegrand לא חסום):** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$ מכיל אסימפטוטה אנכית ב-$x=0$, ובכל זאת השטח יכול להישאר סופי.\n\nיישומים כוללים טrנספורמציות לפלס ופוריe, פונקציית גמא $\\Gamma(n)=(n-1)!$, וצפיפויות הסתברות רציפות על $[0,\\infty)$. השאלה המרכזית תמיד זהה: **האם הגbול קיים ונשאר סופי, או שהשטח מתפוצץ?**"
     },
     {
       "kind": "definition",
@@ -57,7 +57,7 @@
       "title_en": "Worked Example 2 — Type II Integral",
       "title_he": "דוגמה פתורה 2 — אינטגרל טיפוס II",
       "body_en_md": "**Evaluate:** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$.\n\nThis is Type II: the integrand $f(x)=x^{-1/2}$ is unbounded at $x=0$ (vertical asymptote). The interval $[0,1]$ is finite, but we must replace the left endpoint with a parameter before integrating.\n\n### Move 1: Identify the singularity and write as a limit.\nThe blow-up occurs at the left endpoint $x=0$:\n$$\\int_0^1 x^{-1/2}\\,dx = \\lim_{t\\to 0^+} \\int_t^1 x^{-1/2}\\,dx.$$\n\n### Move 2: Evaluate the antiderivative on $[t,1]$.\nPower rule with $n=-1/2$ gives antiderivative $2\\sqrt{x}$:\n$$\\int_t^1 x^{-1/2}\\,dx = [2\\sqrt{x}]_t^1 = 2\\sqrt{1} - 2\\sqrt{t} = 2 - 2\\sqrt{t}.$$\n\n### Move 3: Take the limit as $t\\to 0^+$.\nSince $\\sqrt{t}\\to 0$:\n$$\\lim_{t\\to 0^+} (2 - 2\\sqrt{t}) = 2.$$\n\nThe integral **converges** to $2$. Here $p=1/2<1$, confirming the Type II $p$-test. **Common slip:** plugging $x=0$ directly into $2\\sqrt{x}$ without the limit. **Exam tip:** for endpoint singularities, always approach from inside the interval ($t\\to 0^+$, not $t=0$). **Self-check:** substitution $u=\\sqrt{x}$ converts this to a bounded integral on $[0,1]$, confirming the area is finite.",
-      "body_he_md": "**חשבו:** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$.\n\nזהו טיפוס II: האינטegrand $f(x)=x^{-1/2}$ לא חסום ב-$x=0$ (אסימptוטה אנכית). הקטע $[0,1]$ סופי, אך יש להחליף את הקצה השמאלי בפרמטר לפני האינטegrציה.\n\n### צעד 1: זיהוי singularity וכתיבה כגbול.\nהפיצוץ מתרחש בקצה השמאלי $x=0$:\n$$\\int_0^1 x^{-1/2}\\,dx = \\lim_{t\\to 0^+} \\int_t^1 x^{-1/2}\\,dx.$$\n\n### צעד 2: חישוב האינטegral על $[t,1]$.\nחוק חזקות עם $n=-1/2$ נותן primitive $2\\sqrt{x}$:\n$$\\int_t^1 x^{-1/2}\\,dx = [2\\sqrt{x}]_t^1 = 2 - 2\\sqrt{t}.$$\n\n### צעד 3: גbול כאשר $t\\to 0^+$.\nמכיוון ש-$\\sqrt{t}\\to 0$:\n$$\\lim_{t\\to 0^+} (2 - 2\\sqrt{t}) = 2.$$\n\nהאינטegral **מתכנס** ל-$2$. כאן $p=1/2<1$, מאשר $p$-מבחן לטיפוס II. **טעות נפוצה:** הצבת $x=0$ ישירות ב-$2\\sqrt{x}$ בלי הגbול. **טיפ לבחינה:** ל-singularities בקצה, תמיד התקרbו מתוך הקטע ($t\\to 0^+$, לא $t=0$). **בדיקה:** הצבה $u=\\sqrt{x}$ ממירה לאינטegral חסום על $[0,1]$, מאשרת שהשטח סופי."
+      "body_he_md": "**חשבו:** $\\int_0^1 \\frac{1}{\\sqrt{x}}\\,dx$.\n\nזהו טיפוס II: האינטegrand $f(x)=x^{-1/2}$ לא חסום ב-$x=0$ (אסימפטוטה אנכית). הקטע $[0,1]$ סופי, אך יש להחליף את הקצה השמאלי בפרמטר לפני האינטגרציה.\n\n### צעד 1: זיהוי singularity וכתיבה כגbול.\nהפיצוץ מתרחש בקצה השמאלי $x=0$:\n$$\\int_0^1 x^{-1/2}\\,dx = \\lim_{t\\to 0^+} \\int_t^1 x^{-1/2}\\,dx.$$\n\n### צעד 2: חישוב האינטegral על $[t,1]$.\nחוק חזקות עם $n=-1/2$ נותן primitive $2\\sqrt{x}$:\n$$\\int_t^1 x^{-1/2}\\,dx = [2\\sqrt{x}]_t^1 = 2 - 2\\sqrt{t}.$$\n\n### צעד 3: גbול כאשר $t\\to 0^+$.\nמכיוון ש-$\\sqrt{t}\\to 0$:\n$$\\lim_{t\\to 0^+} (2 - 2\\sqrt{t}) = 2.$$\n\nהאינטegral **מתכנס** ל-$2$. כאן $p=1/2<1$, מאשר $p$-מבחן לטיפוס II. **טעות נפוצה:** הצבת $x=0$ ישירות ב-$2\\sqrt{x}$ בלי הגbול. **טיפ לבחינה:** ל-singularities בקצה, תמיד התקרbו מתוך הקטע ($t\\to 0^+$, לא $t=0$). **בדיקה:** הצבה $u=\\sqrt{x}$ ממירה לאינטegral חסום על $[0,1]$, מאשרת שהשטח סופי."
     },
     {
       "kind": "checkpoint",
@@ -112,24 +112,24 @@
           "difficulty": "easy",
           "body_en": "Evaluate $\\int_2^\\infty \\frac{1}{x^3}\\,dx$.",
           "body_he": "חשבו $\\int_2^\\infty x^{-3}\\,dx$.",
-          "solution_en": "**Solution:**\n\n$[x^{-2}/(-2)]_2^\\infty=0-(-1/8)=1/8$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$1/8$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution:**\n\n$[x^{-2}/(-2)]_2^\\infty=0-(-1/8)=1/8$.",
+          "solution_he": "**פתרון:**\n\n$1/8$."
         },
         {
           "id": "e2",
           "difficulty": "easy",
           "body_en": "Does $\\int_1^\\infty \\frac{1}{x}\\,dx$ converge?",
           "body_he": "האם $\\int_1^\\infty x^{-1}\\,dx$ מתכנס?",
-          "solution_en": "**Solution:**\n\n$[\\ln x]_1^\\infty = \\infty$. **Diverges.** ($p=1$)\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$\\ln b\\to\\infty$. **מתבדר.**\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution:**\n\n$[\\ln x]_1^\\infty = \\infty$. **Diverges.** ($p=1$)",
+          "solution_he": "**פתרון:**\n\n$\\ln b\\to\\infty$. **מתבדר.**"
         },
         {
           "id": "e3",
           "difficulty": "easy",
           "body_en": "Evaluate $\\int_0^\\infty e^{-3x}\\,dx$.",
           "body_he": "חשבו $\\int_0^\\infty e^{-3x}\\,dx$.",
-          "solution_en": "**Solution:**\n\n$\\lim_{b\\to\\infty}[-e^{-3x}/3]_0^b=0+1/3=1/3$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$1/3$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution:**\n\n$\\lim_{b\\to\\infty}[-e^{-3x}/3]_0^b=0+1/3=1/3$.",
+          "solution_he": "**פתרון:**\n\n$1/3$."
         },
         {
           "id": "e4",
@@ -137,7 +137,7 @@
           "body_en": "Evaluate $\\int_0^4 \\frac{1}{\\sqrt{4-x}}\\,dx$.",
           "body_he": "חשבו $\\int_0^4 (4-x)^{-1/2}\\,dx$.",
           "solution_en": "Singularity at $x=4$. $\\lim_{t\\to4^-}[-2\\sqrt{4-x}]_0^t=0-(-4)=4$.",
-          "solution_he": "**פתרון:**\n\n$\\lim_{t\\to4^-}[-2\\sqrt{4-x}]_0^t=4$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_he": "**פתרון:**\n\n$\\lim_{t\\to4^-}[-2\\sqrt{4-x}]_0^t=4$."
         },
         {
           "id": "e5",
@@ -145,15 +145,15 @@
           "body_en": "Use the comparison test: does $\\int_1^\\infty \\frac{\\sin^2x}{x^2}\\,dx$ converge?",
           "body_he": "מבחן השוואה: האם $\\int_1^\\infty \\sin^2x/x^2\\,dx$ מתכנס?",
           "solution_en": "$0\\le\\sin^2x\\le1$, so $\\sin^2x/x^2\\le1/x^2$. Since $\\int_1^\\infty 1/x^2\\,dx=1<\\infty$, by comparison **converges**.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$0\\le\\sin^2x/x^2\\le1/x^2$. $\\int 1/x^2$ מתכנס ⟹ **מתכנס**.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$0\\le\\sin^2x/x^2\\le1/x^2$. $\\int 1/x^2$ מתכנס ⟹ **מתכנס**."
         },
         {
           "id": "e6",
           "difficulty": "medium",
           "body_en": "Evaluate $\\int_0^\\infty x^2 e^{-x}\\,dx$ (= $\\Gamma(3) = 2!$).",
           "body_he": "חשבו $\\int_0^\\infty x^2 e^{-x}\\,dx$ ($=\\Gamma(3)=2!$).",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP twice: $\\int_0^\\infty x^2e^{-x}\\,dx=2\\int_0^\\infty xe^{-x}\\,dx=2\\cdot1=2$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nאינטגרציה בחלקים פעמיים: $2\\int_0^\\infty xe^{-x}\\,dx=2\\cdot1=2$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP twice: $\\int_0^\\infty x^2e^{-x}\\,dx=2\\int_0^\\infty xe^{-x}\\,dx=2\\cdot1=2$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nאינטגרציה בחלקים פעמיים: $2\\int_0^\\infty xe^{-x}\\,dx=2\\cdot1=2$."
         },
         {
           "id": "e7",
@@ -161,47 +161,47 @@
           "body_en": "Determine convergence of $\\int_1^\\infty \\frac{\\ln x}{x^2}\\,dx$.",
           "body_he": "קבעו התכנסות $\\int_1^\\infty (\\ln x)/x^2\\,dx$.",
           "solution_en": "IBP: $u=\\ln x$, $dv=x^{-2}\\,dx$. Result: $[-\\ln x/x]_1^\\infty+\\int_1^\\infty x^{-2}\\,dx=0+1=1$. **Converges** to $1$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nאינטגרציה בחלקים. תוצאה: $1$. **מתכנס**.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nאינטגרציה בחלקים. תוצאה: $1$. **מתכנס**."
         },
         {
           "id": "e8",
           "difficulty": "medium",
           "body_en": "Does $\\int_{-\\infty}^\\infty \\frac{1}{1+x^2}\\,dx$ converge? Evaluate it.",
           "body_he": "האם $\\int_{-\\infty}^\\infty 1/(1+x^2)\\,dx$ מתכנס? חשבו.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\int_{-\\infty}^\\infty\\frac{1}{1+x^2}\\,dx=[\\arctan x]_{-\\infty}^\\infty=\\pi/2-(-\\pi/2)=\\pi$. **Converges** to $\\pi$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$[\\arctan x]_{-\\infty}^\\infty=\\pi/2+\\pi/2=\\pi$. **מתכנס**.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\int_{-\\infty}^\\infty\\frac{1}{1+x^2}\\,dx=[\\arctan x]_{-\\infty}^\\infty=\\pi/2-(-\\pi/2)=\\pi$. **Converges** to $\\pi$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$[\\arctan x]_{-\\infty}^\\infty=\\pi/2+\\pi/2=\\pi$. **מתכנס**."
         },
         {
           "id": "e9",
           "difficulty": "medium",
           "body_en": "Does $\\int_0^1 \\frac{1}{x^2}\\,dx$ converge?",
           "body_he": "האם $\\int_0^1 x^{-2}\\,dx$ מתכנס?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\lim_{t\\to0^+}[-1/x]_t^1=-1-(−1/t)=−1+1/t\\to\\infty$. **Diverges.** ($p=2>1$)\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$-1+1/t\\to\\infty$. **מתבדר.**\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\lim_{t\\to0^+}[-1/x]_t^1=-1-(−1/t)=−1+1/t\\to\\infty$. **Diverges.** ($p=2>1$)",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$-1+1/t\\to\\infty$. **מתבדר.**"
         },
         {
           "id": "e10",
           "difficulty": "hard",
           "body_en": "For which values of $p$ does $\\int_e^\\infty \\frac{1}{x(\\ln x)^p}\\,dx$ converge?",
           "body_he": "לאילו $p$ מתכנס $\\int_e^\\infty 1/(x(\\ln x)^p)\\,dx$?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nSub $u=\\ln x$, $du=dx/x$. Becomes $\\int_1^\\infty u^{-p}\\,du$. By $p$-test: **converges iff $p>1$**.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהצבה $u=\\ln x$: $\\int_1^\\infty u^{-p}\\,du$. מתכנס אמ\"מ $p>1$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nSub $u=\\ln x$, $du=dx/x$. Becomes $\\int_1^\\infty u^{-p}\\,du$. By $p$-test: **converges iff $p>1$**.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהצבה $u=\\ln x$: $\\int_1^\\infty u^{-p}\\,du$. מתכנס אמ\"מ $p>1$."
         },
         {
           "id": "e11",
           "difficulty": "hard",
           "body_en": "Show that $\\int_1^\\infty e^{-x}/x\\,dx$ converges by comparison.",
           "body_he": "הראו שמתכנס $\\int_1^\\infty e^{-x}/x\\,dx$ על ידי השוואה.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nFor $x\\ge1$: $e^{-x}/x\\le e^{-x}$. $\\int_1^\\infty e^{-x}\\,dx=e^{-1}<\\infty$. By comparison **converges**.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$e^{-x}/x\\le e^{-x}$. $\\int_1^\\infty e^{-x}\\,dx=e^{-1}$. לכן **מתכנס**.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nFor $x\\ge1$: $e^{-x}/x\\le e^{-x}$. $\\int_1^\\infty e^{-x}\\,dx=e^{-1}<\\infty$. By comparison **converges**.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$e^{-x}/x\\le e^{-x}$. $\\int_1^\\infty e^{-x}\\,dx=e^{-1}$. לכן **מתכנס**."
         },
         {
           "id": "e12",
           "difficulty": "hard",
           "body_en": "Evaluate $\\int_0^\\infty \\frac{1}{(1+x)^3}\\,dx$.",
           "body_he": "חשבו $\\int_0^\\infty (1+x)^{-3}\\,dx$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$[-(1+x)^{-2}/2]_0^\\infty=0+1/2=1/2$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$1/2$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן."
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$[-(1+x)^{-2}/2]_0^\\infty=0+1/2=1/2$.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$1/2$."
         },
         {
           "id": "e13",
@@ -218,7 +218,7 @@
       "title_en": "Common Pitfalls",
       "title_he": "מלכודות נפוצות",
       "body_en_md": "1. **Missing an interior singularity.** $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$ looks harmless on a finite interval, but $1/x^2$ blows up at $x=0$ inside the domain. Split at $0$ before evaluating — otherwise you apply FTC across a discontinuity illegally.\n\n2. **Symmetric limits vs. improper integral.** $\\int_{-\\infty}^\\infty f\\,dx$ requires splitting at a finite point; it is **not** the same as $\\lim_{R\\to\\infty}\\int_{-R}^R f\\,dx$ in general (that latter object is the Cauchy principal value).\n\n3. **$p$-test direction confusion.** Type I on $[1,\\infty)$: converges iff $p>1$. Type II on $(0,1]$: converges iff $p<1$. The inequalities are **opposite**.\n\n4. **Applying FTC without a limit parameter.** Never write $[\\ln x]_0^2$ — $\\ln 0$ is undefined. Always introduce $t\\to 0^+$ first.\n\n**Fix for all four:** scan the interval for $\\infty$ endpoints AND points where the denominator vanishes before integrating.",
-      "body_he_md": "1. **פספוס singularity בפnים הקטע.** $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$ נראה תמים על קטע סופי, אך $1/x^2$ מתפוצץ ב-$x=0$ בתוך התחום. פצלו ב-$0$ לפני החישוב — אחרת מיישמים FTC על אי-רציפות בצורה לא חוקית.\n\n2. **גbולות סימטריים לעומת אינטegral לא אמיתי.** $\\int_{-\\infty}^\\infty f\\,dx$ דורש פיצול בנקודה סופית; זה **לא** זהה ל-$\\lim_{R\\to\\infty}\\int_{-R}^R f\\,dx$ בכלל (האובייקt האחרון הוא ערך ראשי קושי).\n\n3. **בלבול בכיוון $p$-מבחן.** טיפוס I על $[1,\\infty)$: מתכנס אמ\"מ $p>1$. טיפוס II על $(0,1]$: מתכנס אמ\"מ $p<1$. אי-השוויונות **הפוכים**.\n\n4. **יישום FTC בלי פרמטר גbול.** לעולם אל תכתbו $[\\ln x]_0^2$ — $\\ln 0$ לא מוגדר. הציגu תחילה $t\\to 0^+$.\n\n**תיקון לכל ארbaע:** סרקu את הקטע לקצוות $\\infty$ ולנקודות שבהן המכנה מתאפס לפני האינטegrציה."
+      "body_he_md": "1. **פספוס singularity בפnים הקטע.** $\\int_{-1}^1 \\frac{1}{x^2}\\,dx$ נראה תמים על קטע סופי, אך $1/x^2$ מתפוצץ ב-$x=0$ בתוך התחום. פצלו ב-$0$ לפני החישוב — אחרת מיישמים FTC על אי-רציפות בצורה לא חוקית.\n\n2. **גbולות סימטריים לעומת אינטegral לא אמיתי.** $\\int_{-\\infty}^\\infty f\\,dx$ דורש פיצול בנקודה סופית; זה **לא** זהה ל-$\\lim_{R\\to\\infty}\\int_{-R}^R f\\,dx$ בכלל (האובייקt האחרון הוא ערך ראשי קושי).\n\n3. **בלבול בכיוון $p$-מבחן.** טיפוס I על $[1,\\infty)$: מתכנס אמ\"מ $p>1$. טיפוס II על $(0,1]$: מתכנס אמ\"מ $p<1$. אי-השוויונות **הפוכים**.\n\n4. **יישום FTC בלי פרמטר גbול.** לעולם אל תכתbו $[\\ln x]_0^2$ — $\\ln 0$ לא מוגדר. הציגu תחילה $t\\to 0^+$.\n\n**תיקון לכל ארbaע:** סרקu את הקטע לקצוות $\\infty$ ולנקודות שבהן המכנה מתאפס לפני האינטגרציה."
     },
     {
       "id": "why_matters",
@@ -276,8 +276,8 @@
       "difficulty": "easy",
       "stem_en": "The integral $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x}\\,dx$:",
       "stem_he": "האינטגרל $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x}\\,dx$:",
-      "explanation_en": "**$\\int_1^{\\infty}\\tfrac1x=\\lim \\ln b=\\infty$ — it diverges.**\n\n**Answer:** diverges.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$\\int_1^{\\infty}\\tfrac1x$ מתבדר.**\n\n**תשובה:** מתבדר.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\int_1^{\\infty}\\tfrac1x=\\lim \\ln b=\\infty$ — it diverges.**\n\n**Answer:** diverges.",
+      "explanation_he": "**$\\int_1^{\\infty}\\tfrac1x$ מתבדר.**\n\n**תשובה:** מתבדר.",
       "skill_atoms": [
         "convergence"
       ],
@@ -289,7 +289,7 @@
           "$=\\ln 2$"
         ],
         "options_he": [
-          "$\\text{diverges}$",
+          "מתבדר",
           "$=1$",
           "$=0$",
           "$=\\ln 2$"
@@ -305,7 +305,7 @@
         "$=\\ln 2$"
       ],
       "options_he": [
-        "$\\text{diverges}$",
+        "מתבדר",
         "$=1$",
         "$=0$",
         "$=\\ln 2$"
@@ -321,8 +321,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_1^{\\infty}=0-(-1)=1$.**\n\n**Answer:** $1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$\\left[-\\dfrac{1}{x}\\right]_1^{\\infty}=1$.**\n\n**תשובה:** $1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_1^{\\infty}=0-(-1)=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**$\\left[-\\dfrac{1}{x}\\right]_1^{\\infty}=0-(-1)=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -347,8 +347,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^2}\\,dx$ using a limit.",
       "stem_he": "חשבו $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^2}\\,dx$ בעזרת גבול.",
-      "explanation_en": "**Step 1 — Rewrite as a limit.** $\\displaystyle\\lim_{b\\to\\infty}\\int_1^{b}x^{-2}\\,dx$.\n\n**Step 2 — Antiderivative.** $\\left[-\\dfrac{1}{x}\\right]_1^{b}=-\\dfrac{1}{b}+1$.\n\n**Step 3 — Take the limit.** $\\lim_{b\\to\\infty}\\left(1-\\dfrac{1}{b}\\right)=1$.\n\n**Answer:** $1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1 — כתיבה כגבול.** $\\lim_{b\\to\\infty}\\int_1^{b}x^{-2}\\,dx$.\n\n**שלב 2 — פונקציה קדומה.** $1-\\dfrac1b$.\n\n**שלב 3 — גבול.** $=1$.\n\n**תשובה:** $1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1 — Rewrite as a limit.** $\\displaystyle\\lim_{b\\to\\infty}\\int_1^{b}x^{-2}\\,dx$.\n\n**Step 2 — Antiderivative.** $\\left[-\\dfrac{1}{x}\\right]_1^{b}=-\\dfrac{1}{b}+1$.\n\n**Step 3 — Take the limit.** $\\lim_{b\\to\\infty}\\left(1-\\dfrac{1}{b}\\right)=1$.\n\n**Answer:** $1$.",
+      "explanation_he": "**שלב 1 — כתיבה כגבול.** $\\lim_{b\\to\\infty}\\int_1^{b}x^{-2}\\,dx$.\n\n**שלב 2 — פונקציה קדומה.** $1-\\dfrac1b$.\n\n**שלב 3 — גבול.** $=1$.\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -381,8 +381,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: an improper integral can converge to a finite value.",
       "stem_he": "נכון או לא נכון: אינטגרל לא אמיתי יכול להתכנס לערך סופי.",
-      "explanation_en": "**Yes — e.g. $\\int_1^{\\infty}x^{-2}=1$** — **true**.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**כן — למשל $\\int_1^{\\infty}x^{-2}=1$** — **נכון**.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Yes — e.g. $\\int_1^{\\infty}x^{-2}=1$** — **true**.",
+      "explanation_he": "**כן — למשל $\\int_1^{\\infty}x^{-2}=1$** — **נכון**.",
       "skill_atoms": [
         "convergence"
       ],
@@ -402,8 +402,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^3}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^3}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{1}{2x^2}\\right]_1^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**Answer:** $0.5$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=\\tfrac12$.**\n\n**תשובה:** $0.5$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{1}{2x^2}\\right]_1^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**Answer:** $0.5$.",
+      "explanation_he": "**$\\left[-\\dfrac{1}{2x^2}\\right]_1^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**תשובה:** $0.5$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -428,8 +428,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\infty} e^{-x}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\infty} e^{-x}\\,dx$.",
-      "explanation_en": "**$\\left[-e^{-x}\\right]_0^{\\infty}=0-(-1)=1$.**\n\n**Answer:** $1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=1$.**\n\n**תשובה:** $1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-e^{-x}\\right]_0^{\\infty}=0-(-1)=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**$\\left[-e^{-x}\\right]_0^{\\infty}=0-(-1)=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -454,8 +454,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_2^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_2^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_2^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**Answer:** $0.5$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=\\tfrac12$.**\n\n**תשובה:** $0.5$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_2^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**Answer:** $0.5$.",
+      "explanation_he": "**$\\left[-\\dfrac{1}{x}\\right]_2^{\\infty}=0-(-\\tfrac12)=\\tfrac12$.**\n\n**תשובה:** $0.5$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -480,8 +480,8 @@
       "difficulty": "medium",
       "stem_en": "$\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^p}\\,dx$ converges when:",
       "stem_he": "$\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^p}\\,dx$ מתכנס כאשר:",
-      "explanation_en": "**The $p$-test: converges iff $p>1$.**\n\n**Answer:** $p>1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**מבחן ה-$p$: מתכנס אם ורק אם $p>1$.**\n\n**תשובה:** $p>1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**The $p$-test: converges iff $p>1$.**\n\n**Answer:** $p>1$.",
+      "explanation_he": "**מבחן ה-$p$: מתכנס אם ורק אם $p>1$.**\n\n**תשובה:** $p>1$.",
       "skill_atoms": [
         "p_test"
       ],
@@ -525,8 +525,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\infty} 2e^{-x}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\infty} 2e^{-x}\\,dx$.",
-      "explanation_en": "**$2\\left[-e^{-x}\\right]_0^{\\infty}=2\\cdot 1=2$.**\n\n**Answer:** $2$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=2$.**\n\n**תשובה:** $2$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$2\\left[-e^{-x}\\right]_0^{\\infty}=2\\cdot 1=2$.**\n\n**Answer:** $2$.",
+      "explanation_he": "**$2\\left[-e^{-x}\\right]_0^{\\infty}=2\\cdot 1=2$.**\n\n**תשובה:** $2$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -551,8 +551,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^4}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^{\\infty}\\dfrac{1}{x^4}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{1}{3x^3}\\right]_1^{\\infty}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13\\approx 0.3333$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=\\tfrac13$.**\n\n**תשובה:** $\\approx 0.3333$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{1}{3x^3}\\right]_1^{\\infty}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13\\approx 0.3333$.",
+      "explanation_he": "**$\\left[-\\dfrac{1}{3x^3}\\right]_1^{\\infty}=\\tfrac13$.**\n\n**תשובה:** $\\approx 0.3333$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -577,8 +577,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\infty} e^{-2x}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\infty} e^{-2x}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{e^{-2x}}{2}\\right]_0^{\\infty}=\\tfrac12$.**\n\n**Answer:** $0.5$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=\\tfrac12$.**\n\n**תשובה:** $0.5$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{e^{-2x}}{2}\\right]_0^{\\infty}=\\tfrac12$.**\n\n**Answer:** $0.5$.",
+      "explanation_he": "**$\\left[-\\dfrac{e^{-2x}}{2}\\right]_0^{\\infty}=\\tfrac12$.**\n\n**תשובה:** $0.5$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -603,8 +603,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_3^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_3^{\\infty}\\dfrac{1}{x^2}\\,dx$.",
-      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_3^{\\infty}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13\\approx 0.3333$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=\\tfrac13$.**\n\n**תשובה:** $\\approx 0.3333$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-\\dfrac{1}{x}\\right]_3^{\\infty}=\\tfrac13$.**\n\n**Answer:** $\\tfrac13\\approx 0.3333$.",
+      "explanation_he": "**$\\left[-\\dfrac{1}{x}\\right]_3^{\\infty}=\\tfrac13$.**\n\n**תשובה:** $\\approx 0.3333$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -629,8 +629,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\infty}\\dfrac{1}{x^2+1}\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\infty}\\dfrac{1}{x^2+1}\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$[\\arctan x]_0^{\\infty}=\\dfrac{\\pi}{2}\\approx 1.5708$.**\n\n**Answer:** $\\approx 1.5708$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$[\\arctan x]_0^{\\infty}=\\dfrac{\\pi}{2}\\approx 1.5708$.**\n\n**תשובה:** $\\approx 1.5708$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$[\\arctan x]_0^{\\infty}=\\dfrac{\\pi}{2}\\approx 1.5708$.**\n\n**Answer:** $\\approx 1.5708$.",
+      "explanation_he": "**$[\\arctan x]_0^{\\infty}=\\dfrac{\\pi}{2}\\approx 1.5708$.**\n\n**תשובה:** $\\approx 1.5708$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -655,8 +655,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\infty} x e^{-x}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\infty} x e^{-x}\\,dx$.",
-      "explanation_en": "**By parts (this is $\\Gamma(2)=1!$):** $=1$.\n\n**Answer:** $1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**בחלקים (זהו $\\Gamma(2)=1!$):** $=1$.\n\n**תשובה:** $1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**By parts (this is $\\Gamma(2)=1!$):** $=1$.\n\n**Answer:** $1$.",
+      "explanation_he": "**בחלקים (זהו $\\Gamma(2)=1!$):** $=1$.\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -681,8 +681,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_1^{\\infty} e^{-x}\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_1^{\\infty} e^{-x}\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$\\left[-e^{-x}\\right]_1^{\\infty}=e^{-1}\\approx 0.3679$.**\n\n**Answer:** $\\approx 0.3679$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**$=e^{-1}\\approx 0.3679$.**\n\n**תשובה:** $\\approx 0.3679$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**$\\left[-e^{-x}\\right]_1^{\\infty}=e^{-1}\\approx 0.3679$.**\n\n**Answer:** $\\approx 0.3679$.",
+      "explanation_he": "**$\\left[-e^{-x}\\right]_1^{\\infty}=e^{-1}\\approx 0.3679$.**\n\n**תשובה:** $\\approx 0.3679$.",
       "skill_atoms": [
         "improper_integral"
       ],
@@ -715,8 +715,8 @@
       ],
       "stem_en": "The improper integral $\\int_1^\\infty x^{-p}\\,dx$ converges for $p=$ ____ (enter the threshold as a number; the integral converges when $p$ is greater than this).",
       "stem_he": "האינטגרל המוכלל $\\int_1^\\infty x^{-p}\\,dx$ מתכנס עבור $p=$ ____ (הזינו את הסף; ההתכנסות כאשר $p$ גדול מערך זה).",
-      "explanation_en": "**Step 1.** Compute $\\int_1^R x^{-p}\\,dx$ and let $R\\to\\infty$.\n\n**Step 2.** For $p\\neq 1$ the antiderivative is $x^{1-p}/(1-p)$; the limit at $\\infty$ exists iff $1-p<0$, i.e. $p>1$.\n\n**Step 3.** The threshold value in the blank is $1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** חשבו $\\int_1^R x^{-p}\\,dx$ וקחו $R\\to\\infty$.\n\n**שלב 2.** עבור $p\\neq 1$ הקדומה $x^{1-p}/(1-p)$; הגבול ב-$\\infty$ קיים אמ\"ם $p>1$.\n\n**שלב 3.** ערך הסף בריק הוא $1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1.** Compute $\\int_1^R x^{-p}\\,dx$ and let $R\\to\\infty$.\n\n**Step 2.** For $p\\neq 1$ the antiderivative is $x^{1-p}/(1-p)$; the limit at $\\infty$ exists iff $1-p<0$, i.e. $p>1$.\n\n**Step 3.** The threshold value in the blank is $1$.",
+      "explanation_he": "**שלב 1.** חשבו $\\int_1^R x^{-p}\\,dx$ וקחו $R\\to\\infty$.\n\n**שלב 2.** עבור $p\\neq 1$ הקדומה $x^{1-p}/(1-p)$; הגבול ב-$\\infty$ קיים אמ\"ם $p>1$.\n\n**שלב 3.** ערך הסף בריק הוא $1$.",
       "answer_payload": {
         "value": "1"
       },
@@ -737,8 +737,8 @@
       ],
       "stem_en": "Does $\\int_0^1 x^{-1/2}\\,dx$ converge? Answer 'yes' or 'no'.",
       "stem_he": "האם $\\int_0^1 x^{-1/2}\\,dx$ מתכנס? ענו 'yes' או 'no'.",
-      "explanation_en": "**Step 1.** Singularity at $x=0$: compare to $p$-integrals near $0$.\n\n**Step 2.** $\\int_0^1 x^{-p}\\,dx$ converges for $p<1$; here $p=1/2<1$.\n\n**Step 3.** Explicitly $[2x^{1/2}]_0^1=2$. Answer: yes.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** הסינגולריות ב-$x=0$: השוו לאינטגרלי $p$ ליד $0$.\n\n**שלב 2.** $\\int_0^1 x^{-p}$ מתכנס ל-$p<1$; כאן $p=1/2$.\n\n**שלב 3.** במפורש $[2\\sqrt{x}]_0^1=2$. תשובה: yes.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1.** Singularity at $x=0$: compare to $p$-integrals near $0$.\n\n**Step 2.** $\\int_0^1 x^{-p}\\,dx$ converges for $p<1$; here $p=1/2<1$.\n\n**Step 3.** Explicitly $[2x^{1/2}]_0^1=2$. Answer: yes.",
+      "explanation_he": "**שלב 1.** הסינגולריות ב-$x=0$: השוו לאינטגרלי $p$ ליד $0$.\n\n**שלב 2.** $\\int_0^1 x^{-p}$ מתכנס ל-$p<1$; כאן $p=1/2$.\n\n**שלב 3.** במפורש $[2\\sqrt{x}]_0^1=2$. תשובה: yes.",
       "answer_payload": {
         "acceptable_answers": [
           "yes",
@@ -767,8 +767,8 @@
       ],
       "stem_en": "Match each concept to the correct description.",
       "stem_he": "התאימו כל מושג לתיאור הנכון.",
-      "explanation_en": "At infinity need $p>1$; at zero need $p<1$. The borderline $p=1$ cases diverge logarithmically in both regimes.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "באינסוף צריך $p>1$; באפס צריך $p<1$. מקרי הגבול $p=1$ מתבדרים לוגריתמית בשני המשטרים.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "At infinity need $p>1$; at zero need $p<1$. The borderline $p=1$ cases diverge logarithmically in both regimes.",
+      "explanation_he": "באינסוף צריך $p>1$; באפס צריך $p<1$. מקרי הגבול $p=1$ מתבדרים לוגריתמית בשני המשטרים.",
       "answer_payload": {
         "left_en": [
           "$\\int_1^\\infty x^{-2}\\,dx$",
@@ -817,8 +817,8 @@
       ],
       "stem_en": "Order the steps of the standard solution method for this topic.",
       "stem_he": "סדרו את שלבי שיטת הפתרון הסטנדרטית לנושא זה.",
-      "explanation_en": "Improper integrals are defined as limits of proper ones. Skipping the limit step and writing $\\infty$ inside an antiderivative is not a valid evaluation.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "אינטגרלים מוכללים מוגדרים כגבולות של אינטגרלים ממשיים. דילוג על שלב הגבול וכתיבת $\\infty$ בתוך קדומה אינה הערכה תקפה.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "Improper integrals are defined as limits of proper ones. Skipping the limit step and writing $\\infty$ inside an antiderivative is not a valid evaluation.",
+      "explanation_he": "אינטגרלים מוכללים מוגדרים כגבולות של אינטגרלים ממשיים. דילוג על שלב הגבול וכתיבת $\\infty$ בתוך קדומה אינה הערכה תקפה.",
       "answer_payload": {
         "steps_en": [
           "Identify the problematic endpoint (∞ or a finite singularity).",
@@ -856,8 +856,8 @@
       ],
       "stem_en": "Select **all** correct statements.",
       "stem_he": "סמנו את **כל** ההיגדים הנכונים.",
-      "explanation_en": "The $p=2$ tail converges; the harmonic integral diverges. Absolute ⇒ ordinary is general. Comparison tests are stated for nonnegative functions.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "זנב $p=2$ מתכנס; האינטגרל ההרמוני מתבדר. מוחלטת ⇒ רגילה כללי. מבחני השוואה מנוסחים לפונקציות אי-שליליות.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "The $p=2$ tail converges; the harmonic integral diverges. Absolute ⇒ ordinary is general. Comparison tests are stated for nonnegative functions.",
+      "explanation_he": "זנב $p=2$ מתכנס; האינטגרל ההרמוני מתבדר. מוחלטת ⇒ רגילה כללי. מבחני השוואה מנוסחים לפונקציות אי-שליליות.",
       "answer_payload": {
         "options_en": [
           "$\\int_1^\\infty\\frac{1}{x^2}\\,dx$ converges.",
@@ -912,8 +912,8 @@
       "needs_review": true,
       "stem_en": "Decide whether $\\int_1^\\infty\\frac{1}{x\\sqrt{x}}\\,dx$ converges, and interpret the area under $y=x^{-3/2}$ for $x\\ge 1$.",
       "stem_he": "קבעו אם $\\int_1^\\infty\\frac{1}{x\\sqrt{x}}\\,dx$ מתכנס, ופרשו את השטח מתחת ל-$y=x^{-3/2}$ עבור $x\\ge 1$.",
-      "explanation_en": "**Step 1.** $\\frac{1}{x\\sqrt{x}}=x^{-3/2}$.\n\n**Step 2.** $p=3/2>1$ ⇒ convergence at infinity.\n\n**Step 3.** Value: $\\int_1^\\infty x^{-3/2}\\,dx=[ -2x^{-1/2}]_1^\\infty=2$. The infinite strip has finite area $2$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** $\\frac{1}{x\\sqrt{x}}=x^{-3/2}$.\n\n**שלב 2.** $p=3/2>1$ ⇒ התכנסות באינסוף.\n\n**שלב 3.** הערך $2$. לרצועה האינסופית יש שטח סופי $2$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1.** $\\frac{1}{x\\sqrt{x}}=x^{-3/2}$.\n\n**Step 2.** $p=3/2>1$ ⇒ convergence at infinity.\n\n**Step 3.** Value: $\\int_1^\\infty x^{-3/2}\\,dx=[ -2x^{-1/2}]_1^\\infty=2$. The infinite strip has finite area $2$.",
+      "explanation_he": "**שלב 1.** $\\frac{1}{x\\sqrt{x}}=x^{-3/2}$.\n\n**שלב 2.** $p=3/2>1$ ⇒ התכנסות באינסוף.\n\n**שלב 3.** הערך $2$. לרצועה האינסופית יש שטח סופי $2$.",
       "answer_payload": {
         "steps_en": [
           "Rewrite as $x^{-3/2}$",
@@ -946,8 +946,8 @@
       "needs_review": true,
       "stem_en": "Prove that $\\int_1^\\infty\\frac{1}{x}\\,dx$ diverges by evaluating the limit definition, and contrast with $\\int_1^\\infty\\frac{1}{x^2}\\,dx$.",
       "stem_he": "הוכיחו ש-$\\int_1^\\infty\\frac{1}{x}\\,dx$ מתבדר לפי הגדרת הגבול, והבחינו מ-$\\int_1^\\infty\\frac{1}{x^2}\\,dx$.",
-      "explanation_en": "**Step 1.** $\\int_1^R\\frac{1}{x}\\,dx=\\ln R\\to\\infty$.\n\n**Step 2.** Hence the improper integral diverges.\n\n**Step 3.** By contrast $\\int_1^R x^{-2}\\,dx=1-1/R\\to 1$, so $p=2$ converges. The logarithm is the borderline divergence.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** $\\int_1^R\\frac{1}{x}\\,dx=\\ln R\\to\\infty$.\n\n**שלב 2.** לכן האינטגרל המוכלל מתבדר.\n\n**שלב 3.** לעומת זאת $\\int_1^R x^{-2}\\,dx\\to 1$, אז $p=2$ מתכנס.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1.** $\\int_1^R\\frac{1}{x}\\,dx=\\ln R\\to\\infty$.\n\n**Step 2.** Hence the improper integral diverges.\n\n**Step 3.** By contrast $\\int_1^R x^{-2}\\,dx=1-1/R\\to 1$, so $p=2$ converges. The logarithm is the borderline divergence.",
+      "explanation_he": "**שלב 1.** $\\int_1^R\\frac{1}{x}\\,dx=\\ln R\\to\\infty$.\n\n**שלב 2.** לכן האינטגרל המוכלל מתבדר.\n\n**שלב 3.** לעומת זאת $\\int_1^R x^{-2}\\,dx\\to 1$, אז $p=2$ מתכנס.",
       "answer_payload": {
         "steps_en": [
           "lim R→∞ ln R = ∞",
@@ -976,8 +976,8 @@
       ],
       "stem_en": "Evaluate $\\displaystyle\\int_1^\\infty x^{-2}\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_1^\\infty x^{-2}\\,dx$.",
-      "explanation_en": "**Step 1.** $\\int_1^R x^{-2}\\,dx=1-1/R$.\n\n**Step 2.** Let $R\\to\\infty$: limit equals $1$.\n\n**Step 3.** Verify with $p$-test: $p=2>1$.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "**שלב 1.** $\\int_1^R x^{-2}\\,dx=1-1/R$.\n\n**שלב 2.** $R\\to\\infty$ נותן $1$.\n\n**שלב 3.** במבחן $p$: $p=2>1$.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "**Step 1.** $\\int_1^R x^{-2}\\,dx=1-1/R$.\n\n**Step 2.** Let $R\\to\\infty$: limit equals $1$.\n\n**Step 3.** Verify with $p$-test: $p=2>1$.",
+      "explanation_he": "**שלב 1.** $\\int_1^R x^{-2}\\,dx=1-1/R$.\n\n**שלב 2.** $R\\to\\infty$ נותן $1$.\n\n**שלב 3.** במבחן $p$: $p=2>1$.",
       "answer_payload": {
         "value": 1
       },
@@ -1004,8 +1004,8 @@
       ],
       "stem_en": "Which integral is improper at a finite endpoint?",
       "stem_he": "איזה אינטגרל מוכלל בקצה סופי?",
-      "explanation_en": "Only $x^{-1/2}$ blows up at $x=0$. The others are continuous on compact intervals and are ordinary Riemann integrals.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "רק $x^{-1/2}$ מתפוצץ ב-$x=0$. האחרים רציפים בקטעים קומפקטיים ואינטגרלי רימן רגילים.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "Only $x^{-1/2}$ blows up at $x=0$. The others are continuous on compact intervals and are ordinary Riemann integrals.",
+      "explanation_he": "רק $x^{-1/2}$ מתפוצץ ב-$x=0$. האחרים רציפים בקטעים קומפקטיים ואינטגרלי רימן רגילים.",
       "answer_payload": {
         "options_en": [
           "$\\int_0^1 x^{-1/2}\\,dx$",
@@ -1050,8 +1050,8 @@
       ],
       "stem_en": "True or False: if $0\\le f\\le g$ and $\\int_a^\\infty g$ converges, then $\\int_a^\\infty f$ converges.",
       "stem_he": "נכון או לא נכון: אם $0\\le f\\le g$ ו-$\\int_a^\\infty g$ מתכנס, אז $\\int_a^\\infty f$ מתכנס.",
-      "explanation_en": "This is the direct comparison test for nonnegative improper integrals: a smaller nonnegative integrand inherits convergence from a larger convergent one.\n\n**Exam tip.** In university calculus, name the theorem or technique first (FTC, partial fractions, ratio/root test, Taylor remainder), keep algebraic steps readable, and state hypotheses before concluding. A bare final number without method usually loses credit.",
-      "explanation_he": "זהו מבחן ההשוואה הישיר לאינטגרלים מוכללים אי-שליליים: אינטגרנד קטן יותר יורש התכנסות מאינטגרנד גדול מתכנס.\n\n**טיפ לבחינה.** בחשבון אינפיניטסימלי באוניברסיטה ציינו קודם את המשפט או הטכניקה (FTC, שברים חלקיים, מבחן יחס/שורש, שארית טיילור), שמרו על שלבים קריאים, וציינו הנחות לפני המסקנה. מספר סופי בלי שיטה בדרך כלל מאבד נקודות.",
+      "explanation_en": "This is the direct comparison test for nonnegative improper integrals: a smaller nonnegative integrand inherits convergence from a larger convergent one.",
+      "explanation_he": "זהו מבחן ההשוואה הישיר לאינטגרלים מוכללים אי-שליליים: אינטגרנד קטן יותר יורש התכנסות מאינטגרנד גדול מתכנס.",
       "answer_payload": {
         "value": true
       },
