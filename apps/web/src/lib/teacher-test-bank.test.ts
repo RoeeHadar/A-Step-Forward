@@ -6,6 +6,7 @@ import { questionProblem, QUESTION_KINDS, type QuestionAsk } from './teacher-tes
 import {
   ASKS_TO_DRAW,
   bankQuestion,
+  examplesOf,
   LESSON_KINDS,
   mixOptions,
   solutionReaches,
@@ -105,6 +106,15 @@ describe('ready questions', () => {
     );
     expect(got[0]).toBeGreaterThan(8);
     expect(got[1]).toBeGreaterThan(8);
+  });
+
+  it('show the model no request for a drawing, which it may not write', () => {
+    const shown = courses.flatMap((c) =>
+      c.topics.flatMap((t) => examplesOf(t.id, { group: c.group, lang: 'he', lessons: [] })),
+    );
+    expect(shown.length).toBeGreaterThan(20);
+    expect(shown.filter((e) => ASKS_TO_DRAW.test(e))).toEqual([]);
+    expect(shown.filter((e) => !e.trim())).toEqual([]);
   });
 
   it('leave to the model what they are not: too easy, too exact, or already met', () => {

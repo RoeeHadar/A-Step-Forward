@@ -645,5 +645,8 @@ export async function releaseTest(teacherId: string, testId: string): Promise<nu
 export const defaultTitle = (setup: TestSetup) => {
   const names = setup.topics.slice(0, 2).map((t) => topicNames(t)[setup.lang]);
   if (names.length === 0) return setup.lang === 'he' ? 'מבחן' : 'Test';
-  return setup.lang === 'he' ? `מבחן: ${names.join(', ')}` : `Test: ${names.join(', ')}`;
+  const more = setup.topics.length > 2;
+  return setup.lang === 'he'
+    ? `מבחן: ${names.join(', ')}${more ? ' ועוד' : ''}`
+    : `Test: ${names.join(', ')}${more ? ' and more' : ''}`;
 };

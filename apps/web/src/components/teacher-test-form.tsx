@@ -479,9 +479,13 @@ export function TeacherTestForm({
                 : 'Prepare a draft'}
           </button>
           <p className="mt-2 text-muted-foreground">
-            {he
-              ? 'התלמידים לא רואים כלום לפני שעוברים על הטיוטה ומאשרים.'
-              : 'Students see nothing until you have read the draft and sent it.'}
+            {paper
+              ? he
+                ? 'אפשר לעבור על הטיוטה ולשנות בה הכול לפני שמדפיסים.'
+                : 'You can read the draft and change anything before printing.'
+              : he
+                ? 'התלמידים לא רואים כלום לפני שעוברים על הטיוטה ומאשרים.'
+                : 'Students see nothing until you have read the draft and sent it.'}
           </p>
         </div>
       </fieldset>

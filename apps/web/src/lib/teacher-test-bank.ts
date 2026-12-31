@@ -373,6 +373,10 @@ export function examplesOf(
     .map((it) =>
       [it[`stem_${input.lang}`], ...it.parts.map((p) => p[`body_${input.lang}`])]
         .join(' ')
+        // What a written question may not ask for is no example of one.
+        .split(/(?<=[.?!:])\s+/)
+        .filter((sentence) => !ASKS_TO_DRAW.test(sentence))
+        .join(' ')
         .slice(0, 700),
     );
   const short = input.lessons
