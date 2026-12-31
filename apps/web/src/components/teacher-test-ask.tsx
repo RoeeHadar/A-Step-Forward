@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  hasParts,
   KIND_DEFAULTS,
   QUESTION_KINDS,
   type QuestionAsk,
@@ -10,7 +11,8 @@ import {
 import type { TopicChoice } from '@/lib/teacher-test-students';
 
 export const KIND_NAMES: Record<QuestionKind, { he: string; en: string }> = {
-  full: { he: 'שאלה מלאה עם סעיפים', en: 'Full question with parts' },
+  long: { he: 'שאלה ארוכה כמו בבגרות, 5 או 6 סעיפים', en: 'Long exam question, 5 or 6 parts' },
+  full: { he: 'שאלה עם 2 עד 5 סעיפים', en: 'Question with 2 to 5 parts' },
   short: { he: 'שאלה קצרה לחישוב', en: 'Short calculation' },
   explain: { he: 'שאלת הסבר במילים', en: 'Explain in words' },
   choice: { he: 'אמריקאית', en: 'Multiple choice' },
@@ -58,7 +60,11 @@ export function AskFields({
           onChange={(e) => {
             const kind = e.target.value as QuestionKind;
             const own = value.points !== KIND_DEFAULTS[value.kind].points;
-            onChange({ kind, ...(own ? {} : { points: KIND_DEFAULTS[kind].points }) });
+            onChange({
+              kind,
+              ...(hasParts(kind) ? {} : { also: null }),
+              ...(own ? {} : { points: KIND_DEFAULTS[kind].points }),
+            });
           }}
           className={field}
         >
@@ -104,7 +110,7 @@ export function AskFields({
           {he ? 'נושא' : 'Topic'}
           <select
             value={value.topic ?? ''}
-            onChange={(e) => onChange({ topic: e.target.value || null })}
+            onChange={(e) => onChange({ topic: e.target.value || null, also: null })}
             className={field}
           >
             {mixed ? (
@@ -117,6 +123,25 @@ export function AskFields({
                 {t.name[l]}
               </option>
             ))}
+          </select>
+        </label>
+      ) : null}
+      {hasParts(value.kind) && value.topic && topics.length > 1 ? (
+        <label className="col-span-2 font-bold sm:col-span-4">
+          {he ? 'נושא נוסף באותה שאלה (לא חובה)' : 'A second topic in the same question (optional)'}
+          <select
+            value={value.also ?? ''}
+            onChange={(e) => onChange({ also: e.target.value || null })}
+            className={field}
+          >
+            <option value="">{he ? 'בלי נושא נוסף' : 'None'}</option>
+            {topics
+              .filter((t) => t.id !== value.topic)
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name[l]}
+                </option>
+              ))}
           </select>
         </label>
       ) : null}

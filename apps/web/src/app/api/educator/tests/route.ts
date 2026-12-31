@@ -24,7 +24,9 @@ export async function POST(req: Request) {
 
   const linked = new Set((await listTeacherStudents(userId)).map((s) => s.clerk_user_id));
   const students = [...new Set(body.student_ids)].filter((id) => linked.has(id));
-  if (students.length === 0) return Response.json({ error: 'no_students' }, { status: 403 });
+  // None asked for: a test on paper.
+  if (body.student_ids.length > 0 && students.length === 0)
+    return Response.json({ error: 'no_students' }, { status: 403 });
 
   const setup: TestSetup = {
     // Their own versions come from the site's questions, and one text has none.
@@ -76,7 +78,7 @@ export async function POST(req: Request) {
       title: defaultTitle(setup),
       note: body.note || null,
       minutes: body.minutes,
-      dueAt: body.due_at,
+      dueAt: students.length > 0 ? body.due_at : null,
       setup,
     },
     students,

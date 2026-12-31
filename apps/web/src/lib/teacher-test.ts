@@ -6,14 +6,19 @@ export type Lang = 'he' | 'en';
 export type TestLevel = 'easy' | 'exam' | 'hard';
 
 /**
- * `full`: several parts, as in an exam. `short`: one calculation. `explain`: in
- * words. The last two are answered by choosing, and are marked without AI.
+ * `long`: as long as a question of the Bagrut. `full`: a few parts. `short`: one
+ * calculation. `explain`: in words. The last two are answered by choosing, and are
+ * marked without AI.
  */
-export const QUESTION_KINDS = ['full', 'short', 'explain', 'choice', 'truefalse'] as const;
+export const QUESTION_KINDS = ['long', 'full', 'short', 'explain', 'choice', 'truefalse'] as const;
 export type QuestionKind = (typeof QUESTION_KINDS)[number];
+/** One situation with several parts, written and checked by itself. */
+export const hasParts = (kind: QuestionKind) => kind === 'long' || kind === 'full';
 
 /** What a question starts with, before the teacher changes it. */
 export const KIND_DEFAULTS: Record<QuestionKind, { points: number; minutes: number }> = {
+  // Three of them make a mechanics exam of an hour and three quarters.
+  long: { points: 33, minutes: 35 },
   full: { points: 25, minutes: 20 },
   short: { points: 10, minutes: 6 },
   explain: { points: 10, minutes: 6 },
@@ -26,6 +31,8 @@ export interface QuestionAsk {
   kind: QuestionKind;
   /** Null for the teacher's own material. */
   topic: string | null;
+  /** A second topic, for a question with parts that needs both. */
+  also?: string | null;
   level: TestLevel;
   points: number;
   /** In the teacher's words, for example "two blocks and a pulley". */
@@ -111,17 +118,23 @@ export const PASS_MARK = 0.55;
 
 /** What was asked for, one entry for each question. */
 export function slotsOf(setup: Pick<TestSetup, 'lines' | 'topics'>): QuestionAsk[] {
-  // Topics go on from line to line, so that a few lines cover all of them.
+  const asks = (setup.lines ?? [])
+    .flatMap(({ count, ...ask }) => Array.from({ length: count }, () => ask))
+    .slice(0, MAX_QUESTIONS);
+  // Topics go on from line to line, so that a few lines cover all of them. With
+  // fewer questions than topics, the last ones with parts take two each.
+  const open = asks.filter((a) => !a.topic);
+  const extra = setup.topics.length - open.length;
+  const roomy = open.flatMap((a, i) => (hasParts(a.kind) && !a.also ? [i] : []));
+  const two = new Set(extra > 0 ? roomy.slice(-extra) : []);
   let turn = 0;
-  return (setup.lines ?? [])
-    .flatMap(({ count, ...ask }) =>
-      Array.from({ length: count }, () => ({
-        ...ask,
-        topic: ask.topic ?? setup.topics[turn++ % Math.max(1, setup.topics.length)] ?? null,
-      })),
-    )
-    .slice(0, MAX_QUESTIONS)
-    .map((ask, slot) => ({ ...ask, slot }));
+  let at = 0;
+  const next = () => setup.topics[turn++ % Math.max(1, setup.topics.length)] ?? null;
+  return asks.map((ask, slot) => {
+    if (ask.topic) return { ...ask, slot };
+    const topic = next();
+    return { ...ask, topic, ...(two.has(at++) ? { also: next() } : {}), slot };
+  });
 }
 
 export const missingSlots = (
@@ -138,22 +151,27 @@ export function askGroups(asks: QuestionAsk[]): QuestionAsk[][] {
   for (const ask of asks) {
     const last = groups.at(-1);
     const joins =
-      last && last.length < ASKS_AT_ONCE && last[0]!.kind !== 'full' && ask.kind !== 'full';
+      last && last.length < ASKS_AT_ONCE && !hasParts(last[0]!.kind) && !hasParts(ask.kind);
     if (joins) last.push(ask);
     else groups.push([ask]);
   }
   return groups;
 }
 
-/** One check request each: questions with options together, solved ones two at a time. */
+/** One check request each: questions with options together, solved ones two at a time, long ones alone. */
 export function checkGroups(questions: TestQuestion[]): TestQuestion[][] {
   const choices = questions.filter((q) => q.options);
-  const solved = questions.filter((q) => !q.options);
+  const isLong = (q: TestQuestion) => !q.options && q.parts.length > 3;
+  const solved = questions.filter((q) => !q.options && !isLong(q));
   const inGroups = (qs: TestQuestion[], size: number) =>
     Array.from({ length: Math.ceil(qs.length / size) }, (_, i) =>
       qs.slice(i * size, (i + 1) * size),
     );
-  return [...inGroups(choices, ASKS_AT_ONCE), ...inGroups(solved, 2)];
+  return [
+    ...inGroups(choices, ASKS_AT_ONCE),
+    ...inGroups(solved, 2),
+    ...inGroups(questions.filter(isLong), 1),
+  ];
 }
 
 /** Puts new questions where they were asked for; what the teacher added stays in place. */

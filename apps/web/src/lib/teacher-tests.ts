@@ -76,7 +76,10 @@ export interface Sheets {
   own: Record<string, TestQuestion[]>;
 }
 
-/** Saves a draft for those of `studentIds` who are connected. False when none is. */
+/**
+ * Saves a draft for those of `studentIds` who are connected. False when none is.
+ * With no `studentIds` it is a test on paper, for a class that is not on the site.
+ */
 export async function createTest(
   teacherId: string,
   id: string,
@@ -84,6 +87,15 @@ export async function createTest(
   studentIds: string[],
   sheets: Sheets,
 ): Promise<boolean> {
+  if (studentIds.length === 0) {
+    await requireSql()`
+      INSERT INTO teacher_tests (id, teacher_id, title, note, minutes, due_at, setup, questions)
+      VALUES (${id}::uuid, ${teacherId}, ${test.title}, ${test.note}, ${test.minutes}::int, NULL,
+              ${JSON.stringify(test.setup)}::jsonb, ${JSON.stringify(sheets.shared)}::jsonb)
+      ON CONFLICT (id) DO NOTHING
+    `;
+    return (await paperTests(teacherId, id)).length > 0;
+  }
   const rows = await requireSql()`
     WITH who AS (
       SELECT DISTINCT student_id FROM teacher_student_links
@@ -182,6 +194,32 @@ async function readRows(where: {
 
 const questionsOf = (r: Row) => r.own ?? r.shared;
 
+/**
+ * Tests on paper: nobody on the site ever had them. A test whose students all
+ * disconnected still has its rows, and stays out of sight.
+ */
+async function paperTests(teacherId: string, testId: string | null = null) {
+  if (!sql || (testId && !isUuid(testId))) return [];
+  const rows = (await sql`
+    SELECT t.id::text AS id, t.title, t.note, t.minutes, t.setup, t.questions AS shared,
+           t.created_at AS "createdAt"
+    FROM teacher_tests t
+    WHERE t.teacher_id = ${teacherId} AND t.sent_at IS NULL AND t.cancelled_at IS NULL
+      AND (${testId}::uuid IS NULL OR t.id = ${testId}::uuid)
+      AND NOT EXISTS (SELECT 1 FROM teacher_test_students ts WHERE ts.test_id = t.id)
+    ORDER BY t.created_at DESC
+  `.catch(noTable)) as Array<
+    Pick<Row, 'id' | 'title' | 'note' | 'minutes' | 'setup' | 'shared' | 'createdAt'>
+  >;
+  return rows.map((r) => ({
+    ...r,
+    createdAt: iso(r.createdAt)!,
+    dueAt: null,
+    sentAt: null,
+    students: [],
+  }));
+}
+
 export interface TestSummary extends TestHead {
   students: string[];
   submitted: number;
@@ -190,11 +228,18 @@ export interface TestSummary extends TestHead {
 }
 
 export async function testsOfTeacher(teacherId: string): Promise<TestSummary[]> {
-  const tests = new Map<string, TestSummary>();
-  for (const r of await readRows({ teacherId })) {
-    const { id, title, note, minutes, dueAt, sentAt } = r;
+  const tests = new Map<string, TestSummary & { createdAt: string }>();
+  const [rows, paper] = await Promise.all([readRows({ teacherId }), paperTests(teacherId)]);
+  for (const { id, title, note, minutes, dueAt, sentAt, createdAt } of paper) {
+    tests.set(id, {
+      ...{ id, title, note, minutes, dueAt, sentAt, createdAt },
+      ...{ students: [], submitted: 0, toCheck: [], released: 0 },
+    });
+  }
+  for (const r of rows) {
+    const { id, title, note, minutes, dueAt, sentAt, createdAt } = r;
     const t = tests.get(id) ?? {
-      ...{ id, title, note, minutes, dueAt, sentAt },
+      ...{ id, title, note, minutes, dueAt, sentAt, createdAt },
       students: [],
       submitted: 0,
       toCheck: [],
@@ -206,7 +251,7 @@ export async function testsOfTeacher(teacherId: string): Promise<TestSummary[]> 
     if (r.releasedAt) t.released += 1;
     tests.set(id, t);
   }
-  return [...tests.values()];
+  return [...tests.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export interface StudentSheet {
@@ -223,6 +268,7 @@ export interface StudentSheet {
 export interface TeacherTest extends TestHead {
   setup: TestSetup;
   shared: TestQuestion[];
+  /** None: a test on paper. */
   students: StudentSheet[];
 }
 
@@ -252,7 +298,7 @@ export async function testOfTeacher(
 ): Promise<TeacherTest | null> {
   const rows = await readRows({ teacherId, testId });
   const first = rows[0];
-  if (!first) return null;
+  if (!first) return (await paperTests(teacherId, testId))[0] ?? null;
   const names = tellApart(
     rows.map((r) => ({ id: r.studentId, name: r.studentName, username: r.username })),
   );

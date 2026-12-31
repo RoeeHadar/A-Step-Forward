@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { storableJson } from '@/lib/storable';
 import { WAYS, type Way } from '@/lib/student-ways';
-import { ASKS_AT_ONCE, MAX_QUESTIONS, QUESTION_KINDS } from '@/lib/teacher-test';
+import { ASKS_AT_ONCE, hasParts, MAX_QUESTIONS, QUESTION_KINDS } from '@/lib/teacher-test';
 
 const ids = z.array(z.string().min(1).max(200)).max(200);
 const text = (max: number) => z.string().trim().max(max);
@@ -40,6 +40,7 @@ const minutes = z.number().int().min(5).max(240);
 const ask = z.object({
   kind: z.enum(QUESTION_KINDS),
   topic: text(200).min(1).nullable(),
+  also: text(200).min(1).nullable().optional(),
   level: z.enum(['easy', 'exam', 'hard']),
   points: z.number().int().min(1).max(100),
   focus: text(300),
@@ -84,7 +85,8 @@ export const testRequest = z
   .object({
     /** Made by the form, so that sending again after a lost answer gives one draft. */
     id: z.string().uuid(),
-    student_ids: ids.min(1),
+    /** Empty for a test on paper. */
+    student_ids: ids,
     per_student: z.boolean(),
     topics: z.array(text(200).min(1)).max(200),
     material: text(20_000).default(''),
@@ -119,7 +121,7 @@ export const testAction = z.discriminatedUnion('action', [
       .array(ask)
       .min(1)
       .max(ASKS_AT_ONCE)
-      .refine((as) => as.length === 1 || as.every((a) => a.kind !== 'full'), 'one full'),
+      .refine((as) => as.length === 1 || as.every((a) => !hasParts(a.kind)), 'one full'),
     /** In the test, or swapped away. */
     known: z.array(z.object({ id: text(100), stem: text(6000) })).max(80),
   }),

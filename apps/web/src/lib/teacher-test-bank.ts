@@ -14,6 +14,7 @@ import mockTopics from '@/lib/mock-exam-topics.json';
 import type { LessonQuestionKind, LessonQuestionRow } from '@/lib/neon-db';
 import { stemLooksLanguageMixed, stemLooksVagueOrMeta } from '@/lib/practice-arena';
 import {
+  hasParts,
   partLabel,
   scalePoints,
   type Lang,
@@ -283,12 +284,15 @@ export function metIn(known: Known[]) {
   };
 }
 
+/** The least a question must have to pass for a long one. */
+export const LONG_PARTS = 5;
+
 /** A ready question that is what was asked for, or null. */
 export function bankQuestion(input: BankInput): TestQuestion | null {
   const { ask, lang, group, lessons, seed } = input;
   // Nothing tells whether a ready question is about "exactly this".
   if (!ask.topic || ask.focus.trim()) return null;
-  const key = catalogDedupeKey(ask.topic);
+  const keys = [ask.topic, ask.also ?? ask.topic].map(catalogDedupeKey);
   const physics = isPhysics(ask.topic, group);
   const goal = physics ? 'bagrut_physics' : GOALS[group ?? ''];
   const school = ['3pt', '4pt', '5pt', 'hs_physics'].includes(group ?? '');
@@ -303,10 +307,12 @@ export function bankQuestion(input: BankInput): TestQuestion | null {
         goal &&
         it.goal_keys.includes(goal) &&
         it.parts.length <= 8 &&
-        (ask.kind === 'full'
-          ? several && (ask.level === 'exam' || mild(it.difficulty) === (ask.level === 'easy'))
+        (hasParts(ask.kind)
+          ? // Three direct parts are no Bagrut question, whatever their level.
+            it.parts.length >= (ask.kind === 'long' ? LONG_PARTS : 2) &&
+            (ask.level === 'exam' || mild(it.difficulty) === (ask.level === 'easy'))
           : ask.kind === 'short' && !several && smallFits(ask.level, it.difficulty, physics)) &&
-        topicsOf(it).some((c) => catalogDedupeKey(c) === key) &&
+        keys.every((key) => topicsOf(it).some((c) => catalogDedupeKey(c) === key)) &&
         it[`sample_solution_${lang}`]?.trim() &&
         it[`stem_${lang}`]?.trim() &&
         !ASKS_TO_DRAW.test(text.join(' ')) &&
@@ -325,7 +331,7 @@ export function bankQuestion(input: BankInput): TestQuestion | null {
   const ready = lessons
     .filter(
       (q) =>
-        catalogDedupeKey(q.concept_id) === key &&
+        catalogDedupeKey(q.concept_id) === keys[0] &&
         lessonKind(q) === ask.kind &&
         // Explaining is never one step, whatever its label says.
         (ask.kind === 'explain'

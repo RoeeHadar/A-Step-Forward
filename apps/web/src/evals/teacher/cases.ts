@@ -6,6 +6,7 @@ import { listExamStyleItems } from '@/lib/exam-style-corpus';
 import {
   partLabel,
   scalePoints,
+  slotsOf,
   type Lang,
   type QuestionAsk,
   type QuestionKind,
@@ -19,7 +20,7 @@ const ask = (kind: QuestionKind, extra: Partial<QuestionAsk> = {}): QuestionAsk 
   kind,
   topic: null,
   level: 'exam',
-  points: { full: 25, short: 10, explain: 10, choice: 5, truefalse: 4 }[kind],
+  points: { long: 33, full: 25, short: 10, explain: 10, choice: 5, truefalse: 4 }[kind],
   focus: '',
   ...extra,
 });
@@ -50,8 +51,20 @@ export interface WriteCase {
   material?: string;
 }
 
+/** A whole class test as the form sends it: three long questions on four topics. */
+const MECHANICS = slotsOf({
+  topics: ['kinematics_1d', 'newton_laws', 'work_energy', 'circular_motion'],
+  lines: [{ ...ask('long'), count: 3 }],
+});
+
 /** Each is one request to the main model, as the teacher's page sends it. */
 export const WRITE_CASES: WriteCase[] = [
+  ...MECHANICS.map((a, i) => ({
+    id: `mechanics-${i + 1}`,
+    group: 'hs_physics',
+    lang: 'he' as const,
+    asks: [a],
+  })),
   {
     id: 'physics-full',
     group: 'hs_physics',

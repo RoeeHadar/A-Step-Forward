@@ -282,6 +282,11 @@ export function TeacherTestDraft({
     if (!ok) return setSending('failed');
     router.refresh();
   };
+  const print = async () => {
+    setSending('busy');
+    if (!(await save())) return setSending('failed');
+    router.push(`/educator/tests/${test.id}/print`);
+  };
   const remove = async () => {
     if (removing !== 'confirm') return setRemoving('confirm');
     const res = await fetch(api, { method: 'DELETE' }).catch(() => null);
@@ -289,6 +294,8 @@ export function TeacherTestDraft({
     router.push('/educator/tests');
     router.refresh();
   };
+  /** For a class that is not on the site. */
+  const paper = test.students.length === 0;
   const names = test.students.map((s) => s.name).join(', ');
 
   return (
@@ -298,8 +305,18 @@ export function TeacherTestDraft({
       </Link>
       <h1 className="mt-4 text-4xl font-bold">{he ? 'טיוטה של מבחן' : 'Draft of a test'}</h1>
       <p className="mt-2 text-muted-foreground">
-        {he ? 'למי: ' : 'For: '}
-        <bdi>{names}</bdi>
+        {paper ? (
+          he ? (
+            'מבחן להדפסה'
+          ) : (
+            'A test to print'
+          )
+        ) : (
+          <>
+            {he ? 'למי: ' : 'For: '}
+            <bdi>{names}</bdi>
+          </>
+        )}
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -324,7 +341,7 @@ export function TeacherTestDraft({
             className={`${field} font-normal`}
           />
         </label>
-        <div>
+        <div className={paper ? 'hidden' : undefined}>
           <label htmlFor="due" className="font-bold">
             {he ? 'אפשר להתחיל עד (לא חובה)' : 'Can be started until (optional)'}
           </label>
@@ -576,14 +593,18 @@ export function TeacherTestDraft({
             unready > 0 ||
             !head.title.trim()
           }
-          onClick={() => void send()}
+          onClick={() => void (paper ? print() : send())}
           className="min-h-12 rounded-md bg-primary px-6 text-lg font-bold text-primary-foreground disabled:opacity-60"
         >
-          {he
-            ? test.students.length === 1
-              ? 'לאשר ולשלוח לתלמיד אחד'
-              : `לאשר ולשלוח ל-${test.students.length} תלמידים`
-            : `Approve and send to ${test.students.length} ${test.students.length === 1 ? 'student' : 'students'}`}
+          {paper
+            ? he
+              ? 'לדף ההדפסה'
+              : 'To the page for printing'
+            : he
+              ? test.students.length === 1
+                ? 'לאשר ולשלוח לתלמיד אחד'
+                : `לאשר ולשלוח ל-${test.students.length} תלמידים`
+              : `Approve and send to ${test.students.length} ${test.students.length === 1 ? 'student' : 'students'}`}
         </button>
         <span
           role="status"
@@ -629,8 +650,8 @@ export function TeacherTestDraft({
               ? `לשליחה חסר משהו אצל ${unready} מהתלמידים: שאלה, נקודות, פתרון או אישור שהפתרון נכון.`
               : `Something is missing for ${unready} of the students: a question, points, a solution or your check of one.`
             : he
-              ? 'כדי לשלוח צריך לפחות שאלה אחת, ולכל שאלה נקודות ופתרון שנבדק.'
-              : 'To send, you need at least one question, with points and a checked solution for each.'}
+              ? `כדי ${paper ? 'להדפיס' : 'לשלוח'} צריך לפחות שאלה אחת, ולכל שאלה נקודות ופתרון שנבדק.`
+              : 'To go on, you need at least one question, with points and a checked solution for each.'}
         </p>
       ) : null}
       {sending === 'failed' || removing === 'failed' ? (
@@ -644,11 +665,14 @@ export function TeacherTestDraft({
 
 /** A question the teacher writes from nothing. */
 function blankQuestion(ask: Omit<QuestionAsk, 'slot'>, lang: 'he' | 'en'): TestQuestion {
-  const parts = Array.from({ length: ask.kind === 'full' ? 2 : 1 }, (_, i) => ({
-    label: partLabel(i, lang),
-    body: '',
-    points: 1,
-  }));
+  const parts = Array.from(
+    { length: ask.kind === 'long' ? 5 : ask.kind === 'full' ? 2 : 1 },
+    (_, i) => ({
+      label: partLabel(i, lang),
+      body: '',
+      points: 1,
+    }),
+  );
   return {
     id: crypto.randomUUID(),
     topic: ask.topic,

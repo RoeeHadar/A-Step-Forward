@@ -8,7 +8,13 @@ import { DueField } from '@/components/due-field';
 import { Pick } from '@/components/teacher-task-form';
 import { AskFields } from '@/components/teacher-test-ask';
 import { readFileText } from '@/lib/read-file-text';
-import { KIND_DEFAULTS, MAX_QUESTIONS, type QuestionKind, type TestLine } from '@/lib/teacher-test';
+import {
+  KIND_DEFAULTS,
+  MAX_QUESTIONS,
+  slotsOf,
+  type QuestionKind,
+  type TestLine,
+} from '@/lib/teacher-test';
 import type { Course } from '@/lib/teacher-test-students';
 import type { TeacherClass } from '@/lib/teacher-tools';
 import { useI18n } from '@/providers/i18n-provider';
@@ -49,6 +55,8 @@ export function TeacherTestForm({
   const he = useI18n().locale === 'he';
   const router = useRouter();
   const [who, setWho] = useState(new Set(start.students));
+  // A class that is not on the site gets the test on paper.
+  const [paper, setPaper] = useState(students.length === 0);
   const [perStudent, setPerStudent] = useState(false);
   const [source, setSource] = useState<'site' | 'own'>('site');
   const [picked, setPicked] = useState(new Set(start.concept ? [start.concept] : []));
@@ -83,18 +91,27 @@ export function TeacherTestForm({
       picked.has(t.id) ||
       t.name[he ? 'he' : 'en'].toLowerCase().includes(find.trim().toLowerCase()),
   );
-  const outside = [...who].filter((s) => chosen.some((t) => !t.students.includes(s))).length;
-  const versions = perStudent && source === 'site' && who.size > 1;
+  const outside = [...(paper ? [] : who)].filter((s) =>
+    chosen.some((t) => !t.students.includes(s)),
+  ).length;
+  const versions = !paper && perStudent && source === 'site' && who.size > 1;
   const asked = lines.map((l) => ({
     ...l,
     topic: source === 'site' && picked.has(l.topic ?? '') ? l.topic : null,
+    also:
+      source === 'site' && picked.has(l.topic ?? '') && picked.has(l.also ?? '') ? l.also : null,
   }));
+  const plan = slotsOf({ lines: asked, topics: chosen.map((t) => t.id) });
+  const covered = new Set(plan.flatMap((a) => [a.topic, a.also]));
+  const left = chosen.filter((t) => !covered.has(t.id));
+  /** Pairs the site made, not the teacher. */
+  const paired = plan.filter((a) => a.also && !asked.some((l) => l.topic && l.topic === a.topic));
   const count = lines.reduce((n, l) => n + l.count, 0);
   const points = lines.reduce((n, l) => n + l.count * l.points, 0);
   const about = lines.reduce((n, l) => n + l.count * KIND_DEFAULTS[l.kind].minutes, 0);
   const minutes = ownMinutes ?? Math.max(5, Math.min(240, Math.ceil(about / 5) * 5));
   const ready =
-    who.size > 0 &&
+    (paper || who.size > 0) &&
     count > 0 &&
     count <= MAX_QUESTIONS &&
     lines.every((l) => l.count > 0 && l.points > 0) &&
@@ -119,7 +136,7 @@ export function TeacherTestForm({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         id,
-        student_ids: [...who],
+        student_ids: paper ? [] : [...who],
         per_student: versions,
         topics: source === 'site' ? chosen.map((t) => t.id) : [],
         material: source === 'own' ? material : '',
@@ -127,26 +144,12 @@ export function TeacherTestForm({
         lines: asked.map((l) => ({ ...l, key: undefined })),
         lang: he ? 'he' : 'en',
         minutes,
-        due_at: due,
+        due_at: paper ? null : due,
       }),
     }).catch(() => null);
     if (!res?.ok) return setState('failed');
     router.push(`/educator/tests/${id}?new=1`);
   };
-
-  if (students.length === 0) {
-    return (
-      <div className="mx-auto max-w-3xl">
-        <h1 className="text-4xl font-bold">{he ? 'מבחן חדש' : 'New test'}</h1>
-        <p className="mt-4 text-lg">
-          {he ? 'קודם צריך תלמיד מחובר. ' : 'You need a connected student first. '}
-          <Link href="/educator#invite" className="text-link">
-            {he ? 'להזמין תלמיד' : 'Invite a student'}
-          </Link>
-        </p>
-      </div>
-    );
-  }
 
   return (
     <form
@@ -163,23 +166,48 @@ export function TeacherTestForm({
           <legend className="text-lg font-bold">{he ? 'למי' : 'Who'}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {[
-              {
-                id: 'all',
-                name: he ? 'כל התלמידים' : 'All students',
-                studentIds: students.map((s) => s.id),
-              },
+              ...(students.length > 0
+                ? [
+                    {
+                      id: 'all',
+                      name: he ? 'כל התלמידים' : 'All students',
+                      studentIds: students.map((s) => s.id),
+                    },
+                  ]
+                : []),
               ...classes.filter((c) => c.studentIds.length > 0),
             ].map((c) => (
               <Pick
                 key={c.id}
-                on={who.size > 0 && same(c.studentIds)}
-                onClick={() => setWho(new Set(c.studentIds))}
+                on={!paper && who.size > 0 && same(c.studentIds)}
+                onClick={() => {
+                  setPaper(false);
+                  setWho(new Set(c.studentIds));
+                }}
               >
                 <bdi>{c.name}</bdi>
               </Pick>
             ))}
+            <Pick on={paper} onClick={() => setPaper(true)}>
+              {he ? 'מבחן להדפסה' : 'A test to print'}
+            </Pick>
           </div>
-          <Checks items={students} picked={who} onChange={setWho} />
+          {paper ? (
+            <p className="mt-2 text-muted-foreground">
+              {he
+                ? 'לכיתה שלא מחוברת לאתר: מדפיסים את המבחן, ואת הפתרונות בנפרד. '
+                : 'For a class that is not on the site: you print the test, and its solutions separately. '}
+              {students.length === 0 ? (
+                <Link href="/educator#invite" className="text-link">
+                  {he
+                    ? 'כדי שיפתרו באתר, אפשר להזמין תלמידים'
+                    : 'To solve it here, invite students'}
+                </Link>
+              ) : null}
+            </p>
+          ) : (
+            <Checks items={students} picked={who} onChange={setWho} />
+          )}
         </fieldset>
 
         <fieldset>
@@ -382,6 +410,21 @@ export function TeacherTestForm({
                 : `One test holds up to ${MAX_QUESTIONS} questions.`}
             </p>
           ) : null}
+          {left.length > 0 ? (
+            <p role="status" className="font-semibold">
+              {he
+                ? `בלי שאלה נשארו: ${left.map((t) => t.name.he).join(', ')}. אפשר להוסיף שאלה, או נושא נוסף לשאלה עם סעיפים.`
+                : `No question covers: ${left.map((t) => t.name.en).join(', ')}. Add a question, or a second topic to one with parts.`}
+            </p>
+          ) : null}
+          {paired.map((a) => (
+            <p key={a.slot} role="status">
+              {he ? 'שאלה אחת תשלב: ' : 'One question will combine: '}
+              {[a.topic, a.also]
+                .map((id) => chosen.find((t) => t.id === id)?.name[he ? 'he' : 'en'])
+                .join(he ? ' ו' : ' and ')}
+            </p>
+          ))}
           <p className="mt-1 text-muted-foreground">
             {he
               ? 'שאלות אמריקאיות ונכון או לא נכון נבדקות לבד. לשאר יש הצעה לניקוד, וההחלטה שלך.'
@@ -407,7 +450,7 @@ export function TeacherTestForm({
           ) : null}
         </fieldset>
 
-        <div>
+        <div className={paper ? 'hidden' : undefined}>
           <label htmlFor="due" className="text-lg font-bold">
             {he ? 'אפשר להתחיל עד (לא חובה)' : 'Can be started until (optional)'}
           </label>
@@ -437,7 +480,7 @@ export function TeacherTestForm({
           </button>
           <p className="mt-2 text-muted-foreground">
             {he
-              ? 'התלמידים לא רואים כלום לפני שעוברים על הטיוטה ושולחים.'
+              ? 'התלמידים לא רואים כלום לפני שעוברים על הטיוטה ומאשרים.'
               : 'Students see nothing until you have read the draft and sent it.'}
           </p>
         </div>

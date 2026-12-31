@@ -73,8 +73,8 @@ export async function POST(req: Request, { params }: Context) {
       const { setup } = test;
       const one = setup.perStudent ? body.student_id : null;
       const students = test.students.map((s) => s.studentId).filter((s) => !one || s === one);
-      if (students.length === 0) return no('not_found', 404);
-      const topics = body.asks.flatMap((a) => a.topic ?? []);
+      if (one && students.length === 0) return no('not_found', 404);
+      const topics = body.asks.flatMap((a) => [a.topic, a.also].flatMap((t) => t ?? []));
       const [taken, pictures, lessons] = await Promise.all([
         questionsTaken(students),
         one ? loadClassPictures([one]) : null,
@@ -120,9 +120,12 @@ export async function POST(req: Request, { params }: Context) {
       return Response.json({ checked: await verifyQuestions(body.questions) });
     case 'send': {
       if (test.sentAt) return Response.json({ ok: true });
-      const ready = test.students.every(
-        (s) => s.questions.length > 0 && s.questions.every((q) => !questionProblem(q)),
-      );
+      // `every` is also true of a test on paper, which has nobody to send to.
+      const ready =
+        test.students.length > 0 &&
+        test.students.every(
+          (s) => s.questions.length > 0 && s.questions.every((q) => !questionProblem(q)),
+        );
       if (!ready) return no('not_ready', 409);
       return (await sendTest(userId, test.id)) ? Response.json({ ok: true }) : no('not_found', 404);
     }

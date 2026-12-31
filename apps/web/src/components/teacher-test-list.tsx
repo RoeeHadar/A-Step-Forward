@@ -45,7 +45,13 @@ export function TeacherTestList({ tests }: { tests: TestSummary[] }) {
                   </span>
                 </span>
                 <span>
-                  {!t.sentAt ? (
+                  {t.students.length === 0 ? (
+                    he ? (
+                      'להדפסה'
+                    ) : (
+                      'To print'
+                    )
+                  ) : !t.sentAt ? (
                     he ? (
                       'טיוטה, לא נשלח'
                     ) : (

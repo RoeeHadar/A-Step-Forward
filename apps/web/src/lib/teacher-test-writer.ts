@@ -27,6 +27,7 @@ import {
   ASKS_TO_DRAW,
   examplesOf,
   isPhysics,
+  LONG_PARTS,
   metIn,
   mixOptions,
   trueFalse,
@@ -54,6 +55,7 @@ const LEVEL_TEXT: Record<TestLevel, string> = {
 };
 
 const KIND_RULES: Record<QuestionKind, string> = {
+  long: `"long": built like one whole question of the Israeli Bagrut: 5 or 6 parts about one situation, about 35 minutes in total. The stem describes the situation in full, step by step in the order things happen, with all shared data, and asks nothing. The parts start easy and get harder, and are not all of one sort: most calculate; at least one asks to explain, or to decide between claims and justify, without a calculation; and at least one asks to express a result by given letters, or changes one condition and asks what happens then to a result. Each part asks for one thing, or two that belong together, does not tell students which method or formula to use, and does not repeat what another part already found. A student who fails one part can still answer most of the others.`,
   full: `"full": 2 to 4 parts that build on each other, about 20 minutes in total. The stem holds the situation and all shared data and asks nothing. Each part asks for one thing, or two that belong together, and does not tell students which method or formula to use.`,
   short: `"short": asks for exactly one result, with all of its data in the stem. No parts, and no "explain" on top. At "like the exam" and above it needs at least two linked steps, and does not hand students the formula.`,
   explain: `"explain": asks why something happens, or whether a claim is right and why, to be answered in 2 to 5 sentences without calculating anything. If the topic is usually about calculating, ask about its idea: what a result means, when a rule may be used, where someone's reasoning goes wrong. The solution is a model answer of that length, in words a student would use, one step for each idea the answer must have.`,
@@ -80,14 +82,16 @@ const MATHS_SAMPLES: typeof PHYSICS_SAMPLES = {
 const SOLVED = `<solution>
 <step points="4">...</step> (one for each step that earns points, never one that only repeats a result)
 </solution>`;
-const SHAPE: Record<QuestionKind, string> = {
-  full: `<question n="1">
+const WITH_PARTS = `<question n="1">
 <stem>...</stem>
 <part points="8">
 <task>...</task>
 ${SOLVED}
 </part>
-</question>`,
+</question>`;
+const SHAPE: Record<QuestionKind, string> = {
+  long: WITH_PARTS,
+  full: WITH_PARTS,
   short: `<question n="1">
 <stem>...</stem>
 ${SOLVED}
@@ -148,7 +152,7 @@ ${
       : ''
   }
 Work the solution out step by step before you state its result, then put the result back into the conditions to check it. Check every sign, and in a limit check each side with a number near the point. If something does not fit, change the question. The text you return holds only the final, clean version. Each solution shows the steps briefly, each with the text of the solution itself and not a description of it, and ends with the result, rounded the same way everywhere.
-The points of the steps of a question add up to its points; in "full", the points of the steps of a part add up to that part, and the parts to the question.
+The points of the steps of a question add up to its points; in a question with parts, the points of the steps of a part add up to that part, and the parts to the question.
 
 Kinds:
 ${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}
@@ -168,14 +172,17 @@ const steps = z
   .array(z.object({ points: z.number().positive(), what: text(2000) }))
   .min(1)
   .max(8);
-const WRITTEN = {
-  full: z.object({
+const withParts = (min: number, max: number) =>
+  z.object({
     stem: base.stem,
     parts: z
       .array(z.object({ body: text(2000), points: z.number().positive(), steps }))
-      .min(2)
-      .max(5),
-  }),
+      .min(min)
+      .max(max),
+  });
+const WRITTEN = {
+  long: withParts(LONG_PARTS, 6),
+  full: withParts(2, 5),
   short: z.object({ ...base, steps, result: z.string().max(400) }),
   explain: z.object({ ...base, steps }),
   choice: z.object({
@@ -317,7 +324,7 @@ export function materialFor(source: string, turn: number, size = MATERIAL_CHARS)
 }
 
 export interface WriteInput {
-  /** One "full", or up to `ASKS_AT_ONCE` smaller ones. */
+  /** One with parts, or up to `ASKS_AT_ONCE` smaller ones. */
   asks: QuestionAsk[];
   lang: Lang;
   group: string | null;
@@ -335,17 +342,28 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const { asks, lang, group, material } = input;
   const kinds = [...new Set(asks.map((a) => a.kind))];
   const physics = asks.some((a) => isPhysics(a.topic, group));
-  const topics = [...new Set(asks.flatMap((a) => a.topic ?? []))];
+  const topicsOf = (a: QuestionAsk) => [a.topic, a.also].flatMap((t) => t ?? []);
+  const topics = [...new Set(asks.flatMap(topicsOf))];
   const system = writePrompt(kinds, lang, physics, Boolean(material));
   const request = {
     students: physics ? PHYSICS : (LEVEL_OF_GROUP[group ?? ''] ?? 'Not known'),
     write: asks.map((a, i) => ({
       n: i + 1,
       kind: a.kind,
-      topic: a.topic ? topicNames(a.topic).en : undefined,
+      topic:
+        topicsOf(a).length > 1
+          ? `${topicsOf(a)
+              .map((t) => topicNames(t).en)
+              .join(' and also ')}: one situation that needs both, with parts on each`
+          : a.topic
+            ? topicNames(a.topic).en
+            : undefined,
       exactly: a.focus.trim() || undefined,
       // The 2027 exams leave part of some topics out.
-      leave_out: a.topic ? (droppedFrom2027(a.topic, group)?.en ?? undefined) : undefined,
+      leave_out:
+        topicsOf(a)
+          .flatMap((t) => droppedFrom2027(t, group)?.en ?? [])
+          .join('; ') || undefined,
       difficulty: LEVEL_TEXT[a.level],
       points: a.points,
       make: a.kind === 'truefalse' ? wantsTrue(input.seeds[i]!) : undefined,
@@ -373,8 +391,9 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
       },
     ],
     maxTokens,
-    // With less it hardly checks itself: it stopped after about 1,000 tokens.
-    reasoningEffort: 'high',
+    // With less it hardly checks itself: it stopped after about 1,000 tokens. A long
+    // question fills most of the free room, so high effort could leave none for its text.
+    reasoningEffort: kinds.includes('long') ? 'medium' : 'high',
     temperature: 0.4,
     timeoutMs: 50_000,
     models: bestModel(),
@@ -429,7 +448,7 @@ function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | 
     ask,
   };
 
-  const full = read('full');
+  const full = read('full') ?? read('long');
   if (full) {
     const parts = scalePoints(full.parts, points).map((p, n) => ({
       label: partLabel(n, lang),

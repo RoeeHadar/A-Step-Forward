@@ -115,7 +115,7 @@ it('teacher tests with the real model', async () => {
     if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
     for (const c of WRITE_CASES.filter((x) => only.length === 0 || only.includes(x.id))) {
       raw = [];
-      const topics = [...new Set(c.asks.flatMap((a) => a.topic ?? []))];
+      const topics = [...new Set(c.asks.flatMap((a) => [a.topic, a.also].flatMap((t) => t ?? [])))];
       const got = await writeQuestions({
         asks: c.asks,
         lang: c.lang,

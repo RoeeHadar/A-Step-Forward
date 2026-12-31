@@ -649,6 +649,70 @@ describe('writing a test', () => {
     });
   });
 
+  it('writes a question as long as in the Bagrut, on two topics when there are more topics than questions', async () => {
+    const topics = ['kinematics_1d', 'newton_laws', 'work_energy', 'circular_motion'];
+    await draft({ group: 'hs_physics', topics, lines: [line('long', 3, { points: 33 })] });
+    const test = await teacherView();
+    // The site's own questions on these have three direct parts.
+    expect(test.shared).toEqual([]);
+    const asks = missingSlots(test.setup, []);
+    expect(asks.map((a) => [a.topic, a.also])).toEqual([
+      ['kinematics_1d', undefined],
+      ['newton_laws', undefined],
+      ['work_energy', 'circular_motion'],
+    ]);
+    const part = `<part points="6">${t('task', 'חשבו את $v$.')}${t('solution', STEP)}</part>`;
+    const bring = async (parts: number) => {
+      h.model = [written(t('stem', 'כדור קשור לחוט.') + part.repeat(parts))];
+      h.sizes = [];
+      const body = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
+      const got = (await step(body)).body.questions as TestQuestion[] | undefined;
+      expect(h.sizes[0]).toBeLessThanOrEqual(7400);
+      return got?.[0];
+    };
+    const q = (await bring(5))!;
+    expect(q.parts.map((p) => p.points).reduce((a, b) => a + b)).toBe(33);
+    expect(JSON.parse(h.asked.at(-1)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
+    expect(q.ask).toEqual(asks[2]);
+    // It is checked by itself.
+    expect(checkGroups([q, { ...q, id: 'b' }]).map((g) => g.length)).toEqual([1, 1]);
+    // A shorter one is not what was asked for.
+    expect(await bring(4)).toBeUndefined();
+  });
+
+  it('can be on paper, for a class that is not on the site', async () => {
+    expect(await draft({ student_ids: [], due_at: '2027-01-07T08:00:00.000Z' })).toBe(200);
+    // Sent again after a lost answer.
+    const sent = { id, student_ids: [], topics: ['logarithms'], group: '5pt', lang: 'he' };
+    const rest = { per_student: false, lines: [line('full', 1)], minutes: 45, due_at: null };
+    expect((await postTest(request({ ...sent, ...rest }))).status).toBe(200);
+    const test = await teacherView();
+    expect(test).toMatchObject({ students: [], sentAt: null, dueAt: null });
+    expect(test.shared).toHaveLength(2);
+    expect((await save(Q)).status).toBe(200);
+    h.model = ['nothing'];
+    const ask = { ...ASK, kind: 'short', topic: 'logarithms', focus: 'x' };
+    expect(
+      (await step({ action: 'questions', student_id: null, asks: [ask], known: [] })).status,
+    ).toBe(503);
+    // There is nobody to send it to, and it must not disappear.
+    expect((await step({ action: 'send' })).status).toBe(409);
+    expect((await teacherView()).shared).toEqual(Q);
+    expect((await testsOfTeacher('teacher')).map((x) => [x.id, x.students])).toEqual([[id, []]]);
+    expect(await testOfTeacher('other-teacher', id)).toBeNull();
+    expect(await testsOfTeacher('other-teacher')).toEqual([]);
+    // Students who are not this teacher's do not turn it into one on paper.
+    expect(await draft({ student_ids: ['stranger'] })).toBe(403);
+
+    // One whose students all disconnected is not on paper: it stays out of sight.
+    await draft();
+    await h.pg.exec(
+      `UPDATE teacher_student_links SET status = 'revoked' WHERE teacher_id = 'teacher'`,
+    );
+    expect(await testOfTeacher('teacher', id)).toBeNull();
+    expect(await testsOfTeacher('teacher')).toHaveLength(1);
+  });
+
   it('is sent only when every question can be marked, and cannot change afterwards', async () => {
     await draft();
     await save([{ ...Q[0]!, solution: ' ' }]);

@@ -434,3 +434,21 @@ span.katex *,
     max-height: calc(100vh - 7rem - var(--way-back));
   }
 }
+
+/* A teacher's test on paper: only the sheet, black on white in both themes. */
+@media print {
+  html:has(.test-sheet) header {
+    display: none;
+  }
+  html:has(.test-sheet),
+  html:has(.test-sheet) body {
+    background: #fff !important;
+  }
+  .test-sheet,
+  .test-sheet * {
+    color: #000 !important;
+  }
+  .test-sheet h2 {
+    break-after: avoid;
+  }
+}
