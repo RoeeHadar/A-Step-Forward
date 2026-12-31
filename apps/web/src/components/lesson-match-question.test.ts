@@ -46,7 +46,7 @@ describe('matching questions', () => {
   }, 60_000);
 
   it('list answers with formulas beside letters, drawn as formulas', () => {
-    const html = render('geometry_basics', only('geometry_basics'), 'en');
+    const html = render('absolute_extrema', only('absolute_extrema'), 'en');
     expect(optionTexts(html).slice(0, 4)).toEqual(['Choose…', 'A', 'B', 'C']);
     const list = /<ul aria-label="Possible answers"[\s\S]*?<\/ul>/.exec(html)?.[0] ?? '';
     expect(list).toContain('class="katex"');
