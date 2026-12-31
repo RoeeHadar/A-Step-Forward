@@ -88,6 +88,18 @@ describe('pickAuthoredQuestions on the real question bank', () => {
     expect(picks.filter((p) => !own.has(p.item.id))).toEqual([]);
   });
 
+  it('leaves out questions about a graph that is not shown', () => {
+    const picks = pick(['functions_quadratic'], { count: 50, examItems: [] });
+    expect(picks.length).toBeGreaterThan(1);
+    const all = lessons.functions_quadratic__5pt!.questions.filter((q) => /מגרף נתון|מהגרף של/.test(q.stem_he));
+    expect(all.length).toBeGreaterThan(0);
+    for (const q of all) {
+      // Everything else was asked before, so this one would come first if it were allowed.
+      const next = pick(['functions_quadratic'], { count: 1, examItems: [], asked: allBut(q.id) });
+      expect(next[0]?.item.id).not.toBe(q.id);
+    }
+  });
+
   it('never asks the same question twice when two topics share a lesson text', () => {
     const picks = pick(['statistics_descriptive', 'descriptive_stats'], {
       count: 50,

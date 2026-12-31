@@ -127,7 +127,7 @@ const NOT_FOR_A_TEST = [
   // Only makes sense next to the lesson's own text or data.
   /לפני חיבור רצועות|^גזרו אחוז בין|^הסבירו איך מגיעים ל-/,
   // Talks about a drawing that is not shown.
-  /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות/,
+  /בהינתן סקיצה|בסקיצת גרף|נתון שרטוט|מתוך דיאגרמת הכוחות|מגרף נתון|מהגרף של \$y=f/,
 ];
 
 /** University methods inside school topics. */
