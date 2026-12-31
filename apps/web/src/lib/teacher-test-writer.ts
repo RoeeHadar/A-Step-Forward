@@ -260,10 +260,10 @@ function givesTwo(option: string): boolean {
 }
 /** "$v=10\\,\\mathrm{m/s}$" is something to calculate with. The value of $g$ is not. */
 const hasData = (stem: string) =>
-  /\d(?:\\,|\s|~)*\\(?:mathrm|text)\{/.test(stem.replace(/\$\s*g\s*=[^$]*\$/g, ' '));
+  /\d\}?(?:\\,|\s|~|\\mu)*\\(?:mathrm|text)\{/.test(stem.replace(/\$\s*g\s*=[^$]*\$/g, ' '));
 /** As an instruction only: "דני חשב שהתאוצה" is what Danny thought. */
 const ASKS_TO_CALCULATE =
-  /(?:^|[.:?!\n]\s*)(?:(?:חשבו|חשב) (?:את|מה|כמה)(?![\u0590-\u05FF])|(?:calculate|compute|find)\b)/i;
+  /(?:^|[.:?!\n]\s*)(?:(?:[\u0590-\u05FF]+ ו)?(?:חשבו|חשב) (?:את|מה|כמה)(?![\u0590-\u05FF])|(?:calculate|compute|find)\b)/i;
 const LEFT_TAG =
   /<\/?(?:question|part|task|solution|step|result|option|mistake|stem|wrong|right)\b/;
 

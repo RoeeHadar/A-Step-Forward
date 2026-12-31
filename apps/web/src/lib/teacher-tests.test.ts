@@ -573,6 +573,8 @@ describe('writing a test', () => {
     expect(await write(both, 'choice')).toBeNull();
     const plain = fact('no').replace('גוף נע.', 'גוף נע במהירות $v=10\\,\\mathrm{m/s}$.');
     expect(await write(plain, 'truefalse')).toBeNull();
+    const charge = fact('no').replace('גוף נע.', 'מטען $q=2\\,\\mu\\mathrm{C}$ נמשך אליו.');
+    expect(await write(charge, 'truefalse')).toBeNull();
     const words = { stem: 'מדוע נוסע נזרק קדימה?', solution: STEP + STEP };
     expect((await write(inside(words), 'explain'))?.rubric).toBe('- צעד 1 (10)\n- צעד 2 (10)');
     expect(await write(inside({ ...words, stem: 'חשבו את $v$ והסבירו.' }), 'explain')).toBeNull();
@@ -590,6 +592,8 @@ describe('writing a test', () => {
     expect((await write(inside({ ...good, stem: told })))?.stem).toBe(told);
     const late = { stem: 'מהו $x$?', solution: `${STEP}לכן $x=5$.`, result: '$x=5$' };
     expect((await write(inside(late)))?.solution).toBe('משוואה\n\nלכן $x=5$.');
+    const alsoAsks = { ...words, stem: 'גוף נופל. הסבירו וחשבו את $v$.' };
+    expect(await write(inside(alsoAsks), 'explain')).toBeNull();
     const stiff = { ...good, stem: 'גוף בעל מסה של $m$ נע. חשב את $1+1$.' };
     expect((await write(inside(stiff)))?.stem).toBe('גוף שמסתו $m$ נע. חשבו את $1+1$.');
   });
