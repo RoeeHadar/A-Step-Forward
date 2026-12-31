@@ -5,353 +5,880 @@
   "math_track": [
     "calculus1"
   ],
-  "title_en": "Derivatives of Exponential and Logarithmic Functions",
-  "title_he": "נגזרות של פונקציות אקספוננציאליות ולוגריתמיות",
-  "summary_en": "Differentiating e^x, a^x, ln x, and log_a x, plus their composites via chain rule. Core Bagrut calculus topic.",
-  "summary_he": "גזירת e^x, a^x, ln x ו-log_a x, בתוספת מורכבותיהן בכלל שרשרת. נושא יסוד בחדו״א בגרות.",
+  "title_en": "Derivatives of e and ln",
+  "title_he": "נגזרות של e ושל ln",
+  "summary_en": "Why e of all numbers, what the derivative of ln is, and how to study a function that has them.",
+  "summary_he": "למה דווקא e, מה הנגזרת של ln, ואיך חוקרים פונקציה שיש בה את שניהם.",
   "estimated_minutes": 28,
   "sections": [
     {
       "kind": "intro",
-      "title_en": "The Special Nature of e",
-      "title_he": "הטבע המיוחד של e",
-      "body_en_md": "The number $e \\approx 2.718$ is defined precisely as the base for which $\\dfrac{d}{dx}[e^x] = e^x$ — the exponential function equals its own derivative. No other base has this magical property. This self-referential derivative makes $e^x$ the natural choice for modeling continuous growth: populations, radioactive decay, compound interest.\n\nFor Bagrut calculus, you need:\n1. $\\dfrac{d}{dx}[e^x] = e^x$ and with chain rule: $\\dfrac{d}{dx}[e^{g(x)}] = e^{g(x)} \\cdot g'(x)$.\n2. $\\dfrac{d}{dx}[\\ln x] = \\dfrac{1}{x}$ and with chain rule: $\\dfrac{d}{dx}[\\ln(g(x))] = \\dfrac{g'(x)}{g(x)}$.\n3. For other bases: $\\dfrac{d}{dx}[a^x] = a^x \\ln a$.",
-      "body_he_md": "המספר $e \\approx 2.718$ מוגדר בדיוק כבסיס שעבורו $\\dfrac{d}{dx}[e^x] = e^x$ — הפונקציה האקספוננציאלית שווה לנגזרתה. לאף בסיס אחר אין התכונה הקסומה הזו. הנגזרת ה\"עצמאית\" הזאת הופכת את $e^x$ לבחירה הטבעית למודל גדילה רציפה: אוכלוסיות, ריקבון רדיואקטיבי, ריבית דריבית.\n\nלבגרות בחדו״א נדרשים:\n1. $\\dfrac{d}{dx}[e^x] = e^x$ ועם כלל שרשרת: $\\dfrac{d}{dx}[e^{g(x)}] = e^{g(x)} \\cdot g'(x)$.\n2. $\\dfrac{d}{dx}[\\ln x] = \\dfrac{1}{x}$ ועם כלל שרשרת: $\\dfrac{d}{dx}[\\ln(g(x))] = \\dfrac{g'(x)}{g(x)}$.\n3. לבסיסים אחרים: $\\dfrac{d}{dx}[a^x] = a^x \\ln a$."
+      "title_en": "Where does the number e come from?",
+      "title_he": "מאיפה הגיע המספר e?",
+      "body_en_md": "A video starts to spread. Every day the number of viewers is multiplied by $2$, or maybe by $3$. The graph is $2^x$ or $3^x$, and both start at height $1$.\n\nHow fast do they grow **right at the start**? For $2^x$ the slope at $0$ is about $0.69$. For $3^x$ it is about $1.1$.\n\nSo somewhere between $2$ and $3$ there is a base whose slope at the start is **exactly 1**, the same as the height. Move the slider and look for it: when does the graph touch the dashed line without crossing it?",
+      "body_he_md": "סרטון מתחיל להתפשט. בכל יום מספר הצופים מוכפל ב-$2$, או אולי ב-$3$. הגרף הוא $2^x$ או $3^x$, ושניהם מתחילים בגובה $1$.\n\nכמה מהר הם גדלים **ממש בהתחלה**? ב-$2^x$ השיפוע ב-$0$ הוא בערך $0.69$. ב-$3^x$ הוא בערך $1.1$.\n\nאז איפשהו בין $2$ ל-$3$ יש בסיס שהשיפוע שלו בהתחלה הוא **בדיוק 1**, כמו הגובה. הזיזו וחפשו אותו: מתי הגרף נוגע בקו המקווקו בלי לחתוך אותו?",
+      "step": {
+        "slider": {
+          "min": 2,
+          "max": 3.4,
+          "step": 0.1,
+          "start": 2,
+          "label_he": "הבסיס",
+          "label_en": "The base"
+        },
+        "readouts": [
+          {
+            "value": "ln(t)",
+            "label_he": "השיפוע ב-0",
+            "label_en": "The slope at 0"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2.2,
+              2.2
+            ],
+            "y": [
+              -0.8,
+              5
+            ],
+            "curves": [
+              {
+                "f": "t^x"
+              },
+              {
+                "f": "x+1",
+                "tone": "accent",
+                "dashed": true
+              }
+            ],
+            "xticks": [
+              -1,
+              1
+            ],
+            "yticks": [
+              1
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "caption_he": "הקו המקווקו: שיפוע 1 דרך הנקודה (0, 1).",
+            "caption_en": "The dashed line: slope 1 through the point (0, 1)."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "איזה בסיס, עם ספרה אחת אחרי הנקודה, נותן שיפוע הכי קרוב ל-1?",
+            "prompt_en": "Which base, to one decimal place, gives the slope closest to 1?",
+            "accept": [
+              "2.7"
+            ],
+            "hint_he": "הזיזו עד שהשיפוע שמוצג הוא כמעט 1.",
+            "hint_en": "Move the slider until the slope shown is almost 1.",
+            "right_he": "$2.7$. המספר המדויק הוא $e\\approx2.718$.",
+            "right_en": "$2.7$. The exact number is $e\\approx2.718$."
+          }
+        ]
+      }
     },
     {
-      "kind": "definition",
-      "title_en": "Derivative Table — Exponential and Logarithmic",
-      "title_he": "טבלת נגזרות — אקספוננציאלי ולוגריתמי",
-      "body_en_md": "**Fundamental rules:**\n\n| $f(x)$ | $f'(x)$ |\n|---|---|\n| $e^x$ | $e^x$ |\n| $e^{g(x)}$ | $e^{g(x)} \\cdot g'(x)$ |\n| $a^x$ ($a>0, a\\neq 1$) | $a^x \\ln a$ |\n| $\\ln x$ ($x>0$) | $\\dfrac{1}{x}$ |\n| $\\ln(g(x))$ | $\\dfrac{g'(x)}{g(x)}$ |\n| $\\log_a x$ | $\\dfrac{1}{x \\ln a}$ |\n\n**Logarithmic differentiation technique:** For complicated products/quotients or expressions like $y = x^x$, take $\\ln$ of both sides first:\n$$\\ln y = x \\ln x \\implies \\frac{y'}{y} = \\ln x + 1 \\implies y' = x^x(\\ln x + 1).$$\n\n**Chain rule pattern for $\\ln$:** The derivative of $\\ln(\\text{anything})$ is $\\dfrac{(\\text{anything})'}{\\text{anything}}$. This is one of the most-used derivatives in calculus.",
-      "body_he_md": "**כללי יסוד:**\n\n| $f(x)$ | $f'(x)$ |\n|---|---|\n| $e^x$ | $e^x$ |\n| $e^{g(x)}$ | $e^{g(x)} \\cdot g'(x)$ |\n| $a^x$ ($a>0, a\\neq 1$) | $a^x \\ln a$ |\n| $\\ln x$ ($x>0$) | $\\dfrac{1}{x}$ |\n| $\\ln(g(x))$ | $\\dfrac{g'(x)}{g(x)}$ |\n| $\\log_a x$ | $\\dfrac{1}{x \\ln a}$ |\n\n**טכניקת גזירה לוגריתמית:** למכפלות/מנות מורכבות או ביטויים כמו $y = x^x$, קחו $\\ln$ בשני הצדדים תחילה:\n$$\\ln y = x \\ln x \\implies \\frac{y'}{y} = \\ln x + 1 \\implies y' = x^x(\\ln x + 1).$$\n\n**דפוס כלל שרשרת ל-$\\ln$:** הנגזרת של $\\ln(\\text{something})$ היא $\\dfrac{(\\text{something})'}{\\text{something}}$. זו אחת הנגזרות הנפוצות ביותר בחדו״א."
+      "kind": "theory",
+      "title_en": "The function that is its own derivative",
+      "title_he": "הפונקציה שהיא הנגזרת של עצמה",
+      "body_en_md": "If the slope equals the height at the start, it equals the height **everywhere**. So:\n\n$$(e^x)'=e^x$$\n\nAt $x=0$ the height is $1$ and the slope is $1$. At $x=2$ the height is $e^2\\approx7.4$, and so is the slope.\n\nTwo things worth remembering about $e^x$:\n\n- It is always **positive**, so it is never zero.\n- $e^0=1$.\n\nA number that multiplies stays: $(5e^x)'=5e^x$.",
+      "body_he_md": "אם השיפוע שווה לגובה בהתחלה, הוא שווה לגובה **בכל מקום**. לכן:\n\n$$(e^x)'=e^x$$\n\nב-$x=0$ הגובה $1$ והשיפוע $1$. ב-$x=2$ הגובה $e^2\\approx7.4$, וגם השיפוע.\n\nשני דברים שכדאי לזכור על $e^x$:\n\n- הוא תמיד **חיובי**, ולכן אף פעם לא מתאפס.\n- $e^0=1$.\n\nמספר שכופל נשאר: $(5e^x)'=5e^x$.",
+      "step": {
+        "key_he": "ב-$e^x$ הגובה והשיפוע הם אותו מספר, בכל נקודה.",
+        "key_en": "For $e^x$ the height and the slope are the same number, at every point.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$e^1\\approx2.718$ ו-$e^{1.01}\\approx2.746$. השינוי $0.027$ חלקי $0.01$ הוא בערך $2.7$. זה הגובה עצמו.",
+            "body_en": "$e^1\\approx2.718$ and $e^{1.01}\\approx2.746$. The change $0.027$ divided by $0.01$ is about $2.7$. That is the height itself."
+          },
+          {
+            "kind": "graph",
+            "body_he": "בגובה 1 המשיק עולה 1 על כל צעד. בגובה 3 הוא עולה 3 על כל צעד. ככל שגבוה יותר, כך תלול יותר.",
+            "body_en": "At height 1 the tangent goes up 1 for each step. At height 3 it goes up 3 for each step. The higher, the steeper.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -2,
+                2
+              ],
+              "y": [
+                -0.5,
+                5.2
+              ],
+              "curves": [
+                {
+                  "f": "e^x"
+                },
+                {
+                  "f": "x+1",
+                  "tone": "accent",
+                  "from": -1.5,
+                  "to": 1.2
+                },
+                {
+                  "f": "3*(x-ln(3))+3",
+                  "tone": "accent",
+                  "from": 0.3,
+                  "to": 1.7
+                }
+              ],
+              "xticks": [],
+              "yticks": [
+                1,
+                3
+              ],
+              "points": [
+                {
+                  "at": [
+                    0,
+                    1
+                  ]
+                },
+                {
+                  "at": [
+                    "ln(3)",
+                    3
+                  ]
+                }
+              ],
+              "alt_he": "משיק בגובה 1 ומשיק תלול יותר בגובה 3.",
+              "alt_en": "A tangent at height 1 and a steeper one at height 3."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "הקצב תלוי רק בכמה כבר יש. יש פי שניים? גדל פי שניים מהר יותר.",
+            "body_en": "The rate depends only on how much there already is. Twice as much? It grows twice as fast."
+          },
+          {
+            "kind": "life",
+            "body_he": "כדור שלג מתגלגל: ככל שהוא גדול יותר, נדבק אליו יותר שלג בכל סיבוב.",
+            "body_en": "A rolling snowball: the bigger it is, the more snow sticks to it on each turn."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=4e^x-7x$. כמה זה $f'(0)$?",
+            "prompt_en": "$f(x)=4e^x-7x$. What is $f'(0)$?",
+            "accept": [
+              "-3"
+            ],
+            "hint_he": "$f'(x)=4e^x-7$",
+            "hint_en": "$f'(x)=4e^x-7$",
+            "right_he": "$4\\cdot1-7=-3$.",
+            "right_en": "$4\\cdot1-7=-3$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה $f(0)$. שאלו על הנגזרת.",
+                "say_en": "That is $f(0)$. The question is about the derivative."
+              },
+              {
+                "answer": "-7",
+                "say_he": "$e^0$ הוא 1, לא 0.",
+                "say_en": "$e^0$ is 1, not 0."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "ln: e the other way round",
+      "title_he": "ln: ההיפוך של e",
+      "body_en_md": "$\\ln x$ asks: to what power must $e$ be raised to get $x$? So $\\ln1=0$ and $\\ln e=1$, and it is defined only for $x>0$.\n\nIts graph is a mirror image of $e^x$. There, the higher you go the steeper it gets. Here, the further right you go the **flatter** it gets:\n\n$$(\\ln x)'=\\frac1x$$\n\nAt $x=1$ the slope is $1$, at $x=2$ it is $\\frac12$, and at $x=4$ it is $\\frac14$.\n\nSometimes it helps to simplify first: $\\ln(x^3)=3\\ln x$, so the derivative is $\\frac3x$.",
+      "body_he_md": "$\\ln x$ שואל: באיזו חזקה צריך להעלות את $e$ כדי לקבל $x$? לכן $\\ln1=0$ ו-$\\ln e=1$, והוא מוגדר רק עבור $x>0$.\n\nהגרף שלו הוא תמונת ראי של $e^x$. שם, ככל שעולים נהיה תלול יותר. כאן, ככל שהולכים ימינה נהיה **שטוח יותר**:\n\n$$(\\ln x)'=\\frac1x$$\n\nב-$x=1$ השיפוע $1$, ב-$x=2$ הוא $\\frac12$, וב-$x=4$ הוא $\\frac14$.\n\nלפעמים כדאי לפשט קודם: $\\ln(x^3)=3\\ln x$, ולכן הנגזרת היא $\\frac3x$.",
+      "step": {
+        "slider": {
+          "min": 0.5,
+          "max": 5,
+          "step": 0.5,
+          "start": 1,
+          "label_he": "המקום על הגרף",
+          "label_en": "The place on the graph"
+        },
+        "readouts": [
+          {
+            "value": "1/t",
+            "label_he": "שיפוע המשיק",
+            "label_en": "Slope of the tangent"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              6
+            ],
+            "y": [
+              -2.5,
+              2.6
+            ],
+            "curves": [
+              {
+                "f": "ln(x)"
+              },
+              {
+                "f": "(x-t)/t+ln(t)",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              4
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "ln(t)"
+                ]
+              }
+            ],
+            "alt_he": "משיק לגרף של ln בנקודה {t}. ככל שהולכים ימינה הוא שטוח יותר.",
+            "alt_en": "A tangent to the graph of ln at {t}. The further right, the flatter it is."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=6\\ln x+x^2$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=6\\ln x+x^2$. What is $f'(2)$?",
+            "accept": [
+              "7"
+            ],
+            "hint_he": "$f'(x)=\\frac6x+2x$",
+            "hint_en": "$f'(x)=\\frac6x+2x$",
+            "right_he": "$3+4=7$.",
+            "right_en": "$3+4=7$."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Composite Exponential",
-      "title_he": "דוגמה פתורה 1 — אקספוננט מורכב",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[e^{3x^2-1}]$\n\nOuter: $e^u \\to e^u$. Inner: $(3x^2-1) \\to 6x$.\n$$\\frac{d}{dx}[e^{3x^2-1}] = e^{3x^2-1} \\cdot 6x = 6xe^{3x^2-1}.$$",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[e^{3x^2-1}]$\n\nחיצונית: $e^u \\to e^u$. פנימית: $(3x^2-1) \\to 6x$.\n$$\\frac{d}{dx}[e^{3x^2-1}] = e^{3x^2-1} \\cdot 6x = 6xe^{3x^2-1}.$$"
+      "title_en": "When there is an expression inside",
+      "title_he": "כשיש ביטוי בפנים",
+      "body_en_md": "If there is an expression instead of $x$, call it $u$ and use the chain rule: multiply by the derivative of the inside.\n\n$$(e^u)'=u'e^u\\qquad(\\ln u)'=\\frac{u'}{u}$$\n\n**Differentiate: (a) $e^{x^2-5x}$. (b) $\\ln(3x^2+1)$.**\n\n(a)\n1. The inside: $u=x^2-5x$, so $u'=2x-5$.\n2. The answer: $(2x-5)e^{x^2-5x}$.\n\n(b)\n1. The inside: $u=3x^2+1$, so $u'=6x$.\n2. The answer: $\\frac{6x}{3x^2+1}$.\n\nIn $e^u$ the power stays as it is. It does not come down, and it does not get smaller by $1$.",
+      "body_he_md": "אם במקום $x$ יש ביטוי, קוראים לו $u$ ומשתמשים בכלל השרשרת: כופלים בנגזרת של הפנים.\n\n$$(e^u)'=u'e^u\\qquad(\\ln u)'=\\frac{u'}{u}$$\n\n**גזרו: (א) $e^{x^2-5x}$. (ב) $\\ln(3x^2+1)$.**\n\n(א)\n1. הפנים: $u=x^2-5x$, ולכן $u'=2x-5$.\n2. התשובה: $(2x-5)e^{x^2-5x}$.\n\n(ב)\n1. הפנים: $u=3x^2+1$, ולכן $u'=6x$.\n2. התשובה: $\\frac{6x}{3x^2+1}$.\n\nב-$e^u$ החזקה נשארת כמו שהיא. היא לא יורדת, ולא קטנה ב-$1$.",
+      "step": {
+        "key_he": "עם e: המעריך נשאר. עם ln: הפנים עובר למכנה.",
+        "key_en": "With e: the power stays. With ln: the inside goes to the denominator.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=e^{4x-8}$. כמה זה $f'(2)$?",
+            "prompt_en": "$f(x)=e^{4x-8}$. What is $f'(2)$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "$f'(x)=4e^{4x-8}$",
+            "hint_en": "$f'(x)=4e^{4x-8}$",
+            "right_he": "$4e^0=4$.",
+            "right_en": "$4e^0=4$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "חסרה הנגזרת של הפנים, 4.",
+                "say_en": "The derivative of the inside, 4, is missing."
+              },
+              {
+                "answer": "0",
+                "say_he": "$e^0$ הוא 1, לא 0.",
+                "say_en": "$e^0$ is 1, not 0."
+              }
+            ]
+          },
+          {
+            "prompt_he": "$f(x)=\\ln(2x-5)$. כמה זה $f'(3)$?",
+            "prompt_en": "$f(x)=\\ln(2x-5)$. What is $f'(3)$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$\\frac{u'}{u}$",
+            "hint_en": "$\\frac{u'}{u}$",
+            "right_he": "$\\frac{2}{6-5}=2$.",
+            "right_en": "$\\frac{2}{6-5}=2$.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "המונה הוא הנגזרת של הפנים, 2.",
+                "say_en": "The numerator is the derivative of the inside, 2."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "theory",
+      "title_en": "And another base, like 2 or 10?",
+      "title_he": "ובסיס אחר, כמו 2 או 10?",
+      "body_en_md": "Back to the video. For $2^x$ the slope at $0$ was $0.69$, and that is exactly $\\ln2$. So any other base adds a constant factor, the $\\ln$ of the base:\n\n$$(a^x)'=a^x\\ln a$$\n\nFor example, $(2^x)'=2^x\\ln2$. At $x=3$ this is $8\\cdot0.693\\approx5.55$: after 3 days the video gains about $5.55$ viewers a day, for each viewer it started with.\n\nFor a logarithm in another base, divide:\n\n$$(\\log_a x)'=\\frac{1}{x\\ln a}$$\n\nWhen the base is $e$, $\\ln e=1$, and the factor disappears. That is why $e$ is so convenient.",
+      "body_he_md": "חזרו לסרטון. ב-$2^x$ השיפוע ב-$0$ היה $0.69$, וזה בדיוק $\\ln2$. לכן בכל בסיס מתווסף כופל קבוע, ה-$\\ln$ של הבסיס:\n\n$$(a^x)'=a^x\\ln a$$\n\nלדוגמה, $(2^x)'=2^x\\ln2$. ב-$x=3$ זה $8\\cdot0.693\\approx5.55$: אחרי 3 ימים הסרטון מקבל בערך $5.55$ צופים ליום, על כל צופה שהתחיל.\n\nובלוגריתם בבסיס אחר מחלקים:\n\n$$(\\log_a x)'=\\frac{1}{x\\ln a}$$\n\nכשהבסיס הוא $e$, $\\ln e=1$, והכופל נעלם. לכן $e$ כל כך נוח.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2,
+              2.2
+            ],
+            "y": [
+              -0.5,
+              6
+            ],
+            "curves": [
+              {
+                "f": "2^x"
+              },
+              {
+                "f": "3^x",
+                "tone": "accent"
+              },
+              {
+                "f": "e^x",
+                "dashed": true
+              }
+            ],
+            "xticks": [
+              1
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  0,
+                  1
+                ]
+              }
+            ],
+            "caption_he": "המקווקו הוא e בחזקת x, בין 2 בחזקת x לבין 3 בחזקת x.",
+            "caption_en": "The dashed one is e to the x, between 2 to the x and 3 to the x."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה הנגזרת של $5^x$?",
+            "prompt_en": "What is the derivative of $5^x$?",
+            "options_he": [
+              "$x\\cdot5^{x-1}$",
+              "$5^x\\ln5$",
+              "$5^x$"
+            ],
+            "options_en": [
+              "$x\\cdot5^{x-1}$",
+              "$5^x\\ln5$",
+              "$5^x$"
+            ],
+            "correct": 1,
+            "hint_he": "כאן המשתנה נמצא במעריך. זו לא חזקה רגילה.",
+            "hint_en": "Here the variable is in the power. This is not an ordinary power.",
+            "right_he": "$(a^x)'=a^x\\ln a$. הכלל $n\\cdot x^{n-1}$ מתאים רק כשהמשתנה הוא הבסיס.",
+            "right_en": "$(a^x)'=a^x\\ln a$. The rule $n\\cdot x^{n-1}$ fits only when the variable is the base."
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Logarithm with Chain Rule",
-      "title_he": "דוגמה פתורה 2 — לוגריתם עם כלל שרשרת",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[\\ln(x^2+5)]$\n\nUsing $\\dfrac{d}{dx}[\\ln(g)] = \\dfrac{g'}{g}$:\n$$\\frac{d}{dx}[\\ln(x^2+5)] = \\frac{(x^2+5)'}{x^2+5} = \\frac{2x}{x^2+5}.$$\n\n**Key pattern:** The numerator is always the derivative of the argument of $\\ln$.",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[\\ln(x^2+5)]$\n\nבאמצעות $\\dfrac{d}{dx}[\\ln(g)] = \\dfrac{g'}{g}$:\n$$\\frac{d}{dx}[\\ln(x^2+5)] = \\frac{(x^2+5)'}{x^2+5} = \\frac{2x}{x^2+5}.$$\n\n**דפוס מרכזי:** המונה הוא תמיד הנגזרת של הארגומנט של $\\ln$."
+      "title_en": "A product and a quotient with e and ln",
+      "title_he": "מכפלה ומנה עם e ועם ln",
+      "body_en_md": "**Find the extremum: (a) $f(x)=x\\ln x$. (b) $g(x)=\\frac{e^x}{x}$.**\n\n(a) Domain: $x>0$.\n1. A product: $f'(x)=1\\cdot\\ln x+x\\cdot\\frac1x=\\ln x+1$.\n2. $\\ln x=-1$, so $x=e^{-1}=\\frac1e$.\n3. Before it the derivative is negative and after it positive. A minimum at $\\left(\\frac1e,-\\frac1e\\right)$.\n\n(b) Domain: $x\\ne0$.\n1. A quotient: $g'(x)=\\frac{e^x\\cdot x-e^x\\cdot1}{x^2}=\\frac{e^x(x-1)}{x^2}$.\n2. $e^x$ is never zero, so only $x=1$.\n3. Around $1$ the sign goes from minus to plus. A minimum at $(1,e)$.",
+      "body_he_md": "**מצאו את נקודת הקיצון: (א) $f(x)=x\\ln x$. (ב) $g(x)=\\frac{e^x}{x}$.**\n\n(א) תחום: $x>0$.\n1. מכפלה: $f'(x)=1\\cdot\\ln x+x\\cdot\\frac1x=\\ln x+1$.\n2. $\\ln x=-1$, ולכן $x=e^{-1}=\\frac1e$.\n3. לפניו הנגזרת שלילית ואחריו חיובית. מינימום ב-$\\left(\\frac1e,-\\frac1e\\right)$.\n\n(ב) תחום: $x\\ne0$.\n1. מנה: $g'(x)=\\frac{e^x\\cdot x-e^x\\cdot1}{x^2}=\\frac{e^x(x-1)}{x^2}$.\n2. $e^x$ לא מתאפס, ולכן רק $x=1$.\n3. ליד $1$ הסימן עובר ממינוס לפלוס. מינימום ב-$(1,e)$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.3,
+              2.4
+            ],
+            "y": [
+              -0.8,
+              2
+            ],
+            "curves": [
+              {
+                "f": "x*ln(x)",
+                "from": 0.001
+              }
+            ],
+            "xticks": [
+              1
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  "1/e",
+                  "-1/e"
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  0
+                ]
+              }
+            ],
+            "caption_he": "הפונקציה הראשונה: מינימום קטן ליד ההתחלה.",
+            "caption_en": "The first function: a small minimum near the start."
+          }
+        ],
+        "key_he": "הוציאו $e^x$ כגורם משותף. הוא חיובי, ולכן הסימן תלוי רק בשאר.",
+        "key_en": "Take $e^x$ out as a common factor. It is positive, so the sign depends only on the rest.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=(3-x)e^x$. באיזה $x$ יש קיצון?",
+            "prompt_en": "$f(x)=(3-x)e^x$. At which $x$ is there an extremum?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$f'(x)=-e^x+(3-x)e^x$",
+            "hint_en": "$f'(x)=-e^x+(3-x)e^x$",
+            "right_he": "$f'(x)=e^x(2-x)$, ולכן $x=2$.",
+            "right_en": "$f'(x)=e^x(2-x)$, so $x=2$.",
+            "slips": [
+              {
+                "answer": "3",
+                "say_he": "שם הפונקציה עצמה מתאפסת, לא הנגזרת.",
+                "say_en": "That is where the function itself is zero, not the derivative."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Product: Polynomial × Exponential",
-      "title_he": "דוגמה פתורה 3 — מכפלה: פולינום × אקספוננט",
-      "body_en_md": "**Find:** $\\dfrac{d}{dx}[x^2 e^x]$\n\nProduct rule with $f = x^2$ and $g = e^x$:\n$$\\frac{d}{dx}[x^2 e^x] = 2x \\cdot e^x + x^2 \\cdot e^x = e^x(2x + x^2) = x(x+2)e^x.$$\n\n**Exam tip:** Factor out $e^x$ at the end — examiners reward clean factored form.",
-      "body_he_md": "**מצא:** $\\dfrac{d}{dx}[x^2 e^x]$\n\nכלל מכפלה עם $f = x^2$ ו-$g = e^x$:\n$$\\frac{d}{dx}[x^2 e^x] = 2x \\cdot e^x + x^2 \\cdot e^x = e^x(2x + x^2) = x(x+2)e^x.$$\n\n**עצה לבחינה:** הוציאו $e^x$ כגורם בסוף — בוחנים מעריכים צורה מפוצלת נקייה."
+      "title_en": "An exam question, step by step",
+      "title_he": "שאלה מבחינה, צעד אחר צעד",
+      "body_en_md": "**Given $f(x)=x^2-8\\ln x$.**\n**(a) Find the domain. (b) Find the extremum and its kind. (c) Find the tangent at $x=1$. (d) How many solutions does $f(x)=0$ have?**\n\n(a) $x>0$, because of the $\\ln$.\n\n(b)\n1. $f'(x)=2x-\\frac8x=\\frac{2x^2-8}{x}$.\n2. $2x^2=8$, so $x=2$. The solution $-2$ is outside the domain.\n3. $f'(1)=-6$, $f'(4)=6$. A minimum at $(2,\\;4-8\\ln2)$, a height of about $-1.55$.\n\n(c) $f(1)=1$, $f'(1)=-6$. The tangent: $y=-6x+7$.\n\n(d) From the graph: the minimum is below the axis, and on both sides the graph rises above it. So **two** solutions.",
+      "body_he_md": "**נתונה $f(x)=x^2-8\\ln x$.**\n**(א) מצאו תחום הגדרה. (ב) מצאו את נקודת הקיצון ואת סוגה. (ג) מצאו את המשיק ב-$x=1$. (ד) כמה פתרונות יש למשוואה $f(x)=0$?**\n\n(א) $x>0$, בגלל ה-$\\ln$.\n\n(ב)\n1. $f'(x)=2x-\\frac8x=\\frac{2x^2-8}{x}$.\n2. $2x^2=8$, ולכן $x=2$. הפתרון $-2$ מחוץ לתחום.\n3. $f'(1)=-6$, $f'(4)=6$. מינימום ב-$(2,\\;4-8\\ln2)$, גובה של בערך $-1.55$.\n\n(ג) $f(1)=1$, $f'(1)=-6$. המשיק: $y=-6x+7$.\n\n(ד) מהגרף: המינימום מתחת לציר, ומשני צדדיו הגרף עולה מעליו. לכן **שני** פתרונות.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              4.4
+            ],
+            "y": [
+              -2.6,
+              8
+            ],
+            "curves": [
+              {
+                "f": "x^2-8*ln(x)",
+                "from": 0.05
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              3
+            ],
+            "yticks": [],
+            "points": [
+              {
+                "at": [
+                  2,
+                  "4-8*ln(2)"
+                ]
+              },
+              {
+                "at": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "caption_he": "המינימום מתחת לציר, ולכן הגרף חותך אותו פעמיים.",
+            "caption_en": "The minimum is below the axis, so the graph crosses it twice."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^2-18\\ln x$. באיזה $x$ נמצא המינימום?",
+            "prompt_en": "$f(x)=x^2-18\\ln x$. At which $x$ is the minimum?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "$2x-\\frac{18}{x}=0$",
+            "hint_en": "$2x-\\frac{18}{x}=0$",
+            "right_he": "$2x^2=18$, ולכן $x=3$. ($-3$ לא בתחום.)",
+            "right_en": "$2x^2=18$, so $x=3$. ($-3$ is not in the domain.)",
+            "slips": [
+              {
+                "answer": "9",
+                "say_he": "$x^2=9$. נשאר להוציא שורש.",
+                "say_en": "$x^2=9$. You still need to take the root."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Common Mistakes",
-      "title_he": "טעויות נפוצות",
-      "body_en_md": "1. **$e^x$ treated like a power:** $(e^x)' \\neq xe^{x-1}$. The exponential rule $(e^u)' = e^u$ is different from the power rule.\n\n2. **Forgetting $\\ln a$ for other bases:** $(2^x)' = 2^x$? No — $(2^x)' = 2^x \\ln 2$. The natural log factor is essential.\n\n3. **Wrong chain rule on $\\ln$:** $\\dfrac{d}{dx}[\\ln(3x+1)] = \\dfrac{1}{3x+1}$? No — the numerator should be $(3x+1)' = 3$: answer is $\\dfrac{3}{3x+1}$.\n\n4. **Domain of $\\ln$:** $\\ln(g(x))$ requires $g(x) > 0$. State the domain restriction when relevant.",
-      "body_he_md": "1. **$e^x$ כחזקה:** $(e^x)' \\neq xe^{x-1}$. כלל האקספוננט $(e^u)' = e^u$ שונה מכלל החזקה.\n\n2. **שכחת $\\ln a$ לבסיסים אחרים:** $(2^x)' = 2^x$? לא — $(2^x)' = 2^x \\ln 2$. גורם הלוגריתם הטבעי חיוני.\n\n3. **כלל שרשרת שגוי על $\\ln$:** $\\dfrac{d}{dx}[\\ln(3x+1)] = \\dfrac{1}{3x+1}$? לא — המונה הוא $(3x+1)' = 3$: התשובה היא $\\dfrac{3}{3x+1}$.\n\n4. **תחום של $\\ln$:** $\\ln(g(x))$ דורש $g(x) > 0$. ציינו את הגבלת התחום כשרלוונטי."
-    },
-    {
-      "kind": "why_matters",
-      "title_en": "Why Exponential and Log Derivatives Matter",
-      "title_he": "למה נגזרות אקספוננציאל ולוגריתם חשובות",
-      "body_en_md": "- **Growth models**: $N(t) = N_0 e^{kt}$; $N'(t) = kN_0 e^{kt} = kN(t)$ — the rate is proportional to the quantity.\n- **Function analysis** (concept:function_analysis_extrema): many Bagrut functions mix polynomials with $e^x$ or $\\ln x$; finding extrema requires these derivatives.\n- **Integration** (concept:integrals_polynomial_rational): $\\int e^x\\,dx = e^x+C$ and $\\int \\dfrac{1}{x}\\,dx = \\ln|x|+C$ — just reversals.\n- **Logarithmic differentiation**: needed for products of many terms and variable-exponent expressions.",
-      "body_he_md": "- **מודלי גדילה**: $N(t) = N_0 e^{kt}$; $N'(t) = kN(t)$ — הקצב פרופורציונלי לגודל.\n- **ניתוח פונקציות** (concept:function_analysis_extrema): פונקציות בגרות רבות מערבות פולינומים עם $e^x$ או $\\ln x$; מציאת קיצון דורשת נגזרות אלו.\n- **אינטגרציה** (concept:integrals_polynomial_rational): $\\int e^x\\,dx = e^x+C$ ו-$\\int \\dfrac{1}{x}\\,dx = \\ln|x|+C$ — הפוכות בלבד.\n- **גזירה לוגריתמית**: דרושה למכפלות ולביטויים עם מעריכים משתנים."
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. $(e^x)'=e^x$. $(\\ln x)'=\\frac1x$.\n2. An expression inside: $(e^u)'=u'e^u$ and $(\\ln u)'=\\frac{u'}{u}$.\n3. Another base: $(a^x)'=a^x\\ln a$.\n4. $e$ to any power is positive, so it is never zero.\n5. Is there an $\\ln$? The domain first.\n\nNow on your own: **given $f(x)=e^x+4e^{-x}$.** A hint to start: the derivative of $e^{-x}$ is $-e^{-x}$.",
+      "body_he_md": "1. $(e^x)'=e^x$. $(\\ln x)'=\\frac1x$.\n2. ביטוי בפנים: $(e^u)'=u'e^u$ ו-$(\\ln u)'=\\frac{u'}{u}$.\n3. בסיס אחר: $(a^x)'=a^x\\ln a$.\n4. $e$ בכל חזקה הוא חיובי, ולכן לא מתאפס.\n5. יש $\\ln$? קודם תחום.\n\nעכשיו לבד: **נתונה $f(x)=e^x+4e^{-x}$.** רמז לפתיחה: הנגזרת של $e^{-x}$ היא $-e^{-x}$.",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "באיזה $x$ מתאפסת הנגזרת? (אפשר עם $\\ln$)",
+            "prompt_en": "At which $x$ is the derivative zero? (You may use $\\ln$)",
+            "accept": [
+              "ln(2)",
+              "ln2",
+              "0.693",
+              "0.69"
+            ],
+            "hint_he": "$e^x=4e^{-x}$. כפלו ב-$e^x$.",
+            "hint_en": "$e^x=4e^{-x}$. Multiply by $e^x$.",
+            "right_he": "$e^{2x}=4$, ולכן $e^x=2$ ו-$x=\\ln2$.",
+            "right_en": "$e^{2x}=4$, so $e^x=2$ and $x=\\ln2$.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "זה $e^x$. עוד צעד: $x=\\ln2$.",
+                "say_en": "That is $e^x$. One more step: $x=\\ln2$."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה הערך הקטן ביותר של הפונקציה?",
+            "prompt_en": "What is the least value of the function?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "$e^x=2$, ולכן $e^{-x}=\\frac12$.",
+            "hint_en": "$e^x=2$, so $e^{-x}=\\frac12$.",
+            "right_he": "$2+4\\cdot\\frac12=4$.",
+            "right_en": "$2+4\\cdot\\frac12=4$."
+          }
+        ]
+      }
     }
   ],
   "questions": [
     {
-      "id": "q1",
-      "kind": "mcq",
+      "kind": "numeric",
       "difficulty": "easy",
+      "stem_en": "$f(x)=3e^x$. Find $f'(0)$.",
+      "stem_he": "$f(x)=3e^x$. מצאו את $f'(0)$.",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$3e^0=3$.",
+      "explanation_he": "$3e^0=3$.",
       "skill_atoms": [
         "derivatives_exp_log_basic_e"
       ],
-      "stem_en": "What is $\\dfrac{d}{dx}[e^x]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[e^x]$?",
-      "answer_payload": {
-        "options_en": [
-          "$xe^{x-1}$",
-          "$e^x$",
-          "$e^{x+1}$",
-          "$1$"
-        ],
-        "options_he": [
-          "$xe^{x-1}$",
-          "$e^x$",
-          "$e^{x+1}$",
-          "$1$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "$e^x$ is the unique function equal to its own derivative. $(e^x)' = e^x$.",
-      "explanation_he": "$e^x$ היא הפונקציה הייחודית שנגזרתה היא היא עצמה. $(e^x)' = e^x$.",
-      "facets": [
-        "graphical_derivative"
-      ]
+      "ord": 1
     },
     {
-      "id": "q2",
-      "kind": "mcq",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "derivatives_exp_log_chain_rule"
-      ],
-      "stem_en": "Find $\\dfrac{d}{dx}[e^{2x+3}]$.",
-      "stem_he": "מצא $\\dfrac{d}{dx}[e^{2x+3}]$.",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$f(x)=\\ln x$. Find $f'(5)$ (a fraction or a decimal).",
+      "stem_he": "$f(x)=\\ln x$. מצאו את $f'(5)$ (שבר או מספר עשרוני).",
+      "correct_answer": "0.2",
       "answer_payload": {
-        "options_en": [
-          "$e^{2x+3}$",
-          "$2e^{2x+3}$",
-          "$2e^{2x+2}$",
-          "$e^{2}$"
-        ],
-        "options_he": [
-          "$e^{2x+3}$",
-          "$2e^{2x+3}$",
-          "$2e^{2x+2}$",
-          "$e^{2}$"
-        ],
-        "correct_index": 1
+        "value": 0.2
       },
-      "explanation_en": "Chain rule: outer $(e^u)' = e^u$, inner $(2x+3)' = 2$. Result: $e^{2x+3} \\cdot 2 = 2e^{2x+3}$.",
-      "explanation_he": "כלל שרשרת: חיצונית $(e^u)' = e^u$, פנימית $(2x+3)' = 2$. תוצאה: $2e^{2x+3}$."
-    },
-    {
-      "id": "q3",
-      "kind": "mcq",
-      "difficulty": "medium",
+      "explanation_en": "$\\frac15$.",
+      "explanation_he": "$\\frac15$.",
       "skill_atoms": [
         "derivatives_exp_log_ln"
       ],
-      "stem_en": "What is $\\dfrac{d}{dx}[\\ln(4x)]$?",
-      "stem_he": "מה היא $\\dfrac{d}{dx}[\\ln(4x)]$?",
+      "ord": 2
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is the derivative of $e^{7x}$?",
+      "stem_he": "מה הנגזרת של $e^{7x}$?",
       "answer_payload": {
         "options_en": [
-          "$\\dfrac{4}{4x}=\\dfrac{1}{x}$",
-          "$\\dfrac{1}{4x}$",
-          "$4\\ln(4x)$",
-          "$4x$"
+          "$7e^{7x}$",
+          "$7xe^{7x-1}$",
+          "$e^{7x}$"
         ],
         "options_he": [
-          "$\\dfrac{4}{4x}=\\dfrac{1}{x}$",
-          "$\\dfrac{1}{4x}$",
-          "$4\\ln(4x)$",
-          "$4x$"
+          "$7e^{7x}$",
+          "$7xe^{7x-1}$",
+          "$e^{7x}$"
         ],
         "correct_index": 0
       },
-      "explanation_en": "Chain rule on $\\ln$: $\\dfrac{(4x)'}{4x} = \\dfrac{4}{4x} = \\dfrac{1}{x}$. Note: $\\ln(4x) = \\ln 4 + \\ln x$, so derivative is $0 + 1/x = 1/x$ — same answer.",
-      "explanation_he": "כלל שרשרת על $\\ln$: $\\dfrac{(4x)'}{4x} = \\dfrac{4}{4x} = \\dfrac{1}{x}$. שימו לב: $\\ln(4x) = \\ln 4 + \\ln x$, ולכן הנגזרת $= 1/x$."
-    },
-    {
-      "id": "q4",
-      "kind": "true_false",
-      "difficulty": "medium",
+      "explanation_en": "$u'=7$, and the power stays.",
+      "explanation_he": "$u'=7$, והמעריך נשאר.",
       "skill_atoms": [
-        "derivatives_exp_log_other_bases"
-      ],
-      "stem_en": "The derivative of $3^x$ is $3^x \\ln 3$.",
-      "stem_he": "הנגזרת של $3^x$ היא $3^x \\ln 3$.",
-      "answer_payload": {
-        "correct": true
-      },
-      "explanation_en": "For $a^x$ with $a>0$, $a\\neq 1$: $(a^x)' = a^x \\ln a$. Here $a=3$, so $(3^x)' = 3^x \\ln 3$. ✓",
-      "explanation_he": "עבור $a^x$ עם $a>0$, $a\\neq 1$: $(a^x)' = a^x \\ln a$. כאן $a=3$, ולכן $(3^x)' = 3^x \\ln 3$. ✓"
-    },
-    {
-      "id": "q5",
-      "kind": "numeric",
-      "difficulty": "medium",
-      "skill_atoms": [
-        "derivatives_exp_log_evaluate_at_point"
-      ],
-      "stem_en": "If $f(x) = e^x + \\ln x$, find $f'(1)$.",
-      "stem_he": "אם $f(x) = e^x + \\ln x$, מצא את $f'(1)$.",
-      "answer_payload": {
-        "value": 3.718,
-        "tolerance": 0.01
-      },
-      "explanation_en": "$f'(x) = e^x + 1/x$. At $x=1$: $f'(1) = e^1 + 1/1 = e + 1 \\approx 3.718$.",
-      "explanation_he": "$f'(x) = e^x + 1/x$. ב-$x=1$: $f'(1) = e + 1 \\approx 3.718$."
-    },
-    {
-      "id": "q6",
-      "kind": "derivation",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_exp_log_product_rule",
         "derivatives_exp_log_chain_rule"
       ],
-      "stem_en": "Derive $\\dfrac{d}{dx}[x \\cdot e^x]$ step by step using the product rule.",
-      "stem_he": "גזור שלב אחר שלב את $\\dfrac{d}{dx}[x \\cdot e^x]$ בכלל המכפלה.",
-      "answer_payload": {
-        "steps_en": [
-          "Let $f = x$ and $g = e^x$.",
-          "$f' = 1$ and $g' = e^x$.",
-          "Product rule: $f'g + fg' = 1 \\cdot e^x + x \\cdot e^x$.",
-          "Factor: $e^x(1 + x)$."
-        ],
-        "steps_he": [
-          "נגדיר $f = x$ ו-$g = e^x$.",
-          "$f' = 1$ ו-$g' = e^x$.",
-          "כלל מכפלה: $f'g + fg' = e^x + xe^x$.",
-          "פיצול: $e^x(1 + x)$."
-        ]
-      },
-      "explanation_en": "Product rule on $x \\cdot e^x$: $(1)(e^x) + (x)(e^x) = e^x(1+x)$.",
-      "explanation_he": "כלל מכפלה על $x \\cdot e^x$: $e^x + xe^x = e^x(1+x)$."
+      "ord": 3
     },
     {
-      "id": "q7",
-      "kind": "fill_blank",
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: there is an $x$ for which $e^x=0$.",
+      "stem_he": "נכון או לא נכון: יש $x$ שעבורו $e^x=0$.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "$e^x$ is always positive.",
+      "explanation_he": "$e^x$ תמיד חיובי.",
+      "skill_atoms": [
+        "derivatives_exp_log_basic_e"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
       "difficulty": "medium",
+      "stem_en": "What is the derivative of $\\ln(x^2+7)$?",
+      "stem_he": "מה הנגזרת של $\\ln(x^2+7)$?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac{1}{x^2+7}$",
+          "$\\frac{1}{2x}$",
+          "$\\frac{2x}{x^2+7}$"
+        ],
+        "options_he": [
+          "$\\frac{1}{x^2+7}$",
+          "$\\frac{1}{2x}$",
+          "$\\frac{2x}{x^2+7}$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "$\\frac{u'}{u}$.",
+      "explanation_he": "$\\frac{u'}{u}$.",
+      "skill_atoms": [
+        "derivatives_exp_log_chain_rule"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=e^x\\cdot x^2$. Find $f'(1)$, to two decimal places.",
+      "stem_he": "$f(x)=e^x\\cdot x^2$. מצאו את $f'(1)$, מעוגל לשתי ספרות אחרי הנקודה.",
+      "correct_answer": "8.15",
+      "answer_payload": {
+        "value": 8.15
+      },
+      "explanation_en": "$f'(x)=e^x(x^2+2x)$, so $3e\\approx8.15$.",
+      "explanation_he": "$f'(x)=e^x(x^2+2x)$, ולכן $3e\\approx8.15$.",
+      "skill_atoms": [
+        "derivatives_exp_log_basic_e"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$f(x)=\\ln(x^4)$ for $x>0$. Find $f'(2)$.",
+      "stem_he": "$f(x)=\\ln(x^4)$ עבור $x>0$. מצאו את $f'(2)$.",
+      "correct_answer": "2",
+      "answer_payload": {
+        "value": 2
+      },
+      "explanation_en": "$\\ln(x^4)=4\\ln x$, so $\\frac42=2$.",
+      "explanation_he": "$\\ln(x^4)=4\\ln x$, ולכן $\\frac42=2$.",
       "skill_atoms": [
         "derivatives_exp_log_ln"
       ],
-      "stem_en": "Complete: $\\dfrac{d}{dx}[\\ln(x^3+1)] = \\dfrac{\\square}{x^3+1}$.",
-      "stem_he": "השלם: $\\dfrac{d}{dx}[\\ln(x^3+1)] = \\dfrac{\\square}{x^3+1}$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "3x^2",
-          "3x²"
-        ]
-      },
-      "explanation_en": "Chain rule: numerator = $(x^3+1)' = 3x^2$. So $\\dfrac{d}{dx}[\\ln(x^3+1)] = \\dfrac{3x^2}{x^3+1}$.",
-      "explanation_he": "כלל שרשרת: מונה = $(x^3+1)' = 3x^2$. ולכן $\\dfrac{d}{dx}[\\ln(x^3+1)] = \\dfrac{3x^2}{x^3+1}$."
+      "ord": 7
     },
     {
-      "id": "q8",
       "kind": "mcq",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_exp_log_chain_rule"
-      ],
-      "stem_en": "Find $\\dfrac{d}{dx}[\\ln(\\sin x)]$.",
-      "stem_he": "מצא $\\dfrac{d}{dx}[\\ln(\\sin x)]$.",
+      "difficulty": "medium",
+      "stem_en": "What is the derivative of $10^x$?",
+      "stem_he": "מה הנגזרת של $10^x$?",
       "answer_payload": {
         "options_en": [
-          "$\\dfrac{1}{\\sin x}$",
-          "$\\dfrac{\\cos x}{\\sin x}$",
-          "$\\ln(\\cos x)$",
-          "$-\\dfrac{\\cos x}{\\sin x}$"
+          "$x\\cdot10^{x-1}$",
+          "$10^x\\ln10$",
+          "$\\frac{10^x}{\\ln10}$"
         ],
         "options_he": [
-          "$\\dfrac{1}{\\sin x}$",
-          "$\\dfrac{\\cos x}{\\sin x}$",
-          "$\\ln(\\cos x)$",
-          "$-\\dfrac{\\cos x}{\\sin x}$"
+          "$x\\cdot10^{x-1}$",
+          "$10^x\\ln10$",
+          "$\\frac{10^x}{\\ln10}$"
         ],
         "correct_index": 1
       },
-      "explanation_en": "$\\dfrac{d}{dx}[\\ln(g)] = g'/g$. Here $g = \\sin x$, $g' = \\cos x$. Result: $\\cos x / \\sin x = \\cot x$.",
-      "explanation_he": "$\\dfrac{d}{dx}[\\ln(g)] = g'/g$. כאן $g = \\sin x$, $g' = \\cos x$. תוצאה: $\\cos x / \\sin x = \\cot x$."
-    },
-    {
-      "id": "q9",
-      "kind": "mcq",
-      "difficulty": "hard",
+      "explanation_en": "$(a^x)'=a^x\\ln a$.",
+      "explanation_he": "$(a^x)'=a^x\\ln a$.",
       "skill_atoms": [
-        "derivatives_exp_log_critical_points"
+        "derivatives_exp_log_other_bases"
       ],
-      "stem_en": "Find the critical point of $f(x) = xe^{-x}$ (where $f'(x)=0$).",
-      "stem_he": "מצא את נקודת הקיצון של $f(x) = xe^{-x}$ (כאשר $f'(x)=0$).",
-      "answer_payload": {
-        "options_en": [
-          "$x = 0$",
-          "$x = 1$",
-          "$x = -1$",
-          "$x = e$"
-        ],
-        "options_he": [
-          "$x = 0$",
-          "$x = 1$",
-          "$x = -1$",
-          "$x = e$"
-        ],
-        "correct_index": 1
-      },
-      "explanation_en": "Product rule: $f'(x) = e^{-x} + x(-e^{-x}) = e^{-x}(1-x)$. Setting $f'(x)=0$: $e^{-x} > 0$ always, so $1-x=0 \\Rightarrow x=1$.",
-      "explanation_he": "כלל מכפלה: $f'(x) = e^{-x}(1-x)$. השוואה לאפס: $e^{-x} > 0$ תמיד, ולכן $1-x=0 \\Rightarrow x=1$."
+      "ord": 8
     },
     {
-      "id": "q10",
-      "kind": "open",
-      "difficulty": "hard",
-      "skill_atoms": [
-        "derivatives_exp_log_logarithmic_differentiation"
-      ],
-      "stem_en": "Use logarithmic differentiation to find the derivative of $y = x^x$ (for $x > 0$). Explain each step.",
-      "stem_he": "השתמש בגזירה לוגריתמית למציאת נגזרת $y = x^x$ (עבור $x > 0$). הסבר כל שלב.",
-      "answer_payload": {
-        "rubric_en": "Takes ln of both sides: ln y = x ln x. Differentiates implicitly: y'/y = ln x + 1. Multiplies by y = x^x: y' = x^x(ln x + 1). Identifies that x^x cannot be treated as a power (variable base) or exponential (variable exponent) separately — logarithmic differentiation handles both.",
-        "rubric_he": "לוקח $\\ln$ משני הצדדים: $\\ln y = x \\ln x$. גוזר סמוית: $y'/y = \\ln x + 1$. כופל ב-$y = x^x$: $y' = x^x(\\ln x + 1)$. מסביר שאי-אפשר לטפל ב-$x^x$ כחזקה או כאקספוננט בנפרד."
-      },
-      "explanation_en": "$\\ln y = x \\ln x$. Differentiate: $y'/y = \\ln x + x \\cdot (1/x) = \\ln x + 1$. So $y' = x^x(\\ln x + 1)$.",
-      "explanation_he": "$\\ln y = x \\ln x$. גזירה: $y'/y = \\ln x + 1$. ולכן $y' = x^x(\\ln x + 1)$.",
-      "points_level_min": "university"
-    },
-    {
-      "id": "derivatives_exponential_logarithm-facet-graphical_derivative",
       "kind": "open",
       "difficulty": "medium",
-      "facets": [
-        "graphical_derivative"
-      ],
+      "stem_en": "Given $f(x)=(x-1)e^x$.\n(a) Find where it meets the axes.\n(b) Find the extremum and say what kind it is.\n(c) Where does the function go down?",
+      "stem_he": "נתונה $f(x)=(x-1)e^x$.\n(א) מצאו את נקודות החיתוך עם הצירים.\n(ב) מצאו את נקודת הקיצון וקבעו את סוגה.\n(ג) באיזה תחום הפונקציה יורדת?",
+      "correct_answer": "(0,-1)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "(0,-1)"
+        ]
+      },
+      "explanation_en": "(a) $x-1=0$ gives $(1,0)$. $f(0)=-1$ gives $(0,-1)$.\n\n(b) $f'(x)=e^x+(x-1)e^x=xe^x$. It is zero at $x=0$. Before it is negative and after it positive, so $(0,-1)$ is a minimum.\n\n(c) $x<0$.",
+      "explanation_he": "(א) $x-1=0$ נותן $(1,0)$. $f(0)=-1$ נותן $(0,-1)$.\n\n(ב) $f'(x)=e^x+(x-1)e^x=xe^x$. מתאפסת ב-$x=0$. לפניו שלילית ואחריו חיובית, ולכן $(0,-1)$ מינימום.\n\n(ג) $x<0$.",
       "skill_atoms": [
-        "derivatives_exp_log_basic_e",
+        "derivatives_exp_log_basic_e"
+      ],
+      "needs_review": true,
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=\\ln(x^2-4x+5)$.\n(a) Explain why the function is defined for every $x$.\n(b) Find $f'(x)$ and the extremum.\n(c) Find the equation of the tangent at $x=3$.",
+      "stem_he": "נתונה $f(x)=\\ln(x^2-4x+5)$.\n(א) הסבירו למה הפונקציה מוגדרת לכל $x$.\n(ב) מצאו את $f'(x)$ ואת נקודת הקיצון.\n(ג) מצאו את משוואת המשיק ב-$x=3$.",
+      "correct_answer": "(2,0)",
+      "answer_payload": {
+        "acceptable_answers": [
+          "(2,0)"
+        ]
+      },
+      "explanation_en": "(a) $x^2-4x+5=(x-2)^2+1$, and that is always at least $1$, so positive.\n\n(b) $f'(x)=\\frac{2x-4}{x^2-4x+5}$. It is zero at $x=2$, and $f(2)=\\ln1=0$. Before $2$ it is negative and after it positive: a minimum at $(2,0)$.\n\n(c) $f(3)=\\ln2$, $f'(3)=\\frac22=1$. The tangent: $y=x-3+\\ln2$.",
+      "explanation_he": "(א) $x^2-4x+5=(x-2)^2+1$, וזה תמיד לפחות $1$, כלומר חיובי.\n\n(ב) $f'(x)=\\frac{2x-4}{x^2-4x+5}$. מתאפסת ב-$x=2$, ו-$f(2)=\\ln1=0$. לפני $2$ שלילית ואחריו חיובית: מינימום ב-$(2,0)$.\n\n(ג) $f(3)=\\ln2$, $f'(3)=\\frac22=1$. המשיק: $y=x-3+\\ln2$.",
+      "skill_atoms": [
+        "derivatives_exp_log_chain_rule",
+        "derivatives_exp_log_ln"
+      ],
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f(x)=x^2-50\\ln x$. At which $x$ is the minimum?",
+      "stem_he": "$f(x)=x^2-50\\ln x$. באיזה $x$ נמצא המינימום?",
+      "correct_answer": "5",
+      "answer_payload": {
+        "value": 5
+      },
+      "explanation_en": "$2x-\\frac{50}{x}=0$, so $x^2=25$ and $x=5$.",
+      "explanation_he": "$2x-\\frac{50}{x}=0$, ולכן $x^2=25$ ו-$x=5$.",
+      "skill_atoms": [
+        "derivatives_exp_log_ln"
+      ],
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "$f(x)=2^x$. Find $f'(4)$, to one decimal place.",
+      "stem_he": "$f(x)=2^x$. מצאו את $f'(4)$, מעוגל לספרה אחת אחרי הנקודה.",
+      "correct_answer": "11.1",
+      "answer_payload": {
+        "value": 11.1
+      },
+      "explanation_en": "$16\\ln2\\approx11.1$.",
+      "explanation_he": "$16\\ln2\\approx11.1$.",
+      "skill_atoms": [
+        "derivatives_exp_log_other_bases"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $f(x)=\\ln x+\\frac3x$.\n(a) Find the domain.\n(b) Find the extremum and say what kind it is.\n(c) Explain why the graph does not meet the $x$ axis.",
+      "stem_he": "נתונה $f(x)=\\ln x+\\frac3x$.\n(א) מצאו את תחום ההגדרה.\n(ב) מצאו את נקודת הקיצון וקבעו את סוגה.\n(ג) הסבירו למה הגרף לא חותך את ציר $x$.",
+      "correct_answer": "3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "3"
+        ]
+      },
+      "explanation_en": "(a) $x>0$.\n\n(b) $f'(x)=\\frac1x-\\frac{3}{x^2}=\\frac{x-3}{x^2}$. It is zero at $x=3$. $f'(1)<0$, $f'(4)>0$, so a minimum at $(3,\\ln3+1)$.\n\n(c) The least value is $\\ln3+1\\approx2.1$, which is positive. So the whole graph is above the axis.",
+      "explanation_he": "(א) $x>0$.\n\n(ב) $f'(x)=\\frac1x-\\frac{3}{x^2}=\\frac{x-3}{x^2}$. מתאפסת ב-$x=3$. $f'(1)<0$, $f'(4)>0$, ולכן מינימום ב-$(3,\\ln3+1)$.\n\n(ג) הערך הקטן ביותר הוא $\\ln3+1\\approx2.1$, והוא חיובי. לכן כל הגרף מעל הציר.",
+      "skill_atoms": [
+        "derivatives_exp_log_ln"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A cup of coffee cools down. Its temperature after $x$ minutes is $T(x)=20+60e^{-0.1x}$ degrees.\n(a) What is the temperature at the start?\n(b) Find $T'(x)$. What does its sign say?\n(c) How fast does the coffee cool at the start? Does the rate grow or shrink with time?",
+      "stem_he": "כוס קפה מתקררת. הטמפרטורה אחרי $x$ דקות היא $T(x)=20+60e^{-0.1x}$ מעלות.\n(א) מה הטמפרטורה בהתחלה?\n(ב) מצאו את $T'(x)$. מה אומר הסימן שלה?\n(ג) באיזה קצב הקפה מתקרר בהתחלה? האם הקצב גדל או קטן עם הזמן?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "acceptable_answers": [
+          "6"
+        ]
+      },
+      "explanation_en": "(a) $T(0)=20+60=80$ degrees.\n\n(b) $T'(x)=60\\cdot(-0.1)e^{-0.1x}=-6e^{-0.1x}$. Always negative, so the coffee keeps cooling.\n\n(c) $T'(0)=-6$: it drops $6$ degrees a minute. $e^{-0.1x}$ keeps getting smaller, so the cooling slows down.",
+      "explanation_he": "(א) $T(0)=20+60=80$ מעלות.\n\n(ב) $T'(x)=60\\cdot(-0.1)e^{-0.1x}=-6e^{-0.1x}$. תמיד שלילית, ולכן הקפה מתקרר כל הזמן.\n\n(ג) $T'(0)=-6$: יורד $6$ מעלות בדקה. $e^{-0.1x}$ הולך וקטן, ולכן ההתקררות נהיית איטית יותר.",
+      "skill_atoms": [
         "derivatives_exp_log_chain_rule"
       ],
-      "stem_en": "The bell-shaped graph of $f(x)=e^{-x^2}$ rises to a single maximum at $x=0$ and falls on both sides. From the graph, state the sign of $f'(x)$ for $x<0$ and for $x>0$, and the value of $f'(0)$; then verify by differentiating with the chain rule.",
-      "stem_he": "הגרף הפעמוני של $f(x)=e^{-x^2}$ עולה למקסימום יחיד ב-$x=0$ ויורד משני הצדדים. קבעו מהגרף את סימן $f'(x)$ עבור $x<0$ ועבור $x>0$, ואת ערך $f'(0)$; לאחר מכן אמתו על ידי גזירה עם כלל השרשרת.",
-      "answer_payload": {
-        "rubric_en": "Graph reading: $f$ increases for $x<0$ so $f'>0$ there; the peak at $x=0$ gives $f'(0)=0$; $f$ decreases for $x>0$ so $f'<0$. Verification: $f'(x)=e^{-x^2}\\cdot(-2x)=-2xe^{-x^2}$. Since $e^{-x^2}>0$ for all $x$, the sign of $f'$ is the sign of $-2x$ — positive for $x<0$, zero at $0$, negative for $x>0$. Match confirmed.",
-        "rubric_he": "קריאה מהגרף: $f$ עולה עבור $x<0$ ולכן שם $f'>0$; הפסגה ב-$x=0$ נותנת $f'(0)=0$; $f$ יורדת עבור $x>0$ ולכן $f'<0$. אימות: $f'(x)=-2xe^{-x^2}$. מכיוון ש-$e^{-x^2}>0$ לכל $x$, סימן $f'$ הוא סימן $-2x$ — חיובי עבור $x<0$, אפס ב-$0$, שלילי עבור $x>0$. ההתאמה מאושרת."
-      },
-      "explanation_en": "The exponential factor is always positive, so the sign of the derivative of $e^{g(x)}$ is entirely determined by $g'(x)$. This is why graph reading is fast for exponential composites: monotonicity of $f$ mirrors the sign of the inner derivative.",
-      "explanation_he": "הגורם המעריכי תמיד חיובי, ולכן סימן הנגזרת של $e^{g(x)}$ נקבע כולו על ידי $g'(x)$. לכן קריאה מהגרף מהירה עבור הרכבות מעריכיות: המונוטוניות של $f$ משקפת את סימן הנגזרת הפנימית."
+      "needs_review": true,
+      "ord": 14
     }
   ],
   "agent_hints": {
-    "key_insights": [
-      "e^x is the unique function that equals its own derivative — this is the definition of e.",
-      "Chain rule on ln: d/dx[ln(g)] = g'/g. The numerator is always the derivative of the argument.",
-      "For other bases a^x: multiply by ln(a). Forgetting this factor is a common Bagrut error.",
-      "Logarithmic differentiation handles y = x^x and products of many terms — take ln, differentiate, multiply by y."
-    ],
-    "common_misconceptions": [
-      {
-        "wrong": "d/dx[e^x] = x·e^(x-1) (treating like power rule)",
-        "correction": "e^x is NOT a power. The rule is (e^x)' = e^x. Power rule applies only when the BASE is x, not e.",
-        "detect_phrase_en": "bring down the exponent",
-        "detect_phrase_he": "מוריד את המעריך"
-      },
-      {
-        "wrong": "d/dx[ln(3x+1)] = 1/(3x+1) (forgot inner derivative)",
-        "correction": "Chain rule: numerator = (3x+1)' = 3. Answer: 3/(3x+1).",
-        "detect_phrase_en": "forgot the numerator",
-        "detect_phrase_he": "שכחתי את המונה"
-      }
-    ],
-    "tutor_pacing_hint": "Establish (e^x)' = e^x and (ln x)' = 1/x as the two anchor rules. Then introduce chain rule composites. Logarithmic differentiation comes last and only when needed.",
-    "diagnostic_signals": {
-      "applies power rule to e^x": "Ask: is the base a variable or a constant? Power rule is for variable base; exp rule is for e.",
-      "omits ln(a) factor for a^x": "Ask learner to differentiate 2^x from scratch using e^(x ln 2) = e^(g(x))."
-    },
     "skill_atoms_unlocked": [
       "derivatives_exp_log_basic_e",
       "derivatives_exp_log_ln",
       "derivatives_exp_log_chain_rule",
-      "derivatives_exp_log_other_bases",
-      "derivatives_exp_log_logarithmic_differentiation"
-    ]
-  }
+      "derivatives_exp_log_other_bases"
+    ],
+    "key_insights": [
+      "For e to the x the height and the slope are the same number.",
+      "With ln the inside goes to the denominator and its derivative to the numerator."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "Bringing the power of e down as with x to the n",
+        "correction": "The variable is in the power, so e to the u stays and is multiplied by u prime.",
+        "detect_phrase_en": "x times e to the x minus 1",
+        "detect_phrase_he": "x כפול e בחזקת x פחות 1"
+      },
+      {
+        "wrong": "Forgetting the domain of ln",
+        "correction": "What is inside ln must be positive. Throw out solutions outside the domain.",
+        "detect_phrase_en": "x equals minus two is also a solution",
+        "detect_phrase_he": "גם מינוס שתיים פתרון"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "derivatives_chain_rule"
+    ],
+    "coach_drill_skills": [
+      "e_with_inside",
+      "ln_with_inside",
+      "domain_first"
+    ],
+    "tutor_pacing_hint": "Compare height and slope on the graph of e before giving the rule."
+  },
+  "est_minutes": 40,
+  "version": 2
 }

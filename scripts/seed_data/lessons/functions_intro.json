@@ -5,956 +5,1047 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Introduction to Functions — 3pt foundations",
-  "title_he": "מבוא לפונקציות — יסודות 3 יח׳",
-  "summary_en": "Taught for the 3-unit track: concrete numbers first, short procedures, and light word problems. Function definition, domain, range, function notation, vertical line test, and basic operations on functions.",
-  "summary_he": "נלמד למסלול 3 יח׳: מספרים קונקרטיים תחילה, הליכים קצרים, ובעיות מילוליות קלות. הגדרת פונקציה, תחום, טווח, סימון פונקציה, מבחן הישר האנכי ופעולות בסיסיות על פונקציות.",
+  "title_en": "What a function is, and how to read it",
+  "title_he": "מהי פונקציה, ואיך קוראים אותה",
+  "summary_en": "One number goes in, one comes out. How to put numbers in, how to go backwards, and what a graph tells you.",
+  "summary_he": "נכנס מספר אחד, יוצא מספר אחד. איך מציבים, איך חוזרים אחורה, ומה הגרף מספר.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "What is a Function?",
-      "title_he": "מהי פונקציה?",
-      "body_en_md": "A **function** is a rule that assigns to each input exactly one output. Think of it as a machine: you feed in a number $x$, the function applies its rule, and out comes a single value $f(x)$. If one input could produce two different outputs, the rule is **not** a function — that violates the core definition.\n\n**Real-life examples:**\n- Each student's ID number maps to exactly one final grade (a function).\n- A vending machine: press button A3 → receive one specific snack (a function).\n- **Not** a function: one ID number linked to two different official grades in the same course.\n\nFunctions are the central object of study from algebra through calculus. Every graph you sketch, every equation you solve, and every physics formula you use can be viewed through the lens of \"input → output.\" In Israeli Bagrut (3–4 units), function questions test domain restrictions, evaluation $f(a)$, composition $f(g(x))$, and the vertical line test on graphs. Mastering notation and domain rules here unlocks `concept:functions_linear`, `concept:analytic_geometry`, and later calculus topics.",
-      "body_he_md": "**פונקציה** היא כלל שמשייך לכל קלט בדיוק פלט אחד. דמיינו מכונה: מזינים מספר $x$, הפונקציה מפעילה את הכלל, ויוצא ערך יחיד $f(x)$. אם קלט אחד יכול לייצר שני פלטים שונים — זו **לא** פונקציה, כי זה סותר את ההגדרה.\n\n**דוגמאות מהחיים:**\n- מספר ת.ז. של תלמיד → ציון סופי יחיד (פונקציה).\n- מכונת ממכר: לוחצים על כפתור A3 → מקבלים חטיף ספציפי אחד (פונקציה).\n- **לא** פונקציה: ת.ז. אחת המקושרת לשני ציונים רשמיים שונים באותו קורס.\n\nפונקציות הן האובייקט המרכזי בלימוד מעבר לאלגברה ועד חדו\"א. כל גרף, כל משוואה וכל נוסחה בפיזיקה ניתנים לראייה כ\"קלט → פלט\". בבגרות (3–4 יחידות) בודקים הגבלות תחום, חישוב $f(a)$, הרכבה $f(g(x))$ ומבחן הישר האנכי על גרפים. שליטה בסימון ובכללי תחום כאן פותחת את `concept:functions_linear`, `concept:analytic_geometry` ונושאי חדו\"א בהמשך."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Function, Domain, Range, Notation",
-      "title_he": "פונקציה, תחום, טווח, סימון",
-      "body_en_md": "**Function:** A relation $f: A \\to B$ assigns to each element $x \\in A$ exactly one value $f(x) \\in B$. The set $A$ is the **domain**; $B$ is the **codomain** (the target set). The **range** is the set of values actually produced: $\\{f(x) : x \\in A\\}$.\n\n**Domain restrictions for algebraic functions:**\n- **Denominator:** set every denominator equal to zero and exclude those $x$-values. For $\\dfrac{1}{x-5}$, exclude $x=5$.\n- **Even roots (square root, fourth root):** the expression under the root must be $\\ge 0$. For $\\sqrt{x-4}$, require $x-4 \\ge 0$.\n- **Combined:** both rules apply simultaneously — find the intersection of allowed values.\n\n**Notation:** $f(x)$ reads \"the value of $f$ at $x$.\" The symbol $f(3)$ means substitute $x=3$ into the formula. $f(a+1)$ means replace **every** $x$ with $(a+1)$ — not add $1$ to $f(x)$.\n\n**Vertical Line Test:** A graph in the $xy$-plane represents a function if and only if every vertical line $x=c$ intersects the graph **at most once**. Circles and sideways parabolas fail this test because one $x$ maps to two $y$-values.\n\n**Table and arrow diagrams:** A table of $(x, f(x))$ pairs defines a function when no $x$ repeats with different $f(x)$ values. Arrow diagrams from domain to range must have exactly one arrow leaving each input.",
-      "body_he_md": "**פונקציה:** יחס $f: A \\to B$ משייך לכל $x \\in A$ בדיוק ערך אחד $f(x) \\in B$. הקבוצה $A$ היא **התחום**; $B$ היא **קבוצת היעד**. **הטווח** הוא קבוצת הערכים שבפועל מתקבלים: $\\{f(x) : x \\in A\\}$.\n\n**הגבלות תחום בפונקציות אלגבריות:**\n- **מכנה:** משווים כל מכנה לאפס ומוציאים את ערכי $x$ האלה. ב-$\\dfrac{1}{x-5}$ מוציאים $x=5$.\n- **שורש זוגי (ריבועי, רביעי):** הביטוי תחת השורש חייב להיות $\\ge 0$. ב-$\\sqrt{x-4}$ נדרש $x-4 \\ge 0$.\n- **משולב:** שני הכללים יחד — מוצאים את חיתוך הערכים המותרים.\n\n**סימון:** $f(x)$ פירושו \"ערך $f$ ב-$x$.\" הסימן $f(3)$ אומר להציב $x=3$ בנוסחה. $f(a+1)$ פירושו להחליף **כל** $x$ ב-$(a+1)$ — לא להוסיף $1$ ל-$f(x)$.\n\n**מבחן הישר האנכי:** גרף במישור $xy$ מייצג פונקציה אמ\"מ כל ישר אנכי $x=c$ חותך את הגרף **לכל היותר פעם אחת**. מעגלים ופרבולות שוכבות נכשלים כי $x$ אחד מתאים לשני ערכי $y$.\n\n**טבלאות ודיאגרמות חצים:** טבלת זוגות $(x, f(x))$ מגדירה פונקציה כשאין $x$ שחוזר עם $f(x)$ שונה. בדיאגרמת חצים מן התחום לטווח — מכל קלט יוצא בדיוק חץ אחד."
+      "title_en": "How much will the ride cost?",
+      "title_he": "כמה תעלה הנסיעה?",
+      "body_en_md": "You get into a taxi. The fare starts at 12 shekels, and every kilometre adds 4 more.\n\nMove the distance and see what happens to the price. Every distance has **one price**. The same ride never costs both 20 and 30.\n\nA link like this is called a **function**: one number goes in, and one number comes out.",
+      "body_he_md": "נכנסתם למונית. התשלום מתחיל ב-12 שקלים, ועל כל קילומטר מוסיפים עוד 4.\n\nהזיזו את המרחק וראו מה קורה למחיר. לכל מרחק יש **מחיר אחד**. אין מצב שאותה נסיעה עולה גם 20 וגם 30.\n\nלקשר כזה קוראים **פונקציה**: נכנס מספר אחד, ויוצא מספר אחד.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "start": 3,
+          "label_he": "קילומטרים",
+          "label_en": "Kilometres"
+        },
+        "readouts": [
+          {
+            "value": "12+4t",
+            "label_he": "המחיר בשקלים",
+            "label_en": "The price in shekels"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              10
+            ],
+            "y": [
+              0,
+              56
+            ],
+            "curves": [
+              {
+                "f": "4x+12"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "t",
+                  "12+4t"
+                ],
+                "text": "{12+4t}"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  "t",
+                  0
+                ],
+                "to": [
+                  "t",
+                  "12+4t"
+                ],
+                "dashed": true,
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              0,
+              2,
+              4,
+              6,
+              8,
+              10
+            ],
+            "yticks": [
+              12,
+              20,
+              30,
+              40,
+              50
+            ],
+            "caption_he": "מוצאים את המרחק למטה, עולים לקו, וקוראים את המחיר.",
+            "caption_en": "Find the distance below, go up to the line, and read the price.",
+            "xlabel_he": "ק\"מ",
+            "xlabel_en": "km",
+            "ylabel_he": "מחיר",
+            "ylabel_en": "price"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה עולה נסיעה של 5 קילומטרים?",
+            "prompt_en": "How much does a ride of 5 kilometres cost?",
+            "accept": [
+              "32"
+            ],
+            "hint_he": "ארבעה שקלים לכל קילומטר, ועוד 12 של ההתחלה.",
+            "hint_en": "Four shekels for each kilometre, plus the 12 at the start.",
+            "right_he": "$4\\cdot5+12=32$ שקלים.",
+            "right_en": "$4\\cdot5+12=32$ shekels.",
+            "slips": [
+              {
+                "answer": "20",
+                "say_he": "אלה רק הקילומטרים. חסרים 12 השקלים של ההתחלה.",
+                "say_en": "That is only the kilometres. The starting 12 is missing."
+              },
+              {
+                "answer": "80",
+                "say_he": "ה-12 משולמים פעם אחת, לא על כל קילומטר.",
+                "say_en": "The 12 is paid once, not for every kilometre."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Operations on Functions",
-      "title_he": "פעולות על פונקציות",
-      "body_en_md": "Beyond evaluation, functions combine through **arithmetic** and **composition**.\n\n**Arithmetic on functions** (shared domain required):\n$$(f+g)(x)=f(x)+g(x), \\quad (f-g)(x)=f(x)-g(x),$$\n$$(f\\cdot g)(x)=f(x)\\cdot g(x), \\quad \\left(\\frac{f}{g}\\right)(x)=\\frac{f(x)}{g(x)} \\text{ where } g(x)\\ne0.$$\n\n**Composition:** $(f\\circ g)(x)=f(g(x))$ — apply $g$ first, then feed the result into $f$. Order matters: $(f\\circ g)(x) \\ne (g\\circ f)(x)$ in general. Read \"$f$ composed with $g$\" as \"start with $g$.\"\n\n**Equality of functions:** $f=g$ if and only if they share the same domain and $f(x)=g(x)$ for every $x$ in that domain. Two formulas that look different may define the same function after simplification.\n\n**Evaluating $f(a+1)$ vs. $f(x)+1$:** For $f(x)=x^2$, we have $f(x+1)=(x+1)^2=x^2+2x+1$, but $f(x)+1=x^2+1$. These differ by $2x$ — a classic exam trap.\n\n**Finding inputs from outputs:** To solve $f(x)=c$, set the formula equal to $c$ and solve for $x$. For $f(x)=x^2$, the equation $x^2=25$ gives $x=\\pm5$ because squaring is not one-to-one.\n\n**Range analysis:** For simple functions, describe all possible outputs. $f(x)=x^2$ has range $[0,\\infty)$ on $\\mathbb{R}$. $|x|$ also outputs non-negative values. Rational functions require analyzing asymptotes and excluded values.\n\n**Inverse preview:** Functions $f$ and $g$ are inverses when $f(g(x))=x$ and $g(f(x))=x$ on their domains — composition returning the identity.",
-      "body_he_md": "מעבר להצבה, פונקציות משתלבות ב**חשבון** וב**הרכבה**.\n\n**פעולות חשבון על פונקציות** (נדרש תחום משותף):\n$$(f+g)(x)=f(x)+g(x), \\quad (f-g)(x)=f(x)-g(x),$$\n$$(f\\cdot g)(x)=f(x)\\cdot g(x), \\quad \\left(\\frac{f}{g}\\right)(x)=\\frac{f(x)}{g(x)} \\text{ when } g(x)\\ne0.$$\n\n**הרכבה:** $(f\\circ g)(x)=f(g(x))$ — מפעילים קודם $g$, ואז מזינים את התוצאה ל-$f$. הסדר חשוב: $(f\\circ g)(x) \\ne (g\\circ f)(x)$ בדרך כלל. \"$f$ מורכבת עם $g$\" = \"מתחילים מ-$g$.\"\n\n**שוויון פונקציות:** $f=g$ אמ\"מ יש להן אותו תחום ו-$f(x)=g(x)$ לכל $x$ בתחום. שתי נוסחאות שנראות שונה עלולות להגדיר אותה פונקציה אחרי פישוט.\n\n**$f(a+1)$ לעומת $f(x)+1$:** עבור $f(x)=x^2$, מתקבל $f(x+1)=(x+1)^2=x^2+2x+1$, אבל $f(x)+1=x^2+1$. ההפרש הוא $2x$ — מלכודת בחינה קלאסית.\n\n**מציאת קלט מתוצאה:** לפתרון $f(x)=c$ משווים את הנוסחה ל-$c$ ופותרים עבור $x$. ב-$f(x)=x^2$, המשוואה $x^2=25$ נותנת $x=\\pm5$ כי העלאה בריבוע אינה חד-חד-ערכית.\n\n**ניתוח טווח:** בפונקציות פשוטות מתארים את כל הפלטים האפשריים. ל-$f(x)=x^2$ הטווח הוא $[0,\\infty)$ על $\\mathbb{R}$. גם $|x|$ מוציא ערכים לא-שליליים. בפונקציות רציונליות בודקים אסימפטוטות וערכים מוחרגים.\n\n**תצוגה מקדימה של הופכיות:** $f$ ו-$g$ הופכיות כאשר $f(g(x))=x$ ו-$g(f(x))=x$ בתחומן — הרכבה שמחזירה את פונקציית הזהות."
+      "title_en": "How to write it: f(x)",
+      "title_he": "איך כותבים את זה: f(x)",
+      "body_en_md": "The taxi price is written like this:\n\n$$f(x)=4x+12$$\n\n- $x$ is what goes **in**: the distance.\n- $f(x)$ is what comes **out**: the price.\n\nTo find $f(3)$, put $3$ wherever you see $x$: $f(3)=4\\cdot3+12=24$.\n\nIf a negative number goes in, write it in brackets: for $g(x)=x^2$ you get $g(-3)=(-3)^2=9$.",
+      "body_he_md": "את מחיר המונית כותבים כך:\n\n$$f(x)=4x+12$$\n\n- $x$ הוא מה ש**נכנס**: המרחק.\n- $f(x)$ הוא מה ש**יוצא**: המחיר.\n\nכדי למצוא את $f(3)$ שמים $3$ בכל מקום שכתוב בו $x$: $f(3)=4\\cdot3+12=24$.\n\nאם נכנס מספר שלילי, כותבים אותו בסוגריים: עבור $g(x)=x^2$ מקבלים $g(-3)=(-3)^2=9$.",
+      "step": {
+        "key_he": "$f(3)$ הוא מה שיוצא כשנכנס $3$. זה לא $f$ כפול $3$.",
+        "key_en": "$f(3)$ is what comes out when $3$ goes in. It is not $f$ times $3$.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "אותה פונקציה בטבלה:\n\n| נכנס $x$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| יוצא $f(x)$ | $12$ | $16$ | $20$ | $24$ |\n\nכל עמודה היא משפט אחד. העמודה האחרונה אומרת $f(3)=24$.",
+            "body_en": "The same function as a table:\n\n| In: $x$ | $0$ | $1$ | $2$ | $3$ |\n|---|---|---|---|---|\n| Out: $f(x)$ | $12$ | $16$ | $20$ | $24$ |\n\nEach column is one sentence. The last one says $f(3)=24$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "בגרף, $x$ הוא כמה הולכים ימינה ו-$f(x)$ הוא כמה עולים. לכן $f(3)=24$ הוא הנקודה $(3,24)$.",
+            "body_en": "On a graph, $x$ is how far you go right and $f(x)$ is how far you go up. So $f(3)=24$ is the point $(3,24)$.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                0,
+                6
+              ],
+              "y": [
+                0,
+                40
+              ],
+              "curves": [
+                {
+                  "f": "4x+12"
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    3,
+                    24
+                  ],
+                  "text": "(3, 24)"
+                }
+              ],
+              "segments": [
+                {
+                  "from": [
+                    3,
+                    0
+                  ],
+                  "to": [
+                    3,
+                    24
+                  ],
+                  "dashed": true,
+                  "tone": "accent"
+                },
+                {
+                  "from": [
+                    0,
+                    24
+                  ],
+                  "to": [
+                    3,
+                    24
+                  ],
+                  "dashed": true,
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [
+                0,
+                3,
+                6
+              ],
+              "yticks": [
+                12,
+                24
+              ],
+              "alt_he": "ישר עולה עם הנקודה שלוש, עשרים וארבע.",
+              "alt_en": "A rising line with the point three, twenty-four."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "קראו את $f(3)=24$ בקול: \"כשנכנס 3, יוצא 24\". אם אפשר להגיד את המשפט הזה, הבנתם את הסימון.",
+            "body_en": "Read $f(3)=24$ aloud: \"when 3 goes in, 24 comes out\". If you can say that sentence, you have understood the notation."
+          },
+          {
+            "kind": "life",
+            "body_he": "מכונת חטיפים: לוחצים על מספר, ויוצא מוצר אחד. לחיצה על 7 לא נותנת פעם במבה ופעם שוקולד. שני כפתורים שונים כן יכולים לתת אותו חטיף.",
+            "body_en": "A snack machine: you press a number and one product comes out. Pressing 7 never gives crisps one time and chocolate another. Two different buttons may give the same snack."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "נתון $f(x)=2x+1$. כמה זה $f(6)$?",
+            "prompt_en": "Given $f(x)=2x+1$. What is $f(6)$?",
+            "accept": [
+              "13"
+            ],
+            "hint_he": "שימו $6$ במקום $x$.",
+            "hint_en": "Put $6$ in place of $x$.",
+            "right_he": "$2\\cdot6+1=13$.",
+            "right_en": "$2\\cdot6+1=13$.",
+            "slips": [
+              {
+                "answer": "27",
+                "say_he": "$2x$ זה $2$ כפול $6$, ולא הספרות 2 ו-6 זו ליד זו.",
+                "say_en": "Here $2x$ means $2$ times $6$, not the digits 2 and 6."
+              }
+            ]
+          },
+          {
+            "prompt_he": "נתון $f(x)=x^2-3$. כמה זה $f(-2)$?",
+            "prompt_en": "Given $f(x)=x^2-3$. What is $f(-2)$?",
+            "accept": [
+              "1"
+            ],
+            "hint_he": "כתבו את 2- בסוגריים, ואז העלו בריבוע.",
+            "hint_en": "Write -2 in brackets, and then square it.",
+            "right_he": "$(-2)^2-3=4-3=1$.",
+            "right_en": "$(-2)^2-3=4-3=1$.",
+            "slips": [
+              {
+                "answer": "-7",
+                "say_he": "$(-2)^2$ הוא $+4$. מינוס כפול מינוס נותן פלוס.",
+                "say_en": "$(-2)^2$ is $+4$. A minus times a minus is a plus."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "The other way: we paid 40. How far did we go?",
+      "title_he": "ובכיוון ההפוך: שילמנו 40. כמה נסענו?",
+      "body_en_md": "**The taxi price is $f(x)=4x+12$. You paid 40 shekels. How many kilometres did you go?**\n\n1. This time we know what came **out**: $f(x)=40$. We are looking for what went in.\n2. Write the formula in place of $f(x)$: $4x+12=40$.\n3. Take away 12: $4x=28$.\n4. Divide by 4: $x=7$.\n5. Check: $f(7)=4\\cdot7+12=40$. Correct.\n\nYou went 7 kilometres.",
+      "body_he_md": "**מחיר המונית הוא $f(x)=4x+12$. שילמתם 40 שקלים. כמה קילומטרים נסעתם?**\n\n1. הפעם נתון מה ש**יצא**: $f(x)=40$. מחפשים מה נכנס.\n2. כותבים את הנוסחה במקום $f(x)$: $4x+12=40$.\n3. מורידים 12: $4x=28$.\n4. מחלקים ב-4: $x=7$.\n5. בודקים: $f(7)=4\\cdot7+12=40$. נכון.\n\nנסעתם 7 קילומטרים.",
+      "step": {
+        "key_he": "נתון x? מציבים. נתונה התוצאה? פותרים משוואה.",
+        "key_en": "You know x? Put it in. You know the result? Solve an equation.",
+        "tries": [
+          {
+            "prompt_he": "נתון $f(x)=5x-3$. איזו שאלה דורשת לפתור משוואה?",
+            "prompt_en": "Given $f(x)=5x-3$. Which question needs an equation?",
+            "options_he": [
+              "מצאו את $f(4)$",
+              "מצאו $x$ שעבורו $f(x)=12$"
+            ],
+            "options_en": [
+              "Find $f(4)$",
+              "Find $x$ for which $f(x)=12$"
+            ],
+            "correct": 1,
+            "hint_he": "באיזו מהן כבר יודעים מה נכנס?",
+            "hint_en": "In which one do you already know what goes in?",
+            "right_he": "$5x-3=12$, ולכן $x=3$. בשאלה האחרת רק מציבים: $f(4)=17$.",
+            "right_en": "$5x-3=12$, so $x=3$. In the other one you just put the number in: $f(4)=17$."
+          },
+          {
+            "prompt_he": "נתון $f(x)=2x-3$. עבור איזה $x$ מתקיים $f(x)=7$?",
+            "prompt_en": "Given $f(x)=2x-3$. For which $x$ is $f(x)=7$?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "כתבו $2x-3=7$.",
+            "hint_en": "Write $2x-3=7$.",
+            "right_he": "$2x=10$, ולכן $x=5$.",
+            "right_en": "$2x=10$, so $x=5$.",
+            "slips": [
+              {
+                "answer": "11",
+                "say_he": "זה $f(7)$. כאן $7$ הוא מה שיצא, לא מה שנכנס.",
+                "say_en": "That is $f(7)$. Here $7$ is what came out, not what went in."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Domain, Range, and the Vertical Line Test",
-      "title_he": "תחום, טווח ומבחן הישר האנכי",
-      "body_en_md": "Beyond the basic definition, Bagrut items probe **domain restrictions**, **range description**, and the **vertical line test** as a graphical filter.\n\n**Domain checklist (algebraic):**\n1. Exclude zeros of every denominator.\n2. For even roots, require the radicand $\\ge 0$.\n3. Intersect all restrictions; write the answer in interval or set notation.\n\n**Range intuition:** For $f(x)=x^2$ on $\\mathbb{R}$, outputs are $[0,\\infty)$. For linear $f(x)=mx+b$ with $m\\neq 0$, the range is all reals. For $f(x)=\\sqrt{x}$, the range is $[0,\\infty)$.\n\n**Vertical line test:** A curve is a function graph iff every vertical line meets it at most once. Circles $x^2+y^2=r^2$ fail; sideways parabolas fail. This test connects the algebraic definition (unique output) to a picture you can sketch in seconds.\n\n**Notation traps:** $f(a+1)$ substitutes the whole expression; $f(x)+1$ adds after evaluating. These differ for nonlinear $f$. Composition $(f\\circ g)(x)=f(g(x))$ always applies $g$ first.\n\n**Exam habit:** Before computing $f(c)$, ask \"is $c$ in the domain?\" Undefined answers lose full credit even if arithmetic later looks neat.",
-      "body_he_md": "מעבר להגדרה הבסיסית, שאלות בגרות בודקות **הגבלות תחום**, **תיאור טווח**, ואת **מבחן הישר האנכי** כמסנן גרפי.\n\n**רשימת תחום (אלגברי):**\n1. מוציאים אפסי כל מכנה.\n2. בשורש זוגי דורשים ביטוי $\\ge 0$.\n3. חותכים את כל ההגבלות; כותבים בקטע או בקבוצה.\n\n**אינטואיציית טווח:** ל-$f(x)=x^2$ על $\\mathbb{R}$ הטווח $[0,\\infty)$. ללינארית עם $m\\neq 0$ — כל הממשיים. ל-$\\sqrt{x}$ — $[0,\\infty)$.\n\n**מבחן הישר האנכי:** עקום הוא גרף פונקציה אמ\"מ כל ישר אנכי פוגש אותו לכל היותר פעם אחת. מעגלים נכשלים; פרבולות שוכבות נכשלות.\n\n**מלכודות סימון:** $f(a+1)$ מציב את כל הביטוי; $f(x)+1$ מוסיף אחרי החישוב. בהרכבה תמיד מפעילים קודם את הפנימית.\n\n**הרגל בחינה:** לפני $f(c)$ שואלים האם $c$ בתחום. ערך לא מוגדר מפסיד ניקוד גם אם החשבון אחר כך נראה מסודר."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Domain and Evaluation",
-      "title_he": "דוגמה פתורה 1 — תחום וחישוב ערך",
-      "body_en_md": "**Given** $f(x)=\\dfrac{x+1}{x-3}$.\n\nThis rational function combines domain analysis (denominator) with direct evaluation and substitution of expressions for $x$.\n\n### Move 1: Find the domain\nThe denominator $x-3$ cannot be zero, so $x \\ne 3$. Domain: $\\mathbb{R}\\setminus\\{3\\}$ — all real numbers except $3$.\n\n### Move 2: Evaluate $f(0)$\nSubstitute $x=0$: $f(0)=\\dfrac{0+1}{0-3}=\\dfrac{1}{-3}=-\\dfrac{1}{3}$.\n\n### Move 3: Evaluate $f(5)$\n$f(5)=\\dfrac{5+1}{5-3}=\\dfrac{6}{2}=3$. Quick check: $5$ is in the domain because $5 \\ne 3$ ✓.\n\n### Move 4: Evaluate $f(a^2)$\nReplace $x$ with $a^2$ everywhere: $f(a^2)=\\dfrac{a^2+1}{a^2-3}$. This is valid when $a^2 \\ne 3$, i.e. $a \\ne \\pm\\sqrt{3}$.\n\n### Move 5: Quick domain sanity check\nPick a value in the domain, e.g. $x=1$: $f(1)=\\dfrac{2}{-2}=-1$ ✓. Pick the excluded value: $f(3)$ would divide by zero — undefined ✓.\n\n**Strategy note:** When the input is an expression (not just a number), substitute the entire expression into **every** $x$ in the formula — numerator and denominator. On Bagrut, domain questions often hide inside evaluation items: always check whether your $x$-value is allowed before computing. Rational functions like this appear again when sketching graphs with vertical asymptotes at excluded $x$-values.",
-      "body_he_md": "**נתון** $f(x)=\\dfrac{x+1}{x-3}$.\n\nפונקציה רציונלית זו משלבת ניתוח תחום (מכנה) עם הצבה ישירה והצבת ביטויים במקום $x$.\n\n### צעד 1: מציאת התחום\nהמכנה $x-3$ לא יכול להיות אפס, לכן $x \\ne 3$. תחום: $\\mathbb{R}\\setminus\\{3\\}$ — כל הממשיים חוץ מ-$3$.\n\n### צעד 2: חישוב $f(0)$\nמציבים $x=0$: $f(0)=\\dfrac{0+1}{0-3}=\\dfrac{1}{-3}=-\\dfrac{1}{3}$.\n\n### צעד 3: חישוב $f(5)$\n$f(5)=\\dfrac{5+1}{5-3}=\\dfrac{6}{2}=3$. בדיקה: $5$ בתחום כי $5 \\ne 3$ ✓.\n\n### צעד 4: חישוב $f(a^2)$\nמחליפים $x$ ב-$a^2$ בכל מקום: $f(a^2)=\\dfrac{a^2+1}{a^2-3}$. תקף כאשר $a^2 \\ne 3$, כלומר $a \\ne \\pm\\sqrt{3}$.\n\n### צעד 5: בדיקת תחום מהירה\nבוחרים ערך בתחום, למשל $x=1$: $f(1)=\\dfrac{2}{-2}=-1$ ✓. בערך המוחרג: $f(3)$ יחלק באפס — לא מוגדר ✓.\n\n**הערת אסטרטגיה:** כשהקלט הוא ביטוי (לא רק מספר), מציבים את כל הביטוי ב**כל** $x$ בנוסחה — מונה ומכנה. בבגרות, שאלות תחום לעיתים מוסתרות בתוך הצבות — תמיד בודקים אם ערך $x$ מותר לפני החישוב. פונקציות רציונליות כמו זו חוזרות בשרטוט גרפים עם אסימפטוטות אנכיות בערכי $x$ מוחרגים."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the domain of $g(x)=\\sqrt{5-2x}$.",
-      "body_he_md": "מצאו תחום $g(x)=\\sqrt{5-2x}$.",
-      "checkpoint_solution_en": "We need the domain of $g(x)=\\sqrt{5-2x}$.\n\n**Step 1:** Identify the restriction. A square root requires the radicand (expression underneath) to be non-negative:\n$$5-2x \\ge 0.$$\n\n**Step 2:** Solve the inequality:\n$$5 \\ge 2x \\Rightarrow x \\le \\dfrac{5}{2}.$$\n\n**Step 3:** Write the domain in interval notation: $(-\\infty, \\dfrac{5}{2}]$. The endpoint $\\dfrac{5}{2}$ is included because $\\sqrt{5-2\\cdot(5/2)}=\\sqrt{0}=0$ is defined.\n\n**Check:** Try $x=0$: $\\sqrt{5}$ ✓. Try $x=3$: $\\sqrt{-1}$ ✗ — confirms values above $5/2$ are excluded.\n\n**Answer:** Domain is $(-\\infty, \\dfrac{5}{2}]$.",
-      "checkpoint_solution_he": "נדרש תחום $g(x)=\\sqrt{5-2x}$.\n\n**שלב 1:** מזהים את ההגבלה. שורש ריבועי דורש שהביטוי תחתיו יהיה לא-שלילי:\n$$5-2x \\ge 0.$$\n\n**שלב 2:** פותרים את אי-השוויון:\n$$5 \\ge 2x \\Rightarrow x \\le \\dfrac{5}{2}.$$\n\n**שלב 3:** כותבים תחום בסימון קטע: $(-\\infty, \\dfrac{5}{2}]$. נקודת הקצה $\\dfrac{5}{2}$ כלולה כי $\\sqrt{5-2\\cdot(5/2)}=\\sqrt{0}=0$ מוגדר.\n\n**בדיקה:** $x=0$: $\\sqrt{5}$ ✓. $x=3$: $\\sqrt{-1}$ ✗ — מאשר שערכים מעל $5/2$ מוחרגים.\n\n**תשובה:** התחום הוא $(-\\infty, \\dfrac{5}{2}]$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Composition",
-      "title_he": "דוגמה פתורה 2 — הרכבה",
-      "body_en_md": "**Given** $f(x)=2x+1$ and $g(x)=x^2-3$.\n\nComposition tests whether you apply the **inner** function first and respect order. These are simple formulas on purpose — the exam tests **process**, not heavy algebra.\n\n### Move 1: Compute $(f\\circ g)(x)$\n$(f\\circ g)(x)=f(g(x))$. First find $g(x)=x^2-3$, then plug into $f$:\n$$f(x^2-3)=2(x^2-3)+1=2x^2-6+1=2x^2-5.$$\n\n### Move 2: Compute $(g\\circ f)(x)$\n$(g\\circ f)(x)=g(f(x))$. First $f(x)=2x+1$, then:\n$$g(2x+1)=(2x+1)^2-3=4x^2+4x+1-3=4x^2+4x-2.$$\n\n### Move 3: Compare the formulas side by side\n$(f\\circ g)(x)=2x^2-5$ is quadratic with no $x$ term. $(g\\circ f)(x)=4x^2+4x-2$ has a linear term — clearly different polynomials.\n\n### Move 4: Compare at $x=3$\n$(f\\circ g)(3)=f(6)=13$ but $(g\\circ f)(3)=g(7)=46$. Different numbers confirm non-commutativity.\n\n### Move 5: Verify at $x=1$\nFor $(f\\circ g)(1)$: $g(1)=-2$, then $f(-2)=2(-2)+1=-3$. For $(g\\circ f)(1)$: $f(1)=3$, then $g(3)=6$. Again, different results.\n\n**Why order matters:** $(f\\circ g)$ means \"do $g$ then $f$\" — read the circle notation from **right to left** in the input pipeline. Exam items often ask for a numeric value like $(f\\circ g)(3)$: compute $g(3)$ first, then apply $f$ to that result. Composition is a prerequisite for inverse functions and for chaining transformations in `concept:function_transformations`.",
-      "body_he_md": "**נתון** $f(x)=2x+1$ ו-$g(x)=x^2-3$.\n\nהרכבה בודקת אם מפעילים קודם את הפונקציה **הפנימית** ומכבדים את הסדר. הנוסחאות פשוטות בכוונה — הבחינה בודקת **תהליך**, לא אלגברה כבדה.\n\n### צעד 1: חישוב $(f\\circ g)(x)$\n$(f\\circ g)(x)=f(g(x))$. קודם $g(x)=x^2-3$, ואז מציבים ב-$f$:\n$$f(x^2-3)=2(x^2-3)+1=2x^2-6+1=2x^2-5.$$\n\n### צעד 2: חישוב $(g\\circ f)(x)$\n$(g\\circ f)(x)=g(f(x))$. קודם $f(x)=2x+1$, ואז:\n$$g(2x+1)=(2x+1)^2-3=4x^2+4x+1-3=4x^2+4x-2.$$\n\n### צעד 3: השוואת הנוסחאות\n$(f\\circ g)(x)=2x^2-5$ — ריבועית בלי איבר $x$. $(g\\circ f)(x)=4x^2+4x-2$ — יש איבר לינארי; פולינומים שונים בבירור.\n\n### צעד 4: השוואה ב-$x=3$\n$(f\\circ g)(3)=f(6)=13$ אבל $(g\\circ f)(3)=g(7)=46$. מספרים שונים מאשרים שהסדר אינו ניתן להחלפה.\n\n### צעד 5: אימות ב-$x=1$\nעבור $(f\\circ g)(1)$: $g(1)=-2$, ואז $f(-2)=-3$. עבור $(g\\circ f)(1)$: $f(1)=3$, ואז $g(3)=6$. שוב תוצאות שונות.\n\n**למה הסדר חשוב:** $(f\\circ g)$ = \"קודם $g$ ואז $f$\" — קוראים את סימון העיגול מ**ימין לשמאל** בשרשרת הקלט. בבחינה לעיתים מבקשים ערך מספרי כמו $(f\\circ g)(3)$: מחשבים $g(3)$ קודם, ואז $f$ על התוצאה. הרכבה היא תנאי מוקדם לפונקציות הופכיות ולשרשראות טרנספורמציות ב-`concept:function_transformations`."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Let $f(x)=\\sqrt{x}$ and $g(x)=x+4$. Find $(f\\circ g)(5)$.",
-      "body_he_md": "$f(x)=\\sqrt{x}$, $g(x)=x+4$. חשבו $(f\\circ g)(5)$.",
-      "checkpoint_solution_en": "Find $(f\\circ g)(5)$ where $f(x)=\\sqrt{x}$ and $g(x)=x+4$.\n\n**Step 1:** Apply the inner function first. $(f\\circ g)(5)=f(g(5))$.\n\n**Step 2:** Compute $g(5)=5+4=9$.\n\n**Step 3:** Feed the result into $f$: $f(9)=\\sqrt{9}=3$.\n\n**Why not $f(5)$ first?** Composition order is fixed: $g$ runs before $f$. Swapping gives $(g\\circ f)(5)=g(\\sqrt{5})=\\sqrt{5}+4 \\ne 3$.\n\n**Domain check:** $g(5)=9 \\ge 0$, so $\\sqrt{9}$ is defined ✓.\n\n**Answer:** $(f\\circ g)(5)=3$.",
-      "checkpoint_solution_he": "מצאו $(f\\circ g)(5)$ כאשר $f(x)=\\sqrt{x}$ ו-$g(x)=x+4$.\n\n**שלב 1:** מפעילים קודם את הפונקציה הפנימית. $(f\\circ g)(5)=f(g(5))$.\n\n**שלב 2:** $g(5)=5+4=9$.\n\n**שלב 3:** מזינים ל-$f$: $f(9)=\\sqrt{9}=3$.\n\n**למה לא $f(5)$ קודם?** סדר ההרכבה קבוע: $g$ לפני $f$. החלפה נותנת $(g\\circ f)(5)=g(\\sqrt{5})=\\sqrt{5}+4 \\ne 3$.\n\n**בדיקת תחום:** $g(5)=9 \\ge 0$, לכן $\\sqrt{9}$ מוגדר ✓.\n\n**תשובה:** $(f\\circ g)(5)=3$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Finding Input from Output (Exam Level)",
-      "title_he": "דוגמה פתורה 3 — מציאת קלט מתוצאה (רמת בחינה)",
-      "body_en_md": "**Given** $f(x)=x^2-3x+2$ and $g(x)=2x-1$. Find all $x$ such that $f(g(x))=0$.\n\nThis exam-level item chains composition with solving a quadratic — a standard Bagrut pattern. The key insight: solve the **outer** equation first in a temporary variable, then back-substitute through the inner function.\n\n### Move 1: Set up the composition equation\n$f(g(x))=0$ means: compute $g(x)$, plug into $f$, and set the result to zero. Let $u=g(x)=2x-1$. Then $f(u)=u^2-3u+2=0$.\n\n### Move 2: Solve $f(u)=0$\n$$u^2-3u+2=(u-1)(u-2)=0 \\Rightarrow u=1 \\text{ or } u=2.$$\nFactor the quadratic — both roots are needed before back-substitution.\n\n### Move 3: Back-substitute Case A\n$g(x)=1 \\Rightarrow 2x-1=1 \\Rightarrow 2x=2 \\Rightarrow x=1$.\n\n### Move 4: Back-substitute Case B\n$g(x)=2 \\Rightarrow 2x-1=2 \\Rightarrow 2x=3 \\Rightarrow x=\\dfrac{3}{2}$.\n\n### Move 5: Verify both solutions\n$f(g(1))=f(1)=1-3+2=0$ ✓. $f(g(3/2))=f(2)=4-6+2=0$ ✓. Both branches produce valid zeros.\n\n**Solutions:** $x=1$ or $x=\\dfrac{3}{2}$. Always check both branches — missing one root is a common partial-credit loss on Bagrut composition problems. This same \"outer quadratic, inner linear\" structure appears when finding where composed graphs cross the $x$-axis.",
-      "body_he_md": "**נתון** $f(x)=x^2-3x+2$ ו-$g(x)=2x-1$. מצאו את כל $x$ כך ש-$f(g(x))=0$.\n\nשאלה ברמת בחינה שמשרשרת הרכבה עם פתרון ריבועית — דפוס סטנדרטי בבגרות. התובנה המרכזית: פותרים קודם את משוואת **החיצונית** במשתנה זמני, ואז מציבים חזרה דרך הפונקציה הפנימית.\n\n### צעד 1: הצבת משוואת ההרכבה\n$f(g(x))=0$ פירושו: מחשבים $g(x)$, מציבים ב-$f$, ומשווים לאפס. נסמן $u=g(x)=2x-1$. אז $f(u)=u^2-3u+2=0$.\n\n### צעד 2: פתרון $f(u)=0$\n$$u^2-3u+2=(u-1)(u-2)=0 \\Rightarrow u=1 \\text{ or } u=2.$$\nמפרקים את הריבועית — שני השורשים נדרשים לפני הצבה חוזרת.\n\n### צעד 3: הצבה חוזרת — מקרה א\n$g(x)=1 \\Rightarrow 2x-1=1 \\Rightarrow 2x=2 \\Rightarrow x=1$.\n\n### צעד 4: הצבה חוזרת — מקרה ב\n$g(x)=2 \\Rightarrow 2x-1=2 \\Rightarrow 2x=3 \\Rightarrow x=\\dfrac{3}{2}$.\n\n### צעד 5: אימות שני הפתרונות\n$f(g(1))=f(1)=1-3+2=0$ ✓. $f(g(3/2))=f(2)=4-6+2=0$ ✓. שני הענפים נותנים אפסים תקפים.\n\n**פתרונות:** $x=1$ או $x=\\dfrac{3}{2}$. תמיד בודקים את שני הענפים — החמצת שורש אחד גורמת לאיבוד נקודות חלקיות. אותו מבנה \"ריבועית חיצונית, לינארית פנימית\" מופיע כשמחפשים היכן גרפים מורכבים חוצים את ציר $x$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Vertical Line Test and Domain",
-      "title_he": "דוגמה פתורה 4 — מבחן הישר האנכי ותחום",
-      "body_en_md": "**Task.** Decide whether $x=y^2$ defines $y$ as a function of $x$, then find the domain of $f(x)=\\dfrac{\\sqrt{x-1}}{x-4}$.\n\n### Move 1: Relation $x=y^2$\nSolving for $y$ gives $y=\\pm\\sqrt{x}$ (for $x\\ge 0$). One $x$ (e.g. $x=4$) yields two $y$-values ($\\pm 2$). Vertical line $x=4$ hits twice → **not** a function $y=f(x)$.\n\n### Move 2: Domain — square root\nNeed $x-1\\ge 0\\Rightarrow x\\ge 1$.\n\n### Move 3: Domain — denominator\nNeed $x\\neq 4$.\n\n### Move 4: Intersection\nDomain $= [1,\\infty)\\setminus\\{4\\}$.\n\n### Move 5: Checks\n$x=1$ defined; $x=4$ undefined; $x=0$ excluded by the root.\n\n**Strategy:** Intersect radical and rational restrictions on a number line before writing the final set.",
-      "body_he_md": "**משימה.** האם $x=y^2$ מגדיר $y$ כפונקציה של $x$, ואז תחום $f(x)=\\dfrac{\\sqrt{x-1}}{x-4}$.\n\n### צעד 1: $x=y^2$\n$y=\\pm\\sqrt{x}$. ל-$x=4$ שני ערכי $y$ → **לא** פונקציה.\n\n### צעד 2: שורש\n$x\\ge 1$.\n\n### צעד 3: מכנה\n$x\\neq 4$.\n\n### צעד 4: חיתוך\n$[1,\\infty)\\setminus\\{4\\}$.\n\n### צעד 5: בדיקות\n$x=1$ מוגדר; $x=4$ לא; $x=0$ מחוץ לתחום.\n\n**אסטרטגיה:** לחתוך הגבלות על ישר המספרים לפני הכתיבה הסופית.\n\nחשוב לזכור: מבחן הישר האנכי בודק האם לכל $x$ יש לכל היותר ערך $y$ אחד. אם מופיעים שני ערכים — זו לא פונקציה. בתחום של פונקציה עם שורש ומכנה תמיד כותבים את שני התנאים ואז חוצים אותם, כדי לא לשכוח נקודה אסורה שנמצאת בתוך קטע מותר אחרת."
+      "title_en": "What you can read from the graph",
+      "title_he": "מה אפשר לקרוא מהגרף",
+      "body_en_md": "The graph shows the temperature on a winter night and the morning after. Read it from left to right, like a story:\n\n- **Where does it cross the $x$-axis?** At $x=1$ and at $x=5$. There the temperature is zero.\n- **Where is the function positive?** Where the graph is above the axis: $1<x<5$.\n- **Where is it increasing?** Where moving right means going up: until $x=3$. From there it decreases.\n- **What is the greatest value?** $4$, and it happens at $x=3$.\n\nAll the heights that the graph reaches are together called the **range**. In the picture: from $-5$ to $4$.",
+      "body_he_md": "הגרף מראה את הטמפרטורה בלילה חורפי ובבוקר שאחריו. קוראים אותו משמאל לימין, כמו סיפור:\n\n- **איפה הוא חותך את ציר $x$?** ב-$x=1$ וב-$x=5$. שם הטמפרטורה היא אפס.\n- **איפה הפונקציה חיובית?** איפה שהגרף מעל הציר: $1<x<5$.\n- **איפה היא עולה?** איפה שהולכים ימינה ועולים: עד $x=3$. משם היא יורדת.\n- **מה הערך הגדול ביותר?** $4$, והוא מתקבל ב-$x=3$.\n\nכל הגבהים שהגרף מגיע אליהם נקראים ביחד **הטווח**. בציור: מ-$-5$ עד $4$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              6
+            ],
+            "y": [
+              -6,
+              5
+            ],
+            "curves": [
+              {
+                "f": "-x^2+6x-5"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  0
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  5,
+                  0
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "text": "(3, 4)"
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "yticks": [
+              -5,
+              4
+            ],
+            "caption_he": "חיובית בין 1 ל-5. עולה עד 3 ואז יורדת.",
+            "caption_en": "Positive between 1 and 5. It rises until 3 and then falls.",
+            "xlabel_he": "שעות",
+            "xlabel_en": "hours",
+            "ylabel_he": "מעלות",
+            "ylabel_en": "degrees"
+          }
+        ],
+        "key_he": "\"חיובית\" זה מעל הציר. \"עולה\" זה לאן הולכים. אלה שתי שאלות שונות.",
+        "key_en": "\"Positive\" means above the axis. \"Increasing\" means where it is heading. These are two different questions.",
+        "tries": [
+          {
+            "prompt_he": "מה קורה ב-$x=4$?",
+            "prompt_en": "What happens at $x=4$?",
+            "options_he": [
+              "הפונקציה חיובית ועולה",
+              "הפונקציה שלילית ויורדת",
+              "הפונקציה חיובית ויורדת"
+            ],
+            "options_en": [
+              "The function is positive and increasing",
+              "The function is negative and decreasing",
+              "The function is positive and decreasing"
+            ],
+            "correct": 2,
+            "hint_he": "האם הגרף מעל הציר? ולאן הוא ממשיך משם?",
+            "hint_en": "Is the graph above the axis? And where does it go from there?",
+            "right_he": "הגרף עדיין מעל הציר, אבל כבר בדרך למטה.",
+            "right_en": "The graph is still above the axis, but already on its way down."
+          },
+          {
+            "prompt_he": "כמה זה $f(0)$ בגרף?",
+            "prompt_en": "What is $f(0)$ on the graph?",
+            "accept": [
+              "-5"
+            ],
+            "hint_he": "איפה הגרף פוגש את הציר העומד?",
+            "hint_en": "Where does the graph meet the upright axis?",
+            "right_he": "הגרף חותך את הציר העומד בגובה 5-.",
+            "right_en": "The graph crosses the upright axis at height -5.",
+            "slips": [
+              {
+                "answer": "1",
+                "say_he": "ב-$x=1$ הגובה הוא $0$. כאן שואלים מה הגובה כאשר $x=0$.",
+                "say_en": "At $x=1$ the height is $0$. The question is what the height is when $x=0$."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "How many times does the graph reach a given height?",
-      "title_he": "כמה פעמים הגרף מגיע לגובה מסוים?",
-      "body_en_md": "Solving $f(x)=k$ means asking: **for which values of $x$ is the graph at height $k$?** You can answer that by eye, before any calculation. Draw a horizontal line at height $k$ and count how many times it meets the graph.\n\nTake $f(x)=x^2-4x+5$:\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|---|\n| $f(x)$ | $5$ | $2$ | $1$ | $2$ | $5$ |\n\nThe graph comes down to height $1$ and then climbs again.\n\n- **Height $5$:** two solutions, $x=0$ and $x=4$.\n- **Height $1$:** one solution, $x=2$. This is the lowest point.\n- **Height $0$:** no solution. The graph never goes that low.\n\n**Why is this useful?** If you solved an equation and got two solutions, but in your sketch the line meets the graph once, one of the two is wrong. You found the mistake without an answer key.",
-      "body_he_md": "לפתור את $f(x)=k$ פירושו לשאול: **באילו ערכי $x$ הגרף נמצא בגובה $k$?** אפשר לענות על זה בעיניים, לפני כל חישוב. מציירים קו אופקי בגובה $k$ וסופרים כמה פעמים הוא פוגש את הגרף.\n\nניקח $f(x)=x^2-4x+5$:\n\n| $x$ | $0$ | $1$ | $2$ | $3$ | $4$ |\n|---|---|---|---|---|---|\n| $f(x)$ | $5$ | $2$ | $1$ | $2$ | $5$ |\n\nהגרף יורד עד גובה $1$ ואז חוזר ועולה.\n\n- **גובה $5$:** שני פתרונות, $x=0$ ו-$x=4$.\n- **גובה $1$:** פתרון אחד, $x=2$. זו הנקודה הנמוכה ביותר.\n- **גובה $0$:** אין פתרון. הגרף אף פעם לא יורד לשם.\n\n**למה זה מועיל?** אם פתרתם משוואה וקיבלתם שני פתרונות, אבל בשרטוט הקו פוגש את הגרף פעם אחת, יש טעות באחד מהם. מצאתם אותה בלי פתרון לדוגמה."
+      "title_en": "How many times is a height reached?",
+      "title_he": "כמה פעמים מגיעים לאותו גובה?",
+      "body_en_md": "Throw a ball upwards. It passes a second-floor window twice: on the way up and on the way down.\n\nMove the horizontal line $y=k$ and count how many times it meets the graph. Every meeting is a solution of $f(x)=k$.\n\nThe same **height** may be reached twice. The same $x$ may not have two heights: then it is no longer a function. That is why a **vertical** line meets the graph of a function at most once.",
+      "body_he_md": "זורקים כדור למעלה. הוא עובר ליד חלון בקומה השנייה פעמיים: בדרך למעלה ובדרך למטה.\n\nהזיזו את הקו האופקי $y=k$ וספרו כמה פעמים הוא פוגש את הגרף. כל מפגש הוא פתרון של $f(x)=k$.\n\nמותר שאותו **גובה** יתקבל פעמיים. אסור שלאותו $x$ יהיו שני גבהים: אז זו כבר לא פונקציה. לכן קו **אנכי** פוגש גרף של פונקציה לכל היותר פעם אחת.",
+      "step": {
+        "slider": {
+          "min": -2,
+          "max": 6,
+          "step": 1,
+          "start": 3,
+          "label_he": "גובה הקו",
+          "label_en": "Height of the line"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              6
+            ],
+            "y": [
+              -6,
+              7
+            ],
+            "curves": [
+              {
+                "f": "-x^2+6x-5"
+              },
+              {
+                "f": "t",
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "text": "4"
+              }
+            ],
+            "xticks": [
+              1,
+              3,
+              5
+            ],
+            "yticks": [
+              -5,
+              4
+            ],
+            "caption_he": "מתחת ל-4 שני מפגשים, ב-4 אחד, ומעל 4 אף אחד.",
+            "caption_en": "Below 4 two meetings, at 4 one, and above 4 none."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה פתרונות יש ל-$f(x)=6$ בגרף הזה?",
+            "prompt_en": "How many solutions does $f(x)=6$ have on this graph?",
+            "accept": [
+              "0"
+            ],
+            "hint_he": "הזיזו את הקו לגובה 6.",
+            "hint_en": "Move the line to height 6.",
+            "right_he": "אף אחד. הגרף לא מגיע מעל 4.",
+            "right_en": "None. The graph never goes above 4.",
+            "slips": [
+              {
+                "answer": "2",
+                "say_he": "זה נכון לגבהים שמתחת ל-4. גובה 6 הוא מעל הפסגה.",
+                "say_en": "That is true for heights below 4. Height 6 is above the peak."
+              }
+            ]
+          },
+          {
+            "prompt_he": "איזו צורה היא לא גרף של פונקציה?",
+            "prompt_en": "Which shape is not the graph of a function?",
+            "options_he": [
+              "ישר עולה",
+              "מעגל",
+              "פרבולה שפונה למעלה"
+            ],
+            "options_en": [
+              "A rising line",
+              "A circle",
+              "A parabola that opens upwards"
+            ],
+            "correct": 1,
+            "hint_he": "העבירו קו אנכי דרך כל צורה.",
+            "hint_en": "Pass a vertical line through each shape.",
+            "right_he": "קו אנכי דרך אמצע המעגל פוגש אותו פעמיים: שני גבהים לאותו x.",
+            "right_en": "A vertical line through the middle of a circle meets it twice: two heights for the same x."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Functions",
-      "title_he": "מדריך שיטה",
-      "body_en_md": "| Task | Action |\n|---|---|\n| Find domain | Denominator $\\ne 0$; radicand $\\ge 0$ under even roots |\n| Evaluate $f(a)$ | Substitute $x=a$ into every $x$ in the formula |\n| Solve $f(x)=c$ | Set formula equal to $c$; solve for $x$ |\n| Compose $f\\circ g$ | Compute $g(x)$ first, then plug into $f$ |\n| Vertical line test | Each $x$ has at most one $y$ on the graph |\n| Find range | Collect all output values; analyze min/max or behavior |\n| Check if relation is a function | No repeated $x$ with different $y$ in table or graph |\n\n**When to use:** Read the problem type first — domain, evaluation, inverse output, composition, or graph test — then pick the matching row. Only substitute numbers after the structural step is chosen.\n\n**Exam tip:** For combined restrictions (root **and** denominator), solve each inequality separately, then take the **intersection**. Write domain in interval notation with correct open/closed endpoints.",
-      "body_he_md": "| משימה | פעולה |\n|---|---|\n| מציאת תחום | מכנה $\\ne 0$; תחת שורש זוגי $\\ge 0$ |\n| חישוב $f(a)$ | הצב $x=a$ בכל $x$ בנוסחה |\n| פתרון $f(x)=c$ | השווה ל-$c$; פתור עבור $x$ |\n| הרכבה $f\\circ g$ | חשב $g(x)$ קודם, הצב ב-$f$ |\n| מבחן ישר אנכי | לכל $x$ לכל היותר $y$ אחד על הגרף |\n| מציאת טווח | אסוף כל ערכי הפלט; נתח מינ./מקס. |\n| בדיקה אם יחס הוא פונקציה | אין $x$ חוזר עם $y$ שונה בטבלה או בגרף |\n\n**מתי להשתמש:** קראו קודם את סוג הבעיה — תחום, הצבה, מציאת קלט מתוצאה, הרכבה או בדיקת גרף — ובחרו את השורה המתאימה. רק אחרי בחירת המבנה מציבים מספרים.\n\n**טיפ לבחינה:** בהגבלות משולבות (שורש **וגם** מכנה) — פותרים כל אי-שוויון בנפרד, ואז **חיתוך**. כתבו תחום בסימון קטע עם נקודות קצה פתוחות/סגורות נכון."
+      "kind": "worked_example",
+      "title_en": "Two taxis: when is each one worth it?",
+      "title_he": "שתי מוניות: מתי כדאי כל אחת?",
+      "body_en_md": "**Taxi A: $f(x)=4x+12$. Taxi B: $g(x)=6x+4$. At what distance are the prices equal, and when is taxi B cheaper?**\n\n1. Equal prices: $4x+12=6x+4$.\n2. Move the terms: $8=2x$, so $x=4$.\n3. The price then: $f(4)=4\\cdot4+12=28$. Check: $g(4)=6\\cdot4+4=28$.\n4. Who is cheaper before 4? Try a number, such as $x=1$: $f(1)=16$ and $g(1)=10$. Taxi B is cheaper.\n\nThe prices are equal at 4 kilometres. For a shorter ride taxi B is cheaper, and for a longer one taxi A.",
+      "body_he_md": "**מונית א׳: $f(x)=4x+12$. מונית ב׳: $g(x)=6x+4$. באיזה מרחק המחירים שווים, ומתי מונית ב׳ זולה יותר?**\n\n1. מחירים שווים: $4x+12=6x+4$.\n2. מעבירים אגפים: $8=2x$, ולכן $x=4$.\n3. המחיר אז: $f(4)=4\\cdot4+12=28$. בדיקה: $g(4)=6\\cdot4+4=28$.\n4. מי זולה לפני 4? בודקים מספר, למשל $x=1$: $f(1)=16$ ו-$g(1)=10$. מונית ב׳ זולה יותר.\n\nהמחירים שווים ב-4 קילומטרים. בנסיעה קצרה מזה מונית ב׳ זולה יותר, ובארוכה מזה מונית א׳.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              8
+            ],
+            "y": [
+              0,
+              55
+            ],
+            "curves": [
+              {
+                "f": "4x+12"
+              },
+              {
+                "f": "6x+4",
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  4,
+                  28
+                ],
+                "text": "(4, 28)"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  7.4,
+                  37
+                ],
+                "text": "f"
+              },
+              {
+                "at": [
+                  7,
+                  51
+                ],
+                "text": "g"
+              }
+            ],
+            "xticks": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "yticks": [
+              12,
+              28,
+              50
+            ],
+            "caption_he": "נקודת המפגש היא המרחק שבו שתיהן עולות אותו דבר.",
+            "caption_en": "The meeting point is the distance at which both cost the same.",
+            "xlabel_he": "ק\"מ",
+            "xlabel_en": "km",
+            "ylabel_he": "מחיר",
+            "ylabel_en": "price"
+          }
+        ],
+        "key_he": "$f(x)=g(x)$ נותן את המפגש. $f(x)<g(x)$ הוא איפה ש-$f$ מתחת.",
+        "key_en": "$f(x)=g(x)$ gives the meeting point. $f(x)<g(x)$ is where $f$ is below.",
+        "tries": [
+          {
+            "prompt_he": "$f(x)=3x+10$ ו-$g(x)=5x$. עבור איזה $x$ הן שוות?",
+            "prompt_en": "$f(x)=3x+10$ and $g(x)=5x$. For which $x$ are they equal?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "כתבו $3x+10=5x$.",
+            "hint_en": "Write $3x+10=5x$.",
+            "right_he": "$10=2x$, ולכן $x=5$. שם שתיהן $25$.",
+            "right_en": "$10=2x$, so $x=5$. There both are $25$.",
+            "slips": [
+              {
+                "answer": "25",
+                "say_he": "זה הגובה של נקודת המפגש. שאלו על x.",
+                "say_en": "That is the height of the meeting point. The question is about x."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "$f(x)=3x-5$. Find $f(2)$ and $f(-1)$.",
-          "body_he": "$f(x)=3x-5$. מצאו $f(2)$ ו-$f(-1)$.",
-          "solution_en": "**Solution:**\n\n$f(2)=1$, $f(-1)=-8$.",
-          "solution_he": "**פתרון:**\n\n$1$ ו-$-8$."
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Domain of $f(x)=\\sqrt{x-4}$.",
-          "body_he": "תחום $f(x)=\\sqrt{x-4}$.",
-          "solution_en": "**Solution:**\n\n$x-4\\ge0\\Rightarrow x\\ge4$. Domain: $[4,\\infty)$.",
-          "solution_he": "**פתרון:**\n\n$[4,\\infty)$."
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Does $\\{(1,2),(2,2),(3,5)\\}$ define a function?",
-          "body_he": "האם $\\{(1,2),(2,2),(3,5)\\}$ מגדיר פונקציה?",
-          "solution_en": "Yes — each $x$ maps to exactly one $y$.",
-          "solution_he": "**פתרון:**\n\nכן."
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "$f(x)=x^2$. Find all $x$ such that $f(x)=25$.",
-          "body_he": "$f(x)=x^2$. מצאו $x$ כך ש-$f(x)=25$.",
-          "solution_en": "**Solution:**\n\n$x=\\pm5$.",
-          "solution_he": "**פתרון:**\n\n$x=\\pm5$."
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "$f(x)=\\frac{1}{x^2-4}$. Find the domain.",
-          "body_he": "$f(x)=1/(x^2-4)$. תחום?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$x^2-4\\ne0$: $x\\ne\\pm2$. Domain: $\\mathbb{R}\\setminus\\{-2,2\\}$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$x\\ne\\pm2$."
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "$f(x)=2x-3$, $g(x)=x^2$. Find $(f\\circ g)(3)$ and $(g\\circ f)(3)$.",
-          "body_he": "$f(x)=2x-3$, $g(x)=x^2$. $(f\\circ g)(3)$ ו-$(g\\circ f)(3)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$(f\\circ g)(3)=f(9)=15$. $(g\\circ f)(3)=g(3)=9$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$15$ ו-$9$."
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "$f(x)=3x+1$. Find $f(a-2)$ and simplify.",
-          "body_he": "$f(x)=3x+1$. מצאו $f(a-2)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$3(a-2)+1=3a-5$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$3a-5$."
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Given $f(x)=x+3$ and $h(x)=f(f(x))$, find $h(x)$.",
-          "body_he": "$f(x)=x+3$, $h=f\\circ f$. מצאו $h(x)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$h(x)=f(x+3)=(x+3)+3=x+6$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$x+6$."
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Determine whether $f(x)=|x|$ is a function. Find its domain and range.",
-          "body_he": "האם $f(x)=|x|$ פונקציה? תחום וטווח?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nYes. Domain: $\\mathbb{R}$. Range: $[0,\\infty)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nכן. תחום $\\mathbb{R}$, טווח $[0,\\infty)$."
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "$f(x)=\\sqrt{x+1}/(x-2)$. Find the domain.",
-          "body_he": "$f(x)=\\sqrt{x+1}/(x-2)$. תחום?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$x+1\\ge0\\Rightarrow x\\ge-1$ AND $x-2\\ne0\\Rightarrow x\\ne2$. Domain: $[-1,2)\\cup(2,\\infty)$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$[-1,2)\\cup(2,\\infty)$."
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "$f(x)=x^2+1$. Find $\\frac{f(x+h)-f(x)}{h}$ and simplify (difference quotient).",
-          "body_he": "$f(x)=x^2+1$. חשבו $[f(x+h)-f(x)]/h$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$f(x+h)=(x+h)^2+1=x^2+2xh+h^2+1$. $f(x+h)-f(x)=2xh+h^2$. Divide by $h$: $2x+h$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$2x+h$."
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Find all functions $f$ such that $f(f(x))=x$. (Hint: These are called involutions. Give two examples.)",
-          "body_he": "מצאו פונקציות $f$ כך ש-$f(f(x))=x$ (אנבולוציות). תנו שתי דוגמאות.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$f(x)=x$ (identity) and $f(x)=-x$ (negation). Also $f(x)=1/x$ for $x\\ne0$, and $f(x)=c-x$ for any constant $c$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$f(x)=x$, $f(x)=-x$, $f(x)=1/x$, $f(x)=c-x$."
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "$f(x)=2x-3$, $g(x)=(x+3)/2$. Show $f\\circ g=g\\circ f=\\text{id}$.",
-          "body_he": "$f(x)=2x-3$, $g(x)=(x+3)/2$. הראו $f\\circ g=g\\circ f=x$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$f(g(x))=2(x+3)/2-3=x+3-3=x$. $g(f(x))=(2x-3+3)/2=2x/2=x$. ✓ ($f$ and $g$ are inverse functions.)",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$f(g(x))=x$. $g(f(x))=x$. ✓ ($f$ ו-$g$ פונקציות הופכיות.)"
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Common Pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "1. **Confusing $f(x+1)$ with $f(x)+1$.** In $f(x)=x^2$: $f(x+1)=(x+1)^2=x^2+2x+1$, but $f(x)+1=x^2+1$. The $+1$ inside the parentheses replaces $x$; outside adds to the output.\n\n2. **Domain sign errors under roots.** For $\\sqrt{2-x}$: require $2-x \\ge 0$, so $x \\le 2$ — **not** $x \\ge 2$. Students often flip the inequality direction.\n\n3. **Not every graph is a function.** A circle fails the vertical line test because one $x$ gives two $y$-values. Sideways parabolas $x=y^2$ also fail.\n\n4. **Composition order reversed.** $(f\\circ g)(x)=f(g(x))$ means $g$ first. Writing $g(f(x))$ when asked for $f\\circ g$ is a full wrong answer even if arithmetic is correct.\n\n5. **Forgetting domain when evaluating.** $f(3)$ for $f(x)=1/(x-3)$ is undefined — always verify the input lies in the domain before computing.\n\n**Fix habit:** Before evaluating, ask: \"Is this $x$ allowed?\" Before composing, ask: \"Which function runs first?\" ",
-      "body_he_md": "1. **בלבול $f(x+1)$ עם $f(x)+1$.** ב-$f(x)=x^2$: $f(x+1)=(x+1)^2=x^2+2x+1$, אבל $f(x)+1=x^2+1$. ה-$+1$ **בתוך** הסוגריים מחליף את $x$; **מחוץ** מוסיף לפלט.\n\n2. **טעויות סימן בתחום תחת שורש.** ב-$\\sqrt{2-x}$: נדרש $2-x \\ge 0$, לכן $x \\le 2$ — **לא** $x \\ge 2$. תלמידים לעיתים הופכים את כיוון אי-השוויון.\n\n3. **לא כל גרף הוא פונקציה.** מעגל נכשל במבחן הישר האנכי כי $x$ אחד נותן שני ערכי $y$. גם פרבולות שוכבות $x=y^2$ נכשלות.\n\n4. **היפוך סדר הרכבה.** $(f\\circ g)(x)=f(g(x))$ = קודם $g$. כתיבת $g(f(x))$ כשמבקשים $f\\circ g$ = תשובה שגויה לגמרי גם אם החשבון נכון.\n\n5. **שכחת תחום בהצבה.** $f(3)$ עבור $f(x)=1/(x-3)$ לא מוגדר — תמיד בודקים שהקלט בתחום לפני חישוב.\n\n**הרגל תיקון:** לפני הצבה — \"האם $x$ הזה מותר?\" לפני הרכבה — \"איזו פונקציה רצה קודם?\" "
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Functions are the language of every advanced math and physics course on A Step Forward. Without solid domain, evaluation, and composition skills, later topics — linear and quadratic graphs, trigonometric models, calculus limits — all become harder than they need to be.\n\n**You will use this to unlock:**\n- `concept:analytic_geometry` **Analytic Geometry — Advanced (Conic Sections)** (prereq)\n- `concept:functions_linear` **Linear Functions** (direct next step)\n- `concept:function_transformations` **Function Transformations**\n\n**Builds on:** `concept:equations_linear` and `concept:algebra_basics` — solving $f(x)=c$ is solving an equation.\n\n**Why it matters for exams:** Bagrut 3–4 unit papers routinely mix domain, evaluation, and composition in one multi-part question. University calculus assumes you can compose functions and read $f(g(x))$ without hesitation. When you study, ask: \"Where else did I see input → output thinking?\" — kinematics, probability tables, and graph sketches all use the same function framework.",
-      "body_he_md": "פונקציות הן שפת כל קורס מתמטיקה ופיזיקה מתקדם ב-A Step Forward. בלי שליטה בתחום, הצבה והרכבה — נושאים מאוחרים כמו גרפים לינאריים וריבועיים, מודלים טריגונומטריים וגבולות בחדו\"א נהיים קשים יותר מהצורך.\n\n**תשתמשו בזה כדי להתקדם ל:**\n- `concept:analytic_geometry` **גיאומטריה אנליטית — מתקדם (חתכי חרוט)** (prereq)\n- `concept:functions_linear` **פונקציות לינאריות** (הצעד הבא)\n- `concept:function_transformations` **טרנספורמציות של פונקציות**\n\n**מבוסס על:** `concept:equations_linear` ו-`concept:algebra_basics` — פתרון $f(x)=c$ הוא פתרון משוואה.\n\n**למה זה חשוב לבחינות:** בבגרות 3–4 יחידות משלבים לעיתים תחום, הצבה והרכבה בשאלה אחת רב-סעיפית. בחדו\"א באוניברסיטה מניחים שאתם קוראים $f(g(x))$ בלי היסוס. בזמן לימוד שאלו: \"איפה עוד ראיתי חשיבה של קלט → פלט?\" — קינמטיקה, טבלאות הסתברות ושרטוטי גרף משתמשים באותו מסגרת פונקציה."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "- **Domain checklist:** denominator $\\ne 0$; expression under even root $\\ge 0$; combine with intersection.\n- **Evaluate $f(a)$:** substitute $x=a$ everywhere in the formula — not just the first $x$ you see.\n- **Composition $f\\circ g$:** inner function $g$ first, then outer $f$. For numbers: compute $g(\\text{value})$ then apply $f$.\n- **Vertical line test:** graph is a function iff every vertical line hits at most once.\n- **Range:** list or describe all possible outputs; $x^2$ on $\\mathbb{R}$ gives $[0,\\infty)$.\n- **Solve $f(x)=c$:** set equal and solve; watch for $\\pm$ when inverting squares.\n\n**Last review:** Say each rule out loud once, then solve one checkpoint without looking at notes.",
-      "body_he_md": "- **רשימת תחום:** מכנה $\\ne 0$; תחת שורש זוגי $\\ge 0$; מצאו חיתוך.\n- **הצבה $f(a)$:** הציבו $x=a$ בכל מקום בנוסחה — לא רק ב-$x$ הראשון.\n- **הרכבה $f\\circ g$:** פנימית $g$ קודם, חיצונית $f$ אחר כך. במספרים: $g(\\text{value})$ ואז $f$.\n- **מבחן ישר אנכי:** גרף הוא פונקציה אמ\"מ כל ישר אנכי חותך לכל היותר פעם.\n- **טווח:** רשימת כל הפלטים; $x^2$ על $\\mathbb{R}$ נותן $[0,\\infty)$.\n- **פתרון $f(x)=c$:** השוו ופתרו; שימו לב ל-$\\pm$ בהפיכת ריבוע.\n\n**חזרה אחרונה:** אמרו כל כלל בקול, ואז פתרו checkpoint אחד בלי להסתכל."
+      "kind": "theory",
+      "title_en": "What are you allowed to put in?",
+      "title_he": "מה מותר להכניס?",
+      "body_en_md": "You cannot give the taxi a distance of $-3$ kilometres. Formulas also have numbers they do not accept. All the allowed numbers together are called the **domain**.\n\n- **No zero in the denominator.** In $\\frac{1}{x-2}$, $x=2$ is not allowed, because zero has no reciprocal.\n- **No negative number under a square root.** In $\\sqrt{x-1}$ we need $x-1\\ge0$, so $x\\ge1$.\n\nIf there is no denominator and no root, usually everything is allowed.",
+      "body_he_md": "למונית אי אפשר להכניס מרחק של $-3$ קילומטרים. גם לנוסחאות יש מספרים שאסור להכניס. אוסף המספרים המותרים נקרא **תחום ההגדרה**.\n\n- **במכנה אסור אפס.** ב-$\\frac{1}{x-2}$ אסור $x=2$, כי לאפס אין מספר הופכי.\n- **מתחת לשורש אסור מספר שלילי.** ב-$\\sqrt{x-1}$ צריך $x-1\\ge0$, כלומר $x\\ge1$.\n\nאם אין מכנה ואין שורש, בדרך כלל מותר הכול.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -2,
+              6
+            ],
+            "y": [
+              -5,
+              5
+            ],
+            "curves": [
+              {
+                "f": "1/(x-2)",
+                "to": 1.99
+              },
+              {
+                "f": "1/(x-2)",
+                "from": 2.01,
+                "tone": "main"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  -5
+                ],
+                "to": [
+                  2,
+                  5
+                ],
+                "dashed": true,
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              2
+            ],
+            "yticks": [],
+            "caption_he": "ליד 2 הגרף בורח. ב-2 עצמו אין לו נקודה.",
+            "caption_en": "Near 2 the graph runs away. At 2 itself it has no point."
+          },
+          {
+            "type": "line",
+            "from": -2,
+            "to": 5,
+            "ticks": [
+              -1,
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "spans": [
+              {
+                "from": 1,
+                "to": 5
+              }
+            ],
+            "points": [
+              {
+                "at": 1,
+                "text": "1"
+              }
+            ],
+            "caption_he": "המספרים שמותר להכניס לשורש: מ-1 והלאה, כולל 1.",
+            "caption_en": "The numbers allowed in the root: from 1 on, 1 included."
+          }
+        ],
+        "key_he": "מחפשים מה אסור. מה שנשאר הוא התחום.",
+        "key_en": "Look for what is forbidden. What is left is the domain.",
+        "tries": [
+          {
+            "prompt_he": "איזה $x$ אסור ב-$f(x)=\\frac{x+1}{x-4}$?",
+            "prompt_en": "Which $x$ is not allowed in $f(x)=\\frac{x+1}{x-4}$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "מתי המכנה הוא אפס?",
+            "hint_en": "When is the denominator zero?",
+            "right_he": "$x-4=0$ כאשר $x=4$.",
+            "right_en": "$x-4=0$ when $x=4$.",
+            "slips": [
+              {
+                "answer": "-1",
+                "say_he": "ב-1- המונה הוא אפס. זה מותר: אפס חלקי מספר הוא אפס.",
+                "say_en": "At -1 the numerator is zero. That is allowed: zero over a number is zero."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה התחום של $f(x)=\\sqrt{x-5}$?",
+            "prompt_en": "What is the domain of $f(x)=\\sqrt{x-5}$?",
+            "options_he": [
+              "$x\\ge5$",
+              "$x\\ge0$",
+              "$x\\ne5$"
+            ],
+            "options_en": [
+              "$x\\ge5$",
+              "$x\\ge0$",
+              "$x\\ne5$"
+            ],
+            "correct": 0,
+            "hint_he": "מה חייב להיות לפחות אפס?",
+            "hint_en": "What must be at least zero?",
+            "right_he": "$x-5\\ge0$, ולכן $x\\ge5$. גם $5$ מותר: $\\sqrt0=0$.",
+            "right_en": "$x-5\\ge0$, so $x\\ge5$. $5$ is allowed too: $\\sqrt0=0$."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Take-away",
-      "title_he": "סיכום",
-      "body_en_md": "- A **function** assigns each input exactly one output.\n- **Domain:** all valid inputs; **Range:** all actual outputs.\n- Evaluate $f(a)$ by substituting $x=a$ into the entire formula.\n- **Composition:** $(f\\circ g)(x)=f(g(x))$ — apply $g$ first; order matters.\n- **Vertical line test:** at most one $y$ per $x$ on a graph.\n- Domain rules: denominator $\\ne 0$; radicand $\\ge 0$ under even roots.\n\n**Takeaway:** You should now recognize whether a problem asks for domain, evaluation, composition, or graph analysis — and pick the method before substituting numbers.",
-      "body_he_md": "- **פונקציה** משייכת לכל קלט בדיוק פלט אחד.\n- **תחום:** כל הקלטים הכשרים; **טווח:** כל הפלטים בפועל.\n- $f(a)$: הצב $x=a$ בכל הנוסחה.\n- **הרכבה:** $(f\\circ g)(x)=f(g(x))$ — קודם $g$; הסדר חשוב.\n- **מבחן ישר אנכי:** לכל $x$ לכל היותר $y$ אחד.\n- כללי תחום: מכנה $\\ne 0$; תחת שורש זוגי $\\ge 0$.\n\n**מסקנה:** כעת תזהו אם השאלה על תחום, הצבה, הרכבה או ניתוח גרף — ותבחרו שיטה לפני הצבת מספרים."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. A function: for everything that goes in, one number comes out.\n2. You know $x$? Put it in. You know $f(x)$? Solve an equation.\n3. On a graph: \"positive\" means above the axis, \"increasing\" is where it is heading.\n4. $f(x)=k$: count the meetings with a horizontal line.\n5. Domain: no zero in the denominator, no negative under a root.\n\nNow on your own: **water runs out of a tank. After $x$ minutes it holds $f(x)=200-15x$ litres.**",
+      "body_he_md": "1. פונקציה: לכל מה שנכנס יוצא מספר אחד.\n2. יודעים את $x$? מציבים. יודעים את $f(x)$? פותרים משוואה.\n3. בגרף: \"חיובית\" זה מעל הציר, \"עולה\" זה לאן הולכים.\n4. $f(x)=k$: סופרים מפגשים עם קו אופקי.\n5. תחום: בלי אפס במכנה, בלי שלילי מתחת לשורש.\n\nעכשיו לבד: **מים יוצאים ממכל. אחרי $x$ דקות יש בו $f(x)=200-15x$ ליטר.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "כמה מים נשארו אחרי 4 דקות?",
+            "prompt_en": "How much water is left after 4 minutes?",
+            "accept": [
+              "140"
+            ],
+            "hint_he": "חשבו $f(4)$.",
+            "hint_en": "Work out $f(4)$.",
+            "right_he": "$200-15\\cdot4=140$ ליטר.",
+            "right_en": "$200-15\\cdot4=140$ litres."
+          },
+          {
+            "prompt_he": "אחרי כמה דקות נשארו 50 ליטר?",
+            "prompt_en": "After how many minutes are 50 litres left?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "הפעם נתון $f(x)=50$.",
+            "hint_en": "This time you know $f(x)=50$.",
+            "right_he": "$200-15x=50$, ולכן $15x=150$ ו-$x=10$.",
+            "right_en": "$200-15x=50$, so $15x=150$ and $x=10$.",
+            "slips": [
+              {
+                "answer": "-550",
+                "say_he": "זה $f(50)$. כאן $50$ הוא הכמות שנשארה, לא הזמן.",
+                "say_en": "That is $f(50)$. Here $50$ is the amount left, not the time."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
+    "skill_atoms_unlocked": [
+      "evaluate_function",
+      "read_graph",
+      "domain",
+      "meetings_with_a_line",
+      "compare_functions"
+    ],
     "key_insights": [
-      "Function: each x maps to exactly ONE y.",
-      "Domain restrictions: denominator ≠ 0, radicand ≥ 0 (for even roots).",
-      "f(a) means substitute x=a — replace every x in the formula.",
-      "Composition order: (f∘g)(x) = f(g(x)) — apply g first."
+      "A function gives one result for each input. Two inputs may share a result.",
+      "Known x means substitute. Known f(x) means solve."
     ],
     "common_misconceptions": [
       {
-        "wrong": "f(x+1) = f(x) + 1",
-        "correction": "f(x+1) means substitute (x+1) for x everywhere in the formula. For f(x)=x², f(x+1)=(x+1)².",
-        "detect_phrase_en": "f(x+1) equals f(x) plus 1",
-        "detect_phrase_he": "f(x+1) שווה f(x) פלוס 1"
+        "wrong": "Finding f(7) when f(x) = 7 is given",
+        "correction": "Ask whether 7 is what went in or what came out.",
+        "detect_phrase_en": "I put 7 in place of x",
+        "detect_phrase_he": "הצבתי 7 במקום x"
+      },
+      {
+        "wrong": "Mixing up positive and increasing",
+        "correction": "Positive is about the height, increasing is about the direction.",
+        "detect_phrase_en": "it is positive because it goes up",
+        "detect_phrase_he": "היא חיובית כי היא עולה"
       }
     ],
-    "skill_atoms_unlocked": [
-      "composition",
-      "domain",
-      "evaluate_function",
-      "solve_linear_equation"
+    "prerequisites_to_check_before_teaching": [
+      "algebra_basics",
+      "equations_linear"
     ],
-    "tutor_pacing_hint": "Definition and notation first. Then domain. Then evaluation. Then composition.",
-    "next_recommended": [
-      "functions_linear",
-      "analytic_geometry"
-    ]
+    "coach_drill_skills": [
+      "substitute",
+      "solve_for_input",
+      "read_graph"
+    ],
+    "tutor_pacing_hint": "Start from the taxi story. Ask what goes in and what comes out before any formula."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "For $f(x) = x + 5$, compute $f(3)$.",
-      "stem_he": "עבור $f(x) = x + 5$, חשבו את $f(3)$.",
-      "explanation_en": "**Substitute.** $3 + 5 = 8$.\n\n**Answer:** $8$.",
-      "explanation_he": "**הצבה.** $3 + 5 = 8$.\n\n**תשובה:** $8$.",
+      "stem_en": "Given $f(x)=3x+5$. Find $f(4)$.",
+      "stem_he": "נתון $f(x)=3x+5$. חשבו את $f(4)$.",
+      "correct_answer": "17",
+      "answer_payload": {
+        "value": 17
+      },
+      "explanation_en": "$3\\cdot4+5=17$.",
+      "explanation_he": "$3\\cdot4+5=17$.",
       "skill_atoms": [
         "evaluate_function"
       ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "5e8fb438-6f7c-5e1e-bdc1-f753d5082a4f",
-      "points_level_min": "3pt",
-      "correct_answer": "8",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "8",
-        "expected": 8
-      }
+      "ord": 1
     },
     {
-      "ord": 2,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "stem_en": "True or False: for $f(x) = x^2$, $f(-3) = 9$.",
-      "stem_he": "נכון או לא נכון: עבור $f(x) = x^2$, $f(-3) = 9$.",
-      "explanation_en": "**$(-3)^2 = 9$.** ✓ — **true**.",
-      "explanation_he": "**$(-3)^2 = 9$.** ✓ — **נכון**.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "c4cae64b-3c7c-58be-85f0-88b33e8357aa",
-      "points_level_min": "3pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "Given $f(x) = 2x - 3$, find $x$ such that $f(x) = 7$.",
-      "stem_he": "בהינתן $f(x) = 2x - 3$, מצאו $x$ כך ש-$f(x) = 7$.",
-      "explanation_en": "**Step 1 — Set up.** $2x - 3 = 7$.\n\n**Step 2 — Solve.** $2x = 10 \\Rightarrow x = 5$.\n\n**Answer:** $x = 5$.",
-      "explanation_he": "**שלב 1 — הגדרה.** $2x - 3 = 7$.\n\n**שלב 2 — פתרון.** $2x = 10 \\Rightarrow x = 5$.\n\n**תשובה:** $x = 5$.",
-      "skill_atoms": [
-        "evaluate_function",
-        "solve_linear_equation"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Set up.** $2x - 3 = 7$.",
-          "**Step 2 — Solve.** $2x = 10 \\Rightarrow x = 5$.",
-          "**Answer:** $x = 5$."
-        ],
-        "steps_he": [
-          "**שלב 1 — הגדרה.** $2x - 3 = 7$.",
-          "**שלב 2 — פתרון.** $2x = 10 \\Rightarrow x = 5$.",
-          "**תשובה:** $x = 5$."
-        ]
-      },
-      "source_item_id": "7073c94b-6da3-5666-97c4-c072413664a1",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "3pt",
-      "archetypes": [
-        "application"
-      ],
-      "needs_review": true
-    },
-    {
-      "ord": 4,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "The domain of $f(x) = \\dfrac{1}{x - 2}$ excludes which value?",
-      "stem_he": "התחום של $f(x) = \\dfrac{1}{x - 2}$ אינו כולל איזה ערך?",
-      "explanation_en": "**Denominator zero at $x = 2$.** So $x = 2$ is excluded.\n\n**Answer:** $x = 2$.",
-      "explanation_he": "**המכנה מתאפס ב-$x = 2$.** ולכן $x = 2$ אינו בתחום.\n\n**תשובה:** $x = 2$.",
-      "skill_atoms": [
-        "domain"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$x = 2$",
-          "$x = 0$",
-          "$x = -2$",
-          "$x = 1$"
-        ],
-        "options_he": [
-          "$x = 2$",
-          "$x = 0$",
-          "$x = -2$",
-          "$x = 1$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "495b9ad9-c2a3-5a86-8424-db2bafe5c260",
-      "points_level_min": "3pt",
-      "options_en": [
-        "$x = 2$",
-        "$x = 0$",
-        "$x = -2$",
-        "$x = 1$"
-      ],
-      "options_he": [
-        "$x = 2$",
-        "$x = 0$",
-        "$x = -2$",
-        "$x = 1$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "For $f(x) = x^2$, compute $f(4)$.",
-      "stem_he": "עבור $f(x) = x^2$, חשבו את $f(4)$.",
-      "explanation_en": "**Substitute.** $4^2 = 16$.\n\n**Answer:** $16$.",
-      "explanation_he": "**הצבה.** $4^2 = 16$.\n\n**תשובה:** $16$.",
+      "stem_en": "Given $f(x)=10-x$. Find $f(-2)$.",
+      "stem_he": "נתון $f(x)=10-x$. חשבו את $f(-2)$.",
+      "correct_answer": "12",
+      "answer_payload": {
+        "value": 12
+      },
+      "explanation_en": "$10-(-2)=10+2=12$.",
+      "explanation_he": "$10-(-2)=10+2=12$.",
       "skill_atoms": [
         "evaluate_function"
       ],
-      "answer_payload": {
-        "value": 16
-      },
-      "source_item_id": "cde3df06-5524-5248-8399-925d8110bdfe",
-      "points_level_min": "3pt",
-      "correct_answer": "16",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "16",
-        "expected": 16
-      }
+      "ord": 2
     },
     {
-      "ord": 6,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "For $f(x) = 10 - x$, compute $f(4)$.",
-      "stem_he": "עבור $f(x) = 10 - x$, חשבו את $f(4)$.",
-      "explanation_en": "**Substitute.** $10 - 4 = 6$.\n\n**Answer:** $6$.",
-      "explanation_he": "**הצבה.** $10 - 4 = 6$.\n\n**תשובה:** $6$.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
-      "answer_payload": {
-        "value": 6
-      },
-      "source_item_id": "699809f5-e11b-524f-8b51-7279f81170a1",
-      "points_level_min": "3pt",
-      "correct_answer": "6",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "6",
-        "expected": 6
-      }
-    },
-    {
-      "ord": 7,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "What is $f(x) = 2x + 1$ evaluated at $x = 5$?",
-      "stem_he": "מהו $f(x) = 2x + 1$ בנקודה $x = 5$?",
-      "explanation_en": "**Substitute.** $2\\cdot5 + 1 = 11$.\n\n**Answer:** $11$.",
-      "explanation_he": "**הצבה.** $2\\cdot5 + 1 = 11$.\n\n**תשובה:** $11$.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$11$",
-          "$10$",
-          "$9$",
-          "$12$"
-        ],
-        "options_he": [
-          "$11$",
-          "$10$",
-          "$9$",
-          "$12$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "caf61e4b-253c-5769-a9fc-8cfcba278073",
-      "points_level_min": "3pt",
-      "options_en": [
-        "$11$",
-        "$10$",
-        "$9$",
-        "$12$"
-      ],
-      "options_he": [
-        "$11$",
-        "$10$",
-        "$9$",
-        "$12$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = 2x - 1$, compute $f(0)$.",
-      "stem_he": "עבור $f(x) = 2x - 1$, חשבו את $f(0)$.",
-      "explanation_en": "Put $0$ in place of $x$: $f(0)=2\\cdot0-1=-1$. So the graph meets the $y$-axis at $(0,-1)$.",
-      "explanation_he": "מציבים $0$ במקום $x$: $f(0)=2\\cdot0-1=-1$. לכן הגרף חותך את ציר ה-$y$ ב-$(0,-1)$.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
-      "answer_payload": {
-        "value": -1
-      },
-      "source_item_id": "49ca5cd2-5e2b-5e76-bee8-881f3c93c606",
-      "points_level_min": "3pt",
-      "correct_answer": "-1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "-1",
-        "expected": -1
-      }
-    },
-    {
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^2 - 3$, compute $f(-2)$.",
-      "stem_he": "עבור $f(x) = x^2 - 3$, חשבו את $f(-2)$.",
-      "explanation_en": "**Substitute.** $(-2)^2 - 3 = 4 - 3 = 1$.\n\n**Answer:** $1$.",
-      "explanation_he": "**הצבה.** $4 - 3 = 1$.\n\n**תשובה:** $1$.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
-      "answer_payload": {
-        "value": 1
-      },
-      "source_item_id": "13e74ce0-7172-54cf-be8c-69f0c291478a",
-      "points_level_min": "3pt",
-      "correct_answer": "1",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "1",
-        "expected": 1
-      }
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = 3x$ and $g(x) = x + 1$, compute $f(g(2))$.",
-      "stem_he": "עבור $f(x) = 3x$ ו-$g(x) = x + 1$, חשבו את $f(g(2))$.",
-      "explanation_en": "**Inner first.** $g(2) = 3$.\n\n**Then $f(3) = 9$.**\n\n**Answer:** $9$.",
-      "explanation_he": "**קודם הפנימית.** $g(2) = 3$.\n\n**ואז $f(3) = 9$.**\n\n**תשובה:** $9$.",
-      "skill_atoms": [
-        "composition"
-      ],
-      "answer_payload": {
-        "value": 9
-      },
-      "source_item_id": "26f23e0c-c643-55aa-986e-308099a32acc",
-      "points_level_min": "3pt",
-      "correct_answer": "9",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "9",
-        "expected": 9
-      }
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^2 + 1$, compute $f(2) + f(3)$.",
-      "stem_he": "עבור $f(x) = x^2 + 1$, חשבו את $f(2) + f(3)$.",
-      "explanation_en": "**$f(2) = 5$, $f(3) = 10$.** Sum $= 15$.\n\n**Answer:** $15$.",
-      "explanation_he": "**$f(2) = 5$, $f(3) = 10$.** סכום $= 15$.\n\n**תשובה:** $15$.",
-      "skill_atoms": [
-        "evaluate_function"
-      ],
+      "stem_en": "Given $f(x)=x^2+1$. Find $f(2)+f(3)$.",
+      "stem_he": "נתון $f(x)=x^2+1$. חשבו את $f(2)+f(3)$.",
+      "correct_answer": "15",
       "answer_payload": {
         "value": 15
       },
-      "source_item_id": "416d91d0-b5bf-5eca-8517-bd1054027f77",
-      "points_level_min": "3pt",
-      "correct_answer": "15",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "15",
-        "expected": 15
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $g(x) = x - 4$, find $x$ such that $g(x) = 0$.",
-      "stem_he": "עבור $g(x) = x - 4$, מצאו $x$ כך ש-$g(x) = 0$.",
-      "explanation_en": "**Solve $x - 4 = 0$.** $x = 4$.\n\n**Answer:** $x = 4$.",
-      "explanation_he": "**פתרון $x - 4 = 0$.** $x = 4$.\n\n**תשובה:** $x = 4$.",
-      "skill_atoms": [
-        "solve_linear_equation"
-      ],
-      "answer_payload": {
-        "value": 4
-      },
-      "source_item_id": "d175accf-f042-51bc-9898-93767fb9d3af",
-      "points_level_min": "3pt",
-      "correct_answer": "4",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "4",
-        "expected": 4
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "For $f(x) = x^2$, compute $f(5) - f(3)$.",
-      "stem_he": "עבור $f(x) = x^2$, חשבו את $f(5) - f(3)$.",
-      "explanation_en": "**$25 - 9 = 16$.**\n\n**Answer:** $16$.",
-      "explanation_he": "**$25 - 9 = 16$.**\n\n**תשובה:** $16$.",
+      "explanation_en": "$f(2)=5$ and $f(3)=10$. The sum is $15$. Note that this is not $f(5)$, which is $26$.",
+      "explanation_he": "$f(2)=5$ ו-$f(3)=10$. הסכום $15$. שימו לב: זה לא $f(5)$, שהוא $26$.",
       "skill_atoms": [
         "evaluate_function"
       ],
-      "answer_payload": {
-        "value": 16
-      },
-      "source_item_id": "ed2bdf87-e62d-5a37-8e46-dc20026e0bf9",
-      "points_level_min": "3pt",
-      "correct_answer": "16",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "16",
-        "expected": 16
-      }
+      "ord": 3
     },
     {
-      "ord": 14,
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "The point $(2,7)$ is on the graph of $f$. What must be true?",
+      "stem_he": "הנקודה $(2,7)$ נמצאת על הגרף של $f$. מה בטוח נכון?",
+      "answer_payload": {
+        "options_en": [
+          "$f(7)=2$",
+          "$f(2)=7$",
+          "$f(2)=5$",
+          "$f(9)=0$"
+        ],
+        "options_he": [
+          "$f(7)=2$",
+          "$f(2)=7$",
+          "$f(2)=5$",
+          "$f(9)=0$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The first number is what goes in, and the second is what comes out: $f(2)=7$.",
+      "explanation_he": "המספר הראשון הוא מה שנכנס, והשני הוא מה שיוצא: $f(2)=7$.",
+      "skill_atoms": [
+        "read_graph"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=4x-6$. For which $x$ is $f(x)=10$?",
+      "stem_he": "נתון $f(x)=4x-6$. עבור איזה $x$ מתקיים $f(x)=10$?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "$4x-6=10$, so $4x=16$ and $x=4$.",
+      "explanation_he": "$4x-6=10$, ולכן $4x=16$ ו-$x=4$.",
+      "skill_atoms": [
+        "evaluate_function"
+      ],
+      "ord": 5
+    },
+    {
       "kind": "true_false",
       "difficulty": "medium",
-      "stem_en": "True or False: the domain of $f(x) = \\sqrt{x}$ is $x \\ge 0$.",
-      "stem_he": "נכון או לא נכון: התחום של $f(x) = \\sqrt{x}$ הוא $x \\ge 0$.",
-      "explanation_en": "**Square roots need a non-negative radicand**, so $x \\ge 0$. **True**.",
-      "explanation_he": "**שורש דורש ביטוי אי-שלילי**, ולכן $x \\ge 0$. **נכון**.",
-      "skill_atoms": [
-        "domain"
-      ],
+      "stem_en": "True or false: a function can give the same result for two different values of x.",
+      "stem_he": "נכון או לא נכון: פונקציה יכולה לתת אותה תוצאה לשני ערכים שונים של x.",
+      "correct_answer": "true",
       "answer_payload": {
         "value": true
       },
-      "source_item_id": "e81b0a1d-5946-5a30-823a-14ee3cc0943c",
-      "points_level_min": "3pt",
-      "correct_bool": true,
-      "archetypes": [
-        "conceptual"
-      ]
+      "explanation_en": "For example $f(x)=x^2$: both $f(3)$ and $f(-3)$ are $9$. What is not allowed is two results for the same $x$.",
+      "explanation_he": "למשל $f(x)=x^2$: גם $f(3)$ וגם $f(-3)$ הם $9$. מה שאסור הוא שתי תוצאות לאותו $x$.",
+      "skill_atoms": [
+        "meetings_with_a_line"
+      ],
+      "ord": 6
     },
     {
-      "ord": 15,
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Which $x$ is not allowed in $f(x)=\\frac{5}{x+3}$?",
+      "stem_he": "איזה $x$ אסור להכניס ל-$f(x)=\\frac{5}{x+3}$?",
+      "answer_payload": {
+        "options_en": [
+          "$3$",
+          "$0$",
+          "$-5$",
+          "$-3$"
+        ],
+        "options_he": [
+          "$3$",
+          "$0$",
+          "$-5$",
+          "$-3$"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "The denominator is zero when $x=-3$.",
+      "explanation_he": "המכנה הוא אפס כאשר $x=-3$.",
+      "skill_atoms": [
+        "domain"
+      ],
+      "ord": 7
+    },
+    {
       "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "For $f(x) = \\dfrac{x + 1}{x - 3}$, compute $f(5)$.",
-      "stem_he": "עבור $f(x) = \\dfrac{x + 1}{x - 3}$, חשבו את $f(5)$.",
-      "explanation_en": "**Substitute.** $\\dfrac{6}{2} = 3$.\n\n**Answer:** $3$.",
-      "explanation_he": "**הצבה.** $\\dfrac{6}{2} = 3$.\n\n**תשובה:** $3$.",
+      "difficulty": "medium",
+      "stem_en": "A pool membership costs 60 shekels, plus 15 shekels for each visit. How many visits were there if the total was 180 shekels?",
+      "stem_he": "מנוי לבריכה עולה 60 שקלים, ועוד 15 שקלים לכל כניסה. כמה כניסות היו אם שילמו בסך הכול 180 שקלים?",
+      "correct_answer": "8",
+      "answer_payload": {
+        "value": 8
+      },
+      "explanation_en": "$f(x)=15x+60$. $15x+60=180$, so $15x=120$ and $x=8$.",
+      "explanation_he": "$f(x)=15x+60$. $15x+60=180$, ולכן $15x=120$ ו-$x=8$.",
       "skill_atoms": [
         "evaluate_function"
       ],
-      "answer_payload": {
-        "value": 3
-      },
-      "source_item_id": "f82149f1-3fb8-5096-aec9-bec36c54dcd8",
-      "points_level_min": "3pt",
-      "correct_answer": "3",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "3",
-        "expected": 3
-      }
+      "ord": 8
     },
     {
-      "points_level_min": "3pt",
-      "skill_atoms": [
-        "composition"
-      ],
-      "ord": 16,
       "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "If $f(x)=2x+1$, find $f(3)$.",
-      "stem_he": "אם $f(x)=2x+1$, מצאו $f(3)$.",
-      "explanation_en": "Substitute $x=3$: $2\\cdot3+1=7$.",
-      "explanation_he": "מציבים $x=3$: $2\\cdot3+1=7$.",
-      "answer_payload": {
-        "value": 7
-      },
-      "correct_answer": "7",
-      "verify": {
-        "expr": "2*3+1",
-        "expected": 7
-      }
-    },
-    {
-      "points_level_min": "3pt",
-      "skill_atoms": [
-        "composition"
-      ],
-      "ord": 17,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Given $f(x)=2x+1$ and $g(x)=x+2$, what is $f(g(3))$?",
-      "stem_he": "נתון $f(x)=2x+1$ ו-$g(x)=x+2$. מהו $f(g(3))$?",
-      "explanation_en": "Start from the inside: $g(3)=3+2=5$. Then $f(5)=2\\cdot5+1=11$. Starting with $f$ gives $g(f(3))=9$, which is a different composition.",
-      "explanation_he": "מתחילים מבפנים: $g(3)=3+2=5$. אחר כך $f(5)=2\\cdot5+1=11$. אם מתחילים ב-$f$ מקבלים $g(f(3))=9$, וזו פונקציה מורכבת אחרת.",
-      "answer_payload": {
-        "value": 11
-      },
-      "correct_answer": "11",
-      "verify": {
-        "expr": "2*5+1",
-        "expected": 11
-      }
-    },
-    {
-      "points_level_min": "3pt",
-      "skill_atoms": [
-        "composition"
-      ],
-      "ord": 18,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Which value of $x$ is not in the domain of $f(x)=\\dfrac{1}{x-4}$?",
-      "stem_he": "איזה ערך של $x$ אינו בתחום ההגדרה של $f(x)=\\dfrac{1}{x-4}$?",
-      "explanation_en": "The denominator cannot be zero: $x-4=0$ when $x=4$. So the domain is every number except $4$.",
-      "explanation_he": "המכנה לא יכול להיות אפס: $x-4=0$ כאשר $x=4$. לכן התחום הוא כל המספרים חוץ מ-$4$.",
-      "answer_payload": {
-        "value": 4
-      },
-      "correct_answer": "4",
-      "verify": {
-        "expr": "4",
-        "expected": 4
-      }
-    },
-    {
-      "points_level_min": "3pt",
-      "skill_atoms": [
-        "composition"
-      ],
-      "ord": 23,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "error_analysis",
-        "conceptual"
-      ],
-      "stem_en": "Which habits help on Bagrut algebra items? (Select all.)",
-      "stem_he": "אילו הרגלים עוזרים בבגרות באלגברה? (בחרו הכל.)",
-      "explanation_en": "**Evaluate.** Checking, naming inverse ops, tracking domain, and writing steps earn marks. Dividing by zero never helps.\n\n**Correct: A, B, C, E.**",
-      "explanation_he": "**הערכה.** בדיקה, פעולות הפוכות, תחום וכתיבת צעדים. לא לחלק באפס.\n\n**נכונים: A, B, C, E.**",
-      "answer_payload": {
-        "options_en": [
-          "Check by substitution",
-          "Name inverse operations",
-          "Track domain restrictions",
-          "Divide by zero to finish",
-          "Write method steps clearly"
-        ],
-        "options_he": [
-          "בדיקה בהצבה",
-          "ציון פעולות הפוכות",
-          "מעקב אחר הגבלות תחום",
-          "חילוק באפס לסיום",
-          "כתיבת צעדי שיטה"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2,
-          4
-        ]
-      }
-    },
-    {
-      "points_level_min": "3pt",
-      "skill_atoms": [
-        "composition"
-      ],
-      "ord": 24,
-      "kind": "match",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Match each action to its purpose.",
-      "stem_he": "התאימו כל פעולה למטרתה.",
-      "explanation_en": "**Pairing.** Inverse ops isolate; checks catch slips; domain avoids undefined; modeling turns words into equations.",
-      "explanation_he": "**התאמה.** פעולות הפוכות מבודדות; בדיקות תופסות טעויות; תחום מונע אי-הגדרה; מידול הופך מילים למשוואות.",
+      "stem_en": "The graph of $f$ crosses the $x$-axis at $1$ and at $7$, and between them it is above the axis. For how many whole numbers $x$ between $1$ and $7$ is $f(x)>0$?",
+      "stem_he": "הגרף של $f$ חותך את ציר $x$ ב-$1$ וב-$7$, ובין שתי הנקודות הוא מעל הציר. לכמה מספרים שלמים $x$ מתקיים $f(x)>0$ בין $1$ ל-$7$?",
+      "correct_answer": "5",
       "answer_payload": {
-        "left_en": [
-          "Inverse operation",
-          "Substitution check",
-          "Domain check",
-          "Define a variable"
-        ],
-        "left_he": [
-          "פעולה הפוכה",
-          "בדיקת הצבה",
-          "בדיקת תחום",
-          "הגדרת משתנה"
-        ],
-        "right_en": [
-          "Isolate the unknown",
-          "Catch arithmetic errors",
-          "Avoid undefined values",
-          "Start a word problem"
-        ],
-        "right_he": [
-          "בידוד הנעלם",
-          "תפיסת טעויות חשבון",
-          "הימנעות מערכים לא מוגדרים",
-          "פתיחת בעיית מילים"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2,
-          3
-        ]
-      }
-    },
-    {
-      "points_level_min": "3pt",
+        "value": 5
+      },
+      "explanation_en": "Between the crossings, without the ends: $2,3,4,5,6$. At the ends themselves $f(x)=0$.",
+      "explanation_he": "בין החיתוכים, בלי הקצוות: $2,3,4,5,6$. בקצוות עצמם $f(x)=0$.",
       "skill_atoms": [
-        "composition"
+        "read_graph"
       ],
-      "ord": 25,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural",
-        "proof"
-      ],
-      "stem_en": "Order a general solve-and-check workflow.",
-      "stem_he": "סדרו תהליך כללי של פתרון ובדיקה.",
-      "explanation_en": "**Order matters.** Understand → transform → solve → check. Skipping the check loses easy marks.",
-      "explanation_he": "**הסדר חשוב.** הבנה → שינוי צורה → פתרון → בדיקה.",
-      "answer_payload": {
-        "steps_en": [
-          "Read and identify the goal",
-          "Apply the lesson transformation/rule",
-          "Solve for the unknown",
-          "Check by substitution or reasonableness"
-        ],
-        "steps_he": [
-          "קריאה וזיהוי המטרה",
-          "יישום כלל/טרנספורמציה מהשיעור",
-          "פתרון עבור הנעלם",
-          "בדיקה בהצבה או בסבירות"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      }
+      "ord": 9
     },
     {
       "kind": "open",
       "difficulty": "medium",
-      "facets": [
-        "meetings_y_equals_k",
-        "y_equals_k"
-      ],
-      "stem_en": "From the graph of $y=f(x)$ (or an explicit formula if given in class), explain how many solutions the equation $f(x)=k$ can have as the horizontal line $y=k$ moves. Give a concrete numeric example.",
-      "stem_he": "מהגרף של $y=f(x)$ (או מנוסחה מפורשת אם ניתנה בשיעור), הסבירו כמה פתרונות יכולה להיות למשוואה $f(x)=k$ כשהישר האופקי $y=k$ זז. תנו דוגמה מספרית קונקרטית.",
-      "explanation_en": "Each intersection of $y=f(x)$ with the horizontal line $y=k$ is a solution of $f(x)=k$. Raising/lowering $k$ changes the meeting count. Example: for $f(x)=x^2$, $k=4$ gives two meetings, $k=0$ one, $k=-1$ none.",
-      "explanation_he": "כל חיתוך של $y=f(x)$ עם הישר האופקי $y=k$ הוא פתרון של $f(x)=k$. העלאה/הורדה של $k$ משנה את מספר המפגשים. דוגמה: ל-$f(x)=x^2$, $k=4$ שני מפגשים, $k=0$ אחד, $k=-1$ אפס.",
-      "correct_answer": "meetings depend on k; example x^2=k",
-      "id": "functions_intro__3pt-facet-1",
-      "ord": 27,
+      "stem_en": "Company A charges $f(x)=2x+30$ shekels for $x$ calls abroad. Company B charges $g(x)=5x$ shekels.\n(a) How much do 6 calls cost at each company?\n(b) For how many calls is the price the same?\n(c) Which company is cheaper for 20 calls, and by how much?",
+      "stem_he": "חברה א׳ גובה $f(x)=2x+30$ שקלים עבור $x$ שיחות לחו\"ל. חברה ב׳ גובה $g(x)=5x$ שקלים.\n(א) כמה עולות 6 שיחות בכל חברה?\n(ב) עבור כמה שיחות המחיר שווה?\n(ג) איזו חברה זולה יותר ל-20 שיחות, ובכמה?",
+      "correct_answer": "$10$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$10$"
+        ]
+      },
+      "explanation_en": "(a) $f(6)=12+30=42$ shekels, $g(6)=30$ shekels.\n\n(b) $2x+30=5x$, so $3x=30$ and $x=10$ calls.\n\n(c) $f(20)=70$ and $g(20)=100$. Company A is cheaper by 30 shekels.",
+      "explanation_he": "(א) $f(6)=12+30=42$ שקלים, $g(6)=30$ שקלים.\n\n(ב) $2x+30=5x$, ולכן $3x=30$ ו-$x=10$ שיחות.\n\n(ג) $f(20)=70$ ו-$g(20)=100$. חברה א׳ זולה יותר ב-30 שקלים.",
       "skill_atoms": [
-        "function_analysis",
-        "derivative_sign"
+        "compare_functions"
       ],
-      "points_level_min": "3pt",
-      "needs_review": true
+      "needs_review": true,
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "A candle is burning. After $x$ hours its height is $f(x)=24-3x$ centimetres.\n(a) How tall was the candle when it was lit?\n(b) How tall is it after two and a half hours?\n(c) After how many hours is it gone?\n(d) Which values of $x$ fit the story?",
+      "stem_he": "נר דולק. אחרי $x$ שעות גובהו $f(x)=24-3x$ סנטימטרים.\n(א) מה היה גובה הנר כשהדליקו אותו?\n(ב) מה גובהו אחרי שעתיים וחצי?\n(ג) אחרי כמה שעות הוא נגמר?\n(ד) אילו ערכים של $x$ מתאימים לסיפור?",
+      "correct_answer": "$8$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$8$"
+        ]
+      },
+      "explanation_en": "(a) $f(0)=24$ cm.\n\n(b) $f(2.5)=24-7.5=16.5$ cm.\n\n(c) $24-3x=0$, so $x=8$ hours.\n\n(d) From the moment it was lit until it is gone: $0\\le x\\le8$.",
+      "explanation_he": "(א) $f(0)=24$ ס\"מ.\n\n(ב) $f(2.5)=24-7.5=16.5$ ס\"מ.\n\n(ג) $24-3x=0$, ולכן $x=8$ שעות.\n\n(ד) מהרגע שהדליקו ועד שנגמר: $0\\le x\\le8$.",
+      "skill_atoms": [
+        "domain"
+      ],
+      "needs_review": true,
+      "ord": 11
     },
     {
       "kind": "open",
       "difficulty": "hard",
-      "facets": [
-        "reciprocal_1_over_f",
-        "one_over_f"
-      ],
-      "stem_en": "Given a sketch of $y=f(x)$ with zeros and a horizontal asymptote, describe qualitatively the graph of $y=1/f(x)$: where it is undefined, how signs flip, and what happens near zeros of $f$.",
-      "stem_he": "בהינתן סקיצה של $y=f(x)$ עם אפסים ואסימפטוטה אופקית, תארו איכותית את גרף $y=1/f(x)$: היכן אינו מוגדר, איך הסימנים מתהפכים, ומה קורה ליד אפסי $f$.",
-      "explanation_en": "$1/f$ is undefined at zeros of $f$ (vertical asymptotes). Where $|f|$ is large, $|1/f|$ is small (near 0). Signs of $1/f$ match signs of $f$. Horizontal asymptote $y=L\\neq0$ of $f$ becomes $y=1/L$ for $1/f$.",
-      "explanation_he": "$1/f$ אינו מוגדר באפסי $f$ (אסימפטוטות אנכיות). היכן ש-$|f|$ גדול, $|1/f|$ קטן. סימני $1/f$ כסימני $f$. אסימפטוטה אופקית $y=L\\neq0$ של $f$ הופכת ל-$y=1/L$ עבור $1/f$.",
-      "correct_answer": "undefined at zeros; reciprocal magnitudes; same signs",
-      "id": "functions_intro__3pt-facet-2",
-      "ord": 28,
+      "stem_en": "A ball is thrown upwards. Its height in metres after $x$ seconds is $f(x)=20x-5x^2$.\n(a) Complete: $f(1)$, $f(2)$, $f(3)$.\n(b) At which times is the ball on the ground?\n(c) What is its greatest height, and when does it reach it?\n(d) How many times is the ball at a height of 15 metres? And at 25 metres?",
+      "stem_he": "כדור נזרק למעלה. גובהו במטרים אחרי $x$ שניות הוא $f(x)=20x-5x^2$.\n(א) השלימו: $f(1)$, $f(2)$, $f(3)$.\n(ב) באילו זמנים הכדור על הקרקע?\n(ג) מה הגובה הגדול ביותר, ומתי הוא מגיע אליו?\n(ד) כמה פעמים הכדור נמצא בגובה 15 מטרים? וכמה פעמים בגובה 25 מטרים?",
+      "correct_answer": "$20$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$20$"
+        ]
+      },
+      "explanation_en": "(a) $f(1)=20-5=15$, $f(2)=40-20=20$, $f(3)=60-45=15$.\n\n(b) $20x-5x^2=0$, so $5x(4-x)=0$: at $x=0$ and at $x=4$.\n\n(c) The graph is symmetric, so the peak is halfway between $0$ and $4$: after 2 seconds, at 20 metres.\n\n(d) At 15 metres twice, after 1 second and after 3 seconds. At 25 metres never, because the peak is 20.",
+      "explanation_he": "(א) $f(1)=20-5=15$, $f(2)=40-20=20$, $f(3)=60-45=15$.\n\n(ב) $20x-5x^2=0$, כלומר $5x(4-x)=0$: ב-$x=0$ וב-$x=4$.\n\n(ג) הגרף סימטרי, ולכן הפסגה באמצע בין $0$ ל-$4$: אחרי 2 שניות, בגובה 20 מטרים.\n\n(ד) בגובה 15 פעמיים, אחרי שנייה ואחרי 3 שניות. בגובה 25 אף פעם, כי הפסגה היא 20.",
       "skill_atoms": [
-        "function_analysis",
-        "derivative_sign"
+        "read_graph",
+        "meetings_with_a_line"
       ],
-      "points_level_min": "3pt",
-      "needs_review": true
+      "needs_review": true,
+      "ord": 12
     },
     {
       "kind": "open",
       "difficulty": "hard",
-      "facets": [
-        "creative_graph_reasoning",
-        "graph_reasoning"
-      ],
-      "stem_en": "Without writing a closed formula, use only a sketched graph of $y=f(x)$ to decide whether $f$ can be even, odd, or neither — and whether $f(x)=0$ has an odd number of real roots. Justify from the picture.",
-      "stem_he": "בלי לכתוב נוסחה סגורה, השתמשו רק בסקיצת גרף של $y=f(x)$ כדי להחליט אם $f$ יכולה להיות זוגית, אי-זוגית או אף אחת — והאם ל-$f(x)=0$ מספר אי-זוגי של שורשים ממשיים. נמקו מהתמונה.",
-      "explanation_en": "Even ⇒ mirror symmetry about the $y$-axis; odd ⇒ 180° rotational symmetry about the origin. Root count is the number of $x$-intercepts; an odd count is possible for odd-degree-like shapes that cross the axis an odd number of times.",
-      "explanation_he": "זוגית ⇒ שיקוף סביב ציר $y$; אי-זוגית ⇒ סיבוב 180° סביב הראשית. מספר שורשים = מספר חיתוכי ציר $x$; מספר אי-זוגי אפשרי לצורות שחוצות את הציר מספר אי-זוגי של פעמים.",
-      "correct_answer": "symmetry from sketch; count x-intercepts",
-      "id": "functions_intro__3pt-facet-3",
-      "ord": 29,
+      "stem_he": "שני טלפונים נטענו. אחרי $x$ שעות נשארו בראשון $f(x)=100-8x$ אחוזי סוללה, ובשני $g(x)=80-4x$.\n(א) כמה אחוזים נשארו בכל טלפון אחרי 3 שעות?\n(ב) אחרי כמה שעות יש בשניהם אותו אחוז, ומהו?\n(ג) אחרי כמה שעות כל אחד מהם נגמר?\n(ד) איזה טלפון מחזיק יותר זמן, ובכמה?",
+      "stem_en": "Two phones were charged. After $x$ hours the first has $f(x)=100-8x$ percent of battery left, and the second $g(x)=80-4x$.\n(a) What percentage is left in each phone after 3 hours?\n(b) After how many hours do both have the same percentage, and what is it?\n(c) After how many hours is each of them empty?\n(d) Which phone lasts longer, and by how much?",
+      "explanation_he": "(א) $f(3)=100-24=76$ ו-$g(3)=80-12=68$.\n\n(ב) $100-8x=80-4x$, ולכן $4x=20$ ו-$x=5$. בשניהם $f(5)=60$ אחוזים.\n\n(ג) $100-8x=0$ נותן $x=12.5$. $80-4x=0$ נותן $x=20$.\n\n(ד) השני, ב-$20-12.5=7.5$ שעות. הוא התחיל נמוך יותר, אבל הוא מתרוקן לאט יותר.",
+      "explanation_en": "(a) $f(3)=100-24=76$ and $g(3)=80-12=68$.\n\n(b) $100-8x=80-4x$, so $4x=20$ and $x=5$. Both have $f(5)=60$ percent.\n\n(c) $100-8x=0$ gives $x=12.5$. $80-4x=0$ gives $x=20$.\n\n(d) The second, by $20-12.5=7.5$ hours. It started lower, but it empties more slowly.",
       "skill_atoms": [
-        "function_analysis",
-        "derivative_sign"
+        "compare_functions",
+        "evaluate_function"
       ],
-      "points_level_min": "3pt",
-      "needs_review": true
+      "needs_review": true,
+      "ord": 13
     }
   ],
-  "est_minutes": 35,
+  "est_minutes": 30,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": [
     "function_analysis",

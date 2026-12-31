@@ -5,1082 +5,4309 @@
   "math_track": [
     "3pt"
   ],
-  "title_en": "Basic Probability — Sample Space, Events, and Simple Rules",
-  "title_he": "הסתברות בסיסית — מרחב מדגם, אירועים וכללים פשוטים",
-  "summary_en": "Probability measures how likely an event is, as a number between 0 and 1. P(A) = favourable outcomes / total outcomes. Key rules: complement, union, and intersection.",
-  "summary_he": "הסתברות מודדת כמה סביר שאירוע יקרה, כמספר בין 0 ל-1. P(A) = תוצאות רצויות / סך תוצאות. כללים מרכזיים: משלים, איחוד וחיתוך.",
+  "title_en": "Probability: counting without missing any",
+  "title_he": "הסתברות: סופרים בלי לפספס",
+  "summary_en": "A table for two dice, how many choices there are, and a table of people: who are we choosing from?",
+  "summary_he": "טבלה של שתי קוביות, כמה אפשרויות יש, וטבלה של אנשים: מתוך מי בוחרים?",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Why Do We Study Probability?",
-      "title_he": "למה אנחנו לומדים הסתברות?",
-      "body_en_md": "Every day we make decisions under uncertainty:\n- Will it rain today? (Weather forecast — 70% chance of rain.)\n- What are the odds of winning the lottery?\n- If I roll a die, how likely is it to get a 6?\n\nProbability gives us a **mathematical language** for measuring uncertainty. A probability of 0 means **impossible**, a probability of 1 means **certain**, and anything in between measures the likelihood.\n\nIn Bagrut 3-unit mathematics, probability questions almost always start from a **finite sample space** where every outcome is equally likely — a fair die, a bag of balls, cards numbered 1–20, or choosing students from a class. Your job is to count outcomes correctly and apply the right rule: simple probability, complement, union, or intersection.\n\nThis lesson builds the foundation for later topics — conditional probability, independence, and distributions — but everything begins here: identifying $S$, defining events as subsets, and computing $P(A) = |A|/|S|$ without arithmetic slips.\n\n**What you will master:** listing sample spaces, using the complement rule for \"not\" and \"at least one,\" applying the addition rule when events overlap, and counting selections without replacement using combinations or sequential fractions.",
-      "body_he_md": "כל יום אנחנו מקבלים החלטות תחת אי-ודאות:\n- האם ירד גשם היום? (תחזית מזג אוויר — 70% סיכוי לגשם.)\n- מה הסיכויים לזכות בלוטו?\n- אם אזרוק קוביה, מה הסיכוי לקבל 6?\n\nהסתברות נותנת לנו **שפה מתמטית** למדידת אי-ודאות. הסתברות 0 פירושה **בלתי אפשרי**, הסתברות 1 פירושה **ודאי**, וכל מה שביניהם מודד את הסיכוי.\n\nבבגרות 3 יחידות, שאלות הסתברות כמעט תמיד מתחילות מ**מרחב מדגם סופי** שבו כל תוצאה שקולה — קוביה הוגנת, שקית כדורים, קלפים 1–20, או בחירת תלמידים מכיתה. המשימה שלכם: לספור תוצאות נכון וליישם את הכלל המתאים — הסתברות פשוטה, משלים, איחוד או חיתוך.\n\nשיעור זה בונה את הבסיס לנושאים מאוחרים — הסתברות מותנית, אי-תלות והתפלגויות — אבל הכל מתחיל כאן: זיהוי $S$, הגדרת אירועים כתת-קבוצות, וחישוב $P(A) = |A|/|S|$ בלי טעויות חישוב.\n\n**מה תשלטו בו:** רישום מרחבי מדגם, כלל המשלים ל\"לא\" ו\"לפחות אחד\", כלל החיבור כשאירועים חופפים, וספירת בחירות ללא החזרה באמצעות צירופים או שברים רציפים."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Key Terms",
-      "title_he": "מושגי יסוד",
-      "body_en_md": "- **Experiment:** a process with uncertain outcomes (e.g., rolling a die, drawing a card, choosing a student).\n- **Sample space** $S$: the set of ALL possible outcomes of the experiment.\n  - Fair die: $S = \\{1, 2, 3, 4, 5, 6\\}$, so $|S| = 6$.\n  - Two coin flips: $S = \\{HH, HT, TH, TT\\}$, $|S| = 4$.\n- **Event** $A$: a subset of $S$ — the outcomes we care about (e.g., $A = \\{2, 4, 6\\}$ = rolling an even number).\n- **Classical probability** (equally likely outcomes):\n$$P(A) = \\frac{\\text{number of favourable outcomes}}{\\text{total number of equally likely outcomes}} = \\frac{|A|}{|S|}$$\n- **Probability bounds:** $0 \\le P(A) \\le 1$ always. If $A = S$, then $P(A) = 1$; if $A = \\emptyset$, then $P(A) = 0$.\n- **Complement** $\\bar{A}$ (also $A^c$): the event \"$A$ does not happen.\" $P(\\bar{A}) = 1 - P(A)$.\n- **Union** $A \\cup B$: \"$A$ or $B$ (or both).\" $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.\n- **Intersection** $A \\cap B$: \"both $A$ and $B$ happen.\" List outcomes in both events.\n- **Mutually exclusive (disjoint):** $A \\cap B = \\emptyset$ — they cannot both occur, so $P(A \\cup B) = P(A) + P(B)$.\n\n**Bagrut habit:** Always write $|S|$ and $|A|$ explicitly before computing a fraction. Examiners award marks for setup even when the final arithmetic is wrong.",
-      "body_he_md": "- **ניסוי:** תהליך עם תוצאות לא-ודאיות (למשל, הטלת קוביה, שליפת קלף, בחירת תלמיד).\n- **מרחב מדגם** $S$: קבוצת **כל** התוצאות האפשריות של הניסוי.\n  - קוביה הוגנת: $S = \\{1, 2, 3, 4, 5, 6\\}$, כלומר $|S| = 6$.\n  - שני הטלות מטבע: $S = \\{HH, HT, TH, TT\\}$, $|S| = 4$.\n- **אירוע** $A$: תת-קבוצה של $S$ — התוצאות שמעניינות אותנו (למשל, $A = \\{2, 4, 6\\}$ = הטלת מספר זוגי).\n- **הסתברות קלאסית** (תוצאות שקולות):\n$$P(A) = \\frac{\\text{favorable outcomes}}{\\text{total equally likely outcomes}} = \\frac{|A|}{|S|}$$\n- **גבולות:** $0 \\le P(A) \\le 1$ תמיד. אם $A = S$ אז $P(A) = 1$; אם $A = \\emptyset$ אז $P(A) = 0$.\n- **משלים** $\\bar{A}$ (גם $A^c$): האירוע \"$A$ לא קורה.\" $P(\\bar{A}) = 1 - P(A)$.\n- **איחוד** $A \\cup B$: \"$A$ או $B$ (או שניהם).\" $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$.\n- **חיתוך** $A \\cap B$: \"גם $A$ וגם $B$ קורים.\" רשמו תוצאות השייכות לשני האירועים.\n- **זרים (בלתי חופפים):** $A \\cap B = \\emptyset$ — לא יכולים לקרות יחד, לכן $P(A \\cup B) = P(A) + P(B)$.\n\n**הרגל בבגרות:** תמיד כתבו $|S|$ ו-$|A|$ במפורש לפני חישוב השבר. בוחנים נותנים נקודות על ההכנה גם כשהחישוב הסופי שגוי."
+      "title_en": "Which total would you bet on?",
+      "title_he": "על איזה סכום הייתם מהמרים?",
+      "body_en_md": "A game with two dice: everyone picks a total, you roll, and whoever picked it right wins.\n\nYou can pick $2$, or $7$, or $12$. They look the same, because they are all possible totals. But anyone who has played a lot knows that $7$ comes up much more often.\n\nWhy? Because there are many **ways** to get $7$: one and six, two and five, three and four, and the other way round too. And there is only one way to get $12$: six and six.\n\nIn this lesson you learn to count ways without missing any.",
+      "body_he_md": "משחק עם שתי קוביות: כל אחד בוחר סכום, זורקים, ומי שבחר נכון מנצח.\n\nאפשר לבחור $2$, או $7$, או $12$. נראה שזה אותו דבר, כי כולם סכומים אפשריים. אבל מי ששיחק הרבה יודע ש-$7$ יוצא הרבה יותר.\n\nלמה? כי יש הרבה **דרכים** לקבל $7$: אחת ושש, שתיים וחמש, שלוש וארבע, וגם הפוך. ולקבל $12$ יש רק דרך אחת: שש ושש.\n\nבשיעור הזה לומדים לספור דרכים בלי לפספס אף אחת.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "max": 7,
+            "bars": [
+              {
+                "value": 1,
+                "tone": "main",
+                "text": "2"
+              },
+              {
+                "value": 2,
+                "tone": "main",
+                "text": "3"
+              },
+              {
+                "value": 3,
+                "tone": "main",
+                "text": "4"
+              },
+              {
+                "value": 4,
+                "tone": "main",
+                "text": "5"
+              },
+              {
+                "value": 5,
+                "tone": "main",
+                "text": "6"
+              },
+              {
+                "value": 6,
+                "tone": "accent",
+                "text": "7"
+              },
+              {
+                "value": 5,
+                "tone": "main",
+                "text": "8"
+              },
+              {
+                "value": 4,
+                "tone": "main",
+                "text": "9"
+              },
+              {
+                "value": 3,
+                "tone": "main",
+                "text": "10"
+              },
+              {
+                "value": 2,
+                "tone": "main",
+                "text": "11"
+              },
+              {
+                "value": 1,
+                "tone": "main",
+                "text": "12"
+              }
+            ],
+            "caption_he": "כמה דרכים יש לכל סכום של שתי קוביות.",
+            "caption_en": "How many ways there are to get each total of two dice."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לפי הציור, כמה דרכים יש לקבל סכום 9?",
+            "prompt_en": "From the picture, how many ways are there to get a total of 9?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "מצאו את העמודה של 9.",
+            "hint_en": "Find the column for 9.",
+            "right_he": "3 ו-6, 4 ו-5, 5 ו-4, 6 ו-3.",
+            "right_en": "3 and 6, 4 and 5, 5 and 4, 6 and 3."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "The Addition Rule and Complement Rule",
-      "title_he": "כלל החיבור וכלל המשלים",
-      "body_en_md": "### Complement rule — use it first when you see \"not\" or \"at least one\"\n\nComputing $P(\\text{at least one})$ by listing every favourable outcome is slow and error-prone. Instead, find the complement (the \"bad\" event where none occur) and subtract from 1:\n$$P(\\bar{A}) = 1 - P(A)$$\n\n**Example:** Two coin flips — $P(\\text{at least one head}) = 1 - P(TT) = 1 - \\frac{1}{4} = \\frac{3}{4}$.\n\n### Addition rule (general) — inclusion–exclusion\n\nWhen events can overlap, adding $P(A) + P(B)$ double-counts outcomes in $A \\cap B$:\n$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$\n\nThink of a Venn diagram: the union area equals the two circles minus the overlap counted twice.\n\n### Special case — mutually exclusive ($A \\cap B = \\emptyset$)\n\nIf $A$ and $B$ cannot happen together (e.g., red ball and blue ball from a single draw), there is no overlap to subtract:\n$$P(A \\cup B) = P(A) + P(B)$$\n\n### Worked mini-example\n\nRoll a fair die. $A$ = even $\\{2,4,6\\}$, $B$ = greater than 4 $\\{5,6\\}$.\n- $P(A) = 3/6 = 1/2$; $P(B) = 2/6 = 1/3$; $A \\cap B = \\{6\\}$, so $P(A \\cap B) = 1/6$.\n- $P(A \\cup B) = 1/2 + 1/3 - 1/6 = 3/6 + 2/6 - 1/6 = 4/6 = 2/3$.\n\n**Verify by listing:** $A \\cup B = \\{2,4,5,6\\}$ → $4/6 = 2/3$ ✓.\n\n**Exam tip:** Before applying the addition rule, always ask: \"Can both events happen at once?\" If yes, find $A \\cap B$ first.",
-      "body_he_md": "### כלל המשלים — השתמשו בו קודם כשמופיע \"לא\" או \"לפחות אחד\"\n\nחישוב $P(\\text{at least one})$ על ידי רישום כל התוצאות הרצויות איטי ומועד לטעויות. במקום זאת, מצאו את המשלים (האירוע \"הרע\" שבו אף אחד לא קורה) וחסרו מ-1:\n$$P(\\bar{A}) = 1 - P(A)$$\n\n**דוגמה:** שתי הטלות מטבע — $P(\\text{at least one tree}) = 1 - P(TT) = 1 - \\frac{1}{4} = \\frac{3}{4}$.\n\n### כלל החיבור (כללי) — הכללה והחרגה\n\nכשאירועים יכולים לחפוף, חיבור $P(A) + P(B)$ סופר פעמיים תוצאות ב-$A \\cap B$:\n$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$\n\nחשבו על דיאגרמת ון: שטח האיחוד = שני העיגולים פחות החפיפה שנספרה פעמיים.\n\n### מקרה מיוחד — זרים ($A \\cap B = \\emptyset$)\n\nאם $A$ ו-$B$ לא יכולים לקרות יחד (למשל, כדור אדום וכדור כחול בשליפה אחת), אין חפיפה לחסר:\n$$P(A \\cup B) = P(A) + P(B)$$\n\n### דוגמה קצרה\n\nהטלת קוביה הוגנת. $A$ = זוגי $\\{2,4,6\\}$, $B$ = גדול מ-4 $\\{5,6\\}$.\n- $P(A) = 3/6 = 1/2$; $P(B) = 2/6 = 1/3$; $A \\cap B = \\{6\\}$, כלומר $P(A \\cap B) = 1/6$.\n- $P(A \\cup B) = 1/2 + 1/3 - 1/6 = 3/6 + 2/6 - 1/6 = 4/6 = 2/3$.\n\n**אימות ברישום:** $A \\cup B = \\{2,4,5,6\\}$ → $4/6 = 2/3$ ✓.\n\n**טיפ לבחינה:** לפני כלל החיבור, שאלו: \"האם שני האירועים יכולים לקרות יחד?\" אם כן — מצאו קודם את $A \\cap B$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Die Roll: P(even)",
-      "title_he": "דוגמה פתורה 1 — הטלת קוביה: P(זוגי)",
-      "body_en_md": "**Experiment:** A fair die is rolled once.\n\n**Find:** $P(\\text{even})$.\n\n### Move 1: Define the sample space\n$$S = \\{1, 2, 3, 4, 5, 6\\}, \\quad |S| = 6$$\nEvery face is equally likely on a fair die, so classical probability applies directly.\n\n### Move 2: Identify the event\n$$A = \\{\\text{even}\\} = \\{2, 4, 6\\}, \\quad |A| = 3$$\n\"Even\" means divisible by 2. Do not include 1, 3, or 5.\n\n### Move 3: Apply the formula\n$$P(A) = \\frac{|A|}{|S|} = \\frac{3}{6} = \\frac{1}{2}$$\n\n**Bonus — P(not even) using the complement rule:**\n$$P(\\bar{A}) = 1 - \\frac{1}{2} = \\frac{1}{2}$$\nThis matches counting odd outcomes $\\{1,3,5\\}$ directly — a good self-check.\n\n**Why this method:** For a single draw from a finite equally likely space, listing $S$ and $A$ is always the first step. On the Bagrut, write $|S|$ and $|A|$ before the fraction for partial credit.\n\n**Exam tip:** \"Not even\" and \"odd\" are the same event on a standard die — use whichever wording is faster.\n\n**Answer:** $P(\\text{even}) = \\dfrac{1}{2}$.\n\n**Self-check:** $P(\\text{even}) + P(\\text{odd}) = 1/2 + 1/2 = 1$ confirms the partition of the sample space.",
-      "body_he_md": "**ניסוי:** מטילים קוביה הוגנת פעם אחת.\n\n**מצאו:** $P(\\text{even})$.\n\n### צעד 1: הגדרת מרחב המדגם\n$$S = \\{1, 2, 3, 4, 5, 6\\}, \\quad |S| = 6$$\nבקוביה הוגנת כל פאה שקולה, ולכן הסתברות קלאסית חלה ישירות.\n\n### צעד 2: זיהוי האירוע\n$$A = \\{\\text{even}\\} = \\{2, 4, 6\\}, \\quad |A| = 3$$\n\"זוגי\" = מתחלק ב-2. אל תכללו 1, 3 או 5.\n\n### צעד 3: יישום הנוסחה\n$$P(A) = \\frac{|A|}{|S|} = \\frac{3}{6} = \\frac{1}{2}$$\n\n**בונוס — P(לא זוגי) בכלל המשלים:**\n$$P(\\bar{A}) = 1 - \\frac{1}{2} = \\frac{1}{2}$$\nתואם לספירת אי-זוגיים $\\{1,3,5\\}$ — בדיקה עצמית טובה.\n\n**למה השיטה:** בשליפה אחת ממרחב סופי שקול, רישום $S$ ו-$A$ הוא תמיד הצעד הראשון. בבגרות, כתבו $|S|$ ו-$|A|$ לפני השבר לניקוד חלקי.\n\n**טיפ לבחינה:** \"לא זוגי\" ו\"אי-זוגי\" זהים בקוביה — השתמשו במה שמהיר יותר.\n\n**תשובה:** $P(\\text{even}) = \\dfrac{1}{2}$.\n\n**בדיקה עצמית:** $P(\\text{even}) + P(\\text{odd}) = 1/2 + 1/2 = 1$ מאשר חלוקה מלאה של מרחב המדגם. זהו."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "A fair die is rolled. Find: (a) $P(\\text{number} > 4)$, (b) $P(\\text{number} \\le 4)$.",
-      "body_he_md": "מטילים קוביה הוגנת. מצאו: (א) $P(\\text{number} > 4)$, (ב) $P(\\text{number} \\le 4)$.",
-      "checkpoint_solution_en": "**(a) P(number > 4)**\n\n### Move 1: List favourable outcomes\nOutcomes greater than 4: $\\{5, 6\\}$, so $|A| = 2$.\n\n### Move 2: Apply formula\n$$P(>4) = \\frac{2}{6} = \\frac{1}{3}$$\n\n**(b) P(number ≤ 4)**\n\n**Method A — complement (faster):**\n$$P(\\le 4) = 1 - P(>4) = 1 - \\frac{1}{3} = \\frac{2}{3}$$\n\n**Method B — direct count:** $\\{1,2,3,4\\}$ → $|A| = 4$, so $P = 4/6 = 2/3$ ✓.\n\n**Common slip:** Confusing $>4$ with $\\ge 4$. Here $>4$ means strictly 5 and 6 only.\n\n**Exam tip:** When part (b) asks for the opposite of (a), use the complement rule — one subtraction instead of re-listing.",
-      "checkpoint_solution_he": "**(א) P(מספר > 4)**\n\n### צעד 1: רשימת תוצאות רצויות\nתוצאות גדולות מ-4: $\\{5, 6\\}$, כלומר $|A| = 2$.\n\n### צעד 2: יישום הנוסחה\n$$P(>4) = \\frac{2}{6} = \\frac{1}{3}$$\n\n**(ב) P(מספר ≤ 4)**\n\n**שיטה א — משלים (מהיר):**\n$$P(\\le 4) = 1 - P(>4) = 1 - \\frac{1}{3} = \\frac{2}{3}$$\n\n**שיטה ב — ספירה ישירה:** $\\{1,2,3,4\\}$ → $|A| = 4$, לכן $P = 4/6 = 2/3$ ✓.\n\n**טעות נפוצה:** בלבול בין $>4$ ל-$\\ge 4$. כאן $>4$ = רק 5 ו-6.\n\n**טיפ לבחינה:** כשחלק (ב) שואל את ההפך של (א), השתמשו בכלל המשלים."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Cards 1–10: P(prime)",
-      "title_he": "דוגמה פתורה 2 — קלפים 1–10: P(ראשוני)",
-      "body_en_md": "**Experiment:** From 10 cards numbered 1–10, one card is drawn at random.\n\n**Find:** $P(\\text{prime number})$.\n\n### Move 1: Sample space\n$$S = \\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\\}, \\quad |S| = 10$$\n\n### Move 2: List primes carefully\nA **prime** is a natural number greater than 1 divisible only by 1 and itself.\n- **1 is NOT prime** — this is the most common Bagrut slip.\n- Primes in $S$: $\\{2, 3, 5, 7\\}$, so $|A| = 4$.\n\n### Move 3: Compute probability\n$$P(\\text{prime}) = \\frac{4}{10} = \\frac{2}{5} = 0.4$$\n\n**Bonus — P(not prime) via complement:**\n$$P(\\overline{\\text{prime}}) = 1 - \\frac{2}{5} = \\frac{3}{5}$$\nCheck: non-primes are $\\{1,4,6,8,9,10\\}$ → 6 outcomes → $6/10 = 3/5$ ✓.\n\n**Why this method:** Prime-number events appear often on 3-unit exams combined with \"even or prime.\" Always exclude 1 before counting.\n\n**Exam tip:** Write the prime list explicitly — do not rely on memory alone under time pressure.\n\n**Answer:** $P(\\text{prime}) = \\dfrac{2}{5} = 0.4$.\n\n**Self-check:** Cross out composites 4, 6, 8, 9, 10 before counting — only four primes remain.",
-      "body_he_md": "**ניסוי:** מ-10 קלפים הממוספרים 1–10 שולפים קלף אחד באקראי.\n\n**מצאו:** $P(\\text{prime number})$.\n\n### צעד 1: מרחב מדגם\n$$S = \\{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\\}, \\quad |S| = 10$$\n\n### צעד 2: רשימת ראשוניים בזהירות\n**ראשוני** = מספר טבעי גדול מ-1 המתחלק רק ב-1 ובעצמו.\n- **1 אינו ראשוני** — הטעות הנפוצה ביותר בבגרות.\n- ראשוניים ב-$S$: $\\{2, 3, 5, 7\\}$, כלומר $|A| = 4$.\n\n### צעד 3: חישוב הסתברות\n$$P(\\text{prime}) = \\frac{4}{10} = \\frac{2}{5} = 0.4$$\n\n**בונוס — P(לא ראשוני) בכלל המשלים:**\n$$P(\\overline{\\text{prime}}) = 1 - \\frac{2}{5} = \\frac{3}{5}$$\nבדיקה: לא-ראשוניים $\\{1,4,6,8,9,10\\}$ → 6 תוצאות → $6/10 = 3/5$ ✓.\n\n**למה השיטה:** אירועי ראשוניים מופיעים הרבה בבגרות 3 יח' בשילוב \"זוגי או ראשוני\". תמיד הוציאו 1 לפני הספירה.\n\n**טיפ לבחינה:** כתבו את רשימת הראשוניים במפורש — אל תסמכו על זיכרון בלבד.\n\n**תשובה:** $P(\\text{prime}) = \\dfrac{2}{5} = 0.4$.\n\n**בדיקה עצמית:** סמנו מספרים מורכבים 4, 6, 8, 9, 10 לפני הספירה — נשארים ארבעה ראשוניים בלבד."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "From cards 1–10, find: (a) $P(\\text{even or prime})$. (b) $P(\\text{even and prime})$.",
-      "body_he_md": "מקלפים 1–10, מצאו: (א) $P(\\text{even or prime})$. (ב) $P(\\text{even and prime})$.",
-      "checkpoint_solution_en": "Define events on cards 1–10:\n- $A$ = even: $\\{2,4,6,8,10\\}$, $|A| = 5$, $P(A) = 5/10$.\n- $B$ = prime: $\\{2,3,5,7\\}$, $|B| = 4$, $P(B) = 4/10$.\n- $A \\cap B$ = even AND prime: $\\{2\\}$, $|A \\cap B| = 1$.\n\n**(a) P(even or prime):**\n$$P(A \\cup B) = \\frac{5}{10} + \\frac{4}{10} - \\frac{1}{10} = \\frac{8}{10} = \\frac{4}{5}$$\nWe subtract $1/10$ because 2 was counted in both lists.\n\n**(b) P(even and prime):**\nOnly 2 is both even and prime: $P(A \\cap B) = 1/10$.\n\n**Verify (a) by listing union:** $\\{2,3,4,5,6,7,8,10\\}$ → 8 cards → $8/10 = 4/5$ ✓.\n\n**Common slip:** Adding $5/10 + 4/10 = 9/10$ without subtracting the overlap at 2.\n\n**Exam tip:** For \"or\" problems, always find the intersection first — one minute of listing saves the subtraction error.",
-      "checkpoint_solution_he": "הגדרת אירועים על קלפים 1–10:\n- $A$ = זוגי: $\\{2,4,6,8,10\\}$, $|A| = 5$, $P(A) = 5/10$.\n- $B$ = ראשוני: $\\{2,3,5,7\\}$, $|B| = 4$, $P(B) = 4/10$.\n- $A \\cap B$ = זוגי וראשוני: $\\{2\\}$, $|A \\cap B| = 1$.\n\n**(א) P(זוגי או ראשוני):**\n$$P(A \\cup B) = \\frac{5}{10} + \\frac{4}{10} - \\frac{1}{10} = \\frac{8}{10} = \\frac{4}{5}$$\nמחסירים $1/10$ כי 2 נספר בשני הרשימות.\n\n**(ב) P(זוגי וראשוני):**\nרק 2 הוא גם זוגי וגם ראשוני: $P(A \\cap B) = 1/10$.\n\n**אימות (א) ברישום:** $\\{2,3,4,5,6,7,8,10\\}$ → 8 קלפים → $8/10 = 4/5$ ✓.\n\n**טעות נפוצה:** $5/10 + 4/10 = 9/10$ בלי לחסר חפיפה ב-2.\n\n**טיפ לבחינה:** בבעיות \"או\", מצאו קודם חיתוך — דקה של רישום חוסכת טעות חיסור."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Choosing Two from a Class",
-      "title_he": "דוגמה פתורה 3 — בחירת שניים מכיתה",
-      "body_en_md": "**Problem:** A class has 15 boys and 10 girls (25 students total). Two students are chosen at random **without replacement**.\n\n**Find:** $P(\\text{both girls})$.\n\n### Move 1: Count total ways to choose 2 from 25\nOrder does not matter when selecting a pair, so use combinations:\n$$\\binom{25}{2} = \\frac{25 \\times 24}{2} = 300$$\n\n### Move 2: Count favourable ways (both girls)\n$$\\binom{10}{2} = \\frac{10 \\times 9}{2} = 45$$\n\n### Move 3: Form the probability\n$$P(\\text{both girls}) = \\frac{45}{300} = \\frac{3}{20} = 0.15 = 15\\%$$\n\n**Alternative — sequential fractions (conditional view):**\n$$P = \\frac{10}{25} \\times \\frac{9}{24} = \\frac{90}{600} = \\frac{3}{20}$$\nFirst pick: 10 girls out of 25. Second pick: 9 girls out of 24 remaining.\n\n**Why both methods agree:** Combinations count unordered pairs; sequential multiplication counts ordered picks then implicitly divides by 2. Both give $3/20$.\n\n**Exam tip:** \"Without replacement\" means the denominator drops after each pick. Using $\\left(\\frac{10}{25}\\right)^2$ treats replacement — wrong here.\n\n**Answer:** $P(\\text{both girls}) = \\dfrac{3}{20} = 15\\%$.\n\n**Self-check:** $\\binom{25}{2}=300$ and $45/300=3/20$ — simplify by dividing numerator and denominator by 15.",
-      "body_he_md": "**בעיה:** בכיתה 15 בנים ו-10 בנות (25 תלמידים). בוחרים שני תלמידים **ללא החזרה**.\n\n**מצאו:** $P(\\text{two girls})$.\n\n### צעד 1: סך דרכים לבחור 2 מתוך 25\nהסדר לא משנה בבחירת זוג, לכן צירופים:\n$$\\binom{25}{2} = \\frac{25 \\times 24}{2} = 300$$\n\n### צעד 2: דרכים רצויות (שתי בנות)\n$$\\binom{10}{2} = \\frac{10 \\times 9}{2} = 45$$\n\n### צעד 3: בניית ההסתברות\n$$P(\\text{two girls}) = \\frac{45}{300} = \\frac{3}{20} = 0.15 = 15\\%$$\n\n**חלופה — שברים רציפים (מבט מותנה):**\n$$P = \\frac{10}{25} \\times \\frac{9}{24} = \\frac{90}{600} = \\frac{3}{20}$$\nשליפה ראשונה: 10 בנות מתוך 25. שנייה: 9 בנות מתוך 24 שנותרו.\n\n**למה שתי השיטות מתאימות:** צירופים סופרים זוגות לא-מסודרים; כפל רציף סופר שליפות מסודרות. שתיהן נותנות $3/20$.\n\n**טיפ לבחינה:** \"ללא החזרה\" = המכנה קטן אחרי כל שליפה. $\\left(\\frac{10}{25}\\right)^2$ = עם החזרה — שגוי כאן.\n\n**תשובה:** $P(\\text{two girls}) = \\dfrac{3}{20} = 15\\%$.\n\n**בדיקה עצמית:** $\\binom{25}{2}=300$ ו-$45/300=3/20$ — פשטו בחלוקה ב-15 למונה ולמכנה."
+      "title_en": "A table that misses nothing",
+      "title_he": "טבלה שלא מפספסת כלום",
+      "body_en_md": "For two dice draw **a table**: the first die along the top, the second down the side, and the total inside.\n\nThere are $6\\cdot6=36$ squares, and each one is as likely as any other. Now just count how many squares fit, and divide by all the squares.\n\n- A total of $7$: $6$ squares. $\\frac{6}{36}=\\frac16$.\n- A total of $12$: one square. $\\frac{1}{36}$.\n\nThe answer is always between $0$ (cannot happen) and $1$ (certain).",
+      "body_he_md": "לשתי קוביות מציירים **טבלה**: הקובייה הראשונה למעלה, השנייה בצד, והסכום בפנים.\n\nיש $6\\cdot6=36$ משבצות, וכל אחת סבירה כמו כל האחרות. עכשיו רק סופרים כמה משבצות מתאימות, ומחלקים בכל המשבצות.\n\n- סכום $7$: $6$ משבצות. $\\frac{6}{36}=\\frac16$.\n- סכום $12$: משבצת אחת. $\\frac{1}{36}$.\n\nהתוצאה תמיד בין $0$ (לא יכול לקרות) ל-$1$ (בטוח).",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.2,
+              8
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    6
+                  ],
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    2,
+                    7
+                  ],
+                  [
+                    1,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    1,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    1,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    2,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    4,
+                    7
+                  ],
+                  [
+                    3,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    3,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    5,
+                    7
+                  ],
+                  [
+                    4,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    4,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    6,
+                    7
+                  ],
+                  [
+                    5,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    5,
+                    6
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    7,
+                    6
+                  ],
+                  [
+                    7,
+                    7
+                  ],
+                  [
+                    6,
+                    7
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    7,
+                    5
+                  ],
+                  [
+                    7,
+                    6
+                  ],
+                  [
+                    6,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    7,
+                    4
+                  ],
+                  [
+                    7,
+                    5
+                  ],
+                  [
+                    6,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    7,
+                    3
+                  ],
+                  [
+                    7,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    7,
+                    2
+                  ],
+                  [
+                    7,
+                    3
+                  ],
+                  [
+                    6,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    7,
+                    1
+                  ],
+                  [
+                    7,
+                    2
+                  ],
+                  [
+                    6,
+                    2
+                  ]
+                ],
+                "tone": "main"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.5,
+                  6.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  1.5,
+                  5.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  1.5,
+                  4.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  1.5,
+                  3.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  1.5,
+                  2.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  1.5,
+                  1.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  2.5,
+                  6.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  2.5,
+                  5.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  2.5,
+                  4.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  2.5,
+                  3.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  2.5,
+                  2.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  2.5,
+                  1.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  3.5,
+                  6.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  3.5,
+                  5.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  3.5,
+                  4.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  3.5,
+                  3.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  3.5,
+                  2.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  3.5,
+                  1.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  4.5,
+                  6.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  4.5,
+                  5.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  4.5,
+                  4.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  4.5,
+                  3.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  4.5,
+                  2.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  4.5,
+                  1.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  5.5,
+                  6.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  5.5,
+                  5.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  5.5,
+                  4.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  5.5,
+                  3.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  5.5,
+                  2.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  5.5,
+                  1.5
+                ],
+                "text": "11"
+              },
+              {
+                "at": [
+                  6.5,
+                  6.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  6.5,
+                  5.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  6.5,
+                  4.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  6.5,
+                  3.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  6.5,
+                  2.5
+                ],
+                "text": "11"
+              },
+              {
+                "at": [
+                  6.5,
+                  1.5
+                ],
+                "text": "12"
+              },
+              {
+                "at": [
+                  1.5,
+                  7.5
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  0.5,
+                  6.5
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  2.5,
+                  7.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  0.5,
+                  5.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  3.5,
+                  7.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  0.5,
+                  4.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  4.5,
+                  7.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  0.5,
+                  3.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  5.5,
+                  7.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  0.5,
+                  2.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  6.5,
+                  7.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  0.5,
+                  1.5
+                ],
+                "text": "6"
+              }
+            ],
+            "caption_he": "כל הסכומים. המשבצות הבהירות הן סכום 7.",
+            "caption_en": "All the totals. The light squares are a total of 7."
+          }
+        ],
+        "key_he": "כמה משבצות מתאימות, חלקי כל המשבצות.",
+        "key_en": "How many squares fit, divided by all the squares.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "סכום $10$ או יותר: $3+2+1=6$ משבצות. $\\frac{6}{36}$, בערך $0.17$.",
+            "body_en": "A total of $10$ or more: $3+2+1=6$ squares. $\\frac{6}{36}$, about $0.17$."
+          },
+          {
+            "kind": "graph",
+            "body_he": "העמודות עולות עד 7 ואז יורדות. העמודה הגבוהה היא הסכום הסביר ביותר.",
+            "body_en": "The columns go up to 7 and then down. The tallest column is the most likely total.",
+            "figure": {
+              "type": "bars",
+              "max": 7,
+              "bars": [
+                {
+                  "value": 1,
+                  "tone": "main",
+                  "text": "2"
+                },
+                {
+                  "value": 2,
+                  "tone": "main",
+                  "text": "3"
+                },
+                {
+                  "value": 3,
+                  "tone": "main",
+                  "text": "4"
+                },
+                {
+                  "value": 4,
+                  "tone": "main",
+                  "text": "5"
+                },
+                {
+                  "value": 5,
+                  "tone": "main",
+                  "text": "6"
+                },
+                {
+                  "value": 6,
+                  "tone": "accent",
+                  "text": "7"
+                },
+                {
+                  "value": 5,
+                  "tone": "main",
+                  "text": "8"
+                },
+                {
+                  "value": 4,
+                  "tone": "main",
+                  "text": "9"
+                },
+                {
+                  "value": 3,
+                  "tone": "main",
+                  "text": "10"
+                },
+                {
+                  "value": 2,
+                  "tone": "main",
+                  "text": "11"
+                },
+                {
+                  "value": 1,
+                  "tone": "main",
+                  "text": "12"
+                }
+              ],
+              "alt_he": "עמודות של מספר הדרכים לכל סכום, הכי גבוהה ב-7.",
+              "alt_en": "Columns of the number of ways for each total, tallest at 7."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "כל סכום הוא אלכסון בטבלה. האלכסון הארוך ביותר הוא 7.",
+            "body_en": "Every total is a diagonal in the table. The longest diagonal is 7.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                7.2,
+                8
+              ],
+              "polygons": [
+                {
+                  "points": [
+                    [
+                      1,
+                      6
+                    ],
+                    [
+                      2,
+                      6
+                    ],
+                    [
+                      2,
+                      7
+                    ],
+                    [
+                      1,
+                      7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ],
+                    [
+                      2,
+                      6
+                    ],
+                    [
+                      1,
+                      6
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      4
+                    ],
+                    [
+                      2,
+                      4
+                    ],
+                    [
+                      2,
+                      5
+                    ],
+                    [
+                      1,
+                      5
+                    ]
+                  ],
+                  "tone": "accent"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      3
+                    ],
+                    [
+                      2,
+                      3
+                    ],
+                    [
+                      2,
+                      4
+                    ],
+                    [
+                      1,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      2,
+                      3
+                    ],
+                    [
+                      1,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      1,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      6
+                    ],
+                    [
+                      3,
+                      6
+                    ],
+                    [
+                      3,
+                      7
+                    ],
+                    [
+                      2,
+                      7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      5
+                    ],
+                    [
+                      3,
+                      5
+                    ],
+                    [
+                      3,
+                      6
+                    ],
+                    [
+                      2,
+                      6
+                    ]
+                  ],
+                  "tone": "accent"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      4
+                    ],
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      3,
+                      5
+                    ],
+                    [
+                      2,
+                      5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      3
+                    ],
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      2,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      6
+                    ],
+                    [
+                      4,
+                      6
+                    ],
+                    [
+                      4,
+                      7
+                    ],
+                    [
+                      3,
+                      7
+                    ]
+                  ],
+                  "tone": "accent"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      5
+                    ],
+                    [
+                      4,
+                      5
+                    ],
+                    [
+                      4,
+                      6
+                    ],
+                    [
+                      3,
+                      6
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      4
+                    ],
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      4,
+                      5
+                    ],
+                    [
+                      3,
+                      5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      3
+                    ],
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      3,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      2
+                    ],
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      3,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      3,
+                      1
+                    ],
+                    [
+                      4,
+                      1
+                    ],
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      3,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      6
+                    ],
+                    [
+                      5,
+                      6
+                    ],
+                    [
+                      5,
+                      7
+                    ],
+                    [
+                      4,
+                      7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      5
+                    ],
+                    [
+                      5,
+                      5
+                    ],
+                    [
+                      5,
+                      6
+                    ],
+                    [
+                      4,
+                      6
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      4
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      5,
+                      5
+                    ],
+                    [
+                      4,
+                      5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      3
+                    ],
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      4,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      2
+                    ],
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      4,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      4,
+                      1
+                    ],
+                    [
+                      5,
+                      1
+                    ],
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      4,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      6
+                    ],
+                    [
+                      6,
+                      6
+                    ],
+                    [
+                      6,
+                      7
+                    ],
+                    [
+                      5,
+                      7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      5
+                    ],
+                    [
+                      6,
+                      5
+                    ],
+                    [
+                      6,
+                      6
+                    ],
+                    [
+                      5,
+                      6
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      4
+                    ],
+                    [
+                      6,
+                      4
+                    ],
+                    [
+                      6,
+                      5
+                    ],
+                    [
+                      5,
+                      5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      3
+                    ],
+                    [
+                      6,
+                      3
+                    ],
+                    [
+                      6,
+                      4
+                    ],
+                    [
+                      5,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      2
+                    ],
+                    [
+                      6,
+                      2
+                    ],
+                    [
+                      6,
+                      3
+                    ],
+                    [
+                      5,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      5,
+                      1
+                    ],
+                    [
+                      6,
+                      1
+                    ],
+                    [
+                      6,
+                      2
+                    ],
+                    [
+                      5,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      6
+                    ],
+                    [
+                      7,
+                      6
+                    ],
+                    [
+                      7,
+                      7
+                    ],
+                    [
+                      6,
+                      7
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      5
+                    ],
+                    [
+                      7,
+                      5
+                    ],
+                    [
+                      7,
+                      6
+                    ],
+                    [
+                      6,
+                      6
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      4
+                    ],
+                    [
+                      7,
+                      4
+                    ],
+                    [
+                      7,
+                      5
+                    ],
+                    [
+                      6,
+                      5
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      3
+                    ],
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      7,
+                      4
+                    ],
+                    [
+                      6,
+                      4
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      2
+                    ],
+                    [
+                      7,
+                      2
+                    ],
+                    [
+                      7,
+                      3
+                    ],
+                    [
+                      6,
+                      3
+                    ]
+                  ],
+                  "tone": "main"
+                },
+                {
+                  "points": [
+                    [
+                      6,
+                      1
+                    ],
+                    [
+                      7,
+                      1
+                    ],
+                    [
+                      7,
+                      2
+                    ],
+                    [
+                      6,
+                      2
+                    ]
+                  ],
+                  "tone": "main"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    1.5,
+                    6.5
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    1.5,
+                    5.5
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    1.5,
+                    4.5
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    1.5,
+                    3.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    1.5,
+                    2.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    1.5,
+                    1.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    2.5,
+                    6.5
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    2.5,
+                    5.5
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    2.5,
+                    4.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    2.5,
+                    3.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    2.5,
+                    2.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    2.5,
+                    1.5
+                  ],
+                  "text": "8"
+                },
+                {
+                  "at": [
+                    3.5,
+                    6.5
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    3.5,
+                    5.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    3.5,
+                    4.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    3.5,
+                    3.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    3.5,
+                    2.5
+                  ],
+                  "text": "8"
+                },
+                {
+                  "at": [
+                    3.5,
+                    1.5
+                  ],
+                  "text": "9"
+                },
+                {
+                  "at": [
+                    4.5,
+                    6.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    4.5,
+                    5.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    4.5,
+                    4.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    4.5,
+                    3.5
+                  ],
+                  "text": "8"
+                },
+                {
+                  "at": [
+                    4.5,
+                    2.5
+                  ],
+                  "text": "9"
+                },
+                {
+                  "at": [
+                    4.5,
+                    1.5
+                  ],
+                  "text": "10"
+                },
+                {
+                  "at": [
+                    5.5,
+                    6.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    5.5,
+                    5.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    5.5,
+                    4.5
+                  ],
+                  "text": "8"
+                },
+                {
+                  "at": [
+                    5.5,
+                    3.5
+                  ],
+                  "text": "9"
+                },
+                {
+                  "at": [
+                    5.5,
+                    2.5
+                  ],
+                  "text": "10"
+                },
+                {
+                  "at": [
+                    5.5,
+                    1.5
+                  ],
+                  "text": "11"
+                },
+                {
+                  "at": [
+                    6.5,
+                    6.5
+                  ],
+                  "text": "7"
+                },
+                {
+                  "at": [
+                    6.5,
+                    5.5
+                  ],
+                  "text": "8"
+                },
+                {
+                  "at": [
+                    6.5,
+                    4.5
+                  ],
+                  "text": "9"
+                },
+                {
+                  "at": [
+                    6.5,
+                    3.5
+                  ],
+                  "text": "10"
+                },
+                {
+                  "at": [
+                    6.5,
+                    2.5
+                  ],
+                  "text": "11"
+                },
+                {
+                  "at": [
+                    6.5,
+                    1.5
+                  ],
+                  "text": "12"
+                },
+                {
+                  "at": [
+                    1.5,
+                    7.5
+                  ],
+                  "text": "1"
+                },
+                {
+                  "at": [
+                    0.5,
+                    6.5
+                  ],
+                  "text": "1"
+                },
+                {
+                  "at": [
+                    2.5,
+                    7.5
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    0.5,
+                    5.5
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    3.5,
+                    7.5
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    0.5,
+                    4.5
+                  ],
+                  "text": "3"
+                },
+                {
+                  "at": [
+                    4.5,
+                    7.5
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    0.5,
+                    3.5
+                  ],
+                  "text": "4"
+                },
+                {
+                  "at": [
+                    5.5,
+                    7.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    0.5,
+                    2.5
+                  ],
+                  "text": "5"
+                },
+                {
+                  "at": [
+                    6.5,
+                    7.5
+                  ],
+                  "text": "6"
+                },
+                {
+                  "at": [
+                    0.5,
+                    1.5
+                  ],
+                  "text": "6"
+                }
+              ],
+              "alt_he": "הטבלה עם האלכסון הקצר של סכום 4 צבוע.",
+              "alt_en": "The table with the short diagonal of a total of 4 shaded."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "קודם מונים את כל מה שיכול לקרות. אחר כך מונים רק את מה שביקשו. ומחלקים.",
+            "body_en": "First count everything that can happen. Then count only what was asked. And divide."
+          },
+          {
+            "kind": "life",
+            "body_he": "אם 6 מתוך 36 כרטיסי הגרלה הם שלכם, הסיכוי שלכם הוא אחד מתוך שישה.",
+            "body_en": "If 6 out of 36 raffle tickets are yours, your chance is one in six."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "זורקים שתי קוביות. מה ההסתברות לסכום 5? (שבר או מספר עשרוני, למשל 0.25)",
+            "prompt_en": "Two dice are rolled. What is the probability of a total of 5? (a fraction or a decimal, for example 0.25)",
+            "accept": [
+              "1/9",
+              "4/36",
+              "0.11",
+              "0.111"
+            ],
+            "hint_he": "כמה משבצות בטבלה מראות 5?",
+            "hint_en": "How many squares in the table show 5?",
+            "right_he": "$4$ משבצות: $\\frac{4}{36}=\\frac19$.",
+            "right_en": "$4$ squares: $\\frac{4}{36}=\\frac19$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה מספר הדרכים. חלקו בכל המשבצות.",
+                "say_en": "That is the number of ways. Divide by all the squares."
+              },
+              {
+                "answer": "1/11",
+                "say_he": "יש 11 סכומים, אבל הם לא סבירים באותה מידה.",
+                "say_en": "There are 11 totals, but they are not equally likely."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה ההסתברות ששתי הקוביות מראות אותו מספר? (שבר או מספר עשרוני, למשל 0.25)",
+            "prompt_en": "What is the probability that both dice show the same number? (a fraction or a decimal, for example 0.25)",
+            "accept": [
+              "1/6",
+              "6/36",
+              "0.17",
+              "0.167"
+            ],
+            "hint_he": "אחת ואחת, שתיים ושתיים...",
+            "hint_en": "One and one, two and two...",
+            "right_he": "$6$ משבצות מתוך $36$: $\\frac16$.",
+            "right_en": "$6$ squares out of $36$: $\\frac16$.",
+            "slips": [
+              {
+                "answer": "1/36",
+                "say_he": "זה רק זוג אחד מסוים, למשל שש ושש.",
+                "say_en": "That is only one particular pair, such as six and six."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Same cell in the table, two different questions",
-      "title_he": "אותו תא בטבלה, שתי שאלות שונות",
-      "body_en_md": "A class has $40$ students. Some solved a practice exam and some did not. This is called a contingency table:\n\n| | Passed | Failed | Total |\n|---|---|---|---|\n| Solved a practice exam | $20$ | $4$ | $24$ |\n| Did not | $8$ | $8$ | $16$ |\n| Total | $28$ | $12$ | $40$ |\n\n**Question 1:** we pick a student **from those who solved it**. What is the probability that they passed? Look only at the first row: $\\dfrac{20}{24}=\\dfrac56$.\n\n**Question 2:** we pick a student **from those who passed**. What is the probability that they solved it? Look only at the first column: $\\dfrac{20}{28}=\\dfrac57$.\n\nThe numerator is the same, $20$. What changed is the **denominator**, because the group we choose from changed.\n\n**How do you spot the denominator?** Look for the words \"from those\", \"given that\" or \"if\". What comes after them is the group, and its total is the denominator. If there are no such words, the denominator is the whole class: the probability that a student both solved it and passed is $\\dfrac{20}{40}=\\dfrac12$.",
-      "body_he_md": "בכיתה $40$ תלמידים. חלקם פתרו מבחן לדוגמה, חלקם לא:\n\n| | עברו | נכשלו | סה\"כ |\n|---|---|---|---|\n| פתרו מבחן לדוגמה | $20$ | $4$ | $24$ |\n| לא פתרו | $8$ | $8$ | $16$ |\n| סה\"כ | $28$ | $12$ | $40$ |\n\n**שאלה 1:** בוחרים תלמיד **מבין אלה שפתרו**. מה ההסתברות שעבר? מסתכלים רק על השורה הראשונה: $\\dfrac{20}{24}=\\dfrac56$.\n\n**שאלה 2:** בוחרים תלמיד **מבין אלה שעברו**. מה ההסתברות שפתר? מסתכלים רק על העמודה הראשונה: $\\dfrac{20}{28}=\\dfrac57$.\n\nהמונה זהה, $20$. מה שהשתנה הוא **המכנה**, כי השתנתה הקבוצה שממנה בוחרים.\n\n**איך מזהים את המכנה?** מחפשים את המילים \"מבין\", \"ידוע ש\" או \"אם\". מה שבא אחריהן הוא הקבוצה, והסה\"כ שלה הוא המכנה. אם אין מילים כאלה, המכנה הוא כל הכיתה: ההסתברות שתלמיד גם פתר וגם עבר היא $\\dfrac{20}{40}=\\dfrac12$."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Basic Probability Checklist",
-      "title_he": "מדריך שיטה — רשימת בדיקה להסתברות בסיסית",
-      "body_en_md": "Use this table as a **decision tree** before starting any probability problem.\n\n| Task | Formula / Method | When to use |\n|------|------------------|-------------|\n| Simple event | $P(A) = \\frac{|A|}{|S|}$ | Single draw, all outcomes equally likely |\n| Complement | $P(\\bar{A}) = 1 - P(A)$ | \"Not\", \"at least one\", opposite event |\n| Union (general) | $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ | \"A or B\" with possible overlap |\n| Union (mutually exclusive) | $P(A \\cup B) = P(A) + P(B)$ | Single draw — cannot be both colours |\n| Choose without replacement | $\\frac{k}{n} \\times \\frac{k-1}{n-1}$ or $\\binom{n}{r}$ | Two+ picks, order doesn't matter |\n\n**Workflow for any problem:**\n1. **Identify $S$** — list all outcomes or compute $|S|$ by counting rule.\n2. **Define the event $A$** — translate words into a subset; compute $|A|$.\n3. **Pick the rule** — simple, complement, or addition; check for overlap.\n4. **Compute and verify** — list outcomes or use complement as a check.\n\n**When to use:** Read the stem once, underline \"or\", \"not\", \"at least\", and \"without replacement.\" Match keywords to a table row before substituting numbers.",
-      "body_he_md": "הטבלה הזו היא **עץ החלטות** לפני כל בעיית הסתברות.\n\n| משימה | נוסחה / שיטה | מתי להשתמש |\n|-------|-------------|------------|\n| אירוע פשוט | $P(A) = \\frac{|A|}{|S|}$ | שליפה אחת, תוצאות שקולות |\n| משלים | $P(\\bar{A}) = 1 - P(A)$ | \"לא\", \"לפחות אחד\", אירוע הפוך |\n| איחוד (כללי) | $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$ | \"A או B\" עם חפיפה אפשרית |\n| איחוד (זרים) | $P(A \\cup B) = P(A) + P(B)$ | שליפה אחת — לא יכול להיות שני צבעים |\n| בחירה ללא החזרה | $\\frac{k}{n} \\times \\frac{k-1}{n-1}$ או $\\binom{n}{r}$ | שתי+ שליפות, סדר לא משנה |\n\n**תהליך עבודה לכל בעיה:**\n1. **זהו $S$** — רשמו תוצאות או חשבו $|S|$ לפי כלל ספירה.\n2. **הגדירו $A$** — תרגמו מילים לתת-קבוצה; חשבו $|A|$.\n3. **בחרו כלל** — פשוט, משלים, או חיבור; בדקו חפיפה.\n4. **חשבו ואמתו** — רשימת תוצאות או בדיקה במשלים.\n\n**מתי להשתמש:** קראו את הנתון פעם, סמנו \"או\", \"לא\", \"לפחות\" ו\"ללא החזרה\". התאימו מילות מפתח לשורה בטבלה לפני הצבה."
-    },
-    {
-      "kind": "theory",
-      "title_en": "AND vs OR — the Two Words That Decide Whether You Multiply or Add",
-      "title_he": "וגם מול או — שתי המילים שמכריעות אם להכפיל או לחבר",
-      "body_en_md": "Most probability mistakes come from one confusion: **when to multiply and when to add.** The rule is decided by a single word in the question — \"and\" versus \"or\" — and by whether events overlap or influence each other. Get the word right and the arithmetic is automatic.\n\n### 'AND' → multiply (for independent events)\nWhen you want *both* things to happen, you **multiply**:\n$$P(A\\text{ and }B)=P(A)\\cdot P(B)\\quad(\\text{if independent}).$$\nWhy multiply? Each event narrows down the possibilities. Rolling a $6$ has probability $\\tfrac16$; getting two $6$s in a row keeps only $\\tfrac16$ *of that* $\\tfrac16$, giving $\\tfrac{1}{36}$. Multiplying probabilities (each $\\le 1$) makes the result *smaller* — which matches intuition: demanding more conditions is harder to satisfy. **Independent** means one outcome doesn't change the other's odds (separate dice, coins with replacement).\n\n### 'OR' → add (then subtract the overlap)\nWhen you want *either* thing to happen, you **add**:\n$$P(A\\text{ or }B)=P(A)+P(B)-P(A\\text{ and }B).$$\nWhy add? More acceptable outcomes means a *bigger* chance. But there's a catch — the subtraction. If $A$ and $B$ can happen together, plain addition counts that overlap twice, so you remove it once. When the events are **mutually exclusive** (can't both happen — like rolling a $2$ or a $5$ on one die), the overlap is zero and it simplifies to $P(A)+P(B)$.\n\n### The complement: the smartest shortcut\nThe third essential rule is the complement:\n$$P(\\text{not }A)=1-P(A).$$\nBecause all probabilities sum to $1$, the chance something *doesn't* happen is $1$ minus the chance it does. This is the key to \"at least one\" problems, which are painful head-on but easy backwards: the opposite of \"at least one success\" is \"zero successes,\" a single AND-chain. So\n$$P(\\text{at least one})=1-P(\\text{none}).$$\n\n### Putting it together\nEvery basic probability question reduces to reading which pattern applies:\n- \"Both / all / in a row\" → **multiply** (AND).\n- \"Either / at least one of these two\" → **add and subtract overlap** (OR).\n- \"At least one\" over many trials → **complement**: $1-P(\\text{none})$.\n\n### Why this scales\nThese three rules — multiply for AND, add for OR, subtract for the complement — are the entire foundation. Conditional probability, tree diagrams, the binomial distribution, and Bayes' theorem are all just these rules applied repeatedly and carefully. Nail the AND/OR decision now and everything harder becomes bookkeeping rather than new ideas.",
-      "body_he_md": "רוב טעויות ההסתברות נובעות מבלבול אחד: **מתי להכפיל ומתי לחבר.** הכלל מוכרע על ידי מילה יחידה בשאלה — \"וגם\" מול \"או\" — ועל ידי האם המאורעות חופפים או משפיעים זה על זה. קלעו למילה הנכונה והחשבון אוטומטי.\n\n### 'וגם' → הכפלה (למאורעות בלתי תלויים)\nכשרוצים ש*שני* הדברים יקרו, **מכפילים** (עבור מאורעות בלתי תלויים):\n$$P(A\\cap B)=P(A)\\cdot P(B).$$\nמדוע מכפילים? כל מאורע מצמצם את האפשרויות. הטלת $6$ בהסתברות $\\tfrac16$; קבלת שני $6$ ברצף שומרת רק $\\tfrac16$ *מתוך אותו* $\\tfrac16$, ונותנת $\\tfrac{1}{36}$. הכפלת הסתברויות (כל אחת $\\le 1$) הופכת את התוצאה ל*קטנה* יותר — תואם לאינטואיציה: דרישת תנאים נוספים קשה יותר לספק. **בלתי תלויים** פירושו שתוצאה אחת אינה משנה את סיכויי השנייה (קוביות נפרדות, מטבעות עם החזרה).\n\n### 'או' → חיבור (ואז חיסור החפיפה)\nכשרוצים ש*אחד* מהדברים יקרה, **מחברים**:\n$$P(A\\cup B)=P(A)+P(B)-P(A\\cap B).$$\nמדוע מחברים? יותר תוצאות מקובלות פירושו סיכוי *גדול* יותר. אך יש מלכוד — החיסור. אם $A$ ו-$B$ יכולים לקרות יחד, חיבור פשוט סופר את החפיפה פעמיים, ולכן מסירים אותה פעם אחת. כשהמאורעות **זרים** (לא יכולים לקרות שניהם — כמו הטלת $2$ או $5$ בקובייה אחת), החפיפה אפס וזה מתפשט ל-$P(A)+P(B)$.\n\n### המשלים: הקיצור החכם ביותר\nהכלל השלישי החיוני הוא המשלים:\n$$P(A^c)=1-P(A).$$\nכיוון שכל ההסתברויות מסתכמות ל-$1$, הסיכוי שמשהו *אינו* קורה הוא $1$ פחות הסיכוי שכן. זהו המפתח לבעיות \"לפחות אחד\", הכואבות חזיתית אך קלות מהצד השני: ההופכי של \"לפחות הצלחה אחת\" הוא \"אפס הצלחות\", שרשרת וגם יחידה. לכן ההסתברות ללפחות אחד היא $1$ פחות ההסתברות לאף אחד.\n\n### הרכבת הכל יחד\nכל שאלת הסתברות בסיסית מתמצה בקריאה איזו תבנית חלה:\n- \"שניהם / כולם / ברצף\" → **הכפלה** (וגם).\n- \"אחד מהשניים / לפחות אחד משני אלה\" → **חיבור וחיסור החפיפה** (או).\n- \"לפחות אחד\" על פני ניסויים רבים → **משלים**: $1$ פחות ההסתברות שאף אחד לא קורה.\n\n### מדוע זה מתרחב\nשלושת הכללים האלה — הכפלה עבור וגם, חיבור עבור או, חיסור עבור המשלים — הם כל היסוד. הסתברות מותנית, דיאגרמות עץ, ההתפלגות הבינומית, ומשפט בייס הם כולם פשוט כללים אלה מיושמים שוב ושוב ובזהירות. קבעו את הכרעת וגם/או כעת וכל דבר קשה יותר הופך לניהול חשבונות במקום רעיונות חדשים."
+      "title_en": "A meal, a drink and a dessert: how many choices?",
+      "title_he": "ארוחה, שתייה וקינוח: כמה אפשרויות?",
+      "body_en_md": "A menu has $3$ sandwiches and $2$ drinks. How many different meals can you order?\n\nEvery sandwich has $2$ choices of drink. Three times two:\n\n$$3\\cdot2=6$$\n\nAnd if there are also $4$ desserts? Each of the $6$ meals has $4$ choices: $6\\cdot4=24$.\n\n**The number of choices at each stage, multiplied together.** That is how you count \"all\" without writing a list.\n\n**And with probability:** a meal is chosen at random out of the $24$. You like only one sandwich, one drink and two desserts. $1\\cdot1\\cdot2=2$ fit, so $\\frac{2}{24}=\\frac{1}{12}$.",
+      "body_he_md": "בתפריט יש $3$ סנדוויצ'ים ו-$2$ משקאות. כמה ארוחות שונות אפשר להזמין?\n\nלכל סנדוויץ' יש $2$ אפשרויות שתייה. שלוש פעמים שתיים:\n\n$$3\\cdot2=6$$\n\nואם יש גם $4$ קינוחים? לכל אחת מ-$6$ הארוחות יש $4$ אפשרויות: $6\\cdot4=24$.\n\n**מספר האפשרויות בכל שלב, כפול זה בזה.** כך סופרים את \"הכול\" בלי לכתוב רשימה.\n\n**ועם הסתברות:** בוחרים ארוחה באקראי מתוך $24$. אתם אוהבים רק סנדוויץ' אחד, משקה אחד ושני קינוחים. $1\\cdot1\\cdot2=2$ מתאימות, ולכן $\\frac{2}{24}=\\frac{1}{12}$.",
+      "step": {
+        "figures": [
+          {
+            "type": "tree",
+            "branches": [
+              {
+                "p": "1/3",
+                "tone": "accent",
+                "then": [
+                  {
+                    "p": "1/2",
+                    "tone": "accent",
+                    "text_he": "מים",
+                    "text_en": "Water"
+                  },
+                  {
+                    "p": "1/2",
+                    "text_he": "מיץ",
+                    "text_en": "Juice"
+                  }
+                ],
+                "text_he": "סנדוויץ' 1",
+                "text_en": "Sandwich 1"
+              },
+              {
+                "p": "1/3",
+                "then": [
+                  {
+                    "p": "1/2",
+                    "text_he": "מים",
+                    "text_en": "Water"
+                  },
+                  {
+                    "p": "1/2",
+                    "text_he": "מיץ",
+                    "text_en": "Juice"
+                  }
+                ],
+                "text_he": "סנדוויץ' 2",
+                "text_en": "Sandwich 2"
+              },
+              {
+                "p": "1/3",
+                "then": [
+                  {
+                    "p": "1/2",
+                    "text_he": "מים",
+                    "text_en": "Water"
+                  },
+                  {
+                    "p": "1/2",
+                    "text_he": "מיץ",
+                    "text_en": "Juice"
+                  }
+                ],
+                "text_he": "סנדוויץ' 3",
+                "text_en": "Sandwich 3"
+              }
+            ],
+            "caption_he": "3 סנדוויצ'ים, ולכל אחד 2 משקאות: 6 ארוחות.",
+            "caption_en": "3 sandwiches, with 2 drinks for each: 6 meals."
+          }
+        ],
+        "key_he": "בחירה ועוד בחירה: כופלים את מספר האפשרויות.",
+        "key_en": "A choice and another choice: multiply the numbers of options.",
+        "tries": [
+          {
+            "prompt_he": "יש 5 חולצות ו-3 מכנסיים. כמה תלבושות שונות?",
+            "prompt_en": "There are 5 shirts and 3 pairs of trousers. How many different outfits?",
+            "accept": [
+              "15"
+            ],
+            "hint_he": "לכל חולצה, כמה מכנסיים?",
+            "hint_en": "For each shirt, how many trousers?",
+            "right_he": "$5\\cdot3=15$.",
+            "right_en": "$5\\cdot3=15$.",
+            "slips": [
+              {
+                "answer": "8",
+                "say_he": "חיברתם. לכל חולצה יש 3 אפשרויות.",
+                "say_en": "You added. Every shirt has 3 options."
+              }
+            ]
+          },
+          {
+            "prompt_he": "קוד בן 2 ספרות, כל ספרה מ-0 עד 9. מנחשים קוד אחד. מה ההסתברות לצדוק? (שבר או מספר עשרוני, למשל 0.25)",
+            "prompt_en": "A code has 2 digits, each from 0 to 9. You guess one code. What is the probability of being right? (a fraction or a decimal, for example 0.25)",
+            "accept": [
+              "1/100",
+              "0.01"
+            ],
+            "hint_he": "כמה קודים יש בסך הכול?",
+            "hint_en": "How many codes are there altogether?",
+            "right_he": "$10\\cdot10=100$ קודים, ואחד נכון.",
+            "right_en": "$10\\cdot10=100$ codes, and one is right.",
+            "slips": [
+              {
+                "answer": "1/20",
+                "say_he": "כופלים, לא מחברים: לכל ספרה ראשונה יש 10 שניות.",
+                "say_en": "Multiply, do not add: every first digit has 10 second ones."
+              },
+              {
+                "answer": "1/10",
+                "say_he": "זה לספרה אחת.",
+                "say_en": "That is for one digit."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — AND, OR, and 'At Least One' in a Single Setup",
-      "title_he": "דוגמה פתורה 4 — וגם, או, ו'לפחות אחד' במערך אחד",
-      "body_en_md": "**Problem.** A fair die is rolled twice. Find (a) $P(\\text{both are } 6)$, (b) $P(\\text{first is even OR second is } 5)$, (c) $P(\\text{at least one } 6)$.\n\n### Part (a): 'both' → multiply (independent rolls)\nEach roll is independent, so multiply:\n$$P(6\\text{ and }6)=\\frac{1}{6}\\times\\frac{1}{6}=\\frac{1}{36}\\approx 0.028.$$\n\n### Part (b): 'or' → add, subtract the overlap\n$P(\\text{first even})=\\tfrac{3}{6}=\\tfrac12$. $P(\\text{second}=5)=\\tfrac16$. These are independent, so the overlap (first even AND second $=5$) is $\\tfrac12\\times\\tfrac16=\\tfrac{1}{12}$. Then\n$$P(A\\cup B)=\\frac12+\\frac16-\\frac{1}{12}=\\frac{6}{12}+\\frac{2}{12}-\\frac{1}{12}=\\frac{7}{12}\\approx 0.583.$$\n\n### Part (c): 'at least one' → use the complement\nThe opposite of \"at least one $6$\" is \"no $6$ on either roll.\" Each roll avoids $6$ with probability $\\tfrac56$, and the rolls are independent:\n$$P(\\text{no }6)=\\frac56\\times\\frac56=\\frac{25}{36}.$$\n$$P(\\text{at least one }6)=1-\\frac{25}{36}=\\frac{11}{36}\\approx 0.306.$$\n\n### Step 4: Sanity check\n\"At least one\" ($\\tfrac{11}{36}$) is much larger than \"both\" ($\\tfrac{1}{36}$) — as it must be, since \"both\" is one of the ways to get \"at least one.\" ✓\n\n**Answer:** (a) $\\tfrac{1}{36}$; (b) $\\tfrac{7}{12}$; (c) $\\tfrac{11}{36}$.",
-      "body_he_md": "**בעיה.** קובייה הוגנת מוטלת פעמיים. מצאו (א) את ההסתברות ששני התוצאות הן $6$, (ב) את ההסתברות שהראשונה זוגית או שהשנייה $5$, (ג) את ההסתברות ללפחות $6$ אחד.\n\n### חלק (א): 'שניהם' → הכפלה (הטלות בלתי תלויות)\nכל הטלה בלתי תלויה, ולכן מכפילים:\n$$P(6\\cap 6)=\\frac{1}{6}\\times\\frac{1}{6}=\\frac{1}{36}\\approx 0.028.$$\n\n### חלק (ב): 'או' → חיבור, חיסור החפיפה\nההסתברות שהראשון זוגי היא $\\tfrac{3}{6}=\\tfrac12$. ההסתברות שהשני $5$ היא $\\tfrac16$. אלה בלתי תלויים, ולכן החפיפה (הראשון זוגי וגם השני $=5$) היא $\\tfrac12\\times\\tfrac16=\\tfrac{1}{12}$. אז\n$$P(A\\cup B)=\\frac12+\\frac16-\\frac{1}{12}=\\frac{6}{12}+\\frac{2}{12}-\\frac{1}{12}=\\frac{7}{12}\\approx 0.583.$$\n\n### חלק (ג): 'לפחות אחד' → השתמשו במשלים\nההופכי של \"לפחות $6$ אחד\" הוא \"אין $6$ באף הטלה.\" כל הטלה נמנעת מ-$6$ בהסתברות $\\tfrac56$, וההטלות בלתי תלויות. ההסתברות שאין $6$ כלל היא\n$$\\frac56\\times\\frac56=\\frac{25}{36},$$\nולכן ההסתברות ללפחות $6$ אחד היא\n$$1-\\frac{25}{36}=\\frac{11}{36}\\approx 0.306.$$\n\n### שלב 4: בדיקת היגיון\n\"לפחות אחד\" ($\\tfrac{11}{36}$) גדול בהרבה מ\"שניהם\" ($\\tfrac{1}{36}$) — כפי שחייב, כיוון ש\"שניהם\" הוא אחת הדרכים לקבל \"לפחות אחד.\" ✓\n\n**תשובה:** (א) $\\tfrac{1}{36}$; (ב) $\\tfrac{7}{12}$; (ג) $\\tfrac{11}{36}$."
+      "title_en": "A table of people",
+      "title_he": "טבלה של אנשים",
+      "body_en_md": "**$200$ students were asked whether they do sport, and whether they sleep at least $8$ hours:**\n\n| | Sleep 8 hours | Less |\n|---|---|---|\n| **Sport** | $54$ | $36$ |\n| **No sport** | $46$ | $64$ |\n\n**A student is chosen at random. What is the probability that they: (a) do sport? (b) do sport and also sleep $8$ hours? (c) do sport or sleep $8$ hours, or both?**\n\n(a) The whole sport row: $54+36=90$. So $\\frac{90}{200}=0.45$.\n\n(b) One square: $\\frac{54}{200}=0.27$.\n\n(c) Three squares: $54+36+46=136$, so $\\frac{136}{200}=0.68$.",
+      "body_he_md": "**שאלו $200$ תלמידים אם הם עושים ספורט, ואם הם ישנים לפחות $8$ שעות:**\n\n| | ישנים 8 שעות | פחות |\n|---|---|---|\n| **ספורט** | $54$ | $36$ |\n| **בלי ספורט** | $46$ | $64$ |\n\n**בוחרים תלמיד באקראי. מה ההסתברות שהוא: (א) עושה ספורט? (ב) עושה ספורט וגם ישן $8$ שעות? (ג) עושה ספורט או ישן $8$ שעות, או גם וגם?**\n\n(א) כל שורת הספורט: $54+36=90$. ולכן $\\frac{90}{200}=0.45$.\n\n(ב) משבצת אחת: $\\frac{54}{200}=0.27$.\n\n(ג) שלוש משבצות: $54+36+46=136$, ולכן $\\frac{136}{200}=0.68$.",
+      "step": {
+        "key_he": "\"וגם\": משבצת אחת. \"או\": כל המשבצות שמתאימות, כל אחת פעם אחת.",
+        "key_en": "\"And\": one square. \"Or\": all the squares that fit, each one once.",
+        "tries": [
+          {
+            "prompt_he": "מה ההסתברות שהתלמיד לא עושה ספורט? (מספר עשרוני, למשל 0.25)",
+            "prompt_en": "What is the probability that the student does no sport? (a decimal, for example 0.25)",
+            "accept": [
+              "0.55",
+              "110/200",
+              "11/20"
+            ],
+            "hint_he": "שורה שלמה, חלקי כולם.",
+            "hint_en": "A whole row, divided by everybody.",
+            "right_he": "$\\frac{46+64}{200}=0.55$. וגם $1-0.45$.",
+            "right_en": "$\\frac{46+64}{200}=0.55$. Also $1-0.45$.",
+            "slips": [
+              {
+                "answer": "0.32",
+                "say_he": "זו רק משבצת אחת מהשורה.",
+                "say_en": "That is only one square of the row."
+              }
+            ]
+          },
+          {
+            "prompt_he": "כמה תלמידים ישנים 8 שעות?",
+            "prompt_en": "How many students sleep 8 hours?",
+            "accept": [
+              "100"
+            ],
+            "hint_he": "העמודה הראשונה, משתי השורות.",
+            "hint_en": "The first column, from both rows.",
+            "right_he": "$54+46=100$.",
+            "right_en": "$54+46=100$."
+          }
+        ]
+      }
     },
     {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "A fair die is rolled. Find $P(3)$ and $P(\\text{not } 3)$.",
-          "body_he": "מטילים קוביה הוגנת. מצאו $P(3)$ ו-$P(\\text{not } 3)$.",
-          "solution_en": "P(3) = 1/6. P(not 3) = 1 − 1/6 = 5/6.",
-          "solution_he": "P(3) = 1/6. P(לא 3) = 1 − 1/6 = 5/6.",
-          "points": 4
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "A bag has 4 red balls and 6 blue balls. One ball is drawn. Find $P(\\text{red})$.",
-          "body_he": "שקית מכילה 4 כדורים אדומים ו-6 כדורים כחולים. שולפים כדור אחד. מצאו $P(\\text{red})$.",
-          "solution_en": "|S| = 10. |red| = 4. P(red) = 4/10 = 2/5.",
-          "solution_he": "|S| = 10. |אדום| = 4. P(אדום) = 4/10 = 2/5.",
-          "points": 4
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "A spinner has sections: 1, 2, 3, 4, 5 (equal size). Find $P(\\text{odd})$.",
-          "body_he": "גלגל מחולק ל-5 חלקים שווים: 1, 2, 3, 4, 5. מצאו $P(\\text{odd})$.",
-          "solution_en": "Odd: {1,3,5}. P(odd) = 3/5.",
-          "solution_he": "אי-זוגי: {1,3,5}. P(אי-זוגי) = 3/5.",
-          "points": 4
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Events $A$ and $B$ are mutually exclusive. $P(A) = 0.3$, $P(B) = 0.4$. Find $P(A \\cup B)$.",
-          "body_he": "אירועים $A$ ו-$B$ זרים. $P(A) = 0.3$, $P(B) = 0.4$. מצאו $P(A \\cup B)$.",
-          "solution_en": "P(A∪B) = 0.3 + 0.4 = 0.7.",
-          "solution_he": "P(A∪B) = 0.3 + 0.4 = 0.7.",
-          "points": 4
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "From cards 1–20, one is chosen. Find $P(\\text{divisible by 3 or by 5})$.",
-          "body_he": "מקלפים 1–20, בוחרים אחד. מצאו $P(\\text{divisible by 3 or 5})$.",
-          "solution_en": "Div by 3: {3,6,9,12,15,18} → 6. Div by 5: {5,10,15,20} → 4. Div by 15: {15} → 1. P = (6+4−1)/20 = 9/20.",
-          "solution_he": "מתחלק ב-3: {3,6,9,12,15,18} → 6. מתחלק ב-5: {5,10,15,20} → 4. מתחלק ב-15: {15} → 1. P = (6+4−1)/20 = 9/20.",
-          "points": 6
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "$P(A) = 0.5$, $P(B) = 0.4$, $P(A \\cap B) = 0.2$. Find (a) $P(A \\cup B)$, (b) $P(\\bar{A})$, (c) $P(\\bar{A} \\cap \\bar{B})$.",
-          "body_he": "$P(A) = 0.5$, $P(B) = 0.4$, $P(A \\cap B) = 0.2$. מצאו (א) $P(A \\cup B)$, (ב) $P(\\bar{A})$, (ג) $P(\\bar{A} \\cap \\bar{B})$.",
-          "solution_en": "(a) 0.5+0.4−0.2 = 0.7. (b) 1−0.5 = 0.5. (c) P(not A and not B) = 1 − P(A∪B) = 1 − 0.7 = 0.3.",
-          "solution_he": "(א) 0.5+0.4−0.2 = 0.7. (ב) 1−0.5 = 0.5. (ג) P(לא A ולא B) = 1 − P(A∪B) = 1 − 0.7 = 0.3.",
-          "points": 6
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "A bag has 5 red, 3 green, 2 blue balls. One ball is drawn. Find $P(\\text{red or blue})$.",
-          "body_he": "שקית מכילה 5 אדומים, 3 ירוקים, 2 כחולים. שולפים כדור. מצאו $P(\\text{red or blue})$.",
-          "solution_en": "|S|=10. Red or blue = 5+2 = 7 (mutually exclusive). P = 7/10.",
-          "solution_he": "|S|=10. אדום או כחול = 5+2 = 7 (זרים). P = 7/10.",
-          "points": 6
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "A fair coin is flipped twice. Find $P(\\text{at least one head})$.",
-          "body_he": "מטילים מטבע הוגן פעמיים. מצאו $P(\\text{at least one tree})$.",
-          "solution_en": "S = {HH,HT,TH,TT}. P(no heads) = P(TT) = 1/4. P(at least one head) = 1 − 1/4 = 3/4.",
-          "solution_he": "S = {עע,עפ,פע,פפ}. P(אין עץ) = P(פפ) = 1/4. P(לפחות עץ) = 1 − 1/4 = 3/4.",
-          "points": 6
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "A group of 6 boys and 4 girls. A leader is chosen at random. Find $P(\\text{girl})$ and $P(\\text{not boy})$.",
-          "body_he": "קבוצה של 6 בנים ו-4 בנות. בוחרים מנהיג באקראי. מצאו $P(\\text{girl})$ ו-$P(\\text{not a boy})$.",
-          "solution_en": "P(girl) = 4/10 = 2/5. P(not boy) = P(girl) = 2/5.",
-          "solution_he": "P(בת) = 4/10 = 2/5. P(לא בן) = P(בת) = 2/5.",
-          "points": 6
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "A class has 12 boys and 8 girls. Two students are chosen without replacement. Find $P(\\text{one of each})$.",
-          "body_he": "בכיתה 12 בנים ו-8 בנות. בוחרים שניים ללא החזרה. מצאו $P(\\text{one of each kind})$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nTotal: C(20,2) = 190. Ways: C(12,1)·C(8,1) = 96. P = 96/190 = 48/95.",
-          "solution_he": "סה\"כ: C(20,2) = 190. דרכים: C(12,1)·C(8,1) = 96. P = 96/190 = 48/95.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Three fair coins are flipped. Find $P(\\text{exactly two heads})$.",
-          "body_he": "מטילים שלושה מטבעות הוגנים. מצאו $P(\\text{exactly two trees})$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nS = 8 outcomes. Exactly 2 heads: HHT,HTH,THH → 3. P = 3/8.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nS = 8 תוצאות. בדיוק 2 עצים: עעפ,עפע,פעע → 3. P = 3/8.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "A box has 6 red, 4 white marbles. Two marbles are drawn without replacement. Find $P(\\text{both the same colour})$.",
-          "body_he": "קופסה מכילה 6 גולות אדומות ו-4 לבנות. שולפים שתיים ללא החזרה. מצאו $P(\\text{both same color})$.",
-          "solution_en": "Total: C(10,2) = 45. Both red: C(6,2)=15. Both white: C(4,2)=6. P = (15+6)/45 = 21/45 = 7/15.",
-          "solution_he": "סה\"כ: C(10,2) = 45. שתי אדומות: C(6,2)=15. שתי לבנות: C(4,2)=6. P = (15+6)/45 = 21/45 = 7/15.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Two dice are rolled. Find $P(\\text{sum} = 7)$ and $P(\\text{sum} \\ge 10)$.",
-          "body_he": "מטילים שתי קוביות. מצאו $P(\\text{sum} = 7)$ ו-$P(\\text{sum} \\ge 10)$.",
-          "solution_en": "Total outcomes: 36. Sum=7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) → 6. P = 6/36 = 1/6. Sum≥10: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) → 6. P = 6/36 = 1/6.",
-          "solution_he": "סה\"כ: 36. סכום=7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) → 6. P = 6/36 = 1/6. סכום≥10: (4,6),(5,5),(6,4),(5,6),(6,5),(6,6) → 6. P = 6/36 = 1/6.",
-          "points": 10
-        }
-      ]
+      "kind": "worked_example",
+      "title_en": "The same square, two questions",
+      "title_he": "אותה משבצת, שתי שאלות",
+      "body_en_md": "The same table. Now two questions that sound alike:\n\n**(a) What is the probability that a student does sport and also sleeps $8$ hours?**\n\nWe choose from **everybody**: $\\frac{54}{200}=0.27$.\n\n**(b) A student is chosen from those who do sport. What is the probability that they sleep $8$ hours?**\n\nHere look only at the sport row, $90$ students: $\\frac{54}{90}=0.6$.\n\nThe top number is the same. **What changes is who we choose from.**\n\nAnd among those who do no sport? $\\frac{46}{110}\\approx0.42$. So in this group, a larger part of those who do sport sleep 8 hours.",
+      "body_he_md": "אותה טבלה. עכשיו שתי שאלות שנשמעות דומה:\n\n**(א) מה ההסתברות שתלמיד עושה ספורט וגם ישן $8$ שעות?**\n\nבוחרים מ**כולם**: $\\frac{54}{200}=0.27$.\n\n**(ב) בוחרים תלמיד מבין אלה שעושים ספורט. מה ההסתברות שהוא ישן $8$ שעות?**\n\nכאן מסתכלים רק על שורת הספורט, $90$ תלמידים: $\\frac{54}{90}=0.6$.\n\nהמונה אותו מונה. **מה שמשתנה הוא מתוך מי בוחרים.**\n\nומבין אלה שלא עושים ספורט? $\\frac{46}{110}\\approx0.42$. לכן בקבוצה הזו, חלק גדול יותר מעושי הספורט ישנים 8 שעות.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "max": 0.8,
+            "bars": [
+              {
+                "value": 0.6,
+                "tone": "accent",
+                "text_he": "ספורט",
+                "text_en": "sport"
+              },
+              {
+                "value": 0.42,
+                "tone": "main",
+                "text_he": "בלי ספורט",
+                "text_en": "no sport"
+              }
+            ],
+            "caption_he": "איזה חלק מכל קבוצה ישן 8 שעות.",
+            "caption_en": "What part of each group sleeps 8 hours."
+          }
+        ],
+        "key_he": "לפני שמחלקים: מתוך מי בוחרים?",
+        "key_en": "Before you divide: who are we choosing from?",
+        "tries": [
+          {
+            "prompt_he": "בוחרים תלמיד מבין אלה שישנים 8 שעות. מה ההסתברות שהוא עושה ספורט? (מספר עשרוני, למשל 0.25)",
+            "prompt_en": "A student is chosen from those who sleep 8 hours. What is the probability that they do sport? (a decimal, for example 0.25)",
+            "accept": [
+              "0.54",
+              "54/100",
+              "27/50"
+            ],
+            "hint_he": "כמה תלמידים יש בעמודה הזאת?",
+            "hint_en": "How many students are in that column?",
+            "right_he": "$\\frac{54}{100}=0.54$.",
+            "right_en": "$\\frac{54}{100}=0.54$.",
+            "slips": [
+              {
+                "answer": "0.27",
+                "say_he": "חילקתם בכולם. בוחרים רק מאלה שישנים 8 שעות.",
+                "say_en": "You divided by everybody. We choose only from those who sleep 8 hours."
+              },
+              {
+                "answer": "0.6",
+                "say_he": "זה מתוך עושי הספורט. כאן בוחרים מתוך הישנים.",
+                "say_en": "That is out of those who do sport. Here we choose from the sleepers."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Adding without subtracting the intersection.**\n\nFor overlapping events, $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. Forgetting to subtract $P(A \\cap B)$ counts the overlap twice.\n\n*Example:* Cards 1–10: even (5 outcomes) + prime (4 outcomes) = 9? **Wrong** — 2 is counted twice. Correct: $5/10 + 4/10 - 1/10 = 8/10$.\n\n**Mistake 2 — Treating 1 as a prime number.**\n\nPrime numbers start at 2. In any problem involving primes, exclude 1 from your list before counting.\n\n*Example:* Primes from 1–10 are $\\{2,3,5,7\\}$, not five numbers.\n\n**Mistake 3 — Treating selection without replacement as with replacement.**\n\nWhen selecting without replacement, after the first pick the total decreases by 1. Use $\\frac{k}{n} \\times \\frac{k-1}{n-1}$, not $\\left(\\frac{k}{n}\\right)^2$.\n\n*Example:* Two girls from a class: $\\frac{10}{25} \\times \\frac{9}{24}$, not $\\left(\\frac{10}{25}\\right)^2$.\n\n**Exam recovery:** When reviewing mistakes, ask \"which pitfall did I hit?\" — fix the rule, not just the final number.",
-      "body_he_md": "**טעות 1 — חיבור ללא חיסור החיתוך.**\n\nלאירועים חופפים: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. שכחת חיסור $P(A \\cap B)$ סופרת את החפיפה פעמיים.\n\n*דוגמה:* קלפים 1–10: זוגי (5) + ראשוני (4) = 9? **שגוי** — 2 נספר פעמיים. נכון: $5/10 + 4/10 - 1/10 = 8/10$.\n\n**טעות 2 — התייחסות ל-1 כראשוני.**\n\nראשוניים מתחילים ב-2. בכל בעיה עם ראשוניים, הוציאו 1 לפני הספירה.\n\n*דוגמה:* ראשוניים 1–10: $\\{2,3,5,7\\}$, לא חמישה מספרים.\n\n**טעות 3 — בחירה ללא החזרה כאילו עם החזרה.**\n\nבבחירה ללא החזרה, אחרי שליפה ראשונה הסך קטן ב-1. השתמשו ב-$\\frac{k}{n} \\times \\frac{k-1}{n-1}$, לא ב-$\\left(\\frac{k}{n}\\right)^2$.\n\n*דוגמה:* שתי בנות מכיתה: $\\frac{10}{25} \\times \\frac{9}{24}$, לא $\\left(\\frac{10}{25}\\right)^2$.\n\n**התאוששות בבחינה:** בבדיקת טעויות, שאלו \"באיזו טעות נפלתי?\" — תקנו את הכלל, לא רק את המספר."
+      "kind": "worked_example",
+      "title_en": "Reading from a chart",
+      "title_he": "קוראים מגרף",
+      "body_en_md": "**$40$ families were asked how many children they have. The results are in the chart. A family is chosen at random. (a) What is the probability that it has exactly $2$ children? (b) At least $3$? (c) At least one child?**\n\n(a) The column for $2$: $\\frac{14}{40}=0.35$.\n\n(b) \"At least $3$\" means $3$ or $4$: $\\frac{8+4}{40}=0.3$.\n\n(c) Here it is easier to ask what does **not** fit. Only $4$ families have no children:\n\n$$1-\\frac{4}{40}=0.9$$\n\nThe opposite event is called the **complement**. Its probability is $1$ minus the probability.",
+      "body_he_md": "**שאלו $40$ משפחות כמה ילדים יש להן. התוצאות בגרף. בוחרים משפחה באקראי. (א) מה ההסתברות שיש לה בדיוק $2$ ילדים? (ב) לפחות $3$? (ג) לפחות ילד אחד?**\n\n(א) העמודה של $2$: $\\frac{14}{40}=0.35$.\n\n(ב) \"לפחות $3$\" זה $3$ או $4$: $\\frac{8+4}{40}=0.3$.\n\n(ג) כאן קל יותר לשאול מה **לא** מתאים. רק $4$ משפחות בלי ילדים:\n\n$$1-\\frac{4}{40}=0.9$$\n\nהמאורע ההפוך נקרא **משלים**. ההסתברות שלו היא $1$ פחות ההסתברות.",
+      "step": {
+        "figures": [
+          {
+            "type": "bars",
+            "max": 16,
+            "bars": [
+              {
+                "value": 4,
+                "tone": "main",
+                "text": "0"
+              },
+              {
+                "value": 10,
+                "tone": "main",
+                "text": "1"
+              },
+              {
+                "value": 14,
+                "tone": "main",
+                "text": "2"
+              },
+              {
+                "value": 8,
+                "tone": "main",
+                "text": "3"
+              },
+              {
+                "value": 4,
+                "tone": "main",
+                "text": "4"
+              }
+            ],
+            "caption_he": "מספר הילדים למטה, מספר המשפחות מעל כל עמודה.",
+            "caption_en": "The number of children below, the number of families above each column."
+          }
+        ],
+        "key_he": "\"לפחות\" ו\"לכל היותר\": בדקו אילו עמודות נכנסות.",
+        "key_en": "\"At least\" and \"at most\": check which columns are in.",
+        "tries": [
+          {
+            "prompt_he": "מה ההסתברות שיש לה לכל היותר ילד אחד? (מספר עשרוני, למשל 0.25)",
+            "prompt_en": "What is the probability that it has at most one child? (a decimal, for example 0.25)",
+            "accept": [
+              "0.35",
+              "14/40",
+              "7/20"
+            ],
+            "hint_he": "לכל היותר 1: גם 0 נכנס.",
+            "hint_en": "At most 1: 0 is in too.",
+            "right_he": "$\\frac{4+10}{40}=0.35$.",
+            "right_en": "$\\frac{4+10}{40}=0.35$.",
+            "slips": [
+              {
+                "answer": "0.25",
+                "say_he": "זה רק בדיוק ילד אחד.",
+                "say_en": "That is only exactly one child."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Basic probability is the **gateway** to the entire statistics and probability strand on the Bagrut 3-unit track.\n\n**Connections in this course:**\n- **Combinatorics** — counting $|S|$ and $|A|$ uses permutations and combinations when listing is impractical.\n- **Conditional probability** — the sequential fraction method ($\\frac{10}{25} \\times \\frac{9}{24}$) previews $P(A \\cap B) = P(B) \\cdot P(A|B)$.\n- **Descriptive statistics** — sample spaces and relative frequencies connect to mean, variance, and data interpretation.\n\n**Why it matters for exams:** Bagrut 3pt probability questions (typically 8–12 marks total) reward correct setup: writing $S$, identifying overlap, and choosing complement over brute-force listing. These habits transfer directly to harder multi-step problems in Question 8 style.\n\n**Real-world use:** Insurance pricing, medical test interpretation, and sports analytics all start from the same rules you learn here — counting equally likely outcomes and updating when information changes.",
-      "body_he_md": "הסתברות בסיסית היא **שער הכניסה** לכל תחום הסטטיסטיקה וההסתברות בבגרות 3 יחידות.\n\n**קשרים בקורס:**\n- **קומבינטוריקה** — ספירת $|S|$ ו-$|A|$ משתמשת בתמורות וצירופים כשרישום לא מעשי.\n- **הסתברות מותנית** — שיטת השברים הרציפים ($\\frac{10}{25} \\times \\frac{9}{24}$) מקדימה $P(A \\cap B) = P(B) \\cdot P(A|B)$.\n- **סטטיסטיקה תיאורית** — מרחבי מדגם ותדירויות יחסיות מתחברים לממוצע, שונות ופרשנות נתונים.\n\n**למה זה חשוב לבחינות:** שאלות הסתברות בבגרות 3 יח' (בדרך כלל 8–12 נקודות) מתגמלות הכנה נכונה: כתיבת $S$, זיהוי חפיפה, ובחירת משלים על פני רישום כוחני. הרגלים אלה עוברים ישירות לבעיות רב-שלביות.\n\n**שימוש בעולם האמיתי:** תמחור ביטוח, פרשנות בדיקות רפואיות ואנליטיקת ספורט — כולם מתחילים מאותם כללים: ספירת תוצאות שקולות ועדכון כשמגיע מידע חדש."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas:**\n- $P(A) = \\dfrac{|A|}{|S|}$, where $0 \\le P(A) \\le 1$\n- Complement: $P(\\bar{A}) = 1 - P(A)$ — fastest for \"not\" and \"at least one\"\n- Union: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$\n- Mutually exclusive: $P(A \\cup B) = P(A) + P(B)$\n- Combinations: $\\binom{n}{r} = \\dfrac{n!}{r!(n-r)!}$\n\n**Typical Bagrut 3pt patterns:**\n1. Simple event from a sample space (die, cards, balls). **2–3 marks**\n2. Complement or union of two overlapping events. **3 marks**\n3. Selecting without replacement from a group (class, bag). **4–5 marks**\n\n**Marking tips:** Always write $|S|$ and $|A|$ before computing. Show the formula, then substitute. Simplify fractions. For \"at least one,\" use complement — examiners reward efficient methods.\n\n**Last-minute checklist:** Did I check for overlap? Did I exclude 1 from primes? Did I decrease the denominator after each pick without replacement?",
-      "body_he_md": "**נוסחאות מרכזיות:**\n- $P(A) = \\dfrac{|A|}{|S|}$, כאשר $0 \\le P(A) \\le 1$\n- משלים: $P(\\bar{A}) = 1 - P(A)$ — הכי מהיר ל\"לא\" ו\"לפחות אחד\"\n- איחוד: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$\n- זרים: $P(A \\cup B) = P(A) + P(B)$\n- צירופים: $\\binom{n}{r} = \\dfrac{n!}{r!(n-r)!}$\n\n**דפוסי שאלות טיפוסיות בבגרות 3 יח':**\n1. אירוע פשוט ממרחב מדגם (קוביה, קלפים, כדורים). **2–3 נקודות**\n2. משלים או איחוד של שני אירועים חופפים. **3 נקודות**\n3. בחירה ללא החזרה מקבוצה (כיתה, שקית). **4–5 נקודות**\n\n**טיפים לניקוד:** כתבו $|S|$ ו-$|A|$ לפני החישוב. הציגו נוסחה, ואז הציבו. פשטו שברים. ל\"לפחות אחד\" — משלים; בוחנים מתגמלים שיטות יעילות.\n\n**רשימת בדיקה אחרונה:** בדקתם חפיפה? הוצאתם 1 מראשוניים? הקטנתם מכנה אחרי כל שליפה ללא החזרה?"
+      "kind": "worked_example",
+      "title_en": "From a probability back to numbers",
+      "title_he": "מהסתברות חזרה למספרים",
+      "body_en_md": "**A spinner is divided into $8$ equal parts, and $3$ of them are yellow. It is spun $400$ times. About how many times will yellow come up?**\n\n1. The probability in one spin: $\\frac38$.\n2. Out of $400$: $400\\cdot\\frac38=150$.\n\nAbout $150$ times. Not exactly, but close.\n\n**A bag holds $20$ balls. The probability of taking out a red one is $0.35$. How many red balls are in the bag?**\n\n1. $\\frac{x}{20}=0.35$.\n2. $x=20\\cdot0.35=7$.\n\n**$5$ red balls are added to the bag. What is the probability now?** There are $12$ red ones out of $25$: $\\frac{12}{25}=0.48$. The total changed too.",
+      "body_he_md": "**גלגל מזל מחולק ל-$8$ חלקים שווים, ו-$3$ מהם צהובים. מסובבים אותו $400$ פעם. בערך כמה פעמים ייצא צהוב?**\n\n1. ההסתברות בסיבוב אחד: $\\frac38$.\n2. מתוך $400$: $400\\cdot\\frac38=150$.\n\nבערך $150$ פעמים. לא בדיוק, אבל קרוב.\n\n**בשק $20$ כדורים. ההסתברות להוציא אדום היא $0.35$. כמה כדורים אדומים בשק?**\n\n1. $\\frac{x}{20}=0.35$.\n2. $x=20\\cdot0.35=7$.\n\n**הוסיפו לשק $5$ כדורים אדומים. מה ההסתברות עכשיו?** יש $12$ אדומים מתוך $25$: $\\frac{12}{25}=0.48$. גם הסך הכול השתנה.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 400,
+          "step": 80,
+          "start": 400,
+          "label_he": "מספר הסיבובים",
+          "label_en": "Number of spins"
+        },
+        "readouts": [
+          {
+            "value": "3t/8",
+            "label_he": "צהוב, בערך",
+            "label_en": "Yellow, about"
+          },
+          {
+            "value": "5t/8",
+            "label_he": "לא צהוב, בערך",
+            "label_en": "Not yellow, about"
+          }
+        ],
+        "key_he": "כמה פעמים בערך? ההסתברות כפול מספר הניסיונות.",
+        "key_en": "About how many times? The probability times the number of tries.",
+        "tries": [
+          {
+            "prompt_he": "ההסתברות שמוצר פגום היא 0.02. בערך כמה פגומים יהיו ב-1500 מוצרים?",
+            "prompt_en": "The probability that a product is faulty is 0.02. About how many faulty ones will there be in 1500 products?",
+            "accept": [
+              "30"
+            ],
+            "hint_he": "ההסתברות כפול הכמות.",
+            "hint_en": "The probability times the amount.",
+            "right_he": "$1500\\cdot0.02=30$.",
+            "right_en": "$1500\\cdot0.02=30$.",
+            "slips": [
+              {
+                "answer": "300",
+                "say_he": "זה 0.2. בדקו את הנקודה העשרונית.",
+                "say_en": "That is 0.2. Check the decimal point."
+              }
+            ]
+          },
+          {
+            "prompt_he": "בשק 6 כדורים לבנים ו-9 שחורים. מוסיפים 5 לבנים. מה ההסתברות ללבן עכשיו? (מספר עשרוני, למשל 0.25)",
+            "prompt_en": "A bag holds 6 white balls and 9 black ones. 5 white ones are added. What is the probability of white now? (a decimal, for example 0.25)",
+            "accept": [
+              "0.55",
+              "11/20"
+            ],
+            "hint_he": "ספרו מחדש גם את הלבנים וגם את כולם.",
+            "hint_en": "Count again, both the white ones and all of them.",
+            "right_he": "$\\frac{11}{20}=0.55$.",
+            "right_en": "$\\frac{11}{20}=0.55$.",
+            "slips": [
+              {
+                "answer": "11/15",
+                "say_he": "גם הסך הכול גדל.",
+                "say_en": "The total grew too."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "**Core rules to remember:**\n- $P(A) = \\frac{|A|}{|S|}$, always between 0 and 1.\n- Complement: $P(\\bar{A}) = 1 - P(A)$ — use for \"not\" or \"at least one.\"\n- Union: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. For mutually exclusive events, drop the last term.\n- Intersection: list outcomes satisfying both conditions before counting.\n- Without replacement: after each pick, total decreases by 1 — use $\\frac{k}{n}\\cdot\\frac{k-1}{n-1}$ or $\\binom{n}{r}$.\n- Combinations when order does not matter; sequential fractions when stages are clear.\n\n**You can now solve:** single-event probability, complement problems, union with overlap, and two-person selection without replacement — the full Bagrut 3pt probability toolkit.",
-      "body_he_md": "**כללים מרכזיים:**\n- $P(A) = \\frac{|A|}{|S|}$, תמיד בין 0 ל-1.\n- משלים: $P(\\bar{A}) = 1 - P(A)$ — ל\"לא\" או \"לפחות אחד.\"\n- איחוד: $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$. לזרים — הסירו את האיבר האחרון.\n- חיתוך: רשמו תוצאות המקיימות שני תנאים לפני ספירה.\n- ללא החזרה: אחרי כל שליפה הסך קטן ב-1 — $\\frac{k}{n}\\cdot\\frac{k-1}{n-1}$ או $\\binom{n}{r}$.\n- צירופים כשסדר לא משנה; שברים רציפים כששלבים ברורים.\n\n**עכשיו אתם יכולים לפתור:** הסתברות אירוע בודד, בעיות משלים, איחוד עם חפיפה, ובחירת שני אנשים ללא החזרה — ארגז הכלים המלא לבגרות 3 יח'."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Probability: how many fit, divided by all. Between $0$ and $1$.\n2. Two dice: a table of $36$ squares.\n3. A choice and another choice: multiply the numbers of options.\n4. A table: before you divide, check who we are choosing from.\n5. \"At least one\": sometimes $1$ minus \"none\" is easier.\n6. About how many times: the probability times the number of tries.\n\nNow on your own: **two dice are rolled.**",
+      "body_he_md": "1. הסתברות: כמה מתאימים, חלקי הכול. בין $0$ ל-$1$.\n2. שתי קוביות: טבלה של $36$ משבצות.\n3. בחירה ועוד בחירה: כופלים את מספר האפשרויות.\n4. טבלה: לפני שמחלקים, בודקים מתוך מי בוחרים.\n5. \"לפחות אחד\": לפעמים קל יותר $1$ פחות \"אף אחד\".\n6. בערך כמה פעמים: ההסתברות כפול מספר הניסיונות.\n\nעכשיו לבד: **זורקים שתי קוביות.**",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.2,
+              8
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    6
+                  ],
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    2,
+                    7
+                  ],
+                  [
+                    1,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    1,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    1,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    1,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    1,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    1,
+                    1
+                  ],
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    1,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    6
+                  ],
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    3,
+                    7
+                  ],
+                  [
+                    2,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    5
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    2,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    2,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    2,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    2,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    6
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    4,
+                    7
+                  ],
+                  [
+                    3,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    5
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    3,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    3,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    3,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    2
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    3,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    3,
+                    1
+                  ],
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    3,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    6
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    5,
+                    7
+                  ],
+                  [
+                    4,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    5
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    4,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    4,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    4,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    4,
+                    1
+                  ],
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    4,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    6
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    6,
+                    7
+                  ],
+                  [
+                    5,
+                    7
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    5
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    5,
+                    6
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    5,
+                    5
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    5,
+                    4
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    2
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ]
+                ],
+                "tone": "main"
+              },
+              {
+                "points": [
+                  [
+                    5,
+                    1
+                  ],
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    5,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    6
+                  ],
+                  [
+                    7,
+                    6
+                  ],
+                  [
+                    7,
+                    7
+                  ],
+                  [
+                    6,
+                    7
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    5
+                  ],
+                  [
+                    7,
+                    5
+                  ],
+                  [
+                    7,
+                    6
+                  ],
+                  [
+                    6,
+                    6
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    4
+                  ],
+                  [
+                    7,
+                    4
+                  ],
+                  [
+                    7,
+                    5
+                  ],
+                  [
+                    6,
+                    5
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    3
+                  ],
+                  [
+                    7,
+                    3
+                  ],
+                  [
+                    7,
+                    4
+                  ],
+                  [
+                    6,
+                    4
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    2
+                  ],
+                  [
+                    7,
+                    2
+                  ],
+                  [
+                    7,
+                    3
+                  ],
+                  [
+                    6,
+                    3
+                  ]
+                ],
+                "tone": "accent"
+              },
+              {
+                "points": [
+                  [
+                    6,
+                    1
+                  ],
+                  [
+                    7,
+                    1
+                  ],
+                  [
+                    7,
+                    2
+                  ],
+                  [
+                    6,
+                    2
+                  ]
+                ],
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.5,
+                  6.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  1.5,
+                  5.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  1.5,
+                  4.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  1.5,
+                  3.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  1.5,
+                  2.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  1.5,
+                  1.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  2.5,
+                  6.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  2.5,
+                  5.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  2.5,
+                  4.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  2.5,
+                  3.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  2.5,
+                  2.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  2.5,
+                  1.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  3.5,
+                  6.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  3.5,
+                  5.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  3.5,
+                  4.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  3.5,
+                  3.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  3.5,
+                  2.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  3.5,
+                  1.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  4.5,
+                  6.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  4.5,
+                  5.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  4.5,
+                  4.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  4.5,
+                  3.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  4.5,
+                  2.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  4.5,
+                  1.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  5.5,
+                  6.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  5.5,
+                  5.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  5.5,
+                  4.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  5.5,
+                  3.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  5.5,
+                  2.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  5.5,
+                  1.5
+                ],
+                "text": "11"
+              },
+              {
+                "at": [
+                  6.5,
+                  6.5
+                ],
+                "text": "7"
+              },
+              {
+                "at": [
+                  6.5,
+                  5.5
+                ],
+                "text": "8"
+              },
+              {
+                "at": [
+                  6.5,
+                  4.5
+                ],
+                "text": "9"
+              },
+              {
+                "at": [
+                  6.5,
+                  3.5
+                ],
+                "text": "10"
+              },
+              {
+                "at": [
+                  6.5,
+                  2.5
+                ],
+                "text": "11"
+              },
+              {
+                "at": [
+                  6.5,
+                  1.5
+                ],
+                "text": "12"
+              },
+              {
+                "at": [
+                  1.5,
+                  7.5
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  0.5,
+                  6.5
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  2.5,
+                  7.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  0.5,
+                  5.5
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  3.5,
+                  7.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  0.5,
+                  4.5
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  4.5,
+                  7.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  0.5,
+                  3.5
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  5.5,
+                  7.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  0.5,
+                  2.5
+                ],
+                "text": "5"
+              },
+              {
+                "at": [
+                  6.5,
+                  7.5
+                ],
+                "text": "6"
+              },
+              {
+                "at": [
+                  0.5,
+                  1.5
+                ],
+                "text": "6"
+              }
+            ],
+            "alt_he": "טבלת 36 המשבצות. המשבצות שיש בהן שש צבועות.",
+            "alt_en": "The table of 36 squares. The squares that contain a six are shaded."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה ההסתברות שלפחות אחת הקוביות מראה 6? (שבר או מספר עשרוני, למשל 0.25)",
+            "prompt_en": "What is the probability that at least one of the dice shows a 6? (a fraction or a decimal, for example 0.25)",
+            "accept": [
+              "11/36",
+              "0.31",
+              "0.306",
+              "0.3056"
+            ],
+            "hint_he": "ספרו את המשבצות הבהירות בציור.",
+            "hint_en": "Count the light squares in the picture.",
+            "right_he": "$\\frac{11}{36}\\approx0.31$. המשבצת של שש ושש נספרת פעם אחת.",
+            "right_en": "$\\frac{11}{36}\\approx0.31$. The square of six and six is counted once.",
+            "slips": [
+              {
+                "answer": "12/36",
+                "say_he": "ספרתם את שש ושש פעמיים.",
+                "say_en": "You counted six and six twice."
+              },
+              {
+                "answer": "1/3",
+                "say_he": "ספרתם את שש ושש פעמיים.",
+                "say_en": "You counted six and six twice."
+              }
+            ]
+          },
+          {
+            "prompt_he": "זורקים 180 פעם. בערך כמה פעמים ייצא סכום 7?",
+            "prompt_en": "They are rolled 180 times. About how many times will the total be 7?",
+            "accept": [
+              "30"
+            ],
+            "hint_he": "מה ההסתברות לסכום 7 בזריקה אחת?",
+            "hint_en": "What is the probability of a total of 7 in one roll?",
+            "right_he": "$180\\cdot\\frac16=30$.",
+            "right_en": "$180\\cdot\\frac16=30$."
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
     "skill_atoms_unlocked": [
+      "probability_definition",
+      "probability_range",
       "complement_rule",
       "favorable_outcomes",
-      "probability_definition",
-      "probability_range"
+      "two_way_table",
+      "expected_count"
     ],
     "key_insights": [
-      "Probability is how many outcomes you want out of how many there are.",
-      "It is always between 0 and 1.",
-      "The chance that it does not happen is one minus the chance that it does."
+      "Count all the equally likely results first, then only those that fit.",
+      "Two dice: 36 squares, not 11 totals.",
+      "In a table, ask who we are choosing from before dividing."
     ],
     "common_misconceptions": [
       {
-        "wrong": "P(A or B)=P(A)+P(B) always",
-        "correction": "What is in both was counted twice; subtract it once.",
-        "detect_phrase_en": "a or b",
-        "detect_phrase_he": "איחוד"
+        "wrong": "There are 11 totals, so each has probability 1/11",
+        "correction": "The totals are not equally likely. Count squares out of 36.",
+        "detect_phrase_en": "1 out of 11 totals",
+        "detect_phrase_he": "אחד מתוך 11 סכומים"
       },
       {
-        "wrong": "1 is a prime number",
-        "correction": "The primes start at 2.",
-        "detect_phrase_en": "prime",
-        "detect_phrase_he": "ראשוני"
-      },
-      {
-        "wrong": "The total stays the same after taking one out",
-        "correction": "Without putting it back there is one less in the bag.",
-        "detect_phrase_en": "without replacement",
-        "detect_phrase_he": "בלי החזרה"
+        "wrong": "Dividing by everybody when choosing from one group",
+        "correction": "The bottom number is the size of the group we choose from.",
+        "detect_phrase_en": "out of all 200",
+        "detect_phrase_he": "מתוך כל ה-200"
       }
     ],
-    "tutor_pacing_hint": "Use a bag or a die, and let the learner count. Formulas come after counting."
+    "prerequisites_to_check_before_teaching": [
+      "probability_basic"
+    ],
+    "tutor_pacing_hint": "Let the student list the ways for one total by hand before showing the table."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "A fair die is rolled. Find the probability of rolling a $3$.",
-      "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות לקבל $3$.",
-      "explanation_en": "**Favorable ÷ total.** One face out of six: $\\dfrac{1}{6}$.\n\n**Answer:** $\\dfrac{1}{6}$.",
-      "explanation_he": "**רצוי ÷ סה״כ.** פאה אחת מתוך שש: $\\dfrac{1}{6}$.\n\n**תשובה:** $\\dfrac{1}{6}$.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
+      "stem_en": "A box holds 6 blue pencils and 14 black ones. One is taken at random. What is the probability of blue? (a decimal, for example 0.25)",
+      "stem_he": "בקופסה 6 עפרונות כחולים ו-14 שחורים. מוציאים אחד באקראי. מה ההסתברות לכחול? (מספר עשרוני, למשל 0.25)",
+      "correct_answer": "0.3",
       "answer_payload": {
-        "value": 0.166667
+        "value": 0.3
       },
-      "source_item_id": "e422c81d-7ab7-5174-aa89-09efbd002c6d",
-      "points_level_min": "3pt",
-      "correct_answer": "0.166667",
-      "archetypes": [
-        "procedural",
-        "application",
-        "graphical",
-        "error_analysis"
+      "explanation_en": "$\\frac{6}{20}=0.3$.",
+      "explanation_he": "$\\frac{6}{20}=0.3$.",
+      "skill_atoms": [
+        "probability_definition",
+        "favorable_outcomes"
       ],
-      "verify": {
-        "expr": "0.166667",
-        "expected": 0.166667
-      }
+      "ord": 1
     },
     {
-      "ord": 2,
       "kind": "true_false",
       "difficulty": "easy",
-      "stem_en": "True or False: a probability can equal $1.5$.",
-      "stem_he": "נכון או לא נכון: הסתברות יכולה להיות שווה ל-$1.5$.",
-      "explanation_en": "**Probabilities lie in $[0, 1]$.** $1.5 > 1$ is impossible — **false**.",
-      "explanation_he": "**הסתברות נמצאת בתחום $[0, 1]$.** $1.5 > 1$ בלתי אפשרי — **לא נכון**.",
+      "stem_en": "True or false: a probability can be 1.2.",
+      "stem_he": "נכון או לא נכון: הסתברות יכולה להיות 1.2.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "A probability is always between 0 and 1.",
+      "explanation_he": "הסתברות היא תמיד בין 0 ל-1.",
       "skill_atoms": [
         "probability_range"
       ],
-      "answer_payload": {
-        "value": false
-      },
-      "source_item_id": "81abd28e-78a0-51e8-9a62-e129c135596d",
-      "points_level_min": "3pt",
-      "correct_bool": false,
-      "archetypes": [
-        "conceptual"
-      ]
+      "ord": 2
     },
     {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "stem_en": "A bag has $3$ red, $5$ blue, and $2$ green balls. Find the probability of drawing a ball that is NOT blue.",
-      "stem_he": "בשקית $3$ אדומים, $5$ כחולים ו-$2$ ירוקים. מצאו את ההסתברות לשלוף כדור שאינו כחול.",
-      "explanation_en": "**Step 1 — Total.** $3 + 5 + 2 = 10$.\n\n**Step 2 — $P(\\text{blue})$.** $\\dfrac{5}{10} = \\dfrac{1}{2}$.\n\n**Step 3 — Complement.** $P(\\text{not blue}) = 1 - \\dfrac{1}{2} = \\dfrac{1}{2}$.\n\n**Answer:** $\\dfrac{1}{2} = 0.5$.",
-      "explanation_he": "**שלב 1 — סה״כ.** $10$.\n\n**שלב 2 — הסתברות לכחול.** $\\dfrac{5}{10} = \\dfrac{1}{2}$.\n\n**שלב 3 — משלים.** $1 - \\dfrac{1}{2} = \\dfrac{1}{2}$.\n\n**תשובה:** $\\dfrac{1}{2} = 0.5$.",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "The probability that the bus is late is 0.15. What is the probability that it is not late? (a decimal, for example 0.25)",
+      "stem_he": "ההסתברות שהאוטובוס מאחר היא 0.15. מה ההסתברות שהוא לא מאחר? (מספר עשרוני, למשל 0.25)",
+      "correct_answer": "0.85",
+      "answer_payload": {
+        "value": 0.85
+      },
+      "explanation_en": "$1-0.15=0.85$.",
+      "explanation_he": "$1-0.15=0.85$.",
       "skill_atoms": [
         "complement_rule"
       ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Total.** $3 + 5 + 2 = 10$.",
-          "**Step 2 — $P(\\text{blue})$.** $\\dfrac{5}{10} = \\dfrac{1}{2}$.",
-          "**Step 3 — Complement.** $P(\\text{not blue}) = 1 - \\dfrac{1}{2} = \\dfrac{1}{2}$.",
-          "**Answer:** $\\dfrac{1}{2} = 0.5$."
-        ],
-        "steps_he": [
-          "**שלב 1 — סה״כ.** $10$.",
-          "**שלב 2 — הסתברות לכחול.** $\\dfrac{5}{10} = \\dfrac{1}{2}$.",
-          "**שלב 3 — משלים.** $1 - \\dfrac{1}{2} = \\dfrac{1}{2}$.",
-          "**תשובה:** $\\dfrac{1}{2} = 0.5$."
-        ]
-      },
-      "source_item_id": "21b31eb8-593f-5f81-885d-c1cb261a5afd",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "3pt",
-      "archetypes": [
-        "conceptual"
-      ],
-      "needs_review": true
+      "ord": 3
     },
     {
-      "ord": 4,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "A card is drawn from $52$. What is the probability it is an ace?",
-      "stem_he": "שולפים קלף מתוך $52$. מהי ההסתברות שהוא אס?",
-      "explanation_en": "**Four aces of $52$.** $\\dfrac{4}{52} = \\dfrac{1}{13}$.\n\n**Answer:** $\\dfrac{1}{13}$.",
-      "explanation_he": "**ארבעה אסים מתוך $52$.** $\\dfrac{4}{52} = \\dfrac{1}{13}$.\n\n**תשובה:** $\\dfrac{1}{13}$.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$\\tfrac{1}{13}$",
-          "$\\tfrac{1}{4}$",
-          "$\\tfrac{1}{52}$",
-          "$\\tfrac{1}{26}$"
-        ],
-        "options_he": [
-          "$\\tfrac{1}{13}$",
-          "$\\tfrac{1}{4}$",
-          "$\\tfrac{1}{52}$",
-          "$\\tfrac{1}{26}$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "4f4cc197-9da9-5044-9405-5ca17ff5c1fc",
-      "points_level_min": "3pt",
-      "options_en": [
-        "$\\tfrac{1}{13}$",
-        "$\\tfrac{1}{4}$",
-        "$\\tfrac{1}{52}$",
-        "$\\tfrac{1}{26}$"
-      ],
-      "options_he": [
-        "$\\tfrac{1}{13}$",
-        "$\\tfrac{1}{4}$",
-        "$\\tfrac{1}{52}$",
-        "$\\tfrac{1}{26}$"
-      ],
-      "correct_index": 0,
-      "archetypes": [
-        "conceptual"
-      ]
-    },
-    {
-      "ord": 5,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "A fair coin is flipped. Find the probability of heads.",
-      "stem_he": "מטילים מטבע הוגן. מצאו את ההסתברות לקבל 'עץ'.",
-      "explanation_en": "Two equally likely results, one of them heads: $\\frac12=0.5$.",
-      "explanation_he": "שתי תוצאות שוות סיכוי, ואחת מהן עץ: $\\frac12=0.5$.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
+      "stem_en": "A menu has 4 starters and 6 main courses. How many different meals can you order, if you choose one of each?",
+      "stem_he": "בתפריט 4 מנות ראשונות ו-6 מנות עיקריות. כמה ארוחות שונות אפשר להזמין, אם בוחרים אחת מכל סוג?",
+      "correct_answer": "24",
       "answer_payload": {
-        "value": 0.5
+        "value": 24
       },
-      "source_item_id": "22e5fb6c-165b-59f3-a9db-fecd46cfd6c0",
-      "points_level_min": "3pt",
-      "correct_answer": "0.5",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.5",
-        "expected": 0.5
-      }
-    },
-    {
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "A fair die is rolled. Find the probability of an even number.",
-      "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות למספר זוגי.",
-      "explanation_en": "**Even faces $2, 4, 6$** — three of six: $\\dfrac{3}{6} = \\dfrac{1}{2}$.\n\n**Answer:** $\\dfrac{1}{2}$.",
-      "explanation_he": "**פאות זוגיות $2, 4, 6$** — שלוש מתוך שש: $\\dfrac{1}{2}$.\n\n**תשובה:** $\\dfrac{1}{2}$.",
+      "explanation_en": "$4\\cdot6=24$.",
+      "explanation_he": "$4\\cdot6=24$.",
       "skill_atoms": [
         "favorable_outcomes"
       ],
-      "answer_payload": {
-        "value": 0.5
-      },
-      "source_item_id": "84a9a214-fc32-537d-8f54-b9507545ca8c",
-      "points_level_min": "3pt",
-      "correct_answer": "0.5",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.5",
-        "expected": 0.5
-      }
+      "ord": 4
     },
     {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A card is drawn from a standard $52$-card deck. Find the probability it is red.",
-      "stem_he": "שולפים קלף מחפיסה סטנדרטית של $52$ קלפים. מצאו את ההסתברות שהוא אדום.",
-      "explanation_en": "Half the cards are red: $13$ hearts and $13$ diamonds, $26$ together. So $\\frac{26}{52}=\\frac12$. If you got $\\frac14$, you counted only one red suit.",
-      "explanation_he": "חצי מהקלפים אדומים: $13$ לב ו-$13$ יהלום, יחד $26$. לכן $\\frac{26}{52}=\\frac12$. אם קיבלתם $\\frac14$, ספרתם רק סדרה אדומה אחת.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "Two dice are rolled. Which total is the most likely?",
+      "stem_he": "זורקים שתי קוביות. איזה סכום הוא הסביר ביותר?",
       "answer_payload": {
-        "value": 0.5
+        "options_en": [
+          "6",
+          "7",
+          "8",
+          "12"
+        ],
+        "options_he": [
+          "6",
+          "7",
+          "8",
+          "12"
+        ],
+        "correct_index": 1
       },
-      "source_item_id": "613fe028-8c1d-5b69-96ee-f6abe1ab0dad",
-      "points_level_min": "3pt",
-      "correct_answer": "0.5",
-      "archetypes": [
-        "procedural"
+      "explanation_en": "There are 6 ways to get 7, more than for any other total.",
+      "explanation_he": "ל-7 יש 6 דרכים, יותר מלכל סכום אחר.",
+      "skill_atoms": [
+        "favorable_outcomes"
       ],
-      "verify": {
-        "expr": "0.5",
-        "expected": 0.5
-      }
+      "ord": 5
     },
     {
-      "ord": 8,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "A fair die is rolled. Find the probability of NOT rolling a $6$.",
-      "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות לא לקבל $6$.",
-      "explanation_en": "The probability of a $6$ is $\\frac16$, so the probability of no $6$ is $1-\\frac16=\\frac56\\approx0.83$. You can also count: five results out of six, $1$ to $5$.",
-      "explanation_he": "ההסתברות לקבל $6$ היא $\\frac16$, לכן ההסתברות לא לקבל $6$ היא $1-\\frac16=\\frac56\\approx0.83$. אפשר גם לספור: חמש תוצאות מתוך שש, $1$ עד $5$.",
+      "stem_en": "Two dice are rolled. What is the probability that the total is 11 or 12? (a fraction, or three decimal places)",
+      "stem_he": "זורקים שתי קוביות. מה ההסתברות שהסכום הוא 11 או 12? (שבר, או שלוש ספרות אחרי הנקודה)",
+      "correct_answer": "0.083333",
+      "answer_payload": {
+        "value": 0.083333
+      },
+      "explanation_en": "$2+1=3$ squares: $\\frac{3}{36}=\\frac{1}{12}\\approx0.083$.",
+      "explanation_he": "$2+1=3$ משבצות: $\\frac{3}{36}=\\frac{1}{12}\\approx0.083$.",
       "skill_atoms": [
-        "complement_rule"
+        "probability_definition",
+        "favorable_outcomes"
       ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Two dice are rolled. What is the probability that the total is not 7? (a fraction or a decimal, for example 0.25)",
+      "stem_he": "זורקים שתי קוביות. מה ההסתברות שהסכום אינו 7? (שבר או מספר עשרוני, למשל 0.25)",
+      "correct_answer": "0.833333",
       "answer_payload": {
         "value": 0.833333
       },
-      "source_item_id": "4c9c4992-721a-5d42-bcdc-c44caeee6e1b",
-      "points_level_min": "3pt",
-      "correct_answer": "0.833333",
-      "archetypes": [
-        "procedural",
-        "application"
+      "explanation_en": "$1-\\frac16=\\frac56\\approx0.83$.",
+      "explanation_he": "$1-\\frac16=\\frac56\\approx0.83$.",
+      "skill_atoms": [
+        "complement_rule"
       ],
-      "verify": {
-        "expr": "0.833333",
-        "expected": 0.833333
-      }
+      "ord": 7
     },
     {
-      "ord": 9,
       "kind": "numeric",
       "difficulty": "medium",
-      "stem_en": "A bag has $3$ red and $2$ blue balls. Find the probability of drawing a red ball.",
-      "stem_he": "בשקית $3$ כדורים אדומים ו-$2$ כחולים. מצאו את ההסתברות לשלוף כדור אדום.",
-      "explanation_en": "$3$ red balls out of $3+2=5$ in total: $\\frac35=0.6$. The bottom is all the balls, not only the blue ones: $\\frac32$ cannot be a probability, because it is above $1$.",
-      "explanation_he": "יש $3$ כדורים אדומים מתוך $3+2=5$ כדורים בסך הכול: $\\frac35=0.6$. במכנה כותבים את כל הכדורים, לא רק את הכחולים: $\\frac32$ לא יכול להיות הסתברות, כי הוא גדול מ-$1$.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
+      "stem_en": "An office has 80 workers. 30 are women who come by train, 18 are men who come by train, 20 are women who come by car and 12 are men who come by car. A worker is chosen at random. What is the probability that they come by train? (a decimal, for example 0.25)",
+      "stem_he": "במשרד 80 עובדים. 30 מהם נשים שמגיעות ברכבת, 18 גברים שמגיעים ברכבת, 20 נשים שמגיעות ברכב ו-12 גברים שמגיעים ברכב. בוחרים עובד באקראי. מה ההסתברות שהוא מגיע ברכבת? (מספר עשרוני, למשל 0.25)",
+      "correct_answer": "0.6",
       "answer_payload": {
         "value": 0.6
       },
-      "source_item_id": "b621e64b-5a8f-5aaf-a420-288213e93a23",
-      "points_level_min": "3pt",
+      "explanation_en": "$\\frac{30+18}{80}=0.6$.",
+      "explanation_he": "$\\frac{30+18}{80}=0.6$.",
+      "skill_atoms": [
+        "two_way_table"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "In the same office: 30 women come by train and 20 women by car. One worker is chosen from the women. What is the probability that she comes by train? (a decimal, for example 0.25)",
+      "stem_he": "באותו משרד: 30 נשים מגיעות ברכבת ו-20 נשים ברכב. בוחרים עובדת אחת מבין הנשים. מה ההסתברות שהיא מגיעה ברכבת? (מספר עשרוני, למשל 0.25)",
       "correct_answer": "0.6",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.6",
-        "expected": 0.6
-      }
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A fair die is rolled. Find the probability of a number greater than $4$.",
-      "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות למספר גדול מ-$4$.",
-      "explanation_en": "**Numbers $> 4$ are $5, 6$** — two of six: $\\dfrac{2}{6} = \\dfrac{1}{3}$.\n\n**Answer:** $\\dfrac{1}{3}$.",
-      "explanation_he": "**מספרים $> 4$ הם $5, 6$** — שניים מתוך שש: $\\dfrac{1}{3}$.\n\n**תשובה:** $\\dfrac{1}{3}$.",
-      "skill_atoms": [
-        "favorable_outcomes"
-      ],
       "answer_payload": {
-        "value": 0.333333
+        "value": 0.6
       },
-      "source_item_id": "e134fc16-149a-50fa-8eb8-154a6c1f900b",
-      "points_level_min": "3pt",
-      "correct_answer": "0.333333",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.333333",
-        "expected": 0.333333
-      }
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A spinner has $8$ equal sections numbered $1$–$8$. Find the probability of landing on $3$.",
-      "stem_he": "לסביבון $8$ חלקים שווים ממוספרים $1$–$8$. מצאו את ההסתברות לעצור על $3$.",
-      "explanation_en": "The eight parts are equal and only one says $3$: $\\frac18=0.125$. The $3$ is just the name of a part, so the answer is not $\\frac38$.",
-      "explanation_he": "שמונת החלקים שווים, ורק באחד מהם כתוב $3$: $\\frac18=0.125$. המספר $3$ הוא רק שם של חלק, ולכן התשובה אינה $\\frac38$.",
+      "explanation_en": "We choose only from the $50$ women: $\\frac{30}{50}=0.6$.",
+      "explanation_he": "בוחרים רק מתוך $50$ הנשים: $\\frac{30}{50}=0.6$.",
       "skill_atoms": [
-        "probability_definition"
+        "two_way_table"
       ],
-      "answer_payload": {
-        "value": 0.125
-      },
-      "source_item_id": "e9e4ddde-428a-5108-bf0e-5cfdb8f17784",
-      "points_level_min": "3pt",
-      "correct_answer": "0.125",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.125",
-        "expected": 0.125
-      }
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "If $P(A) = 0.3$, find $P(\\text{not } A)$.",
-      "stem_he": "אם $P(A) = 0.3$, מצאו את $P(A')$ (המאורע המשלים).",
-      "explanation_en": "**Complement.** $P(\\text{not } A) = 1 - 0.3$.\n\n**Answer:** $0.7$.",
-      "explanation_he": "**משלים.** $P(A') = 1 - 0.3$.\n\n**תשובה:** $0.7$.",
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "answer_payload": {
-        "value": 0.7
-      },
-      "source_item_id": "7a1655b9-f98f-597c-ad03-2d0dd7477afc",
-      "points_level_min": "3pt",
-      "correct_answer": "0.7",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
-      "verify": {
-        "expr": "0.7",
-        "expected": 0.7
-      }
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "A fair die is rolled. Find the probability of rolling a $1$ or a $2$.",
-      "stem_he": "מטילים קובייה הוגנת. מצאו את ההסתברות לקבל $1$ או $2$.",
-      "explanation_en": "Two results fit, $1$ and $2$, out of six: $\\frac26=\\frac13\\approx0.33$. You cannot get both in one roll, so you may simply add $\\frac16+\\frac16$.",
-      "explanation_he": "שתי תוצאות מתאימות, $1$ ו-$2$, מתוך שש: $\\frac26=\\frac13\\approx0.33$. אי אפשר לקבל את שתיהן בהטלה אחת, לכן מותר פשוט לחבר $\\frac16+\\frac16$.",
-      "skill_atoms": [
-        "favorable_outcomes"
-      ],
-      "answer_payload": {
-        "value": 0.333333
-      },
-      "source_item_id": "d1553e76-dceb-57c4-9848-010d25f581d7",
-      "points_level_min": "3pt",
-      "correct_answer": "0.333333",
-      "archetypes": [
-        "procedural"
-      ],
-      "verify": {
-        "expr": "0.333333",
-        "expected": 0.333333
-      }
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "A bag has $4$ red, $6$ green, and $2$ blue balls. Find the probability of drawing a green ball.",
-      "stem_he": "בשקית $4$ אדומים, $6$ ירוקים ו-$2$ כחולים. מצאו את ההסתברות לשלוף ירוק.",
-      "explanation_en": "**Total balls.** $4 + 6 + 2 = 12$.\n\n**Green.** $\\dfrac{6}{12} = \\dfrac{1}{2}$.\n\n**Answer:** $\\dfrac{1}{2}$.",
-      "explanation_he": "**סה״כ כדורים.** $12$.\n\n**ירוק.** $\\dfrac{6}{12} = \\dfrac{1}{2}$.\n\n**תשובה:** $\\dfrac{1}{2}$.",
-      "skill_atoms": [
-        "probability_definition"
-      ],
-      "answer_payload": {
-        "value": 0.5
-      },
-      "source_item_id": "ad1913ef-4c36-58e3-8536-2eeeeed2c5f3",
-      "points_level_min": "3pt",
-      "correct_answer": "0.5",
-      "archetypes": [
-        "procedural",
-        "error_analysis"
-      ],
-      "verify": {
-        "expr": "0.5",
-        "expected": 0.5
-      }
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "A card is drawn from $52$. Find the probability it is a face card (J, Q, or K).",
-      "stem_he": "שולפים קלף מתוך $52$. מצאו את ההסתברות שהוא קלף תמונה (נסיך, מלכה או מלך).",
-      "explanation_en": "**Face cards.** $3$ per suit $\\times 4$ suits $= 12$.\n\n**Probability.** $\\dfrac{12}{52} = \\dfrac{3}{13}$.\n\n**Answer:** $\\dfrac{3}{13}$.",
-      "explanation_he": "**קלפי תמונה.** $3$ לכל צורה $\\times 4 = 12$.\n\n**הסתברות.** $\\dfrac{12}{52} = \\dfrac{3}{13}$.\n\n**תשובה:** $\\dfrac{3}{13}$.",
-      "skill_atoms": [
-        "favorable_outcomes"
-      ],
-      "answer_payload": {
-        "value": 0.230769
-      },
-      "source_item_id": "1f82ba6c-069b-5815-9892-e37bfff74d97",
-      "points_level_min": "3pt",
-      "correct_answer": "0.230769",
-      "archetypes": [
-        "procedural",
-        "application"
-      ],
-      "verify": {
-        "expr": "0.230769",
-        "expected": 0.230769
-      }
-    },
-    {
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "In words: classical probability is favorable outcomes divided by what?",
-      "stem_he": "במילים: הסתברות קלאסית היא תוצאות רצויות חלקי מה?",
-      "explanation_en": "**Step 1.** Classical probability is a ratio.\n\n**Step 2.** The denominator is the total number of equally likely outcomes.\n\n**Step 3.** Never report only the favorable count.",
-      "explanation_he": "**שלב 1.** הסתברות קלאסית היא יחס.\n\n**שלב 2.** המכנה הוא סה\"כ התוצאות שוות-הסיכוי.\n\n**שלב 3.** לעולם לא מדווחים רק על הרצויות.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "total outcomes",
-          "the total number of outcomes",
-          "sample space size",
-          "n(S)",
-          "כל התוצאות",
-          "סך כל התוצאות",
-          "מספר התוצאות",
-          "כל התוצאות האפשריות",
-          "מספר כל התוצאות",
-          "מספר התוצאות האפשריות",
-          "סך התוצאות",
-          "סך כל התוצאות האפשריות",
-          "מספר כל התוצאות האפשריות",
-          "גודל מרחב המדגם",
-          "מרחב המדגם"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "total outcomes",
-        "the total number of outcomes",
-        "sample space size",
-        "n(S)",
-        "כל התוצאות",
-        "סך כל התוצאות",
-        "מספר התוצאות",
-        "כל התוצאות האפשריות",
-        "מספר כל התוצאות",
-        "מספר התוצאות האפשריות",
-        "סך התוצאות",
-        "סך כל התוצאות האפשריות",
-        "מספר כל התוצאות האפשריות",
-        "גודל מרחב המדגם",
-        "מרחב המדגם"
-      ],
-      "correct_answer": "total outcomes",
-      "ord": 16
-    },
-    {
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "Fill: every probability P satisfies 0 <= P <= ___.",
-      "stem_he": "השלימו: כל הסתברות P מקיימת 0 <= P <= ___.",
-      "explanation_en": "**Step 1.** Probabilities lie in the closed unit interval.\n\n**Step 2.** The upper bound is 1 (certainty).\n\n**Step 3.** Values outside [0,1] are impossible.",
-      "explanation_he": "**שלב 1.** הסתברויות בטווח היחידה הסגור.\n\n**שלב 2.** החסם העליון הוא 1.\n\n**שלב 3.** ערכים מחוץ ל-[0,1] בלתי אפשריים.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "1",
-          "one",
-          "אחד",
-          "אחת"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "1",
-      "ord": 17
-    },
-    {
-      "kind": "mcq_multi",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
-      ],
-      "skill_atoms": [
-        "complement_rule",
-        "favorable_outcomes"
-      ],
-      "stem_en": "Which statements are true? (Select all.)",
-      "stem_he": "אילו טענות נכונות? (בחרו הכול.)",
-      "explanation_en": "**Step 1.** A and B are standard axioms/rules.\n\n**Step 2.** C and D are false misconceptions.\n\n**Step 3.** Select only A and B.",
-      "explanation_he": "**שלב 1.** A ו-B נכונים.\n\n**שלב 2.** C ו-D שגויים.\n\n**שלב 3.** בחרו רק A ו-B.",
-      "answer_payload": {
-        "options_en": [
-          "0 <= P(A) <= 1 for every event A",
-          "P(A^c) = 1 - P(A)",
-          "A probability can equal 2 for a sure event",
-          "Complement is always twice the event"
-        ],
-        "options_he": [
-          "0 <= P(A) <= 1 לכל אירוע A",
-          "P(A^c) = 1 - P(A)",
-          "הסתברות יכולה להיות 2 לאירוע ודאי",
-          "המשלים תמיד כפול מהאירוע"
-        ],
-        "correct_indices": [
-          0,
-          1
-        ]
-      },
-      "correct_indices": [
-        0,
-        1
-      ],
-      "ord": 18
-    },
-    {
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "skill_atoms": [
-        "complement_rule",
-        "favorable_outcomes"
-      ],
-      "stem_en": "Match each situation to the best tool.",
-      "stem_he": "התאימו כל מצב לכלי המתאים.",
-      "explanation_en": "The word \"not\" points to the complement: $1-\\frac16=\\frac56$. For a die, count favorable outcomes out of $6$. Two coins do not affect each other, so multiply: $\\frac12\\cdot\\frac12=\\frac14$.",
-      "explanation_he": "המילה \"לא\" רומזת למשלים: $1-\\frac16=\\frac56$. בקובייה סופרים תוצאות רצויות מתוך $6$. שני מטבעות לא משפיעים זה על זה, לכן כופלים: $\\frac12\\cdot\\frac12=\\frac14$.",
-      "answer_payload": {
-        "left_en": [
-          "P(not rolling a 6)",
-          "Fair die shows 2",
-          "Both coins heads"
-        ],
-        "left_he": [
-          "P(לא יוצא 6)",
-          "בקובייה הוגנת יוצא 2",
-          "שני מטבעות עץ"
-        ],
-        "right_en": [
-          "Complement rule",
-          "Favorable / 6",
-          "Independent product 1/4"
-        ],
-        "right_he": [
-          "כלל המשלים",
-          "רצויות / 6",
-          "מכפלת בלתי-תלויים 1/4"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2
-        ]
-      },
-      "ord": 19
-    },
-    {
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "Order steps to find P(even) on a fair die.",
-      "stem_he": "סדרו צעדים למציאת P(זוגי) בקובייה הוגנת.",
-      "explanation_en": "**Step 1.** Listing first prevents double-counting.\n\n**Step 2.** Then divide and simplify.",
-      "explanation_he": "**שלב 1.** רשימה קודם מונעת ספירה כפולה.\n\n**שלב 2.** ואז חילוק ופישוט.",
-      "answer_payload": {
-        "steps_en": [
-          "Write sample space {1,2,3,4,5,6}",
-          "Mark favorables {2,4,6}",
-          "Compute 3/6",
-          "Simplify to 1/2"
-        ],
-        "steps_he": [
-          "כתבו מרחב מדגם",
-          "סמנו רצויות זוגיות",
-          "חשבו 3/6",
-          "פשטו ל-1/2"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "ord": 20
-    },
-    {
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "Derive briefly why P(A^c)=1-P(A) using the partition A and A^c.",
-      "stem_he": "גזרו בקצרה מדוע P(A^c)=1-P(A) מחלוקת A ו-A^c.",
-      "explanation_en": "**Step 1.** A and A^c are disjoint and cover S, so their probabilities sum to 1.\n\n**Step 2.** Rearrange to isolate P(A^c).\n\n**Step 3.** Check with a numeric example such as P(A)=0.3.",
-      "explanation_he": "**שלב 1.** A ו-A^c זרים ומכסים את S, לכן סכום ההסתברויות 1.\n\n**שלב 2.** מעבירים אגפים.\n\n**שלב 3.** בודקים בדוגמה מספרית.",
-      "answer_payload": {
-        "steps_en": [
-          "P(A)+P(A^c)=1",
-          "P(A^c)=1-P(A)"
-        ],
-        "steps_he": [
-          "P(A)+P(A^c)=1",
-          "P(A^c)=1-P(A)"
-        ]
-      },
-      "ord": 21
+      "ord": 9
     },
     {
       "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "Spinner with 8 equal sectors 1-8. P(multiple of 3) as a decimal?",
-      "stem_he": "גלגל עם 8 גזרות שוות 1-8. P(כפולה של 3) כעשרוני?",
-      "explanation_en": "**Step 1.** Favorables among 1..8 are 3 and 6 only.\n\n**Step 2.** Two of eight gives 0.25.\n\n**Step 3.** Sense-check: less than half.",
-      "explanation_he": "**שלב 1.** רצויות: 3 ו-6 בלבד.\n\n**שלב 2.** 2 מתוך 8 = 0.25.\n\n**שלב 3.** בדיקה: פחות מחצי.",
+      "stem_en": "The probability of winning a prize is 0.08. 250 people buy a ticket. About how many of them will win?",
+      "stem_he": "ההסתברות לזכות בפרס היא 0.08. 250 אנשים קונים כרטיס. בערך כמה מהם יזכו?",
+      "correct_answer": "20",
       "answer_payload": {
-        "value": 0.25,
-        "tolerance": 0.001
+        "value": 20
       },
-      "correct_answer": "0.25",
-      "verify": {
-        "expr": "2/8",
-        "expected": 0.25
-      },
-      "ord": 22
-    },
-    {
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural",
-        "graphical"
-      ],
+      "explanation_en": "$250\\cdot0.08=20$.",
+      "explanation_he": "$250\\cdot0.08=20$.",
       "skill_atoms": [
-        "complement_rule"
+        "expected_count"
       ],
-      "stem_en": "Given $P(A)=0.35$, what is the probability that $A$ does not happen?",
-      "stem_he": "נתון $P(A)=0.35$. מהי ההסתברות ש-$A$ לא יקרה?",
-      "explanation_en": "Either $A$ happens or it does not, and together that is $1$. So $1-0.35=0.65$. Check: $0.35+0.65=1$.",
-      "explanation_he": "או ש-$A$ קורה או שלא, ויחד זה $1$. לכן $1-0.35=0.65$. בדיקה: $0.35+0.65=1$.",
-      "answer_payload": {
-        "value": 0.65,
-        "tolerance": 0.001
-      },
-      "correct_answer": "0.65",
-      "verify": {
-        "expr": "1-0.35",
-        "expected": 0.65
-      },
-      "ord": 23
-    },
-    {
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "proof"
-      ],
-      "needs_review": true,
-      "skill_atoms": [
-        "complement_rule",
-        "favorable_outcomes"
-      ],
-      "stem_en": "A bag has 4 white and 6 black marbles. Explain how to find P(white) and why the sample-space size matters.",
-      "stem_he": "בשקית 4 לבנים ו-6 שחורים. הסבירו איך מוצאים P(לבן) ולמה גודל מרחב המדגם חשוב.",
-      "explanation_en": "**Step 1.** Total equally likely draws: 10.\n\n**Step 2.** Favorable white: 4.\n\n**Step 3.** Probability 4/10=0.4.\n\n**Step 4.** Without the total, the count 4 is not a probability.",
-      "explanation_he": "**שלב 1.** סה\"כ 10.\n\n**שלב 2.** רצויות 4.\n\n**שלב 3.** הסתברות 0.4.\n\n**שלב 4.** בלי הסה\"כ המספר 4 אינו הסתברות.",
-      "answer_payload": {
-        "steps_en": [
-          "Total 10",
-          "Favorable 4",
-          "P=0.4"
-        ],
-        "steps_he": [
-          "סה\"כ 10",
-          "רצויות 4",
-          "P=0.4"
-        ]
-      },
-      "rubric_en": "States 10, 4, 0.4, and ratio idea.",
-      "rubric_he": "מציין 10, 4, 0.4 ורעיון היחס.",
-      "ord": 24
-    },
-    {
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "True or False: An impossible event may be assigned probability -1.",
-      "stem_he": "נכון/לא נכון: לאירוע בלתי אפשרי אפשר לשייך הסתברות -1.",
-      "explanation_en": "**Step 1.** Impossible events have probability exactly 0.\n\n**Step 2.** Negative values violate the axioms.\n\n**Step 3.** Therefore the claim is false.",
-      "explanation_he": "**שלב 1.** בלתי אפשרי = 0.\n\n**שלב 2.** ערכים שליליים אסורים.\n\n**שלב 3.** הטענה שגויה.",
-      "answer_payload": {
-        "value": false
-      },
-      "correct_answer": "false",
-      "ord": 25
+      "ord": 10
     },
     {
       "kind": "mcq",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "skill_atoms": [
-        "complement_rule"
-      ],
-      "stem_en": "Fair coin twice. Probability of HH?",
-      "stem_he": "מטבע הוגן פעמיים. הסתברות ל-HH?",
-      "explanation_en": "**Step 1.** Four equally likely outcomes.\n\n**Step 2.** Only HH is favorable.\n\n**Step 3.** Answer 1/4.",
-      "explanation_he": "**שלב 1.** ארבע תוצאות שוות-סיכוי.\n\n**שלב 2.** רק HH רצוי.\n\n**שלב 3.** תשובה 1/4.",
+      "stem_en": "A coin is tossed 3 times. How many different results are possible, if the order matters?",
+      "stem_he": "מטילים מטבע 3 פעמים. כמה תוצאות שונות אפשריות, אם הסדר חשוב?",
       "answer_payload": {
         "options_en": [
-          "1/4",
-          "1/2",
-          "1/3",
-          "1"
+          "3",
+          "6",
+          "8",
+          "9"
         ],
         "options_he": [
-          "1/4",
-          "1/2",
-          "1/3",
-          "1"
+          "3",
+          "6",
+          "8",
+          "9"
         ],
-        "correct_index": 0
+        "correct_index": 2
       },
-      "correct_answer": "0",
-      "ord": 26
+      "explanation_en": "$2\\cdot2\\cdot2=8$.",
+      "explanation_he": "$2\\cdot2\\cdot2=8$.",
+      "skill_atoms": [
+        "favorable_outcomes"
+      ],
+      "ord": 11
     },
     {
       "kind": "open",
       "difficulty": "medium",
-      "facets": [
-        "three_way_tables",
-        "three_way_table",
-        "contingency_3way"
-      ],
-      "stem_en": "A three-way table classifies 200 learners by Track (3pt/4pt), Gender (F/M), and Passed (Yes/No). Explain how you would compute $P(\\text{Passed}=\\text{Yes}\\mid \\text{Track}=4pt)$ from the table, naming which cells you sum.",
-      "stem_he": "טבלה תלת-כיוונית מסווגת 200 לומדים לפי מסלול (3/4 יח׳), מגדר (נ/ז) ועבר (כן/לא). הסבירו איך מחשבים את ההסתברות המותנית $P(\\mathrm{Passed}=\\mathrm{Yes}\\mid \\mathrm{Track}=4)$ מהטבלה, וציינו אילו תאים מסכמים.",
-      "correct_answer": "Sum Passed=Yes cells in 4pt layer; divide by all 4pt cells (Yes+No, both genders)",
-      "explanation_en": "Restrict to the 4pt slice (both genders). Numerator = count with Passed=Yes in that slice; denominator = all learners in the 4pt slice. That is the definition of conditional probability from a three-way (or layered two-way) table.",
-      "explanation_he": "מצמצמים לשכבת 4 יח׳ (שני מגדרים). מונה = ספירת עבר=כן בשכבה; מכנה = כל הלומדים בשכבת 4 יח׳.",
-      "id": "probability_basics_3pt-facet-27",
-      "ord": 27,
+      "stem_en": "Two dice are rolled. Dana wins if the total is $6$, $7$ or $8$. Yoav wins on any other total.\n(a) In how many of the $36$ squares does Dana win?\n(b) What is each one's probability of winning?\n(c) Is the game fair?",
+      "stem_he": "זורקים שתי קוביות. דנה מנצחת אם הסכום הוא $6$, $7$ או $8$. יואב מנצח בכל סכום אחר.\n(א) בכמה משבצות מתוך $36$ דנה מנצחת?\n(ב) מה ההסתברות של כל אחד לנצח?\n(ג) האם המשחק הוגן?",
+      "correct_answer": "$\\frac{16}{36}$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$\\frac{16}{36}$"
+        ]
+      },
+      "explanation_en": "(a) $5+6+5=16$.\n\n(b) Dana: $\\frac{16}{36}=\\frac49\\approx0.44$. Yoav: $1-\\frac49=\\frac59\\approx0.56$.\n\n(c) No. Yoav has a better chance.",
+      "explanation_he": "(א) $5+6+5=16$.\n\n(ב) דנה: $\\frac{16}{36}=\\frac49\\approx0.44$. יואב: $1-\\frac49=\\frac59\\approx0.56$.\n\n(ג) לא. ליואב סיכוי גדול יותר.",
       "skill_atoms": [
-        "core_skill"
+        "favorable_outcomes",
+        "complement_rule"
       ],
-      "needs_review": true
+      "needs_review": true,
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "$150$ people took part in a survey. $60$ of them are young, and of those $45$ listen to podcasts. Of the adults, $36$ listen.\n(a) Build a table: young and adult, listening and not listening.\n(b) A person is chosen at random. What is the probability that they listen to podcasts?\n(c) One person is chosen from the young people, and one from the adults. Who is more likely to be a listener?",
+      "stem_he": "בסקר השתתפו $150$ אנשים. $60$ מהם צעירים, ומתוכם $45$ מאזינים לפודקאסטים. מבין המבוגרים מאזינים $36$.\n(א) בנו טבלה: צעירים ומבוגרים, מאזינים ולא מאזינים.\n(ב) בוחרים אדם באקראי. מה ההסתברות שהוא מאזין לפודקאסטים?\n(ג) בוחרים אדם מבין הצעירים, ואדם מבין המבוגרים. למי סיכוי גדול יותר להיות מאזין?",
+      "correct_answer": "$0.54$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$0.54$"
+        ]
+      },
+      "explanation_en": "(a) Young: $45$ listen, $15$ do not. Adults ($90$): $36$ listen, $54$ do not.\n\n(b) $\\frac{45+36}{150}=\\frac{81}{150}=0.54$.\n\n(c) Young: $\\frac{45}{60}=0.75$. Adults: $\\frac{36}{90}=0.4$. The young person is more likely.",
+      "explanation_he": "(א) צעירים: $45$ מאזינים, $15$ לא. מבוגרים ($90$): $36$ מאזינים, $54$ לא.\n\n(ב) $\\frac{45+36}{150}=\\frac{81}{150}=0.54$.\n\n(ג) צעירים: $\\frac{45}{60}=0.75$. מבוגרים: $\\frac{36}{90}=0.4$. לצעיר סיכוי גדול יותר.",
+      "skill_atoms": [
+        "two_way_table"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "A bag holds 30 balls, and the probability of taking out a green one is 0.4. How many green balls must be added so that the probability is 0.5?",
+      "stem_he": "בשק 30 כדורים, וההסתברות להוציא ירוק היא 0.4. כמה כדורים ירוקים צריך להוסיף כדי שההסתברות תהיה 0.5?",
+      "correct_answer": "6",
+      "answer_payload": {
+        "value": 6
+      },
+      "explanation_en": "There are $12$ green ones and $18$ others. To be half, there must be $18$ green ones: add $6$. A check: $\\frac{18}{36}=0.5$.",
+      "explanation_he": "יש $12$ ירוקים ו-$18$ אחרים. כדי שיהיו חצי צריך $18$ ירוקים: מוסיפים $6$. בדיקה: $\\frac{18}{36}=0.5$.",
+      "skill_atoms": [
+        "probability_definition",
+        "expected_count"
+      ],
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "The code of a lock is $3$ digits, each from $0$ to $9$.\n(a) How many possible codes are there?\n(b) How many codes start with $7$?\n(c) What is the probability that a random code does not contain the digit $0$ at all?",
+      "stem_he": "קוד של מנעול הוא $3$ ספרות, כל אחת מ-$0$ עד $9$.\n(א) כמה קודים אפשריים יש?\n(ב) כמה קודים מתחילים ב-$7$?\n(ג) מה ההסתברות שקוד אקראי לא מכיל את הספרה $0$ בכלל?",
+      "correct_answer": "$0.729$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$0.729$"
+        ]
+      },
+      "explanation_en": "(a) $10\\cdot10\\cdot10=1000$.\n\n(b) The first one is fixed: $1\\cdot10\\cdot10=100$.\n\n(c) Each place has $9$ digits left: $9\\cdot9\\cdot9=729$, so $\\frac{729}{1000}=0.729$.",
+      "explanation_he": "(א) $10\\cdot10\\cdot10=1000$.\n\n(ב) הראשונה קבועה: $1\\cdot10\\cdot10=100$.\n\n(ג) לכל מקום נשארו $9$ ספרות: $9\\cdot9\\cdot9=729$, ולכן $\\frac{729}{1000}=0.729$.",
+      "skill_atoms": [
+        "favorable_outcomes",
+        "probability_definition"
+      ],
+      "needs_review": true,
+      "ord": 15
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "A spinner is divided into $10$ equal parts. $1$ of them has a prize of $50$ shekels, $3$ have a prize of $10$ shekels, and the rest have no prize. Each spin costs $10$ shekels.\n(a) What is the probability of winning nothing?\n(b) $200$ people spin once each. About how much will they all pay, and about how much will be given out in prizes?\n(c) Is it worth it for whoever runs the spinner?",
+      "stem_he": "גלגל מזל מחולק ל-$10$ חלקים שווים. ב-$1$ מהם פרס של $50$ שקלים, ב-$3$ פרס של $10$ שקלים, ובשאר אין פרס. כל סיבוב עולה $10$ שקלים.\n(א) מה ההסתברות לא לזכות בכלום?\n(ב) $200$ אנשים מסובבים פעם אחת. בערך כמה כסף ישלמו כולם, ובערך כמה יחולק בפרסים?\n(ג) האם כדאי למי שמפעיל את הגלגל?",
+      "correct_answer": "$1600$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$1600$"
+        ]
+      },
+      "explanation_en": "(a) $6$ parts out of $10$: $0.6$.\n\n(b) They pay $200\\cdot10=2000$ shekels. About $20$ will win $50$ and about $60$ will win $10$: $1000+600=1600$ shekels.\n\n(c) Yes, about $400$ shekels are left.",
+      "explanation_he": "(א) $6$ חלקים מתוך $10$: $0.6$.\n\n(ב) משלמים $200\\cdot10=2000$ שקלים. בערך $20$ יזכו ב-$50$ ובערך $60$ ב-$10$: $1000+600=1600$ שקלים.\n\n(ג) כן, נשארים בערך $400$ שקלים.",
+      "skill_atoms": [
+        "expected_count",
+        "probability_definition"
+      ],
+      "needs_review": true,
+      "ord": 16
     }
   ],
-  "est_minutes": 55,
+  "est_minutes": 35,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 3,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

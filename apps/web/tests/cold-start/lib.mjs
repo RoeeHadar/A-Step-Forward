@@ -82,7 +82,9 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const signedIn = () => ({ authorization: `Bearer ${sessionToken()}` });
 const post = (body) => ({ method: 'POST', body: JSON.stringify(body), headers: { ...signedIn(), 'content-type': 'application/json' } });
-const CONCEPT = 'derivatives_rules';
+// A university topic from the knowledge graph, so the quiz prompt names it. School lessons get
+// rewritten, and then their text is meant to differ.
+const CONCEPT = 'integrals_techniques';
 
 /**
  * Real requests, each sent to a freshly started server.

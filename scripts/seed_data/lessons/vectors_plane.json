@@ -5,1093 +5,1349 @@
   "math_track": [
     "4pt"
   ],
-  "title_en": "Vectors in the Plane — Operations and Applications",
-  "title_he": "וקטורים במישור — פעולות ויישומים",
-  "summary_en": "Vectors in 2D are ordered pairs. Learn to add, subtract, scale, find magnitude, and apply them to geometry problems including the parallelogram midpoint proof.",
-  "summary_he": "וקטורים ב-2D הם זוגות סדורים. למדו חיבור, חיסור, כפל בסקלר, מציאת גודל, ויישום לבעיות גיאומטריה כולל הוכחת נקודות אמצע מקבילית.",
+  "title_en": "Vectors as arrows: adding, subtracting and expressing",
+  "title_he": "וקטורים כחצים: לחבר, לחסר ולהביע",
+  "summary_en": "What a vector is, how to get from point to point with two arrows, and how to prove that two lines are parallel.",
+  "summary_he": "מהו וקטור, איך הולכים מנקודה לנקודה בעזרת שני חצים, ואיך מוכיחים ששני ישרים מקבילים.",
   "sections": [
     {
-      "id": "intro",
       "kind": "intro",
-      "title_en": "What is a vector in the plane?",
-      "title_he": "מהו וקטור במישור?",
-      "body_en_md": "A **vector** in the plane is an ordered pair $(x,y)$ that encodes both **magnitude** (length) and **direction**. Unlike a mere point, a vector tells you how far to move and in which way — displacement from one location to another. Draw it as an arrow: the tail marks the start, the head the end. Two vectors are **equal** when they share the same magnitude and direction, even if their tails sit at different coordinates; translating an arrow never changes the vector itself.\n\nIn Bagrut 4-point mathematics, plane vectors bridge algebra and geometry. You combine them component-wise, measure length with the Pythagorean formula, and use the **dot product** to test perpendicularity or find angles. Position vectors anchored at the origin let you prove classical theorems — midpoints of quadrilateral sides forming a parallelogram, rhombus diagonals meeting at right angles — by pure algebraic manipulation.\n\n**What this lesson covers:**\n- Component-wise addition, subtraction, and scalar multiplication\n- Magnitude, unit vectors, and the angle formula via dot product\n- Parallel vectors ($\\mathbf{u}=k\\mathbf{v}$) versus perpendicular ($\\mathbf{u}\\cdot\\mathbf{v}=0$)\n- Vector proofs in coordinate geometry",
-      "body_he_md": "**וקטור** במישור הוא זוג סדור $(x,y)$ שמקודד **גודל** (אורך) ו**כיוון**. בניגוד לנקודה, וקטור אומר כמה לזוז ובאיזה כיוון — תזוזה ממיקום אחד לאחר. משרטטים כחץ: הזנב = התחלה, הראש = סוף. שני וקטורים **שווים** כשגודלם וכיוונם זהים, גם אם הזנבות במקומות שונים; הזזת חץ לא משנה את הוקטור.\n\nבבגרות 4 יחידות, וקטורים במישור מגשרים בין אלגברה לגאומטריה. משלבים לפי רכיבים, מודדים אורך בנוסחת פיתגורס, ומשתמשים ב**מכפלה סקלרית** לבדיקת ניצבות או מציאת זווית. וקטורי מיקום מהראשית מאפשרים להוכיח משפטים קלאסיים — נקודות אמצע של מרובע יוצרות מקבילית, אלכסוני מעוין ניצבים — באלגברה טהורה.\n\n**מה השיעור כולל:**\n- חיבור, חיסור וכפל בסקלר לפי רכיבים\n- גודל, וקטור יחידה ונוסחת זווית דרך מכפלה סקלרית\n- וקטורים מקבילים ($\\mathbf{u}=k\\mathbf{v}$) לעומת ניצבים ($\\mathbf{u}\\cdot\\mathbf{v}=0$)\n- הוכחות גיאומטריות בוקטורים"
-    },
-    {
-      "id": "definition",
-      "kind": "definition",
-      "title_en": "Operations on vectors",
-      "title_he": "פעולות על וקטורים",
-      "body_en_md": "Write every plane vector as an ordered pair $\\mathbf{u}=(u_1,u_2)$. The first component is the horizontal displacement; the second is vertical. All operations below act **component-wise** — you never mix $x$ and $y$ in the same slot.\n\nFor $\\mathbf{u}=(u_1,u_2)$, $\\mathbf{v}=(v_1,v_2)$, and scalar $k$:\n\n- **Addition:** $\\mathbf{u}+\\mathbf{v}=(u_1+v_1,\\, u_2+v_2)$ — combine displacements tip-to-tail or via the parallelogram rule.\n- **Subtraction:** $\\mathbf{u}-\\mathbf{v}=(u_1-v_1,\\, u_2-v_2)$ — the vector from the tip of $\\mathbf{v}$ to the tip of $\\mathbf{u}$ when placed tail-to-tail.\n- **Scalar multiplication:** $k\\mathbf{u}=(ku_1,\\, ku_2)$ — stretches ($|k|>1$), shrinks ($0<|k|<1$), or reverses direction ($k<0$).\n- **Magnitude (length):** $|\\mathbf{u}|=\\sqrt{u_1^2+u_2^2}$ — Pythagorean theorem on the component triangle.\n- **Unit vector:** $\\hat{\\mathbf{u}}=\\dfrac{\\mathbf{u}}{|\\mathbf{u}|}$ — same direction, length exactly $1$. Never divide by $\\sqrt{2}$ unless the vector is genuinely $(1,1)$.\n- **Dot product:** $\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2$ — a scalar measuring alignment. Zero means perpendicular; positive means acute angle; negative means obtuse.\n\n**Position vector:** if point $P=(a,b)$, then $\\overrightarrow{OP}=(a,b)$ from the origin. Midpoint of $A$ and $B$ is $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$.",
-      "body_he_md": "כל וקטור במישור נכתב כזוג סדור $\\mathbf{u}=(u_1,u_2)$. הרכיב הראשון = תזוזה אופקית; השני = אנכית. כל הפעולות למטה **לפי רכיבים** — לא מערבבים $x$ ו-$y$ באותו מקום.\n\nעבור $\\mathbf{u}=(u_1,u_2)$, $\\mathbf{v}=(v_1,v_2)$, וסקלר $k$:\n\n- **חיבור:** $\\mathbf{u}+\\mathbf{v}=(u_1+v_1,\\, u_2+v_2)$ — שילוב תזוזות ראש-לזנב או כלל המקבילית.\n- **חיסור:** $\\mathbf{u}-\\mathbf{v}=(u_1-v_1,\\, u_2-v_2)$ — הוקטור מראש $\\mathbf{v}$ לראש $\\mathbf{u}$ כשהזנבות יחד.\n- **כפל בסקלר:** $k\\mathbf{u}=(ku_1,\\, ku_2)$ — מתיחה ($|k|>1$), כיווץ ($0<|k|<1$), או היפוך כיוון ($k<0$).\n- **גודל (אורך):** $|\\mathbf{u}|=\\sqrt{u_1^2+u_2^2}$ — פיתגורס על משולש הרכיבים.\n- **וקטור יחידה:** $\\hat{\\mathbf{u}}=\\dfrac{\\mathbf{u}}{|\\mathbf{u}|}$ — אותו כיוון, אורך בדיוק $1$. לא מחלקים ב-$\\sqrt{2}$ אלא אם הוקטור באמת $(1,1)$.\n- **מכפלה סקלרית:** $\\mathbf{u}\\cdot\\mathbf{v}=u_1v_1+u_2v_2$ — סקלר שמודד יישור. אפס = ניצבות; חיובי = זווית חדה; שלילי = קהה.\n\n**וקטור מיקום:** אם $P=(a,b)$, אז $\\overrightarrow{OP}=(a,b)$ מהראשית. נקודת אמצע של $A$ ו-$B$ היא $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$."
-    },
-    {
-      "id": "theory",
-      "kind": "theory",
-      "title_en": "Geometric interpretation",
-      "title_he": "פרשנות גיאומטרית",
-      "body_en_md": "Vectors have both an algebraic side (components) and a geometric side (arrows). Master both views — Bagrut questions switch between them without warning.\n\n### Triangle rule (addition)\nPlace $\\mathbf{v}$ with its tail at the tip of $\\mathbf{u}$. The vector from the tail of $\\mathbf{u}$ to the tip of $\\mathbf{v}$ is $\\mathbf{u}+\\mathbf{v}$. Geometrically you \"walk\" one displacement then the other.\n\n### Parallelogram rule\nWhen $\\mathbf{u}$ and $\\mathbf{v}$ start at the same point, draw the parallelogram they span. The **sum** $\\mathbf{u}+\\mathbf{v}$ is the diagonal through their common tail; the **difference** $\\mathbf{u}-\\mathbf{v}$ is the other diagonal (from tip of $\\mathbf{v}$ to tip of $\\mathbf{u}$).\n\n### Angle between vectors\n$$\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$$\nCompute the dot product and both magnitudes, divide, then take $\\arccos$. If the dot product is zero before normalizing, $\\theta=90°$ immediately — no calculator needed.\n\n### Perpendicularity and parallelism\n- **Perpendicular:** $\\mathbf{u}\\cdot\\mathbf{v}=0$ — the dot product test is faster and more reliable than eyeballing a graph.\n- **Parallel:** $\\mathbf{u}=k\\mathbf{v}$ for some scalar $k$ — equivalently, the ratios $\\dfrac{u_1}{v_1}=\\dfrac{u_2}{v_2}$ (watch for division by zero when a component is $0$).\n\n### Vector geometry proofs\nExpress every point as a position vector from a fixed origin. Midpoints, centroids, and intersection points become linear combinations. Showing two directed segments are equal as vectors proves they are parallel **and** equal in length.",
-      "body_he_md": "לוקטורים יש צד אלגברי (רכיבים) וצד גיאומטרי (חצים). שלוטו בשני המבטים — שאלות בגרות עוברות ביניהם בלי אזהרה.\n\n### כלל המשולש (חיבור)\nמניחים את $\\mathbf{v}$ עם זנב בראש $\\mathbf{u}$. הוקטור מזנב $\\mathbf{u}$ לראש $\\mathbf{v}$ הוא $\\mathbf{u}+\\mathbf{v}$. גאומטרית \"הולכים\" תזוזה אחת ואז שנייה.\n\n### כלל המקבילית\nכש-$\\mathbf{u}$ ו-$\\mathbf{v}$ מתחילים באותה נקודה, משרטטים את המקבילית. **הסכום** $\\mathbf{u}+\\mathbf{v}$ הוא האלכסון דרך הזנב המשותף; **ההפרש** $\\mathbf{u}-\\mathbf{v}$ הוא האלכסון השני (מראש $\\mathbf{v}$ לראש $\\mathbf{u}$).\n\n### זווית בין וקטורים\n$$\\cos\\theta=\\frac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$$\nמחשבים מכפלה סקלרית ושני גדלים, מחלקים, ולוקחים $\\arccos$. אם המכפלה אפס לפני נרמול — $\\theta=90°$ מיד, בלי מחשבון.\n\n### ניצבות ומקביליות\n- **ניצבים:** $\\mathbf{u}\\cdot\\mathbf{v}=0$ — בדיקת מכפלה סקלרית מהירה ואמינה יותר משרטוט.\n- **מקבילים:** $\\mathbf{u}=k\\mathbf{v}$ לסקלר $k$ — שקול ליחסים $\\dfrac{u_1}{v_1}=\\dfrac{u_2}{v_2}$ (זהירות מחילוק ב-$0$).\n\n### הוכחות גיאומטריות בוקטורים\nמבטאים כל נקודה כוקטור מיקום מהראשית. נקודות אמצע וחיתוכים הופכים לצירופים לינאריים. שוויון שני קטעים כוקטורים מוכיח מקביליות **וגם** אורך שווה."
-    },
-    {
-      "id": "worked_example_1",
-      "kind": "worked_example",
-      "example_number": 1,
-      "difficulty": "easy",
-      "title_en": "Worked Example 1 — add vectors and find magnitude",
-      "title_he": "דוגמה פתורה 1 — חיבור וקטורים ומציאת גודל",
-      "body_en_md": "**Given:** $\\mathbf{u}=(1,3)$ and $\\mathbf{v}=(-2,4)$.\n\nWe add component-wise and compare magnitudes — a standard warm-up on Bagrut vector items.\n\n### Move 1: Add the vectors\n$$\\mathbf{u}+\\mathbf{v}=(1+(-2),\\;3+4)=(-1,7)$$\nAdd $x$-components together, then $y$-components. The negative first component means the sum points left from the origin.\n\n### Move 2: Magnitude of the sum\n$$|\\mathbf{u}+\\mathbf{v}|=\\sqrt{(-1)^2+7^2}=\\sqrt{1+49}=\\sqrt{50}=5\\sqrt{2}$$\n\n### Move 3: Individual magnitudes\n$$|\\mathbf{u}|=\\sqrt{1+9}=\\sqrt{10},\\qquad |\\mathbf{v}|=\\sqrt{4+16}=\\sqrt{20}=2\\sqrt{5}$$\n\n### Move 4: Triangle inequality check\nNote $|\\mathbf{u}+\\mathbf{v}|=5\\sqrt{2}\\approx7.07$ while $|\\mathbf{u}|+|\\mathbf{v}|\\approx\\sqrt{10}+2\\sqrt{5}\\approx7.6$. The sum's length is **less** than the sum of lengths — this is normal unless the vectors point the same way.\n\n**Answer:** $\\mathbf{u}+\\mathbf{v}=(-1,7)$; $|\\mathbf{u}+\\mathbf{v}|=5\\sqrt{2}$.\n\n**Why this method:** Component-wise addition is the fastest route on Bagrut items — no diagram required. Writing each move separately earns method marks even if arithmetic slips on the final magnitude. Sketch the triangle rule if the algebra feels abstract.",
-      "body_he_md": "**נתון:** $\\mathbf{u}=(1,3)$ ו-$\\mathbf{v}=(-2,4)$.\n\nמחברים לפי רכיבים ומשווים גדלים — חימום סטנדרטי לשאלות וקטורים בבגרות.\n\n### צעד 1: חיבור הוקטורים\n$$\\mathbf{u}+\\mathbf{v}=(1+(-2),\\;3+4)=(-1,7)$$\nמחברים רכיבי $x$ יחד, ואז רכיבי $y$. הרכיב הראשון שלילי — הסכום מצביע שמאלה מהראשית.\n\n### צעד 2: גודל הסכום\n$$|\\mathbf{u}+\\mathbf{v}|=\\sqrt{(-1)^2+7^2}=\\sqrt{1+49}=\\sqrt{50}=5\\sqrt{2}$$\n\n### צעד 3: גדלים נפרדים\n$$|\\mathbf{u}|=\\sqrt{1+9}=\\sqrt{10},\\qquad |\\mathbf{v}|=\\sqrt{4+16}=\\sqrt{20}=2\\sqrt{5}$$\n\n### צעד 4: בדיקת אי-שוויון המשולש\nשימו לב: $|\\mathbf{u}+\\mathbf{v}|=5\\sqrt{2}\\approx7.07$ בעוד $|\\mathbf{u}|+|\\mathbf{v}|\\approx7.6$. אורך הסכום **קטן** מסכום האורכים — זה נורמלי אלא אם הוקטורים באותו כיוון.\n\n**תשובה:** $\\mathbf{u}+\\mathbf{v}=(-1,7)$; $|\\mathbf{u}+\\mathbf{v}|=5\\sqrt{2}$.\n\n**למה השיטה:** חיבור לפי רכיב הוא הדרך המהירה ביותר בשאלות בגרות — בלי שרטוט. כתיבת כל צעד בנפרד מזכה בנקודות שיטה גם אם יש טעות בגודל הסופי. שרטטו כלל משולש אם האלגברה מרגישה מופשטת."
-    },
-    {
-      "id": "checkpoint_1",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Find $3\\mathbf{u}-\\mathbf{v}$ for $\\mathbf{u}=(2,1)$, $\\mathbf{v}=(1,-3)$.",
-      "body_he_md": "מצא $3\\mathbf{u}-\\mathbf{v}$ עבור $\\mathbf{u}=(2,1)$, $\\mathbf{v}=(1,-3)$.",
-      "checkpoint_solution_en": "Compute $3\\mathbf{u}-\\mathbf{v}$ by scaling first, then subtracting component-wise.\n\n### Move 1: Scale $\\mathbf{u}$ by $3$\n$$3\\mathbf{u}=3(2,1)=(6,3)$$\n\n### Move 2: Subtract $\\mathbf{v}$\n$$3\\mathbf{u}-\\mathbf{v}=(6,3)-(1,-3)=(6-1,\\, 3-(-3))=(5,6)$$\nWatch the double negative: $3-(-3)=6$, not $0$.\n\n**Verify:** $3(2,1)-(1,-3)=(6,3)-(1,-3)=(5,6)$ ✓",
-      "checkpoint_solution_he": "מחשבים $3\\mathbf{u}-\\mathbf{v}$ בכפל בסקלר קודם, ואז חיסור לפי רכיבים.\n\n### צעד 1: כפל $\\mathbf{u}$ ב-$3$\n$$3\\mathbf{u}=3(2,1)=(6,3)$$\n\n### צעד 2: חיסור $\\mathbf{v}$\n$$3\\mathbf{u}-\\mathbf{v}=(6,3)-(1,-3)=(6-1,\\, 3-(-3))=(5,6)$$\nשימו לב למינוס כפול: $3-(-3)=6$, לא $0$.\n\n**אימות:** $3(2,1)-(1,-3)=(5,6)$ ✓"
-    },
-    {
-      "id": "worked_example_2",
-      "kind": "worked_example",
-      "example_number": 2,
-      "difficulty": "medium",
-      "title_en": "Worked Example 2 — angle between two vectors",
-      "title_he": "דוגמה פתורה 2 — זווית בין שני וקטורים",
-      "body_en_md": "**Given:** $\\mathbf{p}=(3,4)$ and $\\mathbf{q}=(1,0)$.\n\nFind the angle $\\theta$ between them using the dot-product formula.\n\n### Move 1: Compute the dot product\n$$\\mathbf{p}\\cdot\\mathbf{q}=3\\cdot1+4\\cdot0=3$$\n\n### Move 2: Find both magnitudes\n$$|\\mathbf{p}|=\\sqrt{9+16}=5,\\qquad |\\mathbf{q}|=\\sqrt{1+0}=1$$\n\n### Move 3: Apply the angle formula\n$$\\cos\\theta=\\frac{\\mathbf{p}\\cdot\\mathbf{q}}{|\\mathbf{p}||\\mathbf{q}|}=\\frac{3}{5\\cdot1}=\\frac{3}{5}=0.6$$\n\n### Move 4: Take the inverse cosine\n$$\\theta=\\arccos(0.6)\\approx53.13°$$\n\n**Geometric insight:** $(1,0)$ lies on the positive $x$-axis, so $\\theta$ is simply the angle $\\mathbf{p}$ makes with the horizontal — a $3$-$4$-$5$ right triangle confirms $\\cos\\theta=3/5$.\n\n**Answer:** $\\theta\\approx53.13°$.\n\n### Move 5: Sanity-check with geometry\nSince $\\mathbf{p}=(3,4)$ forms a $3$-$4$-$5$ triangle with the axes, $\\cos\\theta=3/5$ is the adjacent side over hypotenuse — consistent with $\\approx53°$, an acute angle.\n\n**Exam note:** When one vector lies on an axis, the angle reduces to a standard right-triangle problem. Always compute the dot product first; skip $\\arccos$ only when the dot product is exactly zero.",
-      "body_he_md": "**נתון:** $\\mathbf{p}=(3,4)$ ו-$\\mathbf{q}=(1,0)$.\n\nמוצאים את הזווית $\\theta$ ביניהם בנוסחת המכפלה הסקלרית.\n\n### צעד 1: חישוב המכפלה הסקלרית\n$$\\mathbf{p}\\cdot\\mathbf{q}=3\\cdot1+4\\cdot0=3$$\n\n### צעד 2: מציאת שני הגדלים\n$$|\\mathbf{p}|=\\sqrt{9+16}=5,\\qquad |\\mathbf{q}|=\\sqrt{1+0}=1$$\n\n### צעד 3: נוסחת הזווית\n$$\\cos\\theta=\\frac{\\mathbf{p}\\cdot\\mathbf{q}}{|\\mathbf{p}||\\mathbf{q}|}=\\frac{3}{5\\cdot1}=\\frac{3}{5}=0.6$$\n\n### צעד 4: $\\arccos$\n$$\\theta=\\arccos(0.6)\\approx53.13°$$\n\n**תובנה גיאומטרית:** $(1,0)$ על ציר $x$ החיובי, אז $\\theta$ היא פשוט הזווית של $\\mathbf{p}$ עם האופק — משולש $3$-$4$-$5$ מאשר $\\cos\\theta=3/5$.\n\n**תשובה:** $\\theta\\approx53.13°$.\n\n### צעד 5: בדיקת הגיון גיאומטרית\nכיוון ש-$\\mathbf{p}=(3,4)$ יוצר משולש $3$-$4$-$5$ עם הצירים, $\\cos\\theta=3/5$ הוא צלע סמוכה חלקי יתר — עקבי עם $\\approx53°$, זווית חדה.\n\n**הערת בחינה:** כשוקטור אחד על ציר, הזווית הופכת לבעיית משולש ישר-זווית. תמיד חשבו מכפלה סקלרית קודם; דלגו על $\\arccos$ רק כשהמכפלה בדיוק אפס."
-    },
-    {
-      "id": "checkpoint_2",
-      "kind": "checkpoint",
-      "title_en": "Check",
-      "title_he": "בדיקה",
-      "body_en_md": "Angle between $\\mathbf{u}=(1,1)$ and $\\mathbf{v}=(1,-1)$?",
-      "body_he_md": "זווית בין $\\mathbf{u}=(1,1)$ ו-$\\mathbf{v}=(1,-1)$?",
-      "checkpoint_solution_en": "Use the dot product — if it equals zero, the vectors are perpendicular.\n\n$$\\mathbf{u}\\cdot\\mathbf{v}=1\\cdot1+1\\cdot(-1)=1-1=0$$\n\nSince $\\mathbf{u}\\cdot\\mathbf{v}=0$, the angle between them is exactly $90°$. No need to compute magnitudes or take $\\arccos$.\n\n**Geometric check:** $(1,1)$ points northeast; $(1,-1)$ points southeast — one rises, one falls, meeting at a right angle.",
-      "checkpoint_solution_he": "משתמשים במכפלה סקלרית — אם היא אפס, הוקטורים ניצבים.\n\n$$\\mathbf{u}\\cdot\\mathbf{v}=1\\cdot1+1\\cdot(-1)=1-1=0$$\n\nכיוון ש-$\\mathbf{u}\\cdot\\mathbf{v}=0$, הזווית ביניהם בדיוק $90°$. אין צורך בגדלים או $\\arccos$.\n\n**בדיקה גיאומטרית:** $(1,1)$ צפון-מזרח; $(1,-1)$ דרום-מזרח — אחד עולה, אחד יורד, נפגשים בזווית ישרה."
-    },
-    {
-      "id": "worked_example_3",
-      "kind": "worked_example",
-      "example_number": 3,
-      "difficulty": "hard",
-      "title_en": "Worked Example 3 — midpoints of a quadrilateral form a parallelogram",
-      "title_he": "דוגמה פתורה 3 — נקודות אמצע מרובע יוצרות מקבילית",
-      "body_en_md": "**Claim:** In any quadrilateral $ABCD$, the midpoints $M,N,P,Q$ of sides $AB,BC,CD,DA$ form a parallelogram $MNPQ$.\n\nThis is a classic Bagrut proof — pure vector algebra, no coordinates needed.\n\n### Move 1: Assign position vectors\nLet $\\mathbf{a},\\mathbf{b},\\mathbf{c},\\mathbf{d}$ be position vectors of $A,B,C,D$ from a fixed origin.\n\n### Move 2: Express midpoints\n$$M=\\frac{\\mathbf{a}+\\mathbf{b}}{2},\\quad N=\\frac{\\mathbf{b}+\\mathbf{c}}{2},\\quad P=\\frac{\\mathbf{c}+\\mathbf{d}}{2},\\quad Q=\\frac{\\mathbf{d}+\\mathbf{a}}{2}$$\n\n### Move 3: Compute $\\overrightarrow{MN}$\n$$\\overrightarrow{MN}=N-M=\\frac{\\mathbf{b}+\\mathbf{c}}{2}-\\frac{\\mathbf{a}+\\mathbf{b}}{2}=\\frac{\\mathbf{c}-\\mathbf{a}}{2}$$\n\n### Move 4: Compute $\\overrightarrow{QP}$\n$$\\overrightarrow{QP}=P-Q=\\frac{\\mathbf{c}+\\mathbf{d}}{2}-\\frac{\\mathbf{d}+\\mathbf{a}}{2}=\\frac{\\mathbf{c}-\\mathbf{a}}{2}$$\n\nSince $\\overrightarrow{MN}=\\overrightarrow{QP}$, side $MN$ is parallel to $QP$ with equal length. Similarly $\\overrightarrow{MQ}=\\overrightarrow{NP}$, so the other pair of opposite sides match. Therefore $MNPQ$ is a parallelogram. $\\square$\n\n**Key idea:** Midpoints become averages; differences of averages collapse to half-differences of corner vectors.\n\n### Move 5: Verify the second pair of sides\n$$\\overrightarrow{MQ}=Q-M=\\frac{\\mathbf{d}+\\mathbf{a}}{2}-\\frac{\\mathbf{a}+\\mathbf{b}}{2}=\\frac{\\mathbf{d}-\\mathbf{b}}{2},\\quad \\overrightarrow{NP}=P-N=\\frac{\\mathbf{c}-\\mathbf{b}}{2}$$\nWait — recompute: $\\overrightarrow{NP}=\\frac{\\mathbf{c}+\\mathbf{d}}{2}-\\frac{\\mathbf{b}+\\mathbf{c}}{2}=\\frac{\\mathbf{d}-\\mathbf{b}}{2}=\\overrightarrow{MQ}$. Both pairs of opposite sides match, confirming the parallelogram.\n\n**Exam note:** State the midpoint formulas explicitly before subtracting — graders check that you know $\\overrightarrow{MN}=N-M$, not $M-N$.",
-      "body_he_md": "**טענה:** בכל מרובע $ABCD$, נקודות האמצע $M,N,P,Q$ של הצלעות $AB,BC,CD,DA$ יוצרות מקבילית $MNPQ$.\n\nזו הוכחת בגרות קלאסית — אלגברת וקטורים טהורה, בלי קואורדינטות.\n\n### צעד 1: הקצאת וקטורי מיקום\nנסמן $\\mathbf{a},\\mathbf{b},\\mathbf{c},\\mathbf{d}$ וקטורי מיקום של $A,B,C,D$ מראשית קבועה.\n\n### צעד 2: ביטוי נקודות אמצע\n$$M=\\frac{\\mathbf{a}+\\mathbf{b}}{2},\\quad N=\\frac{\\mathbf{b}+\\mathbf{c}}{2},\\quad P=\\frac{\\mathbf{c}+\\mathbf{d}}{2},\\quad Q=\\frac{\\mathbf{d}+\\mathbf{a}}{2}$$\n\n### צעד 3: חישוב $\\overrightarrow{MN}$\n$$\\overrightarrow{MN}=N-M=\\frac{\\mathbf{b}+\\mathbf{c}}{2}-\\frac{\\mathbf{a}+\\mathbf{b}}{2}=\\frac{\\mathbf{c}-\\mathbf{a}}{2}$$\n\n### צעד 4: חישוב $\\overrightarrow{QP}$\n$$\\overrightarrow{QP}=P-Q=\\frac{\\mathbf{c}+\\mathbf{d}}{2}-\\frac{\\mathbf{d}+\\mathbf{a}}{2}=\\frac{\\mathbf{c}-\\mathbf{a}}{2}$$\n\nכיוון ש-$\\overrightarrow{MN}=\\overrightarrow{QP}$, צלע $MN$ מקבילה ל-$QP$ באורך שווה. באופן דומה $\\overrightarrow{MQ}=\\overrightarrow{NP}$, ולכן $MNPQ$ מקבילית. $\\square$\n\n**רעיון מרכזי:** נקודות אמצע = ממוצעים; הפרשי ממוצעים מתכווצים לחצי-הפרשי וקטורי קודקודים.\n\n### צעד 5: אימות הזוג השני של צלעות\n$$\\overrightarrow{MQ}=\\frac{\\mathbf{d}-\\mathbf{b}}{2},\\quad \\overrightarrow{NP}=\\frac{\\mathbf{d}-\\mathbf{b}}{2}$$\nשני זוגות הצלעות הנגדיות תואמים — מאשרים את המקבילית.\n\n**הערת בחינה:** ציינו נוסחאות האמצע במפורש לפני החיסור — בודקים שאתם יודעים $\\overrightarrow{MN}=N-M$, לא $M-N$."
-    },
-    {
-      "kind": "theory",
-      "title_en": "What does the dot product tell you about the angle?",
-      "title_he": "מה המכפלה הסקלרית מספרת על הזווית?",
-      "body_en_md": "The dot product is a single number, and its sign answers a simple question: **do the two vectors point in roughly the same direction?**\n\nTake $\\vec{a}=(2,1)$ and compute it with three vectors, component times component:\n\n| $\\vec{b}$ | $\\vec{a}\\cdot\\vec{b}$ | The angle |\n|---|---|---|\n| $(1,3)$ | $2\\cdot1+1\\cdot3=5$ | acute, roughly the same direction |\n| $(-1,2)$ | $2\\cdot(-1)+1\\cdot2=0$ | right angle, they are perpendicular |\n| $(-3,1)$ | $2\\cdot(-3)+1\\cdot1=-5$ | obtuse, roughly opposite directions |\n\n**Why does it work?** Because $\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$. Lengths are always positive, so the sign comes only from $\\cos\\theta$: positive for an acute angle, zero at $90^\\circ$, negative for an obtuse one.\n\n**How to use it:** to prove that two non-zero vectors are perpendicular, show that the dot product is $0$. You do not need to find the angle. And when you do compute an angle, the sign is a check: a negative product with an angle of $40^\\circ$ means there is a mistake.",
-      "body_he_md": "המכפלה הסקלרית היא מספר אחד, והסימן שלו עונה על שאלה פשוטה: **האם שני הווקטורים פונים בערך לאותו כיוון?**\n\nניקח $\\vec{a}=(2,1)$ ונחשב מול שלושה וקטורים, רכיבים כפול רכיבים:\n\n| $\\vec{b}$ | $\\vec{a}\\cdot\\vec{b}$ | הזווית |\n|---|---|---|\n| $(1,3)$ | $2\\cdot1+1\\cdot3=5$ | חדה, פונים לאותו כיוון בערך |\n| $(-1,2)$ | $2\\cdot(-1)+1\\cdot2=0$ | ישרה, הם ניצבים |\n| $(-3,1)$ | $2\\cdot(-3)+1\\cdot1=-5$ | קהה, פונים לכיוונים מנוגדים בערך |\n\n**למה זה עובד?** כי $\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$. האורכים תמיד חיוביים, ולכן הסימן בא רק מ-$\\cos\\theta$: חיובי בזווית חדה, אפס ב-$90^\\circ$, ושלילי בזווית קהה.\n\n**איך משתמשים:** כדי להוכיח ששני וקטורים (שונים מאפס) ניצבים, מראים שהמכפלה הסקלרית היא $0$. לא צריך למצוא את הזווית. וכשכן מחשבים זווית, הסימן הוא בדיקה: מכפלה שלילית עם זווית של $40^\\circ$ פירושה שיש טעות."
-    },
-    {
-      "id": "method_guide",
-      "kind": "method_guide",
-      "title_en": "Method guide",
-      "title_he": "מדריך שיטה",
-      "body_en_md": "Use this table as a **decision tree** before you substitute numbers.\n\n| Task | Method | Quick test |\n|---|---|---|\n| Add/subtract | Component-wise: $(u_1\\pm v_1,\\, u_2\\pm v_2)$ | Same operation on each axis |\n| Scale by $k$ | $(ku_1,\\, ku_2)$ | Negative $k$ reverses direction |\n| Magnitude | $\\sqrt{u_1^2+u_2^2}$ | Pythagorean on components |\n| Unit vector | $\\mathbf{u}/|\\mathbf{u}|$ | Result has length $1$ |\n| Angle | $\\arccos\\!\\left(\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}\\right)$ | Dot product first |\n| Perpendicular? | $\\mathbf{u}\\cdot\\mathbf{v}=0$ | Faster than graphing |\n| Parallel? | $\\dfrac{u_1}{v_1}=\\dfrac{u_2}{v_2}$ or $\\mathbf{u}=k\\mathbf{v}$ | Check both ratios |\n| Midpoint | $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$ | Average position vectors |\n| Geometry proof | Express all points as vectors; show side equality | One equal pair of opposite sides |\n\n**When to use:** read the stem once, name the task type, open the matching row. For combined operations like $3\\mathbf{u}-\\mathbf{v}$, scale before subtracting.\n\n**Exam tip:** write the dot product as its own line before dividing by magnitudes — graders award method marks even if the final angle is wrong.",
-      "body_he_md": "הטבלה הזו היא **עץ החלטות** לפני שמציבים מספרים.\n\n| משימה | שיטה | בדיקה מהירה |\n|---|---|---|\n| חיבור/חיסור | לפי רכיב: $(u_1\\pm v_1,\\, u_2\\pm v_2)$ | אותה פעולה בכל ציר |\n| כפל בסקלר $k$ | $(ku_1,\\, ku_2)$ | $k$ שלילי = היפוך כיוון |\n| גודל | $\\sqrt{u_1^2+u_2^2}$ | פיתגורס על רכיבים |\n| וקטור יחידה | $\\mathbf{u}/|\\mathbf{u}|$ | התוצאה באורך $1$ |\n| זווית | $\\arccos\\!\\left(\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}\\right)$ | מכפלה סקלרית קודם |\n| ניצבים? | $\\mathbf{u}\\cdot\\mathbf{v}=0$ | מהיר יותר משרטוט |\n| מקבילים? | $\\dfrac{u_1}{v_1}=\\dfrac{u_2}{v_2}$ או $\\mathbf{u}=k\\mathbf{v}$ | בדקו שני יחסים |\n| נקודת אמצע | $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$ | ממוצע וקטורי מיקום |\n| הוכחה גיאומטרית | ביטוי נקודות כוקטורים; שוויון צלעות | זוג צלעות נגדיות שווה |\n\n**מתי להשתמש:** קראו את הנתון פעם אחת, זהו סוג המשימה, פתחו את השורה המתאימה. בפעולות משולבות כמו $3\\mathbf{u}-\\mathbf{v}$ — כפלו בסקלר לפני חיסור.\n\n**טיפ לבחינה:** כתבו את המכפלה הסקלרית בשורה נפרדת לפני חילוק בגדלים — מקבלים נקודות על השיטה גם אם הזווית הסופית שגויה."
-    },
-    {
-      "kind": "theory",
-      "title_en": "The 2D Cross Product — One Number That Measures Area and Detects Parallelism",
-      "title_he": "המכפלה הווקטורית הדו-ממדית — מספר אחד שמודד שטח ומזהה מקביליות",
-      "body_en_md": "The dot product answers \"how aligned are two vectors?\" Its partner, the **cross product**, answers the opposite question: \"how *spread apart* are they?\" In the plane it collapses to a single number that does two jobs at once — it measures the area they span and it tells you instantly whether they're parallel.\n\n### The 2D cross product\nFor $\\vec u=(u_1,u_2)$ and $\\vec v=(v_1,v_2)$, define\n$$\\vec u\\times\\vec v=u_1v_2-u_2v_1.$$\nThis is exactly the $2\\times 2$ determinant $\\begin{vmatrix}u_1&u_2\\\\ v_1&v_2\\end{vmatrix}$. Unlike the 3D cross product it's a plain scalar, but its sign and size carry all the geometry.\n\n### Job 1: it measures area\nThe absolute value $|\\vec u\\times\\vec v|$ is the **area of the parallelogram** built on $\\vec u$ and $\\vec v$. Half of it is the **area of the triangle** with those two vectors as sides:\n$$\\text{parallelogram}=|u_1v_2-u_2v_1|,\\qquad \\text{triangle}=\\tfrac12|u_1v_2-u_2v_1|.$$\nWhy? Recall $\\text{area}=|\\vec u||\\vec v|\\sin\\theta$ — base times height, where the height is $|\\vec v|\\sin\\theta$. The cross product computes precisely $|\\vec u||\\vec v|\\sin\\theta$, just as the dot product computes $|\\vec u||\\vec v|\\cos\\theta$. Dot uses cosine (alignment); cross uses sine (spread). Together they capture the full angle.\n\n### Job 2: it detects parallelism\nTwo vectors are **parallel** exactly when the parallelogram they span is flat — zero area. So:\n$$\\vec u\\parallel\\vec v \\iff \\vec u\\times\\vec v=0 \\iff u_1v_2=u_2v_1.$$\nThis is the cleanest collinearity test there is. Three points $A,B,C$ are collinear iff $\\overrightarrow{AB}\\times\\overrightarrow{AC}=0$ — the triangle they'd form has zero area. Compare the two tests: dot product $=0$ means **perpendicular**; cross product $=0$ means **parallel**. The two products are opposite detectors.\n\n### The sign is orientation\nThe cross product is signed: positive means $\\vec v$ is counter-clockwise from $\\vec u$, negative means clockwise. That orientation is what makes the *signed area* formula for polygons (the shoelace formula) work, and it's why swapping the order flips the sign: $\\vec v\\times\\vec u=-(\\vec u\\times\\vec v)$.\n\n### Why this matters\nWith dot and cross together you can, from coordinates alone, find any angle, any area, and test both perpendicularity and parallelism — no diagram required. This pair is the computational heart of analytic geometry and the foundation for 3D vectors, where the cross product grows into a full vector used for torque, magnetic force, and surface normals.",
-      "body_he_md": "המכפלה הסקלרית עונה על \"עד כמה שני וקטורים מיושרים?\" בת זוגה, ה**מכפלה הווקטורית**, עונה על השאלה ההפוכה: \"עד כמה הם *פרושים זה מזה*?\" במישור היא מתמוטטת למספר יחיד שעושה שתי עבודות בבת אחת — הוא מודד את השטח שהם פורשים והוא אומר לכם מיד אם הם מקבילים.\n\n### המכפלה הווקטורית הדו-ממדית\nעבור $\\vec u=(u_1,u_2)$ ו-$\\vec v=(v_1,v_2)$, נגדיר\n$$\\vec u\\times\\vec v=u_1v_2-u_2v_1.$$\nזהו בדיוק הדטרמיננטה $2\\times 2$ שהיא $\\begin{vmatrix}u_1&u_2\\\\ v_1&v_2\\end{vmatrix}$. בניגוד למכפלה הווקטורית התלת-ממדית זהו סקלר פשוט, אך סימנו וגודלו נושאים את כל הגאומטריה.\n\n### עבודה 1: היא מודדת שטח\nהערך המוחלט $|\\vec u\\times\\vec v|$ הוא **שטח המקבילית** הבנויה על $\\vec u$ ו-$\\vec v$. מחציתו היא **שטח המשולש** ששני וקטורים אלה צלעותיו — שטח המקבילית הוא $|u_1v_2-u_2v_1|$ ושטח המשולש הוא $\\tfrac12|u_1v_2-u_2v_1|$.\n\nמדוע? היזכרו שהשטח שווה ל-$|\\vec u||\\vec v|\\sin\\theta$ — בסיס כפול גובה, כאשר הגובה הוא $|\\vec v|\\sin\\theta$. המכפלה הווקטורית מחשבת בדיוק $|\\vec u||\\vec v|\\sin\\theta$, בדיוק כפי שהמכפלה הסקלרית מחשבת $|\\vec u||\\vec v|\\cos\\theta$. סקלרית משתמשת בקוסינוס (יישור); ווקטורית בסינוס (פרישׂה). יחד הן לוכדות את הזווית המלאה.\n\n### עבודה 2: היא מזהה מקביליות\nשני וקטורים **מקבילים** בדיוק כאשר המקבילית שהם פורשים שטוחה — שטח אפס. לכן:\n$$\\vec u\\parallel\\vec v \\iff \\vec u\\times\\vec v=0 \\iff u_1v_2=u_2v_1.$$\nזהו מבחן הקוליניאריות הנקי ביותר שקיים. שלוש נקודות $A,B,C$ קוליניאריות אם\"ם $\\overrightarrow{AB}\\times\\overrightarrow{AC}=0$ — למשולש שהיו יוצרות שטח אפס. השוו את שני המבחנים: מכפלה סקלרית $=0$ פירושה **אנכיות**; מכפלה ווקטורית $=0$ פירושה **מקביליות**. שתי המכפלות הן מגלים הפוכים.\n\n### הסימן הוא אוריינטציה\nהמכפלה הווקטורית מסומנת: חיובי פירושו ש-$\\vec v$ נגד כיוון השעון מ-$\\vec u$, שלילי פירושו עם כיוון השעון. אוריינטציה זו היא מה שמפעיל את נוסחת ה*שטח המסומן* למצולעים (נוסחת שרוך הנעל), ולכן החלפת הסדר הופכת את הסימן: $\\vec v\\times\\vec u=-(\\vec u\\times\\vec v)$.\n\n### מדוע זה חשוב\nעם סקלרית וווקטורית יחד תוכלו, מקואורדינטות בלבד, למצוא כל זווית, כל שטח, ולבדוק אנכיות ומקביליות כאחד — ללא צורך בדיאגרמה. זוג זה הוא הלב החישובי של גאומטריה אנליטית והיסוד לוקטורים תלת-ממדיים, שם המכפלה הווקטורית צומחת לוקטור מלא המשמש למומנט, כוח מגנטי, ונורמלים למשטח."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Triangle Area and a Collinearity Test",
-      "title_he": "דוגמה פתורה 4 — שטח משולש ומבחן קוליניאריות",
-      "body_en_md": "**Problem.** (a) Find the area of the triangle with vertices $A=(1,1)$, $B=(4,2)$, $C=(2,5)$. (b) Decide whether $P=(0,0)$, $Q=(2,3)$, $R=(4,6)$ are collinear.\n\n### Part (a), Step 1: Build two side vectors from A\n$$\\overrightarrow{AB}=B-A=(3,1),\\qquad \\overrightarrow{AC}=C-A=(1,4).$$\n\n### Part (a), Step 2: Cross product\n$$\\overrightarrow{AB}\\times\\overrightarrow{AC}=(3)(4)-(1)(1)=12-1=11.$$\n\n### Part (a), Step 3: Triangle area is half the absolute value\n$$\\text{Area}=\\tfrac12|11|=5.5\\text{ square units}.$$\n\n### Part (b), Step 1: Build two vectors from P\n$$\\overrightarrow{PQ}=(2,3),\\qquad \\overrightarrow{PR}=(4,6).$$\n\n### Part (b), Step 2: Cross product and conclusion\n$$\\overrightarrow{PQ}\\times\\overrightarrow{PR}=(2)(6)-(3)(4)=12-12=0.$$\nA zero cross product means the vectors are parallel and span zero area, so **the three points are collinear.** (Indeed $\\overrightarrow{PR}=2\\,\\overrightarrow{PQ}$.)\n\n**Answer:** (a) area $=5.5$; (b) collinear, since the cross product is $0$.",
-      "body_he_md": "**בעיה.** (א) מצאו את שטח המשולש עם הקודקודים $A=(1,1)$, $B=(4,2)$, $C=(2,5)$. (ב) החליטו אם $P=(0,0)$, $Q=(2,3)$, $R=(4,6)$ קוליניאריות.\n\n### חלק (א), שלב 1: בנו שני וקטורי צלע מ-A\n$$\\overrightarrow{AB}=B-A=(3,1),\\qquad \\overrightarrow{AC}=C-A=(1,4).$$\n\n### חלק (א), שלב 2: מכפלה ווקטורית\n$$\\overrightarrow{AB}\\times\\overrightarrow{AC}=(3)(4)-(1)(1)=12-1=11.$$\n\n### חלק (א), שלב 3: שטח המשולש הוא חצי הערך המוחלט\nהשטח הוא $\\tfrac12|11|=5.5$ יחידות ריבועיות.\n\n### חלק (ב), שלב 1: בנו שני וקטורים מ-P\n$$\\overrightarrow{PQ}=(2,3),\\qquad \\overrightarrow{PR}=(4,6).$$\n\n### חלק (ב), שלב 2: מכפלה ווקטורית ומסקנה\n$$\\overrightarrow{PQ}\\times\\overrightarrow{PR}=(2)(6)-(3)(4)=12-12=0.$$\nמכפלה ווקטורית אפס פירושה שהוקטורים מקבילים ופורשים שטח אפס, ולכן **שלוש הנקודות קוליניאריות.** (אכן $\\overrightarrow{PR}=2\\,\\overrightarrow{PQ}$.)\n\n**תשובה:** (א) שטח $=5.5$; (ב) קוליניאריות, כי המכפלה הווקטורית היא $0$."
-    },
-    {
-      "id": "exercise_set",
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "$\\mathbf{u}=(3,-2)$, $\\mathbf{v}=(1,5)$. Find $\\mathbf{u}+\\mathbf{v}$.",
-          "body_he": "$\\mathbf{u}=(3,-2)$, $\\mathbf{v}=(1,5)$. חשב $\\mathbf{u}+\\mathbf{v}$.",
-          "solution_en": "**Solution:**\n\n$(4,3)$.",
-          "solution_he": "**פתרון:**\n\n$(4,3)$.",
-          "points": 5
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "$\\mathbf{a}=(4,3)$. Find $|\\mathbf{a}|$ and the unit vector $\\hat{\\mathbf{a}}$.",
-          "body_he": "$\\mathbf{a}=(4,3)$. מצא גודל ויחידה.",
-          "solution_en": "**Solution:**\n\n$|\\mathbf{a}|=5$. $\\hat{\\mathbf{a}}=(4/5,3/5)$.",
-          "solution_he": "**פתרון:**\n\n$5$; $(4/5,3/5)$.",
-          "points": 5
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Find $2\\mathbf{u}-3\\mathbf{v}$ for $\\mathbf{u}=(1,2)$, $\\mathbf{v}=(2,-1)$.",
-          "body_he": "$\\mathbf{u}=(1,2)$, $\\mathbf{v}=(2,-1)$. $2\\mathbf{u}-3\\mathbf{v}$?",
-          "solution_en": "**Solution:**\n\n$(2-6, 4+3)=(-4,7)$.",
-          "solution_he": "**פתרון:**\n\n$(-4,7)$.",
-          "points": 5
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Are $(2,1)$ and $(-1,2)$ perpendicular?",
-          "body_he": "האם $(2,1)$ ו-$(-1,2)$ ניצבים?",
-          "solution_en": "**Solution:**\n\n$2(-1)+1(2)=0$. Yes.",
-          "solution_he": "**פתרון:**\n\nכן.",
-          "points": 5
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(3,4)$, $\\mathbf{v}=(5,0)$. Find angle.",
-          "body_he": "$\\mathbf{u}=(3,4)$, $\\mathbf{v}=(5,0)$. זווית?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\cos\\theta=15/(5\\times5)=3/5$. $\\theta=\\arccos(3/5)\\approx53.1°$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\approx53.1°$.",
-          "points": 8
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Find $k$ such that $(k,3)$ is perpendicular to $(2,k)$.",
-          "body_he": "מצא $k$: $(k,3)\\perp(2,k)$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$2k+3k=0 \\Rightarrow 5k=0 \\Rightarrow k=0$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$k=0$.",
-          "points": 8
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(1,2)$, $\\mathbf{v}=(3,4)$. Is $\\mathbf{v}=k\\mathbf{u}$ for some scalar? (Are they parallel?)",
-          "body_he": "$\\mathbf{u}=(1,2)$, $\\mathbf{v}=(3,4)$. מקבילים?",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$3/1\\neq4/2$. Not parallel.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nלא מקבילים.",
-          "points": 8
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Express the midpoint of $A=(1,3)$ and $B=(5,7)$ as a vector.",
-          "body_he": "נקודת אמצע $A=(1,3)$, $B=(5,7)$ כוקטור.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$M=\\frac{(1,3)+(5,7)}{2}=(3,5)$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$(3,5)$.",
-          "points": 8
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "$\\mathbf{u}=(a,2)$ and $|\\mathbf{u}|=\\sqrt{13}$. Find $a$.",
-          "body_he": "$|\\mathbf{u}|=\\sqrt{13}$, $\\mathbf{u}=(a,2)$. מצא $a$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$a^2+4=13 \\Rightarrow a=\\pm3$.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$a=\\pm3$.",
-          "points": 8
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Prove that the diagonals of a rhombus are perpendicular using vectors.",
-          "body_he": "הוכח שאלכסוני מעוין ניצבים, בעזרת וקטורים.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nLet sides $\\mathbf{a}$ and $\\mathbf{b}$ with $|\\mathbf{a}|=|\\mathbf{b}|$. Diagonals: $\\mathbf{a}+\\mathbf{b}$ and $\\mathbf{a}-\\mathbf{b}$. $(\\mathbf{a}+\\mathbf{b})\\cdot(\\mathbf{a}-\\mathbf{b})=|\\mathbf{a}|^2-|\\mathbf{b}|^2=0$. âˆŽ",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$(\\mathbf{a}+\\mathbf{b})\\cdot(\\mathbf{a}-\\mathbf{b})=|\\mathbf{a}|^2-|\\mathbf{b}|^2=0$. ∎",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "For what value of $t$ is the vector $(t,t-1)$ parallel to $(2,3)$?",
-          "body_he": "לאיזה $t$ הוקטור $(t,t-1)$ מקביל ל-$(2,3)$?",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$(t,t-1)=k(2,3) \\Rightarrow t=2k$, $t-1=3k$. So $2k-1=3k \\Rightarrow k=-1 \\Rightarrow t=-2$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$t=-2$.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "$A=(0,0)$, $B=(4,0)$, $C=(4,3)$, $D=(0,3)$. Show midpoints form a rhombus.",
-          "body_he": "$A=(0,0)$, $B=(4,0)$, $C=(4,3)$, $D=(0,3)$. הראה שנקודות האמצע יוצרות מעוין.",
-          "solution_en": "Midpoints: $M=(2,0)$, $N=(4,3/2)$, $P=(2,3)$, $Q=(0,3/2)$. Sides: $\\overrightarrow{MN}=(2,3/2)$, $\\overrightarrow{QP}=(2,3/2)$. All sides equal length $\\sqrt{4+9/4}=\\sqrt{25/4}=5/2$. Rhombus. âˆŽ",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nכל צלע $=5/2$. מעוין. ∎",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Find all vectors $\\mathbf{v}=(x,y)$ perpendicular to $(3,4)$ with $|\\mathbf{v}|=5$.",
-          "body_he": "מצא כל $(x,y)$ ניצב ל-$(3,4)$ עם $|\\mathbf{v}|=5$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$3x+4y=0 \\Rightarrow y=-3x/4$. $x^2+9x^2/16=25 \\Rightarrow x^2=16 \\Rightarrow x=\\pm4$. $(4,-3)$ or $(-4,3)$.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$(4,-3)$ או $(-4,3)$.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "id": "pitfall",
-      "kind": "pitfall",
-      "title_en": "Common pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "Plane vectors trip up even strong students when algebra meets geometry. Watch for these five traps on every Bagrut vector item.\n\n1. **Triangle inequality:** $|\\mathbf{u}+\\mathbf{v}|\\neq|\\mathbf{u}|+|\\mathbf{v}|$ in general. Equality holds only when $\\mathbf{u}$ and $\\mathbf{v}$ are parallel and point the same way. Adding perpendicular vectors gives a shorter diagonal — not the sum of the two legs.\n\n2. **Parallel vs equal:** $\\mathbf{u}=k\\mathbf{v}$ means same direction (possibly opposite if $k<0$); **equal** means identical magnitude and direction. $(2,4)$ and $(1,2)$ are parallel but not equal.\n\n3. **Zero vector:** $|\\mathbf{0}|=0$ and it has **no defined direction**. Do not use it in angle or unit-vector formulas.\n\n4. **Unit vector errors:** divide **each** component by $|\\mathbf{u}|$, not by $\\sqrt{2}$ unless the vector is genuinely $(1,1)$. For $(4,3)$, divide by $5$.\n\n5. **Perpendicularity by eye:** always compute $\\mathbf{u}\\cdot\\mathbf{v}$. A sketch can mislead when axes are not to scale.\n\n**Recovery habit:** after a wrong answer, name which pitfall you hit before redoing the arithmetic.",
-      "body_he_md": "וקטורים במישור מכשילים גם תלמידים חזקים כשאלגברה פוגשת גאומטריה. שימו לב לחמש מלכודות אלה בכל שאלת וקטורים בבגרות.\n\n1. **אי-שוויון המשולש:** $|\\mathbf{u}+\\mathbf{v}|\\neq|\\mathbf{u}|+|\\mathbf{v}|$ בכלל. שוויון רק כש-$\\mathbf{u}$ ו-$\\mathbf{v}$ מקבילים באותו כיוון. חיבור ניצבים נותן אלכסון קצר יותר — לא סכום שני הקטעים.\n\n2. **מקביל לעומת שווה:** $\\mathbf{u}=k\\mathbf{v}$ = אותו כיוון (אולי הפוך אם $k<0$); **שווה** = אותו גודל וכיוון. $(2,4)$ ו-$(1,2)$ מקבילים אך לא שווים.\n\n3. **וקטור אפס:** $|\\mathbf{0}|=0$ ו**אין לו כיוון מוגדר**. לא משתמשים בו בנוסחאות זווית או יחידה.\n\n4. **טעויות בוקטור יחידה:** מחלקים **כל** רכיב ב-$|\\mathbf{u}|$, לא ב-$\\sqrt{2}$ אלא אם הוקטור באמת $(1,1)$. עבור $(4,3)$ — מחלקים ב-$5$.\n\n5. **ניצבות בעין:** תמיד מחשבים $\\mathbf{u}\\cdot\\mathbf{v}$. שרטוט יכול להטעות כשהצירים לא בקנה מידה.\n\n**הרגל התאוששות:** אחרי תשובה שגויה — קראו בשם איזו מלכודת פגעתם לפני שחוזרים על החשבון."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Plane vectors are the bridge between coordinate algebra and classical geometry on the Bagrut 4-point track. Every force diagram in physics, every displacement in kinematics, and every analytic proof about midpoints or parallelograms ultimately reduces to component arithmetic and dot products.\n\nMastering this lesson unlocks `concept:vectors_dot_product_3d` and feeds directly into complex-number geometry (rotation as multiplication) and later linear algebra. The midpoint-parallelogram proof you practiced here is a template: translate shapes into position vectors, then let algebra do the heavy lifting.\n\n**Why it matters for exams:** Bagrut rewards problems that combine computation with reasoning — finding an angle, then interpreting it; proving perpendicularity, then using it in a longer proof. Vectors give you a unified toolkit instead of ad-hoc coordinate tricks.",
-      "body_he_md": "וקטורים במישור הם הגשר בין אלגברה בצירים לגאומטריה קלאסית במסלול בגרות 4 יחידות. כל דיאגרמת כוחות בפיזיקה, כל תזוזה בקינמטיקה, וכל הוכחה אנליטית על נקודות אמצע או מקביליות — בסופו של דבר מתפרקת לחשבון רכיבים ומכפלה סקלרית.\n\nשליטה בשיעור הזה פותחת את `concept:vectors_dot_product_3d` ומזינה ישירות גאומטריה של מספרים מרוכבים (סיבוב ככפל) ואלגברה לינארית בהמשך. הוכחת נקודות-האמצע-מקבילית שתרגלתם כאן היא תבנית: מתרגמים צורות לוקטורי מיקום, ואז האלגברה עושה את העבודה.\n\n**למה זה חשוב לבחינות:** בבגרות מעריכים שילוב חישוב עם הנמקה — מציאת זווית ופרשנות; הוכחת ניצבות ושימוש בהוכחה ארוכה. וקטורים נותנים ארגז כלים אחיד במקום פתרונות אד-הוק בצירים."
-    },
-    {
-      "id": "before_exam",
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "Quick reference for exam day — read once, then close the book and solve one checkpoint from memory.\n\n- **Operations:** $\\mathbf{u}\\pm\\mathbf{v}$ component-wise; $k\\mathbf{u}=(ku_1,ku_2)$.\n- **Magnitude:** $|\\mathbf{u}|=\\sqrt{u_1^2+u_2^2}$. **Unit vector:** $\\hat{\\mathbf{u}}=\\mathbf{u}/|\\mathbf{u}|$.\n- **Perpendicular:** $\\mathbf{u}\\cdot\\mathbf{v}=0$. **Parallel:** $\\mathbf{u}=k\\mathbf{v}$ or equal component ratios.\n- **Angle:** $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; if dot product is $0$, stop — $\\theta=90°$.\n- **Midpoint:** $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$.\n- **Geometry proofs:** assign position vectors, express midpoints as averages, show opposite sides equal.\n\n**Last review ritual:** say each formula out loud once, sketch one triangle addition, then solve checkpoint 1 without notes.",
-      "body_he_md": "עזר מהיר ליום הבחינה — קראו פעם אחת, סגרו את הספר ופתרו checkpoint מהזיכרון.\n\n- **פעולות:** $\\mathbf{u}\\pm\\mathbf{v}$ לפי רכיב; $k\\mathbf{u}=(ku_1,ku_2)$.\n- **גודל:** $|\\mathbf{u}|=\\sqrt{u_1^2+u_2^2}$. **וקטור יחידה:** $\\hat{\\mathbf{u}}=\\mathbf{u}/|\\mathbf{u}|$.\n- **ניצבים:** $\\mathbf{u}\\cdot\\mathbf{v}=0$. **מקבילים:** $\\mathbf{u}=k\\mathbf{v}$ או יחסי רכיבים שווים.\n- **זווית:** $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$; אם המכפלה $0$ — עצרו, $\\theta=90°$.\n- **נקודת אמצע:** $\\dfrac{\\overrightarrow{OA}+\\overrightarrow{OB}}{2}$.\n- **הוכחות:** וקטורי מיקום, אמצעים כממוצעים, הצגת שוויון צלעות נגדיות.\n\n**טקס לפני הבחינה:** אמרו כל נוסחה בקול, שרטטו חיבור משולש אחד, ופתרו checkpoint 1 בלי רשימות."
-    },
-    {
-      "id": "summary",
-      "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "You now have a complete toolkit for 2D vectors:\n\n- **Representation:** ordered pairs with magnitude and direction; equality is about direction and length, not position.\n- **Operations:** add and subtract component-wise; scalar multiplication stretches, shrinks, or reverses.\n- **Dot product:** $u_1v_1+u_2v_2$ encodes angle and perpendicularity — zero means $90°$.\n- **Geometry proofs:** position vectors turn midpoints and side lengths into algebra; equal difference vectors prove parallel sides with equal length.\n\n**Takeaway:** read the problem stem, name the task (add, angle, perpendicular, proof), open the method-guide row, then compute. Draw an arrow whenever the algebra feels abstract.",
-      "body_he_md": "יש לכם עכשיו ארגז כלים מלא לוקטורים ב-2D:\n\n- **ייצוג:** זוגות סדורים עם גודל וכיוון; שוויון = כיוון ואורך, לא מיקום.\n- **פעולות:** חיבור וחיסור לפי רכיב; כפל בסקלר מותח, מכווץ או הופך כיוון.\n- **מכפלה סקלרית:** $u_1v_1+u_2v_2$ מקודדת זווית וניצבות — אפס = $90°$.\n- **הוכחות גיאומטריות:** וקטורי מיקום הופכים נקודות אמצע ואורכי צלעות לאלגברה; הפרש וקטורים שווה = צלעות מקבילות באורך שווה.\n\n**מסקנה:** קראו את הנתון, קראו בשם המשימה (חיבור, זווית, ניצבות, הוכחה), פתחו את שורת מדריך השיטה, ואז חשבו. שרטטו חץ בכל פעם שהאלגברה מרגישה מופשטת."
-    }
-  ],
-  "agent_hints": {
-    "key_insights": [
-      "Vectors = magnitude + direction; add component-wise.",
-      "Dot product zero = perpendicular. Ratio $u_i/v_i$ equal = parallel.",
-      "Geometry proofs: translate to algebra via position vectors."
-    ],
-    "skill_atoms_unlocked": [
-      "cross_product_2d",
-      "dot_product",
-      "parallel_vectors",
-      "scalar_multiple",
-      "unit_vector",
-      "vector_addition",
-      "vector_angle",
-      "vector_magnitude",
-      "vector_projection"
-    ],
-    "tutor_pacing_hint": "Draw arrows for every computation. Make the geometric meaning tangible before algebra.",
-    "common_misconceptions": [
-      {
-        "wrong": "AB is A minus B",
-        "correction": "To move from A to B, subtract where you started: B minus A.",
-        "detect_phrase_en": "from a to b",
-        "detect_phrase_he": "AB"
-      },
-      {
-        "wrong": "The length of (3,4) is 7",
-        "correction": "The straight line is the hypotenuse, 5.",
-        "detect_phrase_en": "length of the vector",
-        "detect_phrase_he": "אורך הווקטור"
-      },
-      {
-        "wrong": "Parallel vectors must have the same length",
-        "correction": "They must only be a multiple of each other.",
-        "detect_phrase_en": "parallel",
-        "detect_phrase_he": "מקביל"
-      }
-    ]
-  },
-  "questions": [
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 1,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the vector $(5,12)$?",
-      "stem_he": "מהו האורך של הווקטור $(5,12)$?",
-      "explanation_en": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$.",
-      "explanation_he": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$.",
-      "answer_payload": {
-        "value": 13
-      },
-      "verify": {
-        "expr": "sqrt(5^2+12^2)",
-        "expected": 13,
-        "tol": 0.00001
-      },
-      "correct_answer": "13"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product $(2,1)\\cdot(3,4)$?",
-      "stem_he": "מהי המכפלה הסקלרית $(2,1)\\cdot(3,4)$?",
-      "explanation_en": "$2\\cdot3+1\\cdot4=6+4=10$. Multiply first with first and second with second, then add.",
-      "explanation_he": "$2\\cdot3+1\\cdot4=6+4=10$. כופלים ראשון בראשון ושני בשני, ומחברים.",
-      "answer_payload": {
-        "value": 10
-      },
-      "verify": {
-        "expr": "2*3+1*4",
-        "expected": 10,
-        "tol": 0.00001
-      },
-      "correct_answer": "10"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_addition"
-      ],
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-component of $(2,3)+(5,1)$?",
-      "stem_he": "מהו רכיב ה-$x$ של $(2,3)+(5,1)$?",
-      "explanation_en": "Add the first components: $2+5=7$. The whole sum is $(7,4)$.",
-      "explanation_he": "מחברים את הרכיבים הראשונים: $2+5=7$. הסכום כולו הוא $(7,4)$.",
-      "answer_payload": {
-        "value": 7
-      },
-      "verify": {
-        "expr": "2+5",
-        "expected": 7,
-        "tol": 0.00001
-      },
-      "correct_answer": "7"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "scalar_multiple"
-      ],
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-component of $3\\cdot(2,-1)$?",
-      "stem_he": "מהו רכיב ה-$x$ של $3\\cdot(2,-1)$?",
-      "explanation_en": "Multiply each component by $3$: $3\\cdot2=6$. The whole vector is $(6,-3)$: the same direction and $3$ times as long.",
-      "explanation_he": "כופלים כל רכיב ב-$3$: $3\\cdot2=6$. הווקטור כולו הוא $(6,-3)$: אותו כיוון ופי $3$ באורך.",
-      "answer_payload": {
-        "value": 6
-      },
-      "verify": {
-        "expr": "3*2",
-        "expected": 6,
-        "tol": 0.00001
-      },
-      "correct_answer": "6"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the vector $(8,-6)$?",
-      "stem_he": "מהו האורך של הווקטור $(8,-6)$?",
-      "explanation_en": "$\\sqrt{8^2+(-6)^2}=\\sqrt{64+36}=10$. The component's sign does not matter, because it is squared.",
-      "explanation_he": "$\\sqrt{8^2+(-6)^2}=\\sqrt{64+36}=10$. הסימן של הרכיב לא משנה, כי מעלים אותו בריבוע.",
-      "answer_payload": {
-        "value": 10
-      },
-      "verify": {
-        "expr": "sqrt(8^2+(-6)^2)",
-        "expected": 10,
-        "tol": 0.00001
-      },
-      "correct_answer": "10"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product $(2,-3)\\cdot(4,5)$?",
-      "stem_he": "מהי המכפלה הסקלרית $(2,-3)\\cdot(4,5)$?",
-      "explanation_en": "$2\\cdot4+(-3)\\cdot5=8-15=-7$. A negative result means the angle between the vectors is greater than $90^\\circ$.",
-      "explanation_he": "$2\\cdot4+(-3)\\cdot5=8-15=-7$. תוצאה שלילית אומרת שהזווית בין הווקטורים גדולה מ-$90^\\circ$.",
-      "answer_payload": {
-        "value": -7
-      },
-      "verify": {
-        "expr": "2*4+(-3)*5",
-        "expected": -7,
-        "tol": 0.00001
-      },
-      "correct_answer": "-7"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Find the $k$ for which $(2,k)$ and $(3,6)$ are perpendicular.",
-      "stem_he": "מצאו את $k$ שעבורו הווקטורים $(2,k)$ ו-$(3,6)$ מאונכים.",
-      "explanation_en": "Perpendicular means dot product $0$: $2\\cdot3+6k=0$, so $6k=-6$ and $k=-1$. Check: $6-6=0$.",
-      "explanation_he": "מאונכים פירושו מכפלה סקלרית $0$: $2\\cdot3+6k=0$, לכן $6k=-6$ ו-$k=-1$. בדיקה: $6-6=0$.",
-      "answer_payload": {
-        "value": -1
-      },
-      "verify": {
-        "expr": "-(2*3)/6",
-        "expected": -1,
-        "tol": 0.00001
-      },
-      "correct_answer": "-1"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "unit_vector"
-      ],
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-component of the unit vector in the direction of $(6,8)$?",
-      "stem_he": "מהו רכיב ה-$x$ של וקטור היחידה בכיוון $(6,8)$?",
-      "explanation_en": "The length is $\\sqrt{36+64}=10$. Divide: $\\frac{6}{10}=0.6$.",
-      "explanation_he": "אורך הווקטור הוא $\\sqrt{36+64}=10$. מחלקים: $\\frac{6}{10}=0.6$.",
-      "answer_payload": {
-        "value": 0.6
-      },
-      "verify": {
-        "expr": "6/10",
-        "expected": 0.6,
-        "tol": 0.00001
-      },
-      "correct_answer": "0.6"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_projection"
-      ],
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the length of the projection of $(4,3)$ on the $x$-axis, the direction $(1,0)$?",
-      "stem_he": "מהו אורך ההיטל של $(4,3)$ על ציר ה-$x$, כלומר בכיוון $(1,0)$?",
-      "explanation_en": "The projection on the $x$-axis is the vector's \"shadow\" on that axis, which is its $x$-component: $4$. As a calculation: $\\frac{(4,3)\\cdot(1,0)}{1}=4$.",
-      "explanation_he": "ההיטל על ציר ה-$x$ הוא ה\"צל\" של הווקטור על הציר, וזה רכיב ה-$x$: $4$. בחישוב: $\\frac{(4,3)\\cdot(1,0)}{1}=4$.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "4",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the dot product of $(3,4)$ with itself?",
-      "stem_he": "מהי המכפלה הסקלרית של $(3,4)$ בעצמו?",
-      "explanation_en": "$3\\cdot3+4\\cdot4=25$, which is exactly the length squared: $5^2$. So $|v|=\\sqrt{v\\cdot v}$.",
-      "explanation_he": "$3\\cdot3+4\\cdot4=25$, וזה בדיוק האורך בריבוע: $5^2$. לכן $|v|=\\sqrt{v\\cdot v}$.",
-      "answer_payload": {
-        "value": 25
-      },
-      "verify": {
-        "expr": "3*3+4*4",
-        "expected": 25,
-        "tol": 0.00001
-      },
-      "correct_answer": "25"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_angle"
-      ],
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the cosine of the angle between $(1,0)$ and $(0,5)$?",
-      "stem_he": "מהו קוסינוס הזווית בין $(1,0)$ ל-$(0,5)$?",
-      "explanation_en": "The dot product is $1\\cdot0+0\\cdot5=0$, so $\\cos\\theta=0$. One vector is on the $x$-axis and the other on the $y$-axis, so the angle is $90^\\circ$.",
-      "explanation_he": "המכפלה הסקלרית היא $1\\cdot0+0\\cdot5=0$, לכן $\\cos\\theta=0$. וקטור אחד על ציר ה-$x$ והשני על ציר ה-$y$, כלומר הזווית היא $90^\\circ$.",
-      "answer_payload": {
-        "value": 0
-      },
-      "verify": {
-        "expr": "0",
-        "expected": 0,
-        "tol": 0.00001
-      },
-      "correct_answer": "0"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 12,
-      "kind": "mcq",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the dot product of two perpendicular vectors?",
-      "stem_he": "מהי המכפלה הסקלרית של שני וקטורים מאונכים?",
-      "explanation_en": "$u\\cdot v=|u||v|\\cos\\theta$, and $\\cos90^\\circ=0$, so the product is $0$. $1$ and $-1$ come from unit vectors in the same or opposite directions.",
-      "explanation_he": "$u\\cdot v=|u||v|\\cos\\theta$, ו-$\\cos90^\\circ=0$, לכן המכפלה היא $0$. $1$ ו-$-1$ הן מכפלות של וקטורי יחידה באותו כיוון או בכיוונים הפוכים.",
-      "answer_payload": {
-        "options_en": [
-          "$0$",
-          "$1$",
-          "$-1$",
-          "undefined"
-        ],
-        "options_he": [
-          "$0$",
-          "$1$",
-          "$-1$",
-          "לא מוגדר"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$0$",
-        "$1$",
-        "$-1$",
-        "undefined"
-      ],
-      "options_he": [
-        "$0$",
-        "$1$",
-        "$-1$",
-        "לא מוגדר"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "parallel_vectors"
-      ],
-      "ord": 13,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which two vectors are parallel?",
-      "stem_he": "אילו שני וקטורים מקבילים?",
-      "explanation_en": "Vectors are parallel when one is a multiple of the other: $(2,4)=2\\cdot(1,2)$. The pair $(1,2)$ and $(2,-1)$ is actually perpendicular: $2-2=0$.",
-      "explanation_he": "וקטורים מקבילים כשאחד הוא כפולה של השני: $(2,4)=2\\cdot(1,2)$. הזוג $(1,2)$ ו-$(2,-1)$ דווקא מאונך: $2-2=0$.",
-      "answer_payload": {
-        "options_en": [
-          "$(2,4)$ and $(1,2)$",
-          "$(1,0)$ and $(0,1)$",
-          "$(1,2)$ and $(2,-1)$",
-          "$(3,1)$ and $(1,3)$"
-        ],
-        "options_he": [
-          "$(2,4)$ ו-$(1,2)$",
-          "$(1,0)$ ו-$(0,1)$",
-          "$(1,2)$ ו-$(2,-1)$",
-          "$(3,1)$ ו-$(1,3)$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$(2,4)$ and $(1,2)$",
-        "$(1,0)$ and $(0,1)$",
-        "$(1,2)$ and $(2,-1)$",
-        "$(3,1)$ and $(1,3)$"
-      ],
-      "options_he": [
-        "$(2,4)$ ו-$(1,2)$",
-        "$(1,0)$ ו-$(0,1)$",
-        "$(1,2)$ ו-$(2,-1)$",
-        "$(3,1)$ ו-$(1,3)$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product",
-        "vector_magnitude",
-        "parallel_vectors"
-      ],
-      "ord": 14,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which are true? (Select all.)",
-      "stem_he": "מה נכון? (בחרו הכול.)",
-      "explanation_en": "Only the fourth is false: for perpendicular vectors $\\cos90^\\circ=0$, so the dot product is $0$, not $1$. Parallel vectors come from each other by multiplying by a number, for example $(2,4)=2\\cdot(1,2)$.",
-      "explanation_he": "רק הרביעית שגויה: כשהווקטורים מאונכים $\\cos90^\\circ=0$, ולכן המכפלה הסקלרית היא $0$ ולא $1$. וקטורים מקבילים מתקבלים זה מזה בכפל במספר, למשל $(2,4)=2\\cdot(1,2)$.",
-      "answer_payload": {
-        "options_en": [
-          "$u\\cdot v=|u||v|\\cos\\theta$",
-          "$|v|^2=v\\cdot v$",
-          "Parallel vectors are scalar multiples",
-          "Perpendicular => dot product $1$"
-        ],
-        "options_he": [
-          "$u\\cdot v=|u||v|\\cos\\theta$",
-          "$|v|^2=v\\cdot v$",
-          "מקבילים = כפולה סקלרית",
-          "מאונכים => מכפלה $1$"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2
-        ]
-      }
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "parallel_vectors"
-      ],
-      "ord": 15,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/False: $(2,4)$ and $(1,2)$ are parallel.",
-      "stem_he": "נכון/לא נכון: $(2,4)$ ו-$(1,2)$ מקבילים.",
-      "explanation_en": "True. $(2,4)=2\\cdot(1,2)$: the same direction and twice the length. You can also check the ratios: $\\frac21=\\frac42$.",
-      "explanation_he": "נכון. $(2,4)=2\\cdot(1,2)$, כלומר אותו כיוון ואורך כפול. אפשר לבדוק גם ביחסים: $\\frac21=\\frac42$.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 16,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/false: if $u\\cdot v=0$, then one of the vectors is the zero vector.",
-      "stem_he": "נכון/לא נכון: אם $u\\cdot v=0$, אז אחד הווקטורים הוא וקטור האפס.",
-      "explanation_en": "False. For example $(1,0)\\cdot(0,1)=0$ and neither vector is zero. They are simply perpendicular. This is where the dot product differs from multiplying numbers.",
-      "explanation_he": "לא נכון. למשל $(1,0)\\cdot(0,1)=0$, ושני הווקטורים שונים מאפס. הם פשוט מאונכים. בזה מכפלה סקלרית שונה מכפל של מספרים.",
-      "answer_payload": {
-        "correct": false
-      },
-      "correct_answer": "false"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "unit_vector"
-      ],
-      "ord": 17,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "A vector of length $1$ is called a … vector.",
-      "stem_he": "וקטור באורך $1$ נקרא וקטור …",
-      "explanation_en": "A unit vector. You get it by dividing a vector by its length: the direction stays and the length becomes $1$.",
-      "explanation_he": "וקטור יחידה. מקבלים אותו כשמחלקים וקטור באורך שלו: הכיוון נשאר והאורך הופך ל-$1$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "unit",
-          "unit vector",
-          "יחידה",
-          "וקטור יחידה",
-          "וקטור היחידה"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "unit",
-      "acceptable_answers": [
-        "unit",
-        "unit vector",
-        "יחידה",
-        "וקטור יחידה",
-        "וקטור היחידה"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "cross_product_2d"
-      ],
-      "ord": 18,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Two vectors $u$ and $v$ in the plane form a parallelogram. What does $|u_x v_y-u_y v_x|$ give?",
-      "stem_he": "שני וקטורים $u$ ו-$v$ במישור יוצרים מקבילית. מה נותן הביטוי $|u_x v_y-u_y v_x|$?",
-      "explanation_en": "It gives the area of the parallelogram. Example: $(3,0)$ and $(1,4)$ give $|3\\cdot4-0\\cdot1|=12$, exactly base $3$ times height $4$. For parallel vectors it is $0$.",
-      "explanation_he": "הביטוי נותן את שטח המקבילית. דוגמה: $(3,0)$ ו-$(1,4)$ נותנים $|3\\cdot4-0\\cdot1|=12$, בדיוק בסיס $3$ כפול גובה $4$. אם הווקטורים מקבילים מתקבל $0$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "area",
-          "the area",
-          "שטח",
-          "השטח",
-          "שטח המקבילית",
-          "את השטח",
-          "את שטח המקבילית",
-          "its area",
-          "the area of the parallelogram",
-          "area of the parallelogram"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "area",
-      "acceptable_answers": [
-        "area",
-        "the area",
-        "שטח",
-        "השטח",
-        "שטח המקבילית",
-        "את השטח",
-        "את שטח המקבילית",
-        "its area",
-        "the area of the parallelogram",
-        "area of the parallelogram"
-      ],
-      "case_sensitive": false
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 19,
-      "kind": "fill_blank",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Fill: $u\\cdot v=u_x v_x+\\underline{\\hspace{1cm}}$.",
-      "stem_he": "השלימו: $u\\cdot v=u_x v_x+\\underline{\\hspace{1cm}}$.",
-      "explanation_en": "Add the product of the $x$-components and the product of the $y$-components, so $u_yv_y$ is missing. Components are not mixed: $u_xv_y$ does not appear.",
-      "explanation_he": "מחברים את מכפלת רכיבי ה-$x$ ואת מכפלת רכיבי ה-$y$, לכן חסר $u_yv_y$. לא מערבבים בין הרכיבים: $u_xv_y$ לא מופיע כאן.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "u_y v_y",
-          "uy*vy"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "u_y v_y"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_magnitude"
-      ],
-      "ord": 20,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Fill: $|v|=\\sqrt{v_x^2+\\underline{\\hspace{1cm}}}$.",
-      "stem_he": "השלימו: $|v|=\\sqrt{v_x^2+\\underline{\\hspace{1cm}}}$.",
-      "explanation_en": "The length is the hypotenuse of a triangle with legs $v_x$ and $v_y$, so by Pythagoras $v_y^2$ is missing. Mind the square: without it the formula is wrong.",
-      "explanation_he": "האורך הוא יתר במשולש שניצביו $v_x$ ו-$v_y$, לכן לפי פיתגורס חסר $v_y^2$. שימו לב לריבוע: בלי הריבוע הנוסחה לא נכונה.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "v_y^2",
-          "vy^2"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "v_y^2"
-    },
-    {
-      "points_level_min": "university",
-      "skill_atoms": [
-        "dot_product",
-        "vector_magnitude",
-        "vector_projection",
-        "cross_product_2d"
-      ],
-      "ord": 21,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "stem_en": "Match what you are looking for to the tool that finds it.",
-      "stem_he": "התאימו לכל דבר שמחפשים את הכלי שמוצא אותו.",
-      "explanation_en": "Find an angle with the dot product, because it contains $\\cos\\theta$. Find a length with Pythagoras. The projection says how much of the vector goes in a given direction. A parallelogram's area in the plane is $|u_xv_y-u_yv_x|$.",
-      "explanation_he": "זווית מוצאים במכפלה סקלרית, כי היא מכילה את $\\cos\\theta$. אורך מוצאים בפיתגורס. ההיטל אומר כמה מהווקטור הולך בכיוון נתון. שטח מקבילית במישור הוא $|u_xv_y-u_yv_x|$.",
-      "answer_payload": {
-        "pairs": [
+      "title_en": "How much, and which way",
+      "title_he": "כמה, ולאן",
+      "body_en_md": "Someone tells you \"walk 5 kilometres\". Where to? Without a direction, the instruction is incomplete. \"Walk 5 kilometres north\" is enough.\n\nA quantity that has both a **length** and a **direction** is called a **vector**. It is drawn as an arrow. The arrow from $A$ to $B$ is written $\\overrightarrow{AB}$, and for short it gets a letter: $\\underline{u}$.\n\nIt does not matter where the arrow starts. Two arrows with the same length and the same direction are **the same vector**.",
+      "body_he_md": "אמרו לכם \"לכו 5 קילומטרים\". לאן? בלי כיוון, ההוראה חסרה. \"לכו 5 קילומטרים צפונה\" זה כבר מספיק.\n\nגודל שיש לו גם **אורך** וגם **כיוון** נקרא **וקטור**. מציירים אותו כחץ. החץ מ-$A$ ל-$B$ נכתב $\\overrightarrow{AB}$, ובקיצור נותנים לו אות: $\\underline{u}$.\n\nלא חשוב מאיפה החץ מתחיל. שני חצים עם אותו אורך ואותו כיוון הם **אותו וקטור**.",
+      "step": {
+        "figures": [
           {
-            "left_en": "Angle between vectors",
-            "left_he": "זווית בין וקטורים",
-            "right_en": "Dot product",
-            "right_he": "מכפלה סקלרית"
-          },
+            "type": "shape",
+            "size": [
+              10,
+              5
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.6,
+                  0.6
+                ],
+                "to": [
+                  3,
+                  2.2
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  3.4,
+                  2.6
+                ],
+                "to": [
+                  5.8,
+                  4.2
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  9,
+                  2.2
+                ],
+                "to": [
+                  6.6,
+                  0.6
+                ],
+                "arrow": true,
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  6.6,
+                  2.9
+                ],
+                "to": [
+                  9.4,
+                  2.9
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.5,
+                  1.8
+                ],
+                "text": "1"
+              },
+              {
+                "at": [
+                  4.3,
+                  3.8
+                ],
+                "text": "2"
+              },
+              {
+                "at": [
+                  7.4,
+                  1.75
+                ],
+                "text": "3"
+              },
+              {
+                "at": [
+                  8,
+                  3.4
+                ],
+                "text": "4"
+              }
+            ],
+            "caption_he": "חצים 1 ו-2 הם אותו וקטור. 3 באותו אורך, אבל בכיוון ההפוך.",
+            "caption_en": "Arrows 1 and 2 are the same vector. 3 has the same length but points the opposite way."
+          }
+        ],
+        "key_he": "וקטור: אורך וכיוון. המקום לא משנה.",
+        "key_en": "A vector: length and direction. The place does not matter.",
+        "tries": [
           {
-            "left_en": "Length",
-            "left_he": "אורך",
-            "right_en": "Root of the sum of squared components",
-            "right_he": "שורש סכום ריבועי הרכיבים"
-          },
-          {
-            "left_en": "The \"shadow\" of a vector on a direction",
-            "left_he": "ה\"צל\" של וקטור על כיוון",
-            "right_en": "Projection",
-            "right_he": "היטל"
-          },
-          {
-            "left_en": "Parallelogram area",
-            "left_he": "שטח מקבילית",
-            "right_en": "$|u_xv_y-u_yv_x|$",
-            "right_he": "$|u_xv_y-u_yv_x|$"
+            "prompt_he": "במקבילית $ABCD$, איזה וקטור שווה ל-$\\overrightarrow{AB}$?",
+            "prompt_en": "In the parallelogram $ABCD$, which vector equals $\\overrightarrow{AB}$?",
+            "options_he": [
+              "$\\overrightarrow{CD}$",
+              "$\\overrightarrow{DC}$",
+              "$\\overrightarrow{BC}$"
+            ],
+            "options_en": [
+              "$\\overrightarrow{CD}$",
+              "$\\overrightarrow{DC}$",
+              "$\\overrightarrow{BC}$"
+            ],
+            "correct": 1,
+            "hint_he": "ציירו, ושימו לב לאן מצביע ראש החץ.",
+            "hint_en": "Draw it, and watch where the arrowhead points.",
+            "right_he": "$\\overrightarrow{DC}$ מקביל ל-$\\overrightarrow{AB}$, באותו אורך ובאותו כיוון. $\\overrightarrow{CD}$ פונה לצד השני.",
+            "right_en": "$\\overrightarrow{DC}$ is parallel to $\\overrightarrow{AB}$, has the same length and points the same way. $\\overrightarrow{CD}$ points the other way."
           }
         ]
       }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_angle"
-      ],
-      "ord": 22,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Order: find angle between two nonzero vectors, starting with the dot product.",
-      "stem_he": "סדרו את השלבים למציאת הזווית בין שני וקטורים שונים מאפס. התחילו במכפלה הסקלרית.",
-      "explanation_en": "The formula is $\\cos\\theta=\\frac{u\\cdot v}{|u||v|}$. So you need the top, the dot product, and the two lengths below it. Only with the cosine can you find the angle.",
-      "explanation_he": "הנוסחה היא $\\cos\\theta=\\frac{u\\cdot v}{|u||v|}$. לכן צריך קודם את המונה, המכפלה הסקלרית, ואת שני האורכים שבמכנה. רק כשיש קוסינוס אפשר למצוא את הזווית.",
-      "answer_payload": {
-        "items_en": [
-          "Compute dot product",
-          "Compute both magnitudes",
-          "Form $\\cos\\theta=(u\\cdot v)/(|u||v|)$",
-          "Take arccos if degrees needed"
+      "kind": "theory",
+      "title_en": "Adding: walking one after the other",
+      "title_he": "לחבר: הולכים בזה אחר זה",
+      "body_en_md": "You walked from $A$ to $B$, and from there from $B$ to $C$. Altogether you went from $A$ to $C$:\n\n$$\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$$\n\nWatch the middle letter: you finish at $B$ and start at $B$. When that happens, it simply disappears.\n\nTo add two arrows, put the start of the second at the end of the first.",
+      "body_he_md": "הלכתם מ-$A$ ל-$B$, ומשם מ-$B$ ל-$C$. בסך הכול עברתם מ-$A$ ל-$C$:\n\n$$\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$$\n\nשימו לב לאות האמצעית: מסיימים ב-$B$ ומתחילים ב-$B$. כשזה כך, היא פשוט נעלמת.\n\nכדי לחבר שני חצים, מצמידים את תחילת השני לסוף הראשון.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.4,
+              5.2
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  0.8
+                ],
+                "to": [
+                  4.6,
+                  1.6
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4.6,
+                  1.6
+                ],
+                "to": [
+                  6.4,
+                  4.4
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  1,
+                  0.8
+                ],
+                "to": [
+                  6.4,
+                  4.4
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  0.6
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  4.95,
+                  1.3
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  6.8,
+                  4.6
+                ],
+                "text": "C"
+              }
+            ],
+            "caption_he": "שני החצים הכהים ביחד שווים לחץ הבהיר.",
+            "caption_en": "The two dark arrows together equal the light one."
+          }
         ],
-        "items_he": [
-          "חשבו מכפלה סקלרית",
-          "חשבו גדלים",
-          "כתבו $\\cos\\theta$",
-          "arccos אם צריך"
+        "key_he": "כל דרך מאותה התחלה לאותו סוף נותנת אותו וקטור.",
+        "key_en": "Every way from the same start to the same end gives the same vector.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "צעד ראשון: 3 ימינה ו-1 למעלה. צעד שני: 1 ימינה ו-2 למעלה. ביחד: 4 ימינה ו-3 למעלה. מחברים ימינה עם ימינה ולמעלה עם למעלה.",
+            "body_en": "First step: 3 right and 1 up. Second step: 1 right and 2 up. Together: 4 right and 3 up. Add right to right, and up to up."
+          },
+          {
+            "kind": "drawing",
+            "body_he": "אפשר גם להתחיל את שני החצים מאותה נקודה ולהשלים למקבילית. האלכסון שיוצא מאותה נקודה הוא הסכום.",
+            "body_en": "You can also start both arrows at the same point and complete a parallelogram. The diagonal from that point is the sum.",
+            "figure": {
+              "type": "shape",
+              "size": [
+                7.4,
+                4.8
+              ],
+              "segments": [
+                {
+                  "from": [
+                    0.8,
+                    0.8
+                  ],
+                  "to": [
+                    4.4,
+                    0.8
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    0.8,
+                    0.8
+                  ],
+                  "to": [
+                    2.6,
+                    3.8
+                  ],
+                  "arrow": true
+                },
+                {
+                  "from": [
+                    4.4,
+                    0.8
+                  ],
+                  "to": [
+                    6.2,
+                    3.8
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    2.6,
+                    3.8
+                  ],
+                  "to": [
+                    6.2,
+                    3.8
+                  ],
+                  "dashed": true
+                },
+                {
+                  "from": [
+                    0.8,
+                    0.8
+                  ],
+                  "to": [
+                    6.2,
+                    3.8
+                  ],
+                  "arrow": true,
+                  "tone": "accent"
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    2.6,
+                    0.35
+                  ],
+                  "text": "u"
+                },
+                {
+                  "at": [
+                    1.3,
+                    2.5
+                  ],
+                  "text": "v"
+                }
+              ],
+              "alt_he": "שני חצים מאותה נקודה, והאלכסון של המקבילית הוא הסכום.",
+              "alt_en": "Two arrows from one point, and the diagonal of the parallelogram is the sum."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "הדרך יכולה להתפתל, אבל הווקטור שואל רק שתי שאלות: מאיפה יצאתם ולאן הגעתם.",
+            "body_en": "The road may wind, but the vector asks only two questions: where did you start and where did you end up."
+          },
+          {
+            "kind": "life",
+            "body_he": "סירה חותה ישר לגדה השנייה, והזרם דוחף אותה הצידה. בפועל היא נעה באלכסון: סכום של החתירה והזרם.",
+            "body_en": "A boat rows straight for the other bank, and the current pushes it sideways. It really moves along a slant: the sum of the rowing and the current."
+          }
         ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
+        "tries": [
+          {
+            "prompt_he": "כמה זה $\\overrightarrow{PQ}+\\overrightarrow{QR}+\\overrightarrow{RS}$?",
+            "prompt_en": "What is $\\overrightarrow{PQ}+\\overrightarrow{QR}+\\overrightarrow{RS}$?",
+            "options_he": [
+              "$\\overrightarrow{PS}$",
+              "$\\overrightarrow{SP}$",
+              "$\\overrightarrow{PR}$"
+            ],
+            "options_en": [
+              "$\\overrightarrow{PS}$",
+              "$\\overrightarrow{SP}$",
+              "$\\overrightarrow{PR}$"
+            ],
+            "correct": 0,
+            "hint_he": "מאיפה יצאנו, ולאן הגענו בסוף?",
+            "hint_en": "Where did we start, and where did we end up?",
+            "right_he": "יוצאים מ-$P$ ומגיעים ל-$S$. האותיות שבאמצע נעלמות.",
+            "right_en": "We leave $P$ and arrive at $S$. The letters in the middle disappear."
+          },
+          {
+            "prompt_he": "כמה זה $\\overrightarrow{AB}+\\overrightarrow{BA}$?",
+            "prompt_en": "What is $\\overrightarrow{AB}+\\overrightarrow{BA}$?",
+            "options_he": [
+              "$2\\overrightarrow{AB}$",
+              "וקטור האפס"
+            ],
+            "options_en": [
+              "$2\\overrightarrow{AB}$",
+              "The zero vector"
+            ],
+            "correct": 1,
+            "hint_he": "הלכתם וחזרתם. כמה זזתם?",
+            "hint_en": "You went and came back. How far did you move?",
+            "right_he": "חזרתם לנקודת ההתחלה. וקטור האפס הוא \"לא זזנו\".",
+            "right_en": "You are back where you started. The zero vector means \"we did not move\"."
+          }
         ]
       }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "cross_product_2d"
-      ],
-      "ord": 23,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "stem_en": "What is the area of the parallelogram formed by $(4,0)$ and $(1,3)$?",
-      "stem_he": "מהו שטח המקבילית שיוצרים הווקטורים $(4,0)$ ו-$(1,3)$?",
-      "explanation_en": "The base is on the $x$-axis with length $4$, and the height is the $y$-component of the other vector, $3$. The area is $4\\cdot3=12$. The formula gives the same: $|4\\cdot3-0\\cdot1|=12$.",
-      "explanation_he": "הבסיס על ציר ה-$x$ באורך $4$, והגובה הוא רכיב ה-$y$ של הווקטור השני, $3$. השטח: $4\\cdot3=12$. הנוסחה נותנת אותו דבר: $|4\\cdot3-0\\cdot1|=12$.",
-      "answer_payload": {
-        "steps_en": [
-          "area=12"
+      "kind": "theory",
+      "title_en": "Reversing, subtracting, multiplying",
+      "title_he": "להפוך, לחסר, להכפיל",
+      "body_en_md": "- **Reversing:** $-\\underline{u}$ is the same arrow pointing the opposite way. So $\\overrightarrow{BA}=-\\overrightarrow{AB}$.\n- **Multiplying by a number:** $2\\underline{u}$ is an arrow twice as long in the same direction. A negative number flips the direction.\n- **Subtracting:** if $\\overrightarrow{AB}=\\underline{u}$ and $\\overrightarrow{AC}=\\underline{v}$, then to get from $B$ to $C$ go back along $\\underline{u}$ and then along $\\underline{v}$:\n\n$$\\overrightarrow{BC}=-\\underline{u}+\\underline{v}=\\underline{v}-\\underline{u}$$\n\nMove the number that multiplies $\\underline{u}$.",
+      "body_he_md": "- **להפוך:** $-\\underline{u}$ הוא אותו חץ בכיוון ההפוך. לכן $\\overrightarrow{BA}=-\\overrightarrow{AB}$.\n- **להכפיל במספר:** $2\\underline{u}$ הוא חץ ארוך פי 2 באותו כיוון. במספר שלילי הכיוון מתהפך.\n- **לחסר:** אם $\\overrightarrow{AB}=\\underline{u}$ ו-$\\overrightarrow{AC}=\\underline{v}$, אז כדי להגיע מ-$B$ ל-$C$ חוזרים על $\\underline{u}$ והולכים על $\\underline{v}$:\n\n$$\\overrightarrow{BC}=-\\underline{u}+\\underline{v}=\\underline{v}-\\underline{u}$$\n\nהזיזו את המספר שכופל את $\\underline{u}$.",
+      "step": {
+        "slider": {
+          "min": -2,
+          "max": 2,
+          "step": 0.5,
+          "start": 1.5,
+          "label_he": "פי כמה",
+          "label_en": "Times"
+        },
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              9,
+              5.6
+            ],
+            "segments": [
+              {
+                "from": [
+                  4.5,
+                  4.2
+                ],
+                "to": [
+                  6.1,
+                  5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  4.5,
+                  1.9
+                ],
+                "to": [
+                  "4.5+1.6t",
+                  "1.9+0.8t"
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  5.1,
+                  5
+                ],
+                "text": "u"
+              },
+              {
+                "at": [
+                  "4.5+0.8t+0.5",
+                  "1.9+0.4t-0.55"
+                ],
+                "text": "{t}·u"
+              }
+            ],
+            "caption_he": "למעלה u, למטה הכפולה שלו.",
+            "caption_en": "Above is u, below is its multiple."
+          },
+          {
+            "type": "shape",
+            "size": [
+              7.4,
+              5
+            ],
+            "segments": [
+              {
+                "from": [
+                  0.9,
+                  1.2
+                ],
+                "to": [
+                  5.8,
+                  0.8
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  0.9,
+                  1.2
+                ],
+                "to": [
+                  3.6,
+                  4.3
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  5.8,
+                  0.8
+                ],
+                "to": [
+                  3.6,
+                  4.3
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.5,
+                  1.1
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  6.2,
+                  0.7
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  3.6,
+                  4.7
+                ],
+                "text": "C"
+              },
+              {
+                "at": [
+                  3.3,
+                  0.6
+                ],
+                "text": "u"
+              },
+              {
+                "at": [
+                  1.8,
+                  3
+                ],
+                "text": "v"
+              },
+              {
+                "at": [
+                  5.4,
+                  2.8
+                ],
+                "text": "v - u"
+              }
+            ],
+            "caption_he": "מ-B ל-C: סוף פחות התחלה.",
+            "caption_en": "From B to C: end minus start."
+          }
         ],
-        "steps_he": [
-          "12"
+        "tries": [
+          {
+            "prompt_he": "$\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. כמה זה $\\overrightarrow{CB}$?",
+            "prompt_en": "$\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. What is $\\overrightarrow{CB}$?",
+            "options_he": [
+              "$\\underline{v}-\\underline{u}$",
+              "$\\underline{u}+\\underline{v}$",
+              "$\\underline{u}-\\underline{v}$"
+            ],
+            "options_en": [
+              "$\\underline{v}-\\underline{u}$",
+              "$\\underline{u}+\\underline{v}$",
+              "$\\underline{u}-\\underline{v}$"
+            ],
+            "correct": 2,
+            "hint_he": "צאו מ-$C$, חזרו ל-$A$, ומשם ל-$B$.",
+            "hint_en": "Leave $C$, go back to $A$, and from there to $B$.",
+            "right_he": "$\\overrightarrow{CA}+\\overrightarrow{AB}=-\\underline{v}+\\underline{u}$. זה ההפך של $\\overrightarrow{BC}$.",
+            "right_en": "$\\overrightarrow{CA}+\\overrightarrow{AB}=-\\underline{v}+\\underline{u}$. It is the opposite of $\\overrightarrow{BC}$."
+          },
+          {
+            "prompt_he": "האורך של $\\underline{u}$ הוא $4$. מה האורך של $-3\\underline{u}$?",
+            "prompt_en": "The length of $\\underline{u}$ is $4$. What is the length of $-3\\underline{u}$?",
+            "accept": [
+              "12"
+            ],
+            "hint_he": "אורך הוא אף פעם לא שלילי.",
+            "hint_en": "A length is never negative.",
+            "right_he": "פי 3 באורך, ובכיוון ההפוך.",
+            "right_en": "Three times as long, in the opposite direction.",
+            "slips": [
+              {
+                "answer": "-12",
+                "say_he": "המינוס שינה את הכיוון. האורך עצמו חיובי.",
+                "say_en": "The minus changed the direction. The length itself is positive."
+              }
+            ]
+          }
         ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product",
-        "vector_angle"
-      ],
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Show $(1,0)$ and $(0,1)$ are perpendicular using the dot product; state $\\cos\\theta$.",
-      "stem_he": "הוכיחו ש-$(1,0)$ ו-$(0,1)$ מאונכים; ציינו $\\cos\\theta$.",
-      "explanation_en": "**Step 1.** Dot product: $1\\cdot0+0\\cdot1=0$.\n\n**Step 2.** $\\cos\\theta=\\frac{0}{1\\cdot1}=0$, so $\\theta=90^\\circ$ and the vectors are perpendicular.",
-      "explanation_he": "**שלב 1.** מכפלה סקלרית: $1\\cdot0+0\\cdot1=0$.\n\n**שלב 2.** $\\cos\\theta=\\frac{0}{1\\cdot1}=0$, ולכן $\\theta=90^\\circ$ והווקטורים מאונכים.",
-      "answer_payload": {
-        "steps_en": [
-          "Dot product: $1\\cdot0+0\\cdot1=0$.",
-          "$\\cos\\theta=\\frac{0}{1\\cdot1}=0$, so $\\theta=90^\\circ$ and the vectors are perpendicular."
+      "kind": "worked_example",
+      "title_en": "Writing everything with two arrows",
+      "title_he": "לכתוב הכול בעזרת שני חצים",
+      "body_en_md": "**In triangle $ABC$ let $\\overrightarrow{AB}=\\underline{u}$ and $\\overrightarrow{AC}=\\underline{v}$. $M$ is the midpoint of $BC$. Write $\\overrightarrow{AM}$ in terms of $\\underline{u}$ and $\\underline{v}$.**\n\n1. Look for a way from $A$ to $M$ along sides you know: $\\overrightarrow{AM}=\\overrightarrow{AB}+\\overrightarrow{BM}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, and $\\overrightarrow{BM}$ is half of it: $\\frac12\\underline{v}-\\frac12\\underline{u}$.\n3. Add: $\\overrightarrow{AM}=\\underline{u}+\\frac12\\underline{v}-\\frac12\\underline{u}=\\frac12\\underline{u}+\\frac12\\underline{v}$.\n\nIt makes sense: the midpoint shares equally between the two directions. An expression like this, some of $\\underline{u}$ plus some of $\\underline{v}$, is called a **linear combination**.",
+      "body_he_md": "**במשולש $ABC$ נסמן $\\overrightarrow{AB}=\\underline{u}$ ו-$\\overrightarrow{AC}=\\underline{v}$. $M$ היא אמצע $BC$. הביעו את $\\overrightarrow{AM}$ באמצעות $\\underline{u}$ ו-$\\underline{v}$.**\n\n1. מחפשים דרך מ-$A$ ל-$M$ על צלעות שמכירים: $\\overrightarrow{AM}=\\overrightarrow{AB}+\\overrightarrow{BM}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, ו-$\\overrightarrow{BM}$ הוא חצי ממנו: $\\frac12\\underline{v}-\\frac12\\underline{u}$.\n3. מחברים: $\\overrightarrow{AM}=\\underline{u}+\\frac12\\underline{v}-\\frac12\\underline{u}=\\frac12\\underline{u}+\\frac12\\underline{v}$.\n\nהגיוני: האמצע \"מתחלק שווה\" בין שני הכיוונים. לביטוי כזה, כמה מ-$\\underline{u}$ ועוד כמה מ-$\\underline{v}$, קוראים **צירוף לינארי**.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.6,
+              5.4
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    0.9
+                  ],
+                  [
+                    6.6,
+                    0.9
+                  ],
+                  [
+                    3,
+                    4.5
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  6.6,
+                  0.9
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  3,
+                  4.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  4.8,
+                  2.7
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  4.8,
+                  2.7
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  0.6
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  7,
+                  0.6
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  3,
+                  4.95
+                ],
+                "text": "C"
+              },
+              {
+                "at": [
+                  3.8,
+                  0.45
+                ],
+                "text": "u"
+              },
+              {
+                "at": [
+                  1.6,
+                  3
+                ],
+                "text": "v"
+              },
+              {
+                "at": [
+                  5.25,
+                  2.95
+                ],
+                "text": "M"
+              }
+            ],
+            "caption_he": "M באמצע הצלע BC.",
+            "caption_en": "M is in the middle of BC."
+          }
         ],
-        "steps_he": [
-          "מכפלה סקלרית: $1\\cdot0+0\\cdot1=0$.",
-          "$\\cos\\theta=\\frac{0}{1\\cdot1}=0$, ולכן $\\theta=90^\\circ$ והווקטורים מאונכים."
+        "key_he": "מוצאים מסלול על קטעים מוכרים, ומחברים.",
+        "key_en": "Find a route along segments you know, and add.",
+        "tries": [
+          {
+            "prompt_he": "$N$ היא אמצע $AC$. כמה זה $\\overrightarrow{BN}$?",
+            "prompt_en": "$N$ is the midpoint of $AC$. What is $\\overrightarrow{BN}$?",
+            "options_he": [
+              "$\\frac12\\underline{v}+\\underline{u}$",
+              "$\\frac12\\underline{v}-\\underline{u}$",
+              "$\\frac12\\underline{v}-\\frac12\\underline{u}$"
+            ],
+            "options_en": [
+              "$\\frac12\\underline{v}+\\underline{u}$",
+              "$\\frac12\\underline{v}-\\underline{u}$",
+              "$\\frac12\\underline{v}-\\frac12\\underline{u}$"
+            ],
+            "correct": 1,
+            "hint_he": "המסלול: מ-$B$ ל-$A$, ומשם חצי הדרך ל-$C$.",
+            "hint_en": "The route: from $B$ to $A$, and from there half the way to $C$.",
+            "right_he": "$\\overrightarrow{BA}+\\overrightarrow{AN}=-\\underline{u}+\\frac12\\underline{v}$.",
+            "right_en": "$\\overrightarrow{BA}+\\overrightarrow{AN}=-\\underline{u}+\\frac12\\underline{v}$."
+          }
         ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "vector_projection",
-        "unit_vector"
-      ],
-      "ord": 25,
-      "kind": "open",
-      "difficulty": "medium",
-      "archetypes": [
-        "graphical",
-        "application"
-      ],
-      "stem_en": "Find the unit vector in the direction of $(6,8)$, and the length of the projection of $(6,8)$ on the $x$-axis.",
-      "stem_he": "מצאו את וקטור היחידה בכיוון $(6,8)$, ואת אורך ההיטל של $(6,8)$ על ציר ה-$x$.",
-      "explanation_en": "The length is $\\sqrt{36+64}=10$, so the unit vector is $\\left(\\frac{6}{10},\\frac{8}{10}\\right)=(0.6,0.8)$. The projection on the $x$-axis is the $x$-component of the original vector: $6$.",
-      "explanation_he": "אורך הווקטור הוא $\\sqrt{36+64}=10$, לכן וקטור היחידה הוא $\\left(\\frac{6}{10},\\frac{8}{10}\\right)=(0.6,0.8)$. ההיטל על ציר ה-$x$ הוא רכיב ה-$x$ של הווקטור המקורי: $6$.",
-      "answer_payload": {
-        "steps_en": [
-          "unit (0.6,0.8)",
-          "proj=6"
+      "kind": "worked_example",
+      "title_en": "A point that divides a segment in a ratio",
+      "title_he": "נקודה שמחלקת קטע ביחס",
+      "body_en_md": "**In triangle $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $D$ is on $BC$ with $BD:DC=1:2$. Write $\\overrightarrow{AD}$.**\n\n1. $BD$ is one part and $DC$ is two parts. Together 3 parts, so $\\overrightarrow{BD}=\\frac13\\overrightarrow{BC}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, so $\\overrightarrow{BD}=\\frac13\\underline{v}-\\frac13\\underline{u}$.\n3. The route: $\\overrightarrow{AD}=\\overrightarrow{AB}+\\overrightarrow{BD}$.\n4. Substitute: $\\underline{u}+\\frac13\\underline{v}-\\frac13\\underline{u}=\\frac23\\underline{u}+\\frac13\\underline{v}$.\n\nThe answer: $\\overrightarrow{AD}=\\frac23\\underline{u}+\\frac13\\underline{v}$. Check: $D$ is closer to $B$, and there really is more of $\\underline{u}$.",
+      "body_he_md": "**במשולש $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $D$ על $BC$ כך ש-$BD:DC=1:2$. הביעו את $\\overrightarrow{AD}$.**\n\n1. $BD$ הוא חלק אחד ו-$DC$ שני חלקים. ביחד 3 חלקים, ולכן $\\overrightarrow{BD}=\\frac13\\overrightarrow{BC}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, ולכן $\\overrightarrow{BD}=\\frac13\\underline{v}-\\frac13\\underline{u}$.\n3. המסלול: $\\overrightarrow{AD}=\\overrightarrow{AB}+\\overrightarrow{BD}$.\n4. מציבים: $\\underline{u}+\\frac13\\underline{v}-\\frac13\\underline{u}=\\frac23\\underline{u}+\\frac13\\underline{v}$.\n\nהתשובה: $\\overrightarrow{AD}=\\frac23\\underline{u}+\\frac13\\underline{v}$. בדיקה: $D$ קרובה יותר ל-$B$, ובאמת יש יותר מ-$\\underline{u}$.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.6,
+              5.4
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    0.9
+                  ],
+                  [
+                    6.6,
+                    0.9
+                  ],
+                  [
+                    3,
+                    4.5
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  6.6,
+                  0.9
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  3,
+                  4.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  1,
+                  0.9
+                ],
+                "to": [
+                  5.4,
+                  2.1
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  5.4,
+                  2.1
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  0.6
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  7,
+                  0.6
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  3,
+                  4.95
+                ],
+                "text": "C"
+              },
+              {
+                "at": [
+                  3.8,
+                  0.45
+                ],
+                "text": "u"
+              },
+              {
+                "at": [
+                  1.6,
+                  3
+                ],
+                "text": "v"
+              },
+              {
+                "at": [
+                  5.85,
+                  2.35
+                ],
+                "text": "D"
+              }
+            ],
+            "caption_he": "BC מחולקת ל-3 חלקים שווים, ו-D אחרי הראשון.",
+            "caption_en": "BC is split into 3 equal parts, and D comes after the first."
+          }
         ],
-        "steps_he": [
-          "יחידה",
-          "6"
+        "key_he": "יחס 1:2 פירושו שליש, לא חצי. מחברים את החלקים.",
+        "key_en": "A ratio of 1:2 means a third, not a half. Add the parts.",
+        "tries": [
+          {
+            "prompt_he": "$E$ על $AC$ ו-$AE:EC=3:2$. נכתוב $\\overrightarrow{AE}=k\\underline{v}$. מה $k$?",
+            "prompt_en": "$E$ is on $AC$ and $AE:EC=3:2$. Write $\\overrightarrow{AE}=k\\underline{v}$. What is $k$?",
+            "accept": [
+              "0.6",
+              "3/5"
+            ],
+            "hint_he": "כמה חלקים יש ביחד?",
+            "hint_en": "How many parts are there altogether?",
+            "right_he": "5 חלקים, ו-$AE$ הוא 3 מהם: $k=\\frac35$.",
+            "right_en": "5 parts, and $AE$ is 3 of them: $k=\\frac35$.",
+            "slips": [
+              {
+                "answer": "1.5",
+                "say_he": "זה היחס בין $AE$ ל-$EC$. צריך את היחס ל-$AC$ השלמה.",
+                "say_en": "That is the ratio of $AE$ to $EC$. You need the ratio to the whole of $AC$."
+              }
+            ]
+          }
         ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה."
+      }
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "dot_product"
-      ],
-      "ord": 26,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "stem_en": "Derive $|v|^2=v\\cdot v$ from the component definition of the dot product.",
-      "stem_he": "הראו ש-$|v|^2=v\\cdot v$ מהגדרת רכיבים.",
-      "explanation_en": "**Step 1.** Dot product by components: $v\\cdot v=v_x\\cdot v_x+v_y\\cdot v_y=v_x^2+v_y^2$.\n\n**Step 2.** Length by Pythagoras: $|v|=\\sqrt{v_x^2+v_y^2}$.\n\n**Step 3.** Square it: $|v|^2=v_x^2+v_y^2$, which is exactly $v\\cdot v$.",
-      "explanation_he": "**שלב 1.** מכפלה סקלרית לפי רכיבים: $v\\cdot v=v_x\\cdot v_x+v_y\\cdot v_y=v_x^2+v_y^2$.\n\n**שלב 2.** אורך הווקטור לפי פיתגורס: $|v|=\\sqrt{v_x^2+v_y^2}$.\n\n**שלב 3.** מעלים בריבוע: $|v|^2=v_x^2+v_y^2$, וזה בדיוק $v\\cdot v$.",
-      "answer_payload": {
-        "steps_en": [
-          "Dot product by components: $v\\cdot v=v_x\\cdot v_x+v_y\\cdot v_y=v_x^2+v_y^2$.",
-          "Length by Pythagoras: $|v|=\\sqrt{v_x^2+v_y^2}$.",
-          "Square it: $|v|^2=v_x^2+v_y^2$, which is exactly $v\\cdot v$."
+      "kind": "worked_example",
+      "title_en": "Same direction? Then it is a multiple",
+      "title_he": "אותו כיוון? זה פי מספר",
+      "body_en_md": "Two vectors lie on parallel lines, or on the same line, exactly when one is a **multiple of the other**. They are then called **collinear**.\n\n**In triangle $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $P$ is the midpoint of $AB$ and $Q$ of $AC$. Prove that $PQ$ is parallel to $BC$ and half as long.**\n\n1. $\\overrightarrow{PQ}=\\overrightarrow{PA}+\\overrightarrow{AQ}=-\\frac12\\underline{u}+\\frac12\\underline{v}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$.\n3. So $\\overrightarrow{PQ}=\\frac12\\overrightarrow{BC}$.\n\nA multiple, so parallel. Times a half, so half the length. One line proved both things.",
+      "body_he_md": "שני וקטורים נמצאים על ישרים מקבילים, או על אותו ישר, בדיוק כשאחד הוא **כפולה של השני**. לשניהם קוראים **קולינאריים**.\n\n**במשולש $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $P$ אמצע $AB$ ו-$Q$ אמצע $AC$. הוכיחו ש-$PQ$ מקביל ל-$BC$ ושווה לחציו.**\n\n1. $\\overrightarrow{PQ}=\\overrightarrow{PA}+\\overrightarrow{AQ}=-\\frac12\\underline{u}+\\frac12\\underline{v}$.\n2. $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$.\n3. לכן $\\overrightarrow{PQ}=\\frac12\\overrightarrow{BC}$.\n\nכפולה, ולכן מקביל. פי חצי, ולכן חצי מהאורך. שורה אחת הוכיחה את שני הדברים.",
+      "step": {
+        "figures": [
+          {
+            "type": "shape",
+            "size": [
+              7.6,
+              5.4
+            ],
+            "polygons": [
+              {
+                "points": [
+                  [
+                    1,
+                    0.9
+                  ],
+                  [
+                    6.6,
+                    0.9
+                  ],
+                  [
+                    3,
+                    4.5
+                  ]
+                ],
+                "tone": "none"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  6.6,
+                  0.9
+                ],
+                "to": [
+                  3,
+                  4.5
+                ],
+                "arrow": true
+              },
+              {
+                "from": [
+                  3.8,
+                  0.9
+                ],
+                "to": [
+                  2,
+                  2.7
+                ],
+                "arrow": true,
+                "tone": "accent"
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  0.6
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  7,
+                  0.6
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  3,
+                  4.95
+                ],
+                "text": "C"
+              },
+              {
+                "at": [
+                  3.8,
+                  0.4
+                ],
+                "text": "P"
+              },
+              {
+                "at": [
+                  1.55,
+                  2.85
+                ],
+                "text": "Q"
+              }
+            ],
+            "caption_he": "שני החצים באותו כיוון. הבהיר חצי מהכהה.",
+            "caption_en": "The two arrows point the same way. The light one is half the dark one."
+          }
         ],
-        "steps_he": [
-          "מכפלה סקלרית לפי רכיבים: $v\\cdot v=v_x\\cdot v_x+v_y\\cdot v_y=v_x^2+v_y^2$.",
-          "אורך הווקטור לפי פיתגורס: $|v|=\\sqrt{v_x^2+v_y^2}$.",
-          "מעלים בריבוע: $|v|^2=v_x^2+v_y^2$, וזה בדיוק $v\\cdot v$."
+        "key_he": "$\\overrightarrow{PQ}=k\\cdot\\overrightarrow{BC}$ אומר גם \"מקביל\" וגם \"פי $k$\".",
+        "key_en": "$\\overrightarrow{PQ}=k\\cdot\\overrightarrow{BC}$ says both \"parallel\" and \"$k$ times\".",
+        "tries": [
+          {
+            "prompt_he": "איזה וקטור מקביל ל-$2\\underline{u}-6\\underline{v}$?",
+            "prompt_en": "Which vector is parallel to $2\\underline{u}-6\\underline{v}$?",
+            "options_he": [
+              "$\\underline{u}+3\\underline{v}$",
+              "$6\\underline{u}-2\\underline{v}$",
+              "$-\\underline{u}+3\\underline{v}$"
+            ],
+            "options_en": [
+              "$\\underline{u}+3\\underline{v}$",
+              "$6\\underline{u}-2\\underline{v}$",
+              "$-\\underline{u}+3\\underline{v}$"
+            ],
+            "correct": 2,
+            "hint_he": "חלקו את שני המקדמים באותו מספר.",
+            "hint_en": "Divide both coefficients by the same number.",
+            "right_he": "$-2\\cdot(-\\underline{u}+3\\underline{v})=2\\underline{u}-6\\underline{v}$.",
+            "right_en": "$-2\\cdot(-\\underline{u}+3\\underline{v})=2\\underline{u}-6\\underline{v}$."
+          }
         ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: clear deductive chain citing definitions/theorems.",
-      "rubric_he": "ניקוד מלא: שרשרת דדוקטיבית עם ציטוט הגדרות/משפטים."
+      }
+    },
+    {
+      "kind": "summary",
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. A vector: length and direction. The place does not matter.\n2. $\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$, and $\\overrightarrow{BA}=-\\overrightarrow{AB}$.\n3. To write a vector: find a route along segments you know.\n4. A ratio of $1:2$ means a third of the whole segment.\n5. A multiple of a vector: the same line or a parallel one.\n\nIn the next lesson you write arrows with numbers (components), and measure angles with the scalar product (dot product).\n\nNow on your own: **in the parallelogram $ABCD$ let $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $E$ is on $DC$ with $DE:EC=1:3$.**",
+      "body_he_md": "1. וקטור: אורך וכיוון. המקום לא משנה.\n2. $\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$, ו-$\\overrightarrow{BA}=-\\overrightarrow{AB}$.\n3. להביע וקטור: מוצאים מסלול על קטעים מוכרים.\n4. יחס $1:2$ פירושו שליש מהקטע השלם.\n5. כפולה של וקטור: אותו ישר או ישר מקביל.\n\nבשיעור הבא כותבים חצים במספרים (רכיבים), ומודדים זוויות עם מכפלה סקלרית.\n\nעכשיו לבד: **במקבילית $ABCD$ נסמן $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $E$ על $DC$ כך ש-$DE:EC=1:3$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "כמה זה $\\overrightarrow{AE}$?",
+            "prompt_en": "What is $\\overrightarrow{AE}$?",
+            "options_he": [
+              "$\\underline{v}+\\frac14\\underline{u}$",
+              "$\\underline{v}+\\frac13\\underline{u}$",
+              "$\\underline{v}-\\frac14\\underline{u}$"
+            ],
+            "options_en": [
+              "$\\underline{v}+\\frac14\\underline{u}$",
+              "$\\underline{v}+\\frac13\\underline{u}$",
+              "$\\underline{v}-\\frac14\\underline{u}$"
+            ],
+            "correct": 0,
+            "hint_he": "מסלול: מ-$A$ ל-$D$, ומשם חלק מ-$DC$. כמה חלקים יש?",
+            "hint_en": "A route: from $A$ to $D$, and then part of $DC$. How many parts are there?",
+            "right_he": "$\\overrightarrow{DC}=\\underline{u}$, ו-$DE$ הוא רבע ממנו: $\\underline{v}+\\frac14\\underline{u}$.",
+            "right_en": "$\\overrightarrow{DC}=\\underline{u}$, and $DE$ is a quarter of it: $\\underline{v}+\\frac14\\underline{u}$."
+          },
+          {
+            "prompt_he": "וכמה זה $\\overrightarrow{EB}$?",
+            "prompt_en": "And what is $\\overrightarrow{EB}$?",
+            "options_he": [
+              "$\\underline{v}-\\frac34\\underline{u}$",
+              "$\\frac34\\underline{u}+\\underline{v}$",
+              "$\\frac34\\underline{u}-\\underline{v}$"
+            ],
+            "options_en": [
+              "$\\underline{v}-\\frac34\\underline{u}$",
+              "$\\frac34\\underline{u}+\\underline{v}$",
+              "$\\frac34\\underline{u}-\\underline{v}$"
+            ],
+            "correct": 2,
+            "hint_he": "$\\overrightarrow{EC}+\\overrightarrow{CB}$. לאן מצביע $\\overrightarrow{CB}$?",
+            "hint_en": "$\\overrightarrow{EC}+\\overrightarrow{CB}$. Which way does $\\overrightarrow{CB}$ point?",
+            "right_he": "$\\overrightarrow{EC}=\\frac34\\underline{u}$, ו-$\\overrightarrow{CB}=-\\underline{v}$.",
+            "right_en": "$\\overrightarrow{EC}=\\frac34\\underline{u}$, and $\\overrightarrow{CB}=-\\underline{v}$."
+          }
+        ]
+      }
     }
   ],
-  "est_minutes": 18,
+  "agent_hints": {
+    "skill_atoms_unlocked": [
+      "vector_addition",
+      "linear_combination",
+      "collinear_vectors"
+    ],
+    "key_insights": [
+      "A vector is a move: it only cares where you start and where you end.",
+      "To express a vector, find a route along segments you know."
+    ],
+    "common_misconceptions": [
+      {
+        "wrong": "BC = u - v when AB = u and AC = v",
+        "correction": "Go back along u and then along v: BC = v - u.",
+        "detect_phrase_en": "BC equals u minus v",
+        "detect_phrase_he": "BC שווה u פחות v"
+      },
+      {
+        "wrong": "A ratio of 1:2 means a half",
+        "correction": "Add the parts: 1:2 is a third of the whole.",
+        "detect_phrase_en": "1:2 so it is half",
+        "detect_phrase_he": "1:2 אז זה חצי"
+      }
+    ],
+    "prerequisites_to_check_before_teaching": [
+      "geometry_basics"
+    ],
+    "coach_drill_skills": [
+      "find_a_route",
+      "divide_in_ratio",
+      "spot_a_multiple"
+    ],
+    "tutor_pacing_hint": "Have the student trace the route with a finger before writing any symbols."
+  },
+  "questions": [
+    {
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "What is $\\overrightarrow{AB}+\\overrightarrow{BC}+\\overrightarrow{CD}$?",
+      "stem_he": "כמה זה $\\overrightarrow{AB}+\\overrightarrow{BC}+\\overrightarrow{CD}$?",
+      "answer_payload": {
+        "options_en": [
+          "$\\overrightarrow{DA}$",
+          "$\\overrightarrow{BD}$",
+          "$\\overrightarrow{AC}$",
+          "$\\overrightarrow{AD}$"
+        ],
+        "options_he": [
+          "$\\overrightarrow{DA}$",
+          "$\\overrightarrow{BD}$",
+          "$\\overrightarrow{AC}$",
+          "$\\overrightarrow{AD}$"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "We leave $A$ and arrive at $D$.",
+      "explanation_he": "יוצאים מ-$A$ ומגיעים ל-$D$.",
+      "skill_atoms": [
+        "vector_addition"
+      ],
+      "ord": 1
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "The length of $\\underline{u}$ is $5$. What is the length of $-2\\underline{u}$?",
+      "stem_he": "האורך של $\\underline{u}$ הוא $5$. מה האורך של $-2\\underline{u}$?",
+      "correct_answer": "10",
+      "answer_payload": {
+        "value": 10
+      },
+      "explanation_en": "Twice as long, in the opposite direction: $10$.",
+      "explanation_he": "פי $2$ באורך, בכיוון ההפוך: $10$.",
+      "skill_atoms": [
+        "vector_addition"
+      ],
+      "ord": 2
+    },
+    {
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: $\\overrightarrow{AB}$ and $\\overrightarrow{BA}$ are the same vector.",
+      "stem_he": "נכון או לא נכון: $\\overrightarrow{AB}$ ו-$\\overrightarrow{BA}$ הם אותו וקטור.",
+      "correct_answer": "false",
+      "answer_payload": {
+        "value": false
+      },
+      "explanation_en": "The same length, but the opposite direction: $\\overrightarrow{BA}=-\\overrightarrow{AB}$.",
+      "explanation_he": "אותו אורך, אבל כיוון הפוך: $\\overrightarrow{BA}=-\\overrightarrow{AB}$.",
+      "skill_atoms": [
+        "vector_addition"
+      ],
+      "ord": 3
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "In triangle $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. What is $\\overrightarrow{BC}$?",
+      "stem_he": "במשולש $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. כמה זה $\\overrightarrow{BC}$?",
+      "answer_payload": {
+        "options_en": [
+          "$\\underline{v}-\\underline{u}$",
+          "$\\underline{u}-\\underline{v}$",
+          "$\\underline{u}+\\underline{v}$",
+          "$-\\underline{u}-\\underline{v}$"
+        ],
+        "options_he": [
+          "$\\underline{v}-\\underline{u}$",
+          "$\\underline{u}-\\underline{v}$",
+          "$\\underline{u}+\\underline{v}$",
+          "$-\\underline{u}-\\underline{v}$"
+        ],
+        "correct_index": 0
+      },
+      "explanation_en": "$\\overrightarrow{BA}+\\overrightarrow{AC}=-\\underline{u}+\\underline{v}$.",
+      "explanation_he": "$\\overrightarrow{BA}+\\overrightarrow{AC}=-\\underline{u}+\\underline{v}$.",
+      "skill_atoms": [
+        "linear_combination"
+      ],
+      "ord": 4
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "In the parallelogram $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $M$ is the midpoint of $CD$. What is $\\overrightarrow{AM}$?",
+      "stem_he": "במקבילית $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $M$ אמצע $CD$. כמה זה $\\overrightarrow{AM}$?",
+      "answer_payload": {
+        "options_en": [
+          "$\\frac12\\underline{u}+\\frac12\\underline{v}$",
+          "$\\underline{u}+\\frac12\\underline{v}$",
+          "$\\frac12\\underline{u}+\\underline{v}$",
+          "$\\underline{u}+\\underline{v}$"
+        ],
+        "options_he": [
+          "$\\frac12\\underline{u}+\\frac12\\underline{v}$",
+          "$\\underline{u}+\\frac12\\underline{v}$",
+          "$\\frac12\\underline{u}+\\underline{v}$",
+          "$\\underline{u}+\\underline{v}$"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "$\\overrightarrow{AD}+\\overrightarrow{DM}=\\underline{v}+\\frac12\\underline{u}$, because $\\overrightarrow{DC}=\\underline{u}$.",
+      "explanation_he": "$\\overrightarrow{AD}+\\overrightarrow{DM}=\\underline{v}+\\frac12\\underline{u}$, כי $\\overrightarrow{DC}=\\underline{u}$.",
+      "skill_atoms": [
+        "linear_combination"
+      ],
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$D$ is on $BC$ and $BD:DC=2:3$. Write $\\overrightarrow{BD}=k\\overrightarrow{BC}$. What is $k$?",
+      "stem_he": "$D$ על $BC$ ו-$BD:DC=2:3$. נכתוב $\\overrightarrow{BD}=k\\overrightarrow{BC}$. מה $k$?",
+      "correct_answer": "0.4",
+      "answer_payload": {
+        "value": 0.4
+      },
+      "explanation_en": "Altogether $5$ parts, and $BD$ is $2$ of them: $k=\\frac25=0.4$.",
+      "explanation_he": "ביחד $5$ חלקים, ו-$BD$ הוא $2$ מהם: $k=\\frac25=0.4$.",
+      "skill_atoms": [
+        "linear_combination"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Simplify: $3(\\underline{u}+2\\underline{v})-2(\\underline{u}-\\underline{v})$.",
+      "stem_he": "פשטו: $3(\\underline{u}+2\\underline{v})-2(\\underline{u}-\\underline{v})$.",
+      "answer_payload": {
+        "options_en": [
+          "$\\underline{u}+4\\underline{v}$",
+          "$\\underline{u}+8\\underline{v}$",
+          "$5\\underline{u}+4\\underline{v}$",
+          "$\\underline{u}+5\\underline{v}$"
+        ],
+        "options_he": [
+          "$\\underline{u}+4\\underline{v}$",
+          "$\\underline{u}+8\\underline{v}$",
+          "$5\\underline{u}+4\\underline{v}$",
+          "$\\underline{u}+5\\underline{v}$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "$3\\underline{u}+6\\underline{v}-2\\underline{u}+2\\underline{v}=\\underline{u}+8\\underline{v}$.",
+      "explanation_he": "$3\\underline{u}+6\\underline{v}-2\\underline{u}+2\\underline{v}=\\underline{u}+8\\underline{v}$.",
+      "skill_atoms": [
+        "linear_combination"
+      ],
+      "ord": 7
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "$\\overrightarrow{AB}=2\\underline{u}-\\underline{v}$ and $\\overrightarrow{BC}=\\underline{u}+4\\underline{v}$. What is $\\overrightarrow{AC}$?",
+      "stem_he": "$\\overrightarrow{AB}=2\\underline{u}-\\underline{v}$ ו-$\\overrightarrow{BC}=\\underline{u}+4\\underline{v}$. כמה זה $\\overrightarrow{AC}$?",
+      "answer_payload": {
+        "options_en": [
+          "$\\underline{u}-5\\underline{v}$",
+          "$3\\underline{u}-3\\underline{v}$",
+          "$-\\underline{u}+5\\underline{v}$",
+          "$3\\underline{u}+3\\underline{v}$"
+        ],
+        "options_he": [
+          "$\\underline{u}-5\\underline{v}$",
+          "$3\\underline{u}-3\\underline{v}$",
+          "$-\\underline{u}+5\\underline{v}$",
+          "$3\\underline{u}+3\\underline{v}$"
+        ],
+        "correct_index": 3
+      },
+      "explanation_en": "$\\overrightarrow{AC}=\\overrightarrow{AB}+\\overrightarrow{BC}=3\\underline{u}+3\\underline{v}$.",
+      "explanation_he": "$\\overrightarrow{AC}=\\overrightarrow{AB}+\\overrightarrow{BC}=3\\underline{u}+3\\underline{v}$.",
+      "skill_atoms": [
+        "vector_addition"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "$\\overrightarrow{AB}=2\\underline{u}+\\underline{v}$ and $\\overrightarrow{BC}=6\\underline{u}+3\\underline{v}$. How many times longer is $BC$ than $AB$?",
+      "stem_he": "$\\overrightarrow{AB}=2\\underline{u}+\\underline{v}$ ו-$\\overrightarrow{BC}=6\\underline{u}+3\\underline{v}$. פי כמה ארוך $BC$ מ-$AB$?",
+      "correct_answer": "3",
+      "answer_payload": {
+        "value": 3
+      },
+      "explanation_en": "$\\overrightarrow{BC}=3\\overrightarrow{AB}$, so $BC$ is $3$ times as long. Also, $A$, $B$, $C$ are on one line.",
+      "explanation_he": "$\\overrightarrow{BC}=3\\overrightarrow{AB}$, ולכן $BC$ ארוך פי $3$. בנוסף, $A$, $B$, $C$ על ישר אחד.",
+      "skill_atoms": [
+        "collinear_vectors"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The vectors $3\\underline{u}+k\\underline{v}$ and $\\underline{u}-4\\underline{v}$ are collinear ($\\underline{u}$ and $\\underline{v}$ are not parallel). What is $k$?",
+      "stem_he": "הווקטורים $3\\underline{u}+k\\underline{v}$ ו-$\\underline{u}-4\\underline{v}$ קולינאריים ($\\underline{u}$ ו-$\\underline{v}$ לא מקבילים). מה $k$?",
+      "correct_answer": "-12",
+      "answer_payload": {
+        "value": -12
+      },
+      "explanation_en": "The coefficient of $\\underline{u}$ is $3$ times larger, so that of $\\underline{v}$ is too: $k=3\\cdot(-4)=-12$.",
+      "explanation_he": "המקדם של $\\underline{u}$ גדל פי $3$, ולכן גם של $\\underline{v}$: $k=3\\cdot(-4)=-12$.",
+      "skill_atoms": [
+        "collinear_vectors"
+      ],
+      "ord": 10
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "In triangle $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $D$ is on $AB$ with $AD=\\frac13AB$, and $E$ is on $AC$ with $AE=\\frac13AC$.\n(a) Write $\\overrightarrow{DE}$ and $\\overrightarrow{BC}$ in terms of $\\underline{u}$ and $\\underline{v}$.\n(b) Prove that $DE\\parallel BC$, and find the ratio of their lengths.",
+      "stem_he": "במשולש $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. $D$ על $AB$ כך ש-$AD=\\frac13AB$, ו-$E$ על $AC$ כך ש-$AE=\\frac13AC$.\n(א) הביעו את $\\overrightarrow{DE}$ ואת $\\overrightarrow{BC}$ באמצעות $\\underline{u}$ ו-$\\underline{v}$.\n(ב) הוכיחו ש-$DE\\parallel BC$, ומצאו את היחס בין אורכיהם.",
+      "correct_answer": "$\\frac13$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$\\frac13$"
+        ]
+      },
+      "explanation_en": "(a) $\\overrightarrow{DE}=\\overrightarrow{DA}+\\overrightarrow{AE}=-\\frac13\\underline{u}+\\frac13\\underline{v}$, and $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$.\n\n(b) $\\overrightarrow{DE}=\\frac13(\\underline{v}-\\underline{u})=\\frac13\\overrightarrow{BC}$. A vector that is a multiple of another is parallel to it, so $DE\\parallel BC$. The ratio $DE:BC=1:3$.",
+      "explanation_he": "(א) $\\overrightarrow{DE}=\\overrightarrow{DA}+\\overrightarrow{AE}=-\\frac13\\underline{u}+\\frac13\\underline{v}$, ו-$\\overrightarrow{BC}=\\underline{v}-\\underline{u}$.\n\n(ב) $\\overrightarrow{DE}=\\frac13(\\underline{v}-\\underline{u})=\\frac13\\overrightarrow{BC}$. וקטור שהוא כפולה של וקטור אחר מקביל לו, ולכן $DE\\parallel BC$. היחס $DE:BC=1:3$.",
+      "skill_atoms": [
+        "linear_combination",
+        "collinear_vectors"
+      ],
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "In the parallelogram $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $M$ is the midpoint of $BC$. $N$ is on $AC$ with $AN:NC=2:1$.\n(a) Write $\\overrightarrow{AC}$, $\\overrightarrow{AN}$ and $\\overrightarrow{DM}$.\n(b) Write $\\overrightarrow{DN}$.\n(c) Show that $D$, $N$, $M$ are on one line, and find $DN:NM$.",
+      "stem_he": "במקבילית $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $M$ אמצע $BC$. $N$ על $AC$ כך ש-$AN:NC=2:1$.\n(א) הביעו את $\\overrightarrow{AC}$, $\\overrightarrow{AN}$ ו-$\\overrightarrow{DM}$.\n(ב) הביעו את $\\overrightarrow{DN}$.\n(ג) הראו שהנקודות $D$, $N$, $M$ נמצאות על ישר אחד, ומצאו את $DN:NM$.",
+      "correct_answer": "$2:1$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$2:1$"
+        ]
+      },
+      "explanation_en": "(a) $\\overrightarrow{AC}=\\underline{u}+\\underline{v}$. $\\overrightarrow{AN}=\\frac23\\underline{u}+\\frac23\\underline{v}$. $\\overrightarrow{DM}=\\overrightarrow{DC}+\\overrightarrow{CM}=\\underline{u}-\\frac12\\underline{v}$.\n\n(b) $\\overrightarrow{DN}=\\overrightarrow{DA}+\\overrightarrow{AN}=-\\underline{v}+\\frac23\\underline{u}+\\frac23\\underline{v}=\\frac23\\underline{u}-\\frac13\\underline{v}$.\n\n(c) $\\overrightarrow{DN}=\\frac23(\\underline{u}-\\frac12\\underline{v})=\\frac23\\overrightarrow{DM}$. Both vectors have the same direction and the same starting point $D$, so $D$, $N$, $M$ are on one line. $DN$ is two thirds of $DM$, so $DN:NM=2:1$.",
+      "explanation_he": "(א) $\\overrightarrow{AC}=\\underline{u}+\\underline{v}$. $\\overrightarrow{AN}=\\frac23\\underline{u}+\\frac23\\underline{v}$. $\\overrightarrow{DM}=\\overrightarrow{DC}+\\overrightarrow{CM}=\\underline{u}-\\frac12\\underline{v}$.\n\n(ב) $\\overrightarrow{DN}=\\overrightarrow{DA}+\\overrightarrow{AN}=-\\underline{v}+\\frac23\\underline{u}+\\frac23\\underline{v}=\\frac23\\underline{u}-\\frac13\\underline{v}$.\n\n(ג) $\\overrightarrow{DN}=\\frac23(\\underline{u}-\\frac12\\underline{v})=\\frac23\\overrightarrow{DM}$. לשני הווקטורים אותו כיוון ואותה נקודת התחלה $D$, ולכן $D$, $N$, $M$ על ישר אחד. $DN$ הוא שני שלישים מ-$DM$, ולכן $DN:NM=2:1$.",
+      "skill_atoms": [
+        "linear_combination",
+        "collinear_vectors"
+      ],
+      "needs_review": true,
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_he": "במשולש $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. הנקודה $D$ על $BC$ כך ש-$BD:DC=3:1$.\n(א) הביעו את $\\overrightarrow{BC}$ ואת $\\overrightarrow{BD}$ באמצעות $\\underline{u}$ ו-$\\underline{v}$.\n(ב) הביעו את $\\overrightarrow{AD}$.\n(ג) נתונה נקודה $E$ כך ש-$\\overrightarrow{AE}=\\underline{u}+3\\underline{v}$. הראו ש-$A$, $D$ ו-$E$ על ישר אחד, ומצאו את היחס $AD:DE$.",
+      "stem_en": "In triangle $ABC$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AC}=\\underline{v}$. The point $D$ is on $BC$ with $BD:DC=3:1$.\n(a) Write $\\overrightarrow{BC}$ and $\\overrightarrow{BD}$ in terms of $\\underline{u}$ and $\\underline{v}$.\n(b) Write $\\overrightarrow{AD}$.\n(c) A point $E$ is given with $\\overrightarrow{AE}=\\underline{u}+3\\underline{v}$. Show that $A$, $D$ and $E$ are on one line, and find the ratio $AD:DE$.",
+      "explanation_he": "(א) $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, ו-$\\overrightarrow{BD}=\\frac34(\\underline{v}-\\underline{u})$.\n\n(ב) $\\overrightarrow{AD}=\\underline{u}+\\frac34(\\underline{v}-\\underline{u})=\\frac14\\underline{u}+\\frac34\\underline{v}$.\n\n(ג) $4\\overrightarrow{AD}=\\underline{u}+3\\underline{v}=\\overrightarrow{AE}$. הווקטורים הם כפולה זה של זה ויוצאים מאותה נקודה, ולכן שלוש הנקודות על ישר אחד. $AE$ גדול פי 4 מ-$AD$, ולכן $AD:DE=1:3$.",
+      "explanation_en": "(a) $\\overrightarrow{BC}=\\underline{v}-\\underline{u}$, and $\\overrightarrow{BD}=\\frac34(\\underline{v}-\\underline{u})$.\n\n(b) $\\overrightarrow{AD}=\\underline{u}+\\frac34(\\underline{v}-\\underline{u})=\\frac14\\underline{u}+\\frac34\\underline{v}$.\n\n(c) $4\\overrightarrow{AD}=\\underline{u}+3\\underline{v}=\\overrightarrow{AE}$. The vectors are multiples of each other and start at the same point, so the three points are on one line. $AE$ is 4 times as long as $AD$, so $AD:DE=1:3$.",
+      "skill_atoms": [
+        "linear_combination",
+        "collinear_vectors"
+      ],
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_he": "במקבילית $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $E$ היא אמצע $AB$. הקטעים $DE$ ו-$AC$ נחתכים בנקודה $F$.\n(א) הביעו את $\\overrightarrow{AC}$ ואת $\\overrightarrow{DE}$ באמצעות $\\underline{u}$ ו-$\\underline{v}$.\n(ב) סמנו $\\overrightarrow{AF}=t\\overrightarrow{AC}$ ו-$\\overrightarrow{DF}=s\\overrightarrow{DE}$, ומצאו את $t$ ואת $s$.\n(ג) באיזה יחס מחלקת $F$ את $AC$, ובאיזה יחס את $DE$?",
+      "stem_en": "In the parallelogram $ABCD$: $\\overrightarrow{AB}=\\underline{u}$, $\\overrightarrow{AD}=\\underline{v}$. $E$ is the midpoint of $AB$. The segments $DE$ and $AC$ meet at $F$.\n(a) Write $\\overrightarrow{AC}$ and $\\overrightarrow{DE}$ in terms of $\\underline{u}$ and $\\underline{v}$.\n(b) Let $\\overrightarrow{AF}=t\\overrightarrow{AC}$ and $\\overrightarrow{DF}=s\\overrightarrow{DE}$, and find $t$ and $s$.\n(c) In what ratio does $F$ divide $AC$, and in what ratio does it divide $DE$?",
+      "explanation_he": "(א) $\\overrightarrow{AC}=\\underline{u}+\\underline{v}$, ו-$\\overrightarrow{DE}=\\overrightarrow{DA}+\\overrightarrow{AE}=\\frac12\\underline{u}-\\underline{v}$.\n\n(ב) מגיעים ל-$F$ בשתי דרכים: $\\overrightarrow{AF}=t\\underline{u}+t\\underline{v}$, וגם $\\overrightarrow{AF}=\\overrightarrow{AD}+\\overrightarrow{DF}=\\frac{s}{2}\\underline{u}+(1-s)\\underline{v}$. משווים מקדמים: $t=\\frac{s}{2}$ ו-$t=1-s$. לכן $\\frac{s}{2}=1-s$, $s=\\frac23$ ו-$t=\\frac13$.\n\n(ג) $AF:FC=1:2$ ו-$DF:FE=2:1$.",
+      "explanation_en": "(a) $\\overrightarrow{AC}=\\underline{u}+\\underline{v}$, and $\\overrightarrow{DE}=\\overrightarrow{DA}+\\overrightarrow{AE}=\\frac12\\underline{u}-\\underline{v}$.\n\n(b) Reach $F$ in two ways: $\\overrightarrow{AF}=t\\underline{u}+t\\underline{v}$, and also $\\overrightarrow{AF}=\\overrightarrow{AD}+\\overrightarrow{DF}=\\frac{s}{2}\\underline{u}+(1-s)\\underline{v}$. Compare the coefficients: $t=\\frac{s}{2}$ and $t=1-s$. So $\\frac{s}{2}=1-s$, $s=\\frac23$ and $t=\\frac13$.\n\n(c) $AF:FC=1:2$ and $DF:FE=2:1$.",
+      "skill_atoms": [
+        "linear_combination",
+        "vector_addition"
+      ],
+      "needs_review": true,
+      "ord": 14
+    }
+  ],
+  "est_minutes": 35,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

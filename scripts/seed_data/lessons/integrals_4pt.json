@@ -5,261 +5,609 @@
   "math_track": [
     "4pt"
   ],
-  "title_en": "Integrals (4pt) — Antiderivatives, Area Under a Curve, and Definite Integrals",
-  "title_he": "אינטגרלים (4 יח') — פונקציות קדומות, שטח מתחת לגרף ואינטגרל מסוים",
-  "summary_en": "Integration is the reverse of differentiation. The definite integral ∫_a^b f(x)dx measures the net area between the curve and the x-axis. The Fundamental Theorem of Calculus connects antiderivatives and definite integrals.",
-  "summary_he": "אינטגרציה היא ההיפך של גזירה. האינטגרל המסוים ∫_a^b f(x)dx מודד את השטח נטו בין העקומה לציר x. משפט היסוד של החשבון מחבר פונקציות קדומות ואינטגרלים מסוימים.",
+  "title_en": "Definite integrals and areas",
+  "title_he": "אינטגרל מסוים ושטחים",
+  "summary_en": "From water in a bucket to the area between two graphs: what a definite integral says and how to work it out.",
+  "summary_he": "מכמות מים בדלי ועד שטח בין שני גרפים: מה אינטגרל מסוים אומר ואיך מחשבים אותו.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "What Does Integration Measure?",
-      "title_he": "מה אינטגרציה מודדת?",
-      "body_en_md": "Imagine you know the **speed** of a car at every second. How do you find the **total distance** traveled? You add up all the tiny distances traveled in each tiny time slice — this is exactly what an integral does. At the 4-unit Bagrut level, integration is not abstract: it answers concrete questions about area, accumulation, and motion.\n\nThe definite integral $\\int_a^b f(x)\\,dx$ computes the **signed area** under the curve $y = f(x)$ from $x = a$ to $x = b$. When $f(x) \\ge 0$, this equals the geometric area. When $f$ dips below the axis, negative contributions cancel positive ones — a distinction that matters on every exam.\n\n**Applications at 4pt level:**\n- **Area** between two curves or under a single curve (with sign care).\n- **Accumulation:** total water that flowed, total profit over time, displacement from velocity.\n- **Parametric problems:** find $k$ such that an integral equals a given value.\n\nIntegration is the inverse of differentiation — and together they form **calculus**. The Fundamental Theorem of Calculus (FTC) is the bridge: once you know antiderivatives, definite integrals become algebra at the endpoints.",
-      "body_he_md": "דמיינו שאתם יודעים את **המהירות** של מכונית בכל שנייה. איך מוצאים את **המרחק הכולל** שנסעה? מסכמים את כל המרחקים הקטנים שנסעה בכל פרק זמן קטן — זה בדיוק מה שאינטגרל עושה. ברמת בגרות 4 יח', אינטגרציה אינה מופשטת: היא עונה על שאלות קונקרטיות על שטח, הצטברות ותנועה.\n\nהאינטגרל המסוים $\\int_a^b f(x)\\,dx$ מחשב את **השטח המכוון** מתחת לעקומה $y = f(x)$ מ-$x = a$ עד $x = b$. כאשר $f(x) \\ge 0$, זה שווה לשטח הגיאומטרי. כאשר $f$ יורדת מתחת לציר, תרומות שליליות מבטלות חיוביות — הבחנה שחוזרת בכל בחינה.\n\n**יישומים ברמת 4 יח':**\n- **שטח** בין שתי עקומות או מתחת לעקומה אחת (עם תשומת לב לסימן).\n- **הצטברות:** כמות מים שזרמה, רווח כולל לאורך זמן, הזזה ממהירות.\n- **בעיות פרמטריות:** מציאת $k$ כך שאינטגרל שווה לערך נתון.\n\nאינטגרציה היא ההיפך של גזירה — ויחד הן מהוות **חשבון אינפיניטסימלי**. משפט היסוד של החשבון הוא הגשר: ברגע שיודעים פונקציות קדומות, אינטגרלים מסוימים הופכים לאלגברה בנקודות הקצה."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Antiderivatives and the Definite Integral",
-      "title_he": "פונקציות קדומות ואינטגרל מסוים",
-      "body_en_md": "**Antiderivative (indefinite integral):** $F(x)$ is an antiderivative of $f(x)$ if $F'(x) = f(x)$. Because differentiation kills constants, every antiderivative differs by $+C$:\n$$\\int f(x)\\,dx = F(x) + C$$\n\n**Basic antiderivative rules (memorize for Bagrut):**\n- $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ (for $n \\ne -1$)\n- $\\int e^x\\,dx = e^x + C$\n- $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$ (absolute value matters when domain crosses zero)\n- $\\int \\cos x\\,dx = \\sin x + C$, $\\int \\sin x\\,dx = -\\cos x + C$\n- $\\int k\\,dx = kx + C$ (constant factor)\n\n**Linearity:** $\\int [af(x) + bg(x)]\\,dx = a\\int f\\,dx + b\\int g\\,dx$ — integrate term by term.\n\n**Definite integral — Fundamental Theorem (Part 2):**\n$$\\int_a^b f(x)\\,dx = F(b) - F(a) = \\left[F(x)\\right]_a^b$$\nwhere $F$ is **any** antiderivative of $f$. The constant $C$ cancels in the difference.\n\n**Area between two curves** on $[a,b]$ where $f(x) \\ge g(x)$:\n$$\\text{Area} = \\int_a^b [f(x) - g(x)]\\,dx$$\nAlways subtract **top minus bottom**. If curves cross inside the interval, split at intersection points.\n\n**Notation:** Write $\\left[F(x)\\right]_a^b$ or $F(b) - F(a)$ — both are accepted on Bagrut. The vertical bar notation reminds you to substitute the upper limit first, then subtract the lower.",
-      "body_he_md": "**פונקציה קדומה (אינטגרל לא-מסוים):** $F(x)$ היא פונקציה קדומה של $f(x)$ אם $F'(x) = f(x)$. מכיוון שגזירה מבטלת קבועים, כל פונקציה קדומה שונה ב-$+C$:\n$$\\int f(x)\\,dx = F(x) + C$$\n\n**כללי פונקציות קדומות בסיסיים (לשנן לבגרות):**\n- $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ (עבור $n \\ne -1$)\n- $\\int e^x\\,dx = e^x + C$\n- $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$ (ערך מוחלט חשוב כשהתחום חוצה אפס)\n- $\\int \\cos x\\,dx = \\sin x + C$, $\\int \\sin x\\,dx = -\\cos x + C$\n- $\\int k\\,dx = kx + C$ (קבוע)\n\n**לינאריות:** $\\int [af(x) + bg(x)]\\,dx = a\\int f\\,dx + b\\int g\\,dx$ — מאינטגרלים איבר-איבר.\n\n**אינטגרל מסוים — משפט היסוד (חלק 2):**\n$$\\int_a^b f(x)\\,dx = F(b) - F(a) = \\left[F(x)\\right]_a^b$$\nכאשר $F$ היא **כל** פונקציה קדומה של $f$. הקבוע $C$ מתבטל בהפרש.\n\n**שטח בין שתי עקומות** על $[a,b]$ כאשר $f(x) \\ge g(x)$:\n$$\\text{area} = \\int_a^b [f(x) - g(x)]\\,dx$$\nתמיד **עליונה פחות תחתונה**. אם העקומות נחתכות בתוך הקטע, פצלו בנקודות החיתוך.\n\n**סימון:** כתבו $\\left[F(x)\\right]_a^b$ או $F(b) - F(a)$ — שניהם מתקבלים בבגרות. סימון הסוגריים מזכיר להציב תחילה את הגבול העליון, ואז להחסיר את התחתון."
+      "title_en": "How much water went into the bucket?",
+      "title_he": "כמה מים נכנסו לדלי?",
+      "body_en_md": "A tap is opened slowly. After $x$ minutes its rate is $2x$ litres a minute. How much water has gone in after 3 minutes?\n\nIf the rate were constant, we would multiply rate by time: the area of a rectangle. Here the rate changes, but the idea is the same. **The amount is the area under the graph of the rate.**\n\nMove the time. The area is a triangle, and you can work it out yourself.",
+      "body_he_md": "ברז נפתח לאט. אחרי $x$ דקות הקצב שלו הוא $2x$ ליטרים בדקה. כמה מים נכנסו אחרי 3 דקות?\n\nאם הקצב היה קבוע, היינו כופלים קצב בזמן: שטח של מלבן. כאן הקצב משתנה, אבל הרעיון אותו רעיון. **הכמות היא השטח שמתחת לגרף של הקצב.**\n\nהזיזו את הזמן. השטח הוא משולש, ואפשר לחשב אותו לבד.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 4,
+          "step": 0.5,
+          "start": 2,
+          "label_he": "דקות",
+          "label_en": "Minutes"
+        },
+        "readouts": [
+          {
+            "value": "t^2",
+            "label_he": "ליטרים בדלי",
+            "label_en": "Litres in the bucket"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              4.4
+            ],
+            "y": [
+              0,
+              9
+            ],
+            "curves": [
+              {
+                "f": "2x"
+              }
+            ],
+            "xticks": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "yticks": [
+              2,
+              4,
+              6,
+              8
+            ],
+            "areas": [
+              {
+                "f": "2x",
+                "from": 0,
+                "to": "t"
+              }
+            ],
+            "alt_he": "השטח מתחת לקו עד דקה {t}.",
+            "alt_en": "The area under the line up to minute {t}.",
+            "xlabel_he": "דקות",
+            "xlabel_en": "minutes",
+            "ylabel_he": "ליטר בדקה",
+            "ylabel_en": "litres a minute"
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "כמה ליטרים נכנסו אחרי 3 דקות?",
+            "prompt_en": "How many litres went in after 3 minutes?",
+            "accept": [
+              "9"
+            ],
+            "hint_he": "משולש: בסיס 3, גובה 6.",
+            "hint_en": "A triangle: base 3, height 6.",
+            "right_he": "$\\frac{3\\cdot6}{2}=9$ ליטרים.",
+            "right_en": "$\\frac{3\\cdot6}{2}=9$ litres.",
+            "slips": [
+              {
+                "answer": "18",
+                "say_he": "זה מלבן. במשולש חוצים.",
+                "say_en": "That is a rectangle. For a triangle, halve it."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Signed Area vs. Geometric Area",
-      "title_he": "שטח מכוון לעומת שטח גיאומטרי",
-      "body_en_md": "The definite integral gives **signed area** — if $f(x) < 0$, the contribution is negative. This is correct for physics (net displacement) but wrong for geometry (area must be positive).\n\n**For geometric (always positive) area:** split at x-intercepts and take absolute values:\n$$\\text{Area} = \\int_a^c |f(x)|\\,dx + \\int_c^b |f(x)|\\,dx$$\nwhere $c$ is an interior root. Alternatively, integrate piecewise and add absolute values of each piece.\n\n**Example — signed vs geometric:**\n$\\int_{-1}^{1} x\\,dx = \\left[\\frac{x^2}{2}\\right]_{-1}^{1} = \\frac{1}{2} - \\frac{1}{2} = 0$ (signed area cancels).\nBut the geometric area = $\\frac{1}{2} + \\frac{1}{2} = 1$ because the curve is below the x-axis for $x < 0$ and above for $x > 0$.\n\n**Area between curves — full procedure:**\n1. Find intersections: solve $f(x) = g(x)$ for boundary $x$-values.\n2. Pick a test point in each sub-interval to determine which curve is on top.\n3. Integrate $\\int (\\text{top} - \\text{bottom})\\,dx$ on each piece.\n4. If curves cross, split at each crossing — never integrate $f - g$ blindly across a sign change.\n\n**Motion interpretation:** $\\int_{t_1}^{t_2} v(t)\\,dt$ = displacement (signed). Total distance = $\\int |v(t)|\\,dt$ split where $v$ changes sign. This mirrors the area/sign distinction exactly.",
-      "body_he_md": "האינטגרל המסוים נותן **שטח מכוון** — אם $f(x) < 0$, התרומה שלילית. זה נכון לפיזיקה (הזזה נטו) אך שגוי לגיאומטריה (שטח חייב להיות חיובי).\n\n**לשטח גיאומטרי (תמיד חיובי):** פצלו בנקודות חיתוך עם ציר $x$ וקחו ערכים מוחלטים:\n$$\\text{area} = \\int_a^c |f(x)|\\,dx + \\int_c^b |f(x)|\\,dx$$\nכאשר $c$ הוא שורש פנימי. לחלופין, אינטגרלו קטע-קטע והוסיפו ערכים מוחלטים.\n\n**דוגמה — מכוון לעומת גיאומטרי:**\n$\\int_{-1}^{1} x\\,dx = \\left[\\frac{x^2}{2}\\right]_{-1}^{1} = 0$ (שטח מכוון מתבטל).\nאבל שטח גיאומטרי = $\\frac{1}{2} + \\frac{1}{2} = 1$ כי העקומה מתחת לציר $x$ עבור $x < 0$ ומעליו עבור $x > 0$.\n\n**שטח בין עקומות — תהליך מלא:**\n1. מצאו חיתוכים: פתרו $f(x) = g(x)$ לקבלת גבולות $x$.\n2. בחרו נקודת בדיקה בכל תת-קטע כדי לקבוע מי למעלה.\n3. אינטגרלו $\\int (\\text{upper} - \\text{lower})\\,dx$ בכל קטע.\n4. אם העקומות נחתכות, פצלו בכל חיתוך — לעולם אל תאינטגרלו $f - g$ בעיוורון על שינוי סימן.\n\n**פרשנות תנועה:** $\\int_{t_1}^{t_2} v(t)\\,dt$ = הזזה (מכוונת). מרחק כולל = $\\int |v(t)|\\,dt$ עם פיצול כש-$v$ משנה סימן. זה משקף בדיוק את הבחנה שטח/סימן."
+      "title_en": "End minus start",
+      "title_he": "סוף פחות התחלה",
+      "body_en_md": "At minute $t$ there were $t^2$ litres in the bucket. And what is the derivative of $x^2$? Exactly $2x$, the rate. This is no accident: the amount is the **antiderivative** of the rate.\n\nSo to know how much went in between minute 1 and minute 3, take the amount at the end and subtract the amount at the start:\n\n$$\\int_1^3 2x\\,dx=3^2-1^2=8$$\n\nThis is a **definite integral**. In general, if $F'(x)=f(x)$:\n\n$$\\int_a^b f(x)\\,dx=F(b)-F(a)$$",
+      "body_he_md": "בדקה $t$ היו בדלי $t^2$ ליטרים. ומה הנגזרת של $x^2$? בדיוק $2x$, הקצב. זו לא מקריות: הכמות היא **הפונקציה הקדומה** של הקצב.\n\nלכן, כדי לדעת כמה נכנס בין דקה 1 לדקה 3, לוקחים את הכמות בסוף ומחסירים את הכמות בהתחלה:\n\n$$\\int_1^3 2x\\,dx=3^2-1^2=8$$\n\nזה **אינטגרל מסוים**. באופן כללי, אם $F'(x)=f(x)$:\n\n$$\\int_a^b f(x)\\,dx=F(b)-F(a)$$",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              0,
+              4.4
+            ],
+            "y": [
+              0,
+              9
+            ],
+            "curves": [
+              {
+                "f": "2x"
+              }
+            ],
+            "xticks": [
+              1,
+              3
+            ],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "2x",
+                "from": 1,
+                "to": 3
+              }
+            ],
+            "caption_he": "מה שנכנס בין דקה 1 לדקה 3.",
+            "caption_en": "What went in between minute 1 and minute 3."
+          }
+        ],
+        "key_he": "אינטגרל מסוים הוא מספר: הקדומה בסוף, פחות הקדומה בהתחלה.",
+        "key_en": "A definite integral is a number: the antiderivative at the end, minus the antiderivative at the start.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "בדלי היה ליטר אחד בדקה 1, ו-9 ליטרים בדקה 3. לכן נכנסו 8.",
+            "body_en": "The bucket had 1 litre at minute 1, and 9 litres at minute 3. So 8 went in."
+          },
+          {
+            "kind": "graph",
+            "body_he": "השטח הצבוע הוא טרפז: הגבהים 2 ו-6, והרוחב 2. שטחו 8.",
+            "body_en": "The shaded area is a trapezium: heights 2 and 6, width 2. Its area is 8.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                0,
+                4.4
+              ],
+              "y": [
+                0,
+                9
+              ],
+              "curves": [
+                {
+                  "f": "2x"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "areas": [
+                {
+                  "f": "2x",
+                  "from": 1,
+                  "to": 3
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    1,
+                    2
+                  ],
+                  "text": "2"
+                },
+                {
+                  "at": [
+                    3,
+                    6
+                  ],
+                  "text": "6"
+                }
+              ],
+              "alt_he": "טרפז בין 1 ל-3 בגבהים 2 ו-6.",
+              "alt_en": "A trapezium between 1 and 3 with heights 2 and 6."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "לא צריך לעקוב אחרי כל רגע. מספיק לדעת כמה היה בסוף וכמה היה בהתחלה.",
+            "body_en": "There is no need to follow every moment. It is enough to know how much there was at the end and at the start."
+          },
+          {
+            "kind": "life",
+            "body_he": "מד מים בבית: כדי לדעת כמה צרכתם בחודש, קוראים את המספר בסוף החודש ומחסירים את המספר מתחילתו.",
+            "body_en": "A water meter at home: to know what you used in a month, read the number at the end of the month and subtract the one from its start."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$\\int_2^5 2x\\,dx$. כמה יוצא?",
+            "prompt_en": "$\\int_2^5 2x\\,dx$. What do you get?",
+            "accept": [
+              "21"
+            ],
+            "hint_he": "$5^2-2^2$",
+            "hint_en": "$5^2-2^2$",
+            "right_he": "$25-4=21$.",
+            "right_en": "$25-4=21$.",
+            "slips": [
+              {
+                "answer": "25",
+                "say_he": "שכחתם להחסיר את מה שהיה בהתחלה.",
+                "say_en": "You forgot to subtract what was there at the start."
+              },
+              {
+                "answer": "-21",
+                "say_he": "הסוף קודם: F של 5 פחות F של 2.",
+                "say_en": "The end comes first: F of 5 minus F of 2."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Computing a Definite Integral",
-      "title_he": "דוגמה פתורה 1 — חישוב אינטגרל מסוים",
-      "body_en_md": "**Compute:** $\\displaystyle\\int_0^3 x^2\\,dx$\n\n### Move 1 — Find an antiderivative\nThe power rule for integration gives $F(x) = \\dfrac{x^3}{3}$ because $\\dfrac{d}{dx}\\left(\\dfrac{x^3}{3}\\right) = x^2$. Verify by differentiating before moving on — this catches sign errors early.\n\n### Move 2 — Apply the Fundamental Theorem\n$$\\int_0^3 x^2\\,dx = F(3) - F(0) = \\frac{3^3}{3} - \\frac{0^3}{3} = \\frac{27}{3} - 0 = 9$$\nWrite the bracket notation explicitly: $\\left[\\dfrac{x^3}{3}\\right]_0^3$. Examiners award marks for showing $F(b) - F(a)$ even when arithmetic is trivial.\n\n### Move 3 — Interpret\nSince $x^2 \\ge 0$ on $[0,3]$, the signed integral equals the geometric area. The region under $y = x^2$ from $x = 0$ to $x = 3$ has area $9$ square units — a parabolic segment that grows faster than a triangle would.\n\n**Self-check:** Differentiate $\\dfrac{x^3}{3}$ — you get $x^2$, confirming the antiderivative. Substitute $x = 3$ and $x = 0$ again if unsure. Compare to a rectangle $3 \\times 3 = 9$ as an upper bound sanity check.\n\n**Answer:** $\\displaystyle\\int_0^3 x^2\\,dx = 9$.\n\n**Note:** This basic power-rule example is the FTC template used throughout the 4-unit integral unit.",
-      "body_he_md": "**חשבו:** $\\displaystyle\\int_0^3 x^2\\,dx$\n\n### צעד 1 — מציאת הפונקציה הקדומה\nכלל החזקה לאינטגרציה נותן $F(x) = \\dfrac{x^3}{3}$ כי $\\dfrac{d}{dx}\\left(\\dfrac{x^3}{3}\\right) = x^2$. אמתו בגזירה לפני שממשיכים — זה תופס טעויות סימן מוקדם.\n\n### צעד 2 — שימוש במשפט היסוד\n$$\\int_0^3 x^2\\,dx = F(3) - F(0) = \\frac{27}{3} - 0 = 9$$\nכתבו במפורש סימון סוגריים: $\\left[\\dfrac{x^3}{3}\\right]_0^3$. בוחנים נותנים נקודות על הצגת $F(b) - F(a)$ גם כשהחשבון פשוט.\n\n### צעד 3 — פרשנות\nמכיוון ש-$x^2 \\ge 0$ ב-$[0,3]$, האינטגרל המכוון שווה לשטח הגיאומטרי. השטח מתחת ל-$y = x^2$ מ-$x = 0$ עד $x = 3$ הוא $9$ יחידות רבועיות.\n\n**בדיקה עצמית:** גזרו $\\dfrac{x^3}{3}$ — תקבלו $x^2$, מאמת את הפונקציה הקדומה. הציבו $x = 3$ ו-$x = 0$ שוב אם אינכם בטוחים.\n\n**תשובה:** $\\displaystyle\\int_0^3 x^2\\,dx = 9$.\n\n**הערה:** דוגמה זו מדגימה את כלל החזקה ואת משפט היסוד יחד — תבנית שחוזרת ברוב שאלות האינטגרל המסוים בבגרות 4 יח'."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Compute: (a) $\\displaystyle\\int_1^4 (2x + 3)\\,dx$, (b) $\\displaystyle\\int_0^1 e^x\\,dx$.",
-      "body_he_md": "חשבו: (א) $\\displaystyle\\int_1^4 (2x + 3)\\,dx$, (ב) $\\displaystyle\\int_0^1 e^x\\,dx$.",
-      "checkpoint_solution_en": "**(a)** Antiderivative: $F(x) = x^2 + 3x$ (integrate $2x$ to $x^2$ and $3$ to $3x$).\n$$\\int_1^4 (2x + 3)\\,dx = \\left[x^2 + 3x\\right]_1^4 = (16 + 12) - (1 + 3) = 28 - 4 = 24$$\n\n**(b)** Antiderivative: $F(x) = e^x$.\n$$\\int_0^1 e^x\\,dx = \\left[e^x\\right]_0^1 = e^1 - e^0 = e - 1 \\approx 1.718$$\n\n**Check:** Both integrands are positive on their intervals, so answers are positive areas — a quick sanity test.",
-      "checkpoint_solution_he": "**(א)** פונקציה קדומה: $F(x) = x^2 + 3x$ (אינטגרל של $2x$ הוא $x^2$ ושל $3$ הוא $3x$).\n$$\\int_1^4 (2x + 3)\\,dx = \\left[x^2 + 3x\\right]_1^4 = (16 + 12) - (1 + 3) = 28 - 4 = 24$$\n\n**(ב)** פונקציה קדומה: $F(x) = e^x$.\n$$\\int_0^1 e^x\\,dx = \\left[e^x\\right]_0^1 = e - 1 \\approx 1.718$$\n\n**בדיקה:** שני שני הביטויים חיוביים בקטעים שלהם, לכן התשובות הן שטחים חיוביים — אימות מהיר."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Area Between Two Curves",
-      "title_he": "דוגמה פתורה 2 — שטח בין שתי עקומות",
-      "body_en_md": "**Find the area between $f(x) = x^2$ and $g(x) = 2x$.**\n\n### Move 1 — Intersection points\nSet $x^2 = 2x$:\n$$x^2 - 2x = 0 \\implies x(x-2) = 0 \\implies x = 0 \\text{ or } x = 2$$\nThese $x$-values bound the enclosed region.\n\n### Move 2 — Determine which curve is on top\nTest at $x = 1$: $g(1) = 2$ and $f(1) = 1$, so $g(x) \\ge f(x)$ on $[0,2]$. The line $y = 2x$ lies above the parabola $y = x^2$ in this interval.\n\n### Move 3 — Integrate top minus bottom\nAntiderivative of $2x - x^2$ is $x^2 - \\dfrac{x^3}{3}$. Evaluate:\n$$\\text{Area} = \\int_0^2 (2x - x^2)\\,dx = \\left[x^2 - \\frac{x^3}{3}\\right]_0^2$$\n$$= \\left(4 - \\frac{8}{3}\\right) - 0 = \\frac{12}{3} - \\frac{8}{3} = \\frac{4}{3}$$\n\n**Self-check:** The integrand $2x - x^2$ is non-negative on $[0,2]$ (it is zero at endpoints and positive at $x = 1$), so the integral value equals the geometric area. A quick sketch shows a lens-shaped region between the line and parabola.\n\n**Answer:** The area between the two curves is $\\dfrac{4}{3}$ square units. Sketch the parabola and line to confirm the region is bounded and your top/bottom choice is correct.\n\n**Note:** This template — intersections, top-minus-bottom, FTC — appears on nearly every area-between-curves Bagrut question at the 4-unit level.",
-      "body_he_md": "**מצאו את השטח בין $f(x) = x^2$ ו-$g(x) = 2x$.**\n\n### צעד 1 — נקודות חיתוך\nהשוו $x^2 = 2x$:\n$$x^2 - 2x = 0 \\implies x(x-2) = 0 \\implies x = 0 \\text{ or } x = 2$$\nערכי $x$ אלה מגבילים את האזור הכלוא.\n\n### צעד 2 — קביעת מי למעלה\nבדיקה ב-$x = 1$: $g(1) = 2$ ו-$f(1) = 1$, לכן $g(x) \\ge f(x)$ ב-$[0,2]$. הישר $y = 2x$ מעל הפרבולה $y = x^2$ בקטע זה.\n\n### צעד 3 — אינטגרל עליונה פחות תחתונה\n$$\\text{area} = \\int_0^2 (2x - x^2)\\,dx = \\left[x^2 - \\frac{x^3}{3}\\right]_0^2 = \\frac{4}{3}$$\n\n**בדיקה עצמית:** הביטוי $2x - x^2$ לא-שלילי ב-$[0,2]$ (אפס בקצוות, חיובי ב-$x = 1$), לכן ערך האינטגרל שווה לשטח הגיאומטרי.\n\n**תשובה:** השטח בין שתי העקומות הוא $\\dfrac{4}{3}$ יחידות רבועיות. סרטטו את הפרבולה והישר כדי לאמת שהאזור חסום ובחירת עליונה/תחתונה נכונה.\n\n**הערה:** תבנית זו — חיתוכים, עליונה פחות תחתונה, משפט היסוד — חוזרת כמעט בכל שאלת שטח בין עקומות בבגרות."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the area enclosed by $f(x) = x^2 - 4$ and $g(x) = -x^2 + 4$.",
-      "body_he_md": "מצאו את השטח הכלוא בין $f(x) = x^2 - 4$ ו-$g(x) = -x^2 + 4$.",
-      "checkpoint_solution_en": "**Step 1 — Intersections:** $x^2 - 4 = -x^2 + 4$ gives $2x^2 = 8$, so $x = \\pm 2$.\n\n**Step 2 — Top curve:** At $x = 0$, $g(0) = 4$ and $f(0) = -4$, so $g(x) \\ge f(x)$ on $[-2, 2]$.\n\n**Step 3 — Integrate:**\n$$\\text{Area} = \\int_{-2}^{2} \\big[(-x^2 + 4) - (x^2 - 4)\\big]\\,dx = \\int_{-2}^{2} (8 - 2x^2)\\,dx$$\n$$= \\left[8x - \\frac{2x^3}{3}\\right]_{-2}^{2} = \\left(16 - \\frac{16}{3}\\right) - \\left(-16 + \\frac{16}{3}\\right) = 32 - \\frac{32}{3} = \\frac{64}{3}$$\n\nThe region is symmetric about the $y$-axis; you could also compute $2\\int_0^2 (8 - 2x^2)\\,dx$.",
-      "checkpoint_solution_he": "**שלב 1 — חיתוכים:** $x^2 - 4 = -x^2 + 4$ נותן $2x^2 = 8$, כלומר $x = \\pm 2$.\n\n**שלב 2 — עקומה עליונה:** ב-$x = 0$, $g(0) = 4$ ו-$f(0) = -4$, לכן $g(x) \\ge f(x)$ ב-$[-2, 2]$.\n\n**שלב 3 — אינטגרל:**\n$$\\text{area} = \\int_{-2}^{2} (8 - 2x^2)\\,dx = \\left[8x - \\frac{2x^3}{3}\\right]_{-2}^{2} = 32 - \\frac{32}{3} = \\frac{64}{3}$$\n\nהאזור סימטרי לגבי ציר $y$; אפשר גם $2\\int_0^2 (8 - 2x^2)\\,dx$."
-    },
-    {
-      "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Find k Given a Definite Integral",
-      "title_he": "דוגמה פתורה 3 — מציאת k בהינתן אינטגרל מסוים",
-      "body_en_md": "**Problem:** Find $k > 0$ such that $\\displaystyle\\int_0^k (3x^2 - 1)\\,dx = 6$.\n\n### Move 1 — Evaluate the integral in terms of $k$\n$$\\int_0^k (3x^2 - 1)\\,dx = \\left[x^3 - x\\right]_0^k = (k^3 - k) - 0 = k^3 - k$$\n\n### Move 2 — Set up the equation\n$$k^3 - k = 6 \\implies k^3 - k - 6 = 0$$\n\n### Move 3 — Solve using rational root test\nTry integer roots of $6$: $k = 2$ gives $8 - 2 - 6 = 0$ ✓.\nFactor by grouping or synthetic division: $k^3 - k - 6 = (k - 2)(k^2 + 2k + 3)$.\nThe quadratic has $\\Delta = 4 - 12 < 0$, so no other real roots. Since $k > 0$, the only solution is $k = 2$.\n\n**Verify:** $\\int_0^2 (3x^2 - 1)\\,dx = [x^3 - x]_0^2 = 8 - 2 = 6$ ✓. Differentiating $x^3 - x$ gives $3x^2 - 1$, confirming the antiderivative setup.\n\n**Exam note:** If no integer root works, use the cubic formula or state that the exam would adjust the target value. On 4-unit Bagrut, integer answers are the norm for parameter problems.\n\n**Answer:** $k = 2$. Bagrut problems choose the right-hand side so the cubic has a clean integer root — always test small positive integers first.\n\n**Note:** Parametric integral problems always follow: integrate symbolically, equate, solve, verify by re-substitution.",
-      "body_he_md": "**בעיה:** מצאו $k > 0$ כך ש-$\\displaystyle\\int_0^k (3x^2 - 1)\\,dx = 6$.\n\n### צעד 1 — חישוב האינטגרל ב-$k$\n$$\\int_0^k (3x^2 - 1)\\,dx = \\left[x^3 - x\\right]_0^k = k^3 - k$$\n\n### צעד 2 — הצבת המשוואה\n$$k^3 - k = 6 \\implies k^3 - k - 6 = 0$$\n\n### צעד 3 — פתרון עם בדיקת שורשים רציונליים\nנסו $k = 2$: $8 - 2 - 6 = 0$ ✓.\nפירוק: $k^3 - k - 6 = (k - 2)(k^2 + 2k + 3)$.\nהמשוואה הריבועית עם $\\Delta < 0$ — אין שורשים ממשיים נוספים. מאחר $k > 0$, הפתרון היחיד הוא $k = 2$.\n\n**אימות:** $\\int_0^2 (3x^2 - 1)\\,dx = 8 - 2 = 6$ ✓. גזירה של $x^3 - x$ נותנת $3x^2 - 1$, מאמתת את הגדרת הפונקציה הקדומה.\n\n**הערה לבחינה:** אם אין שורש שלם, משתמשים בנוסחת המישור השלישי — אך בבגרות 4 יח' התשובות שלמות בדרך כלל.\n\n**תשובה:** $k = 2$. בבגרות בוחרים את הצד הימני כך שלמישור השלישי יש שורש שלם — תמיד בדקו שלמים חיוביים קטנים ראשונים.\n\n**הערה:** בעיות אינטגרל פרמטרי תמיד: אינטגרל סימבולי, השוואה, פתרון, אימות בהצבה חוזרת."
+      "title_en": "Working out an integral, line by line",
+      "title_he": "מחשבים אינטגרל, שורה אחרי שורה",
+      "body_en_md": "The rule for an antiderivative is the reverse of differentiating: add $1$ to the power, and divide by the new power.\n\n**Work out $\\int_1^4\\left(2x+3\\sqrt{x}\\right)dx$.**\n\n1. Write as powers: $2x+3x^{\\frac12}$.\n2. An antiderivative of $2x$: $x^2$. Of $3x^{\\frac12}$: $3x^{\\frac32}:\\frac32=2x^{\\frac32}$, which is $2x\\sqrt{x}$.\n3. $F(x)=x^2+2x\\sqrt{x}$.\n4. $F(4)=16+16=32$. $F(1)=1+2=3$.\n5. $32-3=29$.\n\n**Differentiate to check:** the derivative of $F$ is $2x+3\\sqrt{x}$.",
+      "body_he_md": "הכלל לקדומה הפוך מגזירה: מוסיפים $1$ לחזקה, ומחלקים בחזקה החדשה.\n\n**חשבו את $\\int_1^4\\left(2x+3\\sqrt{x}\\right)dx$.**\n\n1. כותבים כחזקות: $2x+3x^{\\frac12}$.\n2. קדומה של $2x$: $x^2$. קדומה של $3x^{\\frac12}$: $3x^{\\frac32}:\\frac32=2x^{\\frac32}$, שזה $2x\\sqrt{x}$.\n3. $F(x)=x^2+2x\\sqrt{x}$.\n4. $F(4)=16+16=32$. $F(1)=1+2=3$.\n5. $32-3=29$.\n\n**בדיקה בנגזרת:** גוזרים את $F$ ומקבלים $2x+3\\sqrt{x}$.",
+      "step": {
+        "key_he": "שימו כל הצבה בסוגריים. אם $F$ של ההתחלה שלילי, המינוס הופך לפלוס.",
+        "key_en": "Put each substitution in brackets. If $F$ of the start is negative, the minus turns into a plus.",
+        "tries": [
+          {
+            "prompt_he": "$\\int_0^2(x^3+1)\\,dx$. כמה יוצא?",
+            "prompt_en": "$\\int_0^2(x^3+1)\\,dx$. What do you get?",
+            "accept": [
+              "6"
+            ],
+            "hint_he": "$F(x)=\\frac{x^4}{4}+x$",
+            "hint_en": "$F(x)=\\frac{x^4}{4}+x$",
+            "right_he": "$F(2)-F(0)=4+2-0=6$.",
+            "right_en": "$F(2)-F(0)=4+2-0=6$.",
+            "slips": [
+              {
+                "answer": "18",
+                "say_he": "שכחתם לחלק בחזקה החדשה, 4.",
+                "say_en": "You forgot to divide by the new power, 4."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מהי קדומה של $\\sqrt{x}$?",
+            "prompt_en": "What is an antiderivative of $\\sqrt{x}$?",
+            "options_he": [
+              "$\\frac23x\\sqrt{x}$",
+              "$\\frac32x\\sqrt{x}$",
+              "$\\frac{1}{2\\sqrt{x}}$"
+            ],
+            "options_en": [
+              "$\\frac23x\\sqrt{x}$",
+              "$\\frac32x\\sqrt{x}$",
+              "$\\frac{1}{2\\sqrt{x}}$"
+            ],
+            "correct": 0,
+            "hint_he": "גזרו כל תשובה ובדקו.",
+            "hint_en": "Differentiate each answer and check.",
+            "right_he": "$x\\sqrt{x}=x^{\\frac32}$, והנגזרת של $\\frac23x^{\\frac32}$ היא $x^{\\frac12}=\\sqrt{x}$.",
+            "right_en": "$x\\sqrt{x}=x^{\\frac32}$, and the derivative of $\\frac23x^{\\frac32}$ is $x^{\\frac12}=\\sqrt{x}$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "The Definite Integral Is Accumulated Area — and the FTC Ties It to Antiderivatives",
-      "title_he": "האינטגרל המסוים הוא שטח מצטבר — והמשפט היסודי קושר אותו לפונקציות קדומות",
-      "body_en_md": "At the 4-point level, integration is two ideas that the **Fundamental Theorem of Calculus (FTC)** welds together: the definite integral *means* accumulated area, and you *compute* it using antiderivatives. Understanding the link is what makes the mechanics make sense.\n\n### What the definite integral means\n$\\displaystyle\\int_a^b f(x)\\,dx$ is the **signed area** between the curve $y=f(x)$ and the $x$-axis from $x=a$ to $x=b$. 'Signed' matters: area above the axis counts as **positive**, area below counts as **negative**. So an integral can be zero even when there is plenty of area — the pieces above and below cancel. It is built as a limit of thin rectangles ($\\sum f(x_i)\\,\\Delta x$) whose widths shrink to zero.\n\n### The Fundamental Theorem: the shortcut\nComputing that limit directly is hopeless for most functions. The FTC rescues us:\n$$\\int_a^b f(x)\\,dx = F(b) - F(a), \\qquad \\text{where } F'(x)=f(x).$$\nFind **any** antiderivative $F$, evaluate at the endpoints, subtract. The area problem and the antiderivative problem turn out to be the *same* problem — this is arguably the most important theorem in all of calculus, because it converts an infinite sum into two evaluations.\n\n### Why no $+C$ for definite integrals\nThe arbitrary constant cancels in the subtraction: $(F(b)+C)-(F(a)+C)=F(b)-F(a)$. So for a *definite* integral the constant is irrelevant — but for an *indefinite* integral (which represents the whole family of antiderivatives) you must always write $+C$.\n\n### The signed-area subtlety in practice\nIf a problem asks for the **total geometric area** (not net signed area) where the curve crosses the axis, you cannot just integrate across the crossing — the parts would cancel. Instead, find the zeros, split the integral at each crossing, and add the **absolute values** of the pieces. Missing this is the classic 4-point trap.\n\n### Area between two curves\nThe same idea extends: the area between $y=f(x)$ (upper) and $y=g(x)$ (lower) over $[a,b]$ is\n$$\\int_a^b \\big(f(x)-g(x)\\big)\\,dx.$$\nAlways integrate (top − bottom); if the curves cross, split the interval where they swap order. This single formula handles the whole family of 'area enclosed between curves' problems.",
-      "body_he_md": "ברמת 4 יחידות, אינטגרציה היא שני רעיונות שה**משפט היסודי של החשבון האינפיניטסימלי** מלחים יחד: האינטגרל המסוים *מסמן* שטח מצטבר, ואותו *מחשבים* בעזרת פונקציות קדומות. הבנת הקשר היא מה שגורם למכניקה להיות הגיונית.\n\n### מה האינטגרל המסוים אומר\n$\\displaystyle\\int_a^b f(x)\\,dx$ הוא ה**שטח המסומן** בין העקומה $y=f(x)$ לציר ה-$x$ מ-$x=a$ עד $x=b$. ה'מסומן' חשוב: שטח מעל הציר נספר כ**חיובי**, שטח מתחתיו נספר כ**שלילי**. ולכן אינטגרל יכול להיות אפס גם כשיש הרבה שטח — החלקים מעל ומתחת מתבטלים. הוא נבנה כגבול של מלבנים דקים ($\\sum f(x_i)\\,\\Delta x$) שרוחבם מתכווץ לאפס.\n\n### המשפט היסודי: הקיצור\nחישוב הגבול הזה ישירות חסר-סיכוי לרוב הפונקציות. המשפט היסודי מציל אותנו:\n$$\\int_a^b f(x)\\,dx = F(b) - F(a),$$\nכאשר $F'(x)=f(x)$.\nמצאו **כל** פונקציה קדומה $F$, הציבו בקצוות, החסירו. בעיית השטח ובעיית הפונקציה הקדומה מתגלות כ*אותה* בעיה — זהו ככל הנראה המשפט החשוב ביותר בכל החשבון, כי הוא ממיר סכום אינסופי לשתי הצבות.\n\n### למה אין $+C$ באינטגרלים מסוימים\nהקבוע השרירותי מתבטל בחיסור: $(F(b)+C)-(F(a)+C)=F(b)-F(a)$. ולכן עבור אינטגרל *מסוים* הקבוע לא רלוונטי — אך עבור אינטגרל *לא-מסוים* (המייצג את כל משפחת הפונקציות הקדומות) חובה תמיד לכתוב $+C$.\n\n### דקות השטח-המסומן בפועל\nאם בעיה מבקשת את ה**שטח הגיאומטרי הכולל** (לא שטח מסומן נטו) היכן שהעקומה חוצה את הציר, אי אפשר פשוט לאנטגרל מעבר לחציה — החלקים היו מתבטלים. במקום זאת, מצאו את האפסים, פצלו את האינטגרל בכל חציה, וחברו את הערכים ה**מוחלטים** של החלקים. החמצת זה היא מלכודת ה-4 יחידות הקלאסית.\n\n### שטח בין שתי עקומות\nאותו רעיון מתרחב: השטח בין $y=f(x)$ (עליונה) ל-$y=g(x)$ (תחתונה) על $[a,b]$ הוא\n$$\\int_a^b \\big(f(x)-g(x)\\big)\\,dx.$$\nתמיד אנטגרלו (עליונה − תחתונה); אם העקומות חוצות, פצלו את הקטע היכן שהן מחליפות סדר. נוסחה יחידה זו מטפלת בכל משפחת בעיות 'השטח הכלוא בין עקומות'."
+      "title_en": "And if the graph is below the axis?",
+      "title_he": "ומה אם הגרף מתחת לציר?",
+      "body_en_md": "A negative rate says that water is **leaving** the bucket. So when the graph is below the axis, the integral comes out **negative**. But an area is always positive.\n\nFor example, $\\int_0^2(x^2-4)\\,dx=\\frac83-8=-\\frac{16}{3}$. The area is $\\frac{16}{3}$.\n\nWhen the graph crosses the axis, do not work it all out at once. Find where it crosses, work out each part on its own, and add the areas as positive numbers.",
+      "body_he_md": "קצב שלילי אומר שמים **יוצאים** מהדלי. לכן כשהגרף מתחת לציר, האינטגרל יוצא **שלילי**. אבל שטח הוא תמיד חיובי.\n\nלדוגמה, $\\int_0^2(x^2-4)\\,dx=\\frac83-8=-\\frac{16}{3}$. השטח הוא $\\frac{16}{3}$.\n\nכשהגרף חוצה את הציר, לא מחשבים הכול בבת אחת. מוצאים איפה הוא חוצה, מחשבים כל חלק לבד, ומחברים את השטחים כמספרים חיוביים.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              3.5
+            ],
+            "y": [
+              -5,
+              6.5
+            ],
+            "curves": [
+              {
+                "f": "x^2-4"
+              }
+            ],
+            "xticks": [
+              2,
+              3
+            ],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "x^2-4",
+                "from": 0,
+                "to": 2
+              },
+              {
+                "f": "x^2-4",
+                "from": 2,
+                "to": 3
+              }
+            ],
+            "caption_he": "חלק אחד מתחת לציר וחלק אחד מעליו.",
+            "caption_en": "One part below the axis and one part above it."
+          }
+        ],
+        "key_he": "לפני שמחשבים שטח: איפה הגרף חוצה את הציר?",
+        "key_en": "Before working out an area: where does the graph cross the axis?",
+        "tries": [
+          {
+            "prompt_he": "$\\int_0^4(x-2)\\,dx=0$. ומה ה**שטח** בין הישר $y=x-2$ לציר $x$ מ-$0$ עד $4$?",
+            "prompt_en": "$\\int_0^4(x-2)\\,dx=0$. And what is the **area** between the line $y=x-2$ and the $x$ axis from $0$ to $4$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "שני משולשים, אחד מתחת ואחד מעל.",
+            "hint_en": "Two triangles, one below and one above.",
+            "right_he": "כל משולש 2 על 2, שטחו 2. ביחד 4.",
+            "right_en": "Each triangle is 2 by 2, with area 2. Together 4.",
+            "slips": [
+              {
+                "answer": "0",
+                "say_he": "האינטגרל אפס כי החלקים מתקזזים. שטחים לא מתקזזים.",
+                "say_en": "The integral is zero because the parts cancel out. Areas do not cancel."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Total Area When the Curve Crosses the Axis",
-      "title_he": "דוגמה פתורה 4 — שטח כולל כשהעקומה חוצה את הציר",
-      "body_en_md": "**Problem.** Find the **total area** enclosed between $y = x^2 - 1$ and the $x$-axis from $x=0$ to $x=2$.\n\n### Step 1: Find where the curve crosses the axis\nSet $x^2-1=0 \\Rightarrow x=\\pm 1$. Inside $[0,2]$ the crossing is at $x=1$. This split point is essential — the curve is *below* the axis on $[0,1]$ and *above* it on $[1,2]$.\n\n### Step 2: Recognize why we cannot integrate straight across\nA single integral $\\int_0^2 (x^2-1)\\,dx$ would let the negative area on $[0,1]$ cancel the positive area on $[1,2]$, giving net signed area — not the total geometric area asked for. So split at $x=1$ and take absolute values.\n\n### Step 3: The antiderivative\n$$F(x) = \\frac{x^3}{3} - x.$$\n\n### Step 4: First piece on [0,1] (below axis → will be negative)\n$$\\int_0^1 (x^2-1)\\,dx = \\left[\\tfrac{x^3}{3}-x\\right]_0^1 = \\left(\\tfrac13-1\\right) - 0 = -\\tfrac23.$$\nIts geometric area is $\\left|-\\tfrac23\\right| = \\tfrac23$.\n\n### Step 5: Second piece on [1,2] (above axis → positive)\n$$\\int_1^2 (x^2-1)\\,dx = \\left[\\tfrac{x^3}{3}-x\\right]_1^2 = \\left(\\tfrac83-2\\right) - \\left(\\tfrac13-1\\right) = \\tfrac23 - \\left(-\\tfrac23\\right) = \\tfrac43.$$\n\n### Step 6: Add the absolute values\n$$\\text{Total area} = \\tfrac23 + \\tfrac43 = \\tfrac63 = 2.$$\n\n**Answer:** total enclosed area $= 2$.\n\n**Meta-comment.** Had we naively computed $\\int_0^2(x^2-1)\\,dx = -\\tfrac23+\\tfrac43 = \\tfrac23$, we would have reported the *net signed* area, missing half the geometry. Splitting at the zero and summing absolute values is exactly the signed-area subtlety from the theory — the difference between a wrong answer and full marks.",
-      "body_he_md": "**בעיה.** מצאו את ה**שטח הכולל** הכלוא בין $y = x^2 - 1$ לציר ה-$x$ מ-$x=0$ עד $x=2$.\n\n### שלב 1: מצאו היכן העקומה חוצה את הציר\nהציבו $x^2-1=0 \\Rightarrow x=\\pm 1$. בתוך $[0,2]$ החציה ב-$x=1$. נקודת פיצול זו חיונית — העקומה *מתחת* לציר על $[0,1]$ ו*מעליו* על $[1,2]$.\n\n### שלב 2: הבינו למה אי אפשר לאנטגרל ישר מעבר\nאינטגרל יחיד $\\int_0^2 (x^2-1)\\,dx$ היה מאפשר לשטח השלילי על $[0,1]$ לבטל את השטח החיובי על $[1,2]$, ונותן שטח מסומן נטו — לא השטח הגיאומטרי הכולל שהתבקש. ולכן פצלו ב-$x=1$ וקחו ערכים מוחלטים.\n\n### שלב 3: הפונקציה הקדומה\n$$F(x) = \\frac{x^3}{3} - x.$$\n\n### שלב 4: החלק הראשון על [0,1] (מתחת לציר → יהיה שלילי)\n$$\\int_0^1 (x^2-1)\\,dx = \\left[\\tfrac{x^3}{3}-x\\right]_0^1 = \\left(\\tfrac13-1\\right) - 0 = -\\tfrac23.$$\nשטחו הגיאומטרי הוא $\\left|-\\tfrac23\\right| = \\tfrac23$.\n\n### שלב 5: החלק השני על [1,2] (מעל הציר → חיובי)\n$$\\int_1^2 (x^2-1)\\,dx = \\left[\\tfrac{x^3}{3}-x\\right]_1^2 = \\left(\\tfrac83-2\\right) - \\left(\\tfrac13-1\\right) = \\tfrac23 - \\left(-\\tfrac23\\right) = \\tfrac43.$$\n\n### שלב 6: חברו את הערכים המוחלטים\nשטח כולל $= \\tfrac23 + \\tfrac43 = \\tfrac63 = 2$.\n\n**תשובה:** שטח כלוא כולל $= 2$.\n\n**הערת סיכום.** אילו חישבנו בתמימות $\\int_0^2(x^2-1)\\,dx = -\\tfrac23+\\tfrac43 = \\tfrac23$, היינו מדווחים את השטח ה*מסומן נטו*, ומחמיצים חצי מהגיאומטריה. פיצול באפס וחיבור ערכים מוחלטים הוא בדיוק דקות השטח-המסומן מהתאוריה — ההבדל בין תשובה שגויה לציון מלא."
+      "title_en": "The area between two graphs",
+      "title_he": "שטח בין שני גרפים",
+      "body_en_md": "The area between two graphs: from the area under the **upper** one, take away the area under the **lower** one.\n\n**Find the area between $y=4x-x^2$ and $y=x$.**\n\n1. Where do they meet? $4x-x^2=x$, so $3x-x^2=0$: $x=0$ or $x=3$.\n2. Which is on top? Put in $x=1$: the parabola gives $3$, the line $1$. The parabola is on top.\n3. Upper minus lower: $(4x-x^2)-x=3x-x^2$.\n4. An antiderivative: $\\frac{3x^2}{2}-\\frac{x^3}{3}$.\n5. Put in the numbers: $\\left(\\frac{27}{2}-9\\right)-0=4.5$.",
+      "body_he_md": "שטח בין שני גרפים: מהשטח שמתחת ל**עליון** מורידים את השטח שמתחת ל**תחתון**.\n\n**מצאו את השטח שבין $y=4x-x^2$ ו-$y=x$.**\n\n1. איפה הם נפגשים? $4x-x^2=x$, ולכן $3x-x^2=0$: $x=0$ או $x=3$.\n2. מי למעלה? מציבים $x=1$: הפרבולה $3$, הישר $1$. הפרבולה למעלה.\n3. עליון פחות תחתון: $(4x-x^2)-x=3x-x^2$.\n4. קדומה: $\\frac{3x^2}{2}-\\frac{x^3}{3}$.\n5. מציבים: $\\left(\\frac{27}{2}-9\\right)-0=4.5$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              4.5
+            ],
+            "y": [
+              -0.8,
+              5
+            ],
+            "curves": [
+              {
+                "f": "4x-x^2"
+              },
+              {
+                "f": "x",
+                "tone": "accent"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "4x-x^2",
+                "g": "x",
+                "from": 0,
+                "to": 3
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  3,
+                  3
+                ],
+                "text": "(3, 3)"
+              }
+            ],
+            "caption_he": "השטח כלוא בין הפרבולה לישר.",
+            "caption_en": "The area is trapped between the parabola and the line."
+          }
+        ],
+        "key_he": "נקודות המפגש הן הגבולות. עליון פחות תחתון הוא מה שמחשבים.",
+        "key_en": "The meeting points are the limits. Upper minus lower is what you integrate.",
+        "tries": [
+          {
+            "prompt_he": "מצאו את השטח שבין $y=6x-x^2$ ל-$y=0$ (ציר $x$).",
+            "prompt_en": "Find the area between $y=6x-x^2$ and $y=0$ (the $x$ axis).",
+            "accept": [
+              "36"
+            ],
+            "hint_he": "הגבולות $0$ ו-$6$. $F(x)=3x^2-\\frac{x^3}{3}$.",
+            "hint_en": "The limits are $0$ and $6$. $F(x)=3x^2-\\frac{x^3}{3}$.",
+            "right_he": "$108-72=36$.",
+            "right_en": "$108-72=36$."
+          }
+        ]
+      }
     },
     {
-      "kind": "theory",
-      "title_en": "An integral is not always an area",
-      "title_he": "אינטגרל הוא לא תמיד שטח",
-      "body_en_md": "Compute $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. The antiderivative is $F(x)=\\dfrac{x^3}{3}-x^2$, so\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nWe got $0$. But there is certainly some area between the graph and the axis! What happened?\n\nThe integral counts area **above** the axis as positive and area **below** it as negative. The function $x^2-2x=x(x-2)$ is negative between $0$ and $2$ and positive between $2$ and $3$:\n\n- From $0$ to $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- From $2$ to $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nThe two cancelled out. To find the **area**, split at the point where the graph crosses the axis and flip the sign of the negative part:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**The habit:** when a question asks for area, first check where the function crosses the axis. An area cannot come out zero or negative.\n\n**And a check you can always do:** differentiate $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. We are back at the function, so the antiderivative is right.",
-      "body_he_md": "חשבו את $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. הפונקציה הקדומה היא $F(x)=\\dfrac{x^3}{3}-x^2$, ולכן\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nקיבלנו $0$. אבל בין הגרף לציר בוודאי יש שטח! מה קרה?\n\nהאינטגרל סופר שטח **מעל** הציר כחיובי ושטח **מתחת** לציר כשלילי. הפונקציה $x^2-2x=x(x-2)$ שלילית בין $0$ ל-$2$ וחיובית בין $2$ ל-$3$:\n\n- מ-$0$ עד $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- מ-$2$ עד $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nהשניים ביטלו זה את זה. כדי למצוא **שטח** מפצלים בנקודת החיתוך עם הציר והופכים את הסימן של החלק השלילי:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**ההרגל:** כששואלים על שטח, קודם בודקים איפה הפונקציה חותכת את הציר. שטח לא יכול לצאת אפס או שלילי.\n\n**ובדיקה שתמיד אפשר לעשות:** גוזרים את $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. חזרנו לפונקציה, ולכן הפונקציה הקדומה נכונה."
+      "kind": "worked_example",
+      "title_en": "An area made of two parts",
+      "title_he": "שטח שמורכב משני חלקים",
+      "body_en_md": "**Find the area bounded by $y=x^2$, the line $y=6-x$ and the $x$ axis, in the first quadrant.**\n\n1. Meeting point: $x^2=6-x$, so $x^2+x-6=0$ and $x=2$ (the solution $-3$ is not in the first quadrant).\n2. The line meets the $x$ axis at $x=6$.\n3. Up to $2$ the area is under the parabola. From $2$ it is under the line.\n4. First part: $\\int_0^2x^2\\,dx=\\frac83$.\n5. Second part: a triangle with base $4$ and height $4$, and its area is $8$.\n6. Together: $\\frac83+8=\\frac{32}{3}\\approx10.67$.",
+      "body_he_md": "**מצאו את השטח המוגבל על ידי $y=x^2$, הישר $y=6-x$ וציר $x$, ברביע הראשון.**\n\n1. מפגש: $x^2=6-x$, ולכן $x^2+x-6=0$ ו-$x=2$ (הפתרון $-3$ לא ברביע הראשון).\n2. הישר פוגש את ציר $x$ ב-$x=6$.\n3. עד $2$ השטח נמצא מתחת לפרבולה. מ-$2$ הוא מתחת לישר.\n4. חלק ראשון: $\\int_0^2x^2\\,dx=\\frac83$.\n5. חלק שני: משולש שבסיסו $4$ וגובהו $4$, ושטחו $8$.\n6. ביחד: $\\frac83+8=\\frac{32}{3}\\approx10.67$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.3,
+              6.8
+            ],
+            "y": [
+              -0.8,
+              6.8
+            ],
+            "curves": [
+              {
+                "f": "x^2",
+                "from": 0,
+                "to": 2.5
+              },
+              {
+                "f": "6-x",
+                "from": 0,
+                "to": 6.4,
+                "tone": "accent"
+              }
+            ],
+            "xticks": [
+              2,
+              6
+            ],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "x^2",
+                "from": 0,
+                "to": 2
+              },
+              {
+                "f": "6-x",
+                "from": 2,
+                "to": 6
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  4
+                ],
+                "text": "(2, 4)"
+              }
+            ],
+            "caption_he": "הגבול העליון מתחלף ב-2.",
+            "caption_en": "The upper boundary changes at 2."
+          }
+        ],
+        "key_he": "הגבול העליון מתחלף? חותכים שם ומחשבים שני חלקים.",
+        "key_en": "Does the upper boundary change? Cut there and work out two parts.",
+        "tries": [
+          {
+            "prompt_he": "$y=x^2$, הישר $y=2-x$ וציר $x$, ברביע הראשון. באיזה $x$ חותכים?",
+            "prompt_en": "$y=x^2$, the line $y=2-x$ and the $x$ axis, in the first quadrant. At which $x$ do you cut?",
+            "accept": [
+              "1"
+            ],
+            "hint_he": "$x^2=2-x$",
+            "hint_en": "$x^2=2-x$",
+            "right_he": "$x^2+x-2=0$, ולכן $x=1$.",
+            "right_en": "$x^2+x-2=0$, so $x=1$."
+          }
+        ]
+      }
     },
     {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Integration Strategy",
-      "title_he": "מדריך שיטה — אסטרטגיית אינטגרציה",
-      "body_en_md": "| Task | Method |\n|------|--------|\n| Antiderivative of $x^n$ | $\\dfrac{x^{n+1}}{n+1} + C$ (check $n \\ne -1$) |\n| Polynomial antiderivative | Integrate term by term; do not forget $+C$ |\n| Definite integral | Find $F$, then $F(b) - F(a)$ with bracket notation |\n| Area under curve (all positive) | $\\int_a^b f(x)\\,dx$ directly |\n| Area under curve (crosses axis) | Split at roots; add absolute values of each piece |\n| Area between curves | Intersections → test point → $\\int (\\text{top} - \\text{bottom})\\,dx$ |\n| Parametric integral | Evaluate integral, set equal to target, solve algebraically |\n| Motion: displacement | $\\int v\\,dt$ (signed); distance = $\\int |v|\\,dt$ split at zeros |\n\n**Strategy:** Read the question type first — indefinite, definite, area, or parameter. Sketch when geometry is involved. Write $[F(x)]_a^b$ before substituting numbers; partial credit depends on showing FTC setup.",
-      "body_he_md": "| משימה | שיטה |\n|-------|------|\n| פונקציה קדומה של $x^n$ | $\\dfrac{x^{n+1}}{n+1} + C$ (בדקו $n \\ne -1$) |\n| פונקציה קדומה של פולינום | אינטגרלו איבר-איבר; אל תשכחו $+C$ |\n| אינטגרל מסוים | מצאו $F$, אז $F(b) - F(a)$ עם סימון סוגריים |\n| שטח מתחת לעקומה (הכל חיובי) | $\\int_a^b f(x)\\,dx$ ישירות |\n| שטח מתחת לעקומה (חוצה ציר) | פצלו בשורשים; הוסיפו ערכים מוחלטים |\n| שטח בין עקומות | חיתוכים → נקודת בדיקה → $\\int (\\text{upper} - \\text{lower})\\,dx$ |\n| אינטגרל פרמטרי | חשבו אינטגרל, השוו ליעד, פתרו אלגברית |\n| תנועה: הזזה | $\\int v\\,dt$ (מכוון); מרחק = $\\int |v|\\,dt$ עם פיצול |\n\n**אסטרטגיה:** קראו תחילה את סוג השאלה — לא-מסוים, מסוים, שטח או פרמטר. סרטטו כשיש גיאומטריה. כתבו $[F(x)]_a^b$ לפני הצבת מספרים; נקודות חלקיות תלויות בהצגת משפט היסוד."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים לתרגול",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Find the antiderivative of $f(x) = 4x^3 - 2x + 7$.",
-          "body_he": "מצאו את הפונקציה הקדומה של $f(x) = 4x^3 - 2x + 7$.",
-          "solution_en": "F(x) = x⁴ − x² + 7x + C.",
-          "solution_he": "F(x) = x⁴ − x² + 7x + C.",
-          "points": 4
-        },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Compute $\\displaystyle\\int_1^3 (x + 2)\\,dx$.",
-          "body_he": "חשבו $\\displaystyle\\int_1^3 (x + 2)\\,dx$.",
-          "solution_en": "F(x)=x²/2+2x. F(3)−F(1)=(9/2+6)−(1/2+2)=10.5−2.5=8.",
-          "solution_he": "F(x)=x²/2+2x. F(3)−F(1)=10.5−2.5=8.",
-          "points": 4
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Compute $\\displaystyle\\int_0^2 e^x\\,dx$.",
-          "body_he": "חשבו $\\displaystyle\\int_0^2 e^x\\,dx$.",
-          "solution_en": "F(x)=eˣ. F(2)−F(0)=e²−1≈6.389.",
-          "solution_he": "F(x)=eˣ. F(2)−F(0)=e²−1≈6.389.",
-          "points": 4
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Find the antiderivative of $f(x) = \\frac{1}{x}$ for $x > 0$.",
-          "body_he": "מצאו את הפונקציה הקדומה של $f(x) = \\frac{1}{x}$ עבור $x > 0$.",
-          "solution_en": "F(x) = ln(x) + C.",
-          "solution_he": "F(x) = ln(x) + C.",
-          "points": 4
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Find the area under $f(x) = x^2 - 2x$ between its roots.",
-          "body_he": "מצאו את השטח מתחת ל-$f(x) = x^2 - 2x$ בין שורשיה.",
-          "solution_en": "Roots: x=0 and x=2. f is negative between them, so area = |∫₀² (x²−2x)dx| = |[x³/3−x²]₀²| = |8/3−4| = 4/3.",
-          "solution_he": "שורשים: x=0 ו-x=2. f שלילית ביניהם, לכן שטח = |∫₀² (x²−2x)dx| = |8/3−4| = 4/3.",
-          "points": 7
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Compute $\\displaystyle\\int_0^{\\pi/2} \\sin x\\,dx$.",
-          "body_he": "חשבו $\\displaystyle\\int_0^{\\pi/2} \\sin x\\,dx$.",
-          "solution_en": "F(x)=−cosx. F(π/2)−F(0) = −cos(π/2)+cos(0) = 0+1 = 1.",
-          "solution_he": "F(x)=−cosx. F(π/2)−F(0) = 0+1 = 1.",
-          "points": 7
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find the area between $y = x$ and $y = x^2$ for $0 \\le x \\le 1$.",
-          "body_he": "מצאו את השטח בין $y = x$ ו-$y = x^2$ עבור $0 \\le x \\le 1$.",
-          "solution_en": "x≥x² on [0,1]. Area = ∫₀¹(x−x²)dx = [x²/2−x³/3]₀¹ = 1/2−1/3 = 1/6.",
-          "solution_he": "x≥x² ב-[0,1]. שטח = ∫₀¹(x−x²)dx = 1/2−1/3 = 1/6.",
-          "points": 7
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Find $k > 0$ such that $\\displaystyle\\int_0^k x^2\\,dx = 9$.",
-          "body_he": "מצאו $k > 0$ כך ש-$\\displaystyle\\int_0^k x^2\\,dx = 9$.",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nk³/3 = 9 → k³ = 27 → k = 3.",
-          "solution_he": "k³/3 = 9 → k³ = 27 → k = 3.",
-          "points": 7
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Compute $\\displaystyle\\int_1^e \\frac{1}{x}\\,dx$ and interpret geometrically.",
-          "body_he": "חשבו $\\displaystyle\\int_1^e \\frac{1}{x}\\,dx$ ופרשו גיאומטרית.",
-          "solution_en": "F(x)=ln(x). F(e)−F(1) = 1−0 = 1. Area under y=1/x from x=1 to x=e is exactly 1 square unit.",
-          "solution_he": "F(x)=ln(x). F(e)−F(1) = 1. השטח מתחת ל-y=1/x מ-x=1 עד x=e הוא בדיוק 1 יחידה רבועית.",
-          "points": 7
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Find the total area enclosed between $f(x) = x^3 - x$ and the x-axis.",
-          "body_he": "מצאו את השטח הכולל הכלוא בין $f(x) = x^3 - x$ לציר $x$.",
-          "solution_en": "Roots: x=−1, 0, 1. f≥0 on [−1,0] (check: f(−0.5)=−0.125+0.5>0 ✓). f≤0 on [0,1]. Total area = |∫₋₁⁰(x³−x)dx| + |∫₀¹(x³−x)dx|. Each = |[x⁴/4−x²/2]| = |1/4−1/2| = 1/4. Total = 1/2.",
-          "solution_he": "שורשים: x=−1, 0, 1. שטח כולל = 2·|∫₀¹(x³−x)dx| = 2·|[x⁴/4−x²/2]₀¹| = 2·1/4 = 1/2.",
-          "points": 10
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Find the area enclosed between $y = e^x$, $y = 0$, $x = 0$, and $x = 2$. Then find the area between $y = e^x$ and $y = e^2 - e^{2-x}$ on $[0,2]$.",
-          "body_he": "מצאו את השטח הכלוא בין $y = e^x$, $y = 0$, $x = 0$ ו-$x = 2$. ואז מצאו את השטח בין $y = e^x$ ל-$y = e^2 - e^{2-x}$ ב-$[0,2]$.",
-          "solution_en": "First: $\\int_0^2 e^x\\,dx = e^2-1$. Second (area between $y=e^x$ and $y=1$ on $[0,2]$): $\\int_0^2(e^x-1)\\,dx = e^2-3$.",
-          "solution_he": "ראשון: ∫₀² eˣdx = e²−1. שני (בין eˣ ל-1): ∫₀²(eˣ−1)dx = e²−3.",
-          "points": 10
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "Find $a$ such that $\\displaystyle\\int_0^a (2x - 4)\\,dx = 0$.",
-          "body_he": "מצאו $a$ כך ש-$\\displaystyle\\int_0^a (2x - 4)\\,dx = 0$.",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n[x²−4x]₀ᵃ = a²−4a = 0 → a(a−4) = 0 → a=0 or a=4. Since a≠0, a=4.",
-          "solution_he": "[x²−4x]₀ᵃ = a²−4a = 0 → a(a−4) = 0 → a=0 או a=4. מאחר a≠0, a=4.",
-          "points": 10
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "A particle moves with velocity $v(t) = t^2 - 4t + 3$ m/s. Find (a) total displacement from $t=0$ to $t=4$, (b) total distance traveled.",
-          "body_he": "חלקיק נע עם מהירות $v(t) = t^2 - 4t + 3$ מ/ש. מצאו (א) הזזה כוללת מ-$t=0$ עד $t=4$, (ב) מרחק כולל שנסע.",
-          "solution_en": "(a) Displacement = ∫₀⁴(t²−4t+3)dt = [t³/3−2t²+3t]₀⁴ = (64/3−32+12) = 64/3−20 = 4/3. (b) v=0 at t=1 and t=3. Distance = |∫₀¹v dt|+|∫₁³v dt|+|∫₃⁴v dt| = |4/3|+|−4/3|+|4/3| = 4. Actually: ∫₀¹=5/3, ∫₁³=−4/3, ∫₃⁴=1/3. Total distance=5/3+4/3+1/3=10/3.",
-          "solution_he": "(א) הזזה = ∫₀⁴(t²−4t+3)dt = 4/3. (ב) v=0 ב-t=1 ו-t=3. מרחק = |∫₀¹|+|∫₁³|+|∫₃⁴| = 5/3+4/3+1/3 = 10/3.",
-          "points": 10
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Top 3 Mistakes to Avoid",
-      "title_he": "3 הטעויות הנפוצות ביותר",
-      "body_en_md": "**Mistake 1 — Forgetting $+C$ in indefinite integrals.**\nEvery antiderivative differs by a constant. Omitting $+C$ on $\\int f(x)\\,dx$ loses marks even when the rest is correct. Definite integrals do not need $+C$ because it cancels in $F(b) - F(a)$.\n\n**Mistake 2 — Using signed area instead of geometric area.**\nIf $f(x) < 0$ on part of $[a,b]$, the definite integral subtracts that region. For **area**, split at roots and integrate $|f(x)|$ or take absolute value of each piece. A classic trap: $\\int_{-1}^{1} x\\,dx = 0$ but geometric area $= 1$.\n\n**Mistake 3 — Wrong limits or wrong top-minus-bottom for area between curves.**\nLimits must be intersection $x$-values, not arbitrary bounds from the question stem. Always test which curve is on top — swapping gives a negative area. If curves cross inside $[a,b]$, split at each crossing before integrating.",
-      "body_he_md": "**טעות 1 — שכחת $+C$ באינטגרלים לא-מסוימים.**\nכל פונקציה קדומה שונה בקבוע. השמטת $+C$ ב-$\\int f(x)\\,dx$ מפסידה נקודות גם כשהשאר נכון. באינטגרלים מסוימים אין צורך ב-$+C$ כי הוא מתבטל ב-$F(b) - F(a)$.\n\n**טעות 2 — שימוש בשטח מכוון במקום גיאומטרי.**\nאם $f(x) < 0$ בחלק מ-$[a,b]$, האינטגרל המסוים מחסיר את האזור. ל**שטח**, פצלו בשורשים ואינטגרלו $|f(x)|$ או קחו ערך מוחלט לכל קטע. מלכודת קלאסית: $\\int_{-1}^{1} x\\,dx = 0$ אך שטח גיאומטרי $= 1$.\n\n**טעות 3 — גבולות שגויים או עליונה-תחתונה הפוכה לשטח בין עקומות.**\nהגבולות חייבים להיות קואורדינטות $x$ של חיתוכים, לא גבולות שרירותיים מהניסוח. תמיד בדקו מי למעלה — החלפה נותנת שטח שלילי. אם העקומות נחתכות ב-$[a,b]$, פצלו בכל חיתוך לפני האינטגרל."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Integration connects directly to **derivatives** (previous unit), **function investigation** (areas under graphs), and **physics** (work, displacement, accumulation). On the Bagrut 4-unit exam, integral questions typically appear alongside derivative problems — examiners expect you to move fluently between $F'(x) = f(x)$ and $\\int f\\,dx$.\n\n**Why it matters for exams:** Area-between-curves and parametric-integral questions combine algebra, graph reading, and FTC in one problem — exactly the multi-step reasoning Bagrut rewards. Mastering signed vs geometric area prevents the most common point loss on Question 8-style problems.\n\n**Cross-subject link:** In physics, $\\int v\\,dt$ gives displacement and $\\int F\\,dx$ gives work — the same FTC machinery with different units.",
-      "body_he_md": "אינטגרציה מתחברת ישירות ל**נגזרות** (יחידה קודמת), **חקירת פונקציות** (שטחים מתחת לגרפים) ו**פיזיקה** (עבודה, הזזה, הצטברות). בבגרות 4 יח', שאלות אינטגרל מופיעות לצד בעיות נגזרות — הבוחנים מצפים למעבר חלק בין $F'(x) = f(x)$ ל-$\\int f\\,dx$.\n\n**למה זה חשוב לבחינות:** שטח בין עקומות ואינטגרל פרמטרי משלבים אלגברה, קריאת גרף ומשפט היסוד — בדיוק ההיגיון הרב-שלבי שבגרות מעריכה. שליטה בשטח מכוון לעומת גיאומטרי מונעת את אובדן הנקודות הנפוץ ביותר.\n\n**קישור בין-מקצועי:** בפיזיקה, $\\int v\\,dt$ נותן הזזה ו-$\\int F\\,dx$ נותן עבודה — אותו מנגנון משפט היסוד עם יחידות שונות."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam — Formula Card",
-      "title_he": "לפני הבחינה — כרטיס נוסחאות",
-      "body_en_md": "**Key formulas:**\n- $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ (n ≠ −1)\n- $\\int e^x\\,dx = e^x + C$; $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$\n- Fundamental Theorem: $\\int_a^b f(x)\\,dx = F(b) - F(a)$\n- Area between curves: $\\int_a^b (f-g)\\,dx$ (top minus bottom)\n\n**Typical Bagrut 4pt patterns:**\n1. Compute a definite integral. (3–4 marks)\n2. Find area between two curves. (5–6 marks)\n3. Find parameter from integral equation. (4–5 marks)\n\n**Marking tips:** Always write $F(b) - F(a)$ in bracket notation $[F(x)]_a^b$. Show each computation. For area, specify which function is on top. Check whether the question asks for signed integral or geometric area — underline that phrase in the stem before calculating.",
-      "body_he_md": "**נוסחאות מרכזיות:**\n- $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ (n ≠ −1)\n- $\\int e^x\\,dx = e^x + C$; $\\int \\frac{1}{x}\\,dx = \\ln|x| + C$\n- משפט היסוד: $\\int_a^b f(x)\\,dx = F(b) - F(a)$\n- שטח בין עקומות: $\\int_a^b (f-g)\\,dx$ (עליונה פחות תחתונה)\n\n**דפוסי שאלות טיפוסיות בבגרות 4 יח':**\n1. חישוב אינטגרל מסוים. (3–4 נקודות)\n2. מציאת שטח בין שתי עקומות. (5–6 נקודות)\n3. מציאת פרמטר ממשוואת אינטגרל. (4–5 נקודות)\n\n**טיפים לניקוד:** תמיד כתבו $F(b) - F(a)$ בסימון סוגריים $[F(x)]_a^b$. הציגו כל חישוב. לשטח, ציינו איזו פונקציה למעלה. בדקו אם השאלה מבקשת אינטגרל מכוון או שטח גיאומטרי — סמנו את הביטוי לפני החישוב."
+      "kind": "worked_example",
+      "title_en": "An exam question: extrema and area",
+      "title_he": "שאלה מבחינה: קיצון ושטח",
+      "body_en_md": "**Given $f(x)=x^3-4x^2+4x$.**\n**(a) Find where it meets the $x$ axis. (b) Find the extrema. (c) Find the area between the graph and the $x$ axis.**\n\n(a) $x(x^2-4x+4)=x(x-2)^2=0$, so $x=0$ and $x=2$.\n\n(b)\n1. $f'(x)=3x^2-8x+4=0$, so $x=\\frac23$ or $x=2$.\n2. $f'(0)=4$, $f'(1)=-1$, $f'(3)=7$. So a maximum at $x=\\frac23$, at the point $\\left(\\frac23,\\frac{32}{27}\\right)$, and a minimum at $(2,0)$.\n\n(c)\n1. Between $0$ and $2$ the graph is above the axis.\n2. $F(x)=\\frac{x^4}{4}-\\frac{4x^3}{3}+2x^2$.\n3. $F(2)=4-\\frac{32}{3}+8=\\frac43$, and $F(0)=0$.\n\nThe area is $\\frac43$.",
+      "body_he_md": "**נתונה $f(x)=x^3-4x^2+4x$.**\n**(א) מצאו חיתוך עם ציר $x$. (ב) מצאו את נקודות הקיצון. (ג) מצאו את השטח שבין הגרף לציר $x$.**\n\n(א) $x(x^2-4x+4)=x(x-2)^2=0$, ולכן $x=0$ ו-$x=2$.\n\n(ב)\n1. $f'(x)=3x^2-8x+4=0$, ולכן $x=\\frac23$ או $x=2$.\n2. $f'(0)=4$, $f'(1)=-1$, $f'(3)=7$. לכן מקסימום ב-$x=\\frac23$, בנקודה $\\left(\\frac23,\\frac{32}{27}\\right)$, ומינימום ב-$(2,0)$.\n\n(ג)\n1. בין $0$ ל-$2$ הגרף מעל הציר.\n2. $F(x)=\\frac{x^4}{4}-\\frac{4x^3}{3}+2x^2$.\n3. $F(2)=4-\\frac{32}{3}+8=\\frac43$, ו-$F(0)=0$.\n\nהשטח הוא $\\frac43$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.4,
+              2.9
+            ],
+            "y": [
+              -1.2,
+              2.6
+            ],
+            "curves": [
+              {
+                "f": "x^3-4x^2+4x"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "areas": [
+              {
+                "f": "x^3-4x^2+4x",
+                "from": 0,
+                "to": 2
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  "2/3",
+                  "32/27"
+                ]
+              },
+              {
+                "at": [
+                  2,
+                  0
+                ],
+                "text": "2"
+              }
+            ],
+            "caption_he": "הסעיפים הקודמים נתנו את הגבולות של השטח.",
+            "caption_en": "The earlier parts gave the limits of the area."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "$f(x)=x^3-6x^2+9x$. מה השטח שבין הגרף לציר $x$, מ-$0$ עד $3$?",
+            "prompt_en": "$f(x)=x^3-6x^2+9x$. What is the area between the graph and the $x$ axis, from $0$ to $3$?",
+            "accept": [
+              "6.75",
+              "27/4"
+            ],
+            "hint_he": "$F(x)=\\frac{x^4}{4}-2x^3+\\frac{9x^2}{2}$",
+            "hint_en": "$F(x)=\\frac{x^4}{4}-2x^3+\\frac{9x^2}{2}$",
+            "right_he": "$20.25-54+40.5=6.75$.",
+            "right_en": "$20.25-54+40.5=6.75$."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Summary",
-      "title_he": "סיכום",
-      "body_en_md": "- Antiderivative: $F(x)$ with $F'(x) = f(x)$; write with $+C$ for indefinite integrals.\n- Definite integral = $F(b) - F(a)$; this gives signed area under the curve.\n- For geometric area: use absolute values or split at roots where $f$ changes sign.\n- Area between curves: find intersections first, then integrate $\\int (\\text{top} - \\text{bottom})\\,dx$ on each piece.\n- Parametric integral: set the integral equal to the target and solve algebraically.\n- The Fundamental Theorem of Calculus connects derivatives and integrals — master both directions.",
-      "body_he_md": "- פונקציה קדומה: $F(x)$ עם $F'(x) = f(x)$; כתבו עם $+C$ באינטגרלים לא-מסוימים.\n- אינטגרל מסוים = $F(b) - F(a)$; נותן שטח מכוון מתחת לעקומה.\n- לשטח גיאומטרי: השתמשו בערכים מוחלטים או פצלו בשורשים כש-$f$ משנה סימן.\n- שטח בין עקומות: מצאו חיתוכים ראשית, ואז אינטגרלו $\\int (\\text{upper} - \\text{lower})\\,dx$ בכל קטע.\n- אינטגרל פרמטרי: השוו את האינטגרל ליעד ופתרו אלגברית.\n- משפט היסוד מחבר נגזרות ואינטגרלים — שלטו בשני הכיוונים."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Antiderivative: add $1$ to the power and divide by it.\n2. $\\int_a^b f(x)\\,dx=F(b)-F(a)$.\n3. Below the axis it comes out negative. For an area take a positive number.\n4. Between two graphs: upper minus lower, between the meeting points.\n5. Does the boundary change? Split into two parts.\n\nNow on your own: **given $y=x^2$ and $y=2x$.**",
+      "body_he_md": "1. קדומה: מוסיפים $1$ לחזקה ומחלקים בה.\n2. $\\int_a^b f(x)\\,dx=F(b)-F(a)$.\n3. מתחת לציר יוצא שלילי. לשטח לוקחים מספר חיובי.\n4. בין שני גרפים: עליון פחות תחתון, בין נקודות המפגש.\n5. הגבול מתחלף? מפרקים לשני חלקים.\n\nעכשיו לבד: **נתונות $y=x^2$ ו-$y=2x$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "הגרפים נפגשים ב-$x=0$ וב-:",
+            "prompt_en": "The graphs meet at $x=0$ and at:",
+            "accept": [
+              "2",
+              "x=2"
+            ],
+            "hint_he": "$x^2=2x$",
+            "hint_en": "$x^2=2x$",
+            "right_he": "$x(x-2)=0$, ולכן $x=2$.",
+            "right_en": "$x(x-2)=0$, so $x=2$."
+          },
+          {
+            "prompt_he": "מה השטח שביניהם?",
+            "prompt_en": "What is the area between them?",
+            "accept": [
+              "4/3",
+              "1.33",
+              "1.333"
+            ],
+            "hint_he": "מי למעלה ב-1? עליון פחות תחתון.",
+            "hint_en": "Which is on top at 1? Upper minus lower.",
+            "right_he": "$\\int_0^2(2x-x^2)\\,dx=4-\\frac83=\\frac43$.",
+            "right_en": "$\\int_0^2(2x-x^2)\\,dx=4-\\frac83=\\frac43$.",
+            "slips": [
+              {
+                "answer": "-4/3",
+                "say_he": "הסדר הפוך. שטח תמיד חיובי.",
+                "say_en": "The order is reversed. An area is always positive."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
@@ -269,786 +617,279 @@
       "definite_integral"
     ],
     "key_insights": [
-      "Integrating undoes differentiating, so you can always check by differentiating the answer.",
-      "A definite integral counts what is below the axis as negative.",
-      "Area between graphs is upper minus lower, between their meeting points."
+      "The amount is the area under the graph of the rate, and it is end minus start.",
+      "Areas are positive, integrals may be negative."
     ],
     "common_misconceptions": [
       {
         "wrong": "An integral is always the area",
-        "correction": "Parts below the axis come out negative. Split at the zeros and take each part as positive.",
-        "detect_phrase_en": "area under",
-        "detect_phrase_he": "השטח"
+        "correction": "Below the axis it is negative. Split at the zeros.",
+        "detect_phrase_en": "the area is negative",
+        "detect_phrase_he": "השטח שלילי"
       },
       {
-        "wrong": "Forgetting +C",
-        "correction": "Many functions have the same derivative, so without limits you must add C.",
-        "detect_phrase_en": "+c",
-        "detect_phrase_he": "קבוע האינטגרציה"
-      },
-      {
-        "wrong": "F(a)-F(b)",
-        "correction": "It is the end minus the start: F(b)-F(a).",
-        "detect_phrase_en": "limits of integration",
-        "detect_phrase_he": "גבולות האינטגרל"
+        "wrong": "F(a) minus F(b)",
+        "correction": "The end first: F(b) minus F(a).",
+        "detect_phrase_en": "start minus end",
+        "detect_phrase_he": "התחלה פחות סוף"
       }
     ],
-    "tutor_pacing_hint": "Ask for a sketch before the integral: which graph is on top, and does anything go below the axis?"
+    "prerequisites_to_check_before_teaching": [
+      "integrals_intro"
+    ],
+    "coach_drill_skills": [
+      "end_minus_start",
+      "area_below_the_axis",
+      "area_between_graphs"
+    ],
+    "tutor_pacing_hint": "Ask what the area means before any calculation."
   },
   "questions": [
     {
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "Compute $\\int_0^2 x\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^2 x\\,dx$.",
-      "explanation_en": "**Step 1 — Antiderivative.** By the reverse power rule, $\\int x\\,dx = \\tfrac{x^2}{2}$, since differentiating $\\tfrac{x^2}{2}$ returns $x$.\n\n**Step 2 — Apply the Fundamental Theorem.** $\\left[\\tfrac{x^2}{2}\\right]_0^2 = \\tfrac{4}{2} - \\tfrac{0}{2} = 2 - 0 = 2$.\n\n**Interpretation.** Because $x\\ge 0$ on $[0,2]$, this is also the geometric area — a triangle of base $2$ and height $2$, area $\\tfrac12\\cdot 2\\cdot 2 = 2$. ✓\n\n**Answer:** $2$.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** לפי היפוך כלל החזקה, $\\int x\\,dx = \\tfrac{x^2}{2}$, כי גזירת $\\tfrac{x^2}{2}$ מחזירה $x$.\n\n**שלב 2 — משפט היסוד.** $\\left[\\tfrac{x^2}{2}\\right]_0^2 = \\tfrac{4}{2} - \\tfrac{0}{2} = 2$.\n\n**פרשנות.** מכיוון ש-$x\\ge 0$ ב-$[0,2]$, זהו גם השטח הגיאומטרי — משולש עם בסיס $2$ וגובה $2$, שטח $\\tfrac12\\cdot 2\\cdot 2 = 2$. ✓\n\n**תשובה:** $2$.",
+      "stem_en": "Work out $\\int_0^3 2x\\,dx$.",
+      "stem_he": "חשבו את $\\int_0^3 2x\\,dx$.",
+      "correct_answer": "9",
+      "answer_payload": {
+        "value": 9
+      },
+      "explanation_en": "$3^2-0^2=9$.",
+      "explanation_he": "$3^2-0^2=9$.",
       "skill_atoms": [
         "definite_integral"
       ],
-      "answer_payload": {
-        "value": 2
-      },
-      "source_item_id": "2cddb21a-a446-5294-951e-345849438c2e",
-      "points_level_min": "4pt",
-      "correct_answer": "2"
+      "ord": 1
     },
     {
-      "ord": 2,
       "kind": "short_answer",
       "difficulty": "easy",
-      "stem_en": "Find an antiderivative of $f(x) = 2x$.",
-      "stem_he": "מצאו פונקציה קדומה של $f(x) = 2x$.",
-      "explanation_en": "**Step 1 — Reverse the power rule.** To integrate $2x$, raise the power by one and divide: $\\int 2x\\,dx = 2\\cdot\\tfrac{x^2}{2} + C = x^2 + C$.\n\n**Step 2 — Remember the constant.** This is an *indefinite* integral, so the arbitrary constant $+C$ is mandatory — every function of the form $x^2 + C$ has derivative $2x$.\n\n**Check.** $\\tfrac{d}{dx}(x^2 + C) = 2x$. ✓ Any single antiderivative such as $x^2$ is accepted.",
-      "explanation_he": "**שלב 1 — היפוך כלל החזקה.** כדי לאנטגרל $2x$, מעלים את החזקה באחד ומחלקים: $\\int 2x\\,dx = 2\\cdot\\tfrac{x^2}{2} + C = x^2 + C$.\n\n**שלב 2 — זכרו את הקבוע.** זהו אינטגרל *לא-מסוים*, ולכן הקבוע השרירותי $+C$ הכרחי — לכל פונקציה מהצורה $x^2 + C$ נגזרת $2x$.\n\n**בדיקה.** $\\tfrac{d}{dx}(x^2 + C) = 2x$. ✓ כל פונקציה קדומה יחידה כמו $x^2$ מתקבלת.",
+      "stem_en": "Write an antiderivative of $f(x)=6x^2$ (without the constant).",
+      "stem_he": "כתבו פונקציה קדומה של $f(x)=6x^2$ (בלי הקבוע).",
+      "correct_answer": "2x^3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "2x^3"
+        ],
+        "any_form": true
+      },
+      "explanation_en": "$\\frac{6x^3}{3}=2x^3$.",
+      "explanation_he": "$\\frac{6x^3}{3}=2x^3$.",
       "skill_atoms": [
         "antiderivative"
       ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "x**2",
-          "x^2",
-          "x**2+C"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "00588aa8-fcbe-5ee3-b3eb-7b4cddbe2af3",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "x**2",
-        "x^2",
-        "x**2+C"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "x**2"
+      "ord": 2
     },
     {
-      "ord": 3,
-      "kind": "open",
-      "difficulty": "hard",
-      "needs_review": true,
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Find the area under $y = 6x$ from $x = 0$ to $x = 2$.",
-      "stem_he": "מצאו את השטח שמתחת ל-$y = 6x$ מ-$x = 0$ עד $x = 2$.",
-      "explanation_en": "**Step 1 — Set up the integral.** Since $y = 6x \\ge 0$ on $[0,2]$, the geometric area equals the definite integral $\\int_0^2 6x\\,dx$; no splitting is needed because the line never dips below the axis.\n\n**Step 2 — Antiderivative.** $\\int 6x\\,dx = 3x^2$ (reverse power rule: $6\\cdot\\tfrac{x^2}{2} = 3x^2$).\n\n**Step 3 — Apply the FTC.** $[3x^2]_0^2 = 3\\cdot 4 - 0 = 12$.\n\n**Sanity check.** The region is a triangle with base $2$ and height $y(2)=12$, so area $=\\tfrac12\\cdot 2\\cdot 12 = 12$. ✓\n\n**Answer:** $12$ square units.",
-      "explanation_he": "**שלב 1 — הקמת האינטגרל.** מכיוון ש-$y = 6x \\ge 0$ ב-$[0,2]$, השטח הגיאומטרי שווה לאינטגרל המסוים $\\int_0^2 6x\\,dx$; אין צורך בפיצול כי הישר אינו יורד מתחת לציר.\n\n**שלב 2 — פונקציה קדומה.** $\\int 6x\\,dx = 3x^2$ (היפוך כלל החזקה: $6\\cdot\\tfrac{x^2}{2} = 3x^2$).\n\n**שלב 3 — משפט היסוד.** $[3x^2]_0^2 = 3\\cdot 4 - 0 = 12$.\n\n**בדיקה.** האזור הוא משולש עם בסיס $2$ וגובה $y(2)=12$, לכן שטח $=\\tfrac12\\cdot 2\\cdot 12 = 12$. ✓\n\n**תשובה:** $12$ יחידות רבועיות.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "steps_en": [
-          "**Step 1 — Set up.** Area $= \\int_0^2 6x\\,dx$.",
-          "**Step 2 — Integrate.** $[3x^2]_0^2 = 12$.",
-          "**Answer:** $12$."
-        ],
-        "steps_he": [
-          "**שלב 1 — הגדרה.** שטח $= \\int_0^2 6x\\,dx$.",
-          "**שלב 2 — אינטגרציה.** $[3x^2]_0^2 = 12$.",
-          "**תשובה:** $12$."
-        ]
-      },
-      "source_item_id": "3e0645fc-5386-5b30-bdf8-b4a0d2e78e36",
-      "rubric_en": "Full marks: correct method shown step by step AND correct final answer. Partial: correct method with an arithmetic slip. Method shown always earns method marks even if the final value is wrong.",
-      "rubric_he": "ניקוד מלא: שיטה נכונה המוצגת שלב-אחר-שלב וגם תשובה סופית נכונה. חלקי: שיטה נכונה עם טעות חשבון. הצגת השיטה תמיד מזכה בנקודות שיטה גם אם הערך הסופי שגוי.",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 4,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\int_0^2 (x + 1)\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^2 (x + 1)\\,dx$.",
-      "explanation_en": "**Step 1 — Integrate term by term.** By linearity, $\\int (x+1)\\,dx = \\tfrac{x^2}{2} + x$; integrate $x$ to $\\tfrac{x^2}{2}$ and the constant $1$ to $x$.\n\n**Step 2 — Apply the FTC.** $\\left[\\tfrac{x^2}{2} + x\\right]_0^2 = \\left(\\tfrac{4}{2} + 2\\right) - (0 + 0) = 2 + 2 = 4$.\n\n**Why not the other options?** $2$ forgets the $+x$ term; $6$ mis-integrates the constant; $3$ drops the endpoint substitution.\n\n**Answer:** $4$.",
-      "explanation_he": "**שלב 1 — אינטגרל איבר-איבר.** לפי לינאריות, $\\int (x+1)\\,dx = \\tfrac{x^2}{2} + x$; אינטגרל של $x$ הוא $\\tfrac{x^2}{2}$ ושל הקבוע $1$ הוא $x$.\n\n**שלב 2 — משפט היסוד.** $\\left[\\tfrac{x^2}{2} + x\\right]_0^2 = \\left(\\tfrac{4}{2} + 2\\right) - 0 = 4$.\n\n**למה לא האחרות?** $2$ שוכח את האיבר $+x$; $6$ מאנטגרל שגוי את הקבוע; $3$ מדלג על ההצבה.\n\n**תשובה:** $4$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "options_en": [
-          "$4$",
-          "$2$",
-          "$6$",
-          "$3$"
-        ],
-        "options_he": [
-          "$4$",
-          "$2$",
-          "$6$",
-          "$3$"
-        ],
-        "correct_index": 0
-      },
-      "source_item_id": "339dd351-8fe1-5398-8ad7-6ef086bfabd4",
-      "points_level_min": "4pt",
-      "options_en": [
-        "$4$",
-        "$2$",
-        "$6$",
-        "$3$"
-      ],
-      "options_he": [
-        "$4$",
-        "$2$",
-        "$6$",
-        "$3$"
-      ],
-      "correct_index": 0
-    },
-    {
-      "ord": 5,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "stem_en": "True or False: $\\int_0^1 x^2\\,dx = \\tfrac{1}{3}$.",
-      "stem_he": "נכון או לא נכון: $\\int_0^1 x^2\\,dx = \\tfrac{1}{3}$.",
-      "explanation_en": "**Step 1 — Antiderivative.** $\\int x^2\\,dx = \\tfrac{x^3}{3}$ by the reverse power rule.\n\n**Step 2 — Evaluate on $[0,1]$.** $\\left[\\tfrac{x^3}{3}\\right]_0^1 = \\tfrac{1^3}{3} - \\tfrac{0^3}{3} = \\tfrac13 - 0 = \\tfrac13$.\n\n**Step 3 — Compare with the claim.** The computed value $\\tfrac13$ matches the stated $\\tfrac13$ exactly, so the statement is correct.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\int x^2\\,dx = \\tfrac{x^3}{3}$ לפי היפוך כלל החזקה.\n\n**שלב 2 — הצבה ב-$[0,1]$.** $\\left[\\tfrac{x^3}{3}\\right]_0^1 = \\tfrac{1}{3} - 0 = \\tfrac13$.\n\n**שלב 3 — השוואה לטענה.** הערך שחושב $\\tfrac13$ תואם בדיוק לנתון $\\tfrac13$, ולכן ההיגד נכון.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": true
-      },
-      "source_item_id": "cd6fa603-3d07-5371-9f1e-8c09bd84dfcb",
-      "points_level_min": "4pt",
-      "correct_bool": true
-    },
-    {
-      "ord": 6,
       "kind": "numeric",
       "difficulty": "easy",
-      "stem_en": "Compute $\\int_0^3 2\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^3 2\\,dx$.",
-      "explanation_en": "**Step 1 — Integrate a constant.** $\\int 2\\,dx = 2x$, since the derivative of $2x$ is the constant $2$.\n\n**Step 2 — Apply the FTC.** $[2x]_0^3 = 2\\cdot 3 - 2\\cdot 0 = 6 - 0 = 6$.\n\n**Geometric check.** The region under $y=2$ from $0$ to $3$ is a rectangle of width $3$ and height $2$, area $3\\times 2 = 6$. ✓\n\n**Answer:** $6$.",
-      "explanation_he": "**שלב 1 — אינטגרל של קבוע.** $\\int 2\\,dx = 2x$, כי הנגזרת של $2x$ היא הקבוע $2$.\n\n**שלב 2 — משפט היסוד.** $[2x]_0^3 = 2\\cdot 3 - 0 = 6$.\n\n**בדיקה גיאומטרית.** האזור מתחת ל-$y=2$ מ-$0$ עד $3$ הוא מלבן ברוחב $3$ ובגובה $2$, שטח $3\\times 2 = 6$. ✓\n\n**תשובה:** $6$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 6
-      },
-      "source_item_id": "61d296bd-7a4d-51a2-b982-fd26256fbfb2",
-      "points_level_min": "4pt",
-      "correct_answer": "6"
-    },
-    {
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "stem_en": "Compute $\\int_0^4 x\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^4 x\\,dx$.",
-      "explanation_en": "**Step 1 — Antiderivative.** $\\int x\\,dx = \\tfrac{x^2}{2}$ by the reverse power rule.\n\n**Step 2 — Apply the FTC.** $\\left[\\tfrac{x^2}{2}\\right]_0^4 = \\tfrac{16}{2} - 0 = 8$.\n\n**Geometric check.** Under $y=x$ from $0$ to $4$ sits a triangle of base $4$ and height $4$, area $\\tfrac12\\cdot 4\\cdot 4 = 8$. ✓\n\n**Answer:** $8$.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\int x\\,dx = \\tfrac{x^2}{2}$ לפי היפוך כלל החזקה.\n\n**שלב 2 — משפט היסוד.** $\\left[\\tfrac{x^2}{2}\\right]_0^4 = \\tfrac{16}{2} - 0 = 8$.\n\n**בדיקה גיאומטרית.** מתחת ל-$y=x$ מ-$0$ עד $4$ יושב משולש עם בסיס $4$ וגובה $4$, שטח $\\tfrac12\\cdot 4\\cdot 4 = 8$. ✓\n\n**תשובה:** $8$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "cb16ef85-8c63-549f-870a-25fcd5d8a033",
-      "points_level_min": "4pt",
-      "correct_answer": "8"
-    },
-    {
-      "ord": 8,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "stem_en": "Find an antiderivative of $f(x) = x^2$.",
-      "stem_he": "מצאו פונקציה קדומה של $f(x) = x^2$.",
-      "explanation_en": "**Step 1 — Reverse the power rule.** Raise the exponent by one and divide by the new exponent: $\\int x^2\\,dx = \\tfrac{x^{3}}{3} + C$.\n\n**Step 2 — Include the constant.** As an indefinite integral, the $+C$ is required; any single antiderivative like $\\tfrac{x^3}{3}$ is accepted.\n\n**Check.** $\\tfrac{d}{dx}\\!\\left(\\tfrac{x^3}{3}\\right) = \\tfrac{3x^2}{3} = x^2$. ✓",
-      "explanation_he": "**שלב 1 — היפוך כלל החזקה.** מעלים את החזקה באחד ומחלקים בחזקה החדשה: $\\int x^2\\,dx = \\tfrac{x^{3}}{3} + C$.\n\n**שלב 2 — כללו את הקבוע.** כאינטגרל לא-מסוים, ה-$+C$ נדרש; כל פונקציה קדומה יחידה כמו $\\tfrac{x^3}{3}$ מתקבלת.\n\n**בדיקה.** $\\tfrac{d}{dx}\\!\\left(\\tfrac{x^3}{3}\\right) = \\tfrac{3x^2}{3} = x^2$. ✓",
-      "skill_atoms": [
-        "antiderivative"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "x**3/3",
-          "x^3/3",
-          "x**3/3+C"
-        ],
-        "case_sensitive": false
-      },
-      "source_item_id": "bd5ba54f-0a59-548a-af2a-bb7429d6cb3b",
-      "points_level_min": "4pt",
-      "acceptable_answers": [
-        "x**3/3",
-        "x^3/3",
-        "x**3/3+C"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "x**3/3"
-    },
-    {
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\int_0^2 3x^2\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^2 3x^2\\,dx$.",
-      "explanation_en": "**Step 1 — Pull out the constant.** $\\int 3x^2\\,dx = 3\\int x^2\\,dx = 3\\cdot\\tfrac{x^3}{3} = x^3$; the coefficient $3$ cancels the $\\tfrac13$ neatly.\n\n**Step 2 — Apply the FTC.** $[x^3]_0^2 = 2^3 - 0^3 = 8 - 0 = 8$.\n\n**Answer:** $8$.",
-      "explanation_he": "**שלב 1 — הוצאת הקבוע.** $\\int 3x^2\\,dx = 3\\int x^2\\,dx = 3\\cdot\\tfrac{x^3}{3} = x^3$; המקדם $3$ מבטל את ה-$\\tfrac13$ יפה.\n\n**שלב 2 — משפט היסוד.** $[x^3]_0^2 = 2^3 - 0 = 8$.\n\n**תשובה:** $8$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "ebd80d27-9222-503e-adc5-db0ae4688674",
-      "points_level_min": "4pt",
-      "correct_answer": "8"
-    },
-    {
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\int_1^3 (2x + 1)\\,dx$.",
-      "stem_he": "חשבו את $\\int_1^3 (2x + 1)\\,dx$.",
-      "explanation_en": "**Step 1 — Integrate term by term.** $\\int (2x+1)\\,dx = x^2 + x$; the $2x$ integrates to $x^2$ and the constant $1$ to $x$.\n\n**Step 2 — Apply the FTC on $[1,3]$.** Top endpoint: $3^2 + 3 = 12$. Bottom endpoint: $1^2 + 1 = 2$.\n\n**Step 3 — Subtract.** $12 - 2 = 10$; remember to subtract the lower-limit value, a frequent slip.\n\n**Answer:** $10$.",
-      "explanation_he": "**שלב 1 — אינטגרל איבר-איבר.** $\\int (2x+1)\\,dx = x^2 + x$; ה-$2x$ מאונטגרל ל-$x^2$ והקבוע $1$ ל-$x$.\n\n**שלב 2 — משפט היסוד ב-$[1,3]$.** קצה עליון: $3^2 + 3 = 12$. קצה תחתון: $1^2 + 1 = 2$.\n\n**שלב 3 — חיסור.** $12 - 2 = 10$; זכרו להחסיר את ערך הגבול התחתון, טעות נפוצה.\n\n**תשובה:** $10$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 10
-      },
-      "source_item_id": "814967bb-5da0-5b0f-970d-8a7206677cc7",
-      "points_level_min": "4pt",
-      "correct_answer": "10"
-    },
-    {
-      "ord": 11,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\int_0^1 x^3\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^1 x^3\\,dx$.",
-      "explanation_en": "**Step 1 — Reverse the power rule.** $\\int x^3\\,dx = \\tfrac{x^4}{4}$; raise the exponent from $3$ to $4$ and divide by $4$.\n\n**Step 2 — Apply the FTC.** $\\left[\\tfrac{x^4}{4}\\right]_0^1 = \\tfrac{1}{4} - 0 = \\tfrac14 = 0.25$.\n\n**Answer:** $\\tfrac14 = 0.25$.",
-      "explanation_he": "**שלב 1 — היפוך כלל החזקה.** $\\int x^3\\,dx = \\tfrac{x^4}{4}$; מעלים את החזקה מ-$3$ ל-$4$ ומחלקים ב-$4$.\n\n**שלב 2 — משפט היסוד.** $\\left[\\tfrac{x^4}{4}\\right]_0^1 = \\tfrac{1}{4} - 0 = \\tfrac14 = 0.25$.\n\n**תשובה:** $\\tfrac14 = 0.25$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 0.25
-      },
-      "source_item_id": "c3042a4d-5d56-5c8a-a7d0-6bbbef37df19",
-      "points_level_min": "4pt",
-      "correct_answer": "0.25"
-    },
-    {
-      "ord": 12,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the area under $y = x^2$ from $x = 0$ to $x = 2$.",
-      "stem_he": "מצאו את השטח שמתחת ל-$y = x^2$ מ-$x = 0$ עד $x = 2$.",
-      "explanation_en": "**Step 1 — Set up as a definite integral.** Since $y=x^2\\ge 0$ on $[0,2]$, area $= \\int_0^2 x^2\\,dx$.\n\n**Step 2 — Antiderivative.** $\\int x^2\\,dx = \\tfrac{x^3}{3}$.\n\n**Step 3 — Evaluate.** $\\left[\\tfrac{x^3}{3}\\right]_0^2 = \\tfrac{8}{3} - 0 = \\tfrac{8}{3} \\approx 2.667$.\n\n**Answer:** $\\tfrac{8}{3}$.",
-      "explanation_he": "**שלב 1 — הצבה כאינטגרל מסוים.** מכיוון ש-$y=x^2\\ge 0$ ב-$[0,2]$, השטח $= \\int_0^2 x^2\\,dx$.\n\n**שלב 2 — פונקציה קדומה.** $\\int x^2\\,dx = \\tfrac{x^3}{3}$.\n\n**שלב 3 — הצבה.** $\\left[\\tfrac{x^3}{3}\\right]_0^2 = \\tfrac{8}{3} - 0 = \\tfrac{8}{3}$.\n\n**תשובה:** $\\tfrac{8}{3}$.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 2.666667
-      },
-      "source_item_id": "9f314a2c-9a3e-5db5-8501-f7c58d6379d4",
-      "points_level_min": "4pt",
-      "correct_answer": "2.666667"
-    },
-    {
-      "ord": 13,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Compute $\\int_1^2 4x^3\\,dx$.",
-      "stem_he": "חשבו את $\\int_1^2 4x^3\\,dx$.",
-      "explanation_en": "**Step 1 — Pull out the constant.** $\\int 4x^3\\,dx = 4\\cdot\\tfrac{x^4}{4} = x^4$; the $4$ cancels the $\\tfrac14$.\n\n**Step 2 — Apply the FTC on $[1,2]$.** $[x^4]_1^2 = 2^4 - 1^4 = 16 - 1 = 15$.\n\n**Pitfall.** Forgetting to subtract the lower endpoint $1^4 = 1$ would wrongly give $16$.\n\n**Answer:** $15$.",
-      "explanation_he": "**שלב 1 — הוצאת הקבוע.** $\\int 4x^3\\,dx = 4\\cdot\\tfrac{x^4}{4} = x^4$; ה-$4$ מבטל את ה-$\\tfrac14$.\n\n**שלב 2 — משפט היסוד ב-$[1,2]$.** $[x^4]_1^2 = 2^4 - 1^4 = 16 - 1 = 15$.\n\n**מלכודת.** שכחת חיסור הקצה התחתון $1^4 = 1$ הייתה נותנת בטעות $16$.\n\n**תשובה:** $15$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
+      "stem_en": "Work out $\\int_1^4 5\\,dx$.",
+      "stem_he": "חשבו את $\\int_1^4 5\\,dx$.",
+      "correct_answer": "15",
       "answer_payload": {
         "value": 15
       },
-      "source_item_id": "bfab9807-feaf-5413-857c-1ab3d37ef597",
-      "points_level_min": "4pt",
-      "correct_answer": "15"
-    },
-    {
-      "ord": 14,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "stem_en": "Find the area between $y = x$ and the $x$-axis from $x = 0$ to $x = 4$.",
-      "stem_he": "מצאו את השטח בין $y = x$ לציר ה-$x$ מ-$x = 0$ עד $x = 4$.",
-      "explanation_en": "**Step 1 — Identify the region.** Between $y=x$ and the $x$-axis from $0$ to $4$ is a right triangle of base $4$ and height $4$.\n\n**Step 2 — Set up and integrate.** Area $= \\int_0^4 x\\,dx = \\left[\\tfrac{x^2}{2}\\right]_0^4 = \\tfrac{16}{2} - 0 = 8$.\n\n**Geometric check.** Triangle formula: $\\tfrac12\\cdot 4\\cdot 4 = 8$. ✓ Same answer two ways.\n\n**Answer:** $8$.",
-      "explanation_he": "**שלב 1 — זיהוי האזור.** בין $y=x$ לציר $x$ מ-$0$ עד $4$ יושב משולש ישר-זווית עם בסיס $4$ וגובה $4$.\n\n**שלב 2 — הקמה ואינטגרציה.** שטח $= \\int_0^4 x\\,dx = \\left[\\tfrac{x^2}{2}\\right]_0^4 = \\tfrac{16}{2} = 8$.\n\n**בדיקה גיאומטרית.** נוסחת משולש: $\\tfrac12\\cdot 4\\cdot 4 = 8$. ✓ אותה תשובה בשתי דרכים.\n\n**תשובה:** $8$.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "value": 8
-      },
-      "source_item_id": "372ba643-2763-56ce-a5fc-cc42f25aa937",
-      "points_level_min": "4pt",
-      "correct_answer": "8"
-    },
-    {
-      "ord": 15,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "stem_en": "Compute $\\int_0^3 (x^2 - 2x)\\,dx$.",
-      "stem_he": "חשבו את $\\int_0^3 (x^2 - 2x)\\,dx$.",
-      "explanation_en": "**Step 1 — Integrate term by term.** $\\int (x^2 - 2x)\\,dx = \\tfrac{x^3}{3} - x^2$.\n\n**Step 2 — Apply the FTC.** $\\left[\\tfrac{x^3}{3} - x^2\\right]_0^3 = \\left(\\tfrac{27}{3} - 9\\right) - 0 = 9 - 9 = 0$.\n\n**Interpretation (signed area).** The curve $y = x^2 - 2x = x(x-2)$ is below the axis on $[0,2]$ and above on $[2,3]$. The negative and positive pieces cancel to a net signed area of $0$ — this is *not* the geometric area (which would be positive).\n\n**Answer:** $0$.",
-      "explanation_he": "**שלב 1 — אינטגרל איבר-איבר.** $\\int (x^2 - 2x)\\,dx = \\tfrac{x^3}{3} - x^2$.\n\n**שלב 2 — משפט היסוד.** $\\left[\\tfrac{x^3}{3} - x^2\\right]_0^3 = \\left(9 - 9\\right) - 0 = 0$.\n\n**פרשנות (שטח מכוון).** העקומה $y = x^2 - 2x = x(x-2)$ מתחת לציר ב-$[0,2]$ ומעליו ב-$[2,3]$. החלקים השלילי והחיובי מתבטלים לשטח מכוון נטו $0$ — זה *אינו* השטח הגיאומטרי (שהיה חיובי).\n\n**תשובה:** $0$.",
+      "explanation_en": "A rectangle of width $3$ and height $5$: $15$.",
+      "explanation_he": "מלבן ברוחב $3$ ובגובה $5$: $15$.",
       "skill_atoms": [
         "definite_integral"
       ],
-      "answer_payload": {
-        "value": 0
-      },
-      "source_item_id": "5bd65b1f-53ad-59b7-bac4-5f594dae59c3",
-      "points_level_min": "4pt",
-      "correct_answer": "0"
+      "ord": 3
     },
     {
-      "ord": 16,
-      "kind": "ordering",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Order the steps for finding the geometric area between two curves $y=f(x)$ and $y=g(x)$.",
-      "stem_he": "סדרו את השלבים למציאת השטח הגיאומטרי בין שתי עקומות $y=f(x)$ ו-$y=g(x)$.",
-      "explanation_en": "The crossings are the limits, so they come first. If the curves swap places in the middle, split before computing, because a different curve is on top in each piece. Then test which is on top, and only then compute top minus bottom. Skipping the test can give a negative area.",
-      "explanation_he": "החיתוכים הם הגבולות, לכן הם ראשונים. אם העקומות מחליפות מקום באמצע, צריך לפצל לפני שמחשבים, כי בכל חלק עקומה אחרת למעלה. אז בודקים מי למעלה, ורק בסוף מחשבים עליונה פחות תחתונה. מי שמדלג על הבדיקה עלול לקבל שטח שלילי.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "steps_en": [
-        "Find intersection $x$-values by solving $f(x)=g(x)$.",
-        "Pick a test point to determine which curve is on top.",
-        "Integrate $\\int(\\text{top}-\\text{bottom})\\,dx$ on each piece.",
-        "If curves cross inside the interval, split at each crossing."
-      ],
-      "steps_he": [
-        "מצאו ערכי $x$ של חיתוך על ידי פתרון $f(x)=g(x)$.",
-        "בחרו נקודת בדיקה כדי לקבוע איזו עקומה למעלה.",
-        "אינטגרלו $\\int(\\text{upper}-\\text{lower})\\,dx$ בכל קטע.",
-        "אם העקומות נחתכות בתוך הקטע, פצלו בכל חיתוך."
-      ],
-      "correct_order": [
-        0,
-        1,
-        2,
-        3
-      ],
+      "kind": "true_false",
+      "difficulty": "easy",
+      "stem_en": "True or false: if a definite integral came out negative, you must have made a mistake.",
+      "stem_he": "נכון או לא נכון: אם אינטגרל מסוים יצא שלילי, בהכרח טעיתם בחישוב.",
+      "correct_answer": "false",
       "answer_payload": {
-        "steps_en": [
-          "Find intersection $x$-values by solving $f(x)=g(x)$.",
-          "If the curves cross inside the interval, split it at each crossing.",
-          "In each piece, test one point to see which curve is on top.",
-          "Integrate $\\int(\\text{top}-\\text{bottom})\\,dx$ on each piece and add."
-        ],
-        "steps_he": [
-          "מוצאים את נקודות החיתוך: פותרים $f(x)=g(x)$.",
-          "אם העקומות נחתכות בתוך הקטע, מפצלים אותו בכל חיתוך.",
-          "בכל חלק בודקים נקודה אחת כדי לראות איזו עקומה למעלה.",
-          "בכל חלק מחשבים אינטגרל של העליונה פחות התחתונה, ומחברים."
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "value": false
       },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 17,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Match each integral task to the correct first move.",
-      "stem_he": "התאימו כל משימת אינטגרל לצעד הראשון הנכון.",
-      "explanation_en": "Each integral task has a signature opening move. Indefinite integrals need $+C$. Definite integrals go straight to $F(b)-F(a)$. Geometric area that crosses the axis must split at roots. Area between curves starts with intersections. Confusing these openings is how signed-area traps swallow marks.",
-      "explanation_he": "לכל משימת אינטגרל יש צעד פתיחה אופייני. אינטגרלים לא-מסוימים דורשים $+C$. אינטגרלים מסוימים הולכים ישר ל-$F(b)-F(a)$. שטח גיאומטרי שחוצה ציר חייב להתפצל בשורשים. שטח בין עקומות מתחיל בחיתוכים. בלבול בין הפתיחות האלה הוא הדרך שבה מלכודות שטח מכוון בולעות נקודות.",
+      "explanation_en": "It comes out negative when the graph is below the axis. Only an area is always positive.",
+      "explanation_he": "הוא יוצא שלילי כשהגרף מתחת לציר. רק שטח תמיד חיובי.",
       "skill_atoms": [
-        "antiderivative",
-        "definite_integral",
         "area_under_curve"
       ],
-      "left_en": [
-        "Indefinite integral $\\int f(x)\\,dx$",
-        "Definite integral $\\int_a^b f$",
-        "Geometric area where $f$ crosses axis",
-        "Area between two curves"
-      ],
-      "left_he": [
-        "אינטגרל לא-מסוים $\\int f(x)\\,dx$",
-        "אינטגרל מסוים $\\int_a^b f$",
-        "שטח גיאומטרי כש-$f$ חוצה ציר",
-        "שטח בין שתי עקומות"
-      ],
-      "right_en": [
-        "Write $F(x)+C$",
-        "Evaluate $F(b)-F(a)$",
-        "Split at roots; add absolute values",
-        "Find intersections first"
-      ],
-      "right_he": [
-        "כתבו $F(x)+C$",
-        "חשבו $F(b)-F(a)$",
-        "פצלו בשורשים; הוסיפו ערכים מוחלטים",
-        "מצאו חיתוכים תחילה"
-      ],
-      "correct_pairs": [
-        0,
-        1,
-        2,
-        3
-      ],
-      "answer_payload": {
-        "left_en": [
-          "Indefinite integral $\\int f(x)\\,dx$",
-          "Definite integral $\\int_a^b f$",
-          "Geometric area where $f$ crosses axis",
-          "Area between two curves"
-        ],
-        "left_he": [
-          "אינטגרל לא-מסוים $\\int f(x)\\,dx$",
-          "אינטגרל מסוים $\\int_a^b f$",
-          "שטח גיאומטרי כש-$f$ חוצה ציר",
-          "שטח בין שתי עקומות"
-        ],
-        "right_en": [
-          "Write $F(x)+C$",
-          "Evaluate $F(b)-F(a)$",
-          "Split at roots; add absolute values",
-          "Find intersections first"
-        ],
-        "right_he": [
-          "כתבו $F(x)+C$",
-          "חשבו $F(b)-F(a)$",
-          "פצלו בשורשים; הוסיפו ערכים מוחלטים",
-          "מצאו חיתוכים תחילה"
-        ],
-        "correct_pairs": [
-          0,
-          1,
-          2,
-          3
-        ]
-      },
-      "points_level_min": "4pt"
+      "ord": 4
     },
     {
-      "ord": 18,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual",
-        "error_analysis"
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Work out $\\int_1^3(3x^2-2x)\\,dx$.",
+      "stem_he": "חשבו את $\\int_1^3(3x^2-2x)\\,dx$.",
+      "correct_answer": "18",
+      "answer_payload": {
+        "value": 18
+      },
+      "explanation_en": "$F(x)=x^3-x^2$. $F(3)-F(1)=18-0=18$.",
+      "explanation_he": "$F(x)=x^3-x^2$. $F(3)-F(1)=18-0=18$.",
+      "skill_atoms": [
+        "definite_integral"
       ],
-      "stem_en": "Select **all** statements about definite integrals that are correct.",
-      "stem_he": "סמנו את **כל** ההיגדים הנכונים על אינטגרלים מסוימים.",
-      "explanation_en": "- $\\int_a^b f = F(b)-F(a)$ for any antiderivative $F$. ✓ (FTC)\n- The constant $+C$ is required in every definite integral. ✗ — it cancels in the difference.\n- Signed area can be zero even when geometric area is positive. ✓ (classic $\\int_{-1}^{1}x\\,dx=0$)\n- Area between curves is always $\\int(f-g)$ without checking which is on top. ✗ — you must confirm top vs bottom.\n- If $f$ crosses the axis and you want geometric area, split at the roots. ✓\n\n**Correct:** 1, 3, and 5.",
-      "explanation_he": "- $\\int_a^b f = F(b)-F(a)$ לכל פונקציה קדומה $F$. ✓ (משפט היסוד)\n- הקבוע $+C$ נדרש בכל אינטגרל מסוים. ✗ — הוא מתבטל בהפרש.\n- שטח מכוון יכול להיות אפס גם כשהשטח הגיאומטרי חיובי. ✓\n- שטח בין עקומות תמיד $\\int(f-g)$ בלי לבדוק מי למעלה. ✗\n- אם $f$ חוצה את הציר ונדרש שטח גיאומטרי, פצלו בשורשים. ✓\n\n**נכונים:** 1, 3 ו-5.",
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Work out $\\int_1^4 6\\sqrt{x}\\,dx$.",
+      "stem_he": "חשבו את $\\int_1^4 6\\sqrt{x}\\,dx$.",
+      "correct_answer": "28",
+      "answer_payload": {
+        "value": 28
+      },
+      "explanation_en": "$F(x)=4x\\sqrt{x}$. $F(4)-F(1)=32-4=28$.",
+      "explanation_he": "$F(x)=4x\\sqrt{x}$. $F(4)-F(1)=32-4=28$.",
       "skill_atoms": [
         "definite_integral",
+        "antiderivative"
+      ],
+      "ord": 6
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Find the area between $y=x^2-1$ and the $x$ axis, from $x=0$ to $x=2$.",
+      "stem_he": "מצאו את השטח בין $y=x^2-1$ לציר $x$, מ-$x=0$ עד $x=2$.",
+      "correct_answer": "2",
+      "answer_payload": {
+        "value": 2
+      },
+      "explanation_en": "The graph crosses the axis at $1$. $\\int_0^1=-\\frac23$, the area is $\\frac23$. $\\int_1^2=\\frac73-1=\\frac43$. Together $2$.",
+      "explanation_he": "הגרף חוצה את הציר ב-$1$. $\\int_0^1=-\\frac23$, השטח $\\frac23$. $\\int_1^2=\\frac73-1=\\frac43$. ביחד $2$.",
+      "skill_atoms": [
         "area_under_curve"
       ],
-      "options_en": [
-        "$\\int_a^b f = F(b)-F(a)$ for any antiderivative $F$",
-        "The constant $+C$ is required in every definite integral",
-        "Signed area can be zero even when geometric area is positive",
-        "Area between curves is always $\\int(f-g)$ without checking top/bottom",
-        "If $f$ crosses the axis and you want geometric area, split at the roots"
-      ],
-      "options_he": [
-        "$\\int_a^b f = F(b)-F(a)$ לכל פונקציה קדומה $F$",
-        "הקבוע $+C$ נדרש בכל אינטגרל מסוים",
-        "שטח מכוון יכול להיות אפס גם כשהשטח הגיאומטרי חיובי",
-        "שטח בין עקומות תמיד $\\int(f-g)$ בלי לבדוק עליונה/תחתונה",
-        "אם $f$ חוצה את הציר ונדרש שטח גיאומטרי, פצלו בשורשים"
-      ],
-      "correct_indices": [
-        0,
-        2,
-        4
-      ],
+      "ord": 7
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "Between $x=0$ and $x=2$ the line $y=x+2$ is above the parabola $y=x^2$. Which integral gives the area between them?",
+      "stem_he": "בין $x=0$ ל-$x=2$ הישר $y=x+2$ נמצא מעל הפרבולה $y=x^2$. איזה אינטגרל נותן את השטח שביניהם?",
       "answer_payload": {
         "options_en": [
-          "$\\int_a^b f = F(b)-F(a)$ for any antiderivative $F$",
-          "The constant $+C$ is required in every definite integral",
-          "Signed area can be zero even when geometric area is positive",
-          "Area between curves is always $\\int(f-g)$ without checking top/bottom",
-          "If $f$ crosses the axis and you want geometric area, split at the roots"
+          "$\\int_0^2(x^2-x-2)\\,dx$",
+          "$\\int_0^2(x+2+x^2)\\,dx$",
+          "$\\int_0^2(x+2-x^2)\\,dx$"
         ],
         "options_he": [
-          "$\\int_a^b f = F(b)-F(a)$ לכל פונקציה קדומה $F$",
-          "הקבוע $+C$ נדרש בכל אינטגרל מסוים",
-          "שטח מכוון יכול להיות אפס גם כשהשטח הגיאומטרי חיובי",
-          "שטח בין עקומות תמיד $\\int(f-g)$ בלי לבדוק עליונה/תחתונה",
-          "אם $f$ חוצה את הציר ונדרש שטח גיאומטרי, פצלו בשורשים"
+          "$\\int_0^2(x^2-x-2)\\,dx$",
+          "$\\int_0^2(x+2+x^2)\\,dx$",
+          "$\\int_0^2(x+2-x^2)\\,dx$"
         ],
-        "correct_indices": [
-          0,
-          2,
-          4
+        "correct_index": 2
+      },
+      "explanation_en": "Upper minus lower.",
+      "explanation_he": "עליון פחות תחתון.",
+      "skill_atoms": [
+        "area_under_curve"
+      ],
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "Find $k>0$ such that $\\int_0^k 2x\\,dx=49$.",
+      "stem_he": "מצאו $k>0$ כך ש-$\\int_0^k 2x\\,dx=49$.",
+      "correct_answer": "7",
+      "answer_payload": {
+        "value": 7
+      },
+      "explanation_en": "$k^2=49$, so $k=7$.",
+      "explanation_he": "$k^2=49$, ולכן $k=7$.",
+      "skill_atoms": [
+        "definite_integral"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $f(x)=x^2-6x+8$.\n(a) Find where it meets the axes.\n(b) Find the area between the graph and the $x$ axis.\n(c) Find the area between the graph, the $x$ axis and the $y$ axis.",
+      "stem_he": "נתונה $f(x)=x^2-6x+8$.\n(א) מצאו את נקודות החיתוך עם הצירים.\n(ב) מצאו את השטח שבין הגרף לציר $x$.\n(ג) מצאו את השטח שבין הגרף, ציר $x$ וציר $y$.",
+      "correct_answer": "$\\frac{20}{3}$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$\\frac{20}{3}$"
         ]
       },
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 19,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "The area between $y=x^2$ and $y=2x$ on $[0,2]$ equals ____. (as a simplified fraction)",
-      "stem_he": "השטח בין $y=x^2$ ל-$y=2x$ ב-$[0,2]$ שווה ל-____. (שבר מצומצם)",
-      "explanation_en": "**Step 1 — Confirm top/bottom.** At $x=1$: $2x=2 > x^2=1$, so top is $2x$.\n\n**Step 2 — Integrate.** $\\int_0^2 (2x - x^2)\\,dx = \\left[x^2 - \\tfrac{x^3}{3}\\right]_0^2 = 4 - \\tfrac{8}{3} = \\tfrac{4}{3}$.\n\n**Answer:** $\\tfrac{4}{3}$.",
-      "explanation_he": "**שלב 1 — אימות עליונה/תחתונה.** ב-$x=1$: $2x=2 > x^2=1$, לכן העליונה היא $2x$.\n\n**שלב 2 — אינטגרציה.** $\\int_0^2 (2x - x^2)\\,dx = \\left[x^2 - \\tfrac{x^3}{3}\\right]_0^2 = 4 - \\tfrac{8}{3} = \\tfrac{4}{3}$.\n\n**תשובה:** $\\tfrac{4}{3}$.",
+      "explanation_en": "(a) $(x-2)(x-4)=0$: $(2,0)$, $(4,0)$. The $y$ axis: $(0,8)$.\n\n(b) $F(x)=\\frac{x^3}{3}-3x^2+8x$. $F(4)=\\frac{64}{3}-48+32=\\frac{16}{3}$, $F(2)=\\frac83-12+16=\\frac{20}{3}$. The integral is $-\\frac43$, and the area is $\\frac43$.\n\n(c) From $0$ to $2$ the graph is above the axis: $F(2)-F(0)=\\frac{20}{3}$.",
+      "explanation_he": "(א) $(x-2)(x-4)=0$: $(2,0)$, $(4,0)$. ציר $y$: $(0,8)$.\n\n(ב) $F(x)=\\frac{x^3}{3}-3x^2+8x$. $F(4)=\\frac{64}{3}-48+32=\\frac{16}{3}$, $F(2)=\\frac83-12+16=\\frac{20}{3}$. האינטגרל $-\\frac43$, והשטח $\\frac43$.\n\n(ג) מ-$0$ עד $2$ הגרף מעל הציר: $F(2)-F(0)=\\frac{20}{3}$.",
       "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "4/3",
-          "\\frac{4}{3}",
-          "1.333",
-          "1.3333"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "4/3",
-        "\\frac{4}{3}",
-        "1.333",
-        "1.3333"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "4/3",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 20,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Compute $\\displaystyle\\int_1^4 (2x + 3)\\,dx$.",
-      "stem_he": "חשבו $\\displaystyle\\int_1^4 (2x + 3)\\,dx$.",
-      "explanation_en": "**Step 1 — Antiderivative.** $\\int (2x+3)\\,dx = x^2 + 3x$.\n\n**Step 2 — Evaluate.** At $x=4$: $16 + 12 = 28$. At $x=1$: $1 + 3 = 4$.\n\n**Step 3 — Subtract.** $28 - 4 = 24$.\n\n**Answer:** $24$.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\int (2x+3)\\,dx = x^2 + 3x$.\n\n**שלב 2 — הצבה.** ב-$x=4$: $16 + 12 = 28$. ב-$x=1$: $1 + 3 = 4$.\n\n**שלב 3 — חיסור.** $28 - 4 = 24$.\n\n**תשובה:** $24$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "verify": {
-        "expr": "(4^2 + 3*4) - (1^2 + 3*1)",
-        "expected": 24
-      },
-      "answer_payload": {
-        "value": 24
-      },
-      "correct_answer": "24",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 21,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "reverse"
-      ],
-      "stem_en": "Find $k > 0$ such that $\\displaystyle\\int_0^k x^2\\,dx = 9$.",
-      "stem_he": "מצאו $k > 0$ כך ש-$\\displaystyle\\int_0^k x^2\\,dx = 9$.",
-      "explanation_en": "**Step 1 — Evaluate the integral in terms of $k$.** $\\int_0^k x^2\\,dx = \\left[\\tfrac{x^3}{3}\\right]_0^k = \\tfrac{k^3}{3}$.\n\n**Step 2 — Set equal to the target.** $\\tfrac{k^3}{3} = 9 \\Rightarrow k^3 = 27$.\n\n**Step 3 — Solve.** $k = 3$ (positive root only, since $k > 0$).\n\n**Verify.** $\\int_0^3 x^2\\,dx = \\tfrac{27}{3} = 9$. ✓\n\n**Answer:** $k = 3$.",
-      "explanation_he": "**שלב 1 — חישוב האינטגרל ב-$k$.** $\\int_0^k x^2\\,dx = \\left[\\tfrac{x^3}{3}\\right]_0^k = \\tfrac{k^3}{3}$.\n\n**שלב 2 — השוואה ליעד.** $\\tfrac{k^3}{3} = 9 \\Rightarrow k^3 = 27$.\n\n**שלב 3 — פתרון.** $k = 3$ (שורש חיובי בלבד, כי $k > 0$).\n\n**אימות.** $\\int_0^3 x^2\\,dx = \\tfrac{27}{3} = 9$. ✓\n\n**תשובה:** $k = 3$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "verify": {
-        "expr": "3",
-        "expected": 3
-      },
-      "answer_payload": {
-        "value": 3
-      },
-      "correct_answer": "3",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 22,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Find the area between $y=x$ and $y=x^2$ on $[0,1]$.",
-      "stem_he": "מצאו את השטח בין $y=x$ ל-$y=x^2$ ב-$[0,1]$.",
-      "explanation_en": "**Step 1 — Top vs bottom.** On $[0,1]$, $x \\ge x^2$ (test at $x=\\tfrac12$: $\\tfrac12 > \\tfrac14$).\n\n**Step 2 — Integrate.** $\\int_0^1 (x - x^2)\\,dx = \\left[\\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_0^1 = \\tfrac12 - \\tfrac13 = \\tfrac16$.\n\n**Answer:** $\\tfrac16 \\approx 0.1667$.",
-      "explanation_he": "**שלב 1 — עליונה מול תחתונה.** ב-$[0,1]$, $x \\ge x^2$ (בדיקה ב-$x=\\tfrac12$: $\\tfrac12 > \\tfrac14$).\n\n**שלב 2 — אינטגרציה.** $\\int_0^1 (x - x^2)\\,dx = \\left[\\tfrac{x^2}{2} - \\tfrac{x^3}{3}\\right]_0^1 = \\tfrac12 - \\tfrac13 = \\tfrac16$.\n\n**תשובה:** $\\tfrac16 \\approx 0.1667$.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "verify": {
-        "expr": "1/2 - 1/3",
-        "expected": 0.1666666667,
-        "tol": 0.000001
-      },
-      "answer_payload": {
-        "value": 0.166667
-      },
-      "correct_answer": "0.166667",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 23,
-      "kind": "short_answer",
-      "difficulty": "hard",
-      "archetypes": [
-        "error_analysis"
-      ],
-      "stem_en": "A student computes $\\int_{-1}^{1} x\\,dx = 0$ and concludes the area under $y=x$ on $[-1,1]$ is zero. Is the conclusion correct for *geometric* area? Answer 'yes' or 'no'.",
-      "stem_he": "תלמיד מחשב $\\int_{-1}^{1} x\\,dx = 0$ ומסיק שהשטח מתחת ל-$y=x$ ב-$[-1,1]$ הוא אפס. האם המסקנה נכונה לשטח *גיאומטרי*? ענו 'כן' או 'לא'.",
-      "explanation_en": "**Step 1 — What the integral computed.** $\\int_{-1}^{1} x\\,dx = \\left[\\tfrac{x^2}{2}\\right]_{-1}^{1} = \\tfrac12 - \\tfrac12 = 0$ is the *signed* area; the negative triangle on $[-1,0]$ cancels the positive triangle on $[0,1]$.\n\n**Step 2 — What geometric area needs.** Split at the root $x=0$ and add absolute values: $\\left|\\int_{-1}^{0}x\\,dx\\right| + \\left|\\int_0^{1}x\\,dx\\right| = \\tfrac12 + \\tfrac12 = 1$.\n\n**Step 3 — Conclude.** The student's arithmetic for the signed integral is correct, but the conclusion for *geometric* area is wrong.\n\n**Answer:** no.",
-      "explanation_he": "**שלב 1 — מה האינטגרל חישב.** $\\int_{-1}^{1} x\\,dx = 0$ הוא השטח ה*מכוון*; המשולש השלילי ב-$[-1,0]$ מבטל את החיובי ב-$[0,1]$.\n\n**שלב 2 — מה שטח גיאומטרי דורש.** פיצול בשורש $x=0$ והוספת ערכים מוחלטים: $\\tfrac12 + \\tfrac12 = 1$.\n\n**שלב 3 — מסקנה.** החשבון של התלמיד לאינטגרל המכוון נכון, אך המסקנה לשטח *גיאומטרי* שגויה.\n\n**תשובה:** לא.",
-      "skill_atoms": [
-        "area_under_curve",
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "acceptable_answers": [
-          "no",
-          "לא",
-          "false",
-          "incorrect"
-        ],
-        "case_sensitive": false
-      },
-      "acceptable_answers": [
-        "no",
-        "לא",
-        "false",
-        "incorrect"
-      ],
-      "case_sensitive": false,
-      "correct_answer": "no",
-      "points_level_min": "4pt"
-    },
-    {
-      "ord": 24,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof",
-        "parametric"
+        "definite_integral",
+        "area_under_curve"
       ],
       "needs_review": true,
-      "stem_en": "Find $a > 0$ such that $\\displaystyle\\int_0^a (2x - 4)\\,dx = 0$, and explain why a second root $a=0$ is discarded.",
-      "stem_he": "מצאו $a > 0$ כך ש-$\\displaystyle\\int_0^a (2x - 4)\\,dx = 0$, והסבירו מדוע השורש השני $a=0$ נפסל.",
-      "explanation_en": "**Step 1 — Antiderivative.** $\\int (2x-4)\\,dx = x^2 - 4x$.\n\n**Step 2 — Set the definite integral to zero.** $\\left[x^2 - 4x\\right]_0^a = a^2 - 4a = 0$.\n\n**Step 3 — Factor.** $a(a-4) = 0 \\Rightarrow a = 0$ or $a = 4$.\n\n**Step 4 — Discard $a=0$.** The problem asks for $a > 0$ (a nontrivial upper limit). Geometrically, $a=4$ is where the signed areas of the negative piece on $[0,2]$ and the positive piece on $[2,4]$ cancel exactly.\n\n**Answer:** $a = 4$.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $\\int (2x-4)\\,dx = x^2 - 4x$.\n\n**שלב 2 — השוואת האינטגרל לאפס.** $\\left[x^2 - 4x\\right]_0^a = a^2 - 4a = 0$.\n\n**שלב 3 — פירוק.** $a(a-4) = 0 \\Rightarrow a = 0$ או $a = 4$.\n\n**שלב 4 — פסילת $a=0$.** הבעיה מבקשת $a > 0$ (גבול עליון לא-טריוויאלי). גיאומטרית, $a=4$ הוא המקום שבו השטחים המכוונים של החלק השלילי ב-$[0,2]$ והחיובי ב-$[2,4]$ מתבטלים בדיוק.\n\n**תשובה:** $a = 4$.",
-      "skill_atoms": [
-        "definite_integral"
-      ],
-      "answer_payload": {
-        "expected_steps": [
-          "antiderivative x^2 - 4x",
-          "a^2 - 4a = 0",
-          "a = 0 or a = 4",
-          "discard a=0 since a>0; answer a=4"
-        ]
-      },
-      "expected_steps": [
-        "antiderivative x^2 - 4x",
-        "a^2 - 4a = 0",
-        "a = 0 or a = 4",
-        "discard a=0 since a>0; answer a=4"
-      ],
-      "rubric_en": "Full credit: correct antiderivative, equation a(a-4)=0, selects a=4 with a reason for discarding a=0.",
-      "rubric_he": "ניקוד מלא: פונקציה קדומה נכונה, משוואה a(a-4)=0, בחירת a=4 עם נימוק לפסילת a=0.",
-      "points_level_min": "4pt"
+      "ord": 10
     },
     {
-      "ord": 25,
-      "kind": "mcq",
-      "difficulty": "hard",
-      "archetypes": [
-        "error_analysis",
-        "conceptual"
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_he": "נתונות הפונקציה $f(x)=x^2+2$ והישר $y=6$.\n(א) מצאו את נקודות החיתוך שלהם.\n(ב) מצאו את השטח הכלוא בין הישר לגרף.\n(ג) מצאו את השטח שבין הגרף, ציר $x$ והישרים $x=-2$ ו-$x=2$.\n(ד) הסבירו מדוע סכום שני השטחים הוא 24.",
+      "stem_en": "Given the function $f(x)=x^2+2$ and the line $y=6$.\n(a) Find where they meet.\n(b) Find the area between the line and the graph.\n(c) Find the area between the graph, the $x$ axis and the lines $x=-2$ and $x=2$.\n(d) Explain why the two areas add up to 24.",
+      "explanation_he": "(א) $x^2+2=6$, ולכן $x=\\pm2$. הנקודות: $(-2,6)$ ו-$(2,6)$.\n\n(ב) הישר למעלה: $\\int_{-2}^{2}(4-x^2)\\,dx=\\left[4x-\\frac{x^3}{3}\\right]_{-2}^{2}=\\frac{16}{3}-\\left(-\\frac{16}{3}\\right)=\\frac{32}{3}$.\n\n(ג) $\\int_{-2}^{2}(x^2+2)\\,dx=\\left[\\frac{x^3}{3}+2x\\right]_{-2}^{2}=\\frac{20}{3}+\\frac{20}{3}=\\frac{40}{3}$.\n\n(ד) ביחד הם ממלאים מלבן שרוחבו 4 וגובהו 6, ולכן $4\\cdot6=24$. ואכן $\\frac{32}{3}+\\frac{40}{3}=24$.",
+      "explanation_en": "(a) $x^2+2=6$, so $x=\\pm2$. The points: $(-2,6)$ and $(2,6)$.\n\n(b) The line is above: $\\int_{-2}^{2}(4-x^2)\\,dx=\\left[4x-\\frac{x^3}{3}\\right]_{-2}^{2}=\\frac{16}{3}-\\left(-\\frac{16}{3}\\right)=\\frac{32}{3}$.\n\n(c) $\\int_{-2}^{2}(x^2+2)\\,dx=\\left[\\frac{x^3}{3}+2x\\right]_{-2}^{2}=\\frac{20}{3}+\\frac{20}{3}=\\frac{40}{3}$.\n\n(d) Together they fill a rectangle 4 wide and 6 high, so $4\\cdot6=24$. And indeed $\\frac{32}{3}+\\frac{40}{3}=24$.",
+      "skill_atoms": [
+        "definite_integral",
+        "area_under_curve"
       ],
-      "stem_en": "A student claims: 'Since $\\int_0^2 (x^2-2x)\\,dx = -\\tfrac43$, the area under the curve on $[0,2]$ is $-\\tfrac43$.' What is the flaw?",
-      "stem_he": "תלמיד טוען: 'מכיוון ש-$\\int_0^2 (x^2-2x)\\,dx = -\\tfrac43$, השטח מתחת לעקומה ב-$[0,2]$ הוא $-\\tfrac43$.' מהי הטעות?",
-      "explanation_en": "**Check the sign.** $x^2-2x = x(x-2)$ is $\\le 0$ on $[0,2]$, so the definite integral is negative — that is the *signed* area.\n\n**The flaw.** Geometric area cannot be negative. The student must take the absolute value: area $= \\left|-\\tfrac43\\right| = \\tfrac43$. Confusing signed integral with geometric area is the classic 4-point trap.\n\n**Answer:** Area is geometric and must be positive; take $\\left|-\\tfrac43\\right|=\\tfrac43$.",
-      "explanation_he": "**בדקו את הסימן.** $x^2-2x = x(x-2)$ הוא $\\le 0$ ב-$[0,2]$, ולכן האינטגרל המסוים שלילי — זהו השטח ה*מכוון*.\n\n**הטעות.** שטח גיאומטרי אינו יכול להיות שלילי. התלמיד חייב לקחת ערך מוחלט: שטח $= \\left|-\\tfrac43\\right| = \\tfrac43$. בלבול בין אינטגרל מכוון לשטח גיאומטרי הוא מלכודת ה-4 יחידות הקלאסית.\n\n**תשובה:** שטח הוא גיאומטרי וחייב להיות חיובי; קחו $\\left|-\\tfrac43\\right|=\\tfrac43$.",
+      "needs_review": true,
+      "ord": 11
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "Find the area between $y=8-x^2$ and $y=x^2$.",
+      "stem_he": "מצאו את השטח שבין $y=8-x^2$ ל-$y=x^2$.",
+      "correct_answer": "21.33",
+      "answer_payload": {
+        "value": 21.33
+      },
+      "explanation_en": "They meet at $x=\\pm2$. $\\int_{-2}^2(8-2x^2)\\,dx=32-\\frac{32}{3}=\\frac{64}{3}\\approx21.33$.",
+      "explanation_he": "נפגשים ב-$x=\\pm2$. $\\int_{-2}^2(8-2x^2)\\,dx=32-\\frac{32}{3}=\\frac{64}{3}\\approx21.33$.",
+      "skill_atoms": [
+        "area_under_curve"
+      ],
+      "ord": 12
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given the function $f(x)=(x-4)^2$ and the line $y=2x$.\n(a) Find the two points where they meet.\n(b) Find the area above the $x$ axis that lies under the line up to the first meeting point, and from there under the graph of $f$ up to $x=4$.",
+      "stem_he": "נתונות הפונקציה $f(x)=(x-4)^2$ והישר $y=2x$.\n(א) מצאו את שתי נקודות המפגש שלהם.\n(ב) מצאו את השטח שנמצא מתחת לישר עד לנקודת המפגש הראשונה, ומשם מתחת לגרף של $f$ עד $x=4$, ומעל ציר $x$.",
+      "correct_answer": "20/3",
+      "answer_payload": {
+        "acceptable_answers": [
+          "20/3"
+        ]
+      },
+      "explanation_en": "(a) $x^2-8x+16=2x$, which is $x^2-10x+16=0$. So $x=2$ or $x=8$. The points: $(2,4)$ and $(8,16)$.\n\n(b) Up to $2$ this is a triangle with base $2$ and height $4$, so its area is $4$. From $2$ to $4$: $F(x)=\\frac{x^3}{3}-4x^2+16x$, and $F(4)-F(2)=\\frac{64}{3}-\\frac{56}{3}=\\frac83$. Together $4+\\frac83=\\frac{20}{3}$.",
+      "explanation_he": "(א) $x^2-8x+16=2x$, כלומר $x^2-10x+16=0$. לכן $x=2$ או $x=8$. הנקודות: $(2,4)$ ו-$(8,16)$.\n\n(ב) עד $2$ זה משולש שבסיסו $2$ וגובהו $4$, ולכן שטחו $4$. מ-$2$ עד $4$: $F(x)=\\frac{x^3}{3}-4x^2+16x$, ו-$F(4)-F(2)=\\frac{64}{3}-\\frac{56}{3}=\\frac83$. ביחד $4+\\frac83=\\frac{20}{3}$.",
       "skill_atoms": [
         "area_under_curve",
         "definite_integral"
       ],
-      "options_en": [
-        "Area is geometric and must be positive; take $\\left|-\\tfrac43\\right|=\\tfrac43$",
-        "The integral was computed incorrectly; the true value is positive",
-        "The claim is correct; signed area can be reported as the answer",
-        "One must add $+C$ before evaluating the definite integral"
+      "needs_review": true,
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_he": "נתונה הפונקציה $f(x)=-x^2+4x$.\n(א) מצאו את נקודת המקסימום.\n(ב) רשמו את משוואת המשיק בנקודת המקסימום.\n(ג) מצאו את השטח שבין הגרף, המשיק וציר $y$.\n(ד) איזה חלק מהשטח שבין המשיק לציר $x$, מ-$x=0$ עד $x=2$, נמצא מתחת לגרף?",
+      "stem_en": "Given $f(x)=-x^2+4x$.\n(a) Find the maximum point.\n(b) Write the equation of the tangent at the maximum.\n(c) Find the area between the graph, the tangent and the $y$ axis.\n(d) What part of the area between the tangent and the $x$ axis, from $x=0$ to $x=2$, lies under the graph?",
+      "explanation_he": "(א) $f'(x)=-2x+4=0$, ולכן $x=2$ ו-$f(2)=-4+8=4$. הפרבולה פונה למטה, ולכן $(2,4)$ הוא מקסימום.\n\n(ב) במקסימום השיפוע הוא 0, ולכן המשיק הוא $y=4$.\n\n(ג) המשיק למעלה: $\\int_0^2(4-4x+x^2)\\,dx=\\left[4x-2x^2+\\frac{x^3}{3}\\right]_0^2=8-8+\\frac83=\\frac83$.\n\n(ד) המלבן מתחת למשיק: $2\\cdot4=8$. מתחת לגרף נשאר $8-\\frac83=\\frac{16}{3}$. החלק: $\\frac{16}{3}:8=\\frac23$.",
+      "explanation_en": "(a) $f'(x)=-2x+4=0$, so $x=2$ and $f(2)=-4+8=4$. The parabola opens downwards, so $(2,4)$ is a maximum.\n\n(b) At the maximum the slope is 0, so the tangent is $y=4$.\n\n(c) The tangent is above: $\\int_0^2(4-4x+x^2)\\,dx=\\left[4x-2x^2+\\frac{x^3}{3}\\right]_0^2=8-8+\\frac83=\\frac83$.\n\n(d) The rectangle under the tangent: $2\\cdot4=8$. Under the graph is left $8-\\frac83=\\frac{16}{3}$. The part: $\\frac{16}{3}:8=\\frac23$.",
+      "skill_atoms": [
+        "definite_integral",
+        "area_under_curve"
       ],
-      "options_he": [
-        "שטח הוא גיאומטרי וחייב להיות חיובי; קחו $\\left|-\\tfrac43\\right|=\\tfrac43$",
-        "האינטגרל חושב שגוי; הערך האמיתי חיובי",
-        "הטענה נכונה; מותר לדווח שטח מכוון כתשובה",
-        "חובה להוסיף $+C$ לפני חישוב האינטגרל המסוים"
-      ],
-      "correct_index": 0,
-      "answer_payload": {
-        "options_en": [
-          "Area is geometric and must be positive; take $\\left|-\\tfrac43\\right|=\\tfrac43$",
-          "The integral was computed incorrectly; the true value is positive",
-          "The claim is correct; signed area can be reported as the answer",
-          "One must add $+C$ before evaluating the definite integral"
-        ],
-        "options_he": [
-          "שטח הוא גיאומטרי וחייב להיות חיובי; קחו $\\left|-\\tfrac43\\right|=\\tfrac43$",
-          "האינטגרל חושב שגוי; הערך האמיתי חיובי",
-          "הטענה נכונה; מותר לדווח שטח מכוון כתשובה",
-          "חובה להוסיף $+C$ לפני חישוב האינטגרל המסוים"
-        ],
-        "correct_index": 0
-      },
-      "points_level_min": "4pt"
+      "needs_review": true,
+      "ord": 14
     }
   ],
-  "est_minutes": 65,
+  "est_minutes": 40,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"

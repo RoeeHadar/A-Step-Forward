@@ -5,1097 +5,1508 @@
   "math_track": [
     "5pt"
   ],
-  "title_en": "Analytic Geometry — 5pt mastery",
-  "title_he": "גאומטריה אנליטית — שליטה 5 יח׳",
-  "summary_en": "Distance formula, midpoint, slope, equation of a line (slope-intercept, point-slope, standard), perpendicular lines, angle bisectors, and area from coordinates.",
-  "summary_he": "נוסחת המרחק, נקודת אמצע, שיפוע, משוואת ישר (שיפוע-חותך, נקודה-שיפוע, כללית), ניצביות, חוצה זוויות ושטח ממרכיבים.",
+  "title_en": "Lines and circles: distance, tangent and locus",
+  "title_he": "ישרים, מעגלים ומקום גאומטרי",
+  "summary_en": "Distance from a line, dividing a segment, a triangle, tangents, two circles and a locus.",
+  "summary_he": "מרחק מישר, חלוקת קטע, משולש, משיק, שני מעגלים ומקום גאומטרי.",
   "sections": [
     {
       "kind": "intro",
-      "title_en": "Coordinates Connect Algebra and Geometry",
-      "title_he": "קואורדינטות מחברות אלגברה וגאומטריה",
-      "body_en_md": "**Analytic geometry** (coordinate geometry) places plane figures on the $(x,y)$ grid and replaces compass-and-ruler arguments with formulas. Descartes showed that a straight line corresponds to a linear equation, a circle to a quadratic one, and geometric relationships — perpendicularity, equal distance, collinearity — become algebraic conditions you can solve systematically.\n\n**Key idea:** Every geometric statement has an algebraic translation.\n- Two points → distance formula and midpoint.\n- A line → $y=mx+b$, point-slope form, or $ax+by+c=0$.\n- Perpendicular lines → $m_1\\cdot m_2=-1$.\n- Point-to-line distance → absolute-value formula.\n- Triangle from coordinates → shoelace area formula.\n\nAt the **4-point and 5-point Bagrut** level you combine these tools in multi-step problems: altitudes, perpendicular bisectors, locus (equidistance) conditions, and proofs using slopes. This lesson builds on `concept:geometry_basics` and `concept:functions_intro`, and unlocks `concept:circles` and later calculus.",
-      "body_he_md": "**גאומטריה אנליטית** ממקמת צורות מישוריות על רשת $(x,y)$ ומחליפה הוכחות במחוגה בנוסחאות. דקארט הראה שישר מתאים למשוואה לינארית, מעגל למשוואה ריבועית, ויחסים גאומטריים — ניצבות, שוויון מרחקים, קולינאריות — הופכים לתנאים אלגבריים שאפשר לפתור בשיטתיות.\n\n**רעיון מרכזי:** לכל טענה גאומטרית יש תרגום אלגברי.\n- שתי נקודות → נוסחת מרחק ונקודת אמצע.\n- ישר → $y=mx+b$, צורת נקודה-שיפוע, או $ax+by+c=0$.\n- ישרים ניצבים → $m_1\\cdot m_2=-1$.\n- מרחק נקודה-ישר → נוסחה עם ערך מוחלט.\n- משולש מקואורדינטות → נוסחת שטח (שרוכים).\n\nברמת **4 ו-5 יחידות בבגרות** משלבים כלים אלה בבעיות רב-שלביות: גובה, אנך אמצעי, תנאי מקום (שוויון מרחקים) והוכחות בשיפועים. השיעור בנוי על `concept:geometry_basics` ו-`concept:functions_intro`, ופותח את `concept:circles` ואת החשבון הדיפרנציאלי בהמשך."
-    },
-    {
-      "kind": "definition",
-      "title_en": "Key Formulas",
-      "title_he": "נוסחאות מפתח",
-      "body_en_md": "These formulas are the vocabulary of every 4–5 point Bagrut coordinate problem. Label points consistently as $A(x_1,y_1)$ and $B(x_2,y_2)$ before substituting.\n\n**Distance** between two points (Pythagorean theorem on legs $\\Delta x$, $\\Delta y$):\n$$d = \\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$\n\n**Midpoint** of segment $AB$ — average each coordinate:\n$$M = \\left(\\dfrac{x_1+x_2}{2}, \\dfrac{y_1+y_2}{2}\\right)$$\n\n**Slope** of a non-vertical line ($x_2\\ne x_1$):\n$$m = \\dfrac{y_2-y_1}{x_2-x_1}$$\nVertical line $x=k$ has **undefined** slope; horizontal line $y=k$ has $m=0$. Label $a$, $b$, $c$ correctly before using the point-to-line formula.\n\n**Line equations** (choose the form that matches your givens):\n- Slope-intercept: $y = mx+b$ ($b$ = $y$-intercept).\n- Point-slope: $y-y_1 = m(x-x_1)$.\n- Standard: $ax+by+c=0$.\n\n**Parallel lines:** $m_1 = m_2$, different intercepts. **Perpendicular lines:** $m_1\\cdot m_2=-1$, so $m_\\perp=-1/m$.\n\n**Distance from point $(x_0,y_0)$ to line $ax+by+c=0$:**\n$$d = \\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$$\nThe absolute value ensures a positive distance; the denominator normalizes the line equation.",
-      "body_he_md": "נוסחאות אלה הן אוצר המילים לכל בעיית קואורדינטות בבגרות 4–5 יחידות. סמנו נקודות באופן עקבי כ-$A(x_1,y_1)$ ו-$B(x_2,y_2)$ לפני ההצבה.\n\n**מרחק** בין שתי נקודות (פיתגורס על ניצבים $\\Delta x$, $\\Delta y$):\n$$d = \\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$\n\n**נקודת אמצע** של קטע $AB$ — ממוצע כל קואורדינטה:\n$$M = \\left(\\dfrac{x_1+x_2}{2}, \\dfrac{y_1+y_2}{2}\\right)$$\n\n**שיפוע** של ישר (לא אנכי, $x_2\\ne x_1$):\n$$m = \\dfrac{y_2-y_1}{x_2-x_1}$$\nישר אנכי $x=k$ — שיפוע **לא מוגדר**; ישר אופקי $y=k$ — $m=0$. סמנו $a$, $b$, $c$ נכון לפני שימוש בנוסחת מרחק נקודה-ישר.\n\n**משוואות ישר** (בחרו צורה לפי הנתונים):\n- שיפוע-חותך: $y = mx+b$ ($b$ = חיתוך עם ציר $y$).\n- נקודה-שיפוע: $y-y_1 = m(x-x_1)$.\n- כללית: $ax+by+c=0$.\n\n**ישרים מקבילים:** $m_1 = m_2$, חותכים שונים. **ישרים ניצבים:** $m_1\\cdot m_2=-1$, כלומר $m_\\perp=-1/m$.\n\n**מרחק מנקודה $(x_0,y_0)$ לישר $ax+by+c=0$:**\n$$d = \\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$$\nערך מוחלט מבטיח מרחק חיובי; המכנה מנרמל את משוואת הישר."
+      "title_en": "The shortest way to the road",
+      "title_he": "הדרך הקצרה ביותר לכביש",
+      "body_en_md": "You are in a field, at the point $P(1,7)$. The road runs along the line $y=\\frac34x$. To which point on the road should you walk, to make the shortest way?\n\nMove the point along the road, and look for the smallest distance.\n\nIt turns out that the shortest way meets the road **at a right angle**. Every other point gives the hypotenuse of a right-angled triangle, and a hypotenuse is always longer than a leg.\n\nSo **the distance of a point from a line** is the length of the perpendicular from the point to the line.",
+      "body_he_md": "אתם נמצאים בשדה, בנקודה $P(1,7)$. הכביש עובר לאורך הישר $y=\\frac34x$. לאיזו נקודה בכביש כדאי ללכת, כדי לעשות את הדרך הקצרה ביותר?\n\nהזיזו את הנקודה על הכביש, וחפשו את המרחק הקטן ביותר.\n\nמתברר שהדרך הקצרה ביותר פוגשת את הכביש **בזווית ישרה**. כל נקודה אחרת נותנת יתר של משולש ישר זווית, ויתר תמיד ארוך יותר מניצב.\n\nלכן **מרחק של נקודה מישר** הוא אורך האנך מהנקודה אל הישר.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 8,
+          "step": 0.5,
+          "start": 1,
+          "label_he": "x של הנקודה על הכביש",
+          "label_en": "x of the point on the road"
+        },
+        "readouts": [
+          {
+            "value": "sqrt((t-1)^2+(0.75t-7)^2)",
+            "label_he": "המרחק",
+            "label_en": "The distance"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1,
+              9.5
+            ],
+            "y": [
+              -1,
+              8.2
+            ],
+            "square": true,
+            "curves": [
+              {
+                "f": "0.75x"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  1,
+                  7
+                ],
+                "to": [
+                  "t",
+                  "0.75t"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  7
+                ],
+                "text": "P"
+              },
+              {
+                "at": [
+                  "t",
+                  "0.75t"
+                ]
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "ישר עולה, נקודה P מעליו, וקטע שמגיע אל הישר ב-x={t}.",
+            "alt_en": "A rising line, a point P above it, and a segment that reaches the line at x={t}."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "לפי המחוון, מה המרחק הקטן ביותר מהכביש?",
+            "prompt_en": "From the slider, what is the smallest distance from the road?",
+            "accept": [
+              "5"
+            ],
+            "hint_he": "הזיזו עד שהמספר מפסיק לרדת.",
+            "hint_en": "Move it until the number stops going down.",
+            "right_he": "ב-$(4,3)$ המרחק הוא $\\sqrt{9+16}=5$.",
+            "right_en": "At $(4,3)$ the distance is $\\sqrt{9+16}=5$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה ה-$x$. שאלו על המרחק.",
+                "say_en": "That is the $x$. The question is about the distance."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Special Lines and Geometric Properties",
-      "title_he": "ישרים מיוחדים ותכונות גאומטריות",
-      "body_en_md": "Beyond basic formulas, Bagrut problems ask you to construct special lines in triangles and read geometric meaning from algebra.\n\n**Special lines in the plane:**\n- **Vertical line** $x=k$: undefined slope; all points share the same $x$.\n- **Horizontal line** $y=k$: slope $0$; equation $y=k$ directly.\n\n**Special lines in a triangle** (vertices given by coordinates):\n- **Altitude** from vertex $C$: line through $C$ perpendicular to the opposite side $AB$. Find slope of $AB$, take $m_\\perp=-1/m_{AB}$, write point-slope through $C$, intersect with $AB$ for the foot.\n- **Median** from $C$: segment from $C$ to the midpoint of $AB$.\n- **Perpendicular bisector** of side $AB$: passes through midpoint of $AB$ with slope $-1/m_{AB}$.\n- **Angle bisector** (advanced): locus of points equidistant from the two sides forming the angle — often solved with the point-to-line distance formula.\n\n**Area of triangle** with vertices $(x_1,y_1)$, $(x_2,y_2)$, $(x_3,y_3)$ (shoelace / determinant form):\n$$A = \\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$$\nList vertices in consistent order (clockwise or counter-clockwise); the absolute value removes sign dependence.\n\n**Circumcenter** = intersection of perpendicular bisectors. **Incenter** problems use equal distances to sides. Both appear as multi-step Bagrut questions.",
-      "body_he_md": "מעבר לנוסחאות בסיס, בעיות בבגרות דורשות לבנות ישרים מיוחדים במשולשים ולקרוא משמעות גאומטרית מאלגברה.\n\n**ישרים מיוחדים במישור:**\n- **ישר אנכי** $x=k$: שיפוע לא מוגדר; לכל הנקודות אותו $x$.\n- **ישר אופקי** $y=k$: שיפוע $0$; משוואה $y=k$ ישירות.\n\n**ישרים מיוחדים במשולש** (קודקודים בקואורדינטות):\n- **גובה** מקודקוד $C$: ישר דרך $C$ הניצב לצלע $AB$. מוצאים שיפוע $AB$, לוקחים $m_\\perp=-1/m_{AB}$, כותבים נקודה-שיפוע דרך $C$, מחתכים עם $AB$ לנקודת הרגל.\n- **תיכון** מ-$C$: קטע מ-$C$ לאמצע $AB$.\n- **אנך אמצעי** של $AB$: עובר דרך אמצע $AB$ עם שיפוע $-1/m_{AB}$.\n- **חוצה זווית** (מתקדם): מקום גיאומטרי של נקודות במרחק שווה משני הצלעות — לעיתים עם נוסחת מרחק נקודה-ישר.\n\n**שטח משולש** עם קודקודים $(x_1,y_1)$, $(x_2,y_2)$, $(x_3,y_3)$ (שרוכים / דטרמיננטה):\n$$A = \\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$$\nרשימת קודקודים בסדר עקבי (עם או נגד כיוון השעון); ערך מוחלט מסיר תלות בסימן.\n\n**מרכז מעגל חוסם** = חיתוך אנכים אמצעיים. **מרכז מעגל חוסם** (incentre) — מרחקים שווים לצלעות. שניהם מופיעים כשאלות רב-שלביות בבגרות."
+      "title_en": "One formula for the distance from a line",
+      "title_he": "נוסחה אחת למרחק מישר",
+      "body_en_md": "Instead of looking for the meeting point, there is a shortcut. Write the line with everything on one side:\n\n$$ax+by+c=0$$\n\nThen the distance of $(x_0,y_0)$ from the line is\n\n$$d=\\frac{\\lvert ax_0+by_0+c\\rvert}{\\sqrt{a^2+b^2}}$$\n\n**The road:** $y=\\frac34x$ is $3x-4y=0$. Put in $P(1,7)$:\n\n$$d=\\frac{\\lvert3-28\\rvert}{\\sqrt{9+16}}=\\frac{25}{5}=5$$\n\nThe absolute value is there because a distance is never negative.",
+      "body_he_md": "במקום לחפש את נקודת הפגישה, יש קיצור. כותבים את הישר כשהכול בצד אחד:\n\n$$ax+by+c=0$$\n\nואז המרחק של $(x_0,y_0)$ מהישר הוא\n\n$$d=\\frac{\\lvert ax_0+by_0+c\\rvert}{\\sqrt{a^2+b^2}}$$\n\n**הכביש:** $y=\\frac34x$ הוא $3x-4y=0$. מציבים את $P(1,7)$:\n\n$$d=\\frac{\\lvert3-28\\rvert}{\\sqrt{9+16}}=\\frac{25}{5}=5$$\n\nהערך המוחלט שם כי מרחק הוא אף פעם לא שלילי.",
+      "step": {
+        "key_he": "קודם מעבירים הכול לצד אחד. אחר כך מציבים את הנקודה למעלה.",
+        "key_en": "First move everything to one side. Then put the point into the top.",
+        "views": [
+          {
+            "kind": "numbers",
+            "body_he": "$(2,1)$ והישר $3x+4y+5=0$: למעלה $6+4+5=15$, למטה $5$. המרחק $3$. ואם למעלה יוצא $0$, הנקודה על הישר.",
+            "body_en": "$(2,1)$ and the line $3x+4y+5=0$: on top $6+4+5=15$, at the bottom $5$. The distance is $3$. And if the top comes out $0$, the point is on the line."
+          },
+          {
+            "kind": "graph",
+            "body_he": "כל הנקודות שמרחקן מהישר 2 נמצאות על שני ישרים מקבילים לו, אחד מכל צד.",
+            "body_en": "All the points at distance 2 from the line are on two lines parallel to it, one on each side.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -4,
+                6
+              ],
+              "y": [
+                -4,
+                6
+              ],
+              "square": true,
+              "curves": [
+                {
+                  "f": "0.75x"
+                },
+                {
+                  "f": "0.75x+2.5",
+                  "tone": "accent"
+                },
+                {
+                  "f": "0.75x-2.5",
+                  "tone": "accent"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "ישר ושני ישרים מקבילים לו משני הצדדים.",
+              "alt_en": "A line and two lines parallel to it, one on each side."
+            }
+          },
+          {
+            "kind": "drawing",
+            "body_he": "סרגל שמונח בזווית ישרה לישר ומגיע אל הנקודה.",
+            "body_en": "A ruler placed at a right angle to the line and reaching the point.",
+            "figure": {
+              "type": "plot",
+              "x": [
+                -1,
+                8
+              ],
+              "y": [
+                -1,
+                8
+              ],
+              "square": true,
+              "curves": [
+                {
+                  "f": "0.75x"
+                }
+              ],
+              "segments": [
+                {
+                  "from": [
+                    1,
+                    7
+                  ],
+                  "to": [
+                    4,
+                    3
+                  ],
+                  "tone": "accent"
+                },
+                {
+                  "from": [
+                    4.48,
+                    3.36
+                  ],
+                  "to": [
+                    4.12,
+                    3.84
+                  ]
+                },
+                {
+                  "from": [
+                    4.12,
+                    3.84
+                  ],
+                  "to": [
+                    3.64,
+                    3.48
+                  ]
+                }
+              ],
+              "points": [
+                {
+                  "at": [
+                    1,
+                    7
+                  ],
+                  "text": "P"
+                },
+                {
+                  "at": [
+                    4,
+                    3
+                  ]
+                }
+              ],
+              "labels": [
+                {
+                  "at": [
+                    3.1,
+                    5.4
+                  ],
+                  "text": "5"
+                }
+              ],
+              "xticks": [],
+              "yticks": [],
+              "alt_he": "אנך באורך 5 מ-P אל הישר, עם סימון זווית ישרה.",
+              "alt_en": "A perpendicular of length 5 from P to the line, with a right angle mark."
+            }
+          },
+          {
+            "kind": "words",
+            "body_he": "המונה בודק כמה הנקודה מפספסת את המשוואה. המכנה מתרגם את הפספוס למרחק אמיתי.",
+            "body_en": "The top checks by how much the point misses the equation. The bottom turns that miss into a real distance."
+          },
+          {
+            "kind": "life",
+            "body_he": "כמה רחוק הבית מפסי הרכבת? מודדים ישר אל הפסים, לא באלכסון.",
+            "body_en": "How far is the house from the railway? You measure straight to the track, not at a slant."
+          }
+        ],
+        "tries": [
+          {
+            "prompt_he": "מה המרחק של $(3,1)$ מהישר $4x-3y+1=0$?",
+            "prompt_en": "What is the distance of $(3,1)$ from the line $4x-3y+1=0$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "הציבו למעלה. למטה: שורש של סכום הריבועים.",
+            "hint_en": "Put it into the top. At the bottom: the root of the sum of squares.",
+            "right_he": "$\\frac{\\lvert12-3+1\\rvert}{5}=2$.",
+            "right_en": "$\\frac{\\lvert12-3+1\\rvert}{5}=2$.",
+            "slips": [
+              {
+                "answer": "10",
+                "say_he": "זה המונה. חלקו.",
+                "say_en": "That is the top. Divide."
+              }
+            ]
+          },
+          {
+            "prompt_he": "מה המרחק בין הישרים המקבילים $3x+4y=0$ ו-$3x+4y=20$?",
+            "prompt_en": "What is the distance between the parallel lines $3x+4y=0$ and $3x+4y=20$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "קחו נקודה נוחה על ישר אחד, למשל $(0,0)$.",
+            "hint_en": "Take an easy point on one line, such as $(0,0)$.",
+            "right_he": "$\\frac{\\lvert-20\\rvert}{5}=4$.",
+            "right_en": "$\\frac{\\lvert-20\\rvert}{5}=4$.",
+            "slips": [
+              {
+                "answer": "20",
+                "say_he": "ההפרש בין המספרים הוא לא המרחק. חלקו.",
+                "say_en": "The difference between the numbers is not the distance. Divide."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "easy",
-      "example_number": 1,
-      "title_en": "Worked Example 1 — Distance and Midpoint",
-      "title_he": "דוגמה פתורה 1 — מרחק ואמצע",
-      "body_en_md": "**Find** the distance and midpoint between $A(1,-2)$ and $B(5,4)$.\n\nThese two formulas are independent — compute each from the same coordinates.\n\n### Move 1: Identify coordinate changes\n$\\Delta x = 5-1 = 4$ and $\\Delta y = 4-(-2) = 6$. Sketch a right triangle with these legs to avoid sign errors.\n\n### Move 2: Apply the distance formula\n$$d = \\sqrt{(5-1)^2+(4-(-2))^2} = \\sqrt{16+36} = \\sqrt{52} = 2\\sqrt{13}$$\nLeave the answer in simplified radical form unless the question asks for a decimal.\n\n### Move 3: Compute the midpoint\n$$M = \\left(\\frac{1+5}{2},\\frac{-2+4}{2}\\right) = (3,1)$$\nAverage $x$-coordinates and $y$-coordinates separately.\n\n### Move 4: Sanity check\nDistance $2\\sqrt{13}\\approx 7.2$ — reasonable for legs 4 and 6. Midpoint $(3,1)$ lies between $A$ and $B$ on both axes ✓.\n\n**Answer:** distance $= 2\\sqrt{13}$, midpoint $= (3,1)$.\n\n**Why this method:** Distance and midpoint are independent — compute both from the same two points without needing slope or a line equation. On Bagrut, both parts often appear in one question.",
-      "body_he_md": "**מצאו** את המרחק ונקודת האמצע בין $A(1,-2)$ ל-$B(5,4)$.\n\nשתי הנוסחאות עצמאיות — מחשבים כל אחת מאותן קואורדינטות.\n\n### צעד 1: זיהוי השינויים בקואורדינטות\n$\\Delta x = 5-1 = 4$ ו-$\\Delta y = 4-(-2) = 6$. שרטטו משולש ישר-זווית עם הניצבים האלה כדי להימנע מטעויות סימן.\n\n### צעד 2: יישום נוסחת המרחק\n$$d = \\sqrt{(5-1)^2+(4-(-2))^2} = \\sqrt{16+36} = \\sqrt{52} = 2\\sqrt{13}$$\nהשאירו תשובה בשורש מפושט אלא אם נדרש עשרוני.\n\n### צעד 3: חישוב נקודת האמצע\n$$M = \\left(\\frac{1+5}{2},\\frac{-2+4}{2}\\right) = (3,1)$$\nממוצעים קואורדינטות $x$ ו-$y$ בנפרד.\n\n### צעד 4: בדיקת הגיון\nמרחק $2\\sqrt{13}\\approx 7.2$ — סביר לניצבים 4 ו-6. נקודת האמצע $(3,1)$ בין $A$ ל-$B$ בשני הצירים ✓.\n\n**תשובה:** מרחק $= 2\\sqrt{13}$, אמצע $= (3,1)$.\n\n**למה השיטה:** מרחק ואמצע עצמאיים — מחשבים שניהם מאותן נקודות בלי צורך בשיפוע או משוואת ישר. בבגרות, שני הסעיפים מופיעים לעיתים קרובות בשאלה אחת. שרטוט קטן עם הניצבים 4 ו-6 מונע טעויות סימן לפני הריבוע."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the equation of the line passing through $P(2,3)$ with slope $m=-2$.",
-      "body_he_md": "מצאו משוואת הישר דרך $P(2,3)$ עם שיפוע $m=-2$.",
-      "checkpoint_solution_en": "We know one point $P(2,3)$ and slope $m=-2$. Point-slope form is the direct route.\n\n**Step 1:** Write point-slope:\n$$y - 3 = -2(x - 2)$$\n\n**Step 2:** Expand and simplify to slope-intercept form:\n$$y - 3 = -2x + 4$$\n$$y = -2x + 7$$\n\n**Verify:** At $x=2$, $y = -2(2)+7 = 3$ ✓. Slope is $-2$ ✓.\n\n**Answer:** $y = -2x + 7$ (equivalently $2x + y - 7 = 0$).",
-      "checkpoint_solution_he": "נתונים נקודה $P(2,3)$ ושיפוע $m=-2$. צורת נקודה-שיפוע היא הדרך הישירה.\n\n**שלב 1:** כותבים נקודה-שיפוע:\n$$y - 3 = -2(x - 2)$$\n\n**שלב 2:** פיתוח ופישוט לצורת שיפוע-חותך:\n$$y - 3 = -2x + 4$$\n$$y = -2x + 7$$\n\n**אימות:** ב-$x=2$, $y = -2(2)+7 = 3$ ✓. השיפוע $-2$ ✓.\n\n**תשובה:** $y = -2x + 7$ (או $2x + y - 7 = 0$)."
+      "title_en": "Dividing a segment in a given ratio",
+      "title_he": "לחלק קטע ביחס נתון",
+      "body_en_md": "**$A(1,2)$, $B(11,7)$. The point $P$ is on the segment $AB$, and $AP:PB=2:3$. Find $P$.**\n\nThink of it as a walk from $A$ to $B$. The way is divided into $2+3=5$ parts, and we have done $2$ of them. So we have done $\\frac25$ of the way.\n\n1. To the right: the whole way is $10$. $\\frac25$ of it is $4$. So $x=1+4=5$.\n2. Up: the whole way is $5$. $\\frac25$ of it is $2$. So $y=2+2=4$.\n\n$$P(5,4)$$\n\n**Check:** from $P$ to $B$, $6$ to the right and $3$ up are left. $4:6=2:3$. Correct.\n\nA midpoint is the case $1:1$, half the way.",
+      "body_he_md": "**$A(1,2)$, $B(11,7)$. הנקודה $P$ על הקטע $AB$, ו-$AP:PB=2:3$. מצאו את $P$.**\n\nחושבים על זה כעל הליכה מ-$A$ ל-$B$. הדרך מחולקת ל-$2+3=5$ חלקים, ועברנו $2$ מהם. כלומר עברנו $\\frac25$ מהדרך.\n\n1. ימינה: כל הדרך היא $10$. $\\frac25$ ממנה הם $4$. לכן $x=1+4=5$.\n2. למעלה: כל הדרך היא $5$. $\\frac25$ ממנה הם $2$. לכן $y=2+2=4$.\n\n$$P(5,4)$$\n\n**בדיקה:** מ-$P$ ל-$B$ נשארו $6$ ימינה ו-$3$ למעלה. $4:6=2:3$. נכון.\n\nאמצע קטע הוא המקרה $1:1$, חצי דרך.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "start": 2,
+          "label_he": "כמה חלקים מתוך 5 עברנו",
+          "label_en": "Parts done out of 5"
+        },
+        "readouts": [
+          {
+            "value": "1+2t",
+            "label_he": "x",
+            "label_en": "x"
+          },
+          {
+            "value": "2+t",
+            "label_he": "y",
+            "label_en": "y"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -0.8,
+              13
+            ],
+            "y": [
+              -0.8,
+              8.6
+            ],
+            "square": true,
+            "segments": [
+              {
+                "from": [
+                  1,
+                  2
+                ],
+                "to": [
+                  11,
+                  7
+                ]
+              },
+              {
+                "from": [
+                  1,
+                  2
+                ],
+                "to": [
+                  "1+2t",
+                  "2+t"
+                ],
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "at": [
+                  11,
+                  7
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  "1+2t",
+                  "2+t"
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  0.6,
+                  1.2
+                ],
+                "text": "A"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "קטע מ-A ל-B, ונקודה אחרי {t} חלקים מתוך 5.",
+            "alt_en": "A segment from A to B, and a point after {t} parts out of 5."
+          }
+        ],
+        "key_he": "יחס 2:3 אומר 2 חלקים מתוך 5, לא 2 מתוך 3.",
+        "key_en": "A ratio of 2:3 means 2 parts out of 5, not 2 out of 3.",
+        "tries": [
+          {
+            "prompt_he": "$A(0,1)$, $B(8,13)$, ו-$AP:PB=1:3$. מה ה-$y$ של $P$?",
+            "prompt_en": "$A(0,1)$, $B(8,13)$, and $AP:PB=1:3$. What is the $y$ of $P$?",
+            "accept": [
+              "4"
+            ],
+            "hint_he": "איזה חלק מהדרך עברנו?",
+            "hint_en": "What part of the way have we done?",
+            "right_he": "רבע מ-$12$ הוא $3$: $1+3=4$.",
+            "right_en": "A quarter of $12$ is $3$: $1+3=4$.",
+            "slips": [
+              {
+                "answer": "5",
+                "say_he": "לקחתם שליש. יש 1+3 חלקים.",
+                "say_en": "You took a third. There are 1+3 parts."
+              },
+              {
+                "answer": "3",
+                "say_he": "זה כמה עלינו. מאיפה התחלנו?",
+                "say_en": "That is how far we went up. Where did we start?"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 2,
-      "title_en": "Worked Example 2 — Perpendicular Lines and Altitude",
-      "title_he": "דוגמה פתורה 2 — ניצביות וגובה",
-      "body_en_md": "**Find** the altitude from $C(1,5)$ to the line $AB$ where $A(0,0)$ and $B(4,2)$.\n\nAn altitude is perpendicular to the opposite side and passes through the vertex. We need the equation of the altitude and the foot (intersection point).\n\n### Move 1: Slope of side $AB$\n$$m_{AB} = \\frac{2-0}{4-0} = \\frac{1}{2}$$\nSide $AB$ rises gently — one unit up for every two units right.\n\n### Move 2: Slope of the altitude (perpendicular to $AB$)\n$$m_\\perp = -\\frac{1}{m_{AB}} = -2$$\nPerpendicular slopes multiply to $-1$: $\\frac{1}{2}\\cdot(-2)=-1$ ✓.\n\n### Move 3: Equation of altitude through $C(1,5)$\n$$y - 5 = -2(x - 1) \\Rightarrow y = -2x + 7$$\n\n### Move 4: Foot of altitude — intersection with $AB$\nLine $AB$ through origin with slope $\\frac{1}{2}$: $y = \\frac{x}{2}$.\nSet equal: $\\frac{x}{2} = -2x + 7 \\Rightarrow \\frac{5x}{2} = 7 \\Rightarrow x = \\frac{14}{5}$, $y = \\frac{7}{5}$.\n\n**Answer:** altitude $y = -2x + 7$; foot $\\left(\\frac{14}{5},\\frac{7}{5}\\right)$.\n\n### Move 5: Verify the foot lies on $AB$\nCheck $\\frac{14/5}{2} = \\frac{7}{5}$ ✓. The foot is on segment $AB$ because $0 < \\frac{14}{5} < 4$.\n\n**Why this method:** Altitude problems chain three ideas: slope of the side, perpendicular slope, and intersection. Write each on a separate line so you do not mix them up on the exam. Bagrut questions often ask only for the foot or only for the equation — label both clearly.",
-      "body_he_md": "**מצאו** את הגובה מ-$C(1,5)$ לישר $AB$ כאשר $A(0,0)$ ו-$B(4,2)$.\n\nגובה הוא ניצב לצלע הנגדית ועובר דרך הקודקוד. צריך משוואת הגובה ונקודת הרגל (נקודת החיתוך עם הצלע).\n\n### צעד 1: שיפוע צלע $AB$\n$$m_{AB} = \\frac{2-0}{4-0} = \\frac{1}{2}$$\nצלע $AB$ עולה בעדינות — יחידה למעלה על כל שתי יחידות ימינה.\n\n### צעד 2: שיפוע הגובה (ניצב ל-$AB$)\n$$m_\\perp = -\\frac{1}{m_{AB}} = -2$$\nשיפועים ניצבים: $\\frac{1}{2}\\cdot(-2)=-1$ ✓. אל תכתבו $-1/2$ — זה שיפוע מקביל, לא ניצב.\n\n### צעד 3: משוואת הגובה דרך $C(1,5)$\n$$y - 5 = -2(x - 1) \\Rightarrow y = -2x + 7$$\n\n### צעד 4: נקודת הרגל — חיתוך עם $AB$\nישר $AB$ דרך הראשית עם שיפוע $\\frac{1}{2}$: $y = \\frac{x}{2}$.\nמשווים: $\\frac{x}{2} = -2x + 7 \\Rightarrow \\frac{5x}{2} = 7 \\Rightarrow x = \\frac{14}{5}$, $y = \\frac{7}{5}$.\n\n### צעד 5: אימות שהרגל על $AB$\nבדיקה: $\\frac{14/5}{2} = \\frac{7}{5}$ ✓. הרגל על הקטע כי $0 < \\frac{14}{5} < 4$.\n\n**תשובה:** גובה $y = -2x + 7$; רגל $\\left(\\frac{14}{5},\\frac{7}{5}\\right)$.\n\n**למה השיטה:** בעיות גובה משרשרות שלוש רעיונות: שיפוע הצלע, שיפוע ניצב, וחיתוך. כתבו כל אחד בשורה נפרדת. בבגרות לעיתים מבקשים רק את הרגל או רק את המשוואה — סמנו בבירור."
-    },
-    {
-      "kind": "checkpoint",
-      "title_en": "Stop & Practice",
-      "title_he": "עצור ותרגל",
-      "body_en_md": "Find the distance from $P(3,-1)$ to the line $2x-y+5=0$.",
-      "body_he_md": "מצאו מרחק מ-$P(3,-1)$ לישר $2x-y+5=0$.",
-      "checkpoint_solution_en": "Point $P(3,-1)$, line $2x - y + 5 = 0$ in standard form $ax+by+c=0$ with $a=2$, $b=-1$, $c=5$.\n\n**Step 1:** Substitute into the numerator:\n$$|2(3) - (-1) + 5| = |6 + 1 + 5| = 12$$\n\n**Step 2:** Compute the denominator:\n$$\\sqrt{a^2+b^2} = \\sqrt{4+1} = \\sqrt{5}$$\n\n**Step 3:** Distance:\n$$d = \\frac{12}{\\sqrt{5}} = \\frac{12\\sqrt{5}}{5}$$\n\n**Verify sign handling:** The absolute value already applied — distance is positive ✓. Rationalizing the denominator is standard form on Bagrut.",
-      "checkpoint_solution_he": "נקודה $P(3,-1)$, ישר $2x - y + 5 = 0$ בצורה $ax+by+c=0$ עם $a=2$, $b=-1$, $c=5$.\n\n**שלב 1:** הצבה במונה:\n$$|2(3) - (-1) + 5| = |6 + 1 + 5| = 12$$\n\n**שלב 2:** חישוב המכנה:\n$$\\sqrt{a^2+b^2} = \\sqrt{4+1} = \\sqrt{5}$$\n\n**שלב 3:** מרחק:\n$$d = \\frac{12}{\\sqrt{5}} = \\frac{12\\sqrt{5}}{5}$$\n\n**אימות סימנים:** ערך מוחלט כבר הופעל — המרחק חיובי ✓. הרציונליזציה של המכנה היא צורה סטנדרטית בבגרות."
+      "title_en": "A triangle: altitude, median and perpendicular bisector",
+      "title_he": "משולש: גובה, תיכון ואנך אמצעי",
+      "body_en_md": "**$A(3,10)$, $B(0,1)$, $C(8,5)$. Find: (a) the altitude from $A$ to $BC$. (b) the median from $A$. (c) the area of the triangle.**\n\n(a) The slope of $BC$ is $\\frac{5-1}{8}=\\frac12$. The altitude is perpendicular: slope $-2$. Through $A$: $10=-6+b$, so $y=-2x+16$.\n\n(b) The midpoint of $BC$ is $(4,3)$. The slope is $\\frac{3-10}{4-3}=-7$, so $y=-7x+31$.\n\n(c) The base $BC=\\sqrt{64+16}=\\sqrt{80}$. The length of the altitude is the distance of $A$ from the line $BC$, which is $x-2y+2=0$:\n\n$$\\frac{\\lvert3-20+2\\rvert}{\\sqrt5}=\\frac{15}{\\sqrt5}$$\n\nThe area: $\\frac12\\cdot\\sqrt{80}\\cdot\\frac{15}{\\sqrt5}=\\frac12\\cdot4\\cdot15=30$.",
+      "body_he_md": "**$A(3,10)$, $B(0,1)$, $C(8,5)$. מצאו: (א) את הגובה מ-$A$ ל-$BC$. (ב) את התיכון מ-$A$. (ג) את שטח המשולש.**\n\n(א) שיפוע $BC$ הוא $\\frac{5-1}{8}=\\frac12$. הגובה מאונך: שיפוע $-2$. דרך $A$: $10=-6+b$, ולכן $y=-2x+16$.\n\n(ב) אמצע $BC$ הוא $(4,3)$. שיפוע $\\frac{3-10}{4-3}=-7$, ולכן $y=-7x+31$.\n\n(ג) הבסיס $BC=\\sqrt{64+16}=\\sqrt{80}$. אורך הגובה הוא המרחק של $A$ מהישר $BC$, שהוא $x-2y+2=0$:\n\n$$\\frac{\\lvert3-20+2\\rvert}{\\sqrt5}=\\frac{15}{\\sqrt5}$$\n\nהשטח: $\\frac12\\cdot\\sqrt{80}\\cdot\\frac{15}{\\sqrt5}=\\frac12\\cdot4\\cdot15=30$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1.5,
+              10
+            ],
+            "y": [
+              -0.8,
+              11.5
+            ],
+            "square": true,
+            "segments": [
+              {
+                "from": [
+                  3,
+                  10
+                ],
+                "to": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "from": [
+                  0,
+                  1
+                ],
+                "to": [
+                  8,
+                  5
+                ]
+              },
+              {
+                "from": [
+                  8,
+                  5
+                ],
+                "to": [
+                  3,
+                  10
+                ]
+              },
+              {
+                "from": [
+                  3,
+                  10
+                ],
+                "to": [
+                  6,
+                  4
+                ],
+                "tone": "accent"
+              },
+              {
+                "from": [
+                  3,
+                  10
+                ],
+                "to": [
+                  4,
+                  3
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  10
+                ],
+                "text": "A"
+              },
+              {
+                "at": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "at": [
+                  8,
+                  5
+                ]
+              },
+              {
+                "at": [
+                  4,
+                  3
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  4
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -0.6,
+                  0.6
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  8.7,
+                  5
+                ],
+                "text": "C"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "הקו הבהיר הוא הגובה. המקווקו הוא התיכון.",
+            "caption_en": "The light line is the altitude. The dashed one is the median."
+          }
+        ],
+        "key_he": "גובה: שיפוע מאונך. תיכון: אמצע. אנך אמצעי: שניהם.",
+        "key_en": "Altitude: a perpendicular slope. Median: a midpoint. Perpendicular bisector: both.",
+        "tries": [
+          {
+            "prompt_he": "האנך האמצעי של $BC$ עובר ב-$(4,3)$ ומאונך ל-$BC$. באיזה גובה הוא חותך את ציר $y$?",
+            "prompt_en": "The perpendicular bisector of $BC$ passes through $(4,3)$ and is perpendicular to $BC$. At what height does it cross the $y$ axis?",
+            "accept": [
+              "11"
+            ],
+            "hint_he": "אותו שיפוע כמו הגובה: $-2$.",
+            "hint_en": "The same slope as the altitude: $-2$.",
+            "right_he": "$3=-8+b$, $b=11$.",
+            "right_en": "$3=-8+b$, $b=11$.",
+            "slips": [
+              {
+                "answer": "-5",
+                "say_he": "בדקו: $3=-8+b$. מוסיפים $8$.",
+                "say_en": "Check: $3=-8+b$. Add $8$."
+              },
+              {
+                "answer": "1",
+                "say_he": "השתמשתם בשיפוע של $BC$.",
+                "say_en": "You used the slope of $BC$."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "hard",
-      "example_number": 3,
-      "title_en": "Worked Example 3 — Triangle Area and Circumcenter (Exam Level)",
-      "title_he": "דוגמה פתורה 3 — שטח ומרכז מעגל חוסם (רמת בחינה)",
-      "body_en_md": "**Given:** $A(0,0)$, $B(6,0)$, $C(2,4)$. Find the area of triangle $ABC$ and the circumcenter.\n\nThis combines the shoelace area formula with perpendicular-bisector construction — a classic 5-point Bagrut structure.\n\n### Move 1: Area via shoelace formula\n$$A = \\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$$\n$$= \\frac{1}{2}|0(0-4)+6(4-0)+2(0-0)| = \\frac{1}{2}|0+24+0| = 12$$\n\n### Move 2: Midpoints for perpendicular bisectors\nMidpoint of $AB$ (on $x$-axis): $(3,0)$. Midpoint of $BC$: $\\left(\\frac{6+2}{2},\\frac{0+4}{2}\\right) = (4,2)$.\n\n### Move 3: Perpendicular bisector of $AB$\n$AB$ is horizontal ($y=0$), so its perpendicular bisector is vertical: $x = 3$.\n\n### Move 4: Perpendicular bisector of $BC$\nSlope of $BC$: $m = \\frac{4-0}{2-6} = -1$. Perpendicular slope: $1$.\nThrough $(4,2)$: $y - 2 = 1(x - 4) \\Rightarrow y = x - 2$.\n\n### Move 5: Circumcenter\nAt $x=3$: $y = 3 - 2 = 1$. Circumcenter $O = (3,1)$ — equidistant from all three vertices.\n\n**Answer:** area $= 12$; circumcenter $= (3,1)$.\n\n**Verify circumcenter:** $OA=\\sqrt{3^2+1^2}=\\sqrt{10}$, $OB=\\sqrt{3^2+1^2}=\\sqrt{10}$, $OC=\\sqrt{1^2+3^2}=\\sqrt{10}$ — equal radii ✓.\n\n**Why this method:** Area and circumcenter are independent sub-questions — solve area first with shoelace, then build two perpendicular bisectors. You only need two bisectors because their intersection is unique.",
-      "body_he_md": "**נתון:** $A(0,0)$, $B(6,0)$, $C(2,4)$. מצאו שטח משולש $ABC$ ומרכז מעגל חוסם.\n\nשילוב של נוסחת שטח (שרוכים) עם בניית אנכים אמצעיים — מבנה קלאסי בבגרות 5 יחידות.\n\n### צעד 1: שטח בנוסחת שרוכים\n$$A = \\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$$\n$$= \\frac{1}{2}|0(0-4)+6(4-0)+2(0-0)| = \\frac{1}{2}|0+24+0| = 12$$\n\n### צעד 2: נקודות אמצע לאנכים אמצעיים\nאמצע $AB$ (על ציר $x$): $(3,0)$. אמצע $BC$: $\\left(\\frac{6+2}{2},\\frac{0+4}{2}\\right) = (4,2)$.\n\n### צעד 3: אנך אמצעי של $AB$\n$AB$ אופקי ($y=0$), לכן האנך האמצעי אנכי: $x = 3$.\n\n### צעד 4: אנך אמצעי של $BC$\nשיפוע $BC$: $m = \\frac{4-0}{2-6} = -1$. שיפוע ניצב: $1$.\nדרך $(4,2)$: $y - 2 = 1(x - 4) \\Rightarrow y = x - 2$.\n\n### צעד 5: מרכז מעגל חוסם\nב-$x=3$: $y = 3 - 2 = 1$. מרכז $O = (3,1)$ — במרחק שווה מכל שלוש הקודקודים.\n\n**תשובה:** שטח $= 12$; מרכז מעגל חוסם $= (3,1)$.\n\n**אימות מרכז:** $OA=\\sqrt{3^2+1^2}=\\sqrt{10}$, $OB=\\sqrt{3^2+1^2}=\\sqrt{10}$, $OC=\\sqrt{1^2+3^2}=\\sqrt{10}$ — רדיוסים שווים ✓.\n\n**למה השיטה:** השטח והמרכז הם סעיפים נפרדים — קודם שרוכים, אחר כך שני אנכים אמצעיים. מספיקים שני אנכים כי החיתוך יחיד."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Tangent to a circle: two ways to the same line",
-      "title_he": "משיק למעגל: שתי דרכים לאותו ישר",
-      "body_en_md": "A tangent touches the circle at one point, and at that point it is **perpendicular to the radius**. Everything comes from this fact.\n\n**Find the tangent to the circle $x^2+y^2=25$ at the point $(3,4)$.**\n\n**Way 1: perpendicular lines.** The radius goes from $(0,0)$ to $(3,4)$ and its slope is $\\dfrac43$. The tangent is perpendicular to it, so its slope is $-\\dfrac34$:\n$$\ny-4=-\\frac34(x-3)\\quad\\Rightarrow\\quad 3x+4y=25\n$$\n\n**Way 2: check by distance.** A line is tangent to a circle exactly when its distance from the centre equals the radius:\n$$\n\\frac{|3\\cdot0+4\\cdot0-25|}{\\sqrt{3^2+4^2}}=\\frac{25}{5}=5\n$$\nThe distance is $5$ and the radius is $5$. The line is indeed a tangent.\n\n**When to use which?** If the point of tangency is given, start from the radius (way 1). If you are given a line with a parameter and asked when it is tangent, the distance way is shorter. If the distance is less than the radius the line cuts the circle at two points, and if it is more they do not meet.",
-      "body_he_md": "משיק נוגע במעגל בנקודה אחת, ובנקודה הזו הוא **ניצב לרדיוס**. מהעובדה הזו מגיע הכול.\n\n**מצאו את המשיק למעגל $x^2+y^2=25$ בנקודה $(3,4)$.**\n\n**דרך 1: ניצבות.** הרדיוס יוצא מ-$(0,0)$ אל $(3,4)$, והשיפוע שלו $\\dfrac43$. המשיק ניצב לו, ולכן השיפוע שלו $-\\dfrac34$:\n$$\ny-4=-\\frac34(x-3)\\quad\\Rightarrow\\quad 3x+4y=25\n$$\n\n**דרך 2: בדיקה לפי מרחק.** ישר משיק למעגל בדיוק כשהמרחק מהמרכז אליו שווה לרדיוס:\n$$\n\\frac{|3\\cdot0+4\\cdot0-25|}{\\sqrt{3^2+4^2}}=\\frac{25}{5}=5\n$$\nהמרחק הוא $5$ וגם הרדיוס $5$. הישר אכן משיק.\n\n**מתי כל דרך?** אם נתונה נקודת ההשקה, מתחילים מהרדיוס (דרך 1). אם נתון ישר עם פרמטר ושואלים מתי הוא משיק, דרך המרחק קצרה יותר. אם המרחק קטן מהרדיוס הישר חותך את המעגל בשתי נקודות, ואם הוא גדול ממנו הם לא נפגשים."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Locus: turning a sentence into an equation",
-      "title_he": "מקום גאומטרי: מתרגמים משפט למשוואה",
-      "body_en_md": "\"Find the locus of all the points that...\" sounds threatening, but the question is simple: **which points make the sentence true?** Call a general point $P(x,y)$, write the sentence as an equation, and simplify.\n\n**Given $A(0,0)$ and $B(3,0)$. Find all points $P$ whose distance from $A$ is twice their distance from $B$.**\n\n**Step 1: the sentence as an equation.** $PA=2\\,PB$. Square both sides to get rid of the roots (neither side is negative, so this is allowed):\n$$\nx^2+y^2=4\\left[(x-3)^2+y^2\\right]\n$$\n\n**Step 2: simplify.**\n$$\n3x^2-24x+36+3y^2=0\\quad\\Rightarrow\\quad x^2-8x+12+y^2=0\n$$\n\n**Step 3: recognise the shape.** Completing the square gives $(x-4)^2+y^2=4$. This is a circle with centre $(4,0)$ and radius $2$.\n\n**Check with an easy point:** $(2,0)$ is on the circle. Its distance from $A$ is $2$ and from $B$ is $1$. Twice, as required.\n\nDo not stop after step 2. The answer is **which shape** you get, not only an equation.",
-      "body_he_md": "\"מצאו את המקום הגאומטרי של כל הנקודות ש...\" נשמע מאיים, אבל השאלה פשוטה: **אילו נקודות מקיימות את המשפט?** קוראים לנקודה כללית $P(x,y)$, כותבים את המשפט כמשוואה ומפשטים.\n\n**נתונות $A(0,0)$ ו-$B(3,0)$. מצאו את כל הנקודות $P$ שהמרחק שלהן מ-$A$ גדול פי $2$ מהמרחק שלהן מ-$B$.**\n\n**צעד 1: המשפט כמשוואה.** $PA=2\\,PB$. מעלים בריבוע כדי להיפטר מהשורשים (שני הצדדים לא שליליים, ולכן זה מותר):\n$$\nx^2+y^2=4\\left[(x-3)^2+y^2\\right]\n$$\n\n**צעד 2: מפשטים.**\n$$\n3x^2-24x+36+3y^2=0\\quad\\Rightarrow\\quad x^2-8x+12+y^2=0\n$$\n\n**צעד 3: מזהים את הצורה.** השלמה לריבוע נותנת $(x-4)^2+y^2=4$. זה מעגל שמרכזו $(4,0)$ ורדיוסו $2$.\n\n**בדיקה בנקודה קלה:** $(2,0)$ על המעגל. המרחק מ-$A$ הוא $2$ ומ-$B$ הוא $1$. באמת פי $2$.\n\nאל תעצרו אחרי צעד 2. התשובה היא **איזו צורה** מתקבלת, ולא רק משוואה."
-    },
-    {
-      "kind": "method_guide",
-      "title_en": "Method Guide — Analytic Geometry",
-      "title_he": "מדריך שיטה — גאומטריה אנליטית",
-      "body_en_md": "Use this table to classify a problem before computing — match givens to a row first.\n\n| Task | Formula / Method |\n|---|---|\n| Distance $A$ to $B$ | $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$ |\n| Midpoint of segment | $\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$ |\n| Slope through 2 points | $\\dfrac{y_2-y_1}{x_2-x_1}$ |\n| Line through $P(x_1,y_1)$, slope $m$ | $y-y_1=m(x-x_1)$ |\n| Perpendicular slope | $m_\\perp=-1/m$ |\n| Parallel line through $P$ | Same slope as given line, point-slope through $P$ |\n| Point to line distance | $\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$ |\n| Triangle area (coordinates) | $\\dfrac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$ |\n| Altitude from vertex $C$ | Perpendicular to opposite side through $C$ |\n| Perpendicular bisector | Through midpoint of segment, slope $-1/m$ |\n\n**When to use:** Read the question once and underline givens. Pick the row — do not jump to a formula at random.\n\n**Tip:** Multi-step problems (altitude + foot, circumcenter) chain two or three rows. Write each intermediate result (slope, midpoint, equation) before moving on.",
-      "body_he_md": "השתמשו בטבלה זו לסיווג בעיה לפני החישוב — התאימו נתונים לשורה קודם.\n\n| משימה | נוסחה / שיטה |\n|---|---|\n| מרחק $A$ ל-$B$ | $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$ |\n| נקודת אמצע קטע | $\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$ |\n| שיפוע משתי נקודות | $\\dfrac{y_2-y_1}{x_2-x_1}$ |\n| ישר דרך $P(x_1,y_1)$, שיפוע $m$ | $y-y_1=m(x-x_1)$ |\n| שיפוע ניצב | $m_\\perp=-1/m$ |\n| ישר מקביל דרך $P$ | אותו שיפוע, נקודה-שיפוע דרך $P$ |\n| מרחק נקודה-ישר | $\\dfrac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$ |\n| שטח משולש (קואורדינטות) | $\\dfrac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$ |\n| גובה מקודקוד $C$ | ניצב לצלע מול, דרך $C$ |\n| אנך אמצעי | דרך אמצע הקטע, שיפוע $-1/m$ |\n\n**מתי להשתמש:** קראו את השאלה פעם אחת וסמנו נתונים. בחרו שורה — אל תקפצו לנוסחה בלי סיווג.\n\n**טיפ:** בעיות רב-שלביות (גובה + רגל, מרכז מעגל חוסם) משרשרות שתיים-שלוש שורות. כתבו כל תוצאת ביניים (שיפוע, אמצע, משוואה) לפני המשך."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Measuring With Lines — Distance From a Point and the Angle Between Two Lines",
-      "title_he": "מדידה בעזרת ישרים — מרחק מנקודה והזווית בין שני ישרים",
-      "body_en_md": "Once you can write a line as an equation, two powerful measurements open up that pure geometry struggles with: **how far is a point from a line**, and **what angle do two lines make**. Both reduce to plugging numbers into a formula — no construction, no protractor.\n\n### Distance from a point to a line\nWrite the line in general form $Ax+By+C=0$. The perpendicular distance from a point $(x_0,y_0)$ to that line is\n$$d=\\frac{|Ax_0+By_0+C|}{\\sqrt{A^2+B^2}}.$$\nWhy this works: plugging the point into $Ax+By+C$ measures *how badly the point fails to be on the line* — it's zero exactly when the point lies on it, and grows as you move away. Dividing by $\\sqrt{A^2+B^2}$ (the length of the line's normal vector $(A,B)$) rescales that number into a true perpendicular distance. The absolute value just makes distance positive regardless of which side the point is on.\n\n### The connection to perpendicularity\nThe distance is measured **perpendicular** to the line — the shortest path. The direction perpendicular to $Ax+By+C=0$ is exactly the vector $(A,B)$, which is why those coefficients drive the formula. This ties analytic geometry back to the vector idea: the normal vector encodes the line's orientation.\n\n### The angle between two lines\nTwo lines with slopes $m_1$ and $m_2$ meet at an angle $\\theta$ given by\n$$\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|.$$\nRead the two special cases hiding inside it:\n- If $m_1=m_2$, the numerator is $0$, so $\\theta=0$ — the lines are **parallel** (same slope, never meet).\n- If $1+m_1m_2=0$, i.e. $m_1m_2=-1$, the denominator is $0$ and $\\tan\\theta\\to\\infty$, so $\\theta=90°$ — the lines are **perpendicular**. This is the origin of the \"negative reciprocal\" rule for perpendicular slopes.\n\nSo the single angle formula contains both the parallel and perpendicular tests as its extreme cases.\n\n### Why put geometry into coordinates at all\nThese two formulas show the whole payoff of analytic geometry: questions that are hard to *construct* — the shortest distance to a line, the exact angle of intersection — become routine *arithmetic* once shapes are equations. A surveyor finding how far a house sits from a planned road, or a graphics engine testing whether two edges are perpendicular, uses exactly these formulas. Coordinates turn geometry into algebra, and algebra is something you can compute.",
-      "body_he_md": "ברגע שיודעים לכתוב ישר כמשוואה, נפתחות שתי מדידות חזקות שגאומטריה טהורה מתקשה בהן: **כמה רחוקה נקודה מישר**, ו**איזו זווית יוצרים שני ישרים**. שתיהן מתמצות בהצבת מספרים בנוסחה — ללא בנייה, ללא מד-זווית.\n\n### מרחק מנקודה לישר\nכתבו את הישר בצורה כללית $Ax+By+C=0$. המרחק המאונך מנקודה $(x_0,y_0)$ לישר זה הוא\n$$d=\\frac{|Ax_0+By_0+C|}{\\sqrt{A^2+B^2}}.$$\nמדוע זה עובד: הצבת הנקודה ב-$Ax+By+C$ מודדת *עד כמה הנקודה נכשלת מלהיות על הישר* — היא אפס בדיוק כשהנקודה עליו, וגדלה ככל שמתרחקים. חלוקה ב-$\\sqrt{A^2+B^2}$ (אורך וקטור הנורמל של הישר $(A,B)$) מנרמלת את המספר למרחק מאונך אמיתי. הערך המוחלט פשוט הופך את המרחק לחיובי ללא קשר לצד שבו הנקודה נמצאת.\n\n### הקשר לאנכיות\nהמרחק נמדד **בניצב** לישר — המסלול הקצר ביותר. הכיוון הניצב ל-$Ax+By+C=0$ הוא בדיוק הוקטור $(A,B)$, ולכן מקדמים אלה מניעים את הנוסחה. זה קושר את הגאומטריה האנליטית בחזרה לרעיון הווקטורי: וקטור הנורמל מקודד את אוריינטציית הישר.\n\n### הזווית בין שני ישרים\nשני ישרים עם שיפועים $m_1$ ו-$m_2$ נפגשים בזווית $\\theta$ הנתונה על ידי\n$$\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|.$$\nקראו את שני המקרים המיוחדים המסתתרים בה:\n- אם $m_1=m_2$, המונה $0$, ולכן $\\theta=0$ — הישרים **מקבילים** (אותו שיפוע, לעולם לא נפגשים).\n- אם $1+m_1m_2=0$, כלומר $m_1m_2=-1$, המכנה $0$ ו-$\\tan\\theta\\to\\infty$, ולכן $\\theta=90°$ — הישרים **מאונכים**. זהו מקור כלל ה\"נגדי-הופכי\" לשיפועים מאונכים.\n\nכך שנוסחת הזווית היחידה מכילה גם את מבחן המקבילים וגם את מבחן המאונכים כמקריה הקיצוניים.\n\n### מדוע בכלל להכניס גאומטריה לקואורדינטות\nשתי נוסחאות אלה מראות את כל התמורה של גאומטריה אנליטית: שאלות שקשה *לבנות* — המרחק הקצר ביותר לישר, זווית החיתוך המדויקת — הופכות ל*חשבון* שגרתי ברגע שצורות הן משוואות. מודד המוצא כמה רחוק בית יושב מכביש מתוכנן, או מנוע גרפי הבודק אם שתי צלעות מאונכות, משתמש בדיוק בנוסחאות אלה. קואורדינטות הופכות גאומטריה לאלגברה, ואלגברה היא משהו שאפשר לחשב."
+      "title_en": "Find a circle, then a tangent",
+      "title_he": "מוצאים מעגל, ואז משיק",
+      "body_en_md": "**Given $x^2+y^2-4x+6y-12=0$. (a) Find the centre and the radius. (b) Show that $A(6,0)$ is on the circle, and find the tangent there.**\n\n(a) Complete the square, one letter at a time:\n\n1. $x^2-4x=(x-2)^2-4$.\n2. $y^2+6y=(y+3)^2-9$.\n3. Move the numbers to the right:\n\n$$(x-2)^2+(y+3)^2=25$$\n\nThe centre is $M(2,-3)$ and the radius is $5$.\n\n(b)\n1. $4^2+3^2=25$. The point is on the circle.\n2. The tangent is **perpendicular to the radius**. The slope of $MA$: $\\frac{0-(-3)}{6-2}=\\frac34$. The slope of the tangent: $-\\frac43$.\n3. Through $A$: $0=-8+b$, so $y=-\\frac43x+8$.",
+      "body_he_md": "**נתון $x^2+y^2-4x+6y-12=0$. (א) מצאו את המרכז והרדיוס. (ב) הראו ש-$A(6,0)$ על המעגל, ומצאו שם את המשיק.**\n\n(א) משלימים לריבוע, כל אות לבד:\n\n1. $x^2-4x=(x-2)^2-4$.\n2. $y^2+6y=(y+3)^2-9$.\n3. מעבירים את המספרים ימינה:\n\n$$(x-2)^2+(y+3)^2=25$$\n\nהמרכז $M(2,-3)$ והרדיוס $5$.\n\n(ב)\n1. $4^2+3^2=25$. הנקודה על המעגל.\n2. המשיק **מאונך לרדיוס**. שיפוע $MA$: $\\frac{0-(-3)}{6-2}=\\frac34$. שיפוע המשיק: $-\\frac43$.\n3. דרך $A$: $0=-8+b$, ולכן $y=-\\frac43x+8$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              9
+            ],
+            "y": [
+              -9,
+              4
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  2,
+                  -3
+                ],
+                "r": 5
+              }
+            ],
+            "curves": [
+              {
+                "f": "-4/3*x+8",
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  2,
+                  -3
+                ],
+                "to": [
+                  6,
+                  0
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  2,
+                  -3
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  0
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  1.4,
+                  -3.8
+                ],
+                "text": "M"
+              },
+              {
+                "at": [
+                  6.8,
+                  0.6
+                ],
+                "text": "A"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "המשיק מאונך לרדיוס בנקודת ההשקה.",
+            "caption_en": "The tangent is perpendicular to the radius at the touching point."
+          }
+        ],
+        "key_he": "השלמה לריבוע נותנת מרכז. מרכז ונקודה נותנים משיק.",
+        "key_en": "Completing the square gives the centre. A centre and a point give the tangent.",
+        "tries": [
+          {
+            "prompt_he": "מה הרדיוס של $x^2+y^2+2x-10y+22=0$?",
+            "prompt_en": "What is the radius of $x^2+y^2+2x-10y+22=0$?",
+            "accept": [
+              "2"
+            ],
+            "hint_he": "$(x+1)^2-1$ ו-$(y-5)^2-25$.",
+            "hint_en": "$(x+1)^2-1$ and $(y-5)^2-25$.",
+            "right_he": "$1+25-22=4$, והרדיוס $2$.",
+            "right_en": "$1+25-22=4$, and the radius is $2$.",
+            "slips": [
+              {
+                "answer": "4",
+                "say_he": "זה הרדיוס בריבוע.",
+                "say_en": "That is the radius squared."
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "kind": "worked_example",
-      "difficulty": "medium",
-      "example_number": 4,
-      "title_en": "Worked Example 4 — Distance to a Line and the Angle of Intersection",
-      "title_he": "דוגמה פתורה 4 — מרחק לישר וזווית החיתוך",
-      "body_en_md": "**Problem.** (a) Find the distance from $P=(3,4)$ to the line $3x+4y-10=0$. (b) Find the acute angle between the lines $y=2x+1$ and $y=-\\tfrac13 x+5$.\n\n### Part (a), Step 1: Identify A, B, C\n$$A=3,\\quad B=4,\\quad C=-10,\\quad (x_0,y_0)=(3,4).$$\n\n### Part (a), Step 2: Plug into the distance formula\n$$d=\\frac{|A x_0+B y_0+C|}{\\sqrt{A^2+B^2}}=\\frac{|3(3)+4(4)-10|}{\\sqrt{3^2+4^2}}=\\frac{|9+16-10|}{\\sqrt{25}}=\\frac{15}{5}=3.$$\nSo $P$ is exactly $3$ units from the line.\n\n### Part (b), Step 1: Read the slopes\n$$m_1=2,\\qquad m_2=-\\tfrac13.$$\n\n### Part (b), Step 2: Apply the angle formula\n$$\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|=\\left|\\frac{2-(-\\tfrac13)}{1+(2)(-\\tfrac13)}\\right|=\\left|\\frac{\\tfrac73}{1-\\tfrac23}\\right|=\\left|\\frac{\\tfrac73}{\\tfrac13}\\right|=7.$$\n\n### Part (b), Step 3: Solve for the angle\n$$\\theta=\\arctan(7)\\approx 81.87°.$$\n\n### Step 4: Sanity check\nThe product $m_1 m_2=2\\times(-\\tfrac13)=-\\tfrac23$, not $-1$, so the lines are close to perpendicular but not exactly — consistent with $\\theta\\approx 82°$, just under $90°$. ✓\n\n**Answer:** (a) distance $=3$; (b) angle $\\approx 81.87°$.",
-      "body_he_md": "**בעיה.** (א) מצאו את המרחק מ-$P=(3,4)$ לישר $3x+4y-10=0$. (ב) מצאו את הזווית החדה בין הישרים $y=2x+1$ ו-$y=-\\tfrac13 x+5$.\n\n### חלק (א), שלב 1: זהו את A, B, C\n$$A=3,\\quad B=4,\\quad C=-10,\\quad (x_0,y_0)=(3,4).$$\n\n### חלק (א), שלב 2: הציבו בנוסחת המרחק\n$$d=\\frac{|A x_0+B y_0+C|}{\\sqrt{A^2+B^2}}=\\frac{|3(3)+4(4)-10|}{\\sqrt{3^2+4^2}}=\\frac{|9+16-10|}{\\sqrt{25}}=\\frac{15}{5}=3.$$\nכך ש-$P$ נמצאת בדיוק $3$ יחידות מהישר.\n\n### חלק (ב), שלב 1: קראו את השיפועים\n$$m_1=2,\\qquad m_2=-\\tfrac13.$$\n\n### חלק (ב), שלב 2: החילו את נוסחת הזווית\n$$\\tan\\theta=\\left|\\frac{m_1-m_2}{1+m_1m_2}\\right|=\\left|\\frac{2-(-\\tfrac13)}{1+(2)(-\\tfrac13)}\\right|=\\left|\\frac{\\tfrac73}{1-\\tfrac23}\\right|=\\left|\\frac{\\tfrac73}{\\tfrac13}\\right|=7.$$\n\n### חלק (ב), שלב 3: פתרו עבור הזווית\n$$\\theta=\\arctan(7)\\approx 81.87°.$$\n\n### שלב 4: בדיקת היגיון\nהמכפלה $m_1 m_2=2\\times(-\\tfrac13)=-\\tfrac23$, לא $-1$, ולכן הישרים קרובים לאנכיים אך לא בדיוק — עקבי עם $\\theta\\approx 82°$, מעט מתחת ל-$90°$. ✓\n\n**תשובה:** (א) מרחק $=3$; (ב) זווית $\\approx 81.87°$."
-    },
-    {
-      "kind": "exercise_set",
-      "title_en": "Practice Exercises",
-      "title_he": "תרגילים",
-      "body_en_md": "Work through every exercise below. **Try each one before opening the solution** — the steps matter as much as the final answer.",
-      "body_he_md": "פתרו את כל התרגילים למטה. **נסו כל תרגיל לפני שפותחים את הפתרון** — הצעדים חשובים לא פחות מהתשובה הסופית.",
-      "exercises": [
-        {
-          "id": "e1",
-          "difficulty": "easy",
-          "body_en": "Distance from $(0,0)$ to $(3,4)$.",
-          "body_he": "מרחק מ-$(0,0)$ ל-$(3,4)$.",
-          "solution_en": "**Step 1:** Label the points $(0,0)$ and $(3,4)$. Compute $\\Delta x=3$ and $\\Delta y=4$.\n\n**Step 2:** Apply the distance formula:\n$$d=\\sqrt{3^2+4^2}=\\sqrt{9+16}=\\sqrt{25}=5$$\n\n**Answer:** $5$. This is the classic 3-4-5 Pythagorean triple.\n\n**Check:** The hypotenuse is 5, not $3+4=7$ (Manhattan distance).",
-          "solution_he": "**שלב 1:** סמנו $(0,0)$ ו-$(3,4)$. $\\Delta x=3$, $\\Delta y=4$.\n\n**שלב 2:** נוסחת מרחק:\n$$d=\\sqrt{3^2+4^2}=\\sqrt{9+16}=\\sqrt{25}=5$$\n\n**תשובה:** $5$ — משולש פיתגורס 3-4-5.\n\n**בדיקה:** היתר הוא 5, לא $3+4=7$ (מרחק מנהטן)."
+      "title_en": "A line and a circle: compare a distance with the radius",
+      "title_he": "ישר ומעגל: משווים מרחק לרדיוס",
+      "body_en_md": "You do not need to solve a system to know whether a line crosses a circle. Measure the distance $d$ from the centre to the line:\n\n- $d<r$: it crosses at two points.\n- $d=r$: **a tangent**.\n- $d>r$: they do not meet.\n\n**For which values of $c$ is the line $3x+4y+c=0$ a tangent to the circle $(x-1)^2+(y-2)^2=25$?**\n\n1. The centre is $(1,2)$, and its distance: $d=\\frac{\\lvert3+8+c\\rvert}{5}=\\frac{\\lvert c+11\\rvert}{5}$.\n2. A tangent: $\\frac{\\lvert c+11\\rvert}{5}=5$, so $\\lvert c+11\\rvert=25$.\n3. $c+11=25$ or $c+11=-25$. So $c=14$ or $c=-36$.\n\nTwo parallel tangents, one on each side.",
+      "body_he_md": "אין צורך לפתור מערכת כדי לדעת אם ישר חותך מעגל. מודדים את המרחק $d$ מהמרכז לישר:\n\n- $d<r$: חותך בשתי נקודות.\n- $d=r$: **משיק**.\n- $d>r$: לא נפגשים.\n\n**לאילו ערכי $c$ הישר $3x+4y+c=0$ משיק למעגל $(x-1)^2+(y-2)^2=25$?**\n\n1. המרכז $(1,2)$, והמרחק ממנו: $d=\\frac{\\lvert3+8+c\\rvert}{5}=\\frac{\\lvert c+11\\rvert}{5}$.\n2. משיק: $\\frac{\\lvert c+11\\rvert}{5}=5$, ולכן $\\lvert c+11\\rvert=25$.\n3. $c+11=25$ או $c+11=-25$. לכן $c=14$ או $c=-36$.\n\nשני משיקים מקבילים, אחד מכל צד.",
+      "step": {
+        "slider": {
+          "min": -46,
+          "max": 24,
+          "step": 5,
+          "start": -11,
+          "label_he": "c",
+          "label_en": "c"
         },
-        {
-          "id": "e2",
-          "difficulty": "easy",
-          "body_en": "Midpoint of $(-2,5)$ and $(4,-1)$.",
-          "body_he": "אמצע קטע בין $(-2,5)$ ל-$(4,-1)$.",
-          "solution_en": "**Step 1:** Average the $x$-coordinates: $x_M=\\frac{-2+4}{2}=1$.\n\n**Step 2:** Average the $y$-coordinates: $y_M=\\frac{5+(-1)}{2}=2$.\n\n**Answer:** midpoint $(1,2)$.\n\n**Check:** Distance from $(-2,5)$ to $(1,2)$ equals distance from $(1,2)$ to $(4,-1)$.",
-          "solution_he": "**שלב 1:** ממוצע $x$: $x_M=\\frac{-2+4}{2}=1$.\n\n**שלב 2:** ממוצע $y$: $y_M=\\frac{5+(-1)}{2}=2$.\n\n**תשובה:** $(1,2)$.\n\n**בדיקה:** המרחק מ-$(-2,5)$ ל-$(1,2)$ שווה למרחק מ-$(1,2)$ ל-$(4,-1)$."
-        },
-        {
-          "id": "e3",
-          "difficulty": "easy",
-          "body_en": "Slope of the line through $(1,3)$ and $(4,9)$.",
-          "body_he": "שיפוע הישר דרך $(1,3)$ ו-$(4,9)$.",
-          "solution_en": "**Step 1:** Rise $\\Delta y=9-3=6$, run $\\Delta x=4-1=3$.\n\n**Step 2:** $m=\\frac{\\Delta y}{\\Delta x}=\\frac{6}{3}=2$.\n\n**Answer:** slope $m=2$ — the line rises 2 units per unit right.\n\n**Check:** A sketch left-to-right going up confirms $m>0$.",
-          "solution_he": "**שלב 1:** עליה $\\Delta y=6$, התקדמות $\\Delta x=3$.\n\n**שלב 2:** $m=\\frac{6}{3}=2$.\n\n**תשובה:** $m=2$ — הישר עולה 2 יחידות על כל יחידה ימינה.\n\n**בדיקה:** שרטוט עם עלייה ימינה מאשר $m>0$."
-        },
-        {
-          "id": "e4",
-          "difficulty": "easy",
-          "body_en": "Write the equation of the line with slope $3$ through $(0,-2)$.",
-          "body_he": "משוואת ישר עם שיפוע $3$ דרך $(0,-2)$.",
-          "solution_en": "**Step 1:** Point $(0,-2)$ lies on the $y$-axis, so intercept $b=-2$ directly.\n\n**Step 2:** With slope $m=3$, write $y=mx+b$: $y=3x-2$.\n\n**Answer:** $y=3x-2$ (or $3x-y-2=0$).\n\n**Check:** At $x=0$, $y=-2$ ✓; at $x=1$, $y=1$ (rise of 3) ✓.",
-          "solution_he": "**שלב 1:** $(0,-2)$ על ציר $y$, לכן $b=-2$.\n\n**שלב 2:** עם $m=3$: $y=3x-2$.\n\n**תשובה:** $y=3x-2$ (או $3x-y-2=0$).\n\n**בדיקה:** ב-$x=0$, $y=-2$ ✓; ב-$x=1$, $y=1$ ✓."
-        },
-        {
-          "id": "e5",
-          "difficulty": "medium",
-          "body_en": "Find the perpendicular bisector of the segment from $A(1,2)$ to $B(5,6)$.",
-          "body_he": "מצאו אנך אמצעי לקטע $AB$ ($A(1,2)$, $B(5,6)$).",
-          "solution_en": "**Step 1:** Midpoint of $A(1,2)$ and $B(5,6)$: $M=(3,4)$.\n\n**Step 2:** Slope of $AB$: $m=\\frac{6-2}{5-1}=1$. Perpendicular slope: $m_\\perp=-1$.\n\n**Step 3:** Point-slope through $M$: $y-4=-1(x-3)\\Rightarrow y=-x+7$.\n\n**Answer:** perpendicular bisector $y=-x+7$.\n\n**Check:** $m_{AB}\\cdot m_\\perp=1\\cdot(-1)=-1$ ✓.",
-          "solution_he": "**שלב 1:** אמצע $A(1,2)$ ו-$B(5,6)$: $M=(3,4)$.\n\n**שלב 2:** שיפוע $AB$: $m=1$. שיפוע ניצב: $m_\\perp=-1$.\n\n**שלב 3:** נקודה-שיפוע דרך $M$: $y-4=-(x-3)\\Rightarrow y=-x+7$.\n\n**תשובה:** $y=-x+7$.\n\n**בדיקה:** $1\\cdot(-1)=-1$ ✓."
-        },
-        {
-          "id": "e6",
-          "difficulty": "medium",
-          "body_en": "Determine if $P(7,1)$ lies on the line through $A(1,4)$ and $B(4,2)$.",
-          "body_he": "האם $P(7,1)$ על הישר דרך $A(1,4)$ ו-$B(4,2)$?",
-          "solution_en": "**Step 1:** Slope through $A(1,4)$ and $B(4,2)$: $m=\\frac{2-4}{4-1}=-\\frac{2}{3}$.\n\n**Step 2:** Line: $y-4=-\\frac{2}{3}(x-1)$.\n\n**Step 3:** At $x=7$: $y=4-\\frac{2}{3}(6)=0\\ne1$.\n\n**Answer:** $P(7,1)$ is **not** on the line.\n\n**Check:** Alternatively, slope $AP\\ne m_{AB}$ confirms non-collinearity.",
-          "solution_he": "**שלב 1:** שיפוע דרך $A(1,4)$ ו-$B(4,2)$: $m=-\\frac{2}{3}$.\n\n**שלב 2:** ישר: $y-4=-\\frac{2}{3}(x-1)$.\n\n**שלב 3:** ב-$x=7$: $y=0\\ne1$.\n\n**תשובה:** $P(7,1)$ **לא** על הישר.\n\n**בדיקה:** גם $m_{AP}\\ne m_{AB}$ מאשר שאין קולינאריות."
-        },
-        {
-          "id": "e7",
-          "difficulty": "medium",
-          "body_en": "Find the area of the triangle with vertices $A(0,0)$, $B(4,0)$, $C(1,3)$.",
-          "body_he": "שטח משולש $A(0,0)$, $B(4,0)$, $C(1,3)$.",
-          "solution_en": "**Step 1:** Shoelace with $A(0,0)$, $B(4,0)$, $C(1,3)$:\n$$A=\\frac{1}{2}|0(0-3)+4(3-0)+1(0-0)|=\\frac{1}{2}|12|=6$$\n\n**Step 2:** Shortcut: base $AB=4$ on $x$-axis, height $3$ gives $\\frac{1}{2}\\cdot4\\cdot3=6$.\n\n**Answer:** area $=6$.\n\n**Check:** Both methods agree ✓.",
-          "solution_he": "**שלב 1:** שרוכים עם $A(0,0)$, $B(4,0)$, $C(1,3)$:\n$$A=\\frac{1}{2}|0+12+0|=6$$\n\n**שלב 2:** קיצור: בסיס $4$, גובה $3$: $\\frac{1}{2}\\cdot4\\cdot3=6$.\n\n**תשובה:** שטח $=6$.\n\n**בדיקה:** שתי השיטות תואמות ✓."
-        },
-        {
-          "id": "e8",
-          "difficulty": "medium",
-          "body_en": "Find the equation of the line parallel to $2x-3y+1=0$ passing through $(3,2)$.",
-          "body_he": "ישר מקביל ל-$2x-3y+1=0$ דרך $(3,2)$.",
-          "solution_en": "**Step 1:** Rewrite $2x-3y+1=0$ as $y=\\frac{2}{3}x+\\frac{1}{3}$ — slope $m=\\frac{2}{3}$.\n\n**Step 2:** Parallel line through $(3,2)$: $y-2=\\frac{2}{3}(x-3)$.\n\n**Step 3:** Simplify: $y=\\frac{2}{3}x$ or $2x-3y=0$.\n\n**Answer:** $2x-3y=0$.\n\n**Check:** At $(3,2)$: $6-6=0$ ✓.",
-          "solution_he": "**שלב 1:** $2x-3y+1=0$ → $y=\\frac{2}{3}x+\\frac{1}{3}$, שיפוע $m=\\frac{2}{3}$.\n\n**שלב 2:** ישר מקביל דרך $(3,2)$: $y-2=\\frac{2}{3}(x-3)$.\n\n**שלב 3:** פישוט: $2x-3y=0$.\n\n**תשובה:** $2x-3y=0$.\n\n**בדיקה:** ב-$(3,2)$: $6-6=0$ ✓."
-        },
-        {
-          "id": "e9",
-          "difficulty": "medium",
-          "body_en": "Distance from $P(-1,3)$ to the line $3x+4y-12=0$.",
-          "body_he": "מרחק מ-$P(-1,3)$ ל-$3x+4y-12=0$.",
-          "solution_en": "**Step 1:** Line $3x+4y-12=0$ has $a=3$, $b=4$, $c=-12$. Denominator $\\sqrt{9+16}=5$.\n\n**Step 2:** Numerator: $|3(-1)+4(3)-12|=|-3+12-12|=3$.\n\n**Step 3:** $d=\\frac{3}{5}$.\n\n**Answer:** distance $=\\frac{3}{5}$.\n\n**Check:** Absolute value ensures positive distance ✓.",
-          "solution_he": "**שלב 1:** $a=3$, $b=4$, $c=-12$. מכנה $\\sqrt{9+16}=5$.\n\n**שלב 2:** מונה: $|3(-1)+4(3)-12|=3$.\n\n**שלב 3:** $d=\\frac{3}{5}$.\n\n**תשובה:** $\\frac{3}{5}$.\n\n**בדיקה:** ערך מוחלט מבטיח מרחק חיובי ✓."
-        },
-        {
-          "id": "e10",
-          "difficulty": "hard",
-          "body_en": "Find all points on the $y$-axis equidistant from $A(3,2)$ and $B(-1,4)$.",
-          "body_he": "מצאו כל נקודות על ציר $y$ השוות מרחק מ-$A(3,2)$ ו-$B(-1,4)$.",
-          "solution_en": "**Step 1:** Any point on the $y$-axis is $P=(0,y)$.\n\n**Step 2:** Set squared distances equal: $(3)^2+(y-2)^2=(-1)^2+(y-4)^2$.\n\n**Step 3:** Expand: $9+y^2-4y+4=1+y^2-8y+16\\Rightarrow 13-4y=17-8y\\Rightarrow y=1$.\n\n**Answer:** $P=(0,1)$.\n\n**Check:** $PA=\\sqrt{10}$, $PB=\\sqrt{10}$ ✓.",
-          "solution_he": "**שלב 1:** נקודה על ציר $y$: $P=(0,y)$.\n\n**שלב 2:** שוויון ריבועי מרחקים: $9+(y-2)^2=1+(y-4)^2$.\n\n**שלב 3:** פישוט: $13-4y=17-8y\\Rightarrow y=1$.\n\n**תשובה:** $P=(0,1)$.\n\n**בדיקה:** $PA=PB=\\sqrt{10}$ ✓."
-        },
-        {
-          "id": "e11",
-          "difficulty": "hard",
-          "body_en": "Prove that the diagonals of a rhombus are perpendicular bisectors of each other.",
-          "body_he": "הוכיחו שאלכסוני מעוין ניצבים זה לזה ומחצים זה את זה.",
-          "solution_en": "**Step 1:** Place rhombus $A(0,0)$, $B(a,0)$, $C(a+b,c)$, $D(b,c)$.\n\n**Step 2:** Midpoint of both diagonals is $((a+b)/2,c/2)$ — they bisect each other.\n\n**Step 3:** Slopes: $m_{AC}=c/(a+b)$, $m_{BD}=c/(b-a)$. Product $c^2/(b^2-a^2)$.\n\n**Step 4:** Rhombus condition $|AB|=|AD|$ gives $a^2=b^2+c^2$, so product $=-1$ — perpendicular ✓.",
-          "solution_he": "**שלב 1:** מעוין $A(0,0)$, $B(a,0)$, $C(a+b,c)$, $D(b,c)$.\n\n**שלב 2:** אמצע שני האלכסונים: $((a+b)/2,c/2)$ — הם מחצים זה את זה.\n\n**שלב 3:** שיפועים $m_{AC}$, $m_{BD}$. מכפלה $c^2/(b^2-a^2)$.\n\n**שלב 4:** $|AB|=|AD|$ נותן $a^2=b^2+c^2$, המכפלה $=-1$ — ניצבות ✓."
-        },
-        {
-          "id": "e12",
-          "difficulty": "hard",
-          "body_en": "$P(3,k)$ is equidistant from the lines $y=0$ and $x-y+2=0$. Find $k$.",
-          "body_he": "$P(3,k)$ שווה מרחק מ-$y=0$ ו-$x-y+2=0$. מצאו $k$.",
-          "solution_en": "**Step 1:** Distance from $P(3,k)$ to $y=0$ is $|k|$.\n\n**Step 2:** Distance to $x-y+2=0$: $|3-k+2|/\\sqrt{2}=|5-k|/\\sqrt{2}$.\n\n**Step 3:** Set equal: $\\sqrt{2}|k|=|5-k|$. For $k>0$ and $k<5$: $k(\\sqrt{2}+1)=5$.\n\n**Answer:** $k=5(\\sqrt{2}-1)$.\n\n**Check:** Second case $k>5$ gives negative $k$ — reject ✓.",
-          "solution_he": "**שלב 1:** מרחק מ-$y=0$: $|k|$.\n\n**שלב 2:** מרחק מ-$x-y+2=0$: $|5-k|/\\sqrt{2}$.\n\n**שלב 3:** $\\sqrt{2}|k|=|5-k|$. למקרה $0<k<5$: $k=5/(\\sqrt{2}+1)=5(\\sqrt{2}-1)$.\n\n**תשובה:** $k=5(\\sqrt{2}-1)$.\n\n**בדיקה:** מקרה $k>5$ נותן $k$ שלילי — נפסל ✓."
-        },
-        {
-          "id": "e13",
-          "difficulty": "hard",
-          "body_en": "Prove that $A(0,0)$, $B(4,0)$, $C(3,3)$ form an acute triangle by checking all angles.",
-          "body_he": "הוכיחו ש-$A(0,0)$, $B(4,0)$, $C(3,3)$ מהווים משולש חד-זווית.",
-          "solution_en": "**Step 1:** Side lengths squared: $c^2=AB^2=16$, $b^2=AC^2=18$, $a^2=BC^2=10$.\n\n**Step 2:** Acute iff each side squared is less than sum of other two squared.\n\n**Step 3:** $10<18+16$ ✓, $18<10+16$ ✓, $16<10+18$ ✓ — all angles acute.\n\n**Answer:** triangle is acute ✓.\n\n**Check:** If any were $\\ge$ sum, that angle would be right or obtuse.",
-          "solution_he": "**שלב 1:** אורכי צלעות בריבוע: $c^2=16$, $b^2=18$, $a^2=10$.\n\n**שלב 2:** חד-זווית אם כל צלע בריבוע קטנה מסכום שתי האחרות.\n\n**שלב 3:** $10<34$ ✓, $18<26$ ✓, $16<28$ ✓ — כל הזוויות חדות.\n\n**תשובה:** משולש חד-זווית ✓.\n\n**בדיקה:** אם אחד $\\ge$ סכום — זווית קהה או ישרה."
-        }
-      ]
-    },
-    {
-      "kind": "pitfall",
-      "title_en": "Common Pitfalls",
-      "title_he": "מלכודות נפוצות",
-      "body_en_md": "These four errors appear repeatedly on Bagrut coordinate-geometry questions. Recognizing them saves marks.\n\n1. **Slope of a vertical line is undefined — not zero.** The line $x=3$ has no $\\Delta x$; writing $m=0$ describes a horizontal line instead. On MCQ, \"undefined\" and \"zero\" are different answer choices.\n\n2. **Perpendicular slope is $-1/m$, not $-m$.** If $m=3$, the perpendicular slope is $-1/3$, not $-3$. The product must equal $-1$: $3\\cdot(-1/3)=-1$ ✓, but $3\\cdot(-3)=-9$ ✗.\n\n3. **Distance formula requires squaring before the square root.** $d=\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$, never $(\\Delta x)+(\\Delta y)$. Adding legs gives Manhattan distance, not straight-line distance.\n\n4. **Point-to-line distance needs $|\\cdot|$.** Without absolute value, a negative numerator would give a negative \"distance.\" Also normalize: divide by $\\sqrt{a^2+b^2}$, not just $|c|$.\n\n**Example misconception:** Writing perpendicular slope as $-m$ instead of $-1/m$.\n\n**Fix:** Verify $m_1\\cdot m_2=-1$ before submitting. If the product is not $-1$, recheck the reciprocal.",
-      "body_he_md": "ארבע שגיאות אלה חוזרות שוב ושוב בשאלות גאומטריה אנליטית בבגרות. זיהוי מונע אובדן נקודות.\n\n1. **שיפוע ישר אנכי — לא מוגדר, לא אפס.** לישר $x=3$ אין $\\Delta x$; $m=0$ מתאר ישר אופקי. בבחירה מרובה, \"לא מוגדר\" ו\"אפס\" הם תשובות שונות.\n\n2. **שיפוע ניצב הוא $-1/m$, לא $-m$.** אם $m=3$, השיפוע הניצב הוא $-1/3$, לא $-3$. המכפלה חייבת $-1$: $3\\cdot(-1/3)=-1$ ✓, אבל $3\\cdot(-3)=-9$ ✗.\n\n3. **נוסחת מרחק דורשת ריבוע לפני שורש.** $d=\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$, לעולם לא $(\\Delta x)+(\\Delta y)$. חיבור ניצבים נותן מרחק מנהטן, לא ישר.\n\n4. **מרחק נקודה-ישר דורש $|\\cdot|$.** בלי ערך מוחלט, מונה שלילי ייתן \"מרחק\" שלילי. גם נרמול: חלק ב-$\\sqrt{a^2+b^2}$, לא רק $|c|$.\n\n**דוגמת טעות:** כתיבת שיפוע ניצב כ-$-m$ במקום $-1/m$.\n\n**תיקון:** וודאו $m_1\\cdot m_2=-1$ לפני הגשה. אם המכפלה לא $-1$, בדקו שוב את ההופכי."
-    },
-    {
-      "id": "why_matters",
-      "kind": "why_matters",
-      "title_en": "Why it matters",
-      "title_he": "למה זה חשוב",
-      "body_en_md": "Analytic geometry is the bridge between the Euclidean proofs you learned in `concept:geometry_basics` and the function graphs in `concept:functions_intro`. Every line becomes an equation; every geometric locus becomes an algebraic condition.\n\n**You will use this to unlock:**\n- `concept:circles` — equations of circles, tangents, and intersections (direct prereq)\n- Calculus — tangent lines, normals, and optimization on curves all start with slope and line equations\n\n**Builds on:**\n- `concept:geometry_basics` — triangle properties, parallel lines, Pythagorean theorem\n- `concept:functions_intro` — reading graphs, evaluating expressions, solving linear equations\n\n**Why it matters for exams:** Bagrut 4–5 point papers routinely combine distance, slope, perpendicularity, and area in one multi-part question worth 15–20 points. University mechanics and linear algebra reuse the same coordinate tools. When you study, trace each formula back to a geometric picture — that transfer skill is what examiners reward.",
-      "body_he_md": "גאומטריה אנליטית היא הגשר בין ההוכחות האוקלידיות ב-`concept:geometry_basics` לבין גרפי הפונקציות ב-`concept:functions_intro`. כל ישר הופך למשוואה; כל מקום גיאומטרי הופך לתנאי אלגברי.\n\n**תשתמשו בזה כדי להתקדם ל:**\n- `concept:circles` — משוואות מעגלים, משיקים וחיתוכים (דרישת קדם ישירה)\n- חשבון דיפרנציאלי — משיקים, נורמלים ואופטימיזציה על עקומות מתחילים בשיפוע ומשוואות ישר\n\n**מבוסס על:**\n- `concept:geometry_basics` — תכונות משולש, ישרים מקבילים, פיתגורס\n- `concept:functions_intro` — קריאת גרפים, הצבה, פתרון משוואות לינאריות\n\n**למה זה חשוב לבחינות:** בבגרות 4–5 יחידות משלבים מרחק, שיפוע, ניצבות ושטח בשאלה אחת רב-סעיפית בשווי 15–20 נקודות. מכניקה ואלגברה לינארית באוניברסיטה משתמשים באותם כלי קואורדינטות. בזמן לימוד, קשרו כל נוסחה לתמונה גאומטרית — מיומנות ההעברה הזו היא מה שבוחנים מעריכים."
-    },
-    {
-      "kind": "before_exam",
-      "title_en": "Before the Exam",
-      "title_he": "לפני הבחינה",
-      "body_en_md": "**Memorize cold — write each from memory before looking:**\n- Distance: $d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$\n- Midpoint: $M=\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$\n- Slope: $m=\\frac{y_2-y_1}{x_2-x_1}$\n- Perpendicular: $m_\\perp=-1/m$\n- Point-to-line: $d=\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$\n- Triangle area (shoelace): $A=\\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$\n\n**Strategy for locus problems:** Translate \"equidistant from…\" into $|d_1|=|d_2|$ or $d_1^2=d_2^2$, then simplify. Squaring both sides often removes absolute values cleanly.\n\n**Multi-step checklist:** (1) Draw a sketch. (2) Label givens. (3) Pick the method from the guide table. (4) Verify with substitution.\n\n**Last review:** Say each formula once, solve one checkpoint without notes, and verify with a quick sketch.",
-      "body_he_md": "**שננו בעל פה — כתבו כל נוסחה מהזיכרון לפני שמציצים:**\n- מרחק: $d=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$\n- אמצע: $M=\\left(\\frac{x_1+x_2}{2},\\frac{y_1+y_2}{2}\\right)$\n- שיפוע: $m=\\frac{y_2-y_1}{x_2-x_1}$\n- ניצב: $m_\\perp=-1/m$\n- נקודה-ישר: $d=\\frac{|ax_0+by_0+c|}{\\sqrt{a^2+b^2}}$\n- שטח משולש (שרוכים): $A=\\frac{1}{2}|x_1(y_2-y_3)+x_2(y_3-y_1)+x_3(y_1-y_2)|$\n\n**אסטרטגיה לבעיות מקום:** \"שווה מרחק מ…\" → $|d_1|=|d_2|$ או $d_1^2=d_2^2$, ואז פישוט. העלאה בריבוע מסירה לעיתים ערכים מוחלטים בנקי.\n\n**רשימת בדיקה רב-שלבית:** (1) שרטוט. (2) סימון נתונים. (3) בחירת שיטה מטבלת המדריך. (4) אימות בהצבה.\n\n**חזרה אחרונה:** אמרו כל נוסחה פעם אחת, פתרו checkpoint בלי רשימות, ואמתו עם שרטוט מהיר."
+        "readouts": [
+          {
+            "value": "sqrt((t+11)^2)/5",
+            "label_he": "המרחק מהמרכז",
+            "label_en": "Distance from the centre"
+          }
+        ],
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -7,
+              9
+            ],
+            "y": [
+              -6,
+              10
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  1,
+                  2
+                ],
+                "r": 5
+              }
+            ],
+            "curves": [
+              {
+                "f": "-0.75x-t/4",
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  1,
+                  2
+                ]
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "מעגל ברדיוס 5 והישר עבור c={t}.",
+            "alt_en": "A circle of radius 5 and the line for c={t}."
+          }
+        ],
+        "key_he": "המרחק מהמרכז קטן, שווה או גדול מהרדיוס.",
+        "key_en": "The distance from the centre is less than, equal to or more than the radius.",
+        "tries": [
+          {
+            "prompt_he": "מעגל שמרכזו $(0,0)$ ורדיוסו $3$, והישר $3x-4y+20=0$. מה המצב?",
+            "prompt_en": "A circle with centre $(0,0)$ and radius $3$, and the line $3x-4y+20=0$. What happens?",
+            "options_he": [
+              "נחתכים",
+              "משיק",
+              "לא נפגשים"
+            ],
+            "options_en": [
+              "They cross",
+              "A tangent",
+              "They do not meet"
+            ],
+            "correct": 2,
+            "hint_he": "מה המרחק מהראשית לישר?",
+            "hint_en": "How far is the origin from the line?",
+            "right_he": "$\\frac{20}{5}=4>3$.",
+            "right_en": "$\\frac{20}{5}=4>3$."
+          },
+          {
+            "prompt_he": "הישר $4x-3y+15=0$ משיק למעגל שמרכזו בראשית. מה הרדיוס?",
+            "prompt_en": "The line $4x-3y+15=0$ is a tangent to a circle with its centre at the origin. What is the radius?",
+            "accept": [
+              "3"
+            ],
+            "hint_he": "במשיק המרחק שווה לרדיוס.",
+            "hint_en": "For a tangent the distance equals the radius.",
+            "right_he": "$\\frac{15}{5}=3$.",
+            "right_en": "$\\frac{15}{5}=3$."
+          }
+        ]
+      }
     },
     {
       "kind": "theory",
-      "title_en": "Use dedicated parabola / ellipse / classification lessons",
-      "title_he": "השתמשו בשיעורים הייעודיים לפרבולה / אליפסה / סיווג",
-      "body_en_md": "<!-- MOE_AG5_POINTER -->\nDeep practice: `analytic_geometry_parabola` ($y^2=2px$), `analytic_geometry_ellipse`, and `analytic_geometry_classification` (when an unstructured quadratic is a circle/parabola/ellipse; circle→ellipse stretch).",
-      "body_he_md": "תרגול מעמיק: `analytic_geometry_parabola` ($y^2=2px$), `analytic_geometry_ellipse`, ו-`analytic_geometry_classification`."
+      "title_en": "Two circles",
+      "title_he": "שני מעגלים",
+      "body_en_md": "Here too we compare a distance: this time **between the centres**. One radius is $3$ and the other $2$. Move the centres and see what happens:\n\n- More than $3+2=5$: far from each other.\n- Exactly $5$: **touching from outside**, at one point.\n- Between $1$ and $5$: they cross at two points.\n- Exactly $3-2=1$: **touching from inside**.\n- Less than $1$: the small one is inside the large one, without touching.\n\n**An example.** $x^2+y^2=9$ and $(x-6)^2+(y-8)^2=49$. The distance between the centres is $\\sqrt{36+64}=10$, and the radii add up to $3+7=10$. They touch from outside.",
+      "body_he_md": "גם כאן משווים מרחק: הפעם **בין המרכזים**. רדיוס אחד $3$ והשני $2$. הזיזו את המרכזים וראו מה קורה:\n\n- יותר מ-$3+2=5$: רחוקים זה מזה.\n- בדיוק $5$: **משיקים מבחוץ**, נוגעים בנקודה אחת.\n- בין $1$ ל-$5$: נחתכים בשתי נקודות.\n- בדיוק $3-2=1$: **משיקים מבפנים**.\n- פחות מ-$1$: הקטן בתוך הגדול, בלי לגעת.\n\n**דוגמה.** $x^2+y^2=9$ ו-$(x-6)^2+(y-8)^2=49$. המרחק בין המרכזים $\\sqrt{36+64}=10$, וסכום הרדיוסים $3+7=10$. הם משיקים מבחוץ.",
+      "step": {
+        "slider": {
+          "min": 0,
+          "max": 7,
+          "step": 1,
+          "start": 5,
+          "label_he": "המרחק בין המרכזים",
+          "label_en": "Distance between the centres"
+        },
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -3.6,
+              9.4
+            ],
+            "y": [
+              -3.6,
+              3.6
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  0,
+                  0
+                ],
+                "r": 3
+              },
+              {
+                "at": [
+                  "t",
+                  0
+                ],
+                "r": 2,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  "t",
+                  0
+                ]
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "alt_he": "מעגל ברדיוס 3 ומעגל ברדיוס 2, והמרחק בין המרכזים {t}.",
+            "alt_en": "A circle of radius 3 and a circle of radius 2, with {t} between the centres."
+          }
+        ],
+        "key_he": "משווים את המרחק בין המרכזים לסכום ולהפרש של הרדיוסים.",
+        "key_en": "Compare the distance between the centres with the sum and the difference of the radii.",
+        "tries": [
+          {
+            "prompt_he": "הרדיוסים 4 ו-6, והמרחק בין המרכזים 9. מה המצב?",
+            "prompt_en": "The radii are 4 and 6, and the centres are 9 apart. What happens?",
+            "options_he": [
+              "נחתכים בשתי נקודות",
+              "משיקים מבחוץ",
+              "רחוקים זה מזה"
+            ],
+            "options_en": [
+              "They cross at two points",
+              "They touch from outside",
+              "They are far apart"
+            ],
+            "correct": 0,
+            "hint_he": "הסכום 10, ההפרש 2.",
+            "hint_en": "The sum is 10, the difference is 2.",
+            "right_he": "9 נמצא בין 2 ל-10.",
+            "right_en": "9 is between 2 and 10."
+          },
+          {
+            "prompt_he": "המעגל $x^2+y^2=4$ והמעגל שמרכזו $(5,12)$ משיקים מבחוץ. מה הרדיוס של השני?",
+            "prompt_en": "The circle $x^2+y^2=4$ and the circle with centre $(5,12)$ touch from outside. What is the radius of the second one?",
+            "accept": [
+              "11"
+            ],
+            "hint_he": "מה המרחק בין המרכזים?",
+            "hint_en": "What is the distance between the centres?",
+            "right_he": "המרחק $13$, ו-$13-2=11$.",
+            "right_en": "The distance is $13$, and $13-2=11$.",
+            "slips": [
+              {
+                "answer": "9",
+                "say_he": "הרדיוס הראשון הוא 2, לא 4.",
+                "say_en": "The first radius is 2, not 4."
+              },
+              {
+                "answer": "13",
+                "say_he": "זה כל המרחק.",
+                "say_en": "That is the whole distance."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "Locus: from words to an equation",
+      "title_he": "מקום גאומטרי: ממילים למשוואה",
+      "body_en_md": "**A locus** is all the points that meet a condition. The method: call the point $(x,y)$, and write the condition.\n\n**(a) $A(1,1)$, $B(5,3)$. Find all the points at the same distance from $A$ and from $B$.**\n\n1. The squared distances are equal:\n\n$$(x-1)^2+(y-1)^2$$\n\n$$=(x-5)^2+(y-3)^2$$\n\n2. Expand, and the squares cancel:\n\n$$-2x-2y+2=-10x-6y+34$$\n\n3. $8x+4y=32$, so $y=-2x+8$. **A line**: the perpendicular bisector.\n\n**(b) $O(0,0)$, $B(6,0)$. Find all the points whose distance from $O$ is $2$ times their distance from $B$.**\n\n1. When squared, $2$ times becomes $4$ times: $x^2+y^2=4\\left((x-6)^2+y^2\\right)$.\n2. $3x^2+3y^2-48x+144=0$. Divide by $3$: $x^2+y^2-16x+48=0$.\n3. $(x-8)^2+y^2=16$. **A circle** with centre $(8,0)$ and radius $4$.",
+      "body_he_md": "**מקום גאומטרי** הוא כל הנקודות שמקיימות תנאי. השיטה: קוראים לנקודה $(x,y)$, וכותבים את התנאי.\n\n**(א) $A(1,1)$, $B(5,3)$. מצאו את כל הנקודות שמרחקן מ-$A$ ומ-$B$ שווה.**\n\n1. המרחקים בריבוע שווים:\n\n$$(x-1)^2+(y-1)^2$$\n\n$$=(x-5)^2+(y-3)^2$$\n\n2. פותחים, והריבועים מתבטלים:\n\n$$-2x-2y+2=-10x-6y+34$$\n\n3. $8x+4y=32$, כלומר $y=-2x+8$. **ישר**: האנך האמצעי.\n\n**(ב) $O(0,0)$, $B(6,0)$. מצאו את כל הנקודות שמרחקן מ-$O$ גדול פי $2$ ממרחקן מ-$B$.**\n\n1. בריבוע פי $2$ נעשה פי $4$: $x^2+y^2=4\\left((x-6)^2+y^2\\right)$.\n2. $3x^2+3y^2-48x+144=0$. מחלקים ב-$3$: $x^2+y^2-16x+48=0$.\n3. $(x-8)^2+y^2=16$. **מעגל** שמרכזו $(8,0)$ ורדיוסו $4$.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -1.5,
+              13.5
+            ],
+            "y": [
+              -5,
+              5
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  8,
+                  0
+                ],
+                "r": 4,
+                "tone": "accent"
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  0
+                ],
+                "text": "B"
+              },
+              {
+                "at": [
+                  4,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  12,
+                  0
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  -0.6,
+                  -0.8
+                ],
+                "text": "O"
+              },
+              {
+                "at": [
+                  3.4,
+                  -0.8
+                ],
+                "text": "4"
+              },
+              {
+                "at": [
+                  12.7,
+                  -0.8
+                ],
+                "text": "12"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "סעיף ב: הנקודה 4 רחוקה 4 מ-O ו-2 מ-B. גם ב-12: 12 ו-6.",
+            "caption_en": "Part b: the point 4 is 4 from O and 2 from B. At 12 too: 12 and 6."
+          }
+        ],
+        "key_he": "קוראים לנקודה (x,y), כותבים את התנאי, ומסדרים.",
+        "key_en": "Call the point (x,y), write the condition, and tidy up.",
+        "tries": [
+          {
+            "prompt_he": "כל הנקודות שמרחקן מהישר $y=1$ הוא $3$. מה המקום הגאומטרי?",
+            "prompt_en": "All the points at distance $3$ from the line $y=1$. What is the locus?",
+            "options_he": [
+              "מעגל ברדיוס 3",
+              "הישרים $y=4$ ו-$y=-2$",
+              "הישר $y=3$"
+            ],
+            "options_en": [
+              "A circle of radius 3",
+              "The lines $y=4$ and $y=-2$",
+              "The line $y=3$"
+            ],
+            "correct": 1,
+            "hint_he": "אפשר להתרחק 3 למעלה, ואפשר גם למטה.",
+            "hint_en": "You can go 3 up, and you can also go 3 down.",
+            "right_he": "שני ישרים מקבילים, אחד מכל צד.",
+            "right_en": "Two parallel lines, one on each side."
+          }
+        ]
+      }
+    },
+    {
+      "kind": "worked_example",
+      "title_en": "An exam question: a circle, tangents and where they meet",
+      "title_he": "שאלה מבחינה: מעגל, משיקים ונקודת מפגש",
+      "body_en_md": "**A circle passes through $O(0,0)$ and $B(6,0)$, and its centre is on the line $y=2x-2$. (a) Find the equation of the circle. (b) Find the tangents at $O$ and at $B$. (c) Where do they meet?**\n\n(a)\n1. The centre is at the same distance from $O$ and from $B$, so it is on the perpendicular bisector: $x=3$.\n2. It is also on the given line: $y=2\\cdot3-2=4$. The centre is $M(3,4)$.\n3. $r^2=9+16=25$: $(x-3)^2+(y-4)^2=25$.\n\n(b) The slope of $MO$ is $\\frac43$, so the tangent at $O$ is $y=-\\frac34x$. The slope of $MB$ is $-\\frac43$, so the tangent at $B$ is $y=\\frac34x-4.5$.\n\n(c) $-\\frac34x=\\frac34x-4.5$, $x=3$, $y=-2.25$. And it makes sense: the meeting point is on the perpendicular bisector too.",
+      "body_he_md": "**מעגל עובר ב-$O(0,0)$ וב-$B(6,0)$, ומרכזו על הישר $y=2x-2$. (א) מצאו את משוואת המעגל. (ב) מצאו את המשיקים ב-$O$ וב-$B$. (ג) היכן הם נפגשים?**\n\n(א)\n1. המרכז במרחק שווה מ-$O$ ומ-$B$, ולכן על האנך האמצעי: $x=3$.\n2. הוא גם על הישר הנתון: $y=2\\cdot3-2=4$. המרכז $M(3,4)$.\n3. $r^2=9+16=25$: $(x-3)^2+(y-4)^2=25$.\n\n(ב) שיפוע $MO$ הוא $\\frac43$, ולכן המשיק ב-$O$: $y=-\\frac34x$. שיפוע $MB$ הוא $-\\frac43$, ולכן המשיק ב-$B$: $y=\\frac34x-4.5$.\n\n(ג) $-\\frac34x=\\frac34x-4.5$, $x=3$, $y=-2.25$. וזה הגיוני: גם נקודת המפגש על האנך האמצעי.",
+      "step": {
+        "figures": [
+          {
+            "type": "plot",
+            "x": [
+              -4,
+              10
+            ],
+            "y": [
+              -4,
+              10
+            ],
+            "square": true,
+            "circles": [
+              {
+                "at": [
+                  3,
+                  4
+                ],
+                "r": 5
+              }
+            ],
+            "curves": [
+              {
+                "f": "-0.75x",
+                "tone": "accent"
+              },
+              {
+                "f": "0.75x-4.5",
+                "tone": "accent"
+              }
+            ],
+            "segments": [
+              {
+                "from": [
+                  3,
+                  -2.25
+                ],
+                "to": [
+                  3,
+                  4
+                ],
+                "dashed": true
+              }
+            ],
+            "points": [
+              {
+                "at": [
+                  3,
+                  4
+                ]
+              },
+              {
+                "at": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  6,
+                  0
+                ]
+              },
+              {
+                "at": [
+                  3,
+                  -2.25
+                ]
+              }
+            ],
+            "labels": [
+              {
+                "at": [
+                  3.6,
+                  4.5
+                ],
+                "text": "M"
+              },
+              {
+                "at": [
+                  -0.6,
+                  -0.7
+                ],
+                "text": "O"
+              },
+              {
+                "at": [
+                  6.7,
+                  -0.6
+                ],
+                "text": "B"
+              }
+            ],
+            "xticks": [],
+            "yticks": [],
+            "caption_he": "הציור סימטרי סביב הישר x=3.",
+            "caption_en": "The picture is symmetric about the line x=3."
+          }
+        ],
+        "key_he": "\"במרחק שווה משתי נקודות\" אומר: על האנך האמצעי.",
+        "key_en": "\"The same distance from two points\" means: on the perpendicular bisector.",
+        "tries": [
+          {
+            "prompt_he": "קוראים לנקודת המפגש $P$. מה אורך הקטע $PO$? (שבר או מספר עשרוני)",
+            "prompt_en": "Call the meeting point $P$. How long is $PO$? (a fraction or a decimal)",
+            "accept": [
+              "3.75",
+              "15/4"
+            ],
+            "hint_he": "מרחק בין $(3,-2.25)$ לראשית.",
+            "hint_en": "The distance between $(3,-2.25)$ and the origin.",
+            "right_he": "$\\sqrt{9+5.0625}=3.75$. וגם $PB$ באותו אורך.",
+            "right_en": "$\\sqrt{9+5.0625}=3.75$. And $PB$ has the same length."
+          }
+        ]
+      }
     },
     {
       "kind": "summary",
-      "title_en": "Take-away",
-      "title_he": "סיכום",
-      "body_en_md": "- **Distance:** $\\sqrt{\\Delta x^2+\\Delta y^2}$; **Midpoint:** average each coordinate separately.\n- **Slope:** $\\Delta y/\\Delta x$; **Perpendicular:** $m_\\perp=-1/m$ (reciprocal with sign flip).\n- **Line:** point-slope $y-y_1=m(x-x_1)$, then simplify to $y=mx+b$ or $ax+by+c=0$.\n- **Point-to-line distance:** $|ax_0+by_0+c|/\\sqrt{a^2+b^2}$ — always use absolute value.\n- **Triangle area:** shoelace formula with vertices in consistent order.\n- **Special constructions:** altitude (perpendicular through vertex), perpendicular bisector (through midpoint, slope $-1/m$).\n\n**Takeaway:** Read the problem, match it to a method from the guide table, then compute step by step. Sketch whenever the algebra gets long.",
-      "body_he_md": "- **מרחק:** $\\sqrt{\\Delta x^2+\\Delta y^2}$; **אמצע:** ממוצע כל קואורדינטה בנפרד.\n- **שיפוע:** $\\Delta y/\\Delta x$; **ניצב:** $m_\\perp=-1/m$ (הופכי עם החלפת סימן).\n- **ישר:** נקודה-שיפוע $y-y_1=m(x-x_1)$, ואז פישוט ל-$y=mx+b$ או $ax+by+c=0$.\n- **מרחק נקודה-ישר:** $|ax_0+by_0+c|/\\sqrt{a^2+b^2}$ — תמיד עם ערך מוחלט.\n- **שטח משולש:** נוסחת שרוכים בסדר קודקודים עקבי.\n- **בניות מיוחדות:** גובה (ניצב דרך קודקוד), אנך אמצעי (דרך אמצע, שיפוע $-1/m$).\n\n**מסקנה:** קראו את הבעיה, התאימו לשיטה מטבלת המדריך, וחשבו שלב-שלב. שרטטו כשהאלגברה מתארכת."
+      "title_en": "What to take with you",
+      "title_he": "מה לוקחים מכאן",
+      "body_en_md": "1. Distance from a line: $\\frac{\\lvert ax_0+by_0+c\\rvert}{\\sqrt{a^2+b^2}}$.\n2. A ratio of $2:3$: $\\frac25$ of the way.\n3. Altitude, median, perpendicular bisector: a perpendicular slope, a midpoint, or both.\n4. A tangent: perpendicular to the radius, and its distance from the centre is $r$.\n5. Two circles: the distance between the centres against the sum and the difference of the radii.\n6. A locus: call the point $(x,y)$ and write the condition.\n\nNow on your own: **the circle $x^2+y^2=20$ and the line $y=2x+k$.**",
+      "body_he_md": "1. מרחק מישר: $\\frac{\\lvert ax_0+by_0+c\\rvert}{\\sqrt{a^2+b^2}}$.\n2. יחס $2:3$: עברנו $\\frac25$ מהדרך.\n3. גובה, תיכון, אנך אמצעי: שיפוע מאונך, אמצע, או שניהם.\n4. משיק: מאונך לרדיוס, והמרחק מהמרכז שווה ל-$r$.\n5. שני מעגלים: מרחק המרכזים מול סכום והפרש הרדיוסים.\n6. מקום גאומטרי: קוראים לנקודה $(x,y)$ וכותבים את התנאי.\n\nעכשיו לבד: **המעגל $x^2+y^2=20$ והישר $y=2x+k$.**",
+      "step": {
+        "tries": [
+          {
+            "prompt_he": "לאיזה $k$ חיובי הישר משיק למעגל?",
+            "prompt_en": "For which positive $k$ is the line a tangent to the circle?",
+            "accept": [
+              "10"
+            ],
+            "hint_he": "$2x-y+k=0$. המרחק מהראשית שווה לרדיוס.",
+            "hint_en": "$2x-y+k=0$. The distance from the origin equals the radius.",
+            "right_he": "$\\frac{k}{\\sqrt5}=\\sqrt{20}$, ולכן $k=\\sqrt{100}=10$.",
+            "right_en": "$\\frac{k}{\\sqrt5}=\\sqrt{20}$, so $k=\\sqrt{100}=10$."
+          },
+          {
+            "prompt_he": "וכש-$k=0$, מה אורך המיתר שהישר חותך מהמעגל, בריבוע?",
+            "prompt_en": "And when $k=0$, what is the length of the chord that the line cuts from the circle, squared?",
+            "accept": [
+              "80"
+            ],
+            "hint_he": "הישר עובר במרכז. מה זה אומר על המיתר?",
+            "hint_en": "The line passes through the centre. What does that say about the chord?",
+            "right_he": "המיתר הוא קוטר: $(2\\sqrt{20})^2=80$.",
+            "right_en": "The chord is a diameter: $(2\\sqrt{20})^2=80$.",
+            "slips": [
+              {
+                "answer": "20",
+                "say_he": "זה הרדיוס בריבוע.",
+                "say_en": "That is the radius squared."
+              },
+              {
+                "answer": "40",
+                "say_he": "הקוטר הוא פי 2, ובריבוע פי 4.",
+                "say_en": "The diameter is 2 times, and squared it is 4 times."
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "agent_hints": {
+    "skill_atoms_unlocked": [
+      "point_line_distance",
+      "segment_ratio",
+      "line_equation",
+      "perpendicular_lines",
+      "circle",
+      "tangent_to_circle",
+      "line_circle_position",
+      "two_circles",
+      "locus",
+      "distance"
+    ],
     "key_insights": [
-      "Perpendicular slopes multiply to -1: m₂ = -1/m₁.",
-      "Point-to-line distance formula needs |·| for positive result.",
-      "Always write line equation in point-slope form first, then simplify."
+      "Distance from a line settles tangents without solving a system.",
+      "A ratio m:n means m/(m+n) of the way.",
+      "Same distance from two points means the perpendicular bisector.",
+      "A locus: call the point (x,y), write the condition, tidy."
     ],
     "common_misconceptions": [
       {
-        "wrong": "Perpendicular slope is -m instead of -1/m",
-        "correction": "m₁ × m₂ = -1, so m₂ = -1/m₁ (reciprocal with sign flip).",
-        "detect_phrase_en": "perpendicular slope negative",
-        "detect_phrase_he": "שיפוע ניצב שלילי"
+        "wrong": "Ratio 2:3 read as two thirds of the way",
+        "correction": "Five parts altogether, so two fifths.",
+        "detect_phrase_en": "two thirds of the way",
+        "detect_phrase_he": "שני שלישים מהדרך"
+      },
+      {
+        "wrong": "Forgetting to square the factor in PA = 2PB",
+        "correction": "Squared, 2 times becomes 4 times.",
+        "detect_phrase_en": "x^2+y^2 = 2(...)",
+        "detect_phrase_he": "x בריבוע ועוד y בריבוע שווה 2 כפול"
       }
     ],
-    "skill_atoms_unlocked": [
-      "circle",
-      "distance",
-      "intercept",
-      "line_equation",
-      "midpoint",
-      "parallel_lines",
-      "perpendicular_lines",
-      "slope"
-    ],
-    "tutor_pacing_hint": "Start with distance/midpoint (concrete). Then slope and line equations. Then applications (altitude, bisector).",
-    "next_recommended": [
+    "prerequisites_to_check_before_teaching": [
       "analytic_geometry_basic",
-      "functions_intro"
-    ]
+      "equations_quadratic"
+    ],
+    "tutor_pacing_hint": "Ask for a sketch first. Most exam questions here become short once the student sees which distance is being compared."
   },
   "questions": [
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "slope"
-      ],
-      "ord": 1,
       "kind": "numeric",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of the line through $(1,2)$ and $(3,8)$?",
-      "stem_he": "מהו שיפוע הישר דרך $(1,2)$ ו-$(3,8)$?",
-      "explanation_en": "Slope is the change in $y$ over the change in $x$: $\\frac{8-2}{3-1}=\\frac62=3$. Each step to the right raises the line by $3$.",
-      "explanation_he": "שיפוע הוא השינוי ב-$y$ חלקי השינוי ב-$x$: $\\frac{8-2}{3-1}=\\frac62=3$. כל צעד אחד ימינה מעלה את הישר ב-$3$.",
-      "answer_payload": {
-        "value": 3
-      },
-      "verify": {
-        "expr": "(8-2)/(3-1)",
-        "expected": 3,
-        "tol": 0.00001
-      },
-      "correct_answer": "3",
-      "id": "analytic_geometry__5pt-q1"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "distance"
-      ],
-      "ord": 2,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between $(0,0)$ and $(3,4)$?",
-      "stem_he": "מהו המרחק בין $(0,0)$ ל-$(3,4)$?",
-      "explanation_en": "The differences $3$ and $4$ are the legs of a right triangle, and the distance is the hypotenuse: $\\sqrt{3^2+4^2}=\\sqrt{25}=5$. Do not add $3+4$.",
-      "explanation_he": "ההפרשים $3$ ו-$4$ הם ניצבים במשולש ישר זווית, והמרחק הוא היתר: $\\sqrt{3^2+4^2}=\\sqrt{25}=5$. לא מחברים $3+4$.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "sqrt(3^2+4^2)",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5",
-      "id": "analytic_geometry__5pt-q2"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "midpoint"
-      ],
-      "ord": 3,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $x$-coordinate of the midpoint of the segment from $(2,4)$ to $(6,10)$?",
-      "stem_he": "מהו שיעור ה-$x$ של אמצע הקטע שקצותיו $(2,4)$ ו-$(6,10)$?",
-      "explanation_en": "The midpoint's $x$ is the average of the endpoints' $x$ values: $\\frac{2+6}{2}=4$.",
-      "explanation_he": "שיעור ה-$x$ של האמצע הוא הממוצע של שיעורי ה-$x$ של הקצוות: $\\frac{2+6}{2}=4$.",
-      "answer_payload": {
-        "value": 4
-      },
-      "verify": {
-        "expr": "(2+6)/2",
-        "expected": 4,
-        "tol": 0.00001
-      },
-      "correct_answer": "4",
-      "id": "analytic_geometry__5pt-q3"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "intercept"
-      ],
-      "ord": 4,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "At which value of $y$ does the line $y=2x+3$ cross the $y$-axis?",
-      "stem_he": "באיזה ערך של $y$ חותך הישר $y=2x+3$ את ציר ה-$y$?",
-      "explanation_en": "On the $y$-axis $x=0$. Substitute: $y=2\\cdot0+3=3$. In the form $y=mx+b$ it is always the constant.",
-      "explanation_he": "על ציר ה-$y$ מתקיים $x=0$. מציבים: $y=2\\cdot0+3=3$. זה תמיד המספר החופשי בצורה $y=mx+b$.",
-      "answer_payload": {
-        "value": 3
-      },
-      "verify": {
-        "expr": "3",
-        "expected": 3,
-        "tol": 0.00001
-      },
-      "correct_answer": "3",
-      "id": "analytic_geometry__5pt-q4"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "distance"
-      ],
-      "ord": 5,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between $(1,2)$ and $(4,6)$?",
-      "stem_he": "מהו המרחק בין $(1,2)$ ל-$(4,6)$?",
-      "explanation_en": "First the differences: $4-1=3$ and $6-2=4$. Then Pythagoras: $\\sqrt{3^2+4^2}=\\sqrt{25}=5$.",
-      "explanation_he": "קודם ההפרשים: $4-1=3$ ו-$6-2=4$. אחר כך פיתגורס: $\\sqrt{3^2+4^2}=\\sqrt{25}=5$.",
-      "answer_payload": {
-        "value": 5
-      },
-      "verify": {
-        "expr": "sqrt(3^2+4^2)",
-        "expected": 5,
-        "tol": 0.00001
-      },
-      "correct_answer": "5",
-      "id": "analytic_geometry__5pt-q5"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "slope"
-      ],
-      "ord": 6,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of the line $2x+3y=6$? A fraction or a decimal is fine.",
-      "stem_he": "מהו שיפוע הישר $2x+3y=6$? אפשר לכתוב שבר או מספר עשרוני.",
-      "explanation_en": "Isolate $y$: $3y=-2x+6$, then $y=-\\frac23x+2$. The slope is $-\\frac23$. The $2$ in front of $x$ in the original equation is not the slope, because $y$ is not isolated yet.",
-      "explanation_he": "מבודדים את $y$: $3y=-2x+6$, ואז $y=-\\frac23x+2$. השיפוע הוא $-\\frac23$. המקדם $2$ שלפני ה-$x$ במשוואה המקורית אינו השיפוע, כי $y$ עדיין לא מבודד.",
-      "answer_payload": {
-        "value": -0.6667,
-        "tolerance": 0.01
-      },
-      "verify": {
-        "expr": "-2/3",
-        "expected": -0.6666666667,
-        "tol": 0.001
-      },
-      "correct_answer": "-0.6667",
-      "id": "analytic_geometry__5pt-q6"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle"
-      ],
-      "ord": 7,
-      "kind": "numeric",
-      "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the radius of the circle $x^2+y^2=49$?",
-      "stem_he": "מהו הרדיוס של המעגל $x^2+y^2=49$?",
-      "explanation_en": "The right side is $r^2$, so $r=\\sqrt{49}=7$, not $49$.",
-      "explanation_he": "באגף ימין כתוב $r^2$, לכן $r=\\sqrt{49}=7$ ולא $49$.",
-      "answer_payload": {
-        "value": 7
-      },
-      "verify": {
-        "expr": "sqrt(49)",
-        "expected": 7,
-        "tol": 0.00001
-      },
-      "correct_answer": "7",
-      "id": "analytic_geometry__5pt-q7"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "perpendicular_lines"
-      ],
-      "ord": 8,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the slope of a line perpendicular to $y=\\frac13x+2$?",
-      "stem_he": "מהו השיפוע של ישר המאונך לישר $y=\\frac13x+2$?",
-      "explanation_en": "Perpendicular slopes multiply to $-1$. Flip the fraction and change the sign: $\\frac13$ becomes $-3$. Check: $\\frac13\\cdot(-3)=-1$.",
-      "explanation_he": "לישרים מאונכים מכפלת השיפועים היא $-1$. הופכים את השבר ומשנים סימן: $\\frac13$ הופך ל-$-3$. בדיקה: $\\frac13\\cdot(-3)=-1$.",
-      "answer_payload": {
-        "value": -3
-      },
-      "verify": {
-        "expr": "-1/(1/3)",
-        "expected": -3,
-        "tol": 0.00001
-      },
-      "correct_answer": "-3",
-      "id": "analytic_geometry__5pt-q8"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "distance"
-      ],
-      "ord": 9,
-      "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "How far is $(5,12)$ from the origin?",
-      "stem_he": "מהו המרחק של $(5,12)$ מראשית הצירים?",
-      "explanation_en": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$. The triple $5,12,13$ is worth remembering, because it comes up often.",
-      "explanation_he": "$\\sqrt{5^2+12^2}=\\sqrt{25+144}=\\sqrt{169}=13$. כדאי לזכור את השלשה $5,12,13$: היא חוזרת הרבה בבגרות.",
-      "answer_payload": {
-        "value": 13
-      },
-      "verify": {
-        "expr": "sqrt(5^2+12^2)",
-        "expected": 13,
-        "tol": 0.00001
-      },
-      "correct_answer": "13",
-      "id": "analytic_geometry__5pt-q9"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "distance"
-      ],
-      "ord": 10,
-      "kind": "numeric",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the distance between $(2,-1)$ and $(2,5)$?",
-      "stem_he": "מהו המרחק בין $(2,-1)$ ל-$(2,5)$?",
-      "explanation_en": "Both points have the same $x$, so the segment is vertical and the distance is the difference in $y$: $5-(-1)=6$. Remember that subtracting a negative means adding.",
-      "explanation_he": "לשתי הנקודות אותו $x$, לכן הקטע אנכי והמרחק הוא ההפרש ב-$y$: $5-(-1)=6$. שימו לב שחיסור של מספר שלילי הוא חיבור.",
+      "stem_en": "What is the distance of the origin from the line $3x+4y-30=0$?",
+      "stem_he": "מה המרחק של ראשית הצירים מהישר $3x+4y-30=0$?",
+      "correct_answer": "6",
       "answer_payload": {
         "value": 6
       },
-      "verify": {
-        "expr": "abs(5-(-1))",
-        "expected": 6,
-        "tol": 0.00001
-      },
-      "correct_answer": "6",
-      "id": "analytic_geometry__5pt-q10"
+      "explanation_en": "$\\frac{\\lvert-30\\rvert}{5}=6$.",
+      "explanation_he": "$\\frac{\\lvert-30\\rvert}{5}=6$.",
+      "skill_atoms": [
+        "point_line_distance"
+      ],
+      "ord": 1
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "midpoint"
-      ],
-      "ord": 11,
       "kind": "numeric",
-      "difficulty": "hard",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "What is the $y$-coordinate of the midpoint of the segment from $(-3,5)$ to $(7,-1)$?",
-      "stem_he": "מהו שיעור ה-$y$ של אמצע הקטע שקצותיו $(-3,5)$ ו-$(7,-1)$?",
-      "explanation_en": "Average the $y$ values: $\\frac{5+(-1)}{2}=\\frac42=2$. The midpoint formula adds; subtraction belongs to the slope formula.",
-      "explanation_he": "ממוצע של שיעורי ה-$y$: $\\frac{5+(-1)}{2}=\\frac42=2$. בנוסחת האמצע מחברים; חיסור שייך לנוסחת השיפוע.",
-      "answer_payload": {
-        "value": 2
-      },
-      "verify": {
-        "expr": "(5+(-1))/2",
-        "expected": 2,
-        "tol": 0.00001
-      },
-      "correct_answer": "2",
-      "id": "analytic_geometry__5pt-q11"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "slope"
-      ],
-      "ord": 12,
-      "kind": "mcq",
       "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the slope of a horizontal line?",
-      "stem_he": "מהו השיפוע של ישר אופקי?",
-      "explanation_en": "On a horizontal line $y$ does not change, so the top of the slope formula is $0$ and the slope is $0$. An undefined slope belongs to a vertical line, where $x$ does not change and you would divide by zero.",
-      "explanation_he": "בישר אופקי $y$ לא משתנה, לכן המונה בנוסחת השיפוע הוא $0$ והשיפוע $0$. שיפוע לא מוגדר יש לישר אנכי, שבו ה-$x$ לא משתנה ומחלקים באפס.",
+      "stem_en": "What is the distance between $(-2,1)$ and $(6,16)$?",
+      "stem_he": "מה המרחק בין $(-2,1)$ ל-$(6,16)$?",
+      "correct_answer": "17",
       "answer_payload": {
-        "options_en": [
-          "$0$",
-          "undefined",
-          "$1$",
-          "$-1$"
-        ],
-        "options_he": [
-          "$0$",
-          "לא מוגדר",
-          "$1$",
-          "$-1$"
-        ],
-        "correct_index": 0
+        "value": 17
       },
-      "options_en": [
-        "$0$",
-        "undefined",
-        "$1$",
-        "$-1$"
-      ],
-      "options_he": [
-        "$0$",
-        "לא מוגדר",
-        "$1$",
-        "$-1$"
-      ],
-      "correct_index": 0,
-      "id": "analytic_geometry__5pt-q12"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle"
-      ],
-      "ord": 13,
-      "kind": "mcq",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "What is the center of $(x-3)^2+(y+2)^2=16$?",
-      "stem_he": "מהו מרכז המעגל $(x-3)^2+(y+2)^2=16$?",
-      "explanation_en": "Look for what makes each bracket zero: $x-3=0$ gives $x=3$, and $y+2=0$ gives $y=-2$. The center is $(3,-2)$.",
-      "explanation_he": "מחפשים מה מאפס כל סוגריים: $x-3=0$ נותן $x=3$, ו-$y+2=0$ נותן $y=-2$. המרכז הוא $(3,-2)$.",
-      "answer_payload": {
-        "options_en": [
-          "$(3,-2)$",
-          "$(-3,2)$",
-          "$(3,2)$",
-          "$(0,0)$"
-        ],
-        "options_he": [
-          "$(3,-2)$",
-          "$(-3,2)$",
-          "$(3,2)$",
-          "$(0,0)$"
-        ],
-        "correct_index": 0
-      },
-      "options_en": [
-        "$(3,-2)$",
-        "$(-3,2)$",
-        "$(3,2)$",
-        "$(0,0)$"
-      ],
-      "options_he": [
-        "$(3,-2)$",
-        "$(-3,2)$",
-        "$(3,2)$",
-        "$(0,0)$"
-      ],
-      "correct_index": 0,
-      "id": "analytic_geometry__5pt-q13"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "parallel_lines",
-        "perpendicular_lines",
-        "midpoint"
-      ],
-      "ord": 14,
-      "kind": "mcq_multi",
-      "difficulty": "hard",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "Which are true? (Select all.)",
-      "stem_he": "מה נכון? (בחרו הכול.)",
-      "explanation_en": "Only the fourth is false: distance comes from Pythagoras, $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$. From $(0,0)$ to $(3,4)$ it is $5$, not $3+4=7$. Parallel lines have equal slopes, perpendicular slopes multiply to $-1$, and a midpoint is the average of the ends.",
-      "explanation_he": "רק הרביעית שגויה: מרחק מחשבים לפי פיתגורס, $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$. מ-$(0,0)$ ל-$(3,4)$ המרחק הוא $5$ ולא $3+4=7$. לישרים מקבילים אותו שיפוע, מכפלת שיפועים של מאונכים היא $-1$, והאמצע הוא ממוצע של שני הקצוות.",
-      "answer_payload": {
-        "options_en": [
-          "Parallel => equal slopes",
-          "Perpendicular => product $-1$",
-          "Midpoint averages coordinates",
-          "Euclidean distance is $|\\Delta x|+|\\Delta y|$"
-        ],
-        "options_he": [
-          "מקבילים => שיפועים שווים",
-          "מאונכים => מכפלה $-1$",
-          "אמצע = ממוצע קואורדינטות",
-          "מרחק אוקלידי = סכום ערכים מוחלטים"
-        ],
-        "correct_indices": [
-          0,
-          1,
-          2
-        ]
-      },
-      "id": "analytic_geometry__5pt-q14"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "parallel_lines"
-      ],
-      "ord": 15,
-      "kind": "true_false",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/False: $y=2x+1$ and $y=2x-4$ are parallel.",
-      "stem_he": "נכון/לא נכון: $y=2x+1$ ו-$y=2x-4$ מקבילים.",
-      "explanation_en": "True. Both lines have slope $2$ and cross the $y$-axis at different points, $1$ and $-4$, so they never meet.",
-      "explanation_he": "נכון. לשני הישרים שיפוע $2$ והם חותכים את ציר ה-$y$ בנקודות שונות, $1$ ו-$-4$, לכן הם לא נפגשים אף פעם.",
-      "answer_payload": {
-        "correct": true
-      },
-      "correct_answer": "true",
-      "id": "analytic_geometry__5pt-q15"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "circle"
-      ],
-      "ord": 16,
-      "kind": "true_false",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "True/False: every $x^2+y^2+Dx+Ey+F=0$ is a real circle.",
-      "stem_he": "נכון/לא נכון: כל $x^2+y^2+Dx+Ey+F=0$ הוא מעגל ממשי.",
-      "explanation_en": "False. After completing the square the right side must be positive. For example $x^2+y^2+4=0$ gives $x^2+y^2=-4$, and no point satisfies it.",
-      "explanation_he": "לא נכון. אחרי השלמה לריבוע צריך להתקבל מספר חיובי באגף ימין. למשל ב-$x^2+y^2+4=0$ מתקבל $x^2+y^2=-4$, ואין אף נקודה כזאת.",
-      "answer_payload": {
-        "correct": false
-      },
-      "correct_answer": "false",
-      "id": "analytic_geometry__5pt-q16"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "line_equation"
-      ],
-      "ord": 17,
-      "kind": "short_answer",
-      "difficulty": "easy",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "In $y=mx+b$, $m$ stands for …",
-      "stem_he": "ב-$y=mx+b$, $m$ מסמל …",
-      "explanation_en": "$m$ is the slope: how much $y$ changes when $x$ grows by $1$. $b$ is the $y$ value where the line meets the $y$-axis.",
-      "explanation_he": "$m$ הוא השיפוע: בכמה משתנה $y$ כאשר $x$ גדל ב-$1$. $b$ הוא הערך של $y$ בנקודת החיתוך עם ציר ה-$y$.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "slope",
-          "the slope",
-          "gradient",
-          "שיפוע",
-          "השיפוע",
-          "שיפוע הישר",
-          "את השיפוע"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "slope",
-      "acceptable_answers": [
-        "slope",
-        "the slope",
-        "gradient",
-        "שיפוע",
-        "השיפוע",
-        "שיפוע הישר",
-        "את השיפוע"
-      ],
-      "case_sensitive": false,
-      "id": "analytic_geometry__5pt-q17"
-    },
-    {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "intercept"
-      ],
-      "ord": 18,
-      "kind": "short_answer",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual"
-      ],
-      "stem_en": "To find where a line crosses the $x$-axis, which variable do you set to zero?",
-      "stem_he": "כדי למצוא את נקודת החיתוך של ישר עם ציר ה-$x$, איזה משתנה משווים לאפס?",
-      "explanation_en": "Every point on the $x$-axis has height $0$, so $y=0$. Set $y=0$ and solve for $x$. It is easy to mix up, because the axis carries the name of the other variable.",
-      "explanation_he": "כל הנקודות על ציר ה-$x$ הן בגובה $0$, כלומר $y=0$. לכן מציבים $y=0$ ומוצאים את $x$. קל להתבלבל, כי שם הציר הוא דווקא המשתנה השני.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "y",
-          "the y value",
-          "המשתנה y",
-          "ערך ה-y",
-          "את y",
-          "y=0",
-          "משתנה y"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "y",
-      "acceptable_answers": [
-        "y",
-        "the y value"
-      ],
-      "case_sensitive": false,
-      "id": "analytic_geometry__5pt-q18"
-    },
-    {
-      "points_level_min": "4pt",
+      "explanation_en": "$\\sqrt{64+225}=17$.",
+      "explanation_he": "$\\sqrt{64+225}=17$.",
       "skill_atoms": [
         "distance"
       ],
-      "ord": 19,
-      "kind": "fill_blank",
+      "ord": 2
+    },
+    {
+      "kind": "mcq",
       "difficulty": "easy",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete the distance formula: $d=\\sqrt{(\\Delta x)^2+\\underline{\\hspace{1cm}}}$.",
-      "stem_he": "השלימו את נוסחת המרחק: $d=\\sqrt{(\\Delta x)^2+\\underline{\\hspace{1cm}}}$.",
-      "explanation_en": "The distance is the hypotenuse of a triangle whose legs are the difference in $x$ and the difference in $y$. Pythagoras adds both squares, so $(\\Delta y)^2$ is missing.",
-      "explanation_he": "המרחק הוא יתר במשולש שניצביו הם ההפרש ב-$x$ וההפרש ב-$y$. לפי פיתגורס מחברים את שני הריבועים, לכן חסר $(\\Delta y)^2$.",
+      "stem_en": "What is the slope of a line perpendicular to $2x-5y=10$?",
+      "stem_he": "מה השיפוע של ישר מאונך ל-$2x-5y=10$?",
       "answer_payload": {
-        "acceptable_answers": [
-          "(Δy)^2",
-          "(Δy)²",
-          "(\\Delta y)^2",
-          "(dy)^2"
+        "options_en": [
+          "$\\frac25$",
+          "$-\\frac52$",
+          "$\\frac52$",
+          "$-\\frac25$"
         ],
-        "case_sensitive": false
+        "options_he": [
+          "$\\frac25$",
+          "$-\\frac52$",
+          "$\\frac52$",
+          "$-\\frac25$"
+        ],
+        "correct_index": 1
       },
-      "correct_answer": "(Δy)^2",
-      "id": "analytic_geometry__5pt-q19"
-    },
-    {
-      "points_level_min": "4pt",
+      "explanation_en": "$y=\\frac25x-2$. Flip and change the sign: $-\\frac52$.",
+      "explanation_he": "$y=\\frac25x-2$. הופכים ומחליפים סימן: $-\\frac52$.",
       "skill_atoms": [
         "perpendicular_lines"
       ],
-      "ord": 20,
-      "kind": "fill_blank",
-      "difficulty": "medium",
-      "archetypes": [
-        "procedural"
-      ],
-      "stem_en": "Complete: if lines with slopes $m_1$ and $m_2$ are perpendicular, then $m_1 m_2=\\underline{\\hspace{1cm}}$.",
-      "stem_he": "השלימו: אם ישרים ששיפועיהם $m_1$ ו-$m_2$ מאונכים, אז $m_1 m_2=\\underline{\\hspace{1cm}}$.",
-      "explanation_en": "The slopes multiply to $-1$. Example: $2$ and $-\\frac12$. So one line rises and the other falls, unless they are horizontal and vertical.",
-      "explanation_he": "מכפלת השיפועים היא $-1$. דוגמה: $2$ ו-$-\\frac12$. לכן ישר אחד עולה והשני יורד, אלא אם הם אופקי ואנכי.",
-      "answer_payload": {
-        "acceptable_answers": [
-          "-1",
-          "−1"
-        ],
-        "case_sensitive": false
-      },
-      "correct_answer": "-1",
-      "id": "analytic_geometry__5pt-q20"
+      "ord": 3
     },
     {
-      "points_level_min": "4pt",
+      "kind": "numeric",
+      "difficulty": "easy",
+      "stem_en": "$A(2,0)$, $B(12,20)$, and $P$ is on the segment with $AP:PB=1:4$. What is the $x$ of $P$?",
+      "stem_he": "$A(2,0)$, $B(12,20)$, ו-$P$ על הקטע כך ש-$AP:PB=1:4$. מה ה-$x$ של $P$?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "We did $\\frac15$ of the way: $2+\\frac{10}{5}=4$.",
+      "explanation_he": "עברנו $\\frac15$ מהדרך: $2+\\frac{10}{5}=4$.",
       "skill_atoms": [
-        "distance",
-        "slope",
-        "midpoint",
-        "circle"
+        "segment_ratio"
       ],
-      "ord": 21,
-      "kind": "match",
-      "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "application"
-      ],
-      "stem_en": "Match what you are looking for to the tool that finds it.",
-      "stem_he": "התאימו לכל דבר שמחפשים את הכלי שמוצא אותו.",
-      "explanation_en": "The length of a segment is the distance between its ends. A line's steepness is its slope. The center of a segment is the average of its ends. All points at distance $r$ from one point form a circle.",
-      "explanation_he": "אורך של קטע הוא המרחק בין הקצוות שלו. התלילות של ישר היא השיפוע. מרכז הקטע הוא הממוצע של הקצוות. כל הנקודות במרחק $r$ מנקודה אחת יוצרות מעגל.",
-      "answer_payload": {
-        "pairs": [
-          {
-            "left_en": "Segment length",
-            "left_he": "אורך קטע",
-            "right_en": "Distance",
-            "right_he": "נוסחת המרחק"
-          },
-          {
-            "left_en": "Steepness",
-            "left_he": "תלילות",
-            "right_en": "Slope",
-            "right_he": "שיפוע"
-          },
-          {
-            "left_en": "Segment center",
-            "left_he": "מרכז קטע",
-            "right_en": "Midpoint",
-            "right_he": "נוסחת האמצע"
-          },
-          {
-            "left_en": "All points at distance $r$ from a point",
-            "left_he": "כל הנקודות במרחק $r$ מנקודה",
-            "right_en": "Circle equation",
-            "right_he": "משוואת מעגל"
-          }
-        ]
-      },
-      "id": "analytic_geometry__5pt-q21"
+      "ord": 4
     },
     {
-      "points_level_min": "4pt",
+      "kind": "mcq",
+      "difficulty": "easy",
+      "stem_en": "The radii of two circles are 2 and 5, and the distance between the centres is 3. What happens between them?",
+      "stem_he": "הרדיוסים של שני מעגלים הם 2 ו-5, והמרחק בין המרכזים 3. מה המצב ביניהם?",
+      "answer_payload": {
+        "options_en": [
+          "They touch from outside",
+          "They cross at two points",
+          "They touch from inside",
+          "They do not meet"
+        ],
+        "options_he": [
+          "משיקים מבחוץ",
+          "נחתכים בשתי נקודות",
+          "משיקים מבפנים",
+          "לא נפגשים"
+        ],
+        "correct_index": 2
+      },
+      "explanation_en": "The distance equals the difference of the radii: 5 minus 2.",
+      "explanation_he": "המרחק שווה להפרש הרדיוסים: 5 פחות 2.",
       "skill_atoms": [
-        "line_equation"
+        "two_circles"
       ],
-      "ord": 22,
-      "kind": "ordering",
+      "ord": 5
+    },
+    {
+      "kind": "numeric",
       "difficulty": "medium",
-      "archetypes": [
-        "conceptual",
-        "graphical"
-      ],
-      "stem_en": "Order: equation of line through two points, checking at the end.",
-      "stem_he": "סדרו את השלבים למציאת משוואת ישר דרך שתי נקודות. את הבדיקה עשו בסוף.",
-      "explanation_en": "Without the slope you cannot write the equation, so start there. Then substitute one point, rearrange to $y=mx+b$, and check with the second point: it was not used in the substitution, so it reveals mistakes.",
-      "explanation_he": "בלי שיפוע אי אפשר לכתוב את המשוואה, לכן מתחילים בו. אחר כך מציבים נקודה אחת, מסדרים לצורה $y=mx+b$, ובודקים עם הנקודה השנייה: היא לא שימשה בהצבה, ולכן היא מגלה טעויות.",
+      "stem_en": "What is the distance between the parallel lines $y=\\frac34x+1$ and $y=\\frac34x+6$?",
+      "stem_he": "מה המרחק בין הישרים המקבילים $y=\\frac34x+1$ ו-$y=\\frac34x+6$?",
+      "correct_answer": "4",
       "answer_payload": {
-        "items_en": [
-          "Find slope",
-          "Point-slope form",
-          "Convert to $y=mx+b$",
-          "Verify second point"
-        ],
-        "items_he": [
-          "מצאו שיפוע",
-          "צורת נקודה-שיפוע",
-          "המרו ל-$y=mx+b$",
-          "אמתו נקודה שנייה"
-        ],
-        "correct_order": [
-          0,
-          1,
-          2,
-          3
-        ]
+        "value": 4
       },
-      "id": "analytic_geometry__5pt-q22"
-    },
-    {
-      "points_level_min": "4pt",
+      "explanation_en": "$(0,1)$ is on the first one. The second is $3x-4y+24=0$: $\\frac{\\lvert-4+24\\rvert}{5}=4$.",
+      "explanation_he": "$(0,1)$ על הראשון. השני הוא $3x-4y+24=0$: $\\frac{\\lvert-4+24\\rvert}{5}=4$.",
       "skill_atoms": [
-        "line_equation"
+        "point_line_distance"
       ],
-      "ord": 23,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "application",
-        "graphical"
-      ],
-      "stem_en": "Find the equation of the line through $(1,2)$ and $(3,8)$.",
-      "stem_he": "מצאו משוואת הישר דרך $(1,2)$ ו-$(3,8)$.",
-      "explanation_en": "**Step 1.** Slope: $m=\\frac{8-2}{3-1}=3$.\n\n**Step 2.** Use the slope and a point: $y-2=3(x-1)$.\n\n**Step 3.** Rearrange: $y=3x-1$. Check with $(3,8)$: $3\\cdot3-1=8$.",
-      "explanation_he": "**שלב 1.** שיפוע: $m=\\frac{8-2}{3-1}=3$.\n\n**שלב 2.** מציבים שיפוע ונקודה: $y-2=3(x-1)$.\n\n**שלב 3.** מסדרים: $y=3x-1$. בדיקה עם $(3,8)$: $3\\cdot3-1=8$.",
-      "answer_payload": {
-        "steps_en": [
-          "Slope: $m=\\frac{8-2}{3-1}=3$.",
-          "Use the slope and a point: $y-2=3(x-1)$.",
-          "Rearrange: $y=3x-1$. Check with $(3,8)$: $3\\cdot3-1=8$."
-        ],
-        "steps_he": [
-          "שיפוע: $m=\\frac{8-2}{3-1}=3$.",
-          "מציבים שיפוע ונקודה: $y-2=3(x-1)$.",
-          "מסדרים: $y=3x-1$. בדיקה עם $(3,8)$: $3\\cdot3-1=8$."
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה.",
-      "id": "analytic_geometry__5pt-q23"
+      "ord": 6
     },
     {
-      "points_level_min": "4pt",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "What is the radius of the circle $x^2+y^2-8x-2y+1=0$?",
+      "stem_he": "מה הרדיוס של המעגל $x^2+y^2-8x-2y+1=0$?",
+      "correct_answer": "4",
+      "answer_payload": {
+        "value": 4
+      },
+      "explanation_en": "$(x-4)^2+(y-1)^2=16+1-1=16$.",
+      "explanation_he": "$(x-4)^2+(y-1)^2=16+1-1=16$.",
       "skill_atoms": [
         "circle"
       ],
-      "ord": 24,
-      "kind": "open",
-      "difficulty": "hard",
-      "archetypes": [
-        "graphical",
-        "application"
-      ],
-      "stem_en": "State center and radius of $(x-3)^2+(y+2)^2=16$.",
-      "stem_he": "ציינו מרכז ורדיוס של $(x-3)^2+(y+2)^2=16$.",
-      "explanation_en": "The center makes the brackets zero: $x=3$ and $y=-2$, so $(3,-2)$. The right side is $r^2=16$, so $r=4$. Two common mistakes are writing $(-3,2)$ and giving $16$ as the radius.",
-      "explanation_he": "המרכז מאפס את הסוגריים: $x=3$ ו-$y=-2$, כלומר $(3,-2)$. באגף ימין $r^2=16$, לכן $r=4$. שתי טעויות נפוצות: לכתוב $(-3,2)$, או לכתוב $16$ כרדיוס.",
-      "answer_payload": {
-        "steps_en": [
-          "center (3,-2)",
-          "r=4"
-        ],
-        "steps_he": [
-          "מרכז (3,-2)",
-          "r=4"
-        ]
-      },
-      "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה.",
-      "id": "analytic_geometry__5pt-q24"
+      "ord": 7
     },
     {
-      "points_level_min": "4pt",
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "The line $5x+12y+c=0$ is a tangent to the circle $x^2+y^2=4$, and $c$ is positive. What is $c$?",
+      "stem_he": "הישר $5x+12y+c=0$ משיק למעגל $x^2+y^2=4$, ו-$c$ חיובי. מהו $c$?",
+      "correct_answer": "26",
+      "answer_payload": {
+        "value": 26
+      },
+      "explanation_en": "$\\frac{c}{13}=2$, $c=26$.",
+      "explanation_he": "$\\frac{c}{13}=2$, $c=26$.",
       "skill_atoms": [
-        "parallel_lines",
-        "perpendicular_lines"
+        "line_circle_position",
+        "point_line_distance"
       ],
-      "ord": 25,
+      "ord": 8
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "medium",
+      "stem_en": "What is the slope of the tangent to the circle $(x-1)^2+(y+2)^2=20$ at the point $(3,2)$? (a fraction or a decimal)",
+      "stem_he": "מה השיפוע של המשיק למעגל $(x-1)^2+(y+2)^2=20$ בנקודה $(3,2)$? (שבר או מספר עשרוני)",
+      "correct_answer": "-0.5",
+      "answer_payload": {
+        "value": -0.5
+      },
+      "explanation_en": "The slope of the radius is $\\frac{4}{2}=2$, so $-\\frac12$.",
+      "explanation_he": "שיפוע הרדיוס $\\frac{4}{2}=2$, ולכן $-\\frac12$.",
+      "skill_atoms": [
+        "tangent_to_circle"
+      ],
+      "ord": 9
+    },
+    {
+      "kind": "mcq",
+      "difficulty": "medium",
+      "stem_en": "What is the locus of all the points whose distance from $(0,0)$ equals their distance from $(0,8)$?",
+      "stem_he": "מהו המקום הגאומטרי של כל הנקודות שמרחקן מ-$(0,0)$ שווה למרחקן מ-$(0,8)$?",
+      "answer_payload": {
+        "options_en": [
+          "$x=4$",
+          "$y=4$",
+          "$x^2+y^2=16$",
+          "$y=8$"
+        ],
+        "options_he": [
+          "$x=4$",
+          "$y=4$",
+          "$x^2+y^2=16$",
+          "$y=8$"
+        ],
+        "correct_index": 1
+      },
+      "explanation_en": "The perpendicular bisector of the segment: $y=4$.",
+      "explanation_he": "האנך האמצעי של הקטע: $y=4$.",
+      "skill_atoms": [
+        "locus"
+      ],
+      "ord": 10
+    },
+    {
       "kind": "open",
       "difficulty": "medium",
-      "archetypes": [
-        "application"
-      ],
-      "stem_en": "Given the line $y=4x-1$, what is the slope of a parallel line, and of a perpendicular line?",
-      "stem_he": "נתון הישר $y=4x-1$. מהו השיפוע של ישר מקביל לו, ומהו השיפוע של ישר מאונך לו?",
-      "explanation_en": "The line's slope is $4$. A parallel line has the same slope, $4$. For a perpendicular line, flip and change the sign: $-\\frac14$. Check: $4\\cdot(-\\frac14)=-1$.",
-      "explanation_he": "שיפוע הישר הוא $4$. לישר מקביל אותו שיפוע, $4$. לישר מאונך הופכים ומשנים סימן: $-\\frac14$. בדיקה: $4\\cdot(-\\frac14)=-1$.",
+      "stem_en": "The vertices of a triangle: $A(1,8)$, $B(-1,2)$, $C(7,6)$.\n(a) Find the equation of the line $BC$.\n(b) Find the length of the altitude from $A$ to $BC$.\n(c) Find the area of the triangle.",
+      "stem_he": "קודקודי משולש: $A(1,8)$, $B(-1,2)$, $C(7,6)$.\n(א) מצאו את משוואת הישר $BC$.\n(ב) מצאו את אורך הגובה מ-$A$ ל-$BC$.\n(ג) מצאו את שטח המשולש.",
+      "correct_answer": "$20$",
       "answer_payload": {
-        "steps_en": [
-          "4",
-          "-1/4"
-        ],
-        "steps_he": [
-          "4",
-          "-1/4"
+        "acceptable_answers": [
+          "$20$"
         ]
       },
+      "explanation_en": "(a) The slope is $\\frac{4}{8}=\\frac12$. $2=-\\frac12+b$, $b=2.5$: $y=\\frac12x+2.5$.\n\n(b) $x-2y+5=0$: $\\frac{\\lvert1-16+5\\rvert}{\\sqrt5}=\\frac{10}{\\sqrt5}=2\\sqrt5$.\n\n(c) $BC=\\sqrt{64+16}=4\\sqrt5$. The area is $\\frac{4\\sqrt5\\cdot2\\sqrt5}{2}=20$.",
+      "explanation_he": "(א) שיפוע $\\frac{4}{8}=\\frac12$. $2=-\\frac12+b$, $b=2.5$: $y=\\frac12x+2.5$.\n\n(ב) $x-2y+5=0$: $\\frac{\\lvert1-16+5\\rvert}{\\sqrt5}=\\frac{10}{\\sqrt5}=2\\sqrt5$.\n\n(ג) $BC=\\sqrt{64+16}=4\\sqrt5$. השטח $\\frac{4\\sqrt5\\cdot2\\sqrt5}{2}=20$.",
+      "skill_atoms": [
+        "line_equation",
+        "point_line_distance"
+      ],
       "needs_review": true,
-      "rubric_en": "Full marks: named method, clear steps, correct final result.",
-      "rubric_he": "ניקוד מלא: שיטה נקובה, שלבים ברורים, תוצאה נכונה.",
-      "id": "analytic_geometry__5pt-q25"
+      "ord": 11
     },
     {
-      "points_level_min": "4pt",
-      "skill_atoms": [
-        "perpendicular_lines"
-      ],
-      "ord": 26,
-      "kind": "derivation",
-      "difficulty": "hard",
-      "archetypes": [
-        "proof"
-      ],
-      "stem_en": "Explain why perpendicular slopes multiply to $-1$ for non-vertical lines.",
-      "stem_he": "הסבירו מדוע מכפלת שיפועים מאונכים היא $-1$.",
-      "explanation_en": "**Step 1.** One line rises $m$ for each step right, so it goes in the direction $(1,m)$.\n\n**Step 2.** Rotate by $90^\\circ$: a step right becomes a step up, and a step up becomes a step left. The direction is now $(-m,1)$.\n\n**Step 3.** The new slope is $\\frac{1}{-m}=-\\frac1m$, so $m\\cdot\\left(-\\frac1m\\right)=-1$. This holds when $m\\ne0$, because a vertical line has no slope.",
-      "explanation_he": "**שלב 1.** ישר אחד עולה $m$ על כל צעד אחד ימינה, כלומר הולך בכיוון $(1,m)$.\n\n**שלב 2.** מסובבים ב-$90^\\circ$: צעד ימינה הופך לצעד למעלה, וצעד למעלה הופך לצעד שמאלה. מקבלים כיוון $(-m,1)$.\n\n**שלב 3.** השיפוע החדש הוא $\\frac{1}{-m}=-\\frac1m$, ולכן $m\\cdot\\left(-\\frac1m\\right)=-1$. זה נכון כאשר $m\\ne0$, כי לישר אנכי אין שיפוע.",
+      "kind": "open",
+      "difficulty": "medium",
+      "stem_en": "Given $A(-3,1)$ and $B(7,6)$. The point $P$ is on the segment $AB$ and $AP:PB=3:2$.\n(a) Find $P$.\n(b) Find the line through $P$ that is perpendicular to $AB$.\n(c) At which point does it cross the $x$ axis?",
+      "stem_he": "נתונים $A(-3,1)$ ו-$B(7,6)$. הנקודה $P$ על הקטע $AB$ ו-$AP:PB=3:2$.\n(א) מצאו את $P$.\n(ב) מצאו את הישר שעובר ב-$P$ ומאונך ל-$AB$.\n(ג) באיזו נקודה הוא חותך את ציר $x$?",
+      "correct_answer": "$(5,0)$",
       "answer_payload": {
-        "steps_en": [
-          "One line rises $m$ for each step right, so it goes in the direction $(1,m)$.",
-          "Rotate by $90^\\circ$: a step right becomes a step up, and a step up becomes a step left. The direction is now $(-m,1)$.",
-          "The new slope is $\\frac{1}{-m}=-\\frac1m$, so $m\\cdot\\left(-\\frac1m\\right)=-1$. This holds when $m\\ne0$, because a vertical line has no slope."
-        ],
-        "steps_he": [
-          "ישר אחד עולה $m$ על כל צעד אחד ימינה, כלומר הולך בכיוון $(1,m)$.",
-          "מסובבים ב-$90^\\circ$: צעד ימינה הופך לצעד למעלה, וצעד למעלה הופך לצעד שמאלה. מקבלים כיוון $(-m,1)$.",
-          "השיפוע החדש הוא $\\frac{1}{-m}=-\\frac1m$, ולכן $m\\cdot\\left(-\\frac1m\\right)=-1$. זה נכון כאשר $m\\ne0$, כי לישר אנכי אין שיפוע."
+        "acceptable_answers": [
+          "$(5,0)$"
         ]
       },
+      "explanation_en": "(a) We did $\\frac35$ of the way: $x=-3+6=3$, $y=1+3=4$. $P(3,4)$.\n\n(b) The slope of $AB$ is $\\frac12$, and the perpendicular is $-2$: $4=-6+b$, $y=-2x+10$.\n\n(c) $x=5$: $(5,0)$.",
+      "explanation_he": "(א) עברנו $\\frac35$ מהדרך: $x=-3+6=3$, $y=1+3=4$. $P(3,4)$.\n\n(ב) שיפוע $AB$ הוא $\\frac12$, והמאונך $-2$: $4=-6+b$, $y=-2x+10$.\n\n(ג) $x=5$: $(5,0)$.",
+      "skill_atoms": [
+        "segment_ratio",
+        "perpendicular_lines"
+      ],
       "needs_review": true,
-      "rubric_en": "Full marks: clear deductive chain citing definitions/theorems.",
-      "rubric_he": "ניקוד מלא: שרשרת דדוקטיבית עם ציטוט הגדרות/משפטים.",
-      "id": "analytic_geometry__5pt-q26"
+      "ord": 12
+    },
+    {
+      "kind": "numeric",
+      "difficulty": "hard",
+      "stem_en": "The point $B(9,k)$, the point $A(1,2)$, and $P(3,5)$ is on the segment $AB$. What is $k$?",
+      "stem_he": "הנקודה $B(9,k)$, הנקודה $A(1,2)$, ו-$P(3,5)$ על הקטע $AB$. מהו $k$?",
+      "correct_answer": "14",
+      "answer_payload": {
+        "value": 14
+      },
+      "explanation_en": "From $A$ to $P$: $2$ right and $3$ up. To $B$ it is $8$ right, $4$ times as much, so $12$ up: $k=14$.",
+      "explanation_he": "מ-$A$ ל-$P$: $2$ ימינה ו-$3$ למעלה. ל-$B$ הולכים $8$ ימינה, פי $4$, ולכן $12$ למעלה: $k=14$.",
+      "skill_atoms": [
+        "segment_ratio",
+        "line_equation"
+      ],
+      "ord": 13
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given $A(0,0)$ and $B(8,0)$. The point $P(x,y)$ moves so that $PA=3PB$.\n(a) Find the equation of the locus of $P$, and say which shape it is.\n(b) Find where it crosses the $x$ axis, and use these points to check the condition.\n(c) Is the line $y=3$ a tangent to the locus?",
+      "stem_he": "נתונים $A(0,0)$ ו-$B(8,0)$. הנקודה $P(x,y)$ נעה כך ש-$PA=3PB$.\n(א) מצאו את משוואת המקום הגאומטרי של $P$, וציינו איזו צורה זו.\n(ב) מצאו את נקודות החיתוך שלו עם ציר $x$, ובדקו בעזרתן את התנאי.\n(ג) האם הישר $y=3$ משיק למקום הגאומטרי?",
+      "correct_answer": "$(x-9)^2+y^2=9$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$(x-9)^2+y^2=9$"
+        ]
+      },
+      "explanation_en": "(a) $x^2+y^2=9\\left((x-8)^2+y^2\\right)$, $8x^2+8y^2-144x+576=0$, $x^2+y^2-18x+72=0$, $(x-9)^2+y^2=9$. A circle with centre $(9,0)$ and radius $3$.\n\n(b) $x=6$ and $x=12$. At $6$: the distances are $6$ and $2$. At $12$: $12$ and $4$. In both, $3$ times.\n\n(c) The distance from the centre to the line is $3$, exactly the radius. Yes, a tangent.",
+      "explanation_he": "(א) $x^2+y^2=9\\left((x-8)^2+y^2\\right)$, $8x^2+8y^2-144x+576=0$, $x^2+y^2-18x+72=0$, $(x-9)^2+y^2=9$. מעגל שמרכזו $(9,0)$ ורדיוסו $3$.\n\n(ב) $x=6$ ו-$x=12$. ב-$6$: המרחקים $6$ ו-$2$. ב-$12$: $12$ ו-$4$. בשניהם פי $3$.\n\n(ג) המרחק מהמרכז לישר הוא $3$, בדיוק הרדיוס. כן, משיק.",
+      "skill_atoms": [
+        "locus",
+        "circle",
+        "line_circle_position"
+      ],
+      "needs_review": true,
+      "ord": 14
+    },
+    {
+      "kind": "open",
+      "difficulty": "hard",
+      "stem_en": "Given the circle $x^2+y^2-10x-20=0$ and the point $A(8,6)$.\n(a) Find the centre and the radius, and show that $A$ is on the circle.\n(b) Find the equation of the tangent at $A$.\n(c) A second circle, with centre $(5,10)$, touches the given circle from outside. What is its exact radius?",
+      "stem_he": "נתון המעגל $x^2+y^2-10x-20=0$ והנקודה $A(8,6)$.\n(א) מצאו את המרכז ואת הרדיוס, והראו ש-$A$ על המעגל.\n(ב) מצאו את משוואת המשיק ב-$A$.\n(ג) מעגל שני, שמרכזו $(5,10)$, משיק למעגל הנתון מבחוץ. מה הרדיוס שלו, מדויק?",
+      "correct_answer": "$10-3\\sqrt5$",
+      "answer_payload": {
+        "acceptable_answers": [
+          "$10-3\\sqrt5$"
+        ]
+      },
+      "explanation_en": "(a) $(x-5)^2+y^2=45$: centre $(5,0)$ and radius $\\sqrt{45}=3\\sqrt5$. $3^2+6^2=45$, so $A$ is on the circle.\n\n(b) The slope of the radius is $\\frac63=2$, and of the tangent $-\\frac12$: $6=-4+b$, $y=-\\frac12x+10$.\n\n(c) The distance between the centres is $10$, so the radius is $10-3\\sqrt5\\approx3.29$.",
+      "explanation_he": "(א) $(x-5)^2+y^2=45$: מרכז $(5,0)$ ורדיוס $\\sqrt{45}=3\\sqrt5$. $3^2+6^2=45$, ולכן $A$ על המעגל.\n\n(ב) שיפוע הרדיוס $\\frac63=2$, והמשיק $-\\frac12$: $6=-4+b$, $y=-\\frac12x+10$.\n\n(ג) המרחק בין המרכזים $10$, ולכן הרדיוס $10-3\\sqrt5\\approx3.29$.",
+      "skill_atoms": [
+        "circle",
+        "tangent_to_circle",
+        "two_circles"
+      ],
+      "needs_review": true,
+      "ord": 15
     }
   ],
-  "est_minutes": 45,
+  "est_minutes": 50,
   "author": "cursor-claude-2026",
-  "version": 1,
+  "version": 6,
   "level_focus": null,
   "skill_atom_bank": [
     "core_skill"
