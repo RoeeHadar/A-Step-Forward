@@ -144,12 +144,16 @@ export function TeacherTestDraft({
     setChecking((ids) => [...ids, ...written.map((q) => q.id)]);
     const wrong: TestQuestion[] = [];
     for (const group of checkGroups(written)) {
-      const checked =
-        (await patiently(async () => {
-          const r = await post({ action: 'verify', questions: group });
-          const got = (r?.checked ?? []) as Array<boolean | null>;
-          return got.some((x) => x !== null) ? got : null;
-        })) ?? [];
+      const checked = await patiently(async () => {
+        const r = await post({ action: 'verify', questions: group });
+        const got = (r?.checked ?? []) as Array<boolean | null>;
+        return got.some((x) => x !== null) ? got : null;
+      });
+      if (!checked) {
+        // The rest would only wait too, and meanwhile the teacher cannot approve by hand.
+        setChecking((ids) => ids.filter((id) => !written.some((q) => q.id === id)));
+        break;
+      }
       const result = new Map(group.map((q, i) => [q, checked[i] ?? null]));
       change(of, (qs) =>
         // An edited question is not the one that was checked.

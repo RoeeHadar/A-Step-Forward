@@ -423,21 +423,18 @@ Return ONLY JSON:
 
 /** Solves questions with options again, without the key. Code compares, not the model. */
 async function verifyChoices(questions: TestQuestion[]): Promise<Array<boolean | null>> {
+  const content = JSON.stringify(
+    questions.map((q, i) => ({
+      q: i + 1,
+      question: q.stem,
+      options: Object.fromEntries((q.options ?? []).map((o, n) => [n + 1, o])),
+    })),
+  );
+  const room = REQUEST_TOKENS - roughTokens(CHOOSE_PROMPT + content);
   const solved = await llmCompleteJson<{ questions?: unknown }>({
     system: CHOOSE_PROMPT,
-    messages: [
-      {
-        role: 'user',
-        content: JSON.stringify(
-          questions.map((q, i) => ({
-            q: i + 1,
-            question: q.stem,
-            options: Object.fromEntries((q.options ?? []).map((o, n) => [n + 1, o])),
-          })),
-        ),
-      },
-    ],
-    maxTokens: 2000 + 1000 * questions.length,
+    messages: [{ role: 'user', content }],
+    maxTokens: Math.max(1500, Math.min(2000 + 1000 * questions.length, room)),
     reasoningEffort: 'high',
     temperature: 0.1,
     timeoutMs: 45_000,

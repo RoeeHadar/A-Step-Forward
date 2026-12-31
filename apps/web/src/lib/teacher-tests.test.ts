@@ -487,7 +487,8 @@ describe('writing a test', () => {
       'small,main',
     ]);
     const choice = { ...long, options: ['1', '2', '3'], correct: 0 };
-    expect(await verify([choice], { questions: [] })).toEqual(['main']);
+    const four = ['a', 'b', 'c', 'd'].map((qid) => ({ ...choice, id: qid }));
+    expect(await verify(four, { questions: [] })).toEqual(['main']);
 
     h.models = [];
     h.sizes = [];
