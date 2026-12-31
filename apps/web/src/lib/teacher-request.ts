@@ -1,6 +1,7 @@
 /** Checks what a teacher's forms send. Pure. */
 import { z } from 'zod';
 import { storableJson } from '@/lib/storable';
+import { WAYS, type Way } from '@/lib/student-ways';
 import { MAX_QUESTIONS } from '@/lib/teacher-test';
 
 const ids = z.array(z.string().min(1).max(200)).max(200);
@@ -121,6 +122,11 @@ export const solveRequest = z.discriminatedUnion('action', [
     answers: z.record(z.string().max(100), z.record(z.string().max(4), z.string().max(8000))),
   }),
 ]);
+
+export const wayRequest = z.object({
+  way: z.enum(WAYS as [Way, ...Way[]]),
+  reason: text(500).min(1),
+});
 
 /** The body when it fits, or null. */
 export async function readBody<T extends z.ZodTypeAny>(
