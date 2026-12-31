@@ -37,6 +37,7 @@ complains('an unknown picture', (l) => (l.sections[0].step.figures[0].type = 'pi
 complains('a picture that says nothing in words', (l) => delete l.sections[0].step.figures[0].caption_he, /needs a caption/);
 complains('an option key outside the list', (l) => (l.sections[5].step.tries[0].correct = 7), /right answer among them/);
 complains('no worked examples', (l) => l.sections.forEach((s) => (s.kind = 'summary')), /2 worked examples/);
+complains('no questions with a full solution', (l) => (l.questions = l.questions.filter((q) => q.kind !== 'open')), /2 questions with a full solution/);
 complains('an old section in a step lesson', (l) => delete l.sections[4].step, /screen 5: has no step/);
 
 test('a proof in the optional part is fine', () => {

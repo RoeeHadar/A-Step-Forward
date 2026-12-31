@@ -104,6 +104,9 @@ export function stepLessonProblems(raw) {
   if (!steps.some((s) => (s.views ?? []).length >= 4)) problems.push('the main idea needs at least 4 ways to see it');
   if (sections.filter((s) => s.kind === 'worked_example').length < 2) problems.push('needs 2 worked examples');
   if (sections.at(-1)?.kind !== 'summary' || !tried.at(-1)) problems.push('must end with a summary and something to do alone');
+  if ((raw.questions ?? []).filter((q) => q.kind === 'open').length < 2) {
+    problems.push('needs 2 questions with a full solution (kind "open"): the weekly test takes its questions from them');
+  }
   if (answers.length > 2 && new Set(answers).size === 1) problems.push('the right option is always in the same place');
   return problems;
 }
