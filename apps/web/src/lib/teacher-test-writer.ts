@@ -27,6 +27,7 @@ import {
   ASKS_TO_DRAW,
   examplesOf,
   isPhysics,
+  metIn,
   mixOptions,
   trueFalse,
   wantsTrue,
@@ -221,13 +222,16 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
     modelTier: 'primary',
   });
   const got = Array.isArray(answer?.json.questions) ? (answer.json.questions as unknown[]) : [];
+  const known = [...input.known];
   return asks.map((ask, i) => {
     // A single question may come back without its number.
     const raw =
       got.find((q) => (q as { n?: unknown } | null)?.n === i + 1) ??
       (asks.length === 1 ? got[0] : undefined);
     const q = raw ? made(raw, ask, input) : null;
-    return q && wellFormed(q, lang) ? q : null;
+    if (!q || !wellFormed(q, lang) || metIn(known)(q.id, q.stem)) return null;
+    known.push(q);
+    return q;
   });
 }
 

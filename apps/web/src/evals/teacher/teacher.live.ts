@@ -115,7 +115,7 @@ it('teacher tests with the real model', async () => {
       });
       if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
-      // Two solved questions fill a minute of the smaller model, so the rest wait, as on the page.
+      // Two solved questions fill a minute of the smaller model, so the rest wait. The page does not wait, and may confirm fewer.
       const groups = checkGroups(made);
       const verdicts = new Map<string, boolean | null>();
       for (const [i, group] of groups.entries()) {
@@ -131,7 +131,7 @@ it('teacher tests with the real model', async () => {
         const problem = questionProblem({ ...q, approved: true });
         say(`\n#### ${name} | check: ${verdict} | filed under ${q.topic}\n${shown(q)}`);
         note(
-          problem === null,
+          problem === null && verdict === true,
           `${name}: written${problem ? `, but ${problem}` : ''}, check: ${verdict}`,
         );
       });

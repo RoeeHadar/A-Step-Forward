@@ -270,6 +270,19 @@ const lessonKind = (q: LessonQuestion): QuestionKind | null =>
             : 'short'
           : null;
 
+/** Whether a question is one of these. */
+export function metIn(known: Known[]) {
+  const ids = new Set(known.map((k) => k.id));
+  const stems = known.map((k) => words(k.stem)).filter(Boolean);
+  // Answered questions are kept with their parts, or only with their start.
+  return (id: string, stem: string) => {
+    const text = words(stem);
+    return (
+      ids.has(id) || stems.some((s) => s.startsWith(text) || (s.length >= 60 && text.startsWith(s)))
+    );
+  };
+}
+
 /** A ready question that is what was asked for, or null. */
 export function bankQuestion(input: BankInput): TestQuestion | null {
   const { ask, lang, group, lessons, seed } = input;
@@ -279,15 +292,7 @@ export function bankQuestion(input: BankInput): TestQuestion | null {
   const physics = isPhysics(ask.topic, group);
   const goal = physics ? 'bagrut_physics' : GOALS[group ?? ''];
   const school = ['3pt', '4pt', '5pt', 'hs_physics'].includes(group ?? '');
-  const ids = new Set(input.known.map((k) => k.id));
-  const stems = input.known.map((k) => words(k.stem)).filter(Boolean);
-  // Answered questions are kept with their parts, or only with their start.
-  const met = (id: string, stem: string) => {
-    const text = words(stem);
-    return (
-      ids.has(id) || stems.some((s) => s.startsWith(text) || (s.length >= 60 && text.startsWith(s)))
-    );
-  };
+  const met = metIn(input.known);
   const order = (id: string) => digest(seed + id);
 
   const exam = listExamStyleItems()

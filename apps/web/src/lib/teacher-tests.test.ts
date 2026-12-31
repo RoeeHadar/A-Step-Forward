@@ -456,6 +456,10 @@ describe('writing a test', () => {
     expect(await write(good)).toBe(200);
     const moment = 'שני גופים יוצאים יחד. באותו רגע, מה המרחק $x$ ביניהם?';
     expect(await write({ ...good, stem: moment })).toBe(200);
+    // Written again, although it is in the test.
+    h.model = [{ questions: [good] }];
+    const again = { action: 'questions', student_id: null, asks: [{ ...ASK, kind: 'short' }] };
+    expect((await step({ ...again, known: [{ id: 'x', stem: good.stem }] })).status).toBe(503);
     for (const bad of [
       { stem: 'No solution' },
       { ...good, stem: 'סרטטו את הגרף של $y=x$' },
