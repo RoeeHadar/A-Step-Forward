@@ -37,18 +37,6 @@ vi.mock('@neondatabase/serverless', () => ({
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: h.user }) }));
 vi.mock('@/lib/llm-provider', () => ({
   resolveModelChain: (tier: string) => (tier === 'cheap' ? ['small', 'main'] : ['main', 'small']),
-  llmCompleteJson: async (opts: {
-    system: string;
-    maxTokens: number;
-    models: string[];
-    messages: Array<{ content: string }>;
-  }) => {
-    h.models.push(opts.models.join());
-    h.sizes.push(roughTokens(opts.system + opts.messages[0]!.content) + opts.maxTokens);
-    h.asked.push(opts.messages[0]!.content);
-    const json = h.model.shift();
-    return json ? { json, model: 'made-up' } : null;
-  },
   llmComplete: async (opts: {
     system: string;
     maxTokens: number;
@@ -123,6 +111,8 @@ const ASK: QuestionAsk = { kind: 'full', topic: null, level: 'exam', points: 20,
 const written = (inside: string) => `<question n="1">\n${inside}\n</question>`;
 const t = (name: string, text: string) => `<${name}>${text}</${name}>`;
 const STEP = '<step points="3">משוואה</step>';
+/** A checker's answer: what is inside the tags of each question. */
+const checks = (...of: string[]) => of.map((x, i) => `<q n="${i + 1}">${x}</q>`).join('\n');
 
 let id = '';
 async function draft(extra: object = {}) {
@@ -399,8 +389,8 @@ describe('writing a test', () => {
     const q = await bring(
       0,
       `${t('topic', 'made_up_topic')}${t('stem', 'נתון משולש ירוק.')}
-      <part points="3">${t('task', 'חשבו את $a$.')}${t('solution', '$a=30^\\circ$')}${STEP}</part>
-      <part points="6">${t('task', 'ב. חשבו את $b$.')}${t('solution', '$b=150^\\circ$')}${STEP}${STEP}</part>`,
+      <part points="3">${t('task', 'חשבו את $a$.')}${t('solution', '<step points="3">$a=30^\\circ$</step>')}</part>
+      <part points="6">${t('task', 'ב. חשבו את $b$.')}${t('solution', `${STEP}<step points="3">1. $b=150^\\circ$</step>`)}</part>`,
     );
     expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
     // A topic the site does not have must not reach the student's picture.
@@ -410,17 +400,19 @@ describe('writing a test', () => {
       { label: 'א', body: 'חשבו את $a$.', points: 7 },
       { label: 'ב', body: 'חשבו את $b$.', points: 13 },
     ]);
-    expect(q.solution).toBe('**סעיף א**\n\n$a=30^\\circ$\n\n**סעיף ב**\n\n$b=150^\\circ$');
+    expect(q.solution).toBe(
+      '**סעיף א**\n\n$a=30^\\circ$\n\n**סעיף ב**\n\n**1.** משוואה\n\n**2.** $b=150^\\circ$',
+    );
     // So does the marking, although the model's own points do not.
-    expect(q.rubric).toBe('**סעיף א**\n\n- משוואה (7)\n\n**סעיף ב**\n\n- משוואה (7)\n- משוואה (6)');
+    expect(q.rubric).toBe('**סעיף ב**\n\n- צעד 1 (7)\n- צעד 2 (6)');
 
     const verify = async (x: TestQuestion, ...model: unknown[]) => {
       h.model = model;
       return (await step({ action: 'verify', questions: [x] })).body.checked;
     };
-    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
-    expect(await verify(q, solved, { questions: [{ q: 1, match: true }] })).toEqual([true]);
-    expect(await verify(q, solved, { questions: [{ q: 1, match: false }] })).toEqual([false]);
+    const solved = checks('<part label="א">2</part>');
+    expect(await verify(q, solved, checks(t('match', 'yes')))).toEqual([true]);
+    expect(await verify(q, solved, checks(t('match', 'no')))).toEqual([false]);
     expect(await verify(q)).toEqual([null]);
 
     const wrong = (o: string) => t('wrong', t('option', o) + t('mistake', `טעות של ${o}`));
@@ -435,38 +427,32 @@ describe('writing a test', () => {
     expect(c.options![c.correct!]).toBe('180');
     const asked = h.asked.length;
     // Code compares the choice, and the model is not told which one is marked right.
-    expect(await verify(c, { questions: [{ q: 1, answer: c.correct! + 1 }] })).toEqual([true]);
-    expect(await verify(c, { questions: [{ q: 1, answer: 0 }] })).toEqual([false]);
-    expect(await verify(c, { questions: [{ q: 1, answer: ((c.correct! + 1) % 4) + 1 }] })).toEqual([
-      false,
-    ]);
+    expect(await verify(c, checks(t('answer', `${c.correct! + 1}`)))).toEqual([true]);
+    expect(await verify(c, checks(t('answer', '0')))).toEqual([false]);
+    expect(await verify(c, checks(t('answer', `${((c.correct! + 1) % 4) + 1}`)))).toEqual([false]);
     expect(h.asked[asked]).not.toContain('לפי הכלל');
     expect(h.asked[asked]).not.toContain('correct');
   });
 
   it('does not call a solution different when its check did not run', async () => {
     await draft({ topics: [], material: 'x'.repeat(60) });
-    const four = ['a', 'b', 'c', 'd'].map((qid) => ({ ...Q[1]!, id: qid }));
-    const solved = { questions: [1, 2].map((q) => ({ q, parts: [{ label: 'א', answer: '2' }] })) };
-    const match = (...m: boolean[]) => ({ questions: m.map((x, i) => ({ q: i + 1, match: x })) });
+    const three = ['a', 'b', 'c'].map((qid) => ({ ...Q[1]!, id: qid }));
+    const solved = checks('<part label="א">2</part>', '<part label="א">2</part>');
+    const match = (...m: boolean[]) => checks(...m.map((x) => t('match', x ? 'yes' : 'no')));
     const verify = async (...model: unknown[]) => {
       h.model = model;
-      return (await step({ action: 'verify', questions: four })).body.checked;
+      return (await step({ action: 'verify', questions: three })).body.checked;
     };
-    // The second pair met the free limit, or its answer left a question out.
-    expect(await verify(solved, match(true, false))).toEqual([true, false, null, null]);
-    expect(await verify(solved, match(true, true), solved, match(false))).toEqual([
-      true,
-      true,
-      false,
-      null,
-    ]);
+    // The first request left a question out, or the second one did.
+    expect(await verify(solved, match(true, false))).toEqual([true, false, null]);
+    expect(await verify(solved, match(true))).toEqual([true, null, null]);
+    expect(await verify()).toEqual([null, null, null]);
     const choice = { ...Q[1]!, id: 'x', options: ['1', '2', '3'], correct: 0 };
     expect(
-      checkGroups([four[0]!, choice, four[1]!, four[2]!]).map((g) => g.map((q) => q.id)),
+      checkGroups([three[0]!, choice, three[1]!, three[2]!]).map((g) => g.map((q) => q.id)),
     ).toEqual([['x'], ['a', 'b'], ['c']]);
     const five = [1, 2, 3, 4, 5].map((n) => ({ ...choice, id: `${n}` }));
-    expect(checkGroups(five).map((g) => g.length)).toEqual([4, 1]);
+    expect(checkGroups(five).map((g) => g.length)).toEqual([3, 2]);
   });
 
   it('leaves the thinking to the main model, in requests the free plan takes', async () => {
@@ -480,15 +466,15 @@ describe('writing a test', () => {
       expect(Math.max(...h.sizes)).toBeLessThanOrEqual(7600);
       return h.models;
     };
-    const solved = { questions: [{ q: 1, parts: [{ label: 'א', answer: '2' }] }] };
+    const solved = checks(t('part', '2'));
     // The smaller one only compares two results that are already there.
-    expect(await verify([long, { ...long, id: 'b' }], solved, { questions: [] })).toEqual([
+    expect(await verify([long, { ...long, id: 'b' }], solved, 'nothing')).toEqual([
       'main',
       'small,main',
     ]);
     const choice = { ...long, options: ['1', '2', '3'], correct: 0 };
-    const four = ['a', 'b', 'c', 'd'].map((qid) => ({ ...choice, id: qid }));
-    expect(await verify(four, { questions: [] })).toEqual(['main']);
+    const three = ['a', 'b', 'c'].map((qid) => ({ ...choice, id: qid }));
+    expect(await verify(three, 'nothing')).toEqual(['main']);
 
     h.models = [];
     h.sizes = [];
@@ -517,7 +503,7 @@ describe('writing a test', () => {
     const inside = (raw: object) =>
       Object.entries(raw)
         .map(([k, v]) => t(k, v))
-        .join('') + STEP;
+        .join('');
     const write = async (raw: string, kind: QuestionKind = 'short', known: object[] = []) => {
       h.model = [written(raw)];
       const asks = [{ ...ASK, kind }];
@@ -526,7 +512,7 @@ describe('writing a test', () => {
     };
     expect(await write(inside(good))).toMatchObject({
       solution: '$1+1=2$',
-      rubric: '- משוואה (20)',
+      rubric: '',
     });
     const moment = 'שני גופים יוצאים יחד. באותו רגע, מה המרחק $x$ ביניהם?';
     expect(await write(inside({ ...good, stem: moment }))).not.toBeNull();
@@ -576,11 +562,22 @@ describe('writing a test', () => {
     expect(await write(right, 'choice')).not.toBeNull();
     const halves = (task: string) =>
       t('stem', 'נתון $x') +
-      `<part points="1">${t('task', task)}${t('solution', 's')}${STEP}</part>`.repeat(2);
+      `<part points="1">${t('task', task)}${t('solution', STEP)}</part>`.repeat(2);
     expect(await write(halves('חשבו $y'), 'full')).toBeNull();
     const fact = (is: string) => t('stem', 'גוף נע.') + t('solution', 's') + t('true', is);
     expect(await write(fact('no'), 'truefalse')).toMatchObject({ correct: 1 });
     expect(await write(fact('maybe'), 'truefalse')).toBeNull();
+    // Of another kind than was asked for, all from the real model.
+    const two = (a: number) => `תאוצה $a=${a}$, מתיחות $T=${a * 7}$`;
+    const both = choice(two(3), two(4), two(5)).replace('$2$', two(2));
+    expect(await write(both, 'choice')).toBeNull();
+    const plain = fact('no').replace('גוף נע.', 'גוף נע במהירות $v=10\\,\\mathrm{m/s}$.');
+    expect(await write(plain, 'truefalse')).toBeNull();
+    const words = { stem: 'מדוע נוסע נזרק קדימה?', solution: STEP + STEP };
+    expect((await write(inside(words), 'explain'))?.rubric).toBe('- צעד 1 (10)\n- צעד 2 (10)');
+    expect(await write(inside({ ...words, stem: 'חשבו את $v$ והסבירו.' }), 'explain')).toBeNull();
+    const stiff = { ...good, stem: 'גוף בעל מסה של $m$ נע. חשב את $1+1$.' };
+    expect((await write(inside(stiff)))?.stem).toBe('גוף שמסתו $m$ נע. חשבו את $1+1$.');
   });
 
   it('fits a long text of the teacher’s into one free request', async () => {
@@ -589,7 +586,11 @@ describe('writing a test', () => {
     );
     expect(await draft({ topics: [], material, group: 'hs_physics' })).toBe(200);
     const known = Array.from({ length: 12 }, (_, i) => ({ id: `${i}`, stem: 'שאלה '.repeat(60) }));
-    const kinds: QuestionKind[][] = [['full'], ['choice', 'truefalse', 'short', 'explain']];
+    const kinds: QuestionKind[][] = [
+      ['full'],
+      ['choice', 'truefalse', 'short'],
+      ['explain', 'choice'],
+    ];
     for (const some of kinds) {
       h.asked = [];
       h.sizes = [];

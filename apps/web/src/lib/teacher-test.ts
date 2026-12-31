@@ -100,8 +100,8 @@ export interface Mark {
 }
 
 export const MAX_QUESTIONS = 20;
-/** One request to the model writes this many small questions, or one full one. */
-export const ASKS_AT_ONCE = 4;
+/** One request to the model writes or checks this many small questions, or writes one full one. */
+export const ASKS_AT_ONCE = 3;
 /** The grader reads 4,000 characters of an answer, labels included. */
 export const ANSWER_CHARS = 3800;
 /** An answer that was on its way when the time ended still counts. */
@@ -145,7 +145,7 @@ export function askGroups(asks: QuestionAsk[]): QuestionAsk[][] {
   return groups;
 }
 
-/** One check request each: questions with options four at a time, solved ones two at a time. */
+/** One check request each: questions with options together, solved ones two at a time. */
 export function checkGroups(questions: TestQuestion[]): TestQuestion[][] {
   const choices = questions.filter((q) => q.options);
   const solved = questions.filter((q) => !q.options);
@@ -153,7 +153,7 @@ export function checkGroups(questions: TestQuestion[]): TestQuestion[][] {
     Array.from({ length: Math.ceil(qs.length / size) }, (_, i) =>
       qs.slice(i * size, (i + 1) * size),
     );
-  return [...inGroups(choices, 4), ...inGroups(solved, 2)];
+  return [...inGroups(choices, ASKS_AT_ONCE), ...inGroups(solved, 2)];
 }
 
 /** Puts new questions where they were asked for; what the teacher added stays in place. */

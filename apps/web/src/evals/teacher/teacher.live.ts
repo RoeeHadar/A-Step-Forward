@@ -17,7 +17,8 @@ import {
 import { LESSON_KINDS, type LessonQuestion } from '@/lib/teacher-test-bank';
 import { courseChoices } from '@/lib/teacher-test-students';
 import { suggestPoints } from '@/lib/teacher-test-suggest';
-import { verifyQuestions, writeQuestions } from '@/lib/teacher-test-writer';
+import { verifyQuestions } from '@/lib/teacher-test-verify';
+import { writeQuestions } from '@/lib/teacher-test-writer';
 import { meterFetch, requireLiveModel } from '../tutor/live-model';
 import {
   answersOf,
@@ -30,6 +31,8 @@ import {
 
 /** Groq reports this many gpt-oss requests a day on the free plan. */
 const FREE_REQUESTS_A_DAY = 100;
+/** A third of the 200,000 tokens a day of each model. Learners share them. */
+const TOKENS_A_RUN = 65_000;
 
 const lessons = bundle as unknown as Record<string, { questions?: LessonQuestionRow[] }>;
 const lessonsOf = (topic: string, group: string): LessonQuestion[] =>
@@ -56,14 +59,20 @@ it('teacher tests with the real model', async () => {
   /** What the model really sent, to see why something was refused. */
   let raw: string[] = [];
   const realFetch = globalThis.fetch;
+  /** Requests left today for each model, everyone's use included, as Groq counts them. */
+  const left: Record<string, string> = {};
   const watched: typeof fetch = async (input, init) => {
     const { model } = JSON.parse(String(init?.body)) as { model: string };
+    if ((used[model]?.tokens ?? 0) >= TOKENS_A_RUN) {
+      return new Response('a third of the free tokens is used', { status: 402 });
+    }
     const res = await realFetch(input, init);
     const text = await res.clone().text();
     if (res.status === 429) {
       process.stdout.write(`Groq: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`);
     }
     const daily = Number(res.headers.get('x-ratelimit-limit-requests'));
+    left[model] = res.headers.get('x-ratelimit-remaining-requests') ?? 'not said';
     if (res.ok && !(daily > 0 && daily <= FREE_REQUESTS_A_DAY)) {
       return new Response(`not a free plan? daily limit ${daily}`, { status: 402 });
     }
@@ -155,7 +164,10 @@ it('teacher tests with the real model', async () => {
       if (batch.some((c, i) => got[i] !== c.right)) say(`\n#### RAW\n${raw.join('\n')}`);
       await pause();
     };
-    for (const batch of [...CHOICE_CHECKS, ...SOLUTION_CHECKS]) await run(batch);
+    const all = [...CHOICE_CHECKS, ...SOLUTION_CHECKS];
+    const some = only.length > 0 ? only.map((n) => all[Number(n) - 1]) : all;
+    if (some.includes(undefined)) throw new Error(`No such group among: ${only.join(', ')}`);
+    for (const batch of some as CheckCase[][]) await run(batch);
   }
 
   if (part === 'marks') {
@@ -188,7 +200,7 @@ it('teacher tests with the real model', async () => {
   const text = [
     `## Teacher tests, ${part}: ${stopped ? 'not finished' : bad ? 'some not as expected' : 'as expected'}`,
     stopped ? `Stopped early: ${stopped}.` : '',
-    `${lines.length - bad} of ${lines.length} as expected. Used: ${JSON.stringify(used)}`,
+    `${lines.length - bad} of ${lines.length} as expected. Used: ${JSON.stringify(used)}. Requests left today: ${JSON.stringify(left)}`,
     ...lines,
   ]
     .filter(Boolean)

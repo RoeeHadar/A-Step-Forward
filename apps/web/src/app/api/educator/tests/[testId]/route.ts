@@ -18,7 +18,8 @@ import {
   standingOn,
 } from '@/lib/teacher-test-students';
 import { suggestPoints } from '@/lib/teacher-test-suggest';
-import { verifyQuestions, writeQuestions } from '@/lib/teacher-test-writer';
+import { verifyQuestions } from '@/lib/teacher-test-verify';
+import { writeQuestions } from '@/lib/teacher-test-writer';
 import {
   cancelTest,
   moveDue,

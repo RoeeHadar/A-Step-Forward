@@ -53,10 +53,10 @@ It needs the same settings as above. It stops after one request if Groq does not
 The same workflow with `suite` set to one of the three below. Code: `apps/web/src/evals/teacher/`. They call the functions the teacher's page calls.
 
 - **teacher-write** (`only` picks some of its cases): 9 requests write 21 questions: every type, physics and maths, three levels, a teacher's own text (with an order hidden in it) and English. The run counts only whether each came out usable and whether the second solve agreed. It prints them in full, because whether a question is right, clear and at its level has to be judged by a person who solves it. About 21 requests to the main model, and some to the smaller one, which only compares results.
-- **teacher-check:** 24 questions with a known right or wrong key go through the check a teacher relies on. 12 requests to the main model, 8 to the smaller one, which only compares results.
+- **teacher-check:** 24 questions with a known right or wrong key go through the check a teacher relies on. 12 requests to the main model, 8 to the smaller one, which only compares results. `only` picks groups by number, from 1.
 - **teacher-marks:** 17 invented answers, with the fair points for each section set by hand before any run. 17 requests to the main model.
 
-Don't start teacher-write and teacher-marks on the same day as another suite: learners share the limits.
+Learners share the free limits, so all runs of a day together stay within a third of them, in requests and in tokens: about 33 requests and 65,000 tokens for each model. A run stops at that many tokens, but does not know about earlier runs of the day. A full round of all three takes about three days; `only` splits it.
 
 ## Our chat against a plain chatbot
 

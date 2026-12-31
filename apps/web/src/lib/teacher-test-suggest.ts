@@ -25,7 +25,7 @@ For every section, in order:
 1. Work out the right result yourself. The official solution can contain mistakes: where it differs from your checked result, trust the mathematics.
 2. Find what the student wrote for this section, also when it stands under another section's heading. Read all of it before you call anything missing.
 3. If it uses a wrong result of the student's own from an earlier section, work out what this section gives with that value. When the student did that correctly, the section is right: "share" is 1. A mistake costs points once, in the section where it was made, and never again in later ones.
-4. Decide "share", from 0 to 1: how much of this section's work is right, by the steps in "marking_notes". The points in those notes may count to another total, so use only their proportions.
+4. Decide "share", from 0 to 1: how much of this section's work is right, by the steps in "marking_notes", whose numbers are the numbered steps of "official_solution". The points in those notes may count to another total, so use only their proportions.
 
 How to decide a share:
 - 1: a right method and result, by any correct method. Short work is enough. A step that can be seen from the next line is not missing. Take nothing off for brevity, notation, a missing check of the result, or a sum written in one line.
