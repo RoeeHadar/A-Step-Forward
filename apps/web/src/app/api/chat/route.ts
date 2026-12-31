@@ -150,6 +150,8 @@ import { parseRememberRequest } from '@/lib/remember-request';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { learnerTopics } from '@/lib/student-picture';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
+import { loadStudentWays } from '@/lib/student-ways-load';
+import { buildWaysBlock } from '@/lib/student-ways-prompt';
 import { catalogDedupeKey } from '@/lib/concept-aliases';
 import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { loggableError } from '@/lib/loggable-error';
@@ -1538,7 +1540,7 @@ async function buildContextPrompt(
 
   // Fetch the week training spec for all four live agents when an active week exists.
   // Runs ≤2 queries (getWeekAtomMastery + getGatePassed) in parallel internally.
-  const [weekSpec, studentPicture, chatMemory] = await Promise.all([
+  const [weekSpec, studentPicture, chatMemory, studentWays] = await Promise.all([
     !minimal && liveAgents && activeWeekForSpec && currentPlan
       ? buildWeekTrainingSpec(userId, activeWeekForSpec, currentPlan.id).catch(() => null)
       : null,
@@ -1550,6 +1552,15 @@ async function buildContextPrompt(
       : null,
     !minimal && liveAgents && contextNeeds.durableMemory
       ? loadChatMemory(userId, { currentSessionId: sessionId, subjects: profile?.subjects ?? [] })
+      : null,
+    !minimal && liveAgents
+      ? loadStudentWays([userId]).then(
+          (all) => all.get(userId) ?? null,
+          (err) => {
+            logger.warn('chat: ways to explain not loaded', { err: loggableError(err) });
+            return null;
+          },
+        )
       : null,
   ]);
 
@@ -1734,6 +1745,8 @@ async function buildContextPrompt(
     });
     if (block) context += `\n\n${block}`;
   }
+  const waysBlock = studentWays && buildWaysBlock(studentWays);
+  if (waysBlock) context += `\n\n${waysBlock}`;
   if (chatMemory) {
     const block = buildChatMemoryBlock(chatMemory, {
       picture: studentPicture,
