@@ -144,7 +144,6 @@ import { buildChatMemoryBlock, topicsOf } from '@/lib/chat-memory';
 import { loadChatMemory } from '@/lib/chat-memory-load';
 import { PERSONA_ASKED_SECTION } from '@/lib/persona-text';
 import { parseRememberRequest } from '@/lib/remember-request';
-import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import { loadStudentPicture } from '@/lib/student-picture-load';
 import { learnerTopics } from '@/lib/student-picture';
 import { buildStudentBlock } from '@/lib/student-picture-prompt';
