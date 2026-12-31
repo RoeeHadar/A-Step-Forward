@@ -7,7 +7,7 @@
 import 'server-only';
 import { appendAgentNote } from '@/lib/neon-db';
 import { ruleClassify } from '@/lib/chat-safety';
-import { tellsHowTheyLearn } from '@/lib/student-ways-prompt';
+import { saysHowTheyLearn, tellsHowTheyLearn } from '@/lib/student-ways-prompt';
 
 const MEMORY_NOTE_RE = /\[\[ASF_MEMORY_NOTE:(\{[\s\S]*?\})\]\]/g;
 
@@ -25,6 +25,8 @@ const VALID_KINDS = new Set([
   'win',
   'plan',
 ]);
+
+const ABOUT_THE_MATHS = new Set(['misconception', 'win', 'plan', 'open_question']);
 
 export function stripMemoryMachineTags(content: string): string {
   return content.replace(MEMORY_NOTE_RE, '').trim();
@@ -81,9 +83,9 @@ export async function applyMemoryTagsFromAssistant(
       if (ruleClassify(content, { childMode })) continue;
       // The student can read notes, and must not be told how the site thinks they learn.
       if (
-        kind !== 'misconception' &&
+        !ABOUT_THE_MATHS.has(kind) &&
         tellsHowTheyLearn(content) &&
-        !tellsHowTheyLearn(opts?.userMessage ?? '')
+        !saysHowTheyLearn(opts?.userMessage ?? '')
       ) {
         continue;
       }

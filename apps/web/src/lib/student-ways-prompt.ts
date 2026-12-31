@@ -21,7 +21,10 @@ const FORM_HE =
 const SUITS_EN =
   /\b(best|better(?! at)|prefers?|preference|easier|helps|helped|suits?|likes|loves|enjoys|responds|clicks|clicked|learner|thinker|style|learns (with|by|through|from|via|visually|verbally|graphically)|start(ing)? (from|with)|explain(ed)? (with|by|through|via|using))\b/i;
 const SUITS_HE =
-  /עזר|עוזר|קל (לו |לה |לי |לך )?יותר|הכי טוב|טוב יותר|מעדיפ|מעדיף|אוהב|מתאימ|מתאים|טיפוס|סגנון|תלמידה? (גרפי|חזותי|ויזואלי|מילולי)|לומדת? (דרך|עם|באמצעות|חזותי|ויזואלי|מילולי|גרפי)|הסבר(ים)? (ב|עם|דרך|גרפי|חזותי|ויזואלי|מילולי)|להתחיל (מ|עם|ב)|להסביר (לו |לה )?(ב|עם|דרך)/;
+  /עזר(?!ה|ת)|עזרה (לו|לה|לי|לך)(?![א-ת])|עוזר|מסתדרת? טוב|(מבין|מבינה) דרך|קל (לו |לה |לי |לך )?יותר|הכי טוב|טוב יותר|מעדיפ|מעדיף|אוהב|מתאימ|מתאים|טיפוס|סגנון|תלמידה? (גרפי|חזותי|ויזואלי|מילולי)|לומדת? (דרך|עם|באמצעות|חזותי|ויזואלי|מילולי|גרפי)|הסבר(ים)? (ב|עם|דרך|גרפי|חזותי|ויזואלי|מילולי)|להתחיל (מ|עם|ב)|להסביר (לו |לה )?(ב|עם|דרך)/;
+/** A sentence on what they cannot do yet is about the maths, and has to be kept. */
+const TROUBLE =
+  /\b(cannot|can't|could not|struggles?|wrong|mistakes?|confuse[sd]?|does not know)\b|קשה ל|מתקש|לא יודע|לא הצליח|טועה|טעה|טעתה|הלא נכון|עזרה ב|מתבלבל/i;
 
 /**
  * Whether a text says which form of explanation suits this student. Students can
@@ -31,7 +34,12 @@ const SUITS_HE =
 export function tellsHowTheyLearn(text: string): boolean {
   return text
     .split(/[.!?\n;]+/)
-    .some((s) => (FORM_EN.test(s) || FORM_HE.test(s)) && (SUITS_EN.test(s) || SUITS_HE.test(s)));
+    .some((s) => !TROUBLE.test(s) && (FORM_EN.test(s) || FORM_HE.test(s)) && (SUITS_EN.test(s) || SUITS_HE.test(s)));
+}
+
+/** The same, said by the student about themselves: "it is easier for me with graphs". */
+export function saysHowTheyLearn(message: string): boolean {
+  return /\b(I|me|my)\b|(?<![א-ת])(אני|לי|אותי|שלי)(?![א-ת])/.test(message) && tellsHowTheyLearn(message);
 }
 
 /** The block for the system prompt, or '' when there is no guess yet. */
