@@ -106,21 +106,25 @@ export async function loadPracticeHome(learnerId: string): Promise<{
   };
 }
 
-function exampleFrom(
-  bank: Bank,
+export function exampleFrom(
+  bank: Pick<Bank, 'lessons'>,
   pointsGroup: string | null,
   difficulty: PracticeDifficulty,
   turn: number,
 ): WorkedExample | null {
-  const all = bank.lessons
-    .flatMap((l) => (Array.isArray(l.lesson.sections) ? l.lesson.sections : []))
-    .filter(
-      (s: LessonSection) =>
-        s.kind === 'worked_example' &&
-        s.body_he_md &&
-        s.body_en_md &&
-        fitsLevel(s.level_min, pointsGroup),
-    );
+  // The lesson for the student's units comes first. The general one may be a university lesson.
+  const all =
+    bank.lessons
+      .map((l) =>
+        (Array.isArray(l.lesson.sections) ? l.lesson.sections : []).filter(
+          (s: LessonSection) =>
+            s.kind === 'worked_example' &&
+            s.body_he_md &&
+            s.body_en_md &&
+            fitsLevel(s.level_min, pointsGroup),
+        ),
+      )
+      .find((examples) => examples.length > 0) ?? [];
   if (all.length === 0) return null;
   const distance = (s: LessonSection) =>
     Math.abs(LEVELS.indexOf(s.difficulty ?? 'medium') - LEVELS.indexOf(difficulty));

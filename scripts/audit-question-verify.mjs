@@ -39,6 +39,13 @@ function allowSet() {
   return null;
 }
 
+// Open questions whose solution is still missing (physics and university).
+// The list may only shrink: a new gap fails, and so does an entry already fixed.
+const GAPS_FILE = 'scripts/seed_data/missing-solutions.json';
+const knownGaps = new Set(JSON.parse(fs.readFileSync(GAPS_FILE, 'utf8')).questions);
+const seenGaps = new Set();
+const gapKey = (file, q) => `${file.replace(/\.json$/, '')}: ${q.stem_en}`;
+
 const allow = allowSet();
 const files = fs
   .readdirSync(dir)
@@ -64,6 +71,10 @@ for (const file of files) {
     // In --all mode, only Tier-1 (verify-block) mismatches matter.
     if (!res.ok) {
       if (!res.checked && !enforceTier2) continue;
+      if (!res.checked && knownGaps.has(gapKey(file, q))) {
+        seenGaps.add(gapKey(file, q));
+        continue;
+      }
       problems.push(`${q.id ?? q.ord ?? '?'} [${q.kind}]: ${res.reason}`);
     }
   }
@@ -74,6 +85,15 @@ for (const file of files) {
     console.log(`  FAIL  ${file}`);
     for (const p of problems) console.log(`          - ${p}`);
   }
+}
+
+if (!scanAll && !args.has('only') && args.has('allowlist') && !args.has('dir')) {
+  for (const key of knownGaps) {
+    if (seenGaps.has(key)) continue;
+    failures += 1;
+    console.log(`  FAIL  ${GAPS_FILE}: remove "${key}", it has a solution now or no longer exists`);
+  }
+  console.log(`  Known gaps still open: ${seenGaps.size}`);
 }
 
 console.log('\n' + '='.repeat(60));

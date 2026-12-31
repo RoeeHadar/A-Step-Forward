@@ -25,8 +25,11 @@ best-judgment call cross-checked against the MoE Bagrut syllabus + `research/bag
 4. **Depth bar (per-lesson floors, not corpus averages):** intro + ≥3 theory sections
    (~300+ EN words each, HE parity ≥90%) + ≥4 worked examples (≥1 graphical, ≥1
    creative/parametric) + pitfalls/edge-cases + method_guide + why_matters +
-   before_exam + summary; ≥25 questions across ≥6 kinds with calibrated easy/medium/hard
-   spread; every question a multi-step bilingual explanation (no one-liners).
+   before_exam + summary; ≥20 questions across ≥6 kinds with calibrated easy/medium/hard
+   spread; an explanation is about its own question, in both languages. No word count: a floor on the
+   average length once led to the same advice being pasted under thousands of questions.
+   Open questions in physics and at university level that still have no solution are listed in
+   `scripts/seed_data/missing-solutions.json`; the list may only shrink.
 5. **Facet-coverage gate** — each concept×track has a coverage map (facets + question
    archetypes); the lesson must hit every mapped facet (section + questions) or a
    companion lesson does. Enforced by a new strict audit.

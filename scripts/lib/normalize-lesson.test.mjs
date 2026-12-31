@@ -127,3 +127,16 @@ test('a match or ordering question that cannot be shown or graded is refused', (
   assert.match(errors('ordering', { ...steps, steps_he: ['א'], correct_order: [0, 1] })[0], /different number/);
   assert.match(errors('match', { items: ['a'] })[0], /both languages/);
 });
+
+test('an older top-level copy of the options does not hide the edited ones', () => {
+  const lesson = normalizeLesson({
+    questions: [{
+      kind: 'mcq',
+      options_en: ['$\\text{old}$', 'b'],
+      options_he: ['$\\text{old}$', 'b'],
+      answer_payload: { options_en: ['new', 'b'], options_he: ['חדש', 'ב'], correct_index: 0 },
+    }],
+  }, 'demo.json');
+  assert.deepEqual(lesson.questions[0].options_en, ['new', 'b']);
+  assert.deepEqual(lesson.questions[0].options_he, ['חדש', 'ב']);
+});

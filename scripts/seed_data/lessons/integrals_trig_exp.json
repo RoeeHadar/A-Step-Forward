@@ -7,7 +7,7 @@
   ],
   "title_en": "Integrals of Trig, Exponential & Log (5 Units)",
   "title_he": "אינטגרלים של טריג, מעריכית ולוג (5 יחידות)",
-  "summary_en": "Master the standard anti-derivatives of sin, cos, e^x and ln x, plus the chain-rule-reversal trick for linear substitutions. Taught at the 5pt track register with integrals-family depth habits.",
+  "summary_en": "Master the standard anti-derivatives of sin, cos, e^x and ln x, plus the chain-rule-reversal trick for linear substitutions.",
   "summary_he": "שולטים בנגזרות ההפוכות הסטנדרטיות של sin, cos, e^x ו-ln x, ועל טריק היפוך כלל השרשרת להצבות לינאריות.",
   "sections": [
     {
@@ -102,6 +102,13 @@
       "body_he_md": "**בעיה.** חשבו את $\\displaystyle\\int x e^{x}\\,dx$.\n\n### שלב 1: זהו את התבנית\nהאינטגרנד הוא **מכפלה של שתי פונקציות לא-דומות** — פולינום $x$ כפול מעריכי $e^x$. אין הצבה (נגזרת $e^x$ אינה $x$), ולכן זה קורא ל**אינטגרציה בחלקים**: $\\int u\\,dv=uv-\\int v\\,du$.\n\n### שלב 2: בחרו u ו-dv (LIATE)\nאלגברי מנצח מעריכי ב-LIATE, ולכן יהי $u$ הפולינום (הוא מתפשט בגזירה):\n$$u=x \\;\\Rightarrow\\; du=dx,\\qquad dv=e^{x}\\,dx \\;\\Rightarrow\\; v=e^{x}.$$\n\n### שלב 3: החילו את הנוסחה\n$$\\int x e^{x}\\,dx = uv-\\int v\\,du = x e^{x}-\\int e^{x}\\,dx.$$\nהאינטגרל החדש $\\int e^x\\,dx$ אלמנטרי — זה הרווח מבחירת $u=x$, שנגזר ל-$1$.\n\n### שלב 4: סיימו\n$$x e^{x}-\\int e^{x}\\,dx = x e^{x}-e^{x}+C = e^{x}(x-1)+C.$$\n\n### שלב 5: אמתו בגזירה\n$$\\frac{d}{dx}\\big[e^{x}(x-1)\\big]=e^{x}(x-1)+e^{x}(1)=e^{x}(x-1+1)=x e^{x}.\\ ✓$$\nהנגזרת מחזירה את האינטגרנד המקורי, ומאשרת את התשובה.\n\n**תשובה:** $\\displaystyle\\int x e^{x}\\,dx=e^{x}(x-1)+C$. אילו בחרנו $u=e^x$ במקום, גזירה הייתה *מסבכת* דברים — בחירת LIATE היא מה שהפכה את האינטגרל השני לטריוויאלי."
     },
     {
+      "kind": "theory",
+      "title_en": "An integral is not always an area",
+      "title_he": "אינטגרל הוא לא תמיד שטח",
+      "body_en_md": "Compute $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. The antiderivative is $F(x)=\\dfrac{x^3}{3}-x^2$, so\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nWe got $0$. But there is certainly some area between the graph and the axis! What happened?\n\nThe integral counts area **above** the axis as positive and area **below** it as negative. The function $x^2-2x=x(x-2)$ is negative between $0$ and $2$ and positive between $2$ and $3$:\n\n- From $0$ to $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- From $2$ to $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nThe two cancelled out. To find the **area**, split at the point where the graph crosses the axis and flip the sign of the negative part:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**The habit:** when a question asks for area, first check where the function crosses the axis. An area cannot come out zero or negative.\n\n**And a check you can always do:** differentiate $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. We are back at the function, so the antiderivative is right.",
+      "body_he_md": "חשבו את $\\displaystyle\\int_0^3 (x^2-2x)\\,dx$. הפונקציה הקדומה היא $F(x)=\\dfrac{x^3}{3}-x^2$, ולכן\n$$\nF(3)-F(0)=(9-9)-0=0\n$$\n\nקיבלנו $0$. אבל בין הגרף לציר בוודאי יש שטח! מה קרה?\n\nהאינטגרל סופר שטח **מעל** הציר כחיובי ושטח **מתחת** לציר כשלילי. הפונקציה $x^2-2x=x(x-2)$ שלילית בין $0$ ל-$2$ וחיובית בין $2$ ל-$3$:\n\n- מ-$0$ עד $2$: $F(2)-F(0)=\\dfrac83-4=-\\dfrac43$.\n- מ-$2$ עד $3$: $F(3)-F(2)=0-\\left(-\\dfrac43\\right)=\\dfrac43$.\n\nהשניים ביטלו זה את זה. כדי למצוא **שטח** מפצלים בנקודת החיתוך עם הציר והופכים את הסימן של החלק השלילי:\n$$\n\\frac43+\\frac43=\\frac83\n$$\n\n**ההרגל:** כששואלים על שטח, קודם בודקים איפה הפונקציה חותכת את הציר. שטח לא יכול לצאת אפס או שלילי.\n\n**ובדיקה שתמיד אפשר לעשות:** גוזרים את $F$. $\\left(\\dfrac{x^3}{3}-x^2\\right)'=x^2-2x$. חזרנו לפונקציה, ולכן הפונקציה הקדומה נכונה."
+    },
+    {
       "kind": "method_guide",
       "title_en": "Method guide — choosing the technique",
       "title_he": "מדריך שיטה — בחירת הטכניקה",
@@ -133,27 +140,6 @@
       "body_he_md": "**טבלת ליבה (אמרו בקול):**\n- $\\int\\sin x\\,dx=-\\cos x+C$; $\\int\\cos x\\,dx=\\sin x+C$\n- $\\int e^x\\,dx=e^x+C$; $\\int\\frac{1}{x}\\,dx=\\ln|x|+C$\n\n**היפוך שרשרת:** $\\int f(ax+b)\\,dx=\\dfrac{1}{a}F(ax+b)+C$.\n\n**IBP:** $\\int u\\,dv=uv-\\int v\\,du$. LIATE ל-$u$.\n\n**מיוחד:** $\\int\\tan x\\,dx=-\\ln|\\cos x|+C$.\n\n**חזרה אחרונה:** גזרו תשובה אחת מכל טכניקה (שרשרת, IBP, cos). אם הנגזרת תואמת — השיטה יציבה. פתרו IBP מחזורי אחד בערב לפני — פריט \"קשה\" נפוך בבגרות.\n\n**תזכורת אינטגרל מסוים:** חשבו $F(b)-F(a)$ אחרי $F(x)$ — ה-$+C$ מתבטל. **דגלים אדומים:** $\\int \\sin^2 x\\,dx$ דורש זהות חצי-זווית; $\\int e^x\\sin x\\,dx$ הוא IBP מחזורי כמו דוגמה 2. **תרגול לילה לפני:** פריט שרשרת, מכפלה IBP, יחס $u=\\cos x$ — 4 דקות סה\"כ."
     },
     {
-      "kind": "theory",
-      "title_en": "Facets: area interpretation and antiderivative check",
-      "title_he": "פנים: פרשנות שטח ובדיקת קדומה",
-      "body_en_md": "Read a definite integral as **area under** a curve. **Differentiate to check** an antiderivative (+C).",
-      "body_he_md": "קראו אינטגרל מסוים כ**שטח מתחת** לעקום. **בדקו בנגזרת** קדומה (+C)."
-    },
-    {
-      "kind": "theory",
-      "title_en": "5pt integral craft: technique choice + geometric check",
-      "title_he": "מלאכת אינטגרלים 5 יח׳: בחירת טכניקה + בדיקה גאומטרית",
-      "body_en_md": "<!-- CALC_INT_DEPTH_5PT -->\n**5pt integral habit.** Name the technique (substitution / parts / trig form) before computing.\nAlways close with area interpretation of any definite integral and an antiderivative check ($F'=f$, $+C$).\nStay MoE-faithful — geometric and algebraic fluency, not analysis formalism.",
-      "body_he_md": "**הרגל אינטגרלים 5 יח׳.** ציינו את הטכניקה (הצבה / חלקים / צורה טריגונומטרית) לפני החישוב.\nתמיד סיימו בפירוש שטח לאינטגרל מסוים ובבדיקת קדומה ($F'=f$, $+C$).\nהישארו נאמנים לתוכנית — שטף גאומטרי ואלגברי, לא פורמליזם של אנליזה."
-    },
-    {
-      "kind": "theory",
-      "title_en": "Facet depth: area interpretation and antiderivative check",
-      "title_he": "העמקת פנים: פירוש שטח ובדיקת קדומה",
-      "body_en_md": "**Area interpretation.** A definite integral $\\int_a^b f(x)\\,dx$ is net area under the curve $y=f(x)$ from $a$ to $b$ (positive above the axis, negative below).\n\n**Antiderivative check.** If $F'=f$, then $\\int f=F+C$. Always differentiate to check your antiderivative, and keep $+C$ on indefinite integrals.",
-      "body_he_md": "**פירוש שטח.** אינטגרל מסוים $\\int_a^b f(x)\\,dx$ הוא שטח נטו מתחת לגרף $y=f(x)$ מ-$a$ עד $b$ (חיובי מעל הציר, שלילי מתחת).\n\n**בדיקה בנגזרת.** אם $F'=f$, אז $\\int f=F+C$. תמיד גזרו לאימות הקדומה, והשאירו $+C$ באי-מסוים."
-    },
-    {
       "id": "summary",
       "kind": "summary",
       "title_en": "Summary",
@@ -174,8 +160,8 @@
           "difficulty": "easy",
           "body_en": "$\\int 4\\sin(3x)\\,dx$",
           "body_he": "$\\int 4\\sin(3x)\\,dx$",
-          "solution_en": "**Solution:**\n\n$-\\frac{4}{3}\\cos(3x)+C$\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$-\\frac{4}{3}\\cos(3x)+C$\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$-\\frac{4}{3}\\cos(3x)+C$",
+          "solution_he": "**פתרון:**\n\n$-\\frac{4}{3}\\cos(3x)+C$",
           "points": 5
         },
         {
@@ -183,8 +169,8 @@
           "difficulty": "easy",
           "body_en": "$\\int 2e^{5x}\\,dx$",
           "body_he": "$\\int 2e^{5x}\\,dx$",
-          "solution_en": "**Solution:**\n\n$\\frac{2}{5}e^{5x}+C$\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$\\frac{2}{5}e^{5x}+C$\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$\\frac{2}{5}e^{5x}+C$",
+          "solution_he": "**פתרון:**\n\n$\\frac{2}{5}e^{5x}+C$",
           "points": 5
         },
         {
@@ -192,8 +178,8 @@
           "difficulty": "easy",
           "body_en": "$\\int \\frac{3}{x}\\,dx$ for $x>0$",
           "body_he": "$\\int \\frac{3}{x}\\,dx$ עבור $x>0$",
-          "solution_en": "**Solution:**\n\n$3\\ln x+C$\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$3\\ln x+C$\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$3\\ln x+C$",
+          "solution_he": "**פתרון:**\n\n$3\\ln x+C$",
           "points": 5
         },
         {
@@ -201,8 +187,8 @@
           "difficulty": "easy",
           "body_en": "$\\int \\cos(\\pi x)\\,dx$",
           "body_he": "$\\int \\cos(\\pi x)\\,dx$",
-          "solution_en": "**Solution:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**פתרון:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$",
+          "solution_he": "**פתרון:**\n\n$\\frac{1}{\\pi}\\sin(\\pi x)+C$",
           "points": 5
         },
         {
@@ -210,8 +196,8 @@
           "difficulty": "medium",
           "body_en": "$\\int x\\sin x\\,dx$",
           "body_he": "$\\int x\\sin x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=x$, $dv=\\sin x\\,dx$. $\\int x\\sin x\\,dx = -x\\cos x+\\sin x+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP: $-x\\cos x+\\sin x+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=x$, $dv=\\sin x\\,dx$. $\\int x\\sin x\\,dx = -x\\cos x+\\sin x+C$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP: $-x\\cos x+\\sin x+C$.",
           "points": 8
         },
         {
@@ -219,8 +205,8 @@
           "difficulty": "medium",
           "body_en": "$\\int x^2 e^x\\,dx$",
           "body_he": "$\\int x^2 e^x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP twice: $e^x(x^2-2x+2)+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP פעמיים: $e^x(x^2-2x+2)+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP twice: $e^x(x^2-2x+2)+C$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nIBP פעמיים: $e^x(x^2-2x+2)+C$.",
           "points": 8
         },
         {
@@ -228,8 +214,8 @@
           "difficulty": "medium",
           "body_en": "$\\int \\sin^2 x\\,dx$ using half-angle identity",
           "body_he": "$\\int \\sin^2 x\\,dx$ עם זהות חצי-זווית",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\sin^2 x=\\frac{1-\\cos 2x}{2}$. Integral $= \\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\n$\\sin^2 x=\\frac{1-\\cos 2x}{2}$. Integral $= \\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$\\frac{x}{2}-\\frac{\\sin 2x}{4}+C$.",
           "points": 8
         },
         {
@@ -237,8 +223,8 @@
           "difficulty": "medium",
           "body_en": "$\\int \\ln x\\,dx$",
           "body_he": "$\\int \\ln x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=\\ln x$, $dv=dx$. $\\int\\ln x\\,dx=x\\ln x-x+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$x\\ln x-x+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $u=\\ln x$, $dv=dx$. $\\int\\ln x\\,dx=x\\ln x-x+C$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\n$x\\ln x-x+C$.",
           "points": 8
         },
         {
@@ -246,8 +232,8 @@
           "difficulty": "medium",
           "body_en": "$\\int_0^1 xe^{x}\\,dx$",
           "body_he": "$\\int_0^1 xe^x\\,dx$",
-          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $e^x(x-1)\\Big|_0^1=(0)-(-1)=1$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nערך: $1$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Identify the rule from this lesson, then apply it.\n\nIBP: $e^x(x-1)\\Big|_0^1=(0)-(-1)=1$.",
+          "solution_he": "**דרך פתרון:** זהו את הכלל מהשיעור, ואז יישמו.\n\nערך: $1$.",
           "points": 8
         },
         {
@@ -255,8 +241,8 @@
           "difficulty": "hard",
           "body_en": "$\\int \\frac{\\cos x}{\\sin^2 x}\\,dx$",
           "body_he": "$\\int \\frac{\\cos x}{\\sin^2 x}\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nSub $u=\\sin x$: $\\int u^{-2}du=-\\frac{1}{\\sin x}+C=-\\csc x+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהצבה $u=\\sin x$: $-\\csc x+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nSub $u=\\sin x$: $\\int u^{-2}du=-\\frac{1}{\\sin x}+C=-\\csc x+C$.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nהצבה $u=\\sin x$: $-\\csc x+C$.",
           "points": 10
         },
         {
@@ -264,8 +250,8 @@
           "difficulty": "hard",
           "body_en": "$\\int e^{2x}\\cos x\\,dx$",
           "body_he": "$\\int e^{2x}\\cos x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice, $I=e^{2x}\\cos x+2e^{2x}\\sin x-4I$ so $5I=e^{2x}(\\cos x+2\\sin x)$, $I=\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice, $I=e^{2x}\\cos x+2e^{2x}\\sin x-4I$ so $5I=e^{2x}(\\cos x+2\\sin x)$, $I=\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$\\frac{e^{2x}(\\cos x+2\\sin x)}{5}+C$.",
           "points": 10
         },
         {
@@ -273,8 +259,8 @@
           "difficulty": "hard",
           "body_en": "$\\int_1^e \\ln x\\,dx$",
           "body_he": "$\\int_1^e \\ln x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$[x\\ln x-x]_1^e=(e\\cdot1-e)-(1\\cdot0-1)=0+1=1$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nערך: $1$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\n$[x\\ln x-x]_1^e=(e\\cdot1-e)-(1\\cdot0-1)=0+1=1$.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\nערך: $1$.",
           "points": 10
         },
         {
@@ -282,8 +268,8 @@
           "difficulty": "hard",
           "body_en": "$\\int x^2\\sin x\\,dx$",
           "body_he": "$\\int x^2\\sin x\\,dx$",
-          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice: $-x^2\\cos x+2x\\sin x+2\\cos x+C$.\n\n**Check:** Re-substitute or verify units and signs before moving on.",
-          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$-x^2\\cos x+2x\\sin x+2\\cos x+C$.\n\n**בדיקה:** החליפו בחזרה או וודאו יחידות וסימן.",
+          "solution_en": "**Solution path:** Work step by step — do not skip the setup.\n\nIBP twice: $-x^2\\cos x+2x\\sin x+2\\cos x+C$.",
+          "solution_he": "**דרך פתרון:** עבדו שלב-שלב — אל תדלגו על ההכנה.\n\n$-x^2\\cos x+2x\\sin x+2\\cos x+C$.",
           "points": 10
         }
       ]
@@ -318,8 +304,8 @@
       "difficulty": "easy",
       "stem_en": "$\\displaystyle\\int e^x\\,dx$ equals:",
       "stem_he": "$\\displaystyle\\int e^x\\,dx$ שווה ל:",
-      "explanation_en": "**$e^x$ is its own antiderivative:** $\\int e^x dx=e^x+C$.\n\n**Answer:** $e^x+C$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$e^x$ היא הפונקציה הקדומה של עצמה.**\n\n**תשובה:** $e^x+C$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The derivative of $e^x$ is $e^x$, so its antiderivative is $e^x+C$ too. Raising the exponent by $1$ is for $x^n$, where $x$ is the base, not here, where $x$ is the exponent.",
+      "explanation_he": "הנגזרת של $e^x$ היא $e^x$, לכן גם הקדומה שלה היא $e^x+C$. הכלל של העלאת המעריך ב-$1$ מתאים ל-$x^n$, שבו $x$ בבסיס, ולא כאן, שבו $x$ במעריך.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -363,8 +349,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$.",
-      "explanation_en": "**Antiderivative** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=-(-1)-(-1)=2$.**\n\n**Answer:** $2$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**פונקציה קדומה** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=2$.**\n\n**תשובה:** $2$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Antiderivative** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=-(-1)-(-1)=2$.**\n\n**Answer:** $2$.",
+      "explanation_he": "**פונקציה קדומה** $-\\cos x$.\n\n**$[-\\cos x]_0^{\\pi}=2$.**\n\n**תשובה:** $2$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -389,8 +375,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$ showing each step.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\sin x\\,dx$ תוך הצגת כל שלב.",
-      "explanation_en": "**Step 1 — Antiderivative.** $F(x)=-\\cos x$.\n\n**Step 2 — Evaluate.** $F(\\pi)=-\\cos\\pi=1$, $F(0)=-\\cos 0=-1$.\n\n**Step 3 — Subtract.** $1-(-1)=2$.\n\n**Answer:** $2$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**שלב 1 — פונקציה קדומה.** $-\\cos x$.\n\n**שלב 2 — הצבה.** $1$ ו-$-1$.\n\n**שלב 3 — חיסור.** $2$.\n\n**תשובה:** $2$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The antiderivative of $\\sin x$ is $-\\cos x$. Put in the limits: $-\\cos\\pi=1$ and $-\\cos0=-1$. Subtract: $1-(-1)=2$. The usual mistakes are losing the minus of $-\\cos x$ or the double minus when subtracting.",
+      "explanation_he": "הקדומה של $\\sin x$ היא $-\\cos x$. מציבים את הגבולות: $-\\cos\\pi=1$ ו-$-\\cos0=-1$. מחסרים: $1-(-1)=2$. הטעות הנפוצה היא לשכוח את המינוס של $-\\cos x$ או את המינוס הכפול בחיסור.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -423,8 +409,8 @@
       "difficulty": "medium",
       "stem_en": "True or False: $\\displaystyle\\int_{-\\pi}^{\\pi}\\sin x\\,dx = 0$.",
       "stem_he": "נכון או לא נכון: $\\displaystyle\\int_{-\\pi}^{\\pi}\\sin x\\,dx = 0$.",
-      "explanation_en": "**$\\sin x$ is odd, so the symmetric integral is $0$** — **true**.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$\\sin x$ אי-זוגית, ולכן האינטגרל הסימטרי $0$** — **נכון**.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$\\sin x$ is odd, so the symmetric integral is $0$** — **true**.",
+      "explanation_he": "**$\\sin x$ אי-זוגית, ולכן האינטגרל הסימטרי $0$** — **נכון**.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -444,8 +430,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}\\cos x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}\\cos x\\,dx$.",
-      "explanation_en": "**Antiderivative** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1-0=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**פונקציה קדומה** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1$.**\n\n**תשובה:** $1$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Antiderivative** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1-0=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**פונקציה קדומה** $\\sin x$.\n\n**$[\\sin x]_0^{\\pi/2}=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -470,8 +456,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{1} e^x\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{1} e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**Answer:** $\\approx 1.7183$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**תשובה:** $\\approx 1.7183$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**Answer:** $\\approx 1.7183$.",
+      "explanation_he": "**$[e^x]_0^1=e-1\\approx 1.7183$.**\n\n**תשובה:** $\\approx 1.7183$.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -496,8 +482,8 @@
       "difficulty": "easy",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi}\\cos x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi}\\cos x\\,dx$.",
-      "explanation_en": "**$[\\sin x]_0^{\\pi}=0-0=0$.**\n\n**Answer:** $0$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$[\\sin x]_0^{\\pi}=0$.**\n\n**תשובה:** $0$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$[\\sin x]_0^{\\pi}=0-0=0$.**\n\n**Answer:** $0$.",
+      "explanation_he": "**$[\\sin x]_0^{\\pi}=0-0=0$.**\n\n**תשובה:** $0$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -522,8 +508,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}\\sin x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}\\sin x\\,dx$.",
-      "explanation_en": "**$[-\\cos x]_0^{\\pi/2}=0-(-1)=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$[-\\cos x]_0^{\\pi/2}=1$.**\n\n**תשובה:** $1$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$[-\\cos x]_0^{\\pi/2}=0-(-1)=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**$[-\\cos x]_0^{\\pi/2}=0-(-1)=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -548,8 +534,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{1} 2e^x\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{1} 2e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$2[e^x]_0^1=2(e-1)\\approx 3.4366$.**\n\n**Answer:** $\\approx 3.4366$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$2(e-1)\\approx 3.4366$.**\n\n**תשובה:** $\\approx 3.4366$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The $2$ comes out front and the antiderivative is $2e^x$. Substitute: $2e^1-2e^0=2e-2\\approx3.4366$. Note that $e^0=1$, not $0$.",
+      "explanation_he": "ה-$2$ יוצא לפני האינטגרל והקדומה היא $2e^x$. מציבים: $2e^1-2e^0=2e-2\\approx3.4366$. שימו לב ש-$e^0=1$ ולא $0$.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -574,8 +560,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_0^{2\\pi}\\sin x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{2\\pi}\\sin x\\,dx$.",
-      "explanation_en": "**$[-\\cos x]_0^{2\\pi}=-1-(-1)=0$** (full period).\n\n**Answer:** $0$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$[-\\cos x]_0^{2\\pi}=0$** (מחזור שלם).\n\n**תשובה:** $0$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$[-\\cos x]_0^{2\\pi}=-1-(-1)=0$** (full period).\n\n**Answer:** $0$.",
+      "explanation_he": "**$[-\\cos x]_0^{2\\pi}=0$** (מחזור שלם).\n\n**תשובה:** $0$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -600,8 +586,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_1^{2} e^x\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_1^{2} e^x\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$[e^x]_1^2=e^2-e\\approx 4.6708$.**\n\n**Answer:** $\\approx 4.6708$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$e^2-e\\approx 4.6708$.**\n\n**תשובה:** $\\approx 4.6708$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The antiderivative of $e^x$ is $e^x$. Upper limit minus lower: $e^2-e^1\\approx7.3891-2.7183=4.6708$. It is not $e^{2-1}$: subtracting powers does not subtract exponents.",
+      "explanation_he": "הקדומה של $e^x$ היא $e^x$. מציבים את הגבול העליון פחות התחתון: $e^2-e^1\\approx7.3891-2.7183=4.6708$. זה לא $e^{2-1}$: חיסור של חזקות אינו חיסור של מעריכים.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -626,8 +612,8 @@
       "difficulty": "medium",
       "stem_en": "Compute $\\displaystyle\\int_{-\\pi/2}^{\\pi/2}\\cos x\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_{-\\pi/2}^{\\pi/2}\\cos x\\,dx$.",
-      "explanation_en": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=1-(-1)=2$.**\n\n**Answer:** $2$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=2$.**\n\n**תשובה:** $2$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=1-(-1)=2$.**\n\n**Answer:** $2$.",
+      "explanation_he": "**$[\\sin x]_{-\\pi/2}^{\\pi/2}=1-(-1)=2$.**\n\n**תשובה:** $2$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -652,8 +638,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{\\pi/2}(\\sin x+\\cos x)\\,dx$.",
       "stem_he": "חשבו $\\displaystyle\\int_0^{\\pi/2}(\\sin x+\\cos x)\\,dx$.",
-      "explanation_en": "**Antiderivative** $-\\cos x+\\sin x$.\n\n**$[-\\cos x+\\sin x]_0^{\\pi/2}=(0+1)-(-1+0)=2$.**\n\n**Answer:** $2$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**פונקציה קדומה** $-\\cos x+\\sin x$.\n\n**$=2$.**\n\n**תשובה:** $2$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Antiderivative** $-\\cos x+\\sin x$.\n\n**$[-\\cos x+\\sin x]_0^{\\pi/2}=(0+1)-(-1+0)=2$.**\n\n**Answer:** $2$.",
+      "explanation_he": "**פונקציה קדומה** $-\\cos x+\\sin x$.\n\n**$=2$.**\n\n**תשובה:** $2$.",
       "skill_atoms": [
         "trig_integral"
       ],
@@ -678,8 +664,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{1} e^{2x}\\,dx$ (round to 4).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{1} e^{2x}\\,dx$ (עגלו ל-4).",
-      "explanation_en": "**$\\left[\\dfrac{e^{2x}}{2}\\right]_0^1=\\dfrac{e^2-1}{2}\\approx 3.1945$.**\n\n**Answer:** $\\approx 3.1945$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**$\\dfrac{e^2-1}{2}\\approx 3.1945$.**\n\n**תשובה:** $\\approx 3.1945$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The antiderivative of $e^{2x}$ is $\\frac12e^{2x}$, because differentiating brings back a factor $2$. Substitute: $\\frac12e^2-\\frac12e^0=\\frac{e^2-1}{2}\\approx3.1945$. If you got $6.389$, you forgot the half.",
+      "explanation_he": "הקדומה של $e^{2x}$ היא $\\frac12e^{2x}$, כי בגזירה חוזר גורם $2$. מציבים: $\\frac12e^2-\\frac12e^0=\\frac{e^2-1}{2}\\approx3.1945$. אם קיבלתם $6.389$, שכחתם את החצי.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -704,8 +690,8 @@
       "difficulty": "hard",
       "stem_en": "Compute $\\displaystyle\\int_0^{1} x e^{x}\\,dx$ (integration by parts).",
       "stem_he": "חשבו $\\displaystyle\\int_0^{1} x e^{x}\\,dx$ (אינטגרציה בחלקים).",
-      "explanation_en": "**By parts:** $\\int x e^x dx=(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=0-(-1)=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**בחלקים:** $(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=1$.**\n\n**תשובה:** $1$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**By parts:** $\\int x e^x dx=(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=0-(-1)=1$.**\n\n**Answer:** $1$.",
+      "explanation_he": "**בחלקים:** $(x-1)e^x$.\n\n**$[(x-1)e^x]_0^1=1$.**\n\n**תשובה:** $1$.",
       "skill_atoms": [
         "exp_integral"
       ],
@@ -713,7 +699,7 @@
         "value": 1
       },
       "source_item_id": "4e625069-1612-510b-a49a-36fcc9c488af",
-      "points_level_min": "5pt",
+      "points_level_min": "university",
       "correct_answer": "1",
       "archetypes": [
         "procedural"
@@ -737,8 +723,8 @@
       ],
       "stem_en": "$\\int e^{kx}\\,dx=\\underline{\\hspace{1.5cm}}+C$ (for $k\\neq 0$).",
       "stem_he": "$\\int e^{kx}\\,dx=\\underline{\\hspace{1.5cm}}+C$ (עבור $k\\neq 0$).",
-      "explanation_en": "**Fill.** Antiderivative is $\\frac{1}{k}e^{kx}$. Check by differentiating.\n\n**Answer:** $\\frac{1}{k}e^{kx}$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**מילוי.** הקדומה היא $\\frac{1}{k}e^{kx}$.\n\n**תשובה:** $\\frac{1}{k}e^{kx}$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "Differentiating $e^{kx}$ gives $k\\,e^{kx}$, an extra factor $k$. So divide by it: $\\frac1ke^{kx}$. Check by differentiating: $\\frac1k\\cdot k\\,e^{kx}=e^{kx}$.",
+      "explanation_he": "גזירה של $e^{kx}$ נותנת $k\\,e^{kx}$, כלומר מופיע גורם $k$ מיותר. לכן מחלקים בו: $\\frac1ke^{kx}$. בודקים בגזירה: $\\frac1k\\cdot k\\,e^{kx}=e^{kx}$.",
       "answer_payload": {
         "acceptable_answers": [
           "(1/k)e^{kx}",
@@ -763,8 +749,8 @@
       ],
       "stem_en": "What is $\\int \\cos(3x)\\,dx$? (omit $+C$)",
       "stem_he": "מהו $\\int \\cos(3x)\\,dx$? (בלי $+C$)",
-      "explanation_en": "**Chain rule reverse.** Factor $1/3$: $\\frac13\\sin(3x)$.\n\n**Answer:** $\\frac13\\sin(3x)$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**היפוך כלל השרשרת.** $\\frac13\\sin(3x)$.\n\n**תשובה:** $\\frac13\\sin(3x)$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The derivative of $\\sin(3x)$ is $3\\cos(3x)$. There is an extra $3$, so divide by it: $\\frac13\\sin(3x)$. There is no minus here: it appears only when integrating $\\sin$.",
+      "explanation_he": "הנגזרת של $\\sin(3x)$ היא $3\\cos(3x)$. יש $3$ מיותר, לכן מחלקים בו: $\\frac13\\sin(3x)$. אין כאן מינוס: הוא מופיע רק באינטגרל של $\\sin$.",
       "answer_payload": {
         "acceptable_answers": [
           "(1/3)sin(3x)",
@@ -793,8 +779,8 @@
       ],
       "stem_en": "Match each integrand to a correct antiderivative (up to $+C$).",
       "stem_he": "התאימו כל אינטגרנד לקדומה נכונה (עד $+C$).",
-      "explanation_en": "**Pairing.** Differentiate each candidate to verify the match on a 5-unit paper.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**התאמה.** גזרו כל מועמדת לאימות.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "To check a match, differentiate the antiderivative. $(-\\cos x)'=\\sin x$, $(\\frac12e^{2x})'=e^{2x}$, $(\\ln x)'=\\frac1x$, and $(\\tan x)'=\\frac{1}{\\cos^2x}$, also written $\\sec^2x$.",
+      "explanation_he": "כדי לבדוק התאמה גוזרים את הקדומה. $(-\\cos x)'=\\sin x$, $(\\frac12e^{2x})'=e^{2x}$, $(\\ln x)'=\\frac1x$, ו-$(\\tan x)'=\\frac{1}{\\cos^2x}$, שנכתב גם $\\sec^2x$.",
       "answer_payload": {
         "left_en": [
           "$\\sin x$",
@@ -842,8 +828,8 @@
       ],
       "stem_en": "Order the steps to evaluate $\\int \\sin(5x)\\,dx$.",
       "stem_he": "סדרו שלבים לחישוב $\\int \\sin(5x)\\,dx$.",
-      "explanation_en": "**Order.** Spot inner linear factor → reverse chain rule → write antiderivative → differentiate to check.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**סדר.** זיהוי מקדם פנימי → היפוך שרשרת → קדומה → בדיקה בגזירה.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Order.** Spot inner linear factor → reverse chain rule → write antiderivative → differentiate to check.",
+      "explanation_he": "**סדר.** זיהוי מקדם פנימי → היפוך שרשרת → קדומה → בדיקה בגזירה.",
       "answer_payload": {
         "steps_en": [
           "Identify inner function $u=5x$",
@@ -880,8 +866,8 @@
       ],
       "stem_en": "Which are correct antiderivatives (up to $+C$)? (Select all.)",
       "stem_he": "אילו קדומות נכונות (עד $+C$)? (בחרו את כל הנכונות.)",
-      "explanation_en": "**Check by differentiation.** $\\int e^x=e^x$; $\\int 2e^{2x}=e^{2x}$; $\\ln|x|$ for $1/x$. The false option mixes coefficients.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**בדקו בגזירה.** אפשרויות נכונות הן אלה שעוברות גזירה הפוכה נקייה.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "Check each by differentiating. $(e^x)'=e^x$ fits. $\\left(\\tfrac12e^{2x}\\right)'=\\tfrac12\\cdot2e^{2x}=e^{2x}$ fits. $(\\ln|x|)'=\\frac1x$ fits. But $(2e^{2x})'=4e^{2x}$, so the second option is wrong: integrating divides by $2$, it does not multiply.",
+      "explanation_he": "בודקים כל אחת בגזירה. $(e^x)'=e^x$ מתאים. $\\left(\\tfrac12e^{2x}\\right)'=\\tfrac12\\cdot2e^{2x}=e^{2x}$ מתאים. $(\\ln|x|)'=\\frac1x$ מתאים. אבל $(2e^{2x})'=4e^{2x}$, ולכן האפשרות השנייה שגויה: כשעושים אינטגרל מחלקים ב-$2$, לא כופלים.",
       "options_en": [
         "$\\int e^x\\,dx=e^x$",
         "$\\int e^{2x}\\,dx=2e^{2x}$",
@@ -933,8 +919,8 @@
       ],
       "stem_en": "Evaluate $\\int_0^{\\pi/2}\\sin x\\,dx$ (exact number).",
       "stem_he": "חשבו $\\int_0^{\\pi/2}\\sin x\\,dx$ (מספר מדויק).",
-      "explanation_en": "**$[-\\cos x]_0^{\\pi/2}=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**התשובה $1$.**\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The antiderivative is $-\\cos x$. Substitute: $-\\cos\\frac\\pi2=0$ and $-\\cos0=-1$. Subtract: $0-(-1)=1$. It is the area under the first half of the arch, so it is positive.",
+      "explanation_he": "הקדומה היא $-\\cos x$. מציבים: $-\\cos\\frac\\pi2=0$ ו-$-\\cos0=-1$. מחסרים: $0-(-1)=1$. זהו השטח מתחת לחצי הראשון של הגל, ולכן הוא חיובי.",
       "correct_answer": "1",
       "answer_payload": {
         "value": 1
@@ -960,25 +946,27 @@
       "needs_review": true,
       "stem_en": "Using $u=\\cos x$, outline why $\\int\\sin x\\cos^n x\\,dx=-\\frac{\\cos^{n+1}x}{n+1}+C$ for $n\\neq -1$.",
       "stem_he": "עם $u=\\cos x$, הסבירו מדוע $\\int\\sin x\\cos^n x\\,dx=-\\frac{\\cos^{n+1}x}{n+1}+C$ ל-$n\\neq -1$.",
-      "explanation_en": "**Step 1 — Substitute.** $u=\\cos x$, $du=-\\sin x\\,dx$.\n\n**Step 2 — Integral becomes** $-\\int u^n\\,du$.\n\n**Step 3 — Power rule.** $-\\frac{u^{n+1}}{n+1}+C$.\n\n**Step 4 — Back-substitute** $u=\\cos x$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**שלב 1 — הצבה.** $u=\\cos x$.\n\n**שלב 2 — $-\\int u^n\\,du$.**\n\n**שלב 3 — כלל החזקה.**\n\n**שלב 4 — חזרה למשתנה $x$.**\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Step 1.** Let $u=\\cos x$. Then $du=-\\sin x\\,dx$, so $\\sin x\\,dx=-du$.\n\n**Step 2.** The integral becomes $-\\int u^n\\,du$.\n\n**Step 3.** Power rule (allowed since $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.\n\n**Step 4.** Back to $x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$.",
+      "explanation_he": "**שלב 1.** מציבים $u=\\cos x$. אז $du=-\\sin x\\,dx$, כלומר $\\sin x\\,dx=-du$.\n\n**שלב 2.** האינטגרל הופך ל-$-\\int u^n\\,du$.\n\n**שלב 3.** כלל החזקה (מותר כי $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.\n\n**שלב 4.** חוזרים ל-$x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$.",
       "answer_payload": {
         "steps_en": [
-          "**Step 1 — Setup.**",
-          "**Step 2 — Governing idea.**",
-          "**Step 3 — Solve and check.**"
+          "Let $u=\\cos x$. Then $du=-\\sin x\\,dx$, so $\\sin x\\,dx=-du$.",
+          "The integral becomes $-\\int u^n\\,du$.",
+          "Power rule (allowed since $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.",
+          "Back to $x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$."
         ],
         "steps_he": [
-          "**שלב 1 — הגדרה.**",
-          "**שלב 2 — רעיון שולט.**",
-          "**שלב 3 — פתרון ובדיקה.**"
+          "מציבים $u=\\cos x$. אז $du=-\\sin x\\,dx$, כלומר $\\sin x\\,dx=-du$.",
+          "האינטגרל הופך ל-$-\\int u^n\\,du$.",
+          "כלל החזקה (מותר כי $n\\neq-1$): $-\\frac{u^{n+1}}{n+1}+C$.",
+          "חוזרים ל-$x$: $-\\frac{\\cos^{n+1}x}{n+1}+C$."
         ]
       },
       "ord": 22
     },
     {
       "source_item_id": "c2fa3a33-330d-4545-adea-f68a37b9da46",
-      "points_level_min": "5pt",
+      "points_level_min": "university",
       "kind": "open",
       "difficulty": "hard",
       "archetypes": [
@@ -992,8 +980,8 @@
       "needs_review": true,
       "stem_en": "Explain how to integrate $\\int e^{2x}\\sin x\\,dx$ using integration by parts twice (tabular or IBP), and what the looping method yields.",
       "stem_he": "הסבירו איך לחשב $\\int e^{2x}\\sin x\\,dx$ באינטגרציה בחלקים פעמיים, ומה מתקבל בשיטת הלולאה.",
-      "explanation_en": "**Step 1 — IBP setup.** Let $u=\\sin x$, $dv=e^{2x}dx$ (or reverse — either works with care).\n\n**Step 2 — Repeat IBP** until the original integral returns.\n\n**Step 3 — Solve algebraically** for $I=\\int e^{2x}\\sin x\\,dx$.\n\n**Step 4 — Result** is $e^{2x}$ times a linear combination of $\\sin x$ and $\\cos x$, plus $C$. Differentiate to verify.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**שלב 1 — הגדרת IBP.**\n\n**שלב 2 — חזרה עד חזרת האינטגרל.**\n\n**שלב 3 — פתרון אלגברי ל-$I$.**\n\n**שלב 4 — תוצאה: $e^{2x}$ כפול צירוף של $\\sin$ ו-$\\cos$.**\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Step 1 — IBP setup.** Let $u=\\sin x$, $dv=e^{2x}dx$ (or reverse — either works with care).\n\n**Step 2 — Repeat IBP** until the original integral returns.\n\n**Step 3 — Solve algebraically** for $I=\\int e^{2x}\\sin x\\,dx$.\n\n**Step 4 — Result** is $e^{2x}$ times a linear combination of $\\sin x$ and $\\cos x$, plus $C$. Differentiate to verify.",
+      "explanation_he": "**שלב 1 — פתרון אלגברי ל-$I$.**\n\n**שלב 2 — תוצאה: $e^{2x}$ כפול צירוף של $\\sin$ ו-$\\cos$.**",
       "answer_payload": {
         "steps_en": [
           "**Step 1 — Setup.**",
@@ -1021,8 +1009,8 @@
       ],
       "stem_en": "Evaluate $\\int_0^{\\ln 2} e^x\\,dx$.",
       "stem_he": "חשבו $\\int_0^{\\ln 2} e^x\\,dx$.",
-      "explanation_en": "**$[e^x]_0^{\\ln 2}=2-1=1$.**\n\n**Answer:** $1$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**התשובה $1$.**\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "The antiderivative is $e^x$. Substitute: $e^{\\ln2}-e^0=2-1=1$. $e^{\\ln2}=2$ because $\\ln2$ is exactly the power of $e$ that gives $2$.",
+      "explanation_he": "הקדומה היא $e^x$. מציבים: $e^{\\ln2}-e^0=2-1=1$. $e^{\\ln2}=2$ כי $\\ln2$ הוא בדיוק החזקה שבה מעלים את $e$ כדי לקבל $2$.",
       "correct_answer": "1",
       "answer_payload": {
         "value": 1
@@ -1048,8 +1036,8 @@
       ],
       "stem_en": "$\\int \\tan x\\,dx$ equals (up to $+C$):",
       "stem_he": "$\\int \\tan x\\,dx$ שווה (עד $+C$):",
-      "explanation_en": "**Rewrite** $\\tan x=\\sin x/\\cos x$, substitute $u=\\cos x$ ⇒ $-\\ln|\\cos x|=\\ln|\\sec x|$.\n\n**Why this works.** Connect the stem to the governing idea in this trig/exp integrals (5pt) lesson, name the formula or identity you used, and check units or domain. A common wrong path is skipping the setup step or mixing up symbols. **Exam tip.** Write the rule first, substitute carefully, and keep method marks even if arithmetic slips.",
-      "explanation_he": "**כתיבה מחדש** $\\tan x=\\sin x/\\cos x$ ⇒ $\\ln|\\sec x|$.\n\n**למה זה עובד.** קשרו את השאלה לרעיון המרכזי בשיעור אינטגרלי טריג/מעריכי (5 יח'), ציינו את הנוסחה או הזהות, ובדקו יחידות או תחום הגדרה. טעות נפוצה היא דילוג על שלב ההגדרה או ערבוב סימנים. **טיפ למבחן.** כתבו קודם את הכלל, הציבו בזהירות, ושמרו על נקודות שיטה.",
+      "explanation_en": "**Rewrite** $\\tan x=\\sin x/\\cos x$, substitute $u=\\cos x$ ⇒ $-\\ln|\\cos x|=\\ln|\\sec x|$.",
+      "explanation_he": "**כתיבה מחדש** $\\tan x=\\sin x/\\cos x$ ⇒ $\\ln|\\sec x|$.",
       "options_en": [
         "$\\ln|\\sec x|$",
         "$\\ln|\\sin x|$",
@@ -1079,44 +1067,6 @@
         "correct_index": 0
       },
       "ord": 25
-    },
-    {
-      "id": "integrals_trig_exp-facet-auto",
-      "ord": 26,
-      "kind": "open",
-      "difficulty": "medium",
-      "facets": [
-        "area_interpretation",
-        "antiderivative_check"
-      ],
-      "stem_en": "Apply the lesson facets (area_interpretation, antiderivative_check): give a short worked example.",
-      "stem_he": "יישמו את פני השיעור (area_interpretation, antiderivative_check): תנו דוגמה פתורה קצרה.",
-      "explanation_en": "**Facet practice.** Identify which facet applies, write the governing relation, compute or justify in two steps, then verify by substitution or a limiting case. See the facet theory section in this lesson for the checklist keywords and worked patterns. Keep method marks visible even if arithmetic slips.",
-      "explanation_he": "**תרגול פנים.** זהו איזה פן חל, כתבו את הקשר השולט, חשבו או הצדיקו בשני שלבים, ואמתו בהצבה או במקרה גבול. ראו את סעיף הפנים בשיעור לרשימת מילות המפתח ולדפוסים. השאירו ניקוד שיטה גלוי גם אם יש טעות חשבון.",
-      "correct_answer": "see facet section",
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
-    },
-    {
-      "id": "integrals_trig_exp-calc-integral-depth",
-      "ord": 27,
-      "kind": "open",
-      "difficulty": "hard",
-      "facets": [
-        "area_interpretation",
-        "antiderivative_check"
-      ],
-      "stem_en": "Track drill: interpret one definite integral as area under the curve, evaluate it, then differentiate your antiderivative to check (include $+C$ if indefinite).",
-      "stem_he": "תרגיל מסלול: פרשו אינטגרל מסוים אחד כשטח מתחת לגרף, חשבו, ואז גזרו את הקדומה לאימות (כללו $+C$ אם אי-מסוים).",
-      "explanation_en": "**Worked path for integral track depth.** Shade the area under the curve for any definite integral and state the signed net area. Compute with a chosen technique, write $+C$ when indefinite, and always differentiate to check that the antiderivative recovers the integrand.",
-      "explanation_he": "**דרך פתרון לעומק מסלול האינטגרלים.** צבעו שטח מתחת לגרף לכל אינטגרל מסוים וציינו שטח נטו מסומן. חשבו בטכניקה שנבחרה, כתבו $+C$ באי-מסוים, ותמיד גזרו לאימות שהקדומה מחזירה את האינטגרנד.",
-      "correct_answer": "see calc track-depth + facet sections",
-      "skill_atoms": [
-        "core_skill"
-      ],
-      "needs_review": true
     }
   ],
   "est_minutes": 25,

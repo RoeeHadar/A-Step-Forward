@@ -236,18 +236,20 @@ const DETERMINISTIC_KINDS = new Set([
   'short_answer',
 ]);
 
-function wordCount(s) {
-  return String(s ?? '').trim().split(/\s+/).filter(Boolean).length;
+// Count the steps a solution really has: sentences or paragraphs with content,
+// not headings and not the closing answer line. A word floor used to stand here
+// and was met by pasting advice under the answers.
+export function solutionSteps(text) {
+  return String(text ?? '')
+    .split(/\n+|(?<=[.!?;:])\s+|→|⇒|=>|\\Rightarrow/)
+    .map((part) => part.replace(/\*\*(?:Step|שלב)\s*\d*[^*]*\*\*/gi, '').trim())
+    .filter((part) => /[\p{L}\p{N}]/u.test(part) && !/^\*\*(?:Answer|תשובה)/.test(part)).length;
 }
 
 function hasMultiStepSolution(q) {
   const en = q.explanation_en ?? q.explanation ?? q.answer_payload?.explanation_en ?? '';
   const he = q.explanation_he ?? q.answer_payload?.explanation_he ?? '';
-  const enWords = wordCount(en);
-  const heWords = wordCount(he);
-  // Multi-step = multiple sentences/lines or a step marker, and not a one-liner.
-  const stepish = /(\n|;|\.|→|=>|step|שלב)/i.test(en);
-  return enWords >= 25 && heWords >= 15 && stepish;
+  return solutionSteps(en) >= 2 && solutionSteps(he) >= 2;
 }
 
 /**
