@@ -7,9 +7,11 @@ import { Button } from '@asf/ui/button';
 import { Input } from '@asf/ui/input';
 import { AnswerDots } from '@/components/answer-dots';
 import { MarkdownMath } from '@/components/markdown-math';
+import { TeacherWays } from '@/components/teacher-ways';
 import { PASS_MARK } from '@/lib/teacher-test';
 import type { TaskRow } from '@/lib/teacher-task-row';
 import { progressText } from '@/lib/teacher-text';
+import type { WaysView } from '@/lib/teacher-ways-view';
 import { useI18n } from '@/providers/i18n-provider';
 
 type TabId = 'overview' | 'plan' | 'progress' | 'tests' | 'practice' | 'memory';
@@ -120,6 +122,8 @@ interface Props {
   topics: TopicView[];
   /** Null when they could not be read. */
   tasks: TaskRow[] | null;
+  /** How the student understands and solves best. Null when it could not be read. */
+  ways: WaysView | null;
   attempts: AttemptRow[];
   practiceSessions: PracticeSessionRow[];
   notes: Array<{
@@ -148,6 +152,7 @@ export function EducatorStudentWorkspace({
   progress,
   topics,
   tasks,
+  ways,
   attempts,
   practiceSessions,
   notes,
@@ -530,6 +535,7 @@ export function EducatorStudentWorkspace({
               </ul>
             )}
           </section>
+          <TeacherWays studentId={studentId} view={ways} />
           <section className="rounded-xl border border-border p-4">
             <h2 className="font-semibold">{isHe ? 'מצב כללי' : 'At a glance'}</h2>
             <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">

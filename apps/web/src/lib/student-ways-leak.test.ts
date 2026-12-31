@@ -17,12 +17,33 @@ it('is read only by the chat prompt, and by routes that send nothing back', () =
     'app/(app)/app/first-questions/page.tsx',
     'app/(app)/app/page.tsx',
     'app/api/chat/route.ts',
+    'app/api/educator/students/[studentId]/way/route.ts',
     'app/api/first-questions/route.ts',
     'app/api/lessons/answer/route.ts',
+    'app/educator/students/[studentId]/page.tsx',
     'lib/first-questions.ts',
   ]);
   const readers = files.filter((f) => /\bloadStudentWays\b/.test(f.text)).map((f) => f.file).sort();
-  expect(readers).toEqual(['app/api/chat/route.ts', 'lib/student-ways-load.ts']);
+  expect(readers).toEqual([
+    'app/api/chat/route.ts',
+    'app/educator/students/[studentId]/page.tsx',
+    'lib/student-ways-load.ts',
+  ]);
+});
+
+it('is drawn only on the page of the student’s real teacher', () => {
+  expect(importers('teacher-ways-view')).toEqual([
+    'app/educator/students/[studentId]/page.tsx',
+    'components/educator-student-workspace.tsx',
+    'components/teacher-ways.tsx',
+  ]);
+  // Only the types: a value would put the names of the ways in files anyone can open.
+  for (const f of files.filter((x) => /^['"]use client['"]/.test(x.text)))
+    expect(f.text).not.toMatch(/import (?!type)[^;]*from '@\/lib\/teacher-ways-view'/);
+  const uses = (name: string) =>
+    files.filter((f) => f.text.includes(`from '@/components/${name}'`)).map((f) => f.file);
+  expect(uses('teacher-ways')).toEqual(['components/educator-student-workspace.tsx']);
+  expect(uses('educator-student-workspace')).toEqual(['app/educator/students/[studentId]/page.tsx']);
 });
 
 it('keeps the answers and what each question stands for out of the browser', () => {

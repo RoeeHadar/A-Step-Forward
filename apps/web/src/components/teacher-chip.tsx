@@ -40,8 +40,8 @@ export function TeacherChip({ realName, username }: { realName: string; username
       </p>
       <p className="text-sm text-muted-foreground">
         {isHe
-          ? 'המורה רואה את ההתקדמות, המשימות והמבחנים שלך, ולא את השיחות שלך באתר.'
-          : 'Your teacher sees your progress, tasks and tests, not your chats on the site.'}
+          ? 'המורה רואה את ההתקדמות, התשובות, המשימות והמבחנים שלך, ולא את השיחות שלך באתר.'
+          : 'Your teacher sees your progress, answers, tasks and tests, not your chats on the site.'}
       </p>
     </div>
   );
