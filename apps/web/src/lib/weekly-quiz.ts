@@ -37,9 +37,10 @@ import { llmCompleteJson } from '@/lib/llm-provider';
 import {
   buildCustomQuiz,
   minutesPerExamQuestion,
+  topicsForTest,
   type CustomQuizQuestion,
 } from '@/lib/quiz-builder';
-import { filterConceptIdsForProfile } from '@/lib/quiz-concept-filter';
+import { heldOutForLearner } from '@/lib/quiz-concept-filter';
 import kg from './kg-data.json';
 import type {
   QuizStartResponse,
@@ -48,7 +49,6 @@ import type {
 } from '@asf/schemas/learning_path';
 import { canonicalConceptId, sanitizeConceptIds } from '@/lib/plan-catalog';
 import { getFrontier } from '@/lib/plan-pacing';
-import { schoolTopicsOfWeek } from '@/lib/school-scope';
 import { stemWithParts } from '@/lib/assessment-grading-logic';
 
 neonConfig.fetchConnectionCache = true;
@@ -300,27 +300,33 @@ export function normalizeWeeklyMcqOptions(
   return { options: normalizedOptions, correct };
 }
 
-async function fetchPlanWeekConceptIds(
+/** The topics of this plan week, and of the weeks before it with the latest first. */
+async function fetchPlanWeekTopics(
   learnerId: string,
   planId: string,
   weekNum: number,
-): Promise<string[]> {
-  if (!sql) return [];
+): Promise<{ week: string[]; earlier: string[] }> {
+  if (!sql) return { week: [], earlier: [] };
   try {
     const rows = (await sql`
-      SELECT pw.concepts
+      SELECT pw.concepts, pw.week_number
       FROM plan_weeks pw
       JOIN learning_plans lp ON lp.id = pw.plan_id
       WHERE lp.id = ${planId}::uuid
         AND lp.learner_id = ${learnerId}
-        AND pw.week_number = ${weekNum}
-      LIMIT 1
-    `) as Array<{ concepts: unknown }>;
-    const concepts = rows[0]?.concepts;
-    if (!Array.isArray(concepts)) return [];
-    return sanitizeConceptIds(concepts.filter((c): c is string => typeof c === 'string'));
+        AND pw.week_number <= ${weekNum}
+      ORDER BY pw.week_number DESC
+    `) as Array<{ concepts: unknown; week_number: number }>;
+    const topicsOf = (row: { concepts: unknown }) =>
+      Array.isArray(row.concepts)
+        ? sanitizeConceptIds(row.concepts.filter((c): c is string => typeof c === 'string'))
+        : [];
+    return {
+      week: rows.filter((r) => r.week_number === weekNum).flatMap(topicsOf),
+      earlier: rows.filter((r) => r.week_number < weekNum).flatMap(topicsOf),
+    };
   } catch {
-    return [];
+    return { week: [], earlier: [] };
   }
 }
 
@@ -630,27 +636,51 @@ export async function generateWeeklyQuizForUser(
     saved.questions.every((q) => q.source === 'llm_fallback');
   if (saved && !cutShort) return openSaved();
 
-  const weekConceptIds = await fetchPlanWeekConceptIds(userId, planId, weekNum);
+  const { week: weekConceptIds, earlier } = await fetchPlanWeekTopics(userId, planId, weekNum);
 
   const track = learnerTrack(profile);
-  const weekValid = [
-    ...new Set(schoolTopicsOfWeek(weekConceptIds, track.pointsGroup, weekNum)),
+  // Plans saved earlier hold the university topic instead of the two school ones
+  // it stood for.
+  const schoolTopics = (ids: string[]) => [
+    ...new Set(
+      ids.flatMap((id) =>
+        id === 'integrals_applications' && /^[45]pt$/.test(track.pointsGroup ?? '')
+          ? ['areas_between_curves', 'integrals_polynomial_rational']
+          : [id],
+      ),
+    ),
   ].filter((id) => Boolean(kgById[id]));
-  // The levels in kg-data.json miss topics that 4-unit plans teach, such as the
-  // rules of differentiation. What the goal's own topic list has also belongs.
+  // Those plans put it in a new 4-unit learner's first weeks. Don't test a
+  // beginner on it.
+  const without = (ids: string[], early: boolean) =>
+    schoolTopics(early ? ids.filter((id) => id !== 'integrals_applications') : ids);
+  const fourUnits = track.pointsGroup === '4pt';
+  const weekValid = without(weekConceptIds, fourUnits && weekNum <= 2 && weekConceptIds.length > 1);
+  // Plans store some topics under another name than the goal's list and the level's
+  // page do, such as optimization_problems at 4 units.
   const goalTopics = new Set(
     track.goalKeys.flatMap((key) =>
       (getFrontier(key)?.core ?? []).flatMap((c) => canonicalConceptId(c.id) ?? []),
     ),
   );
-  const atLevel = new Set(filterConceptIdsForProfile(weekValid, profile));
-  const byProfile = weekValid.filter((id) => atLevel.has(id) || goalTopics.has(id));
+  const fitting = (ids: string[]) => {
+    const forTest = new Set(topicsForTest(ids, profile));
+    return ids.filter((id) => forTest.has(id) || goalTopics.has(id));
+  };
+  const byProfile = fitting(weekValid);
   const profileSubjects = new Set(profile?.subjects ?? []);
   const bySubject = weekValid.filter((id) => {
+    if (heldOutForLearner(id, profile)) return false;
     if (profileSubjects.size === 0) return true;
     return profileSubjects.has(kgById[id]!.subject);
   });
-  const selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
+  let selectedConcepts = (byProfile.length > 0 ? byProfile : bySubject).slice(0, 8);
+  if (selectedConcepts.length === 0 && weekConceptIds.length > 0) {
+    // An older plan can have a week with nothing from the learner's exams. Ask about
+    // the weeks before it, or, if there is nothing there, where their course begins.
+    const before = fitting(without(earlier, fourUnits && weekNum <= 3));
+    selectedConcepts = (before.length > 0 ? before : [...goalTopics]).slice(0, 3);
+  }
   if (selectedConcepts.length === 0) return openSaved();
 
   const [lessonQuestions, picture, asked] = await Promise.all([
@@ -924,7 +954,7 @@ async function markWeekCompleted(
   if (!sql) return false;
   try {
     // Defense-in-depth: join learning_plans so a known plan UUID cannot
-    // complete another learner's active week (mirrors fetchPlanWeekConceptIds).
+    // complete another learner's active week (mirrors fetchPlanWeekTopics).
     const updated = (await sql`
       UPDATE plan_weeks pw
       SET status = 'completed'
