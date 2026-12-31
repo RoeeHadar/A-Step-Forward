@@ -24,12 +24,11 @@ export const TRACK_NAMED_LESSONS: Record<string, Partial<Record<VariantTrack, st
   sequences_arithmetic: { '5pt': 'sequences_arithmetic__4pt' },
   sequences_geometric: { '5pt': 'sequences_geometric__4pt' },
   // One school version for every level that learns the topic. The plain id is the university lesson.
-  derivatives_intro: { '5pt': 'derivatives_intro__4pt' },
   integrals_intro: { '5pt': 'integrals_intro__4pt' },
   // The plain id is the school lesson here, because the plans hold it.
   probability_conditional_bayes: { uni: 'probability_trees_tables' },
   probability_trees_tables: { '4pt': 'probability_trees_tables__5pt' },
-  probability_basic: { '4pt': 'probability_basic__3pt', '5pt': 'probability_basic__3pt' },
+  probability_basic: { '4pt': 'probability_basic__3pt' },
   logarithms: { '5pt': 'logarithms__5pt' },
   function_analysis_4pt: { '4pt': 'function_analysis_4pt', '5pt': 'function_analysis_5pt' },
   function_analysis_5pt: { '5pt': 'function_analysis_5pt' },
