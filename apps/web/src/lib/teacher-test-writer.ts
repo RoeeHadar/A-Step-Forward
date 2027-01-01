@@ -8,7 +8,9 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { REQUEST_TOKENS, roughTokens, writeWith } from '@/lib/teacher-test-model';
+import { llmComplete } from '@/lib/llm-provider';
+import { HEBREW, toHebrew } from '@/lib/teacher-test-hebrew';
+import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
 import { topicNames } from '@/lib/student-picture';
@@ -21,7 +23,7 @@ import {
   worked,
   worth,
 } from '@/lib/teacher-test-steps';
-import { attr, formulasShow, tag, tags } from '@/lib/teacher-test-text';
+import { attr, foreignLetters, formulasShow, tag, tags } from '@/lib/teacher-test-text';
 import {
   hasParts,
   partLabel,
@@ -79,13 +81,13 @@ const KIND_RULES: Record<QuestionKind, string> = {
 /** Only its form is for the model: it is left out near its own topic, and refused when it comes back. */
 const LONG_SAMPLE = {
   topics: /momentum|collision|impulse|תנע|התנגש|מתקף/i,
-  text: `קרונית א, שמסתה $2\\,\\mathrm{kg}$, נעה ימינה על מסילה אופקית חלקה במהירות $6\\,\\mathrm{m/s}$ ומתנגשת בקרונית ב, שמסתה $4\\,\\mathrm{kg}$, הנמצאת במנוחה. אחרי ההתנגשות שתי הקרוניות נעות צמודות זו לזו. בהמשך דרכן הן עוברות קטע מחוספס שאורכו $0.5\\,\\mathrm{m}$, ואחריו המסילה שוב חלקה. מקדם החיכוך הקינטי בין הקרוניות לקטע המחוספס הוא $0.3$. $g=10\\,\\mathrm{m/s^2}$.
-חשבו את מהירות הקרוניות מיד אחרי ההתנגשות.
-דנה טוענת שבזמן ההתנגשות קרונית א הפעילה על קרונית ב כוח גדול מהכוח שקרונית ב הפעילה עליה, כי קרונית ב הייתה במנוחה. האם דנה צודקת? נמקו.
-חשבו את המתקף שפעל על קרונית ב בהתנגשות, וציינו את כיוונו.
-חשבו את מהירות הקרוניות ביציאה מהקטע המחוספס.
-חוזרים על הניסוי כשהמסה של כל קרונית גדולה פי 2, ושאר הנתונים אינם משתנים. האם המהירות ביציאה מהקטע המחוספס תגדל, תקטן או לא תשתנה? נמקו.
-נסמן ב-$u$ את המהירות מיד אחרי ההתנגשות וב-$\\mu$ את מקדם החיכוך. בטאו באמצעות $u$, $\\mu$ ו-$g$ את האורך הקטן ביותר של קטע מחוספס שבו הקרוניות ייעצרו.`,
+  text: `Cart A, of mass $2\\,\\mathrm{kg}$, moves to the right along a smooth horizontal track at $6\\,\\mathrm{m/s}$ and hits cart B, of mass $4\\,\\mathrm{kg}$, which is at rest. After the collision the carts move on stuck together. Further on they cross a rough section $0.5\\,\\mathrm{m}$ long, after which the track is smooth again. The coefficient of kinetic friction between the carts and the rough section is $0.3$. $g=10\\,\\mathrm{m/s^2}$.
+- Calculate the speed of the carts right after the collision.
+- Dana claims that during the collision cart A pushed cart B with a greater force than B pushed A, because B was at rest. Is Dana right? Explain.
+- Calculate the impulse that acted on cart B in the collision, and state its direction.
+- Calculate the speed of the carts as they leave the rough section.
+- The experiment is repeated with the mass of each cart doubled and all else unchanged. Will the speed at the end of the rough section be larger, smaller or the same? Explain.
+- Let $u$ be the speed right after the collision and $\\mu$ the coefficient of friction. Express by $u$, $\\mu$ and $g$ the shortest rough section on which the carts would stop.`,
 };
 
 /** What a good one looks like. The model follows these better than rules alone. */
@@ -139,16 +141,6 @@ ${SOLVED}
 </question>`,
 };
 
-/** Without it the model invents terms, or translates English ones word by word. */
-const HEBREW = {
-  style:
-    'Hebrew style: "גוף שמסתו $2\\,\\mathrm{kg}$", not "גוף בעל מסה"; "החיכוך זניח"; "חשבו", never "חשב/ו" or "חשב"; "סעיף", not "חלק". Use the terms of Israeli textbooks, and choose a simpler sentence over a term you are not sure of.',
-  physics:
-    'Terms: תאוצה, תאוצה צנטריפטלית, כוח שקול, כוח נורמלי, מתיחות בחוט, גלגלת, אנרגיה קינטית, אנרגיה פוטנציאלית כובדית, אנרגיה אלסטית, שימור תנע, התנגשות אלסטית, התנגשות פלסטית, קפיץ שקבועו $k$, התכווצות הקפיץ, כא״מ, כא״מ מושרה, מתח הדקים, התנגדות פנימית, התנגדות שקולה, נגד, שטף מגנטי, חוק לנץ, שדה חשמלי, פונקציית עבודה, תדירות סף.',
-  maths:
-    'Terms: תחום הגדרה, נקודת קיצון, מקסימום מקומי, מינימום מקומי, תחומי עלייה וירידה, נקודת פיתול, קעורה כלפי מעלה, קעורה כלפי מטה, אסימפטוטה, שיפוע, משיק, סטיית תקן, הסתברות מותנית, מאורעות בלתי תלויים.',
-};
-
 function writePrompt(
   kinds: QuestionKind[],
   lang: Lang,
@@ -160,7 +152,6 @@ function writePrompt(
   const samples = lang === 'he' ? (physics ? PHYSICS_SAMPLES : MATHS_SAMPLES) : {};
   const long =
     kinds.includes('long') &&
-    lang === 'he' &&
     physics &&
     !material &&
     !about.some((t) => LONG_SAMPLE.topics.test(t));
@@ -199,7 +190,7 @@ The points of the steps of a question add up to its points.${
 Kinds:
 ${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}${
     long
-      ? `\n\nThe text of a good "long" one, for its language, its length and the mix of its parts only. Use another situation:\n${LONG_SAMPLE.text}`
+      ? `\n\nThe text of a good "long" one, for its length, its clarity and the mix of its parts only. Use another situation:\n${LONG_SAMPLE.text}`
       : ''
   }
 
@@ -315,8 +306,7 @@ function wellFormed(q: TestQuestion, lang: Lang): boolean {
   }
   const plain = withoutFormulas(q.stem);
   if (/[\u0590-\u05FF]/.test(plain) !== (lang === 'he')) return false;
-  // The main model slipped an Arabic letter into Hebrew words.
-  if (/[\u0600-\u06FF]/.test(asked + q.solution)) return false;
+  if (foreignLetters(asked + q.solution)) return false;
   if (![...texts, q.solution, q.rubric].every(formulasShow)) return false;
   if (LEFT_TAG.test(asked + q.solution) || offKind(q)) return false;
   if (q.parts.length === 1 && LISTS_PARTS.test(plain)) return false;
@@ -371,7 +361,11 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const physics = asks.some((a) => isPhysics(a.topic, group));
   const topicsOf = (a: QuestionAsk) => [a.topic, a.also].flatMap((t) => t ?? []);
   const topics = [...new Set(asks.flatMap(topicsOf))];
-  const system = writePrompt(kinds, lang, physics, Boolean(material), [
+  // In Hebrew the model thinks less well and writes clumsily, so a question with parts
+  // is made in English and then put into Hebrew. Those are asked for one at a time.
+  const translate = lang === 'he' && hasParts(asks[0]!.kind);
+  const first = translate ? 'en' : lang;
+  const system = writePrompt(kinds, first, physics, Boolean(material), [
     ...topics,
     ...asks.map((a) => a.focus),
   ]);
@@ -400,7 +394,9 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
     })),
     site_examples: material
       ? undefined
-      : topics.flatMap((t) => examplesOf(t, input).slice(0, topics.length > 1 ? 1 : 3)),
+      : topics.flatMap((t) =>
+          examplesOf(t, { ...input, lang: first }).slice(0, topics.length > 1 ? 1 : 3),
+        ),
     topic_ids: material ? input.topicIds.slice(0, 80) : undefined,
     already_in_test: input.known.slice(-10).map((k) => k.stem.slice(0, 80)),
   };
@@ -409,35 +405,40 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const size = Math.max(1200, Math.min(MATERIAL_CHARS, Math.floor((room - ANSWER_TOKENS) / 0.5)));
   const excerpt = material ? materialFor(material, input.known.length, size) : undefined;
   const maxTokens = Math.min(5500, room - roughTokens(JSON.stringify(excerpt ?? '')));
-  const answer = await writeWith(
-    {
-      system,
-      messages: [
-        { role: 'user', content: JSON.stringify({ ...request, teacher_material: excerpt }) },
-      ],
-      maxTokens,
-      temperature: 0.4,
-      timeoutMs: 50_000,
-    },
-    // The main model hardly checks itself with less than high. Over a question with
-    // parts, high effort thinks until no room is left to write it.
-    { writer: 'low', main: kinds.some(hasParts) ? 'medium' : 'high' },
-  );
+  const answer = await llmComplete({
+    system,
+    messages: [
+      { role: 'user', content: JSON.stringify({ ...request, teacher_material: excerpt }) },
+    ],
+    maxTokens,
+    // With less than high it hardly checks itself. Over a question with parts, high
+    // effort thinks until no room is left to write it.
+    reasoningEffort: kinds.some(hasParts) ? 'medium' : 'high',
+    temperature: 0.4,
+    timeoutMs: translate ? 35_000 : 50_000,
+    models: bestModel(),
+  });
   const got = tags(answer?.content ?? '', 'question');
   const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
-  return asks.map((ask, i) => {
+  const made: Array<TestQuestion | null> = [];
+  for (const [i, ask] of asks.entries()) {
     // A single question may come back without its number.
     const raw =
       got.find((q) => Number(attr(q.attrs, 'n')) === i + 1) ??
       (asks.length === 1 ? got[0] : undefined);
-    const q = raw ? made(lang === 'he' ? naturalHebrew(raw.body) : raw.body, ask, input) : null;
-    if (!q || !wellFormed(q, lang) || metIn(known)(q.id, q.stem)) return null;
-    known.push(q);
-    return q;
-  });
+    let q = raw
+      ? questionFrom(first === 'he' ? naturalHebrew(raw.body) : raw.body, ask, input)
+      : null;
+    const fine = (x: TestQuestion, l: Lang) => wellFormed(x, l) && !metIn(known)(x.id, x.stem);
+    if (q && translate) q = fine(q, 'en') ? await toHebrew(q, physics) : null;
+    if (q && !fine(q, lang)) q = null;
+    if (q) known.push(q);
+    made.push(q);
+  }
+  return made;
 }
 
-function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | null {
+function questionFrom(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | null {
   const { lang, material, topicIds } = input;
   const he = lang === 'he';
   const all = fields(raw);

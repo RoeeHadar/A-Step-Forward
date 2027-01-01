@@ -1,6 +1,6 @@
 /** Solutions in steps, each worth points, so that the marking always fits the solution. */
 import { partLabel, scalePoints, type Lang } from '@/lib/teacher-test';
-import { attr, formulasShow, tag, tags } from '@/lib/teacher-test-text';
+import { attr, foreignLetters, formulasShow, tag, tags } from '@/lib/teacher-test-text';
 
 export interface Step {
   points: number;
@@ -99,7 +99,10 @@ export function solvedParts(
     lang,
   );
   if (solved.solution.length > SOLUTION_CHARS) return null;
-  const fine = formulasShow(solved.solution) && !UNFINISHED.test(solved.solution);
+  const fine =
+    formulasShow(solved.solution) &&
+    !foreignLetters(solved.solution) &&
+    !UNFINISHED.test(solved.solution);
   return fine && !LEFT_TAG.test(solved.solution) && !/unsolvable/i.test(solved.solution)
     ? solved
     : null;

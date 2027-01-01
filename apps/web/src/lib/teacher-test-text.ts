@@ -16,7 +16,7 @@ export const tag = (text: string, name: string): string => tags(text, name)[0]?.
 export const attr = (attrs: string, name: string): string | null =>
   new RegExp(`${name}\\s*=\\s*["']?([^"'\\s>]+)`).exec(attrs)?.[1] ?? null;
 
-const FORMULA = /\$\$([\s\S]+?)\$\$|\$((?:\\[\s\S]|[^$\\])+?)\$/g;
+export const FORMULA = /\$\$([\s\S]+?)\$\$|\$((?:\\[\s\S]|[^$\\])+?)\$/g;
 
 /** Small slips that can be put right without guessing. */
 export function tidy(text: string): string {
@@ -39,6 +39,10 @@ export function tidy(text: string): string {
 /** Command names that lost their backslash: "30^circ", "2,mathrm{kg}". */
 const BARE_COMMAND =
   /(?<![\\a-zA-Z{])(?:mathrm|text|frac|dfrac|tfrac|sqrt|circ|cdot|times|ln|log|sin|cos|tan|lim|int|sum|infty|vec|approx|pm|leq?|geq?|neq|left|right|Rightarrow|alpha|beta|gamma|delta|Delta|theta|lambda|mu|pi|rho|sigma|tau|phi|varphi|Phi|omega|Omega|varepsilon|displaystyle)(?![a-zA-Z])/;
+
+/** Chinese, Arabic or Cyrillic letters that a model mixes into its words. */
+export const foreignLetters = (text: string) =>
+  /[^\P{L}\p{Script=Hebrew}\p{Script=Latin}\p{Script=Greek}]/u.test(text);
 
 /** Whether every formula shows as a formula, and nothing outside one looks like code. */
 export function formulasShow(text: string): boolean {

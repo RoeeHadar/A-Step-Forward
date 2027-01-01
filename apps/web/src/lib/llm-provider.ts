@@ -29,7 +29,8 @@ export interface LLMFailureInfo {
 }
 
 export type LLMModelTier = 'primary' | 'cheap' | 'all';
-export type ReasoningEffort = 'low' | 'medium' | 'high';
+/** `none` only where the model knows it: Groq's Qwen does, gpt-oss does not. */
+export type ReasoningEffort = 'none' | 'low' | 'medium' | 'high';
 
 export interface LLMProviderConfig {
   configured: boolean;

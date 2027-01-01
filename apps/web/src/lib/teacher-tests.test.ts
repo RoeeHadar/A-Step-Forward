@@ -20,6 +20,9 @@ const h = vi.hoisted(() => {
     sizes: [] as number[],
     models: [] as string[],
     atLimit: false,
+    /** A model the provider no longer has. */
+    gone: '',
+    baseUrl: 'https://api.groq.com/openai/v1',
   };
 });
 vi.mock('@neondatabase/serverless', () => ({
@@ -36,18 +39,23 @@ vi.mock('@neondatabase/serverless', () => ({
 }));
 vi.mock('@clerk/nextjs/server', () => ({ auth: async () => ({ userId: h.user }) }));
 vi.mock('@/lib/llm-provider', () => ({
+  getLLMConfig: () => ({ baseUrl: h.baseUrl }),
   resolveModelChain: (tier: string) => (tier === 'cheap' ? ['small', 'main'] : ['main', 'small']),
   llmComplete: async (opts: {
     system: string;
     maxTokens: number;
     models: string[];
-    failureSink?: { current: { kind: string } | null };
+    failureSink?: { current: { kind: string; status?: number } | null };
     messages: Array<{ content: string }>;
   }) => {
     h.models.push(opts.models.join());
     if (h.atLimit && opts.failureSink) opts.failureSink.current = { kind: 'rate_limited' };
     h.sizes.push(roughTokens(opts.system + opts.messages[0]!.content) + opts.maxTokens);
     h.asked.push(opts.messages[0]!.content);
+    if (h.gone && opts.models[0] === h.gone) {
+      opts.failureSink!.current = { kind: 'model', status: 404 };
+      return null;
+    }
     const content = h.model.shift();
     return content ? { content, model: 'made-up' } : null;
   },
@@ -108,6 +116,7 @@ const line = (kind: QuestionKind, count: number, extra: Partial<TestLine> = {}):
 const ASK: QuestionAsk = { kind: 'full', topic: null, level: 'exam', points: 20, focus: '' };
 
 /** What the model sends back for one question. */
+const inHebrew = (...texts: string[]) => texts.map((x, i) => `<t n="${i + 1}">${x}</t>`).join('\n');
 const written = (inside: string) => `<question n="1">\n${inside}\n</question>`;
 const t = (name: string, text: string) => `<${name}>${text}</${name}>`;
 const STEP = '<step points="3">משוואה</step>';
@@ -381,16 +390,17 @@ describe('writing a test', () => {
     expect((await step({ action: 'questions', student_id: null, asks, known: [] })).status).toBe(
       400,
     );
-    const bring = async (n: number, inside: string) => {
-      h.model = [written(inside)];
+    const bring = async (n: number, inside: string, hebrew?: string) => {
+      h.model = [written(inside), hebrew];
       const r = await step({ action: 'questions', student_id: null, asks: [asks[n]], known: [] });
       return (r.body.questions as TestQuestion[])[0]!;
     };
     const q = await bring(
       0,
-      `${t('topic', 'made_up_topic')}${t('stem', 'נתון משולש ירוק.')}
-      <part points="3">${t('task', 'חשבו את $a$.')}${t('solution', '<step points="3">$a=30^\\circ$</step>')}</part>
-      <part points="6">${t('task', 'ב. חשבו את $b$.')}${t('solution', `${STEP}<step points="3">1. $b=150^\\circ$</step>`)}</part>`,
+      `${t('topic', 'made_up_topic')}${t('stem', 'A triangle is green.')}
+      <part points="3">${t('task', 'Calculate $a$.')}${t('solution', '<step points="3">$a=30^\\circ$</step>')}</part>
+      <part points="6">${t('task', 'b. Calculate $b$.')}${t('solution', `${STEP}<step points="3">1. $b=150^\\circ$</step>`)}</part>`,
+      inHebrew('נתון משולש ירוק.', 'חשבו את [F1].', 'חשבו את [F2].'),
     );
     expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
     // A topic the site does not have must not reach the student's picture.
@@ -591,9 +601,9 @@ describe('writing a test', () => {
     const right = choice(...sided).replace('$2$', '$2$ (ימינה)');
     expect(await write(right, 'choice')).not.toBeNull();
     const halves = (task: string) =>
-      t('stem', 'נתון $x') +
+      t('stem', 'Given $x') +
       `<part points="1">${t('task', task)}${t('solution', STEP)}</part>`.repeat(2);
-    expect(await write(halves('חשבו $y'), 'full')).toBeNull();
+    expect(await write(halves('Calculate $y'), 'full')).toBeNull();
     const fact = (is: string) => t('stem', 'גוף נע.') + t('solution', 's') + t('true', is);
     expect(await write(fact('no'), 'truefalse')).toMatchObject({ correct: 1 });
     expect(await write(fact('maybe'), 'truefalse')).toBeNull();
@@ -709,9 +719,15 @@ describe('writing a test', () => {
       ['a', undefined],
       ['b', 'c'],
     ]);
-    const part = `<part points="6">${t('task', 'חשבו את $v$.')}${t('solution', STEP)}</part>`;
-    const bring = async (parts: number) => {
-      h.model = [written(t('stem', 'כדור קשור לחוט.') + part.repeat(parts))];
+    const part = `<part points="6">${t('task', 'Calculate $v$.')}${t('result', '$v=2$')}</part>`;
+    const stem = 'A ball of mass $2\\,\\mathrm{kg}$ hangs on a string.';
+    const tasks = (n: number) => Array.from({ length: n }, (_, i) => `חשבו את [F${i + 2}].`);
+    const bring = async (
+      parts: number,
+      hebrew = ['כדור שמסתו [F1] קשור לחוט.', ...tasks(parts)],
+    ) => {
+      h.model = [written(t('stem', stem) + part.repeat(parts)), inHebrew(...hebrew)];
+      h.models = [];
       h.sizes = [];
       const body = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
       const got = (await step(body)).body.questions as TestQuestion[] | undefined;
@@ -720,19 +736,46 @@ describe('writing a test', () => {
     };
     const q = (await bring(5))!;
     expect(q.parts.map((p) => p.points).reduce((a, b) => a + b)).toBe(33);
-    expect(JSON.parse(h.asked.at(-1)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
+    expect(JSON.parse(h.asked.at(-2)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
     expect(q.ask).toEqual(asks[2]);
+    // Made in English, and put into Hebrew by a model with a daily limit of its own.
+    expect(h.models).toEqual(['main', 'qwen/qwen3.8-27b']);
+    expect(h.asked.at(-1)).toContain('mass [F1] hangs');
+    expect(q.stem).toBe('כדור שמסתו $2\\,\\mathrm{kg}$ קשור לחוט.');
+    expect(q.parts[4]!.body).toBe('חשבו את $v$.');
+    // A value that is lost, doubled or moved to another section, and letters of another language.
+    const bad = [
+      ['כדור קשור לחוט.', ...tasks(5)],
+      ['כדור שמסתו [F1] ו-[F1] קשור לחוט.', ...tasks(5)],
+      ['כדור שמסתו [F2] קשור לחוט.', 'חשבו את [F1].', ...tasks(5).slice(1)],
+      ['כדור שמסתו [F1] קשור לחוט.', ...tasks(4)],
+      ['כדור שמסתו [F1] קשור \u0644-חוט.', ...tasks(5)],
+      ['כדור שמסתו [F1] קשור לחוט 球.', ...tasks(5)],
+    ];
+    for (const hebrew of bad) expect(await bring(5, hebrew), hebrew[0]).toBeUndefined();
+    // When that model is taken away, or the provider is another, the main one does it.
+    h.gone = 'qwen/qwen3.8-27b';
+    expect(await bring(5)).toBeDefined();
+    expect(h.models).toEqual(['main', 'qwen/qwen3.8-27b', 'main']);
+    h.gone = '';
+    h.baseUrl = 'https://example.com/v1';
+    expect(await bring(5)).toBeDefined();
+    expect(h.models).toEqual(['main', 'main']);
+    h.baseUrl = 'https://api.groq.com/openai/v1';
     // The sample in the instructions is for its form: never an answer.
     h.model = [
       written(
         t(
           'stem',
-          'קרונית א, שמסתה $2\\,\\mathrm{kg}$, נעה ימינה על מסילה אופקית חלקה במהירות $6\\,\\mathrm{m/s}$ ומתנגשת בקרונית ב, שמסתה $4\\,\\mathrm{kg}$, הנמצאת במנוחה. אחרי ההתנגשות שתי הקרוניות נעות צמודות זו לזו. בהמשך דרכן הן עוברות קטע מחוספס שאורכו $0.5\\,\\mathrm{m}$, ואחריו המסילה שוב חלקה. מקדם החיכוך הקינטי בין הקרוניות לקטע המחוספס הוא $0.3$. $g=10\\,\\mathrm{m/s^2}$.',
+          'Cart A, of mass $2\\,\\mathrm{kg}$, moves to the right along a smooth horizontal track at $6\\,\\mathrm{m/s}$ and hits cart B, of mass $4\\,\\mathrm{kg}$, which is at rest. After the collision the carts move on stuck together. Further on they cross a rough section $0.5\\,\\mathrm{m}$ long, after which the track is smooth again. The coefficient of kinetic friction between the carts and the rough section is $0.3$. $g=10\\,\\mathrm{m/s^2}$.',
         ) + part.repeat(5),
       ),
     ];
+    const before = h.models.length;
     const copied = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
     expect((await step(copied)).status).toBe(503);
+    // Refused before anything is spent on its Hebrew.
+    expect(h.models.length).toBe(before + 1);
     // It is checked by itself.
     expect(checkGroups([q, { ...q, id: 'b' }]).map((g) => g.length)).toEqual([1, 1]);
     // A shorter one is not what was asked for.

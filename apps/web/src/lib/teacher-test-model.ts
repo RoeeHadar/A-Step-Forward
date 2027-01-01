@@ -1,8 +1,8 @@
 /** What teacher tests ask of the AI: the best free model or nothing, in requests it accepts. */
 import {
+  getLLMConfig,
   llmComplete,
   resolveModelChain,
-  type LLMCompletionOptions,
   type LLMFailureInfo,
 } from '@/lib/llm-provider';
 
@@ -14,30 +14,40 @@ import {
 export const bestModel = (): string[] => resolveModelChain('primary').slice(0, 1);
 
 /**
- * Writes the questions: on Groq's free plan, with its own daily limit that learners
- * don't use. Measured, the main model wrote clumsy Hebrew and situations that cannot
- * be. Groq calls this one a preview and may take it away, and then the main one writes.
+ * Puts a question into Hebrew. It is on the same free plan with a daily limit of its
+ * own, which learners don't use, but it may write only 1,000 tokens a minute. Groq
+ * calls it a preview and may take it away: then the main model does this too.
  */
-const WRITER = 'qwen/qwen3.8-27b';
+const HEBREW_WRITER = 'qwen/qwen3.8-27b';
+export const HEBREW_TOKENS = 990;
 
-export async function writeWith(
-  opts: Omit<LLMCompletionOptions, 'models' | 'failureSink' | 'reasoningEffort'>,
-  effort: { writer: 'low' | 'medium' | 'high'; main: 'low' | 'medium' | 'high' },
-) {
-  if (bestModel()[0] === 'openai/gpt-oss-120b') {
+export async function inHebrew(system: string, content: string): Promise<string | null> {
+  const opts = {
+    system,
+    messages: [{ role: 'user' as const, content }],
+    temperature: 0.3,
+    timeoutMs: 20_000,
+  };
+  // On any other provider it is not free.
+  if (new URL(getLLMConfig().baseUrl).host === 'api.groq.com') {
     const failureSink: { current: LLMFailureInfo | null } = { current: null };
-    const models = [WRITER];
     const got = await llmComplete({
       ...opts,
-      models,
       failureSink,
-      reasoningEffort: effort.writer,
-      temperature: 0.6,
+      models: [HEBREW_WRITER],
+      maxTokens: HEBREW_TOKENS,
+      reasoningEffort: 'none',
     });
-    // At its limit the page waits and asks again. Only a model that is gone is replaced.
-    if (got || ![400, 404, 410].includes(failureSink.current?.status ?? 0)) return got;
+    if (got) return got.content;
+    if (![400, 404, 410].includes(failureSink.current?.status ?? 0)) return null;
   }
-  return llmComplete({ ...opts, models: bestModel(), reasoningEffort: effort.main });
+  const got = await llmComplete({
+    ...opts,
+    models: bestModel(),
+    maxTokens: 2500,
+    reasoningEffort: 'low',
+  });
+  return got?.content ?? null;
 }
 
 /**

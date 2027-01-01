@@ -70,7 +70,9 @@ it('teacher tests with the real model', async () => {
     const res = await realFetch(input, init);
     const text = await res.clone().text();
     if (!res.ok) {
-      process.stdout.write(`Groq ${res.status}: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`);
+      process.stdout.write(
+        `Groq ${res.status}: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`,
+      );
     }
     const daily = Number(res.headers.get('x-ratelimit-limit-requests'));
     left[model] = res.headers.get('x-ratelimit-remaining-requests') ?? 'not said';
@@ -121,9 +123,10 @@ it('teacher tests with the real model', async () => {
   if (part === 'write') {
     // "no-check" only writes, which spares the main model that learners use.
     const check = !only.includes('no-check');
-    const unknown = only.filter((x) => x !== 'no-check' && !WRITE_CASES.some((c) => c.id === x));
+    const ids = only.filter((x) => x !== 'no-check');
+    const unknown = ids.filter((x) => !WRITE_CASES.some((c) => c.id === x));
     if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
-    for (const c of WRITE_CASES.filter((x) => only.length === 0 || only.includes(x.id))) {
+    for (const c of WRITE_CASES.filter((x) => ids.length === 0 || ids.includes(x.id))) {
       raw = [];
       const topics = [...new Set(c.asks.flatMap((a) => [a.topic, a.also].flatMap((t) => t ?? [])))];
       const got = await writeQuestions({
@@ -138,7 +141,8 @@ it('teacher tests with the real model', async () => {
         lessons: topics.flatMap((t) => lessonsOf(t, c.group)),
         seeds: c.asks.map((_, i) => `${c.id}${i}`),
       });
-      if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
+      // With the English that a question with parts was first written in.
+      say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
       // One request fills the free minute. The page waits and asks again too.
       const groups = check ? checkGroups(made) : [];
