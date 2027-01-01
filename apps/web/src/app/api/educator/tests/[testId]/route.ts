@@ -99,6 +99,7 @@ export async function POST(req: Request, { params }: Context) {
         if (q) known.push(q);
         return q;
       });
+      let draft: TestQuestion | undefined;
       const missing = asks.flatMap((_, i) => (questions[i] ? [] : [i]));
       if (missing.length > 0) {
         const course = courseChoices(new Map()).find((c) => c.group === group);
@@ -109,11 +110,15 @@ export async function POST(req: Request, { params }: Context) {
           seeds: missing.map((i) => seeds[i]!),
           known,
           topicIds: (course?.topics ?? []).map((t) => t.id),
+          draft: body.draft,
         });
-        missing.forEach((i, n) => (questions[i] = written[n] ?? null));
+        missing.forEach((i, n) => (questions[i] = written.questions[n] ?? null));
+        draft = written.draft;
       }
       const got = questions.filter((q) => q !== null);
-      return got.length > 0 ? Response.json({ questions: got }) : no('not_written', 503);
+      return got.length > 0 || draft
+        ? Response.json({ questions: got, draft })
+        : no('not_written', 503);
     }
     case 'verify': {
       if (test.sentAt) return no('sent', 409);

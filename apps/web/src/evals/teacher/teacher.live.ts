@@ -129,7 +129,7 @@ it('teacher tests with the real model', async () => {
     for (const c of WRITE_CASES.filter((x) => ids.length === 0 || ids.includes(x.id))) {
       raw = [];
       const topics = [...new Set(c.asks.flatMap((a) => [a.topic, a.also].flatMap((t) => t ?? [])))];
-      const got = await writeQuestions({
+      const input = {
         asks: c.asks,
         lang: c.lang,
         group: c.group,
@@ -140,7 +140,14 @@ it('teacher tests with the real model', async () => {
         ),
         lessons: topics.flatMap((t) => lessonsOf(t, c.group)),
         seeds: c.asks.map((_, i) => `${c.id}${i}`),
-      });
+      };
+      let written = await writeQuestions(input);
+      if (written.draft) {
+        say(`\n${c.id}: its Hebrew failed and is tried once more, as the page does.`);
+        await new Promise((done) => setTimeout(done, 61_000));
+        written = await writeQuestions({ ...input, draft: written.draft });
+      }
+      const got = written.questions;
       // With the English that a question with parts was first written in.
       say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);

@@ -125,6 +125,8 @@ export const testAction = z.discriminatedUnion('action', [
       .refine((as) => as.length === 1 || as.every((a) => !hasParts(a.kind)), 'one full'),
     /** In the test, or swapped away. */
     known: z.array(z.object({ id: text(100), stem: text(6000) })).max(80),
+    /** What the last try gave back. */
+    draft: question.optional(),
   }),
   z.object({ action: z.literal('verify'), questions: z.array(question).min(1).max(ASKS_AT_ONCE) }),
   z.object({ action: z.literal('send') }),

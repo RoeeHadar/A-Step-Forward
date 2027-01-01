@@ -1,7 +1,8 @@
 /**
  * Puts a question that was made in English into the Hebrew of an Israeli exam.
  * Formulas and values stay out of it: the model moves their marks, and code puts
- * them back, so no number can change on the way.
+ * them back, so none can change or get lost. Two could still trade places in one
+ * text: the solve of the Hebrew text that follows is there for that.
  */
 import 'server-only';
 import { inHebrew } from '@/lib/teacher-test-model';
@@ -36,6 +37,7 @@ const prompt = (physics: boolean) =>
 - Do not translate word by word. Write every sentence as an Israeli teacher would say it, short and clear. Keep every fact, condition and direction, and add none.
 - [F1], [F2] and so on stand for formulas and for values with their units. Put each one exactly once in its text, where it belongs. Before one, a prefix gets a hyphen: ב-[F1].
 - Instructions are in the plural: חשבו, מצאו, הסבירו, נמקו, קבעו, בטאו, ציינו.
+- A number that is outside the marks stays as it is: a digit as a digit, a word as a word.
 - No English words, and only Hebrew letters in words. The same object has the same name everywhere, and verbs and adjectives agree with it.
 - ${HEBREW.style}
 - ${physics ? GLOSSARY.physics : GLOSSARY.maths}
@@ -44,7 +46,10 @@ ${STYLE}
 
 Return only the Hebrew texts, each between the tags it came in: <t n="1">...</t>`;
 
-/** Null when it did not work, or when a formula was lost or doubled. */
+/** What must be the same in both languages: the marks, and the numbers outside them. */
+const kept = (text: string) => (text.match(/\[F\d+\]|\d+(?:\.\d+)?/g) ?? []).sort().join();
+
+/** Null when it did not work, or when something was lost, doubled or left in English. */
 export async function toHebrew(q: TestQuestion, physics: boolean): Promise<TestQuestion | null> {
   const formulas: string[] = [];
   const marked = [q.stem, ...q.parts.map((p) => p.body)].map((text) =>
@@ -57,8 +62,8 @@ export async function toHebrew(q: TestQuestion, physics: boolean): Promise<TestQ
   const got = tags(reply ?? '', 't');
   const texts = marked.map((source, i) => {
     const text = got.find((t) => Number(attr(t.attrs, 'n')) === i + 1)?.body ?? '';
-    const marks = (s: string) => (s.match(/\[F\d+\]/g) ?? []).sort().join();
-    if (!text || marks(text) !== marks(source)) return null;
+    if (kept(text) !== kept(source)) return null;
+    if (!/[א-ת]/.test(text) || /[A-Za-z]{3}/.test(text)) return null;
     return naturalHebrew(text.replace(/\[F(\d+)\]/g, (_, n: string) => formulas[Number(n) - 1]!));
   });
   if (!texts.every((t) => t !== null)) return null;

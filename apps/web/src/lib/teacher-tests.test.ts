@@ -751,8 +751,24 @@ describe('writing a test', () => {
       ['כדור שמסתו [F1] קשור לחוט.', ...tasks(4)],
       ['כדור שמסתו [F1] קשור \u0644-חוט.', ...tasks(5)],
       ['כדור שמסתו [F1] קשור לחוט 球.', ...tasks(5)],
+      ['כדור שמסתו [F1] קשור ל-string.', ...tasks(5)],
+      ['כדור שמסתו [F1] קשור ל-3 חוטים.', ...tasks(5)],
+      ['כדור שמסתו [F1] קשור לחוט.', 'Calculate [F2].', ...tasks(5).slice(1)],
     ];
     for (const hebrew of bad) expect(await bring(5, hebrew), hebrew[0]).toBeUndefined();
+    // The English one is not lost: the next try puts only that into Hebrew.
+    h.model = [written(t('stem', stem) + part.repeat(5)), undefined];
+    const only = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
+    const { body: first } = await step(only);
+    expect(first).toMatchObject({ questions: [], draft: { stem } });
+    h.model = [inHebrew('כדור שמסתו [F1] קשור לחוט.', ...tasks(5))];
+    h.models = [];
+    const { body: second } = await step({ ...only, draft: first.draft });
+    expect(h.models).toEqual(['qwen/qwen3.8-27b']);
+    expect((second.questions as TestQuestion[])[0]).toMatchObject({
+      stem: 'כדור שמסתו $2\\,\\mathrm{kg}$ קשור לחוט.',
+      ask: asks[2],
+    });
     // When that model is taken away, or the provider is another, the main one does it.
     h.gone = 'qwen/qwen3.8-27b';
     expect(await bring(5)).toBeDefined();

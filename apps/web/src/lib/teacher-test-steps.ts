@@ -19,7 +19,8 @@ export const naturalHebrew = (text: string) =>
     .replace(/(^|[.:?!\n>]\s*)(חשב|בטא|מצא) את(?![\u0590-\u05FF])/g, '$1$2ו את');
 
 /** Notes to self. */
-export const UNFINISHED = /\bwait\b|\bhmm\b|let me|נחשב שוב|(?:^|[.!?\n]\s*)רגע,|טעות בחישוב/i;
+export const UNFINISHED =
+  /(?:^|[.,!?\n]\s*)wait\b|\bhmm\b|let me|נחשב שוב|(?:^|[.!?\n]\s*)רגע,|טעות בחישוב/i;
 export const LEFT_TAG =
   /<\/?(?:question|part|task|solution|step|result|option|mistake|stem|wrong|right)\b/;
 

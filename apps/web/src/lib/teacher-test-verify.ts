@@ -32,7 +32,7 @@ Return only this, once for each question, with its number and a <part> for each 
 /** For a question with parts that has only results so far: this solve becomes its solution. */
 const WORK_PROMPT = `You write the official solution of an exam question for teachers and students in Israel. Students are marked by it. You did not write the question, so read it as a student would.
 Solve every part yourself. Substitute your results back into the original conditions, and check boundary and excluded values.
-If a part cannot be solved from the data given, contradicts it, or has more than one reasonable reading that changes the result, its only step is: unsolvable.
+If a part cannot be solved from the data given, contradicts it, or has more than one reasonable reading that changes the result, or rests on something that is false in physics or mathematics, its only step is: unsolvable.
 ${CAREFUL}
 
 Write each part in 1 to 4 short steps. Each step earns points: an equation with its numbers and what it gives, or one idea of an explanation. Never a step that only repeats a result. The last step ends with the final result and its unit. The points of the steps add up to the points of the part. Write in the language of the question, as in a textbook (in Hebrew: חישבנו or נחשב, "גוף שמסתו"), with every formula between single dollars in LaTeX that KaTeX can show, and no Hebrew inside a formula. Only the final, clean version.

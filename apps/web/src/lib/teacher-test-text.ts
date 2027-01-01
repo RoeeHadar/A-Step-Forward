@@ -42,7 +42,7 @@ const BARE_COMMAND =
 
 /** Chinese, Arabic or Cyrillic letters that a model mixes into its words. */
 export const foreignLetters = (text: string) =>
-  /[^\P{L}\p{Script=Hebrew}\p{Script=Latin}\p{Script=Greek}]/u.test(text);
+  /[^\P{L}\p{Script=Hebrew}\p{Script=Latin}\p{Script=Greek}\p{Script=Common}]/u.test(text);
 
 /** Whether every formula shows as a formula, and nothing outside one looks like code. */
 export function formulasShow(text: string): boolean {

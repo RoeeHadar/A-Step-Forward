@@ -67,10 +67,10 @@ const LEVEL_TEXT: Record<TestLevel, string> = {
 
 const KIND_RULES: Record<QuestionKind, string> = {
   long: `"long": built like one whole question of the Israeli Bagrut: 5 or 6 parts about one situation, about 35 minutes in total. The situation is worth 35 minutes: two bodies, or several stages that differ, or a change half-way, not one formula at a time. The stem tells it in the order things happen, with all shared data, and asks nothing. The parts start easy and get harder, and are not all of one sort:
-  - Most calculate, and at least two of these need a result or an idea that the part does not name.
-  - At least one asks about the idea itself, without a calculation: whether someone's claim is right, in which direction something acts, whether a quantity grows, shrinks or stays the same, and why. It never asks why a formula is used.
-  - At least one asks to express a quantity by letters, and lists the letters: check that your result holds only these and that each was given a meaning in the stem or the part. Or it changes one condition and asks what happens then.
-  No part repeats what another already found or gives away, or tells which method or formula to use. A student who fails one part can still answer most of the others.`,
+  - Most calculate, and at least two of these take two or three linked steps, with an idea that the part does not name.
+  - At least one asks about the idea itself, without a calculation: whether someone's claim is right, in which direction something acts, whether a quantity grows, shrinks or stays the same, and why. It can be settled by reasoning alone. A claim is one that a real student would make, with a reason that sounds right. It never asks why a formula is used.
+  - At least one asks to express a quantity by letters, and lists exactly the letters that your result holds, no more, each with its meaning given in the stem or the part. Or it changes one condition and asks what happens then.
+  No part repeats what another already found or gives away, or tells which method or formula to use, also not in brackets. No result is zero, or exactly at a limit, unless the part is about that. A student who fails one part can still answer most of the others.`,
   full: `"full": 2 to 4 parts that build on each other, about 20 minutes in total. The stem holds the situation and all shared data and asks nothing. Each part asks for one thing, or two that belong together, and does not tell students which method or formula to use.`,
   short: `"short": asks for exactly one result, with all of its data in the stem. No parts, and no "explain" on top. At "like the exam" and above it needs at least two linked steps, and does not hand students the formula.`,
   explain: `"explain": asks why something happens, or whether a claim is right and why, to be answered in 2 to 5 sentences without calculating anything. If the topic is usually about calculating, ask about its idea: what a result means, when a rule may be used, where someone's reasoning goes wrong. The solution is a model answer of that length, in words a student would use, one step for each idea the answer must have.`,
@@ -173,7 +173,7 @@ Every question:
 - Does not repeat, or just change the numbers of, a question in "already_in_test" or "site_examples". The examples show the subject matter and wording; "difficulty" decides how hard yours is.
 ${
   physics
-    ? '- Uses SI units. Where a calculation needs the weight or free fall, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. Every object named in the stem is there for a reason. Never says that no forces act on something that speeds up, slows down or turns.\n'
+    ? '- Uses SI units. Where a calculation needs the weight or free fall, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. A surface called smooth stays smooth in every part. Friction acts only on straight surfaces: on a curve the normal force changes, and students cannot calculate its work. Every object named in the stem is there for a reason. Never says that no forces act on something that speeds up, slows down or turns.\n'
     : ''
 }${
     material
@@ -230,7 +230,7 @@ const WRITTEN = {
   }),
   truefalse: z.object({ ...base, solution: text(8000), isTrue: z.enum(['yes', 'no']) }),
 };
-type Written<K extends QuestionKind> = z.infer<(typeof WRITTEN)[K]>;
+type Fields<K extends QuestionKind> = z.infer<(typeof WRITTEN)[K]>;
 
 /** The text between the tags, before anything is known about it. */
 function fields(raw: string) {
@@ -352,10 +352,18 @@ export interface WriteInput {
   lessons: LessonQuestion[];
   /** One for each ask, the same as for the bank. */
   seeds: string[];
+  /** The English one that an earlier try made, when only its Hebrew is missing. */
+  draft?: TestQuestion;
 }
 
-/** One entry for each ask, null where nothing usable came back. None is checked yet. */
-export async function writeQuestions(input: WriteInput): Promise<Array<TestQuestion | null>> {
+export interface Written {
+  /** One entry for each ask, null where nothing usable came back. None is checked yet. */
+  questions: Array<TestQuestion | null>;
+  /** A good question that could not be put into Hebrew. Send it back to try only that again. */
+  draft?: TestQuestion;
+}
+
+export async function writeQuestions(input: WriteInput): Promise<Written> {
   const { asks, lang, group, material } = input;
   const kinds = [...new Set(asks.map((a) => a.kind))];
   const physics = asks.some((a) => isPhysics(a.topic, group));
@@ -365,6 +373,14 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   // is made in English and then put into Hebrew. Those are asked for one at a time.
   const translate = lang === 'he' && hasParts(asks[0]!.kind);
   const first = translate ? 'en' : lang;
+  const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
+  const fine = (x: TestQuestion, l: Lang) => wellFormed(x, l) && !metIn(known)(x.id, x.stem);
+  const hebrew = async (q: TestQuestion): Promise<Written> => {
+    if (!fine(q, 'en')) return { questions: [null] };
+    const done = await toHebrew(q, physics);
+    return done && fine(done, 'he') ? { questions: [done] } : { questions: [null], draft: q };
+  };
+  if (translate && input.draft) return hebrew({ ...input.draft, ask: asks[0] });
   const system = writePrompt(kinds, first, physics, Boolean(material), [
     ...topics,
     ...asks.map((a) => a.focus),
@@ -419,23 +435,21 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
     models: bestModel(),
   });
   const got = tags(answer?.content ?? '', 'question');
-  const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
   const made: Array<TestQuestion | null> = [];
   for (const [i, ask] of asks.entries()) {
     // A single question may come back without its number.
     const raw =
       got.find((q) => Number(attr(q.attrs, 'n')) === i + 1) ??
       (asks.length === 1 ? got[0] : undefined);
-    let q = raw
+    const q = raw
       ? questionFrom(first === 'he' ? naturalHebrew(raw.body) : raw.body, ask, input)
       : null;
-    const fine = (x: TestQuestion, l: Lang) => wellFormed(x, l) && !metIn(known)(x.id, x.stem);
-    if (q && translate) q = fine(q, 'en') ? await toHebrew(q, physics) : null;
-    if (q && !fine(q, lang)) q = null;
-    if (q) known.push(q);
-    made.push(q);
+    if (q && translate) return hebrew(q);
+    const good = q && fine(q, lang) ? q : null;
+    if (good) known.push(good);
+    made.push(good);
   }
-  return made;
+  return { questions: made };
 }
 
 function questionFrom(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | null {
@@ -443,7 +457,7 @@ function questionFrom(raw: string, ask: QuestionAsk, input: WriteInput): TestQue
   const he = lang === 'he';
   const all = fields(raw);
   const read = <K extends QuestionKind>(kind: K) =>
-    ask.kind === kind ? (WRITTEN[kind].safeParse(all).data as Written<K> | undefined) : undefined;
+    ask.kind === kind ? (WRITTEN[kind].safeParse(all).data as Fields<K> | undefined) : undefined;
   const points = Math.max(1, Math.round(ask.points));
   const topic = tag(raw, 'topic');
   const question: TestQuestion = {
