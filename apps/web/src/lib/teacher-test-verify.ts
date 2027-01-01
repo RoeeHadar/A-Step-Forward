@@ -7,6 +7,7 @@ import 'server-only';
 import { llmComplete, resolveModelChain } from '@/lib/llm-provider';
 import type { TestQuestion } from '@/lib/teacher-test';
 import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
+import { solvedParts, type Solved } from '@/lib/teacher-test-steps';
 import { attr, tag, tags } from '@/lib/teacher-test-text';
 
 const CAREFUL = `Before you calculate, write down for yourself which way every velocity, acceleration, force, field and current points, and choose a positive direction. Something that slows down accelerates against its velocity, whichever way it moves. Fields and forces that point the same way add up; opposite ones are subtracted. When you have a result, check that its sign and size make sense, and work it out once more another way.`;
@@ -27,6 +28,17 @@ ${CAREFUL}
 
 Return only this, once for each question, with its number and a <part> for each of its labels:
 <q n="1"><part label="...">the final result, exact; for a proof, its key step; for an explanation, the claim and the reason in one or two sentences</part></q>`;
+
+/** For a question with parts that has only results so far: this solve becomes its solution. */
+const WORK_PROMPT = `You write the official solution of an exam question for teachers and students in Israel. Students are marked by it. You did not write the question, so read it as a student would.
+Solve every part yourself. Substitute your results back into the original conditions, and check boundary and excluded values.
+If a part cannot be solved from the data given, contradicts it, or has more than one reasonable reading that changes the result, its only step is: unsolvable.
+${CAREFUL}
+
+Write each part in 1 to 4 short steps. Each step earns points: an equation with its numbers and what it gives, or one idea of an explanation. Never a step that only repeats a result. The last step ends with the final result and its unit. The points of the steps add up to the points of the part. Write in the language of the question, as in a textbook (in Hebrew: חישבנו or נחשב, "גוף שמסתו"), with every formula between single dollars in LaTeX that KaTeX can show, and no Hebrew inside a formula. Only the final, clean version.
+
+Return only this, once for each question, with its number and a <part> for each of its labels. It is not JSON: write a backslash once.
+<q n="1"><part label="..."><step points="3">...</step></part></q>`;
 
 const COMPARE_PROMPT = `You compare two solutions of the same exam questions. "independent" was worked out separately. "key" is the official solution that students are marked by.
 
@@ -72,19 +84,37 @@ async function verifyChoices(questions: TestQuestion[]): Promise<Array<boolean |
   });
 }
 
+export interface Verdict {
+  /** Null where the check did not work, which says nothing about the question. */
+  checked: boolean | null;
+  /** The full solution in steps, for a question with parts the AI wrote. */
+  solved?: Solved;
+}
+
 /** Questions that are answered in writing. */
-async function verifySolutions(questions: TestQuestion[]): Promise<Array<boolean | null>> {
+async function verifySolutions(questions: TestQuestion[]): Promise<Verdict[]> {
   if (questions.length === 0) return [];
+  const work = questions.every((q) => q.source === 'ai' && q.parts.length > 1);
   const solved = await ask(
-    SOLVE_PROMPT,
+    work ? WORK_PROMPT : SOLVE_PROMPT,
     questions.map((q) => ({
       stem: q.stem,
-      parts: q.parts.map((p) => ({ label: p.label, task: p.body || undefined })),
+      parts: q.parts.map((p) => ({
+        label: p.label,
+        task: p.body || undefined,
+        points: work ? p.points : undefined,
+      })),
     })),
     bestModel(),
   );
+  const full = questions.map((q, i) =>
+    work && solved[i]
+      ? (solvedParts(solved[i], q.parts, /[א-ת]/.test(q.parts[0]!.label) ? 'he' : 'en') ??
+        undefined)
+      : undefined,
+  );
   const ready = questions.flatMap((q, i) => (solved[i] ? [{ q, independent: solved[i] }] : []));
-  if (ready.length === 0) return questions.map(() => null);
+  if (ready.length === 0) return questions.map(() => ({ checked: null }));
   const compared = await ask(
     COMPARE_PROMPT,
     ready.map(({ q, independent }) => ({ independent, key: q.solution })),
@@ -93,20 +123,22 @@ async function verifySolutions(questions: TestQuestion[]): Promise<Array<boolean
     2500,
   );
   const matches = new Map(ready.map(({ q }, i) => [q, tag(compared[i] ?? '', 'match')]));
-  return questions.map((q) => {
+  return questions.map((q, i) => {
     const match = matches.get(q)?.toLowerCase();
-    return match === 'yes' ? true : match === 'no' ? false : null;
+    return {
+      checked: match === 'yes' ? true : match === 'no' ? false : null,
+      solved: full[i],
+    };
   });
 }
 
-/** Null where the check did not work, which says nothing about the question. */
-export async function verifyQuestions(questions: TestQuestion[]): Promise<Array<boolean | null>> {
+export async function verifyQuestions(questions: TestQuestion[]): Promise<Verdict[]> {
   const choices = questions.filter((q) => q.options);
   const written = questions.filter((q) => !q.options);
   const [picked, solved] = await Promise.all([verifyChoices(choices), verifySolutions(written)]);
   const byId = new Map([
-    ...choices.map((q, i) => [q.id, picked[i] ?? null] as const),
-    ...written.map((q, i) => [q.id, solved[i] ?? null] as const),
+    ...choices.map((q, i): [string, Verdict] => [q.id, { checked: picked[i] ?? null }]),
+    ...written.map((q, i): [string, Verdict] => [q.id, solved[i]!]),
   ]);
-  return questions.map((q) => byId.get(q.id) ?? null);
+  return questions.map((q) => byId.get(q.id)!);
 }

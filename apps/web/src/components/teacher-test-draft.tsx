@@ -181,20 +181,23 @@ export function TeacherTestDraft({
       const checked = await patiently(async () => {
         const r = await post({ action: 'verify', questions: group });
         const got = (r?.checked ?? []) as Array<boolean | null>;
-        return got.some((x) => x !== null) ? got : null;
+        const solved = (r?.solved ?? []) as Array<Pick<TestQuestion, 'solution' | 'rubric'> | null>;
+        return got.some((x) => x !== null) ? { got, solved } : null;
       });
       if (!checked) {
         // The rest would only wait too, and meanwhile the teacher cannot approve by hand.
         setChecking((ids) => ids.filter((id) => !written.some((q) => q.id === id)));
         break;
       }
-      const result = new Map(group.map((q, i) => [q, checked[i] ?? null]));
+      const result = new Map(
+        group.map((q, i) => [q, { checked: checked.got[i] ?? null, ...checked.solved[i] }]),
+      );
       change(of, (qs) =>
         // An edited question is not the one that was checked.
-        qs.map((x) => (result.has(x) ? { ...x, checked: result.get(x)! } : x)),
+        qs.map((x) => (result.has(x) ? { ...x, ...result.get(x)! } : x)),
       );
       setChecking((ids) => ids.filter((id) => !group.some((q) => q.id === id)));
-      wrong.push(...group.filter((q) => result.get(q) === false));
+      wrong.push(...group.filter((q) => result.get(q)?.checked === false));
     }
     return wrong;
   };

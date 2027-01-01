@@ -162,10 +162,11 @@ export function askGroups(asks: QuestionAsk[]): QuestionAsk[][] {
   return groups;
 }
 
-/** One check request each: questions with options together, solved ones two at a time, long ones alone. */
+/** One check request each: questions with options together, solved ones two at a
+ * time, and those with parts alone, because the check also writes their solution. */
 export function checkGroups(questions: TestQuestion[]): TestQuestion[][] {
   const choices = questions.filter((q) => q.options);
-  const isLong = (q: TestQuestion) => !q.options && q.parts.length > 3;
+  const isLong = (q: TestQuestion) => !q.options && q.parts.length > 1;
   const solved = questions.filter((q) => !q.options && !isLong(q));
   const inGroups = (qs: TestQuestion[], size: number) =>
     Array.from({ length: Math.ceil(qs.length / size) }, (_, i) =>

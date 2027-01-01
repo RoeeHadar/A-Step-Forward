@@ -13,8 +13,18 @@ import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
 import { topicNames } from '@/lib/student-picture';
+import {
+  byPart,
+  LEFT_TAG,
+  naturalHebrew,
+  stepsIn,
+  UNFINISHED,
+  worked,
+  worth,
+} from '@/lib/teacher-test-steps';
 import { attr, formulasShow, tag, tags } from '@/lib/teacher-test-text';
 import {
+  hasParts,
   partLabel,
   scalePoints,
   type Lang,
@@ -67,16 +77,16 @@ const KIND_RULES: Record<QuestionKind, string> = {
   truefalse: `"truefalse": the stem is one clear statement about an idea or a relation, that is always true or always false. It has no data to calculate with, and is not a question. Write it so that its truth is the value of "make". A false one states a common misconception, not a trick of wording.`,
 };
 
-/** One of these is never on a topic that was asked for, so it cannot be handed in as an answer. */
+/** Only its form is for the model: it is left out near its own topic, and refused when it comes back. */
 const LONG_SAMPLE = {
-  topics: /momentum|collision|impulse/,
+  topics: /momentum|collision|impulse|תנע|התנגש|מתקף/i,
   text: `קרונית א, שמסתה $2\\,\\mathrm{kg}$, נעה ימינה על מסילה אופקית חלקה במהירות $6\\,\\mathrm{m/s}$ ומתנגשת בקרונית ב, שמסתה $4\\,\\mathrm{kg}$, הנמצאת במנוחה. אחרי ההתנגשות שתי הקרוניות נעות צמודות זו לזו. בהמשך דרכן הן עוברות קטע מחוספס שאורכו $0.5\\,\\mathrm{m}$, ואחריו המסילה שוב חלקה. מקדם החיכוך הקינטי בין הקרוניות לקטע המחוספס הוא $0.3$. $g=10\\,\\mathrm{m/s^2}$.
-1. חשבו את מהירות הקרוניות מיד אחרי ההתנגשות.
-2. דנה טוענת שבזמן ההתנגשות קרונית א הפעילה על קרונית ב כוח גדול מהכוח שקרונית ב הפעילה עליה, כי קרונית ב הייתה במנוחה. האם דנה צודקת? נמקו.
-3. חשבו את המתקף שפעל על קרונית ב בהתנגשות, וציינו את כיוונו.
-4. חשבו את מהירות הקרוניות ביציאה מהקטע המחוספס.
-5. חוזרים על הניסוי כשהמסה של כל קרונית גדולה פי 2, ושאר הנתונים אינם משתנים. האם המהירות ביציאה מהקטע המחוספס תגדל, תקטן או לא תשתנה? נמקו.
-6. נסמן ב-$u$ את המהירות מיד אחרי ההתנגשות וב-$\\mu$ את מקדם החיכוך. בטאו באמצעות $u$, $\\mu$ ו-$g$ את האורך הקטן ביותר של קטע מחוספס שבו הקרוניות ייעצרו.`,
+חשבו את מהירות הקרוניות מיד אחרי ההתנגשות.
+דנה טוענת שבזמן ההתנגשות קרונית א הפעילה על קרונית ב כוח גדול מהכוח שקרונית ב הפעילה עליה, כי קרונית ב הייתה במנוחה. האם דנה צודקת? נמקו.
+חשבו את המתקף שפעל על קרונית ב בהתנגשות, וציינו את כיוונו.
+חשבו את מהירות הקרוניות ביציאה מהקטע המחוספס.
+חוזרים על הניסוי כשהמסה של כל קרונית גדולה פי 2, ושאר הנתונים אינם משתנים. האם המהירות ביציאה מהקטע המחוספס תגדל, תקטן או לא תשתנה? נמקו.
+נסמן ב-$u$ את המהירות מיד אחרי ההתנגשות וב-$\\mu$ את מקדם החיכוך. בטאו באמצעות $u$, $\\mu$ ו-$g$ את האורך הקטן ביותר של קטע מחוספס שבו הקרוניות ייעצרו.`,
 };
 
 /** What a good one looks like. The model follows these better than rules alone. */
@@ -100,9 +110,9 @@ const SOLVED = `<solution>
 </solution>`;
 const WITH_PARTS = `<question n="1">
 <stem>...</stem>
-<part points="8">
+<part points="6">
 <task>...</task>
-${SOLVED}
+<result>...</result>
 </part>
 </question>`;
 const SHAPE: Record<QuestionKind, string> = {
@@ -145,14 +155,16 @@ function writePrompt(
   lang: Lang,
   physics: boolean,
   material: boolean,
-  topics: string[],
+  /** Topics, and what the teacher wrote about them. */
+  about: string[],
 ) {
   const samples = lang === 'he' ? (physics ? PHYSICS_SAMPLES : MATHS_SAMPLES) : {};
   const long =
     kinds.includes('long') &&
     lang === 'he' &&
     physics &&
-    !topics.some((t) => LONG_SAMPLE.topics.test(t));
+    !material &&
+    !about.some((t) => LONG_SAMPLE.topics.test(t));
   return `You write questions for a test that a teacher in Israel gives to a class. The teacher reads every question before students do.
 
 Write one question for each entry of "write", in order, of its kind, topic, difficulty and points.
@@ -179,7 +191,11 @@ ${
       : ''
   }
 Work the solution out step by step before you state its result, then put the result back into the conditions to check it. Check every sign, and in a limit check each side with a number near the point. If something does not fit, change the question. The text you return holds only the final, clean version. Each solution shows the steps briefly, each with the text of the solution itself and not a description of it, and ends with the result, rounded the same way everywhere.
-The points of the steps of a question add up to its points; in a question with parts, the points of the steps of a part add up to that part, and the parts to the question.
+The points of the steps of a question add up to its points.${
+    kinds.some(hasParts)
+      ? ' A question with parts is different: write no solution, only the <result> of each part, with its unit, or for an explanation the claim and its reason in one sentence. Someone else solves it from your text alone, and the two are compared, so your results must be right and your text must be enough. The points of the parts add up to the question.'
+      : ''
+  }
 
 Kinds:
 ${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}${
@@ -226,29 +242,8 @@ const WRITTEN = {
 };
 type Written<K extends QuestionKind> = z.infer<(typeof WRITTEN)[K]>;
 
-/** What the model keeps writing in stiff Hebrew, whatever it is told. */
-const naturalHebrew = (text: string) =>
-  text
-    // "בעל מסה $m$ ורדיוס $R$" goes on, and stays as it is.
-    .replace(/בעל(ת?) מסה (?:של )?(\$[^$]*\$)(?! ו)/g, (_, she, m) => `שמסת${she ? 'ה' : 'ו'} ${m}`)
-    .replace(/(^|[.:?!\n>]\s*)חשב את(?![\u0590-\u05FF])/g, '$1חשבו את');
-
 /** The text between the tags, before anything is known about it. */
 function fields(raw: string) {
-  const worth = (attrs: string) => Number(attr(attrs, 'points') ?? NaN);
-  const stepsOf = (of: string) => {
-    const solution = tag(of, 'solution');
-    const found = tags(solution, 'step').map((s) => ({
-      points: worth(s.attrs),
-      // They are numbered later.
-      what: s.body.replace(/^\d+[.)]\s+/, ''),
-    }));
-    if (found.length === 0) return solution ? [{ points: 1, what: solution }] : [];
-    // A result after the last step belongs to it.
-    const after = solution.slice(solution.lastIndexOf('</step>') + '</step>'.length).trim();
-    if (after) found.at(-1)!.what += `\n\n${after}`;
-    return found;
-  };
   return {
     stem: tag(raw, 'stem'),
     // The model may use steps here too.
@@ -256,11 +251,12 @@ function fields(raw: string) {
       .replace(/\s*<\/?step\b[^>]*>\s*/g, '\n\n')
       .trim(),
     result: tag(raw, 'result'),
-    steps: stepsOf(raw),
+    steps: stepsIn(tag(raw, 'solution')),
     parts: tags(raw, 'part').map((p) => ({
       points: worth(p.attrs),
       body: tag(p.body, 'task'),
-      steps: stepsOf(p.body),
+      // Only its result: another request writes the solution, and the two are compared.
+      steps: stepsIn(tag(p.body, 'solution') || tag(p.body, 'result')),
     })),
     right: tag(raw, 'right'),
     wrong: tags(raw, 'wrong').map((w) => ({
@@ -271,8 +267,7 @@ function fields(raw: string) {
   };
 }
 
-/** Notes to self, or a question about something that cannot be seen. */
-const UNFINISHED = /\bwait\b|\bhmm\b|let me|נחשב שוב|(?:^|[.!?\n]\s*)רגע,|טעות בחישוב/i;
+/** A question about something that cannot be seen. */
 const UNSEEN =
   /(?:ב|ה)(?:איור|תרשים|סרטוט|שרטוט|ציור) (?:הבא|שלפניכם|המצורף|הנתון)|לפי ה(?:איור|תרשים|סרטוט|שרטוט)|(?:figure|diagram|graph|table) (?:below|above|shown)/i;
 
@@ -304,8 +299,6 @@ const hasData = (stem: string) =>
 /** As an instruction only: "דני חשב שהתאוצה" is what Danny thought. */
 const ASKS_TO_CALCULATE =
   /(?:^|[.:?!\n]\s*)(?:(?:[\u0590-\u05FF]+ ו)?(?:חשבו|חשב) (?:את|מה|כמה)(?![\u0590-\u05FF])|(?:calculate|compute|find)\b)/i;
-const LEFT_TAG =
-  /<\/?(?:question|part|task|solution|step|result|option|mistake|stem|wrong|right)\b/;
 
 /** What a question of its kind must not be. */
 function offKind(q: TestQuestion): boolean {
@@ -377,7 +370,10 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const physics = asks.some((a) => isPhysics(a.topic, group));
   const topicsOf = (a: QuestionAsk) => [a.topic, a.also].flatMap((t) => t ?? []);
   const topics = [...new Set(asks.flatMap(topicsOf))];
-  const system = writePrompt(kinds, lang, physics, Boolean(material), topics);
+  const system = writePrompt(kinds, lang, physics, Boolean(material), [
+    ...topics,
+    ...asks.map((a) => a.focus),
+  ]);
   const request = {
     students: physics ? PHYSICS : (LEVEL_OF_GROUP[group ?? ''] ?? 'Not known'),
     write: asks.map((a, i) => ({
@@ -424,14 +420,15 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
       },
     ],
     maxTokens,
-    // With less it hardly checks itself: it stopped after about 1,000 tokens.
-    reasoningEffort: 'high',
+    // With less it hardly checks itself: it stopped after about 1,000 tokens. Over a
+    // question with parts, high effort thinks until no room is left to write it.
+    reasoningEffort: kinds.some(hasParts) ? 'medium' : 'high',
     temperature: 0.4,
     timeoutMs: 50_000,
     models: bestModel(),
   });
   const got = tags(answer?.content ?? '', 'question');
-  const known = [...input.known];
+  const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
   return asks.map((ask, i) => {
     // A single question may come back without its number.
     const raw =
@@ -451,22 +448,6 @@ function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | 
   const read = <K extends QuestionKind>(kind: K) =>
     ask.kind === kind ? (WRITTEN[kind].safeParse(all).data as Written<K> | undefined) : undefined;
   const points = Math.max(1, Math.round(ask.points));
-  /**
-   * Each step of a solution earns points, so the marking always fits the solution.
-   * The model's own points often do not add up; code makes them.
-   */
-  const worked = (given: Array<{ points: number; what: string }>, worth: number) => {
-    const some =
-      given.length > worth ? [{ points: 1, what: given.map((s) => s.what).join('\n\n') }] : given;
-    const scaled = scalePoints(some, worth);
-    const alone = scaled.length === 1;
-    return {
-      solution: scaled.map((s, n) => (alone ? s.what : `**${n + 1}.** ${s.what}`)).join('\n\n'),
-      rubric: alone
-        ? ''
-        : scaled.map((s, n) => `- ${he ? 'צעד' : 'Step'} ${n + 1} (${s.points})`).join('\n'),
-    };
-  };
   const topic = tag(raw, 'topic');
   const question: TestQuestion = {
     id: randomUUID(),
@@ -484,26 +465,20 @@ function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | 
   if (full) {
     const parts = scalePoints(full.parts, points).map((p, n) => ({
       label: partLabel(n, lang),
-      // A letter in front would show twice.
-      body: p.body.replace(/^\(?(?:[א-ח]|[a-h])[).]\s+/, ''),
+      // A letter or a number in front would show twice.
+      body: p.body.replace(/^\(?(?:[א-ח]|[a-h]|\d)[).]\s+/, ''),
       points: p.points,
-      ...worked(p.steps, p.points),
+      steps: p.steps,
     }));
-    const under = (text: (p: (typeof parts)[number]) => string) =>
-      parts
-        .filter((p) => text(p))
-        .map((p) => `**${he ? 'סעיף' : 'Part'} ${p.label}**\n\n${text(p)}`)
-        .join('\n\n');
     return {
       ...question,
       parts: parts.map(({ label, body, points: worth }) => ({ label, body, points: worth })),
-      solution: under((p) => p.solution),
-      rubric: under((p) => p.rubric),
+      ...byPart(parts, lang),
     };
   }
   const short = read('short');
   if (short) {
-    const { solution, rubric } = worked(short.steps, points);
+    const { solution, rubric } = worked(short.steps, points, lang);
     // The second solve compares results, so the solution has to state its own.
     const bare = (t: string) => t.replace(/[$\s.*]/g, '');
     const stated = bare(solution).endsWith(bare(short.result));
@@ -511,7 +486,7 @@ function made(raw: string, ask: QuestionAsk, input: WriteInput): TestQuestion | 
     return { ...question, solution: solution + (stated ? '' : result), rubric };
   }
   const explain = read('explain');
-  if (explain) return { ...question, ...worked(explain.steps, points) };
+  if (explain) return { ...question, ...worked(explain.steps, points, lang) };
   const choice = read('choice');
   if (choice) {
     const why = choice.wrong.filter((w) => w.mistake).map((w) => `- ${w.option}: ${w.mistake}`);

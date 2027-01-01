@@ -143,7 +143,10 @@ it('teacher tests with the real model', async () => {
       for (const group of groups) {
         await pause();
         raw = [];
-        const got = await verifyQuestions(group);
+        const results = await verifyQuestions(group);
+        const got = results.map((r) => r.checked);
+        // The page shows the second solve's solution too.
+        group.forEach((q, n) => Object.assign(q, results[n]?.solved));
         // Who is right, the writer or the second solve, is for the reader to judge.
         if (got.some((x) => x !== true)) say(`\n#### CHECK ${c.id}\n${raw.join('\n')}`);
         group.forEach((q, n) => verdicts.set(q.id, got[n] ?? null));
@@ -167,7 +170,7 @@ it('teacher tests with the real model', async () => {
   if (part === 'check') {
     const run = async (batch: CheckCase[]) => {
       raw = [];
-      const got = await verifyQuestions(batch.map((c) => c.question));
+      const got = (await verifyQuestions(batch.map((c) => c.question))).map((r) => r.checked);
       batch.forEach((c, i) =>
         note(got[i] === c.right, `${c.question.id}: ${got[i]}, should be ${c.right}`),
       );

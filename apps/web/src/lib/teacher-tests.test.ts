@@ -414,6 +414,27 @@ describe('writing a test', () => {
     expect(await verify(q, solved, checks(t('match', 'yes')))).toEqual([true]);
     expect(await verify(q, solved, checks(t('match', 'no')))).toEqual([false]);
     expect(await verify(q)).toEqual([null]);
+    // The second solve of a question with parts becomes its solution, in the points of the test.
+    const two = `<part label="א">${STEP}<step points="3">$a=30^\\circ$</step></part>
+      <part label="ב"><step points="9">$b=150^\\circ$</step></part>`;
+    h.model = [checks(two), checks(t('match', 'yes'))];
+    const full = await step({ action: 'verify', questions: [q] });
+    expect(full.body).toEqual({
+      checked: [true],
+      solved: [
+        {
+          solution:
+            '**סעיף א**\n\n**1.** משוואה\n\n**2.** $a=30^\\circ$\n\n**סעיף ב**\n\n$b=150^\\circ$',
+          rubric: '**סעיף א**\n\n- צעד 1 (4)\n- צעד 2 (3)',
+        },
+      ],
+    });
+    // One that cannot be shown, or that found no answer, does not replace anything.
+    for (const broken of [two.replace('$b', 'b'), two.replace('$b=150^\\circ$', 'unsolvable')]) {
+      h.model = [checks(broken), checks(t('match', 'no'))];
+      const r = await step({ action: 'verify', questions: [q] });
+      expect(r.body).toEqual({ checked: [false], solved: [null] });
+    }
 
     const wrong = (o: string) => t('wrong', t('option', o) + t('mistake', `טעות של ${o}`));
     const c = await bring(
@@ -692,6 +713,17 @@ describe('writing a test', () => {
     expect(q.parts.map((p) => p.points).reduce((a, b) => a + b)).toBe(33);
     expect(JSON.parse(h.asked.at(-1)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
     expect(q.ask).toEqual(asks[2]);
+    // The sample in the instructions is for its form: never an answer.
+    h.model = [
+      written(
+        t(
+          'stem',
+          'קרונית א, שמסתה $2\\,\\mathrm{kg}$, נעה ימינה על מסילה אופקית חלקה במהירות $6\\,\\mathrm{m/s}$ ומתנגשת בקרונית ב, שמסתה $4\\,\\mathrm{kg}$, הנמצאת במנוחה. אחרי ההתנגשות שתי הקרוניות נעות צמודות זו לזו. בהמשך דרכן הן עוברות קטע מחוספס שאורכו $0.5\\,\\mathrm{m}$, ואחריו המסילה שוב חלקה. מקדם החיכוך הקינטי בין הקרוניות לקטע המחוספס הוא $0.3$. $g=10\\,\\mathrm{m/s^2}$.',
+        ) + part.repeat(5),
+      ),
+    ];
+    const copied = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
+    expect((await step(copied)).status).toBe(503);
     // It is checked by itself.
     expect(checkGroups([q, { ...q, id: 'b' }]).map((g) => g.length)).toEqual([1, 1]);
     // A shorter one is not what was asked for.

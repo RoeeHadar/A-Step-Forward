@@ -115,9 +115,14 @@ export async function POST(req: Request, { params }: Context) {
       const got = questions.filter((q) => q !== null);
       return got.length > 0 ? Response.json({ questions: got }) : no('not_written', 503);
     }
-    case 'verify':
+    case 'verify': {
       if (test.sentAt) return no('sent', 409);
-      return Response.json({ checked: await verifyQuestions(body.questions) });
+      const verdicts = await verifyQuestions(body.questions);
+      return Response.json({
+        checked: verdicts.map((v) => v.checked),
+        solved: verdicts.map((v) => v.solved ?? null),
+      });
+    }
     case 'send': {
       if (test.sentAt) return Response.json({ ok: true });
       // `every` is also true of a test on paper, which has nobody to send to.
