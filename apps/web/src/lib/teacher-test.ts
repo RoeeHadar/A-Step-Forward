@@ -199,7 +199,7 @@ export function placeQuestions(have: TestQuestion[], made: TestQuestion[]): Test
 export const isUntouched = (q: TestQuestion | undefined, then: TestQuestion): boolean => {
   const text = (x: TestQuestion) =>
     // The solution of an AI question can also change by its check.
-    JSON.stringify([x.source, x.approved, x.stem, x.parts, x.source === 'ai' || x.solution]);
+    JSON.stringify(x.source === 'ai' ? [x.source, x.approved, x.stem, x.parts] : x);
   return q?.id === then.id && text(q) === text(then);
 };
 

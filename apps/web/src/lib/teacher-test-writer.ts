@@ -403,7 +403,7 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
         leave_out: leftOut(ask),
         difficulty: LEVEL_TEXT[ask.level],
         points: ask.points,
-        teacher_material: material ? materialFor(material, input.known.length, 800) : undefined,
+        from_teacher_material: Boolean(material) || undefined,
       };
       const content = editRequest(draft, about);
       const reply = await llmComplete({
