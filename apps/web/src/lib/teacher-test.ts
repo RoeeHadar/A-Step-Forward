@@ -192,6 +192,17 @@ export function placeQuestions(have: TestQuestion[], made: TestQuestion[]): Test
   return out;
 }
 
+/**
+ * Whether `q` is still the one a new question was asked for in place of: it may be
+ * minutes until that one comes, and what the teacher wrote or approved by then stays.
+ */
+export const isUntouched = (q: TestQuestion | undefined, then: TestQuestion): boolean => {
+  const text = (x: TestQuestion) =>
+    // The solution of an AI question can also change by its check.
+    JSON.stringify([x.source, x.approved, x.stem, x.parts, x.source === 'ai' || x.solution]);
+  return q?.id === then.id && text(q) === text(then);
+};
+
 /** Whole points that add up to `total`, in the same proportions. */
 export function scalePoints<T extends { points: number }>(parts: T[], total: number): T[] {
   const sum = parts.reduce((s, p) => s + p.points, 0);

@@ -2,7 +2,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import bundle from './lessons-bundle.generated.json';
 import type { LessonQuestionRow } from './neon-db';
-import { questionProblem, QUESTION_KINDS, type QuestionAsk } from './teacher-test';
+import {
+  isUntouched,
+  questionProblem,
+  QUESTION_KINDS,
+  type QuestionAsk,
+  type TestQuestion,
+} from './teacher-test';
 import {
   ASKS_TO_DRAW,
   bankQuestion,
@@ -161,5 +167,32 @@ describe('ready questions', () => {
   it('take away "number only", which hides the steps from the teacher', () => {
     const q = pick(ask({ kind: 'short', level: 'easy', topic: 'capacitors_parallel_plate' }))!;
     expect(words(q.stem)).not.toContain('מספר בלבד');
+  });
+});
+
+describe('a question that another was asked for in place of', () => {
+  const q: TestQuestion = {
+    id: 'a',
+    topic: null,
+    stem: 's',
+    parts: [{ label: 'א', body: '', points: 5 }],
+    solution: 'x',
+    rubric: '',
+    source: 'ai',
+    checked: false,
+  };
+  it('stays when the teacher wrote, approved or deleted it meanwhile', () => {
+    expect(isUntouched({ ...q, checked: true, solution: 'from its check' }, q)).toBe(true);
+    for (const now of [
+      undefined,
+      { ...q, approved: true },
+      { ...q, source: 'own' as const },
+      { ...q, stem: 'other' },
+      { ...q, id: 'b' },
+    ]) {
+      expect(isUntouched(now, q)).toBe(false);
+    }
+    const own = { ...q, source: 'own' as const };
+    expect(isUntouched({ ...own, solution: 'y' }, own)).toBe(false);
   });
 });

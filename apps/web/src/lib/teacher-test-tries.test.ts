@@ -17,21 +17,27 @@ describe('asking for a question that takes several requests', () => {
   it('tries a failed step once more, and then starts afresh', () => {
     for (const fail of [null, { draft: A, edited: false }]) {
       const once = after({ draft: A }, fail);
-      expect(once).toMatchObject({ draft: A, failed: true });
+      expect(once).toMatchObject({ draft: A, edited: undefined, failed: true });
       // The next step begins without that.
       expect(nextTry(once!, { draft: B, edited: true })?.failed).toBeUndefined();
+      // A good question is not lost because it could not be gone over.
       const twice = nextTry(once!, fail);
-      expect(twice).toMatchObject({ waitMs: 61_000 });
-      expect(twice?.draft).toBeUndefined();
-      expect(nextTry(twice!, { draft: B })).toMatchObject({ draft: B });
+      expect(twice).toMatchObject({ draft: A, edited: true, waitMs: 61_000 });
+      expect(twice?.failed).toBeUndefined();
     }
-    const hebrew = after({ draft: B, edited: true }, { draft: B, edited: true });
-    expect(hebrew).toMatchObject({ draft: B, edited: true, failed: true });
+    const done = { draft: B, edited: true };
+    const hebrew = after({ draft: A }, done, done);
+    expect(hebrew).toMatchObject({ ...done, failed: true });
+    const fresh = nextTry(hebrew!, done);
+    expect(fresh).toMatchObject({ waitMs: 61_000 });
+    expect(fresh?.draft).toBeUndefined();
+    expect(nextTry(fresh!, { draft: A })).toMatchObject({ draft: A });
   });
 
   it('gives up when nothing comes, and never goes on for ever', () => {
     expect(after(null, null)).toMatchObject({ waitMs: 25_000 });
     expect(after(null, null, null)).toBeNull();
+    expect(after(...Array.from({ length: 7 }, () => ({ draft: A })))).not.toBeNull();
     expect(after(...Array.from({ length: 8 }, () => ({ draft: A })))).toBeNull();
   });
 });

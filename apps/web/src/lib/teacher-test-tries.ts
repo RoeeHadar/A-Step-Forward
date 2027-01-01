@@ -30,7 +30,8 @@ const MOST_REQUESTS = 8;
 
 /**
  * What to ask next when no question came, or null to give up. A step that fails is
- * tried once more; after that a new question is written, as this one may never pass.
+ * tried once more. After that one that could not be gone over moves on without, and
+ * one that will not go into Hebrew makes room for a new question.
  */
 export function nextTry(before: Tries, got: Partial<Answer> | null): Tries | null {
   const { draft, edited } = got ?? {};
@@ -39,9 +40,9 @@ export function nextTry(before: Tries, got: Partial<Answer> | null): Tries | nul
   const next = { empty: before.empty, requests, waitMs: MINUTE_MS };
   if (draft && (!before.draft || (edited && !before.edited))) return { ...next, draft, edited };
   if (before.draft) {
-    return before.failed
-      ? next
-      : { ...next, draft: before.draft, edited: before.edited, failed: true };
+    const same = { ...next, draft: before.draft };
+    if (!before.failed) return { ...same, edited: before.edited, failed: true };
+    return before.edited ? next : { ...same, edited: true };
   }
   const empty = before.empty + 1;
   return empty >= MOST_EMPTY ? null : { ...next, empty, waitMs: RETRY_MS };

@@ -378,6 +378,11 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
       : a.topic
         ? topicNames(a.topic).en
         : undefined;
+  /** The 2027 exams leave part of some topics out. */
+  const leftOut = (a: QuestionAsk) =>
+    topicsOf(a)
+      .flatMap((t) => droppedFrom2027(t, group)?.en ?? [])
+      .join('; ') || undefined;
   // In Hebrew the model thinks less well and writes clumsily, so a question with parts
   // is made in English and then put into Hebrew. Those are asked for one at a time, and
   // in more than one request: each is a free minute's worth.
@@ -395,8 +400,10 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
       const about = {
         topic: nameOf(ask),
         exactly: ask.focus.trim() || undefined,
+        leave_out: leftOut(ask),
         difficulty: LEVEL_TEXT[ask.level],
         points: ask.points,
+        teacher_material: material ? materialFor(material, input.known.length, 800) : undefined,
       };
       const content = editRequest(draft, about);
       const reply = await llmComplete({
@@ -410,7 +417,8 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
       });
       const raw = tag(reply?.content ?? '', 'question');
       const better = raw ? questionFrom(raw, ask, input) : null;
-      if (!better || !fine(better, first)) return { ...nothing, draft, edited: false };
+      const whole = better?.parts.length === draft.parts.length;
+      if (!better || !whole || !fine(better, first)) return { ...nothing, draft, edited: false };
       draft = { ...better, ask, topic: draft.topic };
     }
     if (!translate) return { questions: [draft] };
@@ -428,11 +436,7 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
       kind: a.kind,
       topic: nameOf(a),
       exactly: a.focus.trim() || undefined,
-      // The 2027 exams leave part of some topics out.
-      leave_out:
-        topicsOf(a)
-          .flatMap((t) => droppedFrom2027(t, group)?.en ?? [])
-          .join('; ') || undefined,
+      leave_out: leftOut(a),
       difficulty: LEVEL_TEXT[a.level],
       points: a.points,
       make: a.kind === 'truefalse' ? wantsTrue(input.seeds[i]!) : undefined,

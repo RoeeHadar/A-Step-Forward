@@ -12,6 +12,7 @@ import {
   askGroups,
   checkGroups,
   KIND_DEFAULTS,
+  isUntouched,
   MAX_QUESTIONS,
   missingSlots,
   partLabel,
@@ -92,7 +93,11 @@ export function TeacherTestDraft({
   const [checking, setChecking] = useState<string[]>([]);
   const [adding, setAdding] = useState<Omit<QuestionAsk, 'slot'> | null>(null);
   const [failed, setFailed] = useState(false);
+  /** Not confirmed, so another one is being written. */
+  const [rewriting, setRewriting] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  const open = useRef(editing);
+  open.current = editing;
   const [saved, setSaved] = useState<'yes' | 'waiting' | 'failed'>('yes');
   const [sending, setSending] = useState<'no' | 'busy' | 'failed'>('no');
   const [removing, setRemoving] = useState<'no' | 'confirm' | 'failed'>('no');
@@ -256,15 +261,23 @@ export function TeacherTestDraft({
     ].slice(-80);
     const made = await write({ student_id: of, asks, known });
     if (!made) return false;
+    const stays = (x: TestQuestion | undefined) =>
+      !instead || !isUntouched(x, instead) || open.current === instead.id;
+    if (instead && stays(listOf(of).find((x) => x.id === instead.id))) return true;
     change(of, (qs) =>
-      instead ? qs.map((x) => (x.id === instead.id ? made[0]! : x)) : placeQuestions(qs, made),
+      instead
+        ? qs.map((x) => (stays(x) ? x : made[0]!))
+        : // The teacher may have added some meanwhile.
+          placeQuestions(qs, made.slice(0, Math.max(0, MAX_QUESTIONS - qs.length))),
     );
     const wrong = await verify(of, made);
     for (const q of again && alive.current ? wrong : []) {
       const still = listOf(of).find((x) => x.id === q.id);
       // The teacher may have edited, approved or deleted it by now.
-      if (still?.source === 'ai' && !still.approved && q.ask)
-        await bring(of, [q.ask], still, false);
+      if (still?.source !== 'ai' || still.approved || !q.ask || open.current === q.id) continue;
+      setRewriting(q.id);
+      await bring(of, [q.ask], still, false);
+      setRewriting(null);
     }
     return true;
   };
@@ -496,6 +509,13 @@ export function TeacherTestDraft({
                   </details>
                 ) : null}
                 {checking.includes(q.id) ? null : <Problem q={q} he={he} />}
+                {rewriting === q.id ? (
+                  <p role="status" className="mt-2">
+                    {he
+                      ? 'נכתבת שאלה אחרת במקום זו. אם תערכו או תאשרו אותה עד אז, היא תישאר.'
+                      : 'Another question is being written in its place. If you edit or approve this one first, it stays.'}
+                  </p>
+                ) : null}
                 {q.source === 'ai' && q.checked === null && !checking.includes(q.id) ? (
                   <button
                     type="button"

@@ -774,6 +774,10 @@ describe('writing a test', () => {
       ['כדור שמסתו [F1] קשור לחוט.', 'Calculate [F2].', ...tasks(5).slice(1)],
     ];
     for (const hebrew of bad) expect(await bring(5, hebrew), hebrew[0]).toBeUndefined();
+    // An edit that lost a part is not used.
+    const all = [5, 4].map((n) => written(t('stem', stem) + part.repeat(n)));
+    h.model = [all[0], all[1], all[1], inHebrew('כדור שמסתו [F1] קשור לחוט.', ...tasks(5))];
+    expect((await writes(asks[2]))?.parts).toHaveLength(5);
     // What was made so far is not lost: only the step that failed is asked for again.
     const english = written(t('stem', stem) + part.repeat(5));
     h.model = [
