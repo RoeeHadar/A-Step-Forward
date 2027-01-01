@@ -31,6 +31,8 @@ const field = 'mt-1 block min-h-11 w-full rounded-md border border-border-bright
 const SAVE_AFTER_MS = 1500;
 /** The free AI plan counts by the minute, so a second try right away would fail too. */
 const RETRY_MS = 25_000;
+/** The model for Hebrew may write so little a minute that it needs the whole minute. */
+const HEBREW_RETRY_MS = 61_000;
 
 /**
  * Drafts as this tab left them, by test. The browser's Back button shows the page
@@ -163,11 +165,15 @@ export function TeacherTestDraft({
   const listOf = (of: string | null) => (of ? (now.current.own[of] ?? []) : now.current.shared);
 
   /** The free AI has a limit a minute, so what it could not do now is asked for again. */
-  const patiently = async <T,>(ask: () => Promise<T | null>, most = 3): Promise<T | null> => {
+  const patiently = async <T,>(
+    ask: () => Promise<T | null>,
+    most = 3,
+    wait = () => RETRY_MS,
+  ): Promise<T | null> => {
     for (let tries = 1; alive.current; tries += 1) {
       const got = await ask();
       if (got || tries === most) return got;
-      await new Promise((done) => setTimeout(done, RETRY_MS));
+      await new Promise((done) => setTimeout(done, wait()));
     }
     return null;
   };
@@ -240,15 +246,22 @@ export function TeacherTestDraft({
       ...away.current,
       ...listOf(of).map((q) => ({ id: q.id, stem: q.stem.slice(0, 300) })),
     ].slice(-80);
-    // Written, but not yet in Hebrew: the next try goes on from there.
+    // Written, but not yet in Hebrew: the next try goes on from there, or after two
+    // such tries starts afresh, in case this text is one that keeps failing.
     let draft: TestQuestion | undefined;
-    const made = await patiently(async () => {
-      const r = await post({ action: 'questions', student_id: of, asks, known, draft });
-      draft = (r?.draft as TestQuestion | undefined) ?? draft;
-      const got = (r?.questions ?? []) as TestQuestion[];
-      return got.length > 0 ? got : null;
-      // The model for Hebrew has a small limit, which is free again after a minute.
-    }, 4);
+    let used = 0;
+    const made = await patiently(
+      async () => {
+        const r = await post({ action: 'questions', student_id: of, asks, known, draft });
+        if (draft) used += 1;
+        draft = used < 2 ? ((r?.draft as TestQuestion | undefined) ?? draft) : undefined;
+        if (!draft) used = 0;
+        const got = (r?.questions ?? []) as TestQuestion[];
+        return got.length > 0 ? got : null;
+      },
+      4,
+      () => (draft ? HEBREW_RETRY_MS : RETRY_MS),
+    );
     if (!made) return false;
     change(of, (qs) =>
       instead ? qs.map((x) => (x.id === instead.id ? made[0]! : x)) : placeQuestions(qs, made),
