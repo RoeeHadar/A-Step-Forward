@@ -80,10 +80,17 @@ it('teacher tests with the real model', async () => {
     row.requests += 1;
     try {
       const body = JSON.parse(text) as {
-        usage?: { total_tokens?: number };
+        usage?: {
+          total_tokens?: number;
+          completion_tokens?: number;
+          completion_tokens_details?: { reasoning_tokens?: number };
+        };
         choices?: Array<{ finish_reason?: string; message?: { content?: string } }>;
       };
       row.tokens += body.usage?.total_tokens ?? 0;
+      process.stdout.write(
+        `${model}: ${body.choices?.[0]?.finish_reason}, ${body.usage?.total_tokens} tokens, answer ${body.usage?.completion_tokens}, of it thinking ${body.usage?.completion_tokens_details?.reasoning_tokens}\n`,
+      );
       if (body.choices?.[0]?.finish_reason === 'length') row.cut += 1;
       raw.push(body.choices?.[0]?.message?.content ?? text.slice(0, 600));
     } catch {
@@ -135,7 +142,10 @@ it('teacher tests with the real model', async () => {
       const verdicts = new Map<string, boolean | null>();
       for (const group of groups) {
         await pause();
+        raw = [];
         const got = await verifyQuestions(group);
+        // Who is right, the writer or the second solve, is for the reader to judge.
+        if (got.some((x) => x !== true)) say(`\n#### CHECK ${c.id}\n${raw.join('\n')}`);
         group.forEach((q, n) => verdicts.set(q.id, got[n] ?? null));
       }
       got.forEach((q, i) => {

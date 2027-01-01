@@ -55,12 +55,28 @@ const LEVEL_TEXT: Record<TestLevel, string> = {
 };
 
 const KIND_RULES: Record<QuestionKind, string> = {
-  long: `"long": built like one whole question of the Israeli Bagrut: 5 or 6 parts about one situation, about 35 minutes in total. The stem describes the situation in full, step by step in the order things happen, with all shared data, and asks nothing. The parts start easy and get harder, and are not all of one sort: most calculate; at least one asks to explain, or to decide between claims and justify, without a calculation; and at least one asks to express a result by given letters, or changes one condition and asks what happens then to a result. Each part asks for one thing, or two that belong together, does not tell students which method or formula to use, and does not repeat what another part already found. A student who fails one part can still answer most of the others.`,
+  long: `"long": built like one whole question of the Israeli Bagrut: 5 or 6 parts about one situation, about 35 minutes in total. The situation is worth 35 minutes: two bodies, or several stages that differ, or a change half-way, not one formula at a time. The stem tells it in the order things happen, with all shared data, and asks nothing. The parts start easy and get harder, and are not all of one sort:
+  - Most calculate, and at least two of these need a result or an idea that the part does not name.
+  - At least one asks about the idea itself, without a calculation: whether someone's claim is right, in which direction something acts, whether a quantity grows, shrinks or stays the same, and why. It never asks why a formula is used.
+  - At least one asks to express a quantity by letters, and lists the letters: check that your result holds only these and that each was given a meaning in the stem or the part. Or it changes one condition and asks what happens then.
+  No part repeats what another already found or gives away, or tells which method or formula to use. A student who fails one part can still answer most of the others.`,
   full: `"full": 2 to 4 parts that build on each other, about 20 minutes in total. The stem holds the situation and all shared data and asks nothing. Each part asks for one thing, or two that belong together, and does not tell students which method or formula to use.`,
   short: `"short": asks for exactly one result, with all of its data in the stem. No parts, and no "explain" on top. At "like the exam" and above it needs at least two linked steps, and does not hand students the formula.`,
   explain: `"explain": asks why something happens, or whether a claim is right and why, to be answered in 2 to 5 sentences without calculating anything. If the topic is usually about calculating, ask about its idea: what a result means, when a rule may be used, where someone's reasoning goes wrong. The solution is a model answer of that length, in words a student would use, one step for each idea the answer must have.`,
   choice: `"choice": asks for one single thing: one number, one direction or one statement. Never two results together, such as an acceleration and a tension. It can be answered before seeing the options. The options are only the answers themselves: short, all in the same form, and with no reasons, hints or remarks. For each of the 3 wrong ones, first write in <mistake> what a student does wrong and work out what that gives, and only then write exactly that result in <option>. Never an option that no real mistake leads to, "all of the above", "none", or two options that mean the same. Students do not see <mistake>.`,
   truefalse: `"truefalse": the stem is one clear statement about an idea or a relation, that is always true or always false. It has no data to calculate with, and is not a question. Write it so that its truth is the value of "make". A false one states a common misconception, not a trick of wording.`,
+};
+
+/** One of these is never on a topic that was asked for, so it cannot be handed in as an answer. */
+const LONG_SAMPLE = {
+  topics: /momentum|collision|impulse/,
+  text: `קרונית א, שמסתה $2\\,\\mathrm{kg}$, נעה ימינה על מסילה אופקית חלקה במהירות $6\\,\\mathrm{m/s}$ ומתנגשת בקרונית ב, שמסתה $4\\,\\mathrm{kg}$, הנמצאת במנוחה. אחרי ההתנגשות שתי הקרוניות נעות צמודות זו לזו. בהמשך דרכן הן עוברות קטע מחוספס שאורכו $0.5\\,\\mathrm{m}$, ואחריו המסילה שוב חלקה. מקדם החיכוך הקינטי בין הקרוניות לקטע המחוספס הוא $0.3$. $g=10\\,\\mathrm{m/s^2}$.
+1. חשבו את מהירות הקרוניות מיד אחרי ההתנגשות.
+2. דנה טוענת שבזמן ההתנגשות קרונית א הפעילה על קרונית ב כוח גדול מהכוח שקרונית ב הפעילה עליה, כי קרונית ב הייתה במנוחה. האם דנה צודקת? נמקו.
+3. חשבו את המתקף שפעל על קרונית ב בהתנגשות, וציינו את כיוונו.
+4. חשבו את מהירות הקרוניות ביציאה מהקטע המחוספס.
+5. חוזרים על הניסוי כשהמסה של כל קרונית גדולה פי 2, ושאר הנתונים אינם משתנים. האם המהירות ביציאה מהקטע המחוספס תגדל, תקטן או לא תשתנה? נמקו.
+6. נסמן ב-$u$ את המהירות מיד אחרי ההתנגשות וב-$\\mu$ את מקדם החיכוך. בטאו באמצעות $u$, $\\mu$ ו-$g$ את האורך הקטן ביותר של קטע מחוספס שבו הקרוניות ייעצרו.`,
 };
 
 /** What a good one looks like. The model follows these better than rules alone. */
@@ -124,8 +140,19 @@ const HEBREW = {
     'Terms: תחום הגדרה, נקודת קיצון, מקסימום מקומי, מינימום מקומי, תחומי עלייה וירידה, נקודת פיתול, קעורה כלפי מעלה, קעורה כלפי מטה, אסימפטוטה, שיפוע, משיק, סטיית תקן, הסתברות מותנית, מאורעות בלתי תלויים.',
 };
 
-function writePrompt(kinds: QuestionKind[], lang: Lang, physics: boolean, material: boolean) {
+function writePrompt(
+  kinds: QuestionKind[],
+  lang: Lang,
+  physics: boolean,
+  material: boolean,
+  topics: string[],
+) {
   const samples = lang === 'he' ? (physics ? PHYSICS_SAMPLES : MATHS_SAMPLES) : {};
+  const long =
+    kinds.includes('long') &&
+    lang === 'he' &&
+    physics &&
+    !topics.some((t) => LONG_SAMPLE.topics.test(t));
   return `You write questions for a test that a teacher in Israel gives to a class. The teacher reads every question before students do.
 
 Write one question for each entry of "write", in order, of its kind, topic, difficulty and points.
@@ -136,7 +163,7 @@ Every question:
       ? `Is in natural modern Hebrew, as in an Israeli textbook, and addresses students in the plural (חשבו, מצאו, הסבירו). No English words outside formulas.\n- ${HEBREW.style}\n- ${physics ? HEBREW.physics : HEBREW.maths}`
       : 'Is in clear, simple English.'
   }
-- Has every formula, and every number with its unit, between single dollars, in LaTeX that KaTeX can show: $v=10\\,\\mathrm{m/s}$, $30^\\circ$, $35\\%$. No other way to mark formulas.${lang === 'he' ? ' No Hebrew inside a formula.' : ''}
+- Has every formula, and every number with its unit, between single dollars, in LaTeX that KaTeX can show: $v=10\\,\\mathrm{m/s}$, $30^\\circ$, $35\\%$. No other way to mark formulas.${lang === 'he' ? ' No Hebrew inside a formula, also not in an index: $s_1$, $v_0$.' : ''}
 - Is answered by typing. Never ask for a drawing or a table to fill in, and never mention a figure, graph or table that students cannot see: say everything in words.
 - Gives every number and condition that is needed and no others, and nothing that contradicts them. A real situation has realistic values.
 - Can be solved by hand with a simple calculator, by exact methods taught at school. Never needs a numerical search for a root. Choose the numbers so that results come out simple.
@@ -144,7 +171,7 @@ Every question:
 - Does not repeat, or just change the numbers of, a question in "already_in_test" or "site_examples". The examples show the subject matter and wording; "difficulty" decides how hard yours is.
 ${
   physics
-    ? '- Uses SI units. Where a calculation needs the weight or free fall, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. Every object named in the stem is there for a reason.\n'
+    ? '- Uses SI units. Where a calculation needs the weight or free fall, gives $g=10\\,\\mathrm{m/s^2}$; otherwise does not mention $g$. Gives any other constant it needs. Says when friction, air resistance or internal resistance is ignored. Describes the situation so that only one picture fits it: which way everything moves and every field points, which side of a frame enters first and how long it is, what happens in what order, where a rough or smooth surface begins and ends. Every object named in the stem is there for a reason. Never says that no forces act on something that speeds up, slows down or turns.\n'
     : ''
 }${
     material
@@ -155,7 +182,11 @@ Work the solution out step by step before you state its result, then put the res
 The points of the steps of a question add up to its points; in a question with parts, the points of the steps of a part add up to that part, and the parts to the question.
 
 Kinds:
-${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}
+${kinds.map((k) => `- ${KIND_RULES[k]}${samples[k] ? ` A good one, not to be used itself: "${samples[k]}"` : ''}`).join('\n')}${
+    long
+      ? `\n\nThe text of a good "long" one, for its language, its length and the mix of its parts only. Use another situation:\n${LONG_SAMPLE.text}`
+      : ''
+  }
 
 Return only the questions, between tags exactly as here, with nothing before, between or after. It is not JSON: write a formula's backslash once.
 
@@ -346,7 +377,7 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const physics = asks.some((a) => isPhysics(a.topic, group));
   const topicsOf = (a: QuestionAsk) => [a.topic, a.also].flatMap((t) => t ?? []);
   const topics = [...new Set(asks.flatMap(topicsOf))];
-  const system = writePrompt(kinds, lang, physics, Boolean(material));
+  const system = writePrompt(kinds, lang, physics, Boolean(material), topics);
   const request = {
     students: physics ? PHYSICS : (LEVEL_OF_GROUP[group ?? ''] ?? 'Not known'),
     write: asks.map((a, i) => ({
@@ -393,9 +424,8 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
       },
     ],
     maxTokens,
-    // With less it hardly checks itself: it stopped after about 1,000 tokens. A long
-    // question fills most of the free room, so high effort could leave none for its text.
-    reasoningEffort: kinds.includes('long') ? 'medium' : 'high',
+    // With less it hardly checks itself: it stopped after about 1,000 tokens.
+    reasoningEffort: 'high',
     temperature: 0.4,
     timeoutMs: 50_000,
     models: bestModel(),
