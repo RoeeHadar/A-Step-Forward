@@ -275,7 +275,11 @@ export function resolveOutputBody(
   model: string,
   maxTokens: number,
   effort: ReasoningEffort = 'low',
-): { max_tokens: number; reasoning_effort?: ReasoningEffort } {
+): { max_tokens: number; reasoning_effort?: ReasoningEffort; reasoning_format?: 'hidden' } {
+  // Groq's Qwen thinks too, and by default sends its thoughts as part of the answer.
+  if (/^qwen\/qwen3\.8/i.test(model)) {
+    return { max_tokens: maxTokens, reasoning_effort: effort, reasoning_format: 'hidden' };
+  }
   if (!/gpt-oss/i.test(model)) return { max_tokens: maxTokens };
   const room = maxTokens <= REASONING_ROOM_MAX_BUDGET ? REASONING_ROOM_TOKENS : 0;
   return { max_tokens: maxTokens + room, reasoning_effort: effort };

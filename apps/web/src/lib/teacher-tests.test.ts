@@ -411,7 +411,7 @@ describe('writing a test', () => {
       return (await step({ action: 'verify', questions: [x] })).body.checked;
     };
     const solved = checks('<part label="א">2</part>');
-    expect(await verify(q, solved, checks(t('match', 'yes')))).toEqual([true]);
+    expect(await verify(q, solved, checks(t('match', 'yes')))).toEqual([null]);
     expect(await verify(q, solved, checks(t('match', 'no')))).toEqual([false]);
     expect(await verify(q)).toEqual([null]);
     // The second solve of a question with parts becomes its solution, in the points of the test.
@@ -429,6 +429,15 @@ describe('writing a test', () => {
         },
       ],
     });
+    // Labels may come with a dot. Results alone are not a solution to mark by.
+    h.model = [checks(two.replace('"א"', '"א."')), checks(t('match', 'no'))];
+    const differs = (await step({ action: 'verify', questions: [q] })).body;
+    expect(differs).toMatchObject({ checked: [false], solved: [{ other: q.solution }] });
+    for (const bare of [two.replace('$b', 'b'), two.replace('$b', 'א'.repeat(9000) + '$b')]) {
+      h.model = [checks(bare), checks(t('match', 'yes'))];
+      const r = await step({ action: 'verify', questions: [q] });
+      expect(r.body).toEqual({ checked: [null], solved: [null] });
+    }
     // One that cannot be shown, or that found no answer, does not replace anything.
     for (const broken of [two.replace('$b', 'b'), two.replace('$b=150^\\circ$', 'unsolvable')]) {
       h.model = [checks(broken), checks(t('match', 'no'))];

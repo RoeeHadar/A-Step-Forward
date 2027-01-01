@@ -73,6 +73,7 @@ const question = z.object({
   correct: z.number().int().min(0).max(5).optional(),
   source: z.enum(['site', 'lesson', 'ai', 'own']),
   checked: z.boolean().nullable(),
+  other: text(12_000).optional(),
   approved: z.boolean().optional(),
   ask: ask.optional(),
 });

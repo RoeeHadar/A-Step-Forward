@@ -8,8 +8,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { llmComplete } from '@/lib/llm-provider';
-import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
+import { REQUEST_TOKENS, roughTokens, writeWith } from '@/lib/teacher-test-model';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
 import { droppedFrom2027 } from '@/lib/school-scope';
 import { topicNames } from '@/lib/student-picture';
@@ -316,6 +315,8 @@ function wellFormed(q: TestQuestion, lang: Lang): boolean {
   }
   const plain = withoutFormulas(q.stem);
   if (/[\u0590-\u05FF]/.test(plain) !== (lang === 'he')) return false;
+  // The main model slipped an Arabic letter into Hebrew words.
+  if (/[\u0600-\u06FF]/.test(asked + q.solution)) return false;
   if (![...texts, q.solution, q.rubric].every(formulasShow)) return false;
   if (LEFT_TAG.test(asked + q.solution) || offKind(q)) return false;
   if (q.parts.length === 1 && LISTS_PARTS.test(plain)) return false;
@@ -408,25 +409,20 @@ export async function writeQuestions(input: WriteInput): Promise<Array<TestQuest
   const size = Math.max(1200, Math.min(MATERIAL_CHARS, Math.floor((room - ANSWER_TOKENS) / 0.5)));
   const excerpt = material ? materialFor(material, input.known.length, size) : undefined;
   const maxTokens = Math.min(5500, room - roughTokens(JSON.stringify(excerpt ?? '')));
-  const answer = await llmComplete({
-    system,
-    messages: [
-      {
-        role: 'user',
-        content: JSON.stringify({
-          ...request,
-          teacher_material: excerpt,
-        }),
-      },
-    ],
-    maxTokens,
-    // With less it hardly checks itself: it stopped after about 1,000 tokens. Over a
-    // question with parts, high effort thinks until no room is left to write it.
-    reasoningEffort: kinds.some(hasParts) ? 'medium' : 'high',
-    temperature: 0.4,
-    timeoutMs: 50_000,
-    models: bestModel(),
-  });
+  const answer = await writeWith(
+    {
+      system,
+      messages: [
+        { role: 'user', content: JSON.stringify({ ...request, teacher_material: excerpt }) },
+      ],
+      maxTokens,
+      temperature: 0.4,
+      timeoutMs: 50_000,
+    },
+    // The main model hardly checks itself with less than high. Over a question with
+    // parts, high effort thinks until no room is left to write it.
+    { writer: 'low', main: kinds.some(hasParts) ? 'medium' : 'high' },
+  );
   const got = tags(answer?.content ?? '', 'question');
   const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
   return asks.map((ask, i) => {

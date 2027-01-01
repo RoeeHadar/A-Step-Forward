@@ -68,6 +68,8 @@ export interface TestQuestion {
   source: 'site' | 'lesson' | 'ai' | 'own';
   /** For `ai`: whether a separate solve reached the same results. Null: not checked. */
   checked: boolean | null;
+  /** The results the writer had, when a second solve, now the solution, reached others. */
+  other?: string;
   /** The teacher went over a solution that no second solve confirmed. */
   approved?: boolean;
   /** What the teacher asked for here, so that a swap brings the same sort. */

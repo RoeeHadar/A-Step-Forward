@@ -23,7 +23,7 @@ export function tidy(text: string): string {
   return (
     text
       .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
-      .replace(/[\u00a0\u202f]/g, ' ')
+      .replace(/[\u00a0\u202f]|&nbsp;/g, ' ')
       .replace(/\u2011/g, '-')
       .replace(/\r\n/g, '\n')
       .replace(/\\\[([\s\S]+?)\\\]/g, (_, tex: string) => `$$${tex.trim()}$$`)

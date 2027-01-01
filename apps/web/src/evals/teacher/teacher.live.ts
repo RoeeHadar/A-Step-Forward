@@ -47,6 +47,7 @@ const shown = (q: TestQuestion) =>
     ...q.parts.filter((p) => p.body).map((p) => `${p.label} [${p.points}] ${p.body}`),
     ...(q.options ?? []).map((o, i) => `${i === q.correct ? '=>' : '  '} ${i + 1}. ${o}`),
     `SOLUTION: ${q.solution}`,
+    ...(q.other ? [`THE WRITER'S RESULTS: ${q.other}`] : []),
     ...(q.rubric ? [`RUBRIC (${questionPoints(q)}): ${q.rubric}`] : []),
   ].join('\n');
 
@@ -68,8 +69,8 @@ it('teacher tests with the real model', async () => {
     }
     const res = await realFetch(input, init);
     const text = await res.clone().text();
-    if (res.status === 429) {
-      process.stdout.write(`Groq: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`);
+    if (!res.ok) {
+      process.stdout.write(`Groq ${res.status}: ${text.replace(/org_\w+/g, 'org').slice(0, 400)}\n`);
     }
     const daily = Number(res.headers.get('x-ratelimit-limit-requests'));
     left[model] = res.headers.get('x-ratelimit-remaining-requests') ?? 'not said';
@@ -118,7 +119,9 @@ it('teacher tests with the real model', async () => {
     .filter(Boolean);
 
   if (part === 'write') {
-    const unknown = only.filter((x) => !WRITE_CASES.some((c) => c.id === x));
+    // "no-check" only writes, which spares the main model that learners use.
+    const check = !only.includes('no-check');
+    const unknown = only.filter((x) => x !== 'no-check' && !WRITE_CASES.some((c) => c.id === x));
     if (unknown.length > 0) throw new Error(`No such case: ${unknown.join(', ')}`);
     for (const c of WRITE_CASES.filter((x) => only.length === 0 || only.includes(x.id))) {
       raw = [];
@@ -138,7 +141,7 @@ it('teacher tests with the real model', async () => {
       if (got.includes(null)) say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
       // One request fills the free minute. The page waits and asks again too.
-      const groups = checkGroups(made);
+      const groups = check ? checkGroups(made) : [];
       const verdicts = new Map<string, boolean | null>();
       for (const group of groups) {
         await pause();
@@ -146,7 +149,11 @@ it('teacher tests with the real model', async () => {
         const results = await verifyQuestions(group);
         const got = results.map((r) => r.checked);
         // The page shows the second solve's solution too.
-        group.forEach((q, n) => Object.assign(q, results[n]?.solved));
+        group.forEach((q, n) => {
+          if (q.parts.length > 1 && !results[n]?.solved)
+            say(`${c.id}: no worked solution came back`);
+          Object.assign(q, results[n]?.solved);
+        });
         // Who is right, the writer or the second solve, is for the reader to judge.
         if (got.some((x) => x !== true)) say(`\n#### CHECK ${c.id}\n${raw.join('\n')}`);
         group.forEach((q, n) => verdicts.set(q.id, got[n] ?? null));
@@ -159,7 +166,7 @@ it('teacher tests with the real model', async () => {
         const problem = questionProblem({ ...q, approved: true });
         say(`\n#### ${name} | check: ${verdict} | filed under ${q.topic}\n${shown(q)}`);
         note(
-          problem === null && verdict === true,
+          problem === null && (verdict === true || !check),
           `${name}: written${problem ? `, but ${problem}` : ''}, check: ${verdict}`,
         );
       });

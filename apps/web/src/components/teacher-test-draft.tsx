@@ -181,8 +181,12 @@ export function TeacherTestDraft({
       const checked = await patiently(async () => {
         const r = await post({ action: 'verify', questions: group });
         const got = (r?.checked ?? []) as Array<boolean | null>;
-        const solved = (r?.solved ?? []) as Array<Pick<TestQuestion, 'solution' | 'rubric'> | null>;
-        return got.some((x) => x !== null) ? { got, solved } : null;
+        const solved = (r?.solved ?? []) as Array<Pick<
+          TestQuestion,
+          'solution' | 'rubric' | 'other'
+        > | null>;
+        // A solution without a comparison is for the teacher to check, and not worth another solve.
+        return got.some((x) => x !== null) || solved.some(Boolean) ? { got, solved } : null;
       });
       if (!checked) {
         // The rest would only wait too, and meanwhile the teacher cannot approve by hand.
@@ -471,7 +475,27 @@ export function TeacherTestDraft({
                     </div>
                   </details>
                 ) : null}
+                {q.other && q.checked === false ? (
+                  <details className="mt-1">
+                    <summary className="min-h-11 cursor-pointer py-2 font-bold">
+                      {he ? 'התוצאות שהכותב הגיע אליהן' : 'The results the writer reached'}
+                    </summary>
+                    <div dir="auto">
+                      <MarkdownMath>{q.other}</MarkdownMath>
+                    </div>
+                  </details>
+                ) : null}
                 {checking.includes(q.id) ? null : <Problem q={q} he={he} />}
+                {q.source === 'ai' && q.checked === null && !checking.includes(q.id) ? (
+                  <button
+                    type="button"
+                    className="me-3 mt-2 min-h-11 rounded-md border border-border-bright px-4 font-bold disabled:opacity-60"
+                    disabled={writing !== null || checking.length > 0}
+                    onClick={() => void verify(student, [q])}
+                  >
+                    {he ? 'לפתור ולבדוק שוב' : 'Solve and check again'}
+                  </button>
+                ) : null}
                 {questionProblem(q) === 'unchecked' && !checking.includes(q.id) ? (
                   <button
                     type="button"
@@ -795,7 +819,14 @@ function EditQuestion({
 }) {
   // What was checked is no longer what is written here.
   const set = (patch: Partial<TestQuestion>) =>
-    onChange({ ...q, ...patch, source: 'own', checked: null, approved: undefined });
+    onChange({
+      ...q,
+      ...patch,
+      source: 'own',
+      checked: null,
+      other: undefined,
+      approved: undefined,
+    });
   const options = q.options;
   const setOption = (i: number, to: string) =>
     set({ options: options!.map((o, n) => (n === i ? to : o)) });

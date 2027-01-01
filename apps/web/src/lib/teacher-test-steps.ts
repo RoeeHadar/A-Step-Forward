@@ -16,7 +16,7 @@ export const naturalHebrew = (text: string) =>
   text
     // "בעל מסה $m$ ורדיוס $R$" goes on, and stays as it is.
     .replace(/בעל(ת?) מסה (?:של )?(\$[^$]*\$)(?! ו)/g, (_, she, m) => `שמסת${she ? 'ה' : 'ו'} ${m}`)
-    .replace(/(^|[.:?!\n>]\s*)חשב את(?![\u0590-\u05FF])/g, '$1חשבו את');
+    .replace(/(^|[.:?!\n>]\s*)(חשב|בטא|מצא) את(?![\u0590-\u05FF])/g, '$1$2ו את');
 
 /** Notes to self. */
 export const UNFINISHED = /\bwait\b|\bhmm\b|let me|נחשב שוב|(?:^|[.!?\n]\s*)רגע,|טעות בחישוב/i;
@@ -72,6 +72,11 @@ export function byPart(
   return { solution: under('solution'), rubric: under('rubric') };
 }
 
+/** The model may write "א." or "(א)". */
+const bare = (label: string | null) => (label ?? '').replace(/[^\p{L}\d]/gu, '');
+/** More than this is a model that repeats itself. */
+const SOLUTION_CHARS = 8000;
+
 /** The solution of every part as a second solve wrote it, or null when it cannot be shown. */
 export function solvedParts(
   raw: string,
@@ -82,7 +87,7 @@ export function solvedParts(
   const found = tags(text, 'part');
   const all = parts.map((p) => ({
     ...p,
-    steps: stepsIn(found.find((f) => attr(f.attrs, 'label') === p.label)?.body ?? ''),
+    steps: stepsIn(found.find((f) => bare(attr(f.attrs, 'label')) === bare(p.label))?.body ?? ''),
   }));
   // Without steps it is a bare result, and says no more than the writer's own.
   if (!all.every((p) => p.steps.length > 0) || !tag(text, 'step')) return null;
@@ -93,6 +98,7 @@ export function solvedParts(
     })),
     lang,
   );
+  if (solved.solution.length > SOLUTION_CHARS) return null;
   const fine = formulasShow(solved.solution) && !UNFINISHED.test(solved.solution);
   return fine && !LEFT_TAG.test(solved.solution) && !/unsolvable/i.test(solved.solution)
     ? solved

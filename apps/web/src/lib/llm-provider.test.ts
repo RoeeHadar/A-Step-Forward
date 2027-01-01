@@ -355,6 +355,11 @@ describe('room for hidden reasoning', () => {
       reasoning_effort: 'low',
     });
     expect(resolveOutputBody('qwen2.5:32b', 64)).toEqual({ max_tokens: 64 });
+    expect(resolveOutputBody('qwen/qwen3.8-27b', 4000, 'medium')).toEqual({
+      max_tokens: 4000,
+      reasoning_effort: 'medium',
+      reasoning_format: 'hidden',
+    });
   });
 
   it('does not grow budgets that are already large', () => {

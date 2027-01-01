@@ -88,7 +88,7 @@ export interface Verdict {
   /** Null where the check did not work, which says nothing about the question. */
   checked: boolean | null;
   /** The full solution in steps, for a question with parts the AI wrote. */
-  solved?: Solved;
+  solved?: Solved & { other?: string };
 }
 
 /** Questions that are answered in writing. */
@@ -126,8 +126,10 @@ async function verifySolutions(questions: TestQuestion[]): Promise<Verdict[]> {
   return questions.map((q, i) => {
     const match = matches.get(q)?.toLowerCase();
     return {
-      checked: match === 'yes' ? true : match === 'no' ? false : null,
-      solved: full[i],
+      // Results that agree are not yet a solution that students can be marked by.
+      checked: match === 'yes' ? (work && !full[i] ? null : true) : match === 'no' ? false : null,
+      // The teacher sees both when they differ.
+      solved: full[i] && { ...full[i], ...(match === 'no' ? { other: q.solution } : {}) },
     };
   });
 }
