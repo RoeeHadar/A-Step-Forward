@@ -62,6 +62,7 @@ vi.mock('@/lib/llm-provider', () => ({
 }));
 
 import { POST as postTest } from '@/app/api/educator/tests/route';
+import { FIRST_TRY, nextTry, type Answer, type Tries } from '@/lib/teacher-test-tries';
 import {
   DELETE as removeTest,
   POST as act,
@@ -115,8 +116,8 @@ const line = (kind: QuestionKind, count: number, extra: Partial<TestLine> = {}):
 });
 const ASK: QuestionAsk = { kind: 'full', topic: null, level: 'exam', points: 20, focus: '' };
 
-/** What the model sends back for one question. */
 const inHebrew = (...texts: string[]) => texts.map((x, i) => `<t n="${i + 1}">${x}</t>`).join('\n');
+/** What the model sends back for one question. */
 const written = (inside: string) => `<question n="1">\n${inside}\n</question>`;
 const t = (name: string, text: string) => `<${name}>${text}</${name}>`;
 const STEP = '<step points="3">משוואה</step>';
@@ -147,6 +148,17 @@ const step = async (body: object, user = 'teacher') => {
   as(user);
   const res = await act(request(body), at(id));
   return { status: res.status, body: (await res.json()) as Record<string, unknown> };
+};
+/** Asks for one question as the page does, without the waiting. */
+const writes = async (ask: unknown) => {
+  for (let next: Tries | null = FIRST_TRY; next; ) {
+    const { draft, edited } = next;
+    const body = { action: 'questions', student_id: null, asks: [ask], known: [], draft, edited };
+    const got = (await step(body)).body as unknown as Answer;
+    if (got.questions?.length > 0) return got.questions[0];
+    next = nextTry(next, got);
+  }
+  return undefined;
 };
 const student = async (user: string, body: object) => {
   as(user);
@@ -390,16 +402,18 @@ describe('writing a test', () => {
     expect((await step({ action: 'questions', student_id: null, asks, known: [] })).status).toBe(
       400,
     );
-    const bring = async (n: number, inside: string, hebrew?: string) => {
-      h.model = [written(inside), hebrew];
-      const r = await step({ action: 'questions', student_id: null, asks: [asks[n]], known: [] });
-      return (r.body.questions as TestQuestion[])[0]!;
+    const bring = async (n: number, inside: string, ...later: string[]) => {
+      h.model = [written(inside), ...later];
+      return (await writes(asks[n]))!;
     };
+    const parts = (b: string) => `${t('stem', 'A triangle is green.')}
+      <part points="3">${t('task', 'Calculate $a$.')}${t('solution', '<step points="3">$a=30^\\circ$</step>')}</part>
+      <part points="6">${t('task', `b. Calculate ${b}.`)}${t('solution', `${STEP}<step points="3">1. ${b.replace('$b', '$b=150^\\circ')}</step>`)}</part>`;
     const q = await bring(
       0,
-      `${t('topic', 'made_up_topic')}${t('stem', 'A triangle is green.')}
-      <part points="3">${t('task', 'Calculate $a$.')}${t('solution', '<step points="3">$a=30^\\circ$</step>')}</part>
-      <part points="6">${t('task', 'b. Calculate $b$.')}${t('solution', `${STEP}<step points="3">1. $b=150^\\circ$</step>`)}</part>`,
+      t('topic', 'made_up_topic') + parts('$c$'),
+      // Gone over, and another thing is asked.
+      written(parts('$b$')),
       inHebrew('נתון משולש ירוק.', 'חשבו את [F1].', 'חשבו את [F2].'),
     );
     expect(JSON.parse(h.asked[0]!).teacher_material).toBe(material.trim());
@@ -726,20 +740,24 @@ describe('writing a test', () => {
       parts: number,
       hebrew = ['כדור שמסתו [F1] קשור לחוט.', ...tasks(parts)],
     ) => {
-      h.model = [written(t('stem', stem) + part.repeat(parts)), inHebrew(...hebrew)];
+      const english = written(t('stem', stem) + part.repeat(parts));
+      h.model = [english, english, inHebrew(...hebrew)];
       h.models = [];
       h.sizes = [];
-      const body = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
-      const got = (await step(body)).body.questions as TestQuestion[] | undefined;
-      expect(h.sizes[0]).toBeLessThanOrEqual(7400);
-      return got?.[0];
+      const got = await writes(asks[2]);
+      expect(Math.max(...h.sizes)).toBeLessThanOrEqual(7400);
+      return got;
     };
     const q = (await bring(5))!;
     expect(q.parts.map((p) => p.points).reduce((a, b) => a + b)).toBe(33);
-    expect(JSON.parse(h.asked.at(-2)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
+    expect(JSON.parse(h.asked.at(-3)!).write[0].topic).toMatch(/energy.* and also .*circular/i);
     expect(q.ask).toEqual(asks[2]);
-    // Made in English, and put into Hebrew by a model with a daily limit of its own.
-    expect(h.models).toEqual(['main', 'qwen/qwen3.8-27b']);
+    // Made in English, gone over, and put into Hebrew by a model with a daily limit of its own.
+    expect(h.models).toEqual(['main', 'main', 'qwen/qwen3.8-27b']);
+    expect(JSON.parse(h.asked.at(-2)!)).toMatchObject({
+      stem,
+      results: expect.stringContaining('$v=2$'),
+    });
     expect(h.asked.at(-1)).toContain('mass [F1] hangs');
     expect(q.stem).toBe('כדור שמסתו $2\\,\\mathrm{kg}$ קשור לחוט.');
     expect(q.parts[4]!.body).toBe('חשבו את $v$.');
@@ -756,27 +774,27 @@ describe('writing a test', () => {
       ['כדור שמסתו [F1] קשור לחוט.', 'Calculate [F2].', ...tasks(5).slice(1)],
     ];
     for (const hebrew of bad) expect(await bring(5, hebrew), hebrew[0]).toBeUndefined();
-    // The English one is not lost: the next try puts only that into Hebrew.
-    h.model = [written(t('stem', stem) + part.repeat(5)), undefined];
-    const only = { action: 'questions', student_id: null, asks: [asks[2]], known: [] };
-    const { body: first } = await step(only);
-    expect(first).toMatchObject({ questions: [], draft: { stem } });
-    h.model = [inHebrew('כדור שמסתו [F1] קשור לחוט.', ...tasks(5))];
+    // What was made so far is not lost: only the step that failed is asked for again.
+    const english = written(t('stem', stem) + part.repeat(5));
+    h.model = [
+      english,
+      undefined,
+      english,
+      undefined,
+      inHebrew('כדור שמסתו [F1] קשור לחוט.', ...tasks(5)),
+    ];
     h.models = [];
-    const { body: second } = await step({ ...only, draft: first.draft });
-    expect(h.models).toEqual(['qwen/qwen3.8-27b']);
-    expect((second.questions as TestQuestion[])[0]).toMatchObject({
-      stem: 'כדור שמסתו $2\\,\\mathrm{kg}$ קשור לחוט.',
-      ask: asks[2],
-    });
+    expect(await writes(asks[2])).toMatchObject({ ask: asks[2], source: 'ai', checked: null });
+    const hebrew = 'qwen/qwen3.8-27b';
+    expect(h.models).toEqual(['main', 'main', 'main', hebrew, hebrew]);
     // When that model is taken away, or the provider is another, the main one does it.
     h.gone = 'qwen/qwen3.8-27b';
     expect(await bring(5)).toBeDefined();
-    expect(h.models).toEqual(['main', 'qwen/qwen3.8-27b', 'main']);
+    expect(h.models).toEqual(['main', 'main', 'qwen/qwen3.8-27b', 'main']);
     h.gone = '';
     h.baseUrl = 'https://example.com/v1';
     expect(await bring(5)).toBeDefined();
-    expect(h.models).toEqual(['main', 'main']);
+    expect(h.models).toEqual(['main', 'main', 'main']);
     h.baseUrl = 'https://api.groq.com/openai/v1';
     // The sample in the instructions is for its form: never an answer.
     h.model = [

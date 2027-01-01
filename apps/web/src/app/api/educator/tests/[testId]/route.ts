@@ -19,6 +19,7 @@ import {
 } from '@/lib/teacher-test-students';
 import { suggestPoints } from '@/lib/teacher-test-suggest';
 import { verifyQuestions } from '@/lib/teacher-test-verify';
+import type { Answer } from '@/lib/teacher-test-tries';
 import { writeQuestions } from '@/lib/teacher-test-writer';
 import {
   cancelTest,
@@ -99,7 +100,7 @@ export async function POST(req: Request, { params }: Context) {
         if (q) known.push(q);
         return q;
       });
-      let draft: TestQuestion | undefined;
+      let begun: Pick<Answer, 'draft' | 'edited'> = {};
       const missing = asks.flatMap((_, i) => (questions[i] ? [] : [i]));
       if (missing.length > 0) {
         const course = courseChoices(new Map()).find((c) => c.group === group);
@@ -111,13 +112,14 @@ export async function POST(req: Request, { params }: Context) {
           known,
           topicIds: (course?.topics ?? []).map((t) => t.id),
           draft: body.draft,
+          edited: body.edited,
         });
         missing.forEach((i, n) => (questions[i] = written.questions[n] ?? null));
-        draft = written.draft;
+        begun = { draft: written.draft, edited: written.edited };
       }
       const got = questions.filter((q) => q !== null);
-      return got.length > 0 || draft
-        ? Response.json({ questions: got, draft })
+      return got.length > 0 || begun.draft
+        ? Response.json({ questions: got, ...begun } satisfies Answer)
         : no('not_written', 503);
     }
     case 'verify': {

@@ -9,6 +9,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { llmComplete } from '@/lib/llm-provider';
+import { editPrompt, editRequest } from '@/lib/teacher-test-edit';
 import { HEBREW, toHebrew } from '@/lib/teacher-test-hebrew';
 import { bestModel, REQUEST_TOKENS, roughTokens } from '@/lib/teacher-test-model';
 import { assessQuizQuestionSolvability } from '@/lib/quiz-solvability';
@@ -34,6 +35,7 @@ import {
   type TestLevel,
   type TestQuestion,
 } from '@/lib/teacher-test';
+import type { Answer } from '@/lib/teacher-test-tries';
 import {
   ASKS_TO_DRAW,
   examplesOf,
@@ -352,15 +354,14 @@ export interface WriteInput {
   lessons: LessonQuestion[];
   /** One for each ask, the same as for the bank. */
   seeds: string[];
-  /** The English one that an earlier try made, when only its Hebrew is missing. */
+  /** A question with parts that an earlier request began. */
   draft?: TestQuestion;
+  edited?: boolean;
 }
 
-export interface Written {
+export interface Written extends Pick<Answer, 'draft' | 'edited'> {
   /** One entry for each ask, null where nothing usable came back. None is checked yet. */
   questions: Array<TestQuestion | null>;
-  /** A good question that could not be put into Hebrew. Send it back to try only that again. */
-  draft?: TestQuestion;
 }
 
 export async function writeQuestions(input: WriteInput): Promise<Written> {
@@ -369,18 +370,53 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
   const physics = asks.some((a) => isPhysics(a.topic, group));
   const topicsOf = (a: QuestionAsk) => [a.topic, a.also].flatMap((t) => t ?? []);
   const topics = [...new Set(asks.flatMap(topicsOf))];
+  const nameOf = (a: QuestionAsk) =>
+    topicsOf(a).length > 1
+      ? `${topicsOf(a)
+          .map((t) => topicNames(t).en)
+          .join(' and also ')}: one situation that needs both, with parts on each`
+      : a.topic
+        ? topicNames(a.topic).en
+        : undefined;
   // In Hebrew the model thinks less well and writes clumsily, so a question with parts
-  // is made in English and then put into Hebrew. Those are asked for one at a time.
+  // is made in English and then put into Hebrew. Those are asked for one at a time, and
+  // in more than one request: each is a free minute's worth.
   const translate = lang === 'he' && hasParts(asks[0]!.kind);
   const first = translate ? 'en' : lang;
   const known = [...input.known, { id: '', stem: LONG_SAMPLE.text.split('\n')[0]! }];
   const fine = (x: TestQuestion, l: Lang) => wellFormed(x, l) && !metIn(known)(x.id, x.stem);
-  const hebrew = async (q: TestQuestion): Promise<Written> => {
-    if (!fine(q, 'en')) return { questions: [null] };
-    const done = await toHebrew(q, physics);
-    return done && fine(done, 'he') ? { questions: [done] } : { questions: [null], draft: q };
-  };
-  if (translate && input.draft) return hebrew({ ...input.draft, ask: asks[0] });
+  const nothing: Written = { questions: [null] };
+  if (input.draft && hasParts(asks[0]!.kind)) {
+    const ask = asks[0]!;
+    let draft = { ...input.draft, ask };
+    if (!fine(draft, first)) return nothing;
+    if (!input.edited) {
+      const prompt = editPrompt(physics);
+      const about = {
+        topic: nameOf(ask),
+        exactly: ask.focus.trim() || undefined,
+        difficulty: LEVEL_TEXT[ask.level],
+        points: ask.points,
+      };
+      const content = editRequest(draft, about);
+      const reply = await llmComplete({
+        system: prompt,
+        messages: [{ role: 'user', content }],
+        maxTokens: Math.min(5500, REQUEST_TOKENS - 50 - roughTokens(prompt + content)),
+        reasoningEffort: 'medium',
+        temperature: 0.3,
+        timeoutMs: 35_000,
+        models: bestModel(),
+      });
+      const raw = tag(reply?.content ?? '', 'question');
+      const better = raw ? questionFrom(raw, ask, input) : null;
+      if (!better || !fine(better, first)) return { ...nothing, draft, edited: false };
+      draft = { ...better, ask, topic: draft.topic };
+    }
+    if (!translate) return { questions: [draft] };
+    const done = await toHebrew(draft, physics);
+    return done && fine(done, lang) ? { questions: [done] } : { ...nothing, draft, edited: true };
+  }
   const system = writePrompt(kinds, first, physics, Boolean(material), [
     ...topics,
     ...asks.map((a) => a.focus),
@@ -390,14 +426,7 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
     write: asks.map((a, i) => ({
       n: i + 1,
       kind: a.kind,
-      topic:
-        topicsOf(a).length > 1
-          ? `${topicsOf(a)
-              .map((t) => topicNames(t).en)
-              .join(' and also ')}: one situation that needs both, with parts on each`
-          : a.topic
-            ? topicNames(a.topic).en
-            : undefined,
+      topic: nameOf(a),
       exactly: a.focus.trim() || undefined,
       // The 2027 exams leave part of some topics out.
       leave_out:
@@ -431,7 +460,7 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
     // effort thinks until no room is left to write it.
     reasoningEffort: kinds.some(hasParts) ? 'medium' : 'high',
     temperature: 0.4,
-    timeoutMs: translate ? 35_000 : 50_000,
+    timeoutMs: 50_000,
     models: bestModel(),
   });
   const got = tags(answer?.content ?? '', 'question');
@@ -444,7 +473,7 @@ export async function writeQuestions(input: WriteInput): Promise<Written> {
     const q = raw
       ? questionFrom(first === 'he' ? naturalHebrew(raw.body) : raw.body, ask, input)
       : null;
-    if (q && translate) return hebrew(q);
+    if (q && hasParts(ask.kind)) return fine(q, first) ? { ...nothing, draft: q } : nothing;
     const good = q && fine(q, lang) ? q : null;
     if (good) known.push(good);
     made.push(good);

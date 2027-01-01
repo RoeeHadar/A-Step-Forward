@@ -23,6 +23,7 @@ import {
   type QuestionAsk,
   type TestQuestion,
 } from '@/lib/teacher-test';
+import { FIRST_TRY, nextTry, type Answer, type Tries } from '@/lib/teacher-test-tries';
 import type { TopicChoice } from '@/lib/teacher-test-students';
 import type { Sheets, TeacherTest } from '@/lib/teacher-tests';
 import { useI18n } from '@/providers/i18n-provider';
@@ -31,8 +32,6 @@ const field = 'mt-1 block min-h-11 w-full rounded-md border border-border-bright
 const SAVE_AFTER_MS = 1500;
 /** The free AI plan counts by the minute, so a second try right away would fail too. */
 const RETRY_MS = 25_000;
-/** The model for Hebrew may write so little a minute that it needs the whole minute. */
-const HEBREW_RETRY_MS = 61_000;
 
 /**
  * Drafts as this tab left them, by test. The browser's Back button shows the page
@@ -165,15 +164,23 @@ export function TeacherTestDraft({
   const listOf = (of: string | null) => (of ? (now.current.own[of] ?? []) : now.current.shared);
 
   /** The free AI has a limit a minute, so what it could not do now is asked for again. */
-  const patiently = async <T,>(
-    ask: () => Promise<T | null>,
-    most = 3,
-    wait = () => RETRY_MS,
-  ): Promise<T | null> => {
+  const patiently = async <T,>(ask: () => Promise<T | null>, most = 3): Promise<T | null> => {
     for (let tries = 1; alive.current; tries += 1) {
       const got = await ask();
       if (got || tries === most) return got;
-      await new Promise((done) => setTimeout(done, wait()));
+      await new Promise((done) => setTimeout(done, RETRY_MS));
+    }
+    return null;
+  };
+  /** One with parts takes a few requests: written, gone over, and put into Hebrew. */
+  const write = async (body: object): Promise<TestQuestion[] | null> => {
+    for (let next: Tries | null = FIRST_TRY; next; ) {
+      await new Promise((done) => setTimeout(done, next!.waitMs));
+      if (!alive.current) return null;
+      const { draft, edited } = next;
+      const got = (await post({ action: 'questions', ...body, draft, edited })) as Answer | null;
+      if (got && got.questions.length > 0) return got.questions;
+      next = nextTry(next, got);
     }
     return null;
   };
@@ -193,7 +200,8 @@ export function TeacherTestDraft({
         > | null>;
         // A solution without a comparison is for the teacher to check, and not worth another solve.
         return got.some((x) => x !== null) || solved.some(Boolean) ? { got, solved } : null;
-      });
+        // The writing may have used up this minute.
+      }, 4);
       if (!checked) {
         // The rest would only wait too, and meanwhile the teacher cannot approve by hand.
         setChecking((ids) => ids.filter((id) => !written.some((q) => q.id === id)));
@@ -246,22 +254,7 @@ export function TeacherTestDraft({
       ...away.current,
       ...listOf(of).map((q) => ({ id: q.id, stem: q.stem.slice(0, 300) })),
     ].slice(-80);
-    // Written, but not yet in Hebrew: the next try goes on from there, or after two
-    // such tries starts afresh, in case this text is one that keeps failing.
-    let draft: TestQuestion | undefined;
-    let used = 0;
-    const made = await patiently(
-      async () => {
-        const r = await post({ action: 'questions', student_id: of, asks, known, draft });
-        if (draft) used += 1;
-        draft = used < 2 ? ((r?.draft as TestQuestion | undefined) ?? draft) : undefined;
-        if (!draft) used = 0;
-        const got = (r?.questions ?? []) as TestQuestion[];
-        return got.length > 0 ? got : null;
-      },
-      4,
-      () => (draft ? HEBREW_RETRY_MS : RETRY_MS),
-    );
+    const made = await write({ student_id: of, asks, known });
     if (!made) return false;
     change(of, (qs) =>
       instead ? qs.map((x) => (x.id === instead.id ? made[0]! : x)) : placeQuestions(qs, made),
@@ -456,8 +449,8 @@ export function TeacherTestDraft({
           : `${questions.length} ${questions.length === 1 ? 'question' : 'questions'}, ${testPoints(questions)} points.`}{' '}
         {writing === 'new'
           ? he
-            ? 'כותב ובודק שאלות, זה יכול לקחת כמה דקות. כדאי להשאיר את הדף פתוח…'
-            : 'Writing and checking questions. This can take a few minutes, so keep this page open…'
+            ? 'כותב ובודק שאלות, שאלה עם סעיפים לוקחת כ-4 דקות. כדאי להשאיר את הדף פתוח…'
+            : 'Writing and checking questions. One with parts takes about 4 minutes, so keep this page open…'
           : ''}
       </p>
 

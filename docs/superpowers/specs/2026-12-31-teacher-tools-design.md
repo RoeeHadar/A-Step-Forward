@@ -35,7 +35,7 @@ Not included in part 1: how each student learns best (see below), any AI call.
 - **Sealed until released.** The student sees the grade, comments and solutions only after the teacher releases them. Release writes one ordinary row in `test_attempts`, so the student picture and the tests page read it like any other test.
 - A test can be cancelled and its last starting time moved. When the teacher link ends, unreleased tests disappear for both.
 
-Limits: the AI runs on the free plan, so a long test is written in small groups: one question with parts, or up to three small ones. Photos of paper tests are not read. How good the written questions, the second solve and the suggested points are is measured with the real model: see "Teacher tests" in `docs/qa/tutor-live-eval.md`.
+Limits: the AI runs on the free plan, so a long test is written in small groups: one question with parts, or up to three small ones. A question with parts takes several requests, a minute apart: it is written in English, gone over by the same model as an editor, put into Hebrew by a second free model (`qwen/qwen3.8-27b`, with formulas and values replaced by marks that code puts back), and then solved from its Hebrew text. That solve becomes its solution and marking guide. The order and the retries are in `teacher-test-tries.ts`. Photos of paper tests are not read. How good the written questions, the second solve and the suggested points are is measured with the real model: see "Teacher tests" in `docs/qa/tutor-live-eval.md`.
 
 ## How each student learns best (after part 2)
 

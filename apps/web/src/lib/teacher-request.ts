@@ -127,6 +127,7 @@ export const testAction = z.discriminatedUnion('action', [
     known: z.array(z.object({ id: text(100), stem: text(6000) })).max(80),
     /** What the last try gave back. */
     draft: question.optional(),
+    edited: z.boolean().optional(),
   }),
   z.object({ action: z.literal('verify'), questions: z.array(question).min(1).max(ASKS_AT_ONCE) }),
   z.object({ action: z.literal('send') }),

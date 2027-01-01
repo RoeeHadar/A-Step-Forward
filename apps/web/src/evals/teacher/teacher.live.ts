@@ -17,6 +17,7 @@ import {
 import { LESSON_KINDS, type LessonQuestion } from '@/lib/teacher-test-bank';
 import { courseChoices } from '@/lib/teacher-test-students';
 import { suggestPoints } from '@/lib/teacher-test-suggest';
+import { FIRST_TRY, nextTry, type Tries } from '@/lib/teacher-test-tries';
 import { verifyQuestions } from '@/lib/teacher-test-verify';
 import { writeQuestions } from '@/lib/teacher-test-writer';
 import { meterFetch, requireLiveModel } from '../tutor/live-model';
@@ -141,13 +142,16 @@ it('teacher tests with the real model', async () => {
         lessons: topics.flatMap((t) => lessonsOf(t, c.group)),
         seeds: c.asks.map((_, i) => `${c.id}${i}`),
       };
-      let written = await writeQuestions(input);
-      if (written.draft) {
-        say(`\n${c.id}: its Hebrew failed and is tried once more, as the page does.`);
-        await new Promise((done) => setTimeout(done, 61_000));
-        written = await writeQuestions({ ...input, draft: written.draft });
+      // Step by step, as the page does it.
+      let got: Array<TestQuestion | null> = [null];
+      for (let next: Tries | null = FIRST_TRY; next; ) {
+        await new Promise((done) => setTimeout(done, next!.waitMs));
+        const { draft, edited } = next;
+        const { questions, ...begun } = await writeQuestions({ ...input, draft, edited });
+        got = questions;
+        const some = got.filter((q) => q !== null);
+        next = some.length > 0 ? null : nextTry(next, { questions: some, ...begun });
       }
-      const got = written.questions;
       // With the English that a question with parts was first written in.
       say(`\n#### RAW ${c.id}\n${raw.join('\n')}`);
       const made = got.filter((q) => q !== null);
